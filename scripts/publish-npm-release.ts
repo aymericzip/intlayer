@@ -10,6 +10,7 @@ import {
   canStageVersion,
   getDistTagFromVersion,
   getRegistryUrl,
+  getUploadDistTagFromVersion,
   isPromoted,
   isPublished,
   mapConcurrent,
@@ -91,6 +92,7 @@ export const publishNpmRelease = async ({
 }: PublishReleaseOptions) => {
   const { version, packages } = readReleaseManifest(directory);
   const targetTag = getDistTagFromVersion(version);
+  const uploadTag = getUploadDistTagFromVersion(version);
   const registryArguments = ['--registry', getRegistryUrl()];
   for (const { tarball } of packages) {
     if (!existsSync(join(directory, tarball))) {
@@ -158,7 +160,7 @@ export const publishNpmRelease = async ({
         '--access',
         'public',
         '--tag',
-        'staging',
+        uploadTag,
         '--ignore-scripts',
         ...registryArguments,
         ...(dryRun ? ['--dry-run'] : []),

@@ -57,6 +57,16 @@ export const getDistTagFromVersion = (version: string) => {
 };
 
 /**
+ * Tag used for the initial upload. Stable releases wait on `staging` for the
+ * reviewed promotion to `latest`; prereleases go straight to their channel.
+ * @param {string} version
+ */
+export const getUploadDistTagFromVersion = (version: string) => {
+  const distTag = getDistTagFromVersion(version);
+  return distTag === 'latest' ? 'staging' : distTag;
+};
+
+/**
  * Resolves exactly the public workspaces targeted by the root publish:ci script.
  * @returns {(PackageVersion & { directory: string; scripts?: Record<string, string> })[]}
  */

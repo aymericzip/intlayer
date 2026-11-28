@@ -287,7 +287,7 @@ jobs:
       id-token: write
     needs: build-packages
     if: ${{ !cancelled() && needs.build-packages.result == 'success' }}
-    name: 📦 Publish to staging
+    name: 📦 Publish to npm
     runs-on: ubuntu-latest
     environment: npm
     steps:
@@ -323,12 +323,13 @@ jobs:
 
   # The only review of an npm release, once staging is complete. No `id-token`:
   # npm would otherwise exchange OIDC for a credential without dist-tag access
-  # and ignore NPM_TOKEN.
+  # and ignore NPM_TOKEN. Prereleases (9.9.3-canary.0) are uploaded straight
+  # to their channel, so they skip this job and its approval.
   promote:
     permissions:
       contents: read
-    needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    needs: [targets, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && !contains(needs.targets.outputs.version, '-') }}
     name: 🏷️ Promote complete npm release
     runs-on: ubuntu-latest
     environment: npm-promote
@@ -363,8 +364,7 @@ jobs:
           name: npm-release-${{ github.run_id }}
           path: .npm-release/
 
-      # Rechecks the entire release before changing any tag. Stable versions
-      # go to latest; prereleases keep their canary/beta/rc/etc. channel.
+      # Rechecks the entire release before moving `staging` to `latest`.
       - name: 🏷️ Promote dist-tags
         run: bun run publish:ci:promote
         env:

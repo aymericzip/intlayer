@@ -15,6 +15,7 @@ import type { ReleasePackage } from './npm-release-utils.ts';
 import {
   canStageVersion,
   getDistTagFromVersion,
+  getUploadDistTagFromVersion,
   isPublished,
   mapConcurrent,
   readReleaseManifest,
@@ -51,6 +52,14 @@ describe('npm release validation', () => {
     ['9.9.1+build.2', 'latest'],
   ])('%s promotes to %s', (packageVersion, tag) => {
     expect(getDistTagFromVersion(packageVersion)).toBe(tag);
+  });
+
+  test.each([
+    ['9.9.1', 'staging'],
+    ['9.9.1-canary.0', 'canary'],
+    ['9.9.1-12', 'next'],
+  ])('%s uploads to %s', (packageVersion, tag) => {
+    expect(getUploadDistTagFromVersion(packageVersion)).toBe(tag);
   });
 
   test('metadata with a missing tarball is unavailable', async () => {
@@ -209,7 +218,7 @@ describe('prepared npm release', () => {
           commandArguments[1] === join(directory, 'docs.tgz')
       )
     ).toBe(true);
-    expect(commands[0]).toContain('staging');
+    expect(commands[0]).toContain(getUploadDistTagFromVersion(version));
     expect(commands[0]).toContain('--ignore-scripts');
     expect(delays).toEqual([30_000]);
   });
