@@ -19,6 +19,7 @@ import type {
 } from 'i18next';
 import {
   getInterpolationValues,
+  type ResolveTranslationParams,
   resolveTranslation,
   toNamespaceList,
 } from './resolveTranslation';
@@ -79,22 +80,36 @@ export const createInstance: typeof _createInstance = (
     });
   };
 
-  /** Configured default namespaces, else i18next's `translation`. */
-  const getDefaultNamespaces = (): string[] => {
-    const defaultNamespaces = toNamespaceList(currentOptions.defaultNS);
-    return defaultNamespaces.length > 0
-      ? defaultNamespaces
-      : [DEFAULT_NAMESPACE];
+  /** Configured default namespaces as written, else i18next's `translation`. */
+  const getDefaultNamespaces = (): string | readonly string[] => {
+    const { defaultNS } = currentOptions;
+    if (typeof defaultNS === 'string' && defaultNS !== '') return defaultNS;
+    if (Array.isArray(defaultNS) && defaultNS.length > 0) return defaultNS;
+    return DEFAULT_NAMESPACE;
   };
 
-  /** Instance-level lookup settings shared by `t`, `getFixedT` and `exists`. */
-  const getLookupOptions = () => ({
-    keySeparator:
-      (currentOptions.keySeparator as string | false | undefined) ?? '.',
-    nsSeparator:
-      (currentOptions.nsSeparator as string | false | undefined) ?? ':',
-    fallbackNamespaces: toNamespaceList(currentOptions.fallbackNS),
-    escapeValue: currentOptions.interpolation?.escapeValue ?? true,
+  /** Whether interpolated values are HTML-escaped (i18next default: on). */
+  const getEscapeValue = (): boolean =>
+    currentOptions.interpolation?.escapeValue ?? true;
+
+  /**
+   * `resolveTranslation` params for one lookup, with the instance settings
+   * read as written so no option list is copied on the `t()` hot path.
+   */
+  const getResolveParams = (
+    language: string,
+    namespace: string | readonly string[],
+    key: string,
+    options?: TOptions
+  ): ResolveTranslationParams => ({
+    locale: language as LocalesValues,
+    namespace,
+    key,
+    options,
+    keySeparator: (currentOptions.keySeparator as string | false) ?? '.',
+    nsSeparator: (currentOptions.nsSeparator as string | false) ?? ':',
+    fallbackNamespaces: currentOptions.fallbackNS,
+    escapeValue: getEscapeValue(),
   });
 
   /**
@@ -110,15 +125,10 @@ export const createInstance: typeof _createInstance = (
   ): string => {
     const options =
       typeof opts === 'string' ? { defaultValue: opts } : (opts as TOptions);
-    const lookupOptions = getLookupOptions();
 
-    const resolved = resolveTranslation({
-      locale: lang as LocalesValues,
-      namespace: ns,
-      key,
-      options,
-      ...lookupOptions,
-    });
+    const resolved = resolveTranslation(
+      getResolveParams(lang, ns, key, options)
+    );
 
     if (resolved !== undefined) return resolved as string;
 
@@ -130,7 +140,7 @@ export const createInstance: typeof _createInstance = (
       // the build converts them — parsing them here would ship the parser.
       return resolveMessageNodeToString(
         defaultValue,
-        getInterpolationValues(options, lookupOptions.escapeValue),
+        getInterpolationValues(options, getEscapeValue()),
         lang as LocalesValues
       );
     }
@@ -198,15 +208,15 @@ export const createInstance: typeof _createInstance = (
       const keys: string[] = Array.isArray(key)
         ? (key as string[])
         : [String(key)];
-      const lookupOptions = getLookupOptions();
       for (const candidateKey of keys) {
-        const result = resolveTranslation({
-          locale: currentLanguage as LocalesValues,
-          namespace: getDefaultNamespaces(),
-          key: candidateKey,
-          options,
-          ...lookupOptions,
-        });
+        const result = resolveTranslation(
+          getResolveParams(
+            currentLanguage,
+            getDefaultNamespaces(),
+            candidateKey,
+            options
+          )
+        );
         if (result !== undefined) return result;
       }
 
@@ -218,7 +228,7 @@ export const createInstance: typeof _createInstance = (
         // the build converts them — parsing them here would ship the parser.
         return resolveMessageNodeToString(
           defaultValue,
-          getInterpolationValues(options, lookupOptions.escapeValue),
+          getInterpolationValues(options, getEscapeValue()),
           currentLanguage as LocalesValues
         );
       }
@@ -241,13 +251,14 @@ export const createInstance: typeof _createInstance = (
 
     exists(key: string, options?: unknown): boolean {
       return (
-        resolveTranslation({
-          locale: currentLanguage as LocalesValues,
-          namespace: getDefaultNamespaces(),
-          key,
-          options: options as TOptions,
-          ...getLookupOptions(),
-        }) !== undefined
+        resolveTranslation(
+          getResolveParams(
+            currentLanguage,
+            getDefaultNamespaces(),
+            key,
+            options as TOptions
+          )
+        ) !== undefined
       );
     },
 

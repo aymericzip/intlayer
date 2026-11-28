@@ -1,15 +1,13 @@
 import { transformSync } from '@babel/core';
-import {
-  NEXT_INTL_CALLERS as REAL_NEXT_INTL_CALLERS,
-  REACT_I18NEXT_CALLERS as REAL_REACT_I18NEXT_CALLERS,
-  REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS,
-} from '@intlayer/config/callers';
+import { REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS } from '@intlayer/config/callers';
 import { describe, expect, it } from 'vitest';
 import {
   type CallerDescriptor,
   createPruneContext,
   makeUsageAnalyzerBabelPlugin,
+  getDictionaryFieldNames,
   type PruneContext,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { BABEL_PARSER_OPTIONS } from './transformers';
@@ -1896,5 +1894,135 @@ describe('path-first-segment namespaces from template literals', () => {
     );
 
     expect([...pruneContext.dictionaryKeyToFieldUsageMap.keys()]).toEqual([]);
+  });
+});
+
+describe('getDictionaryFieldNames', () => {
+  it('reads plain records, root translation nodes and qualified groups', () => {
+    const dictionaryFieldNames = getDictionaryFieldNames([
+      { key: 'plain', content: { title: 'a', body: 'b' } },
+      {
+        key: 'perLocale',
+        content: {
+          nodeType: 'translation',
+          translation: { en: { heading: 'a' }, fr: { heading: 'b' } },
+        },
+      },
+      {
+        key: 'group',
+        qualifierTypes: ['collection'],
+        content: { first: { name: 'a' }, second: { price: 1 } },
+      } as { key: string; content: unknown },
+      { key: 'opaque', content: 'just a string' },
+    ]);
+
+    expect([...(dictionaryFieldNames.get('plain') ?? [])]).toEqual([
+      'title',
+      'body',
+    ]);
+    expect([...(dictionaryFieldNames.get('perLocale') ?? [])]).toEqual([
+      'heading',
+    ]);
+    expect([...(dictionaryFieldNames.get('group') ?? [])]).toEqual([
+      'name',
+      'price',
+    ]);
+    expect(dictionaryFieldNames.get('opaque')).toBeNull();
+  });
+});
+
+describe('preserveFallbackNamespaceFields', () => {
+  const dictionaryFieldNames = getDictionaryFieldNames([
+    { key: 'app', content: { title: 'a' } },
+    { key: 'common', content: { actions: {}, cancel: 'b', unused: 'c' } },
+    { key: 'index', content: { login: {}, other: 'd' } },
+  ]);
+
+  it('keeps a field read through a fallback namespace in the dictionary declaring it', () => {
+    const pruneContext = analyze(
+      `
+        import { useTranslation } from 'react-i18next';
+
+        export const Component = () => {
+          const { t } = useTranslation('app');
+          const { t: tCommon } = useTranslation('common');
+          return [t('title'), t('actions.save'), tCommon('cancel')];
+        };
+      `,
+      '/app/src/Component.tsx',
+      REACT_I18NEXT_CALLERS
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel', 'actions'])
+    );
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('app')).toEqual(
+      new Set(['title', 'actions'])
+    );
+    expect(pruneContext.dictionariesSkippingFieldRename.has('common')).toBe(
+      true
+    );
+  });
+
+  it('keeps the field of an `ns:`-prefixed key in its namespace', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'app',
+      new Set(['title', 'common:actions'])
+    );
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'common',
+      new Set(['cancel'])
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel', 'actions'])
+    );
+  });
+
+  it('treats every field of a missing namespace as an orphan', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'translation',
+      new Set(['login'])
+    );
+    pruneContext.dictionaryKeyToFieldUsageMap.set('index', new Set(['other']));
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('index')).toEqual(
+      new Set(['other', 'login'])
+    );
+  });
+
+  it('leaves unrecorded and whole-dictionary usages untouched', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set('app', new Set(['cancel']));
+    pruneContext.dictionaryKeyToFieldUsageMap.set('index', 'all');
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.has('common')).toBe(false);
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('index')).toBe('all');
+  });
+
+  it('changes nothing when every recorded field exists in its dictionary', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set('app', new Set(['title']));
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'common',
+      new Set(['cancel'])
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel'])
+    );
+    expect(pruneContext.dictionariesSkippingFieldRename.size).toBe(0);
   });
 });

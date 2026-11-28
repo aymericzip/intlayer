@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   findContentPath,
+  getFallbackNamespacePath,
+  getFallbackNamespaceUsages,
   getUsageTargetCandidates,
   resolveDictionaryTarget,
+  resolveDictionaryTargets,
 } from './resolveDictionaryTarget';
 
 type TestDictionary = { key: string; content: unknown };
@@ -137,5 +140,177 @@ describe('resolveDictionaryTarget', () => {
         createLoader({})
       )
     ).toBeNull();
+  });
+});
+
+describe('resolveDictionaryTargets fallback namespaces (i18next fallbackNS)', () => {
+  const catalog = {
+    app: { title: 'Dashboard' },
+    common: { title: 'Common', actions: { save: 'Save' } },
+    shared: { actions: { save: 'Enregistrer' } },
+  };
+  const listDictionaryKeys = () => Object.keys(catalog);
+
+  it('finds a key missing from its namespace in every other dictionary', async () => {
+    const resolvedTargets = await resolveDictionaryTargets(
+      {
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        library: 'react-i18next',
+      },
+      createLoader(catalog),
+      listDictionaryKeys
+    );
+
+    expect(resolvedTargets).toMatchObject([
+      {
+        dictionaryKey: 'common',
+        fieldPath: ['actions', 'save'],
+        isFieldResolved: true,
+        isFallbackNamespace: true,
+      },
+      { dictionaryKey: 'shared', isFallbackNamespace: true },
+    ]);
+  });
+
+  it('keeps the own-namespace match only, when there is one', async () => {
+    const resolvedTargets = await resolveDictionaryTargets(
+      { dictionaryKey: 'app', fieldPath: ['title'], library: 'i18next' },
+      createLoader(catalog),
+      listDictionaryKeys
+    );
+
+    expect(resolvedTargets).toHaveLength(1);
+    expect(resolvedTargets[0]).toMatchObject({
+      dictionaryKey: 'app',
+      isFieldResolved: true,
+    });
+    expect(resolvedTargets[0]?.isFallbackNamespace).toBeUndefined();
+  });
+
+  it('searches the whole id when the namespace came from it (`i18n.t`)', async () => {
+    const resolved = await resolveDictionaryTarget(
+      {
+        dictionaryKey: 'actions',
+        fieldPath: ['save'],
+        library: 'i18next',
+        isNamespaceFromMessageId: true,
+      },
+      createLoader(catalog),
+      listDictionaryKeys
+    );
+
+    expect(resolved).toMatchObject({
+      dictionaryKey: 'common',
+      fieldPath: ['actions', 'save'],
+      isFallbackNamespace: true,
+    });
+  });
+
+  it('does not apply to libraries without fallbackNS', async () => {
+    const resolved = await resolveDictionaryTarget(
+      {
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        library: 'next-intl',
+      },
+      createLoader(catalog),
+      listDictionaryKeys
+    );
+
+    expect(resolved).toMatchObject({
+      dictionaryKey: 'app',
+      isFieldResolved: false,
+    });
+  });
+
+  it('needs the dictionary key lister', async () => {
+    const resolved = await resolveDictionaryTarget(
+      {
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        library: 'react-i18next',
+      },
+      createLoader(catalog)
+    );
+
+    expect(resolved?.isFieldResolved).toBe(false);
+  });
+});
+
+describe('getFallbackNamespacePath', () => {
+  it('keeps the key path of a declared namespace', () => {
+    expect(
+      getFallbackNamespacePath({
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        library: 'react-i18next',
+      })
+    ).toEqual(['actions', 'save']);
+  });
+
+  it('returns null outside the i18next family', () => {
+    expect(
+      getFallbackNamespacePath({
+        dictionaryKey: 'app',
+        fieldPath: ['title'],
+        library: 'vue-i18n',
+      })
+    ).toBeNull();
+  });
+});
+
+describe('getFallbackNamespaceUsages', () => {
+  const loadDictionaries = createLoader({
+    app: { title: 'Dashboard' },
+    common: { title: 'Common', actions: { save: 'Save' } },
+  });
+
+  it('re-targets the usages whose key only the fallback dictionary declares', async () => {
+    const fallbackUsages = await getFallbackNamespaceUsages(
+      [
+        {
+          dictionaryKey: 'app',
+          fieldPath: ['actions', 'save'],
+          library: 'react-i18next',
+        },
+        {
+          dictionaryKey: 'app',
+          fieldPath: ['title'],
+          library: 'react-i18next',
+        },
+        {
+          dictionaryKey: 'app',
+          fieldPath: ['actions', 'save'],
+          library: 'next-intl',
+        },
+      ],
+      'common',
+      loadDictionaries
+    );
+
+    expect(fallbackUsages).toEqual([
+      {
+        dictionaryKey: 'common',
+        fieldPath: ['actions', 'save'],
+        library: 'react-i18next',
+      },
+    ]);
+  });
+
+  it('returns nothing when the dictionary is not built', async () => {
+    expect(
+      await getFallbackNamespaceUsages(
+        [
+          {
+            dictionaryKey: 'app',
+            fieldPath: ['actions', 'save'],
+            library: 'i18next',
+          },
+        ],
+        'missing',
+        loadDictionaries
+      )
+    ).toEqual([]);
   });
 });

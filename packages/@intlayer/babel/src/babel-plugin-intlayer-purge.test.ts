@@ -1,12 +1,14 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
 import type { LogConfig } from '@intlayer/types/config';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   type PurgePluginOptions,
   runIntlayerPurgePipeline,
 } from './babel-plugin-intlayer-purge';
+import { getDictionaryFieldNames } from './pruneContext';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -271,5 +273,61 @@ describe('runIntlayerPurgePipeline', () => {
     // A second run would derive the aliases from the already-renamed JSON.
     expect(secondContext).toBe(firstContext);
     expect(lines).toEqual([]);
+  });
+});
+
+describe('runIntlayerPurgePipeline with a fallback namespace', () => {
+  it('keeps, unrenamed, a field a compat key reads through a fallback namespace', () => {
+    const fixture = createProjectFixture();
+    const dictionaries = [
+      { key: 'app', content: { title: translationNode('Dashboard') } },
+      {
+        key: 'common',
+        content: {
+          actions: { save: translationNode('Save') },
+          cancel: translationNode('Cancel'),
+          unusedField: translationNode('Unused'),
+        },
+      },
+    ];
+
+    for (const dictionary of dictionaries) {
+      writeFileSync(
+        join(fixture.dictionariesDir, `${dictionary.key}.json`),
+        JSON.stringify(dictionary),
+        'utf-8'
+      );
+    }
+
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useTranslation } from 'react-i18next';
+
+        export const Component = () => {
+          const { t } = useTranslation('app');
+          const { t: tCommon } = useTranslation('common');
+          return [t('title'), t('actions.save'), tCommon('cancel')];
+        };
+      `,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        compatCallers: REACT_I18NEXT_CALLERS,
+        dictionaryFieldNames: getDictionaryFieldNames(dictionaries),
+        dictionaryKeyToImportModeMap: { app: 'static', common: 'static' },
+      })
+    );
+
+    const commonDictionary = JSON.parse(
+      readFileSync(join(fixture.dictionariesDir, 'common.json'), 'utf-8')
+    ) as { content: Record<string, unknown> };
+
+    expect(Object.keys(commonDictionary.content).sort()).toEqual([
+      'actions',
+      'cancel',
+    ]);
   });
 });

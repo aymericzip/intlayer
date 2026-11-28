@@ -102,6 +102,12 @@ export type IntlayerProjectConfig = {
   system: { baseDir: string; unmergedDictionariesDir: string };
 };
 
+/** A field path read from one dictionary, as the analyser reports it. */
+type DictionaryFieldRead = {
+  dictionaryKey: string;
+  fieldPath: string[];
+};
+
 // ── Public shapes ────────────────────────────────────────────────────────────
 
 /** How one dictionary key is consumed across the project. */
@@ -130,6 +136,13 @@ export type ProjectUsageIndex = {
    * carries no key at the call site, so importing it at all counts as a use.
    */
   importedModulePaths: Set<string>;
+  /**
+   * Dotted field paths an i18next `t()` / `<Trans>` reads that its own
+   * namespace does not declare. With `fallbackNS`, i18next resolves such a key
+   * from another namespace, and the runtime `init()` options are out of the
+   * linter's reach — so any dictionary declaring the path may be the one read.
+   */
+  unresolvedFieldPaths: Set<string>;
   /**
    * False when the project could not be scanned — no config, no analyser, or no
    * matching source file. Every report is suppressed in that case rather than
@@ -251,6 +264,7 @@ const usageIndexCache = new Map<string, CacheEntry<ProjectUsageIndex>>();
 const UNAVAILABLE_INDEX: ProjectUsageIndex = {
   byDictionaryKey: new Map(),
   importedModulePaths: new Set(),
+  unresolvedFieldPaths: new Set(),
   isAvailable: false,
 };
 
@@ -444,8 +458,23 @@ const getOrCreateUsage = (
 };
 
 /**
- * Record a read of `fieldPath`, marking every parent prefix used as well:
- * reading `hero.title` means the `hero` object is read too.
+ * Add a dotted field path and every parent prefix to `fieldPaths`: reading
+ * `hero.title` means the `hero` object is read too.
+ *
+ * @param fieldPaths - The set to update.
+ * @param fieldPath - Field path segments from the content root.
+ */
+const addFieldPathWithParents = (
+  fieldPaths: Set<string>,
+  fieldPath: readonly string[]
+): void => {
+  for (let depth = 1; depth <= fieldPath.length; depth++) {
+    fieldPaths.add(fieldPath.slice(0, depth).join('.'));
+  }
+};
+
+/**
+ * Record a read of `fieldPath`, marking every parent prefix used as well.
  *
  * @param usage - The record to update.
  * @param fieldPath - Field path segments from the content root.
@@ -454,10 +483,27 @@ const addUsedFieldPath = (
   usage: DictionaryUsage,
   fieldPath: string[]
 ): void => {
-  for (let depth = 1; depth <= fieldPath.length; depth++) {
-    usage.usedFieldPaths.add(fieldPath.slice(0, depth).join('.'));
-  }
+  addFieldPathWithParents(usage.usedFieldPaths, fieldPath);
 };
+
+/** Libraries whose translator falls back to other namespaces (`fallbackNS`). */
+const NAMESPACE_FALLBACK_LIBRARIES = new Set(['i18next', 'react-i18next']);
+
+/** Usage kinds reading a key through such a translator: `t()` and `<Trans>`. */
+const NAMESPACE_FALLBACK_USAGE_KINDS = new Set<MessageUsage['kind']>([
+  'call',
+  'jsx',
+]);
+
+/**
+ * True for a key read that i18next may resolve from a fallback namespace.
+ *
+ * @param usage - One analysed usage.
+ */
+const isNamespaceFallbackRead = (usage: MessageUsage): boolean =>
+  usage.fieldPath.length > 0 &&
+  NAMESPACE_FALLBACK_USAGE_KINDS.has(usage.kind) &&
+  NAMESPACE_FALLBACK_LIBRARIES.has(usage.library);
 
 /**
  * Fold one analysed file into the index.
@@ -470,11 +516,14 @@ const addUsedFieldPath = (
  * @param index - Index being built.
  * @param usages - Message usages found in the file.
  * @param bindings - Caller bindings found in the file.
+ * @param namespaceFallbackReads - Collects the i18next key reads, checked
+ *   against their namespace once the scan is done.
  */
 const foldFileAnalysis = (
   index: ProjectUsageIndex,
   usages: MessageUsage[],
-  bindings: CallerVariableBinding[]
+  bindings: CallerVariableBinding[],
+  namespaceFallbackReads: DictionaryFieldRead[]
 ): void => {
   const keysWithFieldUsage = new Set<string>();
 
@@ -491,6 +540,13 @@ const foldFileAnalysis = (
 
     keysWithFieldUsage.add(usage.dictionaryKey);
     addUsedFieldPath(record, usage.fieldPath);
+
+    if (isNamespaceFallbackRead(usage)) {
+      namespaceFallbackReads.push({
+        dictionaryKey: usage.dictionaryKey,
+        fieldPath: usage.fieldPath,
+      });
+    }
   }
 
   const keysWithBinding = new Set<string>();
@@ -684,8 +740,11 @@ const buildProjectUsageIndex = (
   const index: ProjectUsageIndex = {
     byDictionaryKey: new Map(),
     importedModulePaths: new Set(),
+    unresolvedFieldPaths: new Set(),
     isAvailable: true,
   };
+
+  const namespaceFallbackReads: DictionaryFieldRead[] = [];
 
   for (const filePath of sourceFiles) {
     let text: string;
@@ -714,8 +773,18 @@ const buildProjectUsageIndex = (
       continue;
     }
 
-    foldFileAnalysis(index, usages, analyzer.collectCallerBindings(text));
+    foldFileAnalysis(
+      index,
+      usages,
+      analyzer.collectCallerBindings(text),
+      namespaceFallbackReads
+    );
   }
+
+  index.unresolvedFieldPaths = collectUnresolvedFieldPaths(
+    configuration,
+    namespaceFallbackReads
+  );
 
   for (const filePath of listFiles(
     glob,
@@ -733,13 +802,177 @@ const buildProjectUsageIndex = (
   return index;
 };
 
-// ── Duplicate declarations ───────────────────────────────────────────────────
+// ── Unmerged dictionaries ────────────────────────────────────────────────────
 
 /** One entry of an unmerged dictionary file, reduced to the fields read here. */
 type UnmergedDictionaryEntry = {
   filePath?: string;
   location?: string;
+  content?: unknown;
 };
+
+/**
+ * Every declaration of a dictionary key, read from the unmerged dictionaries
+ * the build writes to disk, or `null` when that build output is missing or
+ * unreadable.
+ *
+ * @param configuration - The project configuration.
+ * @param dictionaryKey - Dictionary key to read.
+ */
+const readUnmergedDictionaryEntries = (
+  configuration: IntlayerProjectConfig,
+  dictionaryKey: string
+): UnmergedDictionaryEntry[] | null => {
+  const dictionaryPath = join(
+    configuration.system.unmergedDictionariesDir,
+    `${dictionaryKey}.json`
+  );
+
+  if (!existsSync(dictionaryPath)) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(dictionaryPath, 'utf-8'));
+
+    return Array.isArray(parsed) ? (parsed as UnmergedDictionaryEntry[]) : null;
+  } catch {
+    return null;
+  }
+};
+
+// ── Fallback namespaces ──────────────────────────────────────────────────────
+
+/**
+ * True when built dictionary `content` declares `fieldPath`, either nested or
+ * as one flat key (`"hero.title"`, i18next flat JSON). Intlayer nodes are looked
+ * through: any locale of a translation, any option of an enumeration, … that
+ * declares the rest of the path counts.
+ *
+ * @param content - Content of one unmerged dictionary entry.
+ * @param fieldPath - Field path segments from the content root.
+ */
+const contentDeclaresFieldPath = (
+  content: unknown,
+  fieldPath: readonly string[]
+): boolean => {
+  if (fieldPath.length === 0) return true;
+
+  if (content === null || typeof content !== 'object') return false;
+
+  const record = content as Record<string, unknown>;
+  const nodeType = record['nodeType'];
+
+  if (typeof nodeType === 'string') {
+    const payload = record[nodeType];
+
+    return (
+      payload !== null &&
+      typeof payload === 'object' &&
+      Object.values(payload).some((value) =>
+        contentDeclaresFieldPath(value, fieldPath)
+      )
+    );
+  }
+
+  if (Object.hasOwn(record, fieldPath.join('.'))) return true;
+
+  const [segment, ...remainingPath] = fieldPath;
+
+  return (
+    segment !== undefined &&
+    Object.hasOwn(record, segment) &&
+    contentDeclaresFieldPath(record[segment], remainingPath)
+  );
+};
+
+/**
+ * Keep the i18next key reads their own namespace does not declare — the ones
+ * `fallbackNS` may resolve from another dictionary.
+ *
+ * A namespace without build output on disk cannot be checked, so its reads are
+ * kept: over-keeping can only silence a report, never invent one.
+ *
+ * @param configuration - The project configuration.
+ * @param reads - i18next key reads collected during the scan.
+ */
+const collectUnresolvedFieldPaths = (
+  configuration: IntlayerProjectConfig,
+  reads: DictionaryFieldRead[]
+): Set<string> => {
+  const contentsByDictionaryKey = new Map<string, unknown[] | null>();
+  const unresolvedFieldPaths = new Set<string>();
+
+  for (const { dictionaryKey, fieldPath } of reads) {
+    if (!contentsByDictionaryKey.has(dictionaryKey)) {
+      contentsByDictionaryKey.set(
+        dictionaryKey,
+        readUnmergedDictionaryEntries(configuration, dictionaryKey)?.map(
+          (entry) => entry?.content
+        ) ?? null
+      );
+    }
+
+    const isDeclared =
+      contentsByDictionaryKey
+        .get(dictionaryKey)
+        ?.some((content) => contentDeclaresFieldPath(content, fieldPath)) ??
+      false;
+
+    if (!isDeclared) unresolvedFieldPaths.add(fieldPath.join('.'));
+  }
+
+  return unresolvedFieldPaths;
+};
+
+/**
+ * The fields of a declaration that an unresolved i18next read may land on,
+ * every parent prefix included like {@link DictionaryUsage.usedFieldPaths}.
+ *
+ * A read lands on the declaration when it declares the full path, or a leaf
+ * field on the way to it — a translation node holding the rest of the path
+ * (`actions: t({ en: { save: 'Save' } })`).
+ *
+ * @param declaredFieldPaths - Dotted paths the declaration declares.
+ * @param unresolvedFieldPaths - {@link ProjectUsageIndex.unresolvedFieldPaths}.
+ */
+export const getFallbackFieldPaths = (
+  declaredFieldPaths: readonly string[],
+  unresolvedFieldPaths: ReadonlySet<string>
+): Set<string> => {
+  const fallbackFieldPaths = new Set<string>();
+
+  if (unresolvedFieldPaths.size === 0) return fallbackFieldPaths;
+
+  const declaredPaths = new Set(declaredFieldPaths);
+  const parentPaths = new Set<string>();
+
+  for (const declaredPath of declaredFieldPaths) {
+    const segments = declaredPath.split('.');
+
+    addFieldPathWithParents(parentPaths, segments.slice(0, -1));
+  }
+
+  for (const unresolvedPath of unresolvedFieldPaths) {
+    const segments = unresolvedPath.split('.');
+
+    for (let depth = segments.length; depth > 0; depth--) {
+      const prefix = segments.slice(0, depth).join('.');
+
+      if (!declaredPaths.has(prefix)) continue;
+
+      const isFullPath = depth === segments.length;
+
+      if (isFullPath || !parentPaths.has(prefix)) {
+        addFieldPathWithParents(fallbackFieldPaths, segments.slice(0, depth));
+      }
+
+      break;
+    }
+  }
+
+  return fallbackFieldPaths;
+};
+
+// ── Duplicate declarations ───────────────────────────────────────────────────
 
 /**
  * Other declarations of the same dictionary key, read from the unmerged
@@ -757,24 +990,9 @@ export const getDuplicateDeclarations = (
   dictionaryKey: string,
   currentFilePath: string
 ): DuplicateDeclaration[] => {
-  const dictionaryPath = join(
-    configuration.system.unmergedDictionariesDir,
-    `${dictionaryKey}.json`
-  );
+  const entries = readUnmergedDictionaryEntries(configuration, dictionaryKey);
 
-  if (!existsSync(dictionaryPath)) return [];
-
-  let entries: UnmergedDictionaryEntry[];
-
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(dictionaryPath, 'utf-8'));
-
-    if (!Array.isArray(parsed)) return [];
-
-    entries = parsed as UnmergedDictionaryEntry[];
-  } catch {
-    return [];
-  }
+  if (!entries) return [];
 
   const duplicates: DuplicateDeclaration[] = [];
 

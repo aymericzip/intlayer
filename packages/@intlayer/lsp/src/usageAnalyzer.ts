@@ -67,6 +67,11 @@ export type MessageUsage = {
   /** Module specifier the caller was imported from, when resolvable. */
   moduleSource?: string;
   /**
+   * `true` when `dictionaryKey` is the first segment of the message id (root
+   * scope, `path-first-segment` callers) rather than a declared namespace.
+   */
+  isNamespaceFromMessageId?: boolean;
+  /**
    * `true` for `member` usages that are a bare reference to a bound variable
    * (`{greet}` in JSX after `const { greet } = useIntlayer(…)`) — the field
    * name itself is not spelled at the usage site. Excluded from
@@ -249,6 +254,12 @@ const getSelfCallMessageId = (callNode: OxcNode): string | null => {
   );
 };
 
+/** A message id split into the dictionary it reads and the field path. */
+type ResolvedMessageId = Pick<
+  MessageUsage,
+  'dictionaryKey' | 'fieldPath' | 'isNamespaceFromMessageId'
+>;
+
 /**
  * Split a message id into dictionary key + field path according to the
  * descriptor semantics.
@@ -257,7 +268,7 @@ const resolveMessageId = (
   descriptor: CallerDescriptor,
   fixedDictionaryKey: string | null,
   messageId: string
-): { dictionaryKey: string; fieldPath: string[] } | null => {
+): ResolvedMessageId | null => {
   if (fixedDictionaryKey !== null) {
     return {
       dictionaryKey: fixedDictionaryKey,
@@ -282,10 +293,18 @@ const resolveMessageId = (
 
     return rootDictionaryKey
       ? { dictionaryKey: rootDictionaryKey, fieldPath: [messageId] }
-      : { dictionaryKey: segments[0], fieldPath: [] };
+      : {
+          dictionaryKey: segments[0],
+          fieldPath: [],
+          isNamespaceFromMessageId: true,
+        };
   }
 
-  return { dictionaryKey: segments[0], fieldPath: segments.slice(1) };
+  return {
+    dictionaryKey: segments[0],
+    fieldPath: segments.slice(1),
+    isNamespaceFromMessageId: true,
+  };
 };
 
 /**
@@ -295,10 +314,12 @@ const resolveMessageId = (
  */
 const splitMessageIdAtFirstSegment = (
   messageId: string
-): { dictionaryKey: string; fieldPath: string[] } | null => {
+): ResolvedMessageId | null => {
   const [dictionaryKey, ...fieldPath] = messageId.split('.');
 
-  return dictionaryKey ? { dictionaryKey, fieldPath } : null;
+  return dictionaryKey
+    ? { dictionaryKey, fieldPath, isNamespaceFromMessageId: true }
+    : null;
 };
 
 /**
@@ -379,6 +400,60 @@ const collectImportedLocalNames = (program: OxcNode): Map<string, string> => {
   return localNameToSource;
 };
 
+/** An aliased named import: `import { useTranslation as useT } from 'x'`. */
+type ImportAlias = { importedName: string; source: string };
+
+/** Map each aliased named import's local name to its imported name. */
+const collectImportAliases = (program: OxcNode): Map<string, ImportAlias> => {
+  const importAliases = new Map<string, ImportAlias>();
+
+  for (const statement of (program['body'] as OxcNode[]) ?? []) {
+    if (statement['type'] !== 'ImportDeclaration') continue;
+
+    const source = (statement['source'] as OxcNode | undefined)?.['value'];
+
+    if (typeof source !== 'string') continue;
+
+    for (const specifier of (statement['specifiers'] as OxcNode[]) ?? []) {
+      if (specifier['type'] !== 'ImportSpecifier') continue;
+
+      const importedNode = specifier['imported'] as OxcNode | undefined;
+      const importedName = importedNode?.['name'] ?? importedNode?.['value'];
+      const localName = (specifier['local'] as OxcNode | undefined)?.['name'];
+
+      if (
+        typeof importedName === 'string' &&
+        typeof localName === 'string' &&
+        importedName !== localName
+      ) {
+        importAliases.set(localName, { importedName, source });
+      }
+    }
+  }
+
+  return importAliases;
+};
+
+/**
+ * Whether the local identifier `localName` names `descriptor`'s caller:
+ * directly, or as an aliased import of it from one of its modules
+ * (`import { useTranslation as useT } from 'react-i18next'`).
+ */
+const isCallerLocalName = (
+  importAliases: Map<string, ImportAlias>,
+  descriptor: CallerDescriptor,
+  localName: string
+): boolean => {
+  const importAlias = importAliases.get(localName);
+
+  if (!importAlias) return descriptor.callerName === localName;
+
+  return (
+    importAlias.importedName === descriptor.callerName &&
+    descriptor.importSources.includes(importAlias.source)
+  );
+};
+
 type AnalyzerState = {
   usages: MessageUsage[];
   /** Bindings are keyed by variable name, then by declaration (see BindingScope). */
@@ -387,6 +462,7 @@ type AnalyzerState = {
   classFieldBindings: Map<string, ClassFieldBinding[]>;
   activeDescriptors: CallerDescriptor[];
   importedLocalNames: Map<string, string>;
+  importAliases: Map<string, ImportAlias>;
   parentMap: Map<OxcNode, OxcNode>;
   program: OxcNode;
 };
@@ -494,7 +570,11 @@ const matchDescriptorForCallee = (
 
   for (const calleeName of calleeNames) {
     for (const descriptor of state.activeDescriptors) {
-      if (descriptor.callerName !== calleeName) continue;
+      const isNameMatch = callee.isMethod
+        ? descriptor.callerName === calleeName
+        : isCallerLocalName(state.importAliases, descriptor, calleeName);
+
+      if (!isNameMatch) continue;
 
       if (callee.isMethod && !descriptor.matchAsMethod) continue;
 
@@ -528,7 +608,12 @@ const getModuleSource = (
   state: AnalyzerState,
   descriptor: CallerDescriptor
 ): string | undefined =>
-  state.importedLocalNames.get(descriptor.callerName) ?? undefined;
+  state.importedLocalNames.get(descriptor.callerName) ??
+  [...state.importAliases.values()].find(
+    (importAlias) =>
+      importAlias.importedName === descriptor.callerName &&
+      descriptor.importSources.includes(importAlias.source)
+  )?.source;
 
 /**
  * Recursively register a content destructure pattern: each property key is a
@@ -1084,7 +1169,9 @@ const collectCallUsages = (state: AnalyzerState, program: OxcNode): void => {
 
           // Root-scope translator (`useTranslations()`): the first id
           // segment is the dictionary key.
-          if (dictionaryKey === null) {
+          const isNamespaceFromMessageId = dictionaryKey === null;
+
+          if (isNamespaceFromMessageId) {
             const split = splitMessageIdAtFirstSegment(
               [...binding.keyPrefix, messagePath].join('.')
             );
@@ -1096,6 +1183,9 @@ const collectCallUsages = (state: AnalyzerState, program: OxcNode): void => {
             state.usages.push({
               dictionaryKey,
               fieldPath,
+              ...(isNamespaceFromMessageId && {
+                isNamespaceFromMessageId: true,
+              }),
               start: nodeStart(node),
               end: nodeEnd(node),
               kind: 'call',
@@ -1267,7 +1357,9 @@ const collectJsxUsages = (state: AnalyzerState, program: OxcNode): void => {
     for (const descriptor of state.activeDescriptors) {
       if (!descriptor.jsxIdAttribute) continue;
 
-      if (descriptor.callerName !== elementName) continue;
+      if (!isCallerLocalName(state.importAliases, descriptor, elementName)) {
+        continue;
+      }
 
       const messageId = getJsxAttributeString(node, descriptor.jsxIdAttribute);
 
@@ -1284,7 +1376,7 @@ const collectJsxUsages = (state: AnalyzerState, program: OxcNode): void => {
         (fixedNamespace?.from === 'fixed' ? fixedNamespace.value : null) ??
         fallbackNamespace;
 
-      let resolved: { dictionaryKey: string; fieldPath: string[] } | null;
+      let resolved: ResolvedMessageId | null;
 
       if (dictionaryKey) {
         resolved = {
@@ -1611,6 +1703,7 @@ export const collectMessageUsages = (text: string): MessageUsage[] => {
       isCallerActive(descriptor, fileImportSources)
     ),
     importedLocalNames: collectImportedLocalNames(program),
+    importAliases: collectImportAliases(program),
     parentMap,
     program,
   };
@@ -1730,6 +1823,7 @@ export const collectNamespaceReferences = (
       descriptor.translationFunction !== 'self' &&
       isCallerActive(descriptor, fileImportSources)
   );
+  const importAliases = collectImportAliases(program);
   const references: NamespaceReference[] = [];
 
   walkAst(program, (node) => {
@@ -1741,7 +1835,11 @@ export const collectNamespaceReferences = (
     if (!callee) return;
 
     for (const descriptor of activeDescriptors) {
-      if (descriptor.callerName !== callee.name) continue;
+      const isNameMatch = callee.isMethod
+        ? descriptor.callerName === callee.name
+        : isCallerLocalName(importAliases, descriptor, callee.name);
+
+      if (!isNameMatch) continue;
 
       if (callee.isMethod && !descriptor.matchAsMethod) continue;
 
@@ -1822,6 +1920,7 @@ export const collectCallerBindings = (
       isCallerActive(descriptor, fileImportSources)
     ),
     importedLocalNames: collectImportedLocalNames(program),
+    importAliases: collectImportAliases(program),
     parentMap: buildParentMap(program),
     program,
   };

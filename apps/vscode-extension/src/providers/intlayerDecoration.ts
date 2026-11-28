@@ -34,6 +34,7 @@ import {
   isReactElementLike,
   resolveIntlayerNode,
 } from '../utils/intlayerValueResolver';
+import { listBuiltDictionaryKeys } from '../utils/resolveDeclaration';
 import {
   collectTemplateCallUsages,
   TEMPLATE_EXTENSIONS,
@@ -140,6 +141,14 @@ const updateDecorations = async (editor: TextEditor) => {
     }
 
     return dictionaries;
+  };
+
+  // Listed once per pass, only when a usage misses its own namespace
+  let builtDictionaryKeys: Promise<string[]> | undefined;
+  const listDictionaryKeys = (): Promise<string[]> => {
+    builtDictionaryKeys ??= listBuiltDictionaryKeys(config);
+
+    return builtDictionaryKeys;
   };
 
   /**
@@ -286,8 +295,13 @@ const updateDecorations = async (editor: TextEditor) => {
     if (usage.kind === 'member' && usage.fieldPath.length === 0) continue;
 
     // Compat catalogs: `t('shared.footer.github')` may live in the whole-file
-    // `index` dictionary under a flat `'shared.footer.github'` key.
-    const resolved = await resolveDictionaryTarget(usage, getDictionaries);
+    // `index` dictionary under a flat `'shared.footer.github'` key, or in
+    // another dictionary reached through i18next's `fallbackNS`.
+    const resolved = await resolveDictionaryTarget(
+      usage,
+      getDictionaries,
+      listDictionaryKeys
+    );
 
     if (!resolved?.isFieldResolved) continue;
 

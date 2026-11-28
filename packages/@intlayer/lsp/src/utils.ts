@@ -74,12 +74,18 @@ export {
   type DictionariesNotBuiltParams,
 } from './protocol';
 export {
+  type DictionaryKeyLister,
   type DictionaryLoader,
   type DictionaryTarget,
   findContentPath,
+  getFallbackNamespacePath,
+  getFallbackNamespaceUsages,
   getUsageTargetCandidates,
+  isFallbackNamespaceLibrary,
+  mayReadFallbackNamespaces,
   type ResolvedDictionaryTarget,
   resolveDictionaryTarget,
+  resolveDictionaryTargets,
   type UsageTarget,
 } from './resolveDictionaryTarget';
 export {

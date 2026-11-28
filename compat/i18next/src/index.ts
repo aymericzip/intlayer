@@ -26,9 +26,12 @@ export {
 } from './resolveTranslation';
 export type {
   ContentAtPath,
+  FallbackNamespaceKeys,
+  ResolvedNamespace,
   ScopedDotPaths,
   ScopedTFunction,
   TranslatedValue,
+  TranslationKey,
   TypedGetFixedT,
   TypedTFunction,
 } from './typedTranslation';

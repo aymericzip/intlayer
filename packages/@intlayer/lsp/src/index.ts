@@ -70,11 +70,14 @@ import {
   type DictionariesNotBuiltParams,
 } from './protocol';
 import {
+  getFallbackNamespaceUsages,
+  mayReadFallbackNamespaces,
   type ResolvedDictionaryTarget,
-  resolveDictionaryTarget,
+  resolveDictionaryTargets,
   type UsageTarget,
 } from './resolveDictionaryTarget';
 import {
+  collectMessageUsages,
   collectNamespaceReferences,
   findMessageUsageAtOffset,
   matchCallNamespace,
@@ -389,20 +392,24 @@ const getCompilerTextUsageLocations = async (
 /**
  * Match a usage (or a bare dictionary key) against the built dictionaries,
  * following the compat adapters' fallbacks (`index` whole-file catalog, flat
- * dotted keys) — see `resolveDictionaryTarget`.
+ * dotted keys, i18next `fallbackNS`) — see `resolveDictionaryTargets`.
+ *
+ * @returns Every match, own namespace first.
  */
-const resolveTarget = (
+const resolveTargets = (
   target: UsageTarget,
   config: WorkspaceConfig
-): Promise<ResolvedDictionaryTarget<Dictionary> | null> =>
-  resolveDictionaryTarget(target, (dictionaryKey) =>
-    getDictionariesForKey(config, dictionaryKey)
+): Promise<ResolvedDictionaryTarget<Dictionary>[]> =>
+  resolveDictionaryTargets(
+    target,
+    (dictionaryKey) => getDictionariesForKey(config, dictionaryKey),
+    () => Object.keys(getUnmergedDictionariesCached(config))
   );
 
 /**
- * Where a resolved target is declared: one location per source file (content
- * file, or one JSON catalog per locale), the default locale first so VS Code
- * previews it.
+ * Where a target is declared: one location per source file (content file, or
+ * one JSON catalog per locale) of every matched dictionary, the default
+ * locale first so VS Code previews it.
  */
 const getDeclarationLocations = async (
   target: UsageTarget,
@@ -412,10 +419,21 @@ const getDeclarationLocations = async (
 
   if (!config) return [];
 
-  const resolved = await resolveTarget(target, config);
+  const resolvedTargets = await resolveTargets(target, config);
+  const locations = await Promise.all(
+    resolvedTargets.map((resolved) =>
+      getResolvedTargetLocations(resolved, config)
+    )
+  );
 
-  if (!resolved) return [];
+  return locations.flat();
+};
 
+/** Declaration locations of one matched dictionary field. */
+const getResolvedTargetLocations = async (
+  resolved: ResolvedDictionaryTarget<Dictionary>,
+  config: WorkspaceConfig
+): Promise<Location[]> => {
   const defaultLocale = config.internationalization?.defaultLocale;
   const sourcePaths = [
     ...new Set(
@@ -599,12 +617,59 @@ const getFieldUsageLocations = async (
   });
 
   locations.push(
-    ...(await getCompilerTextUsageLocations(dictionaryKey, fieldPath, config))
+    ...(await getCompilerTextUsageLocations(dictionaryKey, fieldPath, config)),
+    ...(await getFallbackNamespaceUsageLocations(
+      dictionaryKey,
+      fieldPath,
+      filePaths,
+      config
+    ))
   );
 
   log(
     `getFieldUsageLocations("${dictionaryKey}.${fieldPath.join('.')}") — ${filePaths.length} file(s) searched in ${Date.now() - startTime}ms → ${locations.length} hit(s)`
   );
+  return locations;
+};
+
+/**
+ * Usages reading the field at `fieldPath` (or under it) through i18next's
+ * `fallbackNS`: their key is missing from the namespace they name, so the
+ * runtime finds it in `dictionaryKey` — see `getFallbackNamespaceUsages`.
+ */
+const getFallbackNamespaceUsageLocations = async (
+  dictionaryKey: string,
+  fieldPath: string[],
+  filePaths: string[],
+  config: WorkspaceConfig
+): Promise<Location[]> => {
+  const locations: Location[] = [];
+
+  await runConcurrent(filePaths, async (filePath) => {
+    const text = await tryReadFile(filePath);
+
+    if (!text || !mayReadFallbackNamespaces(text)) return;
+
+    if (fieldPath.some((segment) => !text.includes(segment))) return;
+
+    const fallbackUsages = await getFallbackNamespaceUsages(
+      collectMessageUsages(text),
+      dictionaryKey,
+      (usageDictionaryKey) => getDictionariesForKey(config, usageDictionaryKey)
+    );
+
+    for (const usage of fallbackUsages) {
+      if (!isFieldPathWithin(usage.fieldPath, fieldPath)) continue;
+
+      locations.push(
+        Location.create(
+          pathToFileURL(filePath).href,
+          offsetToRange(text, usage.start, usage.end)
+        )
+      );
+    }
+  });
+
   return locations;
 };
 
@@ -1077,7 +1142,7 @@ connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
 
   if (!target) return null;
 
-  const resolved = await resolveTarget(target, config);
+  const [resolved] = await resolveTargets(target, config);
 
   if (!resolved) return null;
 

@@ -1,7 +1,67 @@
 import type { GetNestingResult } from '@intlayer/core/interpreter';
 import type { ValidDotPathsFor } from '@intlayer/core/transpiler';
 import type { DictionaryKeys } from '@intlayer/types/module_augmentation';
-import type { TOptions } from 'i18next';
+import type { TOptions, TypeOptions } from 'i18next';
+
+/**
+ * Dictionaries declared as fallback namespaces through i18next's own type
+ * declaration, so a key found only there type-checks as it resolves at
+ * runtime. `never` when nothing is declared.
+ *
+ * @example
+ * ```ts
+ * declare module 'i18next' {
+ *   interface CustomTypeOptions {
+ *     fallbackNS: 'common';
+ *   }
+ * }
+ * ```
+ */
+export type FallbackNamespaceKeys = TypeOptions extends {
+  fallbackNS: infer FallbackNamespace;
+}
+  ? (FallbackNamespace extends readonly (infer FallbackNamespaceEntry)[]
+      ? FallbackNamespaceEntry
+      : FallbackNamespace) &
+      DictionaryKeys
+  : never;
+
+/** Dot-paths of every fallback dictionary. */
+type FallbackDotPaths<Namespace = FallbackNamespaceKeys> =
+  Namespace extends DictionaryKeys ? ValidDotPathsFor<Namespace> : never;
+
+/** Dot-paths of every fallback dictionary, relative to `Prefix`. */
+type FallbackScopedDotPaths<
+  Prefix extends string,
+  Namespace = FallbackNamespaceKeys,
+> = Namespace extends DictionaryKeys
+  ? ScopedDotPaths<Namespace, Prefix>
+  : never;
+
+/** The fallback dictionaries holding the dot-path `P`. */
+type FallbackNamespaceHolding<
+  P,
+  Namespace = FallbackNamespaceKeys,
+> = Namespace extends DictionaryKeys
+  ? P extends ValidDotPathsFor<Namespace>
+    ? Namespace
+    : never
+  : never;
+
+/**
+ * The dictionary serving dot-path `P` for a `t()` bound to `N`: `N` when it
+ * declares the path, otherwise the fallback dictionary that does.
+ */
+export type ResolvedNamespace<N extends DictionaryKeys, P> =
+  P extends ValidDotPathsFor<N> ? N : FallbackNamespaceHolding<P>;
+
+/**
+ * The dot-paths a `t()` bound to `N` accepts: its own, then the fallback
+ * dictionaries' ones.
+ */
+export type TranslationKey<N extends DictionaryKeys> =
+  | ValidDotPathsFor<N>
+  | FallbackDotPaths;
 
 /**
  * The interpreter-resolved content type at dot-path `P` of dictionary `N` —
@@ -31,41 +91,49 @@ export type ScopedDotPaths<N extends DictionaryKeys, Prefix extends string> =
 /**
  * Fully-typed i18next `t()` bound to the dictionary namespace `N`.
  *
- * Keys are validated against the dictionary's dot-paths; the return type is
- * resolved from the content at that path. With `returnObjects: true` the raw
- * content subtree is returned instead of a string.
+ * Keys are validated against the dictionary's dot-paths, plus the declared
+ * fallback dictionaries' ones ({@link FallbackNamespaceKeys}); the return type
+ * is resolved from the content at that path. With `returnObjects: true` the
+ * raw content subtree is returned instead of a string.
  */
 export type TypedTFunction<N extends DictionaryKeys> = {
   /** Returns the raw content subtree at `key` (i18next `returnObjects`). */
-  <P extends ValidDotPathsFor<N>>(
+  <P extends TranslationKey<N>>(
     key: P | P[],
     options: TOptions & { returnObjects: true }
-  ): ContentAtPath<N, P>;
+  ): ContentAtPath<ResolvedNamespace<N, P> & DictionaryKeys, P>;
   /** Translate a key, with optional default value and interpolation options. */
-  <P extends ValidDotPathsFor<N>>(
+  <P extends TranslationKey<N>>(
     key: P | P[],
     optionsOrDefaultValue?: TOptions | string,
     extraOptions?: TOptions
-  ): TranslatedValue<N, P>;
+  ): TranslatedValue<ResolvedNamespace<N, P> & DictionaryKeys, P>;
 };
 
 /**
  * Fully-typed i18next `t()` bound to the dictionary namespace `N` and the key
- * prefix `Prefix`: keys are relative dot-paths under the prefix, and return
- * types are resolved against the absolute path in the dictionary.
+ * prefix `Prefix`: keys are relative dot-paths under the prefix (in `N` or a
+ * declared fallback dictionary), and return types are resolved against the
+ * absolute path in the dictionary serving it.
  */
 export type ScopedTFunction<N extends DictionaryKeys, Prefix extends string> = {
   /** Returns the raw content subtree at `key` (i18next `returnObjects`). */
-  <P extends ScopedDotPaths<N, Prefix>>(
+  <P extends ScopedDotPaths<N, Prefix> | FallbackScopedDotPaths<Prefix>>(
     key: P | P[],
     options: TOptions & { returnObjects: true }
-  ): ContentAtPath<N, `${Prefix}.${P}`>;
+  ): ContentAtPath<
+    ResolvedNamespace<N, `${Prefix}.${P}`> & DictionaryKeys,
+    `${Prefix}.${P}`
+  >;
   /** Translate a scoped key, with optional default value and options. */
-  <P extends ScopedDotPaths<N, Prefix>>(
+  <P extends ScopedDotPaths<N, Prefix> | FallbackScopedDotPaths<Prefix>>(
     key: P | P[],
     optionsOrDefaultValue?: TOptions | string,
     extraOptions?: TOptions
-  ): TranslatedValue<N, `${Prefix}.${P}`>;
+  ): TranslatedValue<
+    ResolvedNamespace<N, `${Prefix}.${P}`> & DictionaryKeys,
+    `${Prefix}.${P}`
+  >;
 };
 
 /**

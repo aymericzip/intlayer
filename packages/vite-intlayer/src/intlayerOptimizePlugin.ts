@@ -5,10 +5,12 @@ import {
   buildNestedRenameMapFromContent,
   buildUsageCheckRegex,
   type CallerDescriptor,
+  getDictionaryFieldNames,
   getNestedRenameEntryAtPath,
   INTLAYER_USAGE_REGEX,
   optimizeSourceFile,
   type PruneContext,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
   SOURCE_FILE_REGEX,
 } from '@intlayer/babel';
@@ -419,6 +421,16 @@ export const intlayerOptimize = async (
             pruneContext,
             nestedDictionaryReferences
           );
+
+          // A compat key its namespace lacks may be served by a fallback
+          // namespace (i18next `fallbackNS`): keep that field wherever it is
+          // declared — also before the rename maps, which must skip it.
+          if (compatCallers?.length) {
+            preserveFallbackNamespaceFields(
+              pruneContext,
+              getDictionaryFieldNames(Object.values(dictionaries))
+            );
+          }
 
           // Phase 3: Warn about untracked bindings (plain variable assignments)
           for (const [

@@ -20,10 +20,13 @@ import {
 import {
   type CompatCallerConfig,
   createPruneContext,
+  type DictionaryFieldNames,
   makeUsageAnalyzerBabelPlugin,
   type NestedRenameMap,
   type PruneContext,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
+  readTopLevelFieldNames,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks } from './extractScriptBlocks';
 import {
@@ -103,6 +106,14 @@ export type PurgePluginOptions = {
    * names, so they must survive purging and must never be renamed.
    */
   nestedDictionaryReferences?: Map<string, NestedFieldReferences>;
+
+  /**
+   * Top-level field names of every dictionary. With compat callers, a field
+   * a `t()` key reads but its namespace lacks may be served by a fallback
+   * namespace (i18next `fallbackNS`), so it is kept in every dictionary
+   * declaring it.
+   */
+  dictionaryFieldNames?: DictionaryFieldNames;
 
   /**
    * Per-dictionary import-mode overrides, keyed by dictionary `key`.
@@ -602,23 +613,6 @@ const buildRenameMapsSynchronously = (
 // ── Dictionary file writing ───────────────────────────────────────────────────
 
 /**
- * Names of the top-level content fields of a compiled dictionary, whatever
- * shape its `content` uses.  Used to report which fields the purge removed.
- */
-const readContentFieldNames = (content: unknown): string[] => {
-  // Shape A – fields live inside each locale object.
-  if (isTranslationNode(content)) {
-    const firstLocaleValue = Object.values(content.translation)[0];
-    return isPlainRecord(firstLocaleValue) ? Object.keys(firstLocaleValue) : [];
-  }
-
-  // Shape B / dynamic – flat content record.
-  if (isPlainRecord(content)) return Object.keys(content);
-
-  return [];
-};
-
-/**
  * Running totals of the purge, reported once the whole pipeline is done.
  */
 type PurgeStats = {
@@ -690,11 +684,12 @@ const processDictionaryFile = (
           ? pruneStaticDictionaryContent
           : pruneDynamicDictionaryContent;
       const isQualifiedGroup = isQualifiedGroupJson(parsedDict);
-      const originalFieldNames = readContentFieldNames(
-        isQualifiedGroup
-          ? Object.values(parsedDict.content)[0]
-          : parsedDict.content
-      );
+      const originalFieldNames =
+        readTopLevelFieldNames(
+          isQualifiedGroup
+            ? Object.values(parsedDict.content)[0]
+            : parsedDict.content
+        ) ?? [];
       const { prunedDictionary, wasRecognised } = isQualifiedGroup
         ? pruneQualifiedGroupContent(
             parsedDict,
@@ -952,6 +947,7 @@ export const runIntlayerPurgePipeline = (
     componentFilesList,
     dictionaryKeyToImportModeMap,
     nestedDictionaryReferences,
+    dictionaryFieldNames,
     compatCallers,
     logConfig,
   } = options;
@@ -990,6 +986,12 @@ export const runIntlayerPurgePipeline = (
   // maps are built so nest targets are excluded from field renaming.
   if (nestedDictionaryReferences) {
     preserveNestedDictionaryFields(pruneContext, nestedDictionaryReferences);
+  }
+
+  // Phase 1.55: Keep fields compat keys may reach through a fallback
+  // namespace — also before the rename maps, which must skip them.
+  if (compatCallers?.length && dictionaryFieldNames) {
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
   }
 
   // Phase 1.6: Warn about the dictionaries the analysis could not follow.

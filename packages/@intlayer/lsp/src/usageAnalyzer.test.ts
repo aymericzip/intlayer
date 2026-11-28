@@ -776,3 +776,93 @@ describe('editor-only usages', () => {
     expect(summarize(text)).toContainEqual(['contact', 'form.name']);
   });
 });
+
+describe('aliased caller imports', () => {
+  it('resolves an aliased next-i18next useTranslation', () => {
+    const text = [
+      `import { useTranslation as useNext } from 'next-i18next';`,
+      `const { t } = useNext('app');`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toMatchObject([
+      { dictionaryKey: 'app', kind: 'namespace', callerName: 'useTranslation' },
+      {
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        kind: 'call',
+        library: 'react-i18next',
+        moduleSource: 'next-i18next',
+      },
+    ]);
+  });
+
+  it('resolves an aliased useIntlayer and an aliased <Trans>', () => {
+    const text = [
+      `import { useIntlayer as useContent } from 'react-intlayer';`,
+      `import { Trans as T } from 'react-i18next';`,
+      `const content = useContent('home');`,
+      `content.title;`,
+      `const element = <T ns="home" i18nKey="subtitle" />;`,
+    ].join('\n');
+
+    expect(
+      collectMessageUsages(text).filter((usage) => usage.kind !== 'namespace')
+    ).toMatchObject([
+      { dictionaryKey: 'home', fieldPath: ['title'], kind: 'member' },
+      { dictionaryKey: 'home', fieldPath: ['subtitle'], kind: 'jsx' },
+    ]);
+  });
+
+  it('ignores an alias imported from an unrelated module', () => {
+    const text = [
+      `import { useTranslation as useT } from 'some-other-library';`,
+      `const { t } = useT('app');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toEqual([]);
+  });
+
+  it('reports an aliased namespace argument', () => {
+    const text = [
+      `import { useTranslation as useNext } from 'next-i18next';`,
+      `useNext('app');`,
+    ].join('\n');
+
+    expect(collectNamespaceReferences(text)).toMatchObject([
+      { dictionaryKey: 'app', callerName: 'useTranslation' },
+    ]);
+  });
+});
+
+describe('namespace taken from the message id', () => {
+  it('flags root-scope translator calls', () => {
+    const text = [
+      `import { useTranslation } from 'react-i18next';`,
+      `const { t } = useTranslation();`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toMatchObject([
+      {
+        dictionaryKey: 'actions',
+        fieldPath: ['save'],
+        isNamespaceFromMessageId: true,
+      },
+    ]);
+  });
+
+  it('leaves declared namespaces unflagged', () => {
+    const text = [
+      `import { useTranslation } from 'react-i18next';`,
+      `const { t } = useTranslation('app');`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    const callUsage = collectMessageUsages(text).find(
+      (usage) => usage.kind === 'call'
+    );
+
+    expect(callUsage?.isNamespaceFromMessageId).toBeUndefined();
+  });
+});

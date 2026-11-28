@@ -1,6 +1,10 @@
 'use client';
 
-import type { ScopedTFunction, TypedTFunction } from '@intlayer/i18next';
+import {
+  type ScopedTFunction,
+  type TypedTFunction,
+  toNamespaceList,
+} from '@intlayer/i18next';
 import type {
   DictionaryKeys,
   LocalesValues,
@@ -12,6 +16,7 @@ import {
   createTranslationApi,
   type TypedTranslationResult,
 } from './createTranslationApi';
+import { getI18n } from './globalI18n';
 
 /**
  * Overload set for {@link useTranslation}: with a `keyPrefix` option the
@@ -55,9 +60,13 @@ const useTranslationImplementation = (
   ns?: string | string[],
   options?: UseTranslationOptions<string>
 ) => {
+  // Without a namespace, react-i18next uses the registered instance's
+  // `defaultNS` (`common` under next-i18next), then i18next's `translation`.
+  const defaultNamespace =
+    toNamespaceList(getI18n()?.options?.defaultNS)[0] ?? 'translation';
   const namespace = Array.isArray(ns)
-    ? (ns[0] ?? 'translation')
-    : (ns ?? 'translation');
+    ? (ns[0] ?? defaultNamespace)
+    : (ns ?? defaultNamespace);
 
   const { locale, setLocale, availableLocales } = useLocale();
 

@@ -1,12 +1,19 @@
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
+import {
+  I18NEXT_CALLERS,
+  REACT_I18NEXT_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
 import { runOnce } from '@intlayer/engine/utils';
 import type { NextConfig } from 'next';
 import { withIntlayer } from 'next-intlayer/server';
+import {
+  NEXT_I18NEXT_CONFIG_ENV_KEY,
+  readNextI18nextRuntimeOptions,
+} from './readNextI18nextConfig';
 
 /**
  * `require` that works in both the CJS and ESM builds of this plugin.
@@ -95,8 +102,15 @@ const toTurbopackAlias = (absolutePath: string): string =>
  * A Next.js plugin for next-i18next compat that wraps next-intlayer's plugin
  * and configures resolve aliases so `next-i18next` imports are served by
  * `@intlayer/next-i18next`.
+ *
+ * The i18next options of `next-i18next.config.js` the runtime needs (e.g.
+ * `fallbackNS`) are inlined through `env`, so pages honor them without
+ * passing the config to `appWithTranslation` or `serverSideTranslations`.
+ *
+ * @param i18nConfigPath - Path of the next-i18next config; defaults to
+ * `I18NEXT_DEFAULT_CONFIG_PATH`, then `./next-i18next.config.js`.
  */
-export const createNextI18nPlugin = (_i18nPath?: string) => {
+export const createNextI18nPlugin = (i18nConfigPath?: string) => {
   return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
     const intlayerConfig = getConfiguration();
     const appLogger = getAppLogger(intlayerConfig);
@@ -124,6 +138,16 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
         cacheTimeoutMs: 1000 * 60 * 60, // 1 hour
       }
     );
+
+    let runtimeI18nextOptions: Record<string, unknown> | undefined;
+    try {
+      runtimeI18nextOptions = readNextI18nextRuntimeOptions(i18nConfigPath);
+    } catch (error) {
+      appLogger(
+        `${colorize('next-i18next.config', ANSIColors.CYAN)} could not be loaded, its options are ignored: ${String(error)}`,
+        { level: 'warn' }
+      );
+    }
 
     const customWebpack = nextConfig.webpack;
 
@@ -165,6 +189,12 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
     const mergedConfig: NextConfig = {
       ...nextConfig,
       ...aliasConfig,
+      env: {
+        ...nextConfig.env,
+        ...(runtimeI18nextOptions && {
+          [NEXT_I18NEXT_CONFIG_ENV_KEY]: JSON.stringify(runtimeI18nextOptions),
+        }),
+      },
       turbopack: {
         ...(nextConfig.turbopack ?? {}),
         resolveAlias: {
@@ -174,8 +204,9 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
       },
     };
 
+    // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
     return await withIntlayer(mergedConfig, {
-      compatCallers: REACT_I18NEXT_CALLERS,
+      compatCallers: [...REACT_I18NEXT_CALLERS, ...I18NEXT_CALLERS],
     });
   };
 };

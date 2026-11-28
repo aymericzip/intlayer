@@ -13,6 +13,8 @@ interface IntlayerOrigin {
   moduleSource: string | null;
   /** Caller library, e.g. `'vue-i18n'` — drives the catalog fallbacks. */
   library?: string;
+  /** `dictionaryKey` is the first message-id segment, not a namespace. */
+  isNamespaceFromMessageId?: boolean;
 }
 
 /**
@@ -56,6 +58,7 @@ export const resolveIntlayerPath = async (
         fieldPath: usage.fieldPath,
         moduleSource: usage.moduleSource ?? null,
         library: usage.library,
+        isNamespaceFromMessageId: usage.isNamespaceFromMessageId,
       };
     }
 

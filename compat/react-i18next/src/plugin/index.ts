@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
+import {
+  I18NEXT_CALLERS,
+  REACT_I18NEXT_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -43,9 +46,11 @@ export const reactI18nextVitePlugin = (
 
   const basePlugins = intlayer({
     ...options,
+    // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
     compatCallers: [
       ...(options?.compatCallers ?? []),
       ...REACT_I18NEXT_CALLERS,
+      ...I18NEXT_CALLERS,
     ],
   });
 

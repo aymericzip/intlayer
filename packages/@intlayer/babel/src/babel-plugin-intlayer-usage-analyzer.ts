@@ -22,12 +22,16 @@ export {
 // split into `pruneContext` / `analyzeContentUsage` / `compat/*` modules.
 export {
   createPruneContext,
+  type DictionaryFieldNames,
   type DictionaryFieldUsage,
+  getDictionaryFieldNames,
   type NestedRenameEntry,
   type NestedRenameMap,
   type OpaqueFieldOccurrence,
   type PruneContext,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
+  readTopLevelFieldNames,
 } from './pruneContext';
 export { unwrapAwait } from './staticAstReaders';
 

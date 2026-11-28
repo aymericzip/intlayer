@@ -1,6 +1,7 @@
 import { join, relative, resolve } from 'node:path';
 import {
   type CallerDescriptor,
+  requiresDictionaryRegistry,
   toSwcExtraCallers,
 } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
@@ -435,7 +436,12 @@ const getPruneConfig = ({
             fetchDictionariesEntryPath,
             importMode,
             filesList,
-            replaceDictionaryEntry: true,
+            // Compat call sites the plugin cannot bind (`<Trans>`, `ns:` keys,
+            // fallback namespaces, `i18n.t`) read the runtime registry, so it
+            // is only emptied when no such caller was injected.
+            replaceDictionaryEntry: !requiresDictionaryRegistry(
+              compatCallers ?? []
+            ),
             nestingDictionaryKeys,
             dictionaryModeMap,
             // Compat adapters reach the Wasm plugin as descriptors serialised

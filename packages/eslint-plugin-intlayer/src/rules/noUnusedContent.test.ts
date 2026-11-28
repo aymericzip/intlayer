@@ -112,6 +112,42 @@ writeProjectFile(
   `
 );
 
+// An i18next namespace reading `actions.save`, which only another dictionary
+// declares: with `fallbackNS`, i18next resolves it from that one. `title` is
+// declared by the namespace itself, so it never falls back.
+writeProjectFile(
+  'src/FallbackComponent.tsx',
+  `
+    import { useTranslation } from 'react-i18next';
+
+    export const FallbackComponent = () => {
+      const { t } = useTranslation('fallback-app');
+
+      return t('actions.save') + t('title');
+    };
+  `
+);
+writeProjectFile(
+  '.intlayer/unmerged_dictionary/fallback-app.json',
+  JSON.stringify([
+    { key: 'fallback-app', locale: 'en', content: { title: 'Dashboard' } },
+  ])
+);
+
+// A namespace never built: its reads cannot be checked, so they are kept.
+writeProjectFile(
+  'src/UnbuiltNamespaceComponent.tsx',
+  `
+    import { useTranslation } from 'react-i18next';
+
+    export const UnbuiltNamespaceComponent = () => {
+      const { t } = useTranslation('unbuilt-namespace');
+
+      return t('greeting');
+    };
+  `
+);
+
 // Build output the duplicate report reads.
 writeProjectFile(
   '.intlayer/unmerged_dictionary/duplicated.json',
@@ -216,6 +252,39 @@ ruleTester.run('no-unused-content', noUnusedContent, {
       `,
     },
     {
+      name: 'a dictionary read only through an i18next fallback namespace',
+      filename: contentFile('fallback-common.content.ts'),
+      options: [...options],
+      code: `
+        export default {
+          key: 'fallback-common',
+          content: { actions: { save: t({ en: 'Save' }) } },
+        };
+      `,
+    },
+    {
+      name: 'a fallback key held inside a translation node',
+      filename: contentFile('fallback-common.content.ts'),
+      options: [...options],
+      code: `
+        export default {
+          key: 'fallback-common',
+          content: { actions: t({ en: { save: 'Save' } }) },
+        };
+      `,
+    },
+    {
+      name: 'a key read from a namespace with no build output may fall back',
+      filename: contentFile('fallback-greeting.content.ts'),
+      options: [...options],
+      code: `
+        export default {
+          key: 'fallback-greeting',
+          content: { greeting: t({ en: 'Hello' }) },
+        };
+      `,
+    },
+    {
       name: 'a source file is not a content declaration',
       filename: SOURCE_FILENAME,
       options: [...options],
@@ -310,6 +379,33 @@ ruleTester.run('no-unused-content', noUnusedContent, {
         {
           messageId: 'unusedField',
           data: { fieldPath: 'hero', dictionaryKey: 'used' },
+        },
+      ],
+    },
+    {
+      name: 'fallback reads cover only keys their namespace does not declare',
+      filename: contentFile('fallback-common.content.ts'),
+      options: [...options],
+      code: `
+        export default {
+          key: 'fallback-common',
+          content: {
+            title: t({ en: 'Common title' }),
+            actions: { save: t({ en: 'Save' }), delete: t({ en: 'Delete' }) },
+          },
+        };
+      `,
+      errors: [
+        {
+          messageId: 'unusedField',
+          data: { fieldPath: 'title', dictionaryKey: 'fallback-common' },
+        },
+        {
+          messageId: 'unusedField',
+          data: {
+            fieldPath: 'actions.delete',
+            dictionaryKey: 'fallback-common',
+          },
         },
       ],
     },

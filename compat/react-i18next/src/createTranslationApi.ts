@@ -4,7 +4,6 @@ import {
   getInterpolationValues,
   resolveTranslation,
   type TypedTFunction,
-  toNamespaceList,
 } from '@intlayer/i18next';
 import type {
   DictionaryKeys,
@@ -106,7 +105,7 @@ export const createTranslationApi = ({
   translate: TranslateFunction;
   i18n: I18nFacade;
 } => {
-  const fallbackNamespaces = toNamespaceList(getI18n()?.options?.fallbackNS);
+  const fallbackNamespaces = getI18n()?.options?.fallbackNS;
 
   const resolveSingleKey = (
     key: string,

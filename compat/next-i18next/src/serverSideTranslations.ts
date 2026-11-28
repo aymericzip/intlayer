@@ -1,6 +1,10 @@
 import { log } from '@intlayer/config/built';
 import { CYAN } from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import {
+  applyNextI18nextConfig,
+  type NextI18nextConfig,
+} from './nextI18nextConfig';
 
 /**
  * Drop-in replacement for next-i18next's `serverSideTranslations`.
@@ -10,14 +14,16 @@ import { colorize, getAppLogger } from '@intlayer/config/logger';
  *
  * With Intlayer all dictionaries are compiled at build time so no runtime
  * loading is needed. This function returns the minimal shape expected by
- * `appWithTranslation` / `useTranslation` for drop-in compatibility.
+ * `appWithTranslation` / `useTranslation` for drop-in compatibility, and
+ * applies the config server-side (e.g. its `fallbackNS`).
  *
  * @deprecated serverSideTranslations has no use case with intlayer.
  * Dictionaries are compiled at build time and loaded automatically.
  *
  * @param locale - The active locale (e.g. from `getStaticProps` context).
  * @param namespacesRequired - Namespace list; recorded but not loaded.
- * @param configOverride - Config override; recorded but not applied.
+ * @param configOverride - Config override; applied and serialized for the
+ * client. Without it, `next-i18next.config.js` read at build time applies.
  *
  * @example
  * ```ts
@@ -39,6 +45,8 @@ export const serverSideTranslations = async (
       `${colorize('serverSideTranslations', CYAN)} has no use case with intlayer. Dictionaries are compiled at build time and loaded automatically under the hood.`
     );
   }
+
+  applyNextI18nextConfig(configOverride as NextI18nextConfig | undefined);
 
   return {
     _nextI18Next: {

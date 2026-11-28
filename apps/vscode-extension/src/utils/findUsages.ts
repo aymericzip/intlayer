@@ -4,6 +4,10 @@ import {
   collectCompilerTextFields,
   collectMessageUsages,
   findCompilerTextMatches,
+  getFallbackNamespaceUsages,
+  isFallbackNamespaceLibrary,
+  type MessageUsage,
+  mayReadFallbackNamespaces,
   resolveComponentFilePath,
 } from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
@@ -111,13 +115,32 @@ const FILE_READ_CONCURRENCY = 10;
 
 /**
  * Every source file of the project using `dictionaryKey`, with the fields it
- * reads. Scans the files matched by the build traverse / compiler patterns.
+ * reads — including keys read through i18next's `fallbackNS` (missing from the
+ * namespace they name, declared in `dictionaryKey`). Scans the files matched
+ * by the build traverse / compiler patterns.
  */
 export const findUsagesOfDictionary = async (
   projectDir: string,
   dictionaryKey: string
 ): Promise<UsageLocation[]> => {
   const relevantFiles = await listProjectSourceFiles(projectDir);
+  const configuration = await getCachedConfig(projectDir);
+
+  // Built dictionaries read during this scan by the fallback checks
+  const loadedDictionaries = new Map<string, Promise<Dictionary[]>>();
+  const loadDictionaries = (loadedKey: string): Promise<Dictionary[]> => {
+    let dictionaries = loadedDictionaries.get(loadedKey);
+
+    if (!dictionaries) {
+      dictionaries = getCachedUnmergedDictionaries(
+        configuration,
+        loadedKey
+      ).then((loaded) => loaded ?? []);
+      loadedDictionaries.set(loadedKey, dictionaries);
+    }
+
+    return dictionaries;
+  };
 
   const usageLocations: UsageLocation[] = [];
 
@@ -126,15 +149,29 @@ export const findUsagesOfDictionary = async (
       const text = new TextDecoder('utf-8').decode(
         await workspace.fs.readFile(fileUri)
       );
+      const mayReadThroughFallback = mayReadFallbackNamespaces(text);
 
       // Cheap pre-filter before parsing
-      if (!text.includes(dictionaryKey)) return;
+      if (!text.includes(dictionaryKey) && !mayReadThroughFallback) return;
 
       const scriptContent = await extractScriptContentWithAngularTemplate(
         text,
         fileUri
       );
-      const fileUsage = analyzeFileForUsages(scriptContent, dictionaryKey);
+      const messageUsages = collectMessageUsages(scriptContent);
+      const fallbackUsages = mayReadThroughFallback
+        ? await getFallbackNamespaceUsages(
+            messageUsages,
+            dictionaryKey,
+            loadDictionaries
+          )
+        : [];
+      const fileUsage = analyzeFileForUsages(
+        scriptContent,
+        dictionaryKey,
+        messageUsages,
+        fallbackUsages
+      );
 
       if (fileUsage) {
         usageLocations.push({ uri: fileUri, ...fileUsage });
@@ -305,18 +342,25 @@ const analyzeCompilerTextUsages = (
  *    translator functions that may be forwarded or used in templates)
  *  - `__UNTRACKED__` when the dictionary is referenced without any
  *    trackable binding (e.g. `getIntlayer('key') as Section`)
+ *
+ * @param messageUsages - Every usage of the file.
+ * @param fallbackUsages - Usages re-targeted at `targetKey` because their key
+ * is only declared there (i18next `fallbackNS`).
  */
 const analyzeFileForUsages = (
   scriptContent: string,
-  targetKey: string
+  targetKey: string,
+  messageUsages: MessageUsage[],
+  fallbackUsages: MessageUsage[]
 ): {
   range: Range;
   keysUsed: Set<string>;
   keyLocations: Map<string, Range[]>;
 } | null => {
-  const usages = collectMessageUsages(scriptContent).filter(
-    (usage) => usage.dictionaryKey === targetKey
-  );
+  const usages = [
+    ...messageUsages.filter((usage) => usage.dictionaryKey === targetKey),
+    ...fallbackUsages,
+  ].sort((first, second) => first.start - second.start);
 
   if (usages.length === 0) return null;
 
@@ -372,13 +416,26 @@ const analyzeFileForUsages = (
     addLocation(usage.fieldPath.join('.'), start, end);
   }
 
-  const bindings = collectCallerBindings(scriptContent).filter(
+  const fileBindings = collectCallerBindings(scriptContent);
+  const bindings = fileBindings.filter(
     (binding) => binding.dictionaryKey === targetKey
   );
 
   // Translator functions (t) may be forwarded, called with dynamic keys or
-  // used inside stripped template regions — stay conservative.
-  if (bindings.some((binding) => binding.bindingKind === 'translator')) {
+  // used inside stripped template regions — stay conservative. The same holds
+  // for an i18next translator whose keys fall back to this dictionary.
+  const hasFallbackTranslator =
+    fallbackUsages.length > 0 &&
+    fileBindings.some(
+      (binding) =>
+        binding.bindingKind === 'translator' &&
+        isFallbackNamespaceLibrary(binding.library)
+    );
+
+  if (
+    hasFallbackTranslator ||
+    bindings.some((binding) => binding.bindingKind === 'translator')
+  ) {
     keysUsed.add(ALL_FIELDS_USED);
   }
 

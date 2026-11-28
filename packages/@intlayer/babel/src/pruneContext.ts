@@ -210,6 +210,140 @@ export const preserveNestedDictionaryFields = (
   }
 };
 
+/** Top-level field names per dictionary key, `null` for an unrecognised shape. */
+export type DictionaryFieldNames = Map<string, ReadonlySet<string> | null>;
+
+/** Separator of i18next's namespace-qualified keys (`common:actions.save`). */
+const NAMESPACE_SEPARATOR = ':';
+
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * Names of the top-level fields of a dictionary `content`, whatever shape it
+ * uses: a root translation node (fields inside each locale object) or a plain
+ * field record. Returns `null` when the shape is not recognised.
+ */
+export const readTopLevelFieldNames = (content: unknown): string[] | null => {
+  if (!isPlainRecord(content)) return null;
+
+  if (content.nodeType === 'translation') {
+    if (!isPlainRecord(content.translation)) return null;
+
+    const firstLocaleValue = Object.values(content.translation)[0];
+    return isPlainRecord(firstLocaleValue)
+      ? Object.keys(firstLocaleValue)
+      : null;
+  }
+
+  return Object.keys(content);
+};
+
+/**
+ * Reads the top-level field names of every dictionary. A qualified group
+ * (collection / variant, `content` keyed by entry id) contributes the fields
+ * of all its entries.
+ *
+ * @param dictionaries - Merged dictionaries, e.g. from `getDictionaries()`.
+ */
+export const getDictionaryFieldNames = (
+  dictionaries: readonly { key: string; content?: unknown }[]
+): DictionaryFieldNames => {
+  const dictionaryFieldNames: DictionaryFieldNames = new Map();
+
+  for (const dictionary of dictionaries) {
+    const isQualifiedGroup =
+      Array.isArray(
+        (dictionary as { qualifierTypes?: unknown }).qualifierTypes
+      ) && isPlainRecord(dictionary.content);
+
+    const contents = isQualifiedGroup
+      ? Object.values(dictionary.content as Record<string, unknown>)
+      : [dictionary.content];
+
+    const fieldNames = new Set<string>();
+    let isRecognised = true;
+
+    for (const content of contents) {
+      const contentFieldNames = readTopLevelFieldNames(content);
+      if (!contentFieldNames) {
+        isRecognised = false;
+        break;
+      }
+      for (const fieldName of contentFieldNames) fieldNames.add(fieldName);
+    }
+
+    dictionaryFieldNames.set(dictionary.key, isRecognised ? fieldNames : null);
+  }
+
+  return dictionaryFieldNames;
+};
+
+/**
+ * Keeps the fields a compat translation key may reach through another
+ * namespace than the one it was called with.
+ *
+ * i18next resolves a key missing from its namespace in the runtime
+ * `fallbackNS` (and an `ns:`-prefixed key in that namespace), which the build
+ * cannot read. A recorded field absent from the dictionary it was recorded
+ * against is therefore an orphan: it is added to the usage of every
+ * dictionary declaring it, so purge keeps it wherever the runtime may look.
+ * Those dictionaries also skip field renaming, since the runtime reads them
+ * through string paths.
+ *
+ * @param pruneContext - Shared analysis state to update in place.
+ * @param dictionaryFieldNames - Top-level field names of every dictionary,
+ *   from {@link getDictionaryFieldNames}.
+ */
+export const preserveFallbackNamespaceFields = (
+  pruneContext: PruneContext,
+  dictionaryFieldNames: DictionaryFieldNames
+): void => {
+  const orphanFieldNames = new Set<string>();
+
+  for (const [
+    dictionaryKey,
+    fieldUsage,
+  ] of pruneContext.dictionaryKeyToFieldUsageMap) {
+    if (fieldUsage === 'all') continue;
+
+    const ownFieldNames = dictionaryFieldNames.get(dictionaryKey);
+
+    // Unrecognised shape: the analysis cannot tell what the dictionary holds.
+    if (ownFieldNames === null) continue;
+
+    for (const fieldName of fieldUsage) {
+      if (ownFieldNames?.has(fieldName)) continue;
+
+      // `common:actions` reads `actions` from another namespace
+      orphanFieldNames.add(
+        fieldName.slice(fieldName.indexOf(NAMESPACE_SEPARATOR) + 1)
+      );
+    }
+  }
+
+  if (orphanFieldNames.size === 0) return;
+
+  for (const [dictionaryKey, fieldNames] of dictionaryFieldNames) {
+    if (!fieldNames) continue;
+
+    const servedOrphanFieldNames = [...orphanFieldNames].filter((fieldName) =>
+      fieldNames.has(fieldName)
+    );
+    if (servedOrphanFieldNames.length === 0) continue;
+
+    pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+
+    const fieldUsage =
+      pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+
+    // No usage entry: never pruned. `'all'`: nothing to add.
+    if (!(fieldUsage instanceof Set)) continue;
+
+    for (const fieldName of servedOrphanFieldNames) fieldUsage.add(fieldName);
+  }
+};
+
 /**
  * Records the usage of a specific dictionary key's fields into `pruneContext`.
  * Merges with any previously recorded usage for the same key.

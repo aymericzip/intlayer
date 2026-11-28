@@ -3,13 +3,14 @@ import { isAbsolute, join } from 'node:path';
 import {
   findFieldDeclaration,
   type ResolvedDictionaryTarget,
-  resolveDictionaryTarget,
+  resolveDictionaryTargets,
   type UsageTarget,
 } from '@intlayer/lsp/utils';
-import type { Dictionary } from '@intlayer/types';
+import type { Dictionary, IntlayerConfig } from '@intlayer/types';
 import { type DefinitionLink, Range, Uri } from 'vscode';
 import { dedupeDefinitionLinks } from './dedupeDefinitionLinks';
 import {
+  getAllCachedUnmergedDictionaries,
   getCachedConfig,
   getCachedDictionary,
   getCachedUnmergedDictionaries,
@@ -52,9 +53,42 @@ export const getMergedDictionarySourcePaths = async (
   );
 };
 
+/** Key of every built (unmerged) dictionary of the project. */
+export const listBuiltDictionaryKeys = async (
+  configuration: IntlayerConfig
+): Promise<string[]> => [
+  ...new Set(
+    (await getAllCachedUnmergedDictionaries(configuration)).map(
+      (dictionary) => dictionary.key
+    )
+  ),
+];
+
 /**
  * Match a usage against the project's built (unmerged) dictionaries, with the
- * compat adapters' fallbacks — whole-file `index` catalog, flat dotted keys.
+ * compat adapters' fallbacks — whole-file `index` catalog, flat dotted keys,
+ * and the other dictionaries i18next reaches through `fallbackNS`.
+ *
+ * @param projectDir - Project root holding the intlayer configuration.
+ * @param target - Dictionary key + field path read from the source.
+ * @returns Every match, own namespace first.
+ */
+export const resolveProjectTargets = async (
+  projectDir: string,
+  target: UsageTarget
+): Promise<ResolvedDictionaryTarget<Dictionary>[]> => {
+  const configuration = await getCachedConfig(projectDir);
+
+  return resolveDictionaryTargets(
+    target,
+    (dictionaryKey) =>
+      getCachedUnmergedDictionaries(configuration, dictionaryKey),
+    () => listBuiltDictionaryKeys(configuration)
+  );
+};
+
+/**
+ * The best match of {@link resolveProjectTargets}.
  *
  * @param projectDir - Project root holding the intlayer configuration.
  * @param target - Dictionary key + field path read from the source.
@@ -62,13 +96,8 @@ export const getMergedDictionarySourcePaths = async (
 export const resolveProjectTarget = async (
   projectDir: string,
   target: UsageTarget
-): Promise<ResolvedDictionaryTarget<Dictionary> | null> => {
-  const configuration = await getCachedConfig(projectDir);
-
-  return resolveDictionaryTarget(target, (dictionaryKey) =>
-    getCachedUnmergedDictionaries(configuration, dictionaryKey)
-  );
-};
+): Promise<ResolvedDictionaryTarget<Dictionary> | null> =>
+  (await resolveProjectTargets(projectDir, target))[0] ?? null;
 
 /**
  * Definition links to where a dictionary field is declared in each of the
@@ -192,17 +221,20 @@ export const getRemoteDeclarationLinks = async (
   target: UsageTarget,
   originSelectionRange?: Range
 ): Promise<DefinitionLink[]> => {
-  const resolved = await resolveProjectTarget(projectDir, target);
+  const resolvedTargets = await resolveProjectTargets(projectDir, target);
+  const links = await Promise.all(
+    resolvedTargets.map((resolved) =>
+      createRemoteDeclarationLinks(projectDir, resolved, originSelectionRange)
+    )
+  );
 
-  return resolved
-    ? createRemoteDeclarationLinks(projectDir, resolved, originSelectionRange)
-    : [];
+  return links.flat();
 };
 
 /**
  * Definition links to every source file declaring a usage target (content
  * file, or one JSON catalog per locale), the default locale first, then the
- * preview of its remote dictionary, if any.
+ * preview of its remote dictionary, if any — for every matched dictionary.
  *
  * @param projectDir - Project root holding the intlayer configuration.
  * @param target - Dictionary key + field path read from the source.
@@ -213,10 +245,22 @@ export const getDeclarationLinks = async (
   target: UsageTarget,
   originSelectionRange?: Range
 ): Promise<DefinitionLink[]> => {
-  const resolved = await resolveProjectTarget(projectDir, target);
+  const resolvedTargets = await resolveProjectTargets(projectDir, target);
+  const links = await Promise.all(
+    resolvedTargets.map((resolved) =>
+      getResolvedTargetLinks(projectDir, resolved, originSelectionRange)
+    )
+  );
 
-  if (!resolved) return [];
+  return links.flat();
+};
 
+/** Definition links of one matched dictionary field. */
+const getResolvedTargetLinks = async (
+  projectDir: string,
+  resolved: ResolvedDictionaryTarget<Dictionary>,
+  originSelectionRange?: Range
+): Promise<DefinitionLink[]> => {
   const { internationalization } = await getCachedConfig(projectDir);
   const defaultLocale = internationalization?.defaultLocale;
   const isDefaultLocale = (dictionary: Dictionary) =>
