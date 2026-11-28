@@ -272,7 +272,7 @@ describe('prepared npm release', () => {
       'dist-tag',
       'add',
       `${packages[1].name}@${version}`,
-      'latest',
+      getDistTagFromVersion(version),
     ]);
   });
 
