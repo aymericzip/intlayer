@@ -12,15 +12,14 @@ import type {
   useSSR as _useSSR,
   withSSR as _withSSR,
 } from 'react-i18next';
+import { getI18n as getI18nImpl, setI18n as setI18nImpl } from './globalI18n';
 import {
   composeInitialProps as composeInitialPropsImpl,
   getDefaults as getDefaultsImpl,
-  getI18n as getI18nImpl,
   getInitialProps as getInitialPropsImpl,
   I18nContext as I18nContextImpl,
   nodesToString as nodesToStringImpl,
   setDefaults as setDefaultsImpl,
-  setI18n as setI18nImpl,
   Translation as TranslationImpl,
   useSSR as useSSRImpl,
   withSSR as withSSRImpl,

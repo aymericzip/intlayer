@@ -4,12 +4,14 @@ import {
   getInterpolationValues,
   resolveTranslation,
   type TypedTFunction,
+  toNamespaceList,
 } from '@intlayer/i18next';
 import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import type { TOptions } from 'i18next';
+import { getI18n } from './globalI18n';
 
 /** Untyped runtime `t()` produced by {@link createTranslationApi}. */
 export type TranslateFunction = (
@@ -89,7 +91,9 @@ export type CreateTranslationApiParams = {
  * namespace prefixes (`ns:key`), the `ns` option, plural suffixes
  * (`key_one`/`key_other` via `Intl.PluralRules`), context suffixes
  * (`key_male`), `$t()` nesting, `defaultValue` and `{{var}}` interpolation
- * are all supported.
+ * are all supported, as is the `fallbackNS` of the i18n instance registered
+ * through `initReactI18next`. Values are not HTML-escaped: React escapes
+ * rendered text already.
  */
 export const createTranslationApi = ({
   locale,
@@ -102,6 +106,8 @@ export const createTranslationApi = ({
   translate: TranslateFunction;
   i18n: I18nFacade;
 } => {
+  const fallbackNamespaces = toNamespaceList(getI18n()?.options?.fallbackNS);
+
   const resolveSingleKey = (
     key: string,
     translateOptions?: TOptions
@@ -111,6 +117,7 @@ export const createTranslationApi = ({
       namespace,
       key: keyPrefix ? `${keyPrefix}.${key}` : key,
       options: translateOptions,
+      fallbackNamespaces,
       dictionaryContent,
     });
 
@@ -161,6 +168,7 @@ export const createTranslationApi = ({
         namespace,
         key,
         options: existsOptions,
+        fallbackNamespaces,
         dictionaryContent,
       }) !== undefined,
     t: translate,
@@ -172,6 +180,7 @@ export const createTranslationApi = ({
           namespace: fixedNamespace ?? namespace,
           key,
           options: fixedOptions,
+          fallbackNamespaces,
           dictionaryContent:
             (language ?? locale) === locale &&
             (fixedNamespace ?? namespace) === namespace

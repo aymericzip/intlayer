@@ -20,10 +20,31 @@ import type {
 import {
   getInterpolationValues,
   resolveTranslation,
+  toNamespaceList,
 } from './resolveTranslation';
 import type { TypedGetFixedT } from './typedTranslation';
 
 type EventHandler = (...args: unknown[]) => void;
+
+/** i18next's namespace when neither `defaultNS` nor `ns` is configured. */
+const DEFAULT_NAMESPACE = 'translation';
+
+/**
+ * Fills `defaultNS` from `ns` the way i18next's `init()` does: a string `ns`
+ * becomes the default, an array gives its first entry unless it lists
+ * `translation`.
+ */
+const withDerivedDefaultNamespace = <T extends InitOptions>(options: T): T => {
+  if (
+    (options.defaultNS !== undefined && options.defaultNS !== null) ||
+    !options.ns ||
+    (Array.isArray(options.ns) && options.ns.includes(DEFAULT_NAMESPACE))
+  ) {
+    return options;
+  }
+
+  return { ...options, defaultNS: toNamespaceList(options.ns)[0] };
+};
 
 const warnIgnoredResources = (location: string) => {
   const appLogger = getAppLogger({ log });
@@ -41,15 +62,13 @@ export const createInstance: typeof _createInstance = (
 
   const config = internationalization;
 
-  let currentLanguage: string =
-    (instanceOptions.lng as string) ?? config?.defaultLocale ?? 'en';
+  /** `createInstance` options, with every later `init()` merged in. */
+  const currentOptions: InitOptions = withDerivedDefaultNamespace({
+    ...instanceOptions,
+  });
 
-  let defaultNS: string =
-    (instanceOptions.defaultNS as string) ??
-    (Array.isArray(instanceOptions.ns)
-      ? (instanceOptions.ns[0] as string)
-      : (instanceOptions.ns as string)) ??
-    'translation';
+  let currentLanguage: string =
+    (currentOptions.lng as string) ?? config?.defaultLocale ?? 'en';
 
   const listeners = new Map<string, Set<EventHandler>>();
   let initialized = false;
@@ -60,11 +79,22 @@ export const createInstance: typeof _createInstance = (
     });
   };
 
-  const getSeparators = () => ({
+  /** Configured default namespaces, else i18next's `translation`. */
+  const getDefaultNamespaces = (): string[] => {
+    const defaultNamespaces = toNamespaceList(currentOptions.defaultNS);
+    return defaultNamespaces.length > 0
+      ? defaultNamespaces
+      : [DEFAULT_NAMESPACE];
+  };
+
+  /** Instance-level lookup settings shared by `t`, `getFixedT` and `exists`. */
+  const getLookupOptions = () => ({
     keySeparator:
-      (instanceOptions.keySeparator as string | false | undefined) ?? '.',
+      (currentOptions.keySeparator as string | false | undefined) ?? '.',
     nsSeparator:
-      (instanceOptions.nsSeparator as string | false | undefined) ?? ':',
+      (currentOptions.nsSeparator as string | false | undefined) ?? ':',
+    fallbackNamespaces: toNamespaceList(currentOptions.fallbackNS),
+    escapeValue: currentOptions.interpolation?.escapeValue ?? true,
   });
 
   /**
@@ -74,19 +104,20 @@ export const createInstance: typeof _createInstance = (
    */
   const resolveKey = (
     lang: string,
-    ns: string,
+    ns: string | readonly string[],
     key: string,
     opts?: TOptions | string
   ): string => {
     const options =
       typeof opts === 'string' ? { defaultValue: opts } : (opts as TOptions);
+    const lookupOptions = getLookupOptions();
 
     const resolved = resolveTranslation({
       locale: lang as LocalesValues,
       namespace: ns,
       key,
       options,
-      ...getSeparators(),
+      ...lookupOptions,
     });
 
     if (resolved !== undefined) return resolved as string;
@@ -99,7 +130,7 @@ export const createInstance: typeof _createInstance = (
       // the build converts them — parsing them here would ship the parser.
       return resolveMessageNodeToString(
         defaultValue,
-        getInterpolationValues(options),
+        getInterpolationValues(options, lookupOptions.escapeValue),
         lang as LocalesValues
       );
     }
@@ -125,7 +156,9 @@ export const createInstance: typeof _createInstance = (
     isInitializing: false,
     initializedStoreOnce: false,
     initializedLanguageOnce: false,
-    options: instanceOptions,
+    get options() {
+      return currentOptions;
+    },
     modules: {} as I18nInterface['modules'],
     services: {} as I18nInterface['services'],
     store: {} as I18nInterface['store'],
@@ -139,12 +172,9 @@ export const createInstance: typeof _createInstance = (
       if (opts.resources !== undefined) {
         warnIgnoredResources('i18next.init');
       }
+      // i18next merges `init()` options over the `createInstance()` ones
+      Object.assign(currentOptions, withDerivedDefaultNamespace(opts));
       if (opts.lng) currentLanguage = opts.lng as string;
-      if (opts.defaultNS) defaultNS = opts.defaultNS as string;
-      else if (opts.ns)
-        defaultNS = Array.isArray(opts.ns)
-          ? (opts.ns[0] as string)
-          : (opts.ns as string);
       initialized = true;
       emit('initialized', opts);
       const t = instance.t.bind(instance);
@@ -168,13 +198,14 @@ export const createInstance: typeof _createInstance = (
       const keys: string[] = Array.isArray(key)
         ? (key as string[])
         : [String(key)];
+      const lookupOptions = getLookupOptions();
       for (const candidateKey of keys) {
         const result = resolveTranslation({
           locale: currentLanguage as LocalesValues,
-          namespace: defaultNS,
+          namespace: getDefaultNamespaces(),
           key: candidateKey,
           options,
-          ...getSeparators(),
+          ...lookupOptions,
         });
         if (result !== undefined) return result;
       }
@@ -187,7 +218,7 @@ export const createInstance: typeof _createInstance = (
         // the build converts them — parsing them here would ship the parser.
         return resolveMessageNodeToString(
           defaultValue,
-          getInterpolationValues(options),
+          getInterpolationValues(options, lookupOptions.escapeValue),
           currentLanguage as LocalesValues
         );
       }
@@ -212,10 +243,10 @@ export const createInstance: typeof _createInstance = (
       return (
         resolveTranslation({
           locale: currentLanguage as LocalesValues,
-          namespace: defaultNS,
+          namespace: getDefaultNamespaces(),
           key,
           options: options as TOptions,
-          ...getSeparators(),
+          ...getLookupOptions(),
         }) !== undefined
       );
     },
@@ -236,18 +267,21 @@ export const createInstance: typeof _createInstance = (
      */
     getFixedT: ((
       language: string | readonly string[] | null,
-      ns?: string | null,
+      ns?: string | readonly string[] | null,
       keyPrefix?: string
     ) => {
       const fixedLng = Array.isArray(language)
         ? ((language[0] as string) ?? currentLanguage)
         : ((language as string) ?? currentLanguage);
 
-      const fixedNS = ns ?? defaultNS;
-
       return (key: string, opts?: TOptions): string => {
         const fullKey = keyPrefix ? `${keyPrefix}.${key}` : key;
-        return resolveKey(fixedLng, fixedNS, fullKey, opts);
+        return resolveKey(
+          fixedLng,
+          ns ?? getDefaultNamespaces(),
+          fullKey,
+          opts
+        );
       };
     }) as TypedGetFixedT,
 
@@ -287,7 +321,7 @@ export const createInstance: typeof _createInstance = (
     },
 
     cloneInstance(opts?: Record<string, unknown>, _cb?: unknown) {
-      return createInstance({ ...instanceOptions, ...opts });
+      return createInstance({ ...currentOptions, ...opts });
     },
 
     dir(language?: string): 'ltr' | 'rtl' {
@@ -297,8 +331,8 @@ export const createInstance: typeof _createInstance = (
       return direction === 'rtl' ? 'rtl' : 'ltr';
     },
 
-    setDefaultNamespace(ns: string) {
-      defaultNS = ns;
+    setDefaultNamespace(ns: string | readonly string[]) {
+      currentOptions.defaultNS = ns;
     },
 
     hasLoadedNamespace(ns: string | readonly string[]): boolean {
@@ -342,7 +376,7 @@ export const createInstance: typeof _createInstance = (
 
     toJSON() {
       return {
-        options: instanceOptions,
+        options: currentOptions,
         store: {} as I18nInterface['store'],
         language: currentLanguage,
         languages: (config?.locales?.map(String) ?? [

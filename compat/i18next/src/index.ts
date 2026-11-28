@@ -22,6 +22,7 @@ export {
   getInterpolationValues,
   type ResolveTranslationParams,
   resolveTranslation,
+  toNamespaceList,
 } from './resolveTranslation';
 export type {
   ContentAtPath,

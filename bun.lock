@@ -633,6 +633,7 @@
         "vite-intlayer": "workspace:*",
       },
       "devDependencies": {
+        "@intlayer/dictionaries-entry": "workspace:*",
         "@types/node": "^26",
         "@types/react": "19.3.3",
         "@utils/compat-api-parity": "workspace:*",

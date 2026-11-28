@@ -19,6 +19,8 @@ vi.mock('@intlayer/dictionaries-entry', () => ({
     translation: {},
     custom: {},
     flatKeys: {},
+    app: {},
+    common: {},
   })),
 }));
 
@@ -41,6 +43,20 @@ vi.mock('@intlayer/core/interpreter', async (importOriginal) => ({
     if (ns === 'custom') {
       return {
         hello: 'Hello!',
+      };
+    }
+    if (ns === 'app') {
+      return {
+        title: 'Dashboard',
+        greeting: 'Hello {{name}}',
+        rawGreeting: 'Hello {{-name}}',
+        userGreeting: 'Hi {{user.name}}',
+      };
+    }
+    if (ns === 'common') {
+      return {
+        title: 'Common title',
+        actions: { save: 'Save' },
       };
     }
     if (ns === 'flatKeys') {
@@ -172,5 +188,127 @@ describe('i18next createInstance compatibility layer', () => {
     );
     expect(i18n.t('flatKeys:resultsTable.bundleSize')).toBe('Bundle Size');
     expect(i18n.t('flatKeys:hero.viewResults')).toBe('View Results');
+  });
+});
+
+describe('i18next createInstance fallbackNS', () => {
+  const options = {
+    lng: 'en',
+    ns: ['app', 'common'],
+    defaultNS: 'app',
+    fallbackNS: 'common',
+  };
+
+  it('resolves a key that only exists in the fallback namespace', async () => {
+    const i18n = createInstance(options);
+    await i18n.init(options);
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.exists('actions.save')).toBe(true);
+    expect(i18n.getFixedT(null, 'app')('actions.save')).toBe('Save');
+  });
+
+  it('accepts an array of fallback namespaces', async () => {
+    const i18n = createInstance({
+      ...options,
+      fallbackNS: ['custom', 'common'],
+    });
+    await i18n.init();
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.t('hello')).toBe('Hello!');
+  });
+
+  it('prefers the requested namespace over the fallback', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('title')).toBe('Dashboard');
+  });
+
+  it('applies the fallback after an `ns:` prefix and the `ns` option', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('custom:actions.save')).toBe('Save');
+    expect(i18n.t('actions.save', { ns: 'custom' })).toBe('Save');
+  });
+
+  it('reads fallbackNS passed to init() only', async () => {
+    const i18n = createInstance();
+    await i18n.init(options);
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.options.fallbackNS).toBe('common');
+  });
+
+  it('still echoes the key when no namespace has it', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('actions.delete')).toBe('actions.delete');
+  });
+});
+
+describe('i18next createInstance namespaces', () => {
+  it('tries every namespace of an `ns` option array', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('actions.save', { ns: ['app', 'common'] })).toBe('Save');
+  });
+
+  it('tries every namespace of a `defaultNS` array', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: ['app', 'common'] });
+    await i18n.init();
+
+    expect(i18n.t('actions.save')).toBe('Save');
+  });
+
+  it('derives the default namespace from the `ns` given to init()', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'translation' });
+    await i18n.init({ ns: 'custom' });
+
+    expect(i18n.t('hello')).toBe('Hello!');
+  });
+});
+
+describe('i18next createInstance escapeValue', () => {
+  const name = '<b>x</b>';
+
+  it('escapes interpolated values by default, like i18next', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('greeting', { name })).toBe('Hello &lt;b&gt;x&lt;/b&gt;');
+    expect(i18n.t('userGreeting', { user: { name: 'A & B' } })).toBe(
+      'Hi A &amp; B'
+    );
+    expect(i18n.t('missing', { defaultValue: 'Hi {{name}}', name })).toBe(
+      'Hi &lt;b&gt;x&lt;/b&gt;'
+    );
+  });
+
+  it('leaves `{{- name}}` placeholders unescaped', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('rawGreeting', { name })).toBe('Hello <b>x</b>');
+  });
+
+  it('does not escape with `interpolation.escapeValue: false`', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init({ interpolation: { escapeValue: false } });
+
+    expect(i18n.t('greeting', { name })).toBe('Hello <b>x</b>');
+  });
+
+  it('lets a t() call turn escaping off', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(
+      i18n.t('greeting', { name, interpolation: { escapeValue: false } })
+    ).toBe('Hello <b>x</b>');
   });
 });

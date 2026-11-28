@@ -42,7 +42,10 @@ vi.mock('@intlayer/core/interpreter', () => ({
   getIntlayer: vi.fn((ns: string, _lang: string) => registry[ns]),
 }));
 
-import { resolveTranslation } from './resolveTranslation';
+import {
+  getInterpolationValues,
+  resolveTranslation,
+} from './resolveTranslation';
 
 describe('resolveTranslation single-file (`index`) fallback', () => {
   it('resolves a default-namespace dot-path against the `index` dictionary', () => {
@@ -94,5 +97,84 @@ describe('resolveTranslation single-file (`index`) fallback', () => {
         key: 'login.unknownKey',
       })
     ).toBeUndefined();
+  });
+});
+
+describe('resolveTranslation fallback namespaces', () => {
+  it('skips unregistered fallback namespaces and resolves from the next one', () => {
+    expect(
+      resolveTranslation({
+        locale: 'en',
+        namespace: 'translation',
+        key: 'title',
+        fallbackNamespaces: ['missing', 'about'],
+      })
+    ).toBe('About us');
+  });
+
+  it('applies the fallback namespaces after an explicit `ns:` prefix', () => {
+    expect(
+      resolveTranslation({
+        locale: 'en',
+        namespace: 'translation',
+        key: 'missing:title',
+        fallbackNamespaces: ['about'],
+      })
+    ).toBe('About us');
+  });
+
+  it('never falls back to `index` for a fallback namespace', () => {
+    expect(
+      resolveTranslation({
+        locale: 'en',
+        namespace: 'about',
+        key: 'login.signIn',
+        fallbackNamespaces: ['translation'],
+      })
+    ).toBeUndefined();
+  });
+
+  it('tries every namespace of a default namespace list in order', () => {
+    expect(
+      resolveTranslation({
+        locale: 'en',
+        namespace: ['missing', 'about'],
+        key: 'title',
+      })
+    ).toBe('About us');
+  });
+});
+
+describe('getInterpolationValues', () => {
+  it('leaves values unescaped by default', () => {
+    expect(getInterpolationValues({ name: '<b>x</b>' })).toEqual({
+      name: '<b>x</b>',
+      '-name': '<b>x</b>',
+    });
+  });
+
+  it('escapes nested strings and keeps the raw value under `-name`', () => {
+    expect(
+      getInterpolationValues(
+        { user: { name: `Tom & "Jerry's"` }, tags: ['<a>'], count: 2 },
+        true
+      )
+    ).toEqual({
+      user: { name: 'Tom &amp; &quot;Jerry&#39;s&quot;' },
+      '-user': { name: `Tom & "Jerry's"` },
+      tags: ['&lt;a&gt;'],
+      '-tags': ['<a>'],
+      count: 2,
+      '-count': 2,
+    });
+  });
+
+  it('lets a per-call `interpolation.escapeValue` override the instance', () => {
+    expect(
+      getInterpolationValues(
+        { name: '<b>', interpolation: { escapeValue: false } },
+        true
+      ).name
+    ).toBe('<b>');
   });
 });

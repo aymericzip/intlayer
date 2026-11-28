@@ -1,5 +1,6 @@
 import type { initReactI18next as _initReactI18next } from 'react-i18next';
-import { setDefaults, setI18n } from './helpers';
+import { setI18n } from './globalI18n';
+import { setDefaults } from './helpers';
 
 /**
  * Drop-in for react-i18next's `initReactI18next` plugin.

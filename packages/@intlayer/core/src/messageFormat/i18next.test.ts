@@ -20,6 +20,15 @@ describe('i18next', () => {
       );
     });
 
+    it('should normalize unescaped interpolation to `{{-name}}`', () => {
+      expect(i18nextToIntlayerFormatter('Hello {{- name}}')).toEqual(
+        insert('Hello {{-name}}')
+      );
+      expect(i18nextToIntlayerFormatter('Hello {{-name}}!')).toEqual(
+        insert('Hello {{-name}}!')
+      );
+    });
+
     it('should transform ICU interpolation', () => {
       expect(i18nextToIntlayerFormatter('Hello {name}')).toEqual(
         insert('Hello {{name}}')

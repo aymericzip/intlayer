@@ -15,9 +15,10 @@ import type { TOptions } from 'i18next';
  * Shared i18next-dialect translation resolution.
  *
  * Implements the i18next lookup pipeline on top of intlayer dictionaries:
- * namespace prefix (`ns:key`), `ns` option override, plural suffixes
- * (`key_one`, `key_other`, …) via `Intl.PluralRules`, context suffixes
- * (`key_male`), `$t()` nesting, `defaultValue` and `{{var}}` interpolation.
+ * namespace prefix (`ns:key`), `ns` option override, fallback namespaces
+ * (`fallbackNS`), plural suffixes (`key_one`, `key_other`, …) via
+ * `Intl.PluralRules`, context suffixes (`key_male`), `$t()` nesting,
+ * `defaultValue` and `{{var}}` interpolation with optional value escaping.
  *
  * Used by `@intlayer/i18next` (instance `t`) and `@intlayer/react-i18next`
  * (`useTranslation`, `<Trans>`).
@@ -46,6 +47,62 @@ const CONTROL_OPTION_KEYS = new Set([
 
 /** Maximum `$t()` nesting recursion depth. */
 const MAX_NESTING_DEPTH = 5;
+
+/** Characters i18next replaces in interpolated values when `escapeValue` is on. */
+const HTML_ESCAPE_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * Prefix of i18next's unescaped placeholder. The build normalizes
+ * `{{- name}}` to `{{-name}}`, so every value is also exposed, never escaped,
+ * under `-name`.
+ */
+const UNESCAPED_VALUE_PREFIX = '-';
+
+/**
+ * Escapes a value the way i18next's `escapeValue` does — strings, including
+ * those nested in arrays and plain objects (`{{user.name}}`).
+ */
+const escapeInterpolationValue = (value: unknown): unknown => {
+  if (typeof value === 'string') {
+    return value.replace(
+      /[&<>"']/g,
+      (character) => HTML_ESCAPE_ENTITIES[character] ?? character
+    );
+  }
+
+  if (Array.isArray(value)) return value.map(escapeInterpolationValue);
+
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    return Object.fromEntries(
+      Object.entries(value).map(([entryKey, entryValue]) => [
+        entryKey,
+        escapeInterpolationValue(entryValue),
+      ])
+    );
+  }
+
+  return value;
+};
+
+/**
+ * Normalizes an i18next namespace option (`ns`, `defaultNS`, `fallbackNS`),
+ * which can be a string, an array or `false`, into a list.
+ */
+export const toNamespaceList = (namespaces: unknown): string[] => {
+  if (!namespaces) return [];
+
+  return (Array.isArray(namespaces) ? namespaces : [namespaces]) as string[];
+};
 
 /**
  * Canonical key of the single dictionary produced when a JSON source pattern
@@ -116,22 +173,41 @@ const buildKeyCandidates = (
   return candidates;
 };
 
-/** Extracts interpolation values from i18next `t()` options. */
-export const getInterpolationValues = (options?: TOptions): MessageValues => {
+/**
+ * Extracts interpolation values from i18next `t()` options.
+ *
+ * With `escapeValue` (overridden per call by `interpolation.escapeValue`),
+ * values are HTML-escaped like i18next does; each value stays reachable
+ * unescaped as `-name` for `{{- name}}` placeholders.
+ */
+export const getInterpolationValues = (
+  options?: TOptions,
+  escapeValue = false
+): MessageValues => {
   if (!options || typeof options !== 'object') return {};
 
+  const rawValues: MessageValues = {};
   const replace = (options as { replace?: MessageValues }).replace;
   if (replace) {
     // `count` and `context` are always interpolatable, even with `replace`
-    const values: MessageValues = { ...replace };
-    if (options.count !== undefined) values.count ??= options.count;
-    if (options.context !== undefined) values.context ??= options.context;
-    return values;
+    Object.assign(rawValues, replace);
+
+    if (options.count !== undefined) rawValues.count ??= options.count;
+    if (options.context !== undefined) rawValues.context ??= options.context;
+  } else {
+    for (const [optionKey, optionValue] of Object.entries(options)) {
+      if (!CONTROL_OPTION_KEYS.has(optionKey)) {
+        rawValues[optionKey] = optionValue;
+      }
+    }
   }
 
+  const shouldEscape = options.interpolation?.escapeValue ?? escapeValue;
+
   const values: MessageValues = {};
-  for (const [optionKey, optionValue] of Object.entries(options)) {
-    if (!CONTROL_OPTION_KEYS.has(optionKey)) values[optionKey] = optionValue;
+  for (const [valueName, value] of Object.entries(rawValues)) {
+    values[valueName] = shouldEscape ? escapeInterpolationValue(value) : value;
+    values[`${UNESCAPED_VALUE_PREFIX}${valueName}`] = value;
   }
   return values;
 };
@@ -139,8 +215,22 @@ export const getInterpolationValues = (options?: TOptions): MessageValues => {
 export type ResolveTranslationParams = {
   /** Locale to resolve against. */
   locale: LocalesValues;
-  /** Default namespace (dictionary key) when the key has no `ns:` prefix. */
-  namespace: string;
+  /**
+   * Default namespace (dictionary key) when the key has no `ns:` prefix. A
+   * list (i18next `defaultNS` array) is tried in order.
+   */
+  namespace: string | readonly string[];
+  /**
+   * Namespaces tried, in order, after the requested ones (i18next
+   * `fallbackNS`). Like i18next, they also apply to `ns:` prefixes and the
+   * `ns` option.
+   */
+  fallbackNamespaces?: readonly string[];
+  /**
+   * HTML-escapes interpolated values (i18next `interpolation.escapeValue`).
+   * Defaults to `false`; a per-call `interpolation.escapeValue` wins.
+   */
+  escapeValue?: boolean;
   /** The translation key, possibly `ns:path.to.key`. */
   key: string;
   /** i18next `t()` options (interpolation values, count, context, …). */
@@ -152,14 +242,14 @@ export type ResolveTranslationParams = {
   /** Internal `$t()` nesting recursion depth. */
   depth?: number;
   /**
-   * Pre-resolved content of the `namespace` dictionary for `locale`.
+   * Pre-resolved content of the (first) `namespace` dictionary for `locale`.
    *
    * Supplied by the build-optimized `useDictionary` / `getDictionary`
    * variants, where the dictionary is imported at build time instead of read
    * from the runtime registry. Only used when the call resolves to the
    * default `namespace` without a locale override — cross-namespace
-   * (`other:key`, `{ ns }`) and `{ lng }` lookups still go through
-   * `getIntlayer`.
+   * (`other:key`, `{ ns }`, fallback namespaces) and `{ lng }` lookups still
+   * go through `getIntlayer`.
    */
   dictionaryContent?: unknown;
 };
@@ -180,21 +270,25 @@ export const resolveTranslation = ({
   options,
   keySeparator = '.',
   nsSeparator = ':',
+  fallbackNamespaces = [],
+  escapeValue = false,
   depth = 0,
   dictionaryContent,
 }: ResolveTranslationParams): unknown => {
-  // Namespace resolution: `ns:` prefix > `ns` option > default namespace
-  let targetNamespace = namespace;
+  const defaultNamespaces = toNamespaceList(namespace);
+  const primaryNamespace = defaultNamespaces[0];
+
+  // Namespace resolution: `ns:` prefix > `ns` option > default namespaces.
+  // The fallback namespaces are appended in every case, as i18next does.
+  let requestedNamespaces = defaultNamespaces;
   let path = key;
 
   if (nsSeparator !== false && key.includes(nsSeparator)) {
     const separatorIndex = key.indexOf(nsSeparator);
-    targetNamespace = key.slice(0, separatorIndex);
+    requestedNamespaces = [key.slice(0, separatorIndex)];
     path = key.slice(separatorIndex + nsSeparator.length);
   } else if (options?.ns) {
-    targetNamespace = Array.isArray(options.ns)
-      ? (options.ns[0] as string)
-      : (options.ns as string);
+    requestedNamespaces = toNamespaceList(options.ns);
   }
 
   const count = typeof options?.count === 'number' ? options.count : undefined;
@@ -204,55 +298,78 @@ export const resolveTranslation = ({
 
   const resolvedLocale = ((options?.lng as string) ?? locale) as LocalesValues;
 
-  let dictionary: unknown;
-  if (
-    dictionaryContent !== undefined &&
-    targetNamespace === namespace &&
-    options?.lng === undefined
-  ) {
-    dictionary = dictionaryContent;
-  } else {
-    dictionary = getDictionaryOrUndefined(
-      targetNamespace as DictionaryKeys,
+  const keyCandidates = buildKeyCandidates(
+    path,
+    resolvedLocale as string,
+    count,
+    context,
+    ordinal
+  );
+
+  /** Dictionary searched for one namespace, `undefined` when unregistered. */
+  const getNamespaceDictionary = (candidateNamespace: string): unknown => {
+    if (
+      dictionaryContent !== undefined &&
+      candidateNamespace === primaryNamespace &&
+      options?.lng === undefined
+    ) {
+      return dictionaryContent;
+    }
+
+    const dictionary = getDictionaryOrUndefined(
+      candidateNamespace as DictionaryKeys,
       resolvedLocale
     );
 
     // i18next's default namespace is `translation`, but a single-file JSON
     // source (no `{{key}}` segment) is loaded as the root `index` dictionary.
-    // When the *default* namespace is not itself a registered dictionary, fall
+    // When a *default* namespace is not itself a registered dictionary, fall
     // back to `index` so `t('login.heroSubtitle')` resolves against the
-    // whole-file dictionary. Explicit `ns:` prefixes / `ns` options never fall
-    // back, so a genuinely missing namespace still returns `undefined`.
+    // whole-file dictionary. Other namespaces (`ns:` prefix, `ns` option,
+    // fallback namespaces) never do, so a genuinely missing one is skipped.
     if (
       dictionary === undefined &&
-      targetNamespace === namespace &&
-      targetNamespace !== ROOT_DICTIONARY_KEY
+      defaultNamespaces.includes(candidateNamespace) &&
+      candidateNamespace !== ROOT_DICTIONARY_KEY
     ) {
-      dictionary = getDictionaryOrUndefined(
+      return getDictionaryOrUndefined(
         ROOT_DICTIONARY_KEY as DictionaryKeys,
         resolvedLocale
       );
     }
 
-    if (dictionary === undefined) return undefined;
-  }
+    return dictionary;
+  };
 
-  let resolvedValue: unknown;
-  for (const candidate of buildKeyCandidates(
-    path,
-    (options?.lng as string) ?? (locale as string),
-    count,
-    context,
-    ordinal
-  )) {
-    const value = navigatePath(dictionary, candidate, keySeparator);
-    if (value !== null && value !== undefined) {
-      resolvedValue = value;
-      break;
+  /** First key candidate found, searching the namespaces in order. */
+  const findValue = ():
+    | { resolvedValue: unknown; resolvedNamespace: string }
+    | undefined => {
+    for (const candidateNamespace of new Set([
+      ...requestedNamespaces,
+      ...fallbackNamespaces,
+    ])) {
+      const dictionary = getNamespaceDictionary(candidateNamespace);
+      if (dictionary === undefined) continue;
+
+      for (const candidateKey of keyCandidates) {
+        const value = navigatePath(dictionary, candidateKey, keySeparator);
+        if (value !== null && value !== undefined) {
+          return {
+            resolvedValue: value,
+            resolvedNamespace: candidateNamespace,
+          };
+        }
+      }
     }
-  }
 
-  if (resolvedValue === null || resolvedValue === undefined) return undefined;
+    return undefined;
+  };
+
+  const match = findValue();
+  if (!match) return undefined;
+
+  const { resolvedValue, resolvedNamespace } = match;
 
   // `returnObjects: true` — return the raw subtree
   if (
@@ -263,14 +380,14 @@ export const resolveTranslation = ({
     return resolvedValue;
   }
 
-  const values = getInterpolationValues(options);
+  const values = getInterpolationValues(options, escapeValue);
 
   // Dictionary content was converted to intlayer nodes at build time, so no
   // i18next parser is needed here — which keeps it out of the app bundle.
   let resolved = resolveMessageNodeToString(
     resolvedValue,
     values,
-    ((options?.lng as string) ?? locale) as LocalesValues
+    resolvedLocale
   );
 
   // `$t(key)` nesting
@@ -280,14 +397,18 @@ export const resolveTranslation = ({
       (match, nestedKey: string) => {
         const nestedValue = resolveTranslation({
           locale,
-          namespace: targetNamespace,
+          namespace: resolvedNamespace,
           key: nestedKey.trim(),
           options,
           keySeparator,
           nsSeparator,
+          fallbackNamespaces,
+          escapeValue,
           depth: depth + 1,
           dictionaryContent:
-            targetNamespace === namespace ? dictionaryContent : undefined,
+            resolvedNamespace === primaryNamespace
+              ? dictionaryContent
+              : undefined,
         });
         return typeof nestedValue === 'string' ? nestedValue : match;
       }

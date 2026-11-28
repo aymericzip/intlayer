@@ -64,7 +64,9 @@ const parseI18Next = (text: string): I18NextNode[] => {
       // Check for closing }}
       if (text[index] === '}' && text[index + 1] === '}') {
         index += 2; // skip }}
-        return { type: 'argument', name: name.trim() };
+        // Unescaped `{{- name}}` → `{{-name}}`: the compat runtime exposes
+        // every value, unescaped, under `-name`.
+        return { type: 'argument', name: name.trim().replace(/^-\s+/, '-') };
       }
       name += text[index];
       index++;
