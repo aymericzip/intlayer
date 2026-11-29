@@ -141,7 +141,9 @@ export const createInstance: typeof _createInstance = (
       return resolveMessageNodeToString(
         defaultValue,
         getInterpolationValues(options, getEscapeValue()),
-        lang as LocalesValues
+        lang as LocalesValues,
+        undefined,
+        'double-brace'
       );
     }
 
@@ -229,7 +231,9 @@ export const createInstance: typeof _createInstance = (
         return resolveMessageNodeToString(
           defaultValue,
           getInterpolationValues(options, getEscapeValue()),
-          currentLanguage as LocalesValues
+          currentLanguage as LocalesValues,
+          undefined,
+          'double-brace'
         );
       }
 

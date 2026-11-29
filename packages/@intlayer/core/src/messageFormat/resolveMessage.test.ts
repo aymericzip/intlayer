@@ -209,6 +209,30 @@ describe('resolveMessage', () => {
     ).toBe('Hello John!');
   });
 
+  it('should print single braces as text in i18next messages', () => {
+    const values = { count: 2, name: 'John', price: 3 };
+
+    for (const message of [
+      '{count, plural, one {# item} other {# items}}',
+      'Hello {name}',
+      'Price: {price, number}',
+    ]) {
+      expect(resolveMessage(message, values, 'en', 'i18next')).toBe(message);
+    }
+    expect(
+      resolveMessage('{name}: {{count}} items', values, 'en', 'i18next')
+    ).toBe('{name}: 2 items');
+  });
+
+  it('should resolve spaced and unescaped i18next interpolation', () => {
+    const values = { name: '&lt;b&gt;', '-name': '<b>' };
+
+    expect(resolveMessage('{{ name }}', values, 'en', 'i18next')).toBe(
+      '&lt;b&gt;'
+    );
+    expect(resolveMessage('{{- name}}', values, 'en', 'i18next')).toBe('<b>');
+  });
+
   it('should resolve vue-i18n named interpolation', () => {
     expect(
       resolveMessage('Hello {name}!', { name: 'John' }, 'en', 'vue-i18n')

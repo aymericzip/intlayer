@@ -156,10 +156,19 @@ describe('resolveTranslation with build-converted i18next JSON', () => {
       unread_other: '{{count}} unread messages',
     },
     summary: 'You have $t(inbox.unread, {"count": {{count}} }).',
+    spaced: '{{ name }} / {{- name}}',
+    icuPlural: '{count, plural, one {# item} other {# items}}',
+    greeting: 'Hello {name}, {{name}}',
   });
 
   const translate = (key: string, options?: Record<string, unknown>) =>
-    resolveTranslation({ locale: 'en', namespace: 'app', key, options });
+    resolveTranslation({
+      locale: 'en',
+      namespace: 'app',
+      key,
+      options,
+      escapeValue: true,
+    });
 
   it('keeps single-brace text literal, as i18next does', () => {
     expect(translate('shortcut')).toBe('Press {Ctrl+K} to search');
@@ -170,6 +179,17 @@ describe('resolveTranslation with build-converted i18next JSON', () => {
     expect(translate('summary', { count: 3 })).toBe(
       'You have 3 unread messages.'
     );
+  });
+
+  it('prints single braces and ICU blocks as text, as i18next does', () => {
+    expect(translate('icuPlural', { count: 2 })).toBe(
+      '{count, plural, one {# item} other {# items}}'
+    );
+    expect(translate('greeting', { name: 'John' })).toBe('Hello {name}, John');
+  });
+
+  it('resolves spaced `{{ name }}` escaped and `{{- name}}` unescaped', () => {
+    expect(translate('spaced', { name: '<b>' })).toBe('&lt;b&gt; / <b>');
   });
 });
 

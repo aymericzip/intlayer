@@ -1,367 +1,123 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { deepTransformNode } from '../interpreter';
-import { enu, gender, html, insert, plural, select } from '../transpiler';
+import { html, insert } from '../transpiler';
 import type { JsonValue } from './ICU';
 
-// Types for our AST
-type I18NextNode =
-  | string
-  | {
-      type: 'argument';
-      name: string;
-      format?: { type: string; style?: string };
-    }
-  | { type: 'plural'; name: string; options: Record<string, I18NextNode[]> }
-  | { type: 'select'; name: string; options: Record<string, I18NextNode[]> };
+/** An HTML-like tag (`<strong>`, `<1>`), rendered through an `html` node. */
+const HTML_TAG_PATTERN = /<[a-zA-Z0-9-]+[^>]*>/;
 
-/** `{name, plural|select|number|date|time …`: an ICU argument with a format. */
-const FORMATTED_ARGUMENT_PATTERN =
-  /^\{\s*[\p{L}\p{N}_$][\p{L}\p{N}_$.-]*\s*,\s*(?:plural|select|number|date|time)\s*[,}]/u;
-
-/** `{name}`: a bare ICU argument. */
-const SIMPLE_ARGUMENT_PATTERN = /^\{\s*[\p{L}\p{N}_$][\p{L}\p{N}_$.-]*\s*\}/u;
+/** A closed `{{…}}` interpolation. */
+const INTERPOLATION_PATTERN = /\{\{[\s\S]*?\}\}/;
 
 /**
- * Parses an i18next message into nodes.
+ * Converts one i18next message into intlayer content.
  *
- * i18next treats single braces as literal text, so a lone `{…}` or `}` at the
- * top level stays text (`Press {Ctrl+K}`, `$t(key, {"count": 1})`). Only ICU
- * blocks with a known format (`{count, plural, …}`) are parsed there; bare
- * `{name}` arguments are read inside plural/select options, where the reverse
- * formatter writes them.
+ * As in i18next, only `{{…}}` is syntax: single braces stay text
+ * (`Press {Ctrl+K}`, `$t(key, {"count": 1})`, ICU blocks), and each
+ * interpolation keeps its spelling so write-back leaves the source unchanged.
+ * Plurals and contexts are key suffixes (`key_one`, `key_male`), kept as keys.
  */
-const parseI18Next = (text: string): I18NextNode[] => {
-  let index = 0;
+const i18nextMessageToIntlayer = (message: string) => {
+  if (HTML_TAG_PATTERN.test(message)) return html(message);
+  if (INTERPOLATION_PATTERN.test(message)) return insert(message);
 
-  const isICUArgumentStart = (isInsideOption: boolean): boolean => {
-    const remainingText = text.slice(index);
-
-    return (
-      FORMATTED_ARGUMENT_PATTERN.test(remainingText) ||
-      (isInsideOption && SIMPLE_ARGUMENT_PATTERN.test(remainingText))
-    );
-  };
-
-  const parseNodes = (isInsideOption: boolean): I18NextNode[] => {
-    const nodes: I18NextNode[] = [];
-    let currentText = '';
-
-    while (index < text.length) {
-      const char = text[index];
-
-      // Standard i18next variable: {{var}}
-      if (char === '{' && text[index + 1] === '{') {
-        if (currentText) {
-          nodes.push(currentText);
-          currentText = '';
-        }
-        index += 2; // skip {{
-        nodes.push(parseStandardArgument());
-      }
-      // ICU syntax: {var, plural, ...}, or {var} inside an option
-      else if (char === '{' && isICUArgumentStart(isInsideOption)) {
-        if (currentText) {
-          nodes.push(currentText);
-          currentText = '';
-        }
-        index++; // skip {
-        nodes.push(parseICUArgument());
-      } else if (char === '}' && isInsideOption) {
-        // End of the current plural/select option
-        break;
-      } else {
-        currentText += char;
-        index++;
-      }
-    }
-
-    if (currentText) {
-      nodes.push(currentText);
-    }
-    return nodes;
-  };
-
-  const parseStandardArgument = (): I18NextNode => {
-    // We are past '{{'
-    let name = '';
-    while (index < text.length) {
-      // Check for closing }}
-      if (text[index] === '}' && text[index + 1] === '}') {
-        index += 2; // skip }}
-        // Unescaped `{{- name}}` → `{{-name}}`: the compat runtime exposes
-        // every value, unescaped, under `-name`.
-        return { type: 'argument', name: name.trim().replace(/^-\s+/, '-') };
-      }
-      name += text[index];
-      index++;
-    }
-    throw new Error('Unclosed i18next variable');
-  };
-
-  const parseICUArgument = (): I18NextNode => {
-    // We are past '{'
-    let name = '';
-    while (index < text.length && /[^,}]/.test(text[index]!)) {
-      name += text[index];
-      index++;
-    }
-    name = name.trim();
-
-    if (index >= text.length) throw new Error('Unclosed argument');
-
-    if (text[index] === '}') {
-      index++;
-      return { type: 'argument', name };
-    }
-
-    // Must be comma
-    if (text[index] === ',') {
-      index++;
-      // Parse type
-      let type = '';
-      while (index < text.length && /[^,}]/.test(text[index]!)) {
-        type += text[index];
-        index++;
-      }
-      type = type.trim();
-
-      if (index >= text.length) throw new Error('Unclosed argument');
-
-      if (text[index] === '}') {
-        index++;
-        return { type: 'argument', name, format: { type } };
-      }
-
-      if (text[index] === ',') {
-        index++;
-
-        // If plural or select, parse options
-        if (type === 'plural' || type === 'select') {
-          const options: Record<string, I18NextNode[]> = {};
-
-          while (index < text.length && text[index] !== '}') {
-            while (index < text.length && /\s/.test(text[index]!)) index++;
-
-            let key = '';
-            while (index < text.length && /[^{\s]/.test(text[index]!)) {
-              key += text[index];
-              index++;
-            }
-
-            while (index < text.length && /\s/.test(text[index]!)) index++;
-
-            if (text[index] !== '{')
-              throw new Error('Expected { after option key');
-            index++; // skip {
-
-            const value = parseNodes(true);
-
-            if (text[index] !== '}')
-              throw new Error('Expected } after option value');
-            index++; // skip }
-
-            options[key] = value;
-
-            while (index < text.length && /\s/.test(text[index]!)) index++;
-          }
-
-          index++; // skip closing argument }
-
-          if (type === 'plural') {
-            return { type: 'plural', name, options };
-          } else if (type === 'select') {
-            return { type: 'select', name, options };
-          }
-        } else {
-          // Parse style for number/date/time
-          let style = '';
-          while (index < text.length && text[index] !== '}') {
-            style += text[index];
-            index++;
-          }
-          if (index >= text.length) throw new Error('Unclosed argument');
-
-          style = style.trim();
-          index++; // skip }
-
-          return { type: 'argument', name, format: { type, style } };
-        }
-      }
-    }
-
-    throw new Error('Malformed argument');
-  };
-
-  return parseNodes(false);
-};
-
-const i18nextNodesToIntlayer = (nodes: I18NextNode[]): any => {
-  if (nodes.length === 0) return '';
-  if (nodes.length === 1 && typeof nodes[0] === 'string') {
-    const node = nodes[0];
-    if (/<[a-zA-Z0-9-]+[^>]*>/.test(node)) {
-      return html(node);
-    }
-    return node;
-  }
-
-  const canFlatten = nodes.every(
-    (node) => typeof node === 'string' || node.type === 'argument'
-  );
-
-  if (canFlatten) {
-    let str = '';
-    for (const node of nodes) {
-      if (typeof node === 'string') {
-        str += node;
-      } else if (typeof node !== 'string' && node.type === 'argument') {
-        if (node.format) {
-          // For formatted arguments, use ICU syntax: {name, type, style}
-          str += `{${node.name}, ${node.format.type}${
-            node.format.style ? `, ${node.format.style}` : ''
-          }}`;
-        } else {
-          // For simple arguments, use standard i18next: {{name}}
-          str += `{{${node.name}}}`;
-        }
-      }
-    }
-    if (/<[a-zA-Z0-9-]+[^>]*>/.test(str)) {
-      return html(str);
-    }
-    return insert(str);
-  }
-
-  if (nodes.length === 1) {
-    const node = nodes[0];
-    if (typeof node === 'string') {
-      if (/<[a-zA-Z0-9-]+[^>]*>/.test(node)) {
-        return html(node);
-      }
-      return node;
-    }
-
-    if (node?.type === 'argument') {
-      if (node.format) {
-        return insert(
-          `{${node.name}, ${node.format.type}${
-            node.format.style ? `, ${node.format.style}` : ''
-          }}`
-        );
-      }
-      return insert(`{{${node.name}}}`);
-    }
-
-    if (node?.type === 'plural') {
-      const options: Record<string, any> = {};
-      let hasExactMatch = false;
-
-      for (const key of Object.keys(node.options)) {
-        if (key.startsWith('=')) {
-          hasExactMatch = true;
-          break;
-        }
-      }
-
-      if (hasExactMatch) {
-        for (const [key, val] of Object.entries(node.options)) {
-          let newKey = key;
-          if (key.startsWith('=')) {
-            newKey = key.substring(1);
-          } else if (key === 'one') {
-            newKey = '1';
-          } else if (key === 'two') {
-            newKey = '2';
-          } else if (key === 'few') {
-            newKey = '<=3';
-          } else if (key === 'many') {
-            newKey = '>=4';
-          } else if (key === 'other') {
-            newKey = 'fallback';
-          }
-          // Handle # replacement
-          const replacedVal = val.map((v) => {
-            if (typeof v === 'string') {
-              // In ICU plural, # is replaced by the number
-              // In i18next, if using ICU plugin, it behaves same.
-              // We map it to {{varName}} in Intlayer
-              return v.replace(/#/g, `{{${node.name}}}`);
-            }
-            return v;
-          });
-
-          options[newKey] = i18nextNodesToIntlayer(replacedVal);
-        }
-
-        // Preserve variable name
-        options.__intlayer_icu_var = node.name;
-
-        return enu(options);
-      } else {
-        for (const [key, val] of Object.entries(node.options)) {
-          // Handle # replacement
-          const replacedVal = val.map((v) => {
-            if (typeof v === 'string') {
-              return v.replace(/#/g, `{{${node.name}}}`);
-            }
-            return v;
-          });
-
-          options[key] = i18nextNodesToIntlayer(replacedVal);
-        }
-
-        return plural(options as any);
-      }
-    }
-
-    if (node?.type === 'select') {
-      const options: Record<string, any> = {};
-      for (const [key, val] of Object.entries(node.options)) {
-        // ICU names its catch-all case `other`; intlayer names it `fallback`.
-        options[key === 'other' ? 'fallback' : key] =
-          i18nextNodesToIntlayer(val);
-      }
-
-      // Check for gender
-      const optionKeys = Object.keys(options);
-      const isGender =
-        (options.male || options.female) &&
-        optionKeys.every((k) =>
-          ['male', 'female', 'other', 'fallback'].includes(k)
-        );
-
-      if (isGender) {
-        return gender({
-          fallback: options.fallback,
-          male: options.male,
-          female: options.female,
-        });
-      }
-
-      // Any other discriminant maps to a `select` node, which resolves on
-      // arbitrary string values at runtime.
-      return select(options, node.name);
-    }
-  }
-
-  return nodes.map((node) => i18nextNodesToIntlayer([node]));
+  return message;
 };
 
 const i18nextToIntlayerPlugin = {
-  canHandle: (node: any) =>
+  canHandle: (node: unknown): node is string =>
     typeof node === 'string' &&
-    (node.includes('{') ||
-      node.includes('}') ||
-      /<[a-zA-Z0-9-]+[^>]*>/.test(node)),
-  transform: (node: any) => {
-    try {
-      const ast = parseI18Next(node);
-      return i18nextNodesToIntlayer(ast);
-    } catch {
-      return node;
+    (node.includes('{{') || HTML_TAG_PATTERN.test(node)),
+  transform: (node: string) => i18nextMessageToIntlayer(node),
+};
+
+/** Content keyed by name: a plain object, not an intlayer node. */
+type ContentRecord = Record<string, unknown>;
+
+const isContentRecord = (value: unknown): value is ContentRecord =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  !('nodeType' in value);
+
+/** Plural variable i18next reads `key_<category>` suffixes on. */
+const I18NEXT_PLURAL_VARIABLE = 'count';
+
+/**
+ * i18next entries for a plural, gender or select node stored under `key`:
+ * `key_one`/`key_other` for a plural on `count`; `key_male`… with `key` as the
+ * fallback for a context; `key_male_one` for a plural inside a context.
+ * `undefined` when the node has no suffix form (it is written as ICU).
+ */
+const getSuffixedEntries = (
+  key: string,
+  value: unknown,
+  isContextAllowed = true
+): [string, unknown][] | undefined => {
+  if (typeof value !== 'object' || value === null) return undefined;
+
+  const node = value as ContentRecord & {
+    nodeType?: string;
+    variable?: string;
+  };
+
+  if (node.nodeType === NodeTypes.PLURAL) {
+    if (node.variable && node.variable !== I18NEXT_PLURAL_VARIABLE) {
+      return undefined;
     }
-  },
+
+    return Object.entries(node[NodeTypes.PLURAL] as ContentRecord)
+      .filter(([, content]) => content !== undefined)
+      .map(([category, content]) => [`${key}_${category}`, content]);
+  }
+
+  if (
+    isContextAllowed &&
+    (node.nodeType === NodeTypes.GENDER || node.nodeType === NodeTypes.SELECT)
+  ) {
+    return Object.entries(node[node.nodeType] as ContentRecord)
+      .filter(([, content]) => content !== undefined)
+      .flatMap(([context, content]): [string, unknown][] => {
+        const contextKey = context === 'fallback' ? key : `${key}_${context}`;
+
+        return (
+          getSuffixedEntries(contextKey, content, false) ?? [
+            [contextKey, content],
+          ]
+        );
+      });
+  }
+
+  return undefined;
+};
+
+/**
+ * Rewrites plural, gender and select nodes held by object keys as i18next
+ * suffixed keys, which plain i18next resolves (it prints ICU blocks as text).
+ * A node keeps its key, and is written as ICU, when a suffixed key would
+ * overwrite an existing sibling.
+ */
+const expandSuffixedKeys = (content: unknown): unknown => {
+  if (Array.isArray(content)) return content.map(expandSuffixedKeys);
+  if (!isContentRecord(content)) return content;
+
+  const expandedEntries = Object.entries(content).flatMap(
+    ([key, value]): [string, unknown][] => {
+      const suffixedEntries = getSuffixedEntries(key, value);
+      const isCollisionFree = suffixedEntries?.every(
+        ([suffixedKey]) => suffixedKey === key || !(suffixedKey in content)
+      );
+
+      return suffixedEntries && isCollisionFree
+        ? suffixedEntries
+        : [[key, value]];
+    }
+  );
+
+  return Object.fromEntries(
+    expandedEntries.map(([key, value]) => [key, expandSuffixedKeys(value)])
+  );
 };
 
 const intlayerToI18nextPlugin = {
@@ -443,19 +199,8 @@ const intlayerToI18nextPlugin = {
           typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
       }
 
-      let varName = 'count';
-
-      const fallbackVal =
-        transformedOptions.other || Object.values(transformedOptions)[0];
-
-      if (fallbackVal) {
-        const match =
-          fallbackVal.match(/\{\{([a-zA-Z0-9_]+)\}\}/) ||
-          fallbackVal.match(/\{([a-zA-Z0-9_]+)\}(?!,)/);
-        if (match?.[1]) {
-          varName = match[1];
-        }
-      }
+      // A plural selects on its `variable`, `count` by default
+      const varName: string = node.variable ?? I18NEXT_PLURAL_VARIABLE;
 
       const parts = [];
 
@@ -463,7 +208,7 @@ const intlayerToI18nextPlugin = {
         const icuKey = key;
         let strVal = val;
 
-        strVal = strVal.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
         strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
 
         parts.push(`${icuKey} {${strVal}}`);
@@ -492,7 +237,7 @@ const intlayerToI18nextPlugin = {
           Object.values(transformedOptions)[0];
 
         const match =
-          fallbackVal?.match(/\{\{([a-zA-Z0-9_]+)\}\}/) ||
+          fallbackVal?.match(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/) ||
           fallbackVal?.match(/\{([a-zA-Z0-9_]+)\}(?!,)/);
         if (match?.[1]) {
           varName = match[1];
@@ -529,7 +274,7 @@ const intlayerToI18nextPlugin = {
 
           let strVal = val;
 
-          strVal = strVal.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+          strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
           strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
 
           parts.push(`${icuKey} {${strVal}}`);
@@ -549,7 +294,7 @@ const intlayerToI18nextPlugin = {
           if (key === 'fallback') icuKey = 'other';
 
           let strVal = val;
-          strVal = strVal.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+          strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
 
           parts.push(`${icuKey} {${strVal}}`);
         }
@@ -576,7 +321,7 @@ const intlayerToI18nextPlugin = {
         let strVal =
           typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
 
-        strVal = strVal.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
         parts.push(`${icuKey} {${strVal}}`);
       }
       return `{${varName}, select, ${parts.join(' ')}}`;
@@ -601,7 +346,7 @@ const intlayerToI18nextPlugin = {
         let strVal =
           typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
 
-        strVal = strVal.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
         parts.push(`${icuKey} {${strVal}}`);
       }
       return `{${varName}, select, ${parts.join(' ')}}`;
@@ -623,7 +368,7 @@ const intlayerToI18nextPlugin = {
 export const intlayerToI18nextFormatter = (
   message: Dictionary['content']
 ): JsonValue => {
-  return deepTransformNode(message, {
+  return deepTransformNode(expandSuffixedKeys(message), {
     dictionaryKey: 'i18next',
     keyPath: [],
     plugins: [{ id: 'i18next', ...intlayerToI18nextPlugin }],

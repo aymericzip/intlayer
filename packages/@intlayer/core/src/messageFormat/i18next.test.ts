@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type EnumerationContentState,
-  enu,
-  gender,
-  html,
-  insert,
-  plural,
-} from '../transpiler';
+import { enu, gender, html, insert, plural, select } from '../transpiler';
 import {
   i18nextToIntlayerFormatter,
   intlayerToI18nextFormatter,
@@ -20,13 +13,15 @@ describe('i18next', () => {
       );
     });
 
-    it('should normalize unescaped interpolation to `{{-name}}`', () => {
-      expect(i18nextToIntlayerFormatter('Hello {{- name}}')).toEqual(
-        insert('Hello {{-name}}')
-      );
-      expect(i18nextToIntlayerFormatter('Hello {{-name}}!')).toEqual(
-        insert('Hello {{-name}}!')
-      );
+    it('should keep the spelling of `{{…}}` interpolation', () => {
+      for (const message of [
+        'Hello {{- name}}',
+        'Hello {{-name}}!',
+        'Hello {{ name }}!',
+        'Price: {{ price, number }}',
+      ]) {
+        expect(i18nextToIntlayerFormatter(message)).toEqual(insert(message));
+      }
     });
 
     it('should keep single-brace text literal, as i18next does', () => {
@@ -55,19 +50,6 @@ describe('i18next', () => {
       expect(i18nextToIntlayerFormatter(message)).toEqual(insert(message));
     });
 
-    it('should read bare ICU arguments inside plural options', () => {
-      expect(
-        i18nextToIntlayerFormatter(
-          '{count, plural, one {{name} has one item} other {{name} has # items}}'
-        )
-      ).toEqual(
-        plural({
-          one: insert('{{name}} has one item'),
-          other: insert('{{name}} has {{count}} items'),
-        })
-      );
-    });
-
     it('should transform HTML content', () => {
       expect(
         i18nextToIntlayerFormatter('Hello <strong>World</strong>')
@@ -80,64 +62,35 @@ describe('i18next', () => {
       );
     });
 
-    it('should transform plural using PLURAL node', () => {
-      expect(
-        i18nextToIntlayerFormatter(
-          '{count, plural, one {one item} other {# items}}'
-        )
-      ).toEqual(
-        plural({
-          one: 'one item',
-          other: '{{count}} items',
-        })
-      );
+    it('should keep ICU blocks as text, as plain i18next does', () => {
+      for (const message of [
+        '{count, plural, one {one item} other {# items}}',
+        '{count, plural, =0 {no items} one {one item} other {# items}}',
+        '{gender, select, male {He} female {She} other {They}}',
+        'Price: {price, number}',
+      ]) {
+        expect(i18nextToIntlayerFormatter(message)).toBe(message);
+      }
     });
 
-    it('should transform plural using ENUMERATION node when exact match is present', () => {
-      expect(
-        i18nextToIntlayerFormatter(
-          '{count, plural, =0 {no items} one {one item} other {# items}}'
-        )
-      ).toEqual(
-        enu({
-          0: 'no items',
-          '1': 'one item',
-          fallback: '{{count}} items',
-          __intlayer_icu_var: 'count',
-        } as EnumerationContentState<any>)
-      );
+    it('should keep plural and context suffixed keys as keys', () => {
+      const content = {
+        item_one: '{{count}} item',
+        item_other: '{{count}} items',
+        friend_male: 'His friend',
+        friend: 'Their friend',
+      };
+
+      expect(i18nextToIntlayerFormatter(content)).toEqual({
+        item_one: insert('{{count}} item'),
+        item_other: insert('{{count}} items'),
+        friend_male: 'His friend',
+        friend: 'Their friend',
+      });
     });
 
-    it('should transform complex plural', () => {
-      expect(
-        i18nextToIntlayerFormatter(
-          '{count, plural, =0 {no items} one {one item} two {two items} few {few items} many {many items} other {# items}}'
-        )
-      ).toEqual(
-        enu({
-          0: 'no items',
-          '1': 'one item',
-          '2': 'two items',
-          '<=3': 'few items',
-          '>=4': 'many items',
-          fallback: '{{count}} items',
-          __intlayer_icu_var: 'count',
-        } as EnumerationContentState<any>)
-      );
-    });
-
-    it('should transform gender', () => {
-      expect(
-        i18nextToIntlayerFormatter(
-          '{gender, select, male {He} female {She} other {They}}'
-        )
-      ).toEqual(
-        gender({
-          male: 'He',
-          female: 'She',
-          fallback: 'They',
-        })
-      );
+    it('should keep an unclosed `{{` as text', () => {
+      expect(i18nextToIntlayerFormatter('Hello {{name')).toBe('Hello {{name');
     });
   });
 
@@ -210,6 +163,90 @@ describe('i18next', () => {
     });
   });
 
+  describe('intlayerToI18nextFormatter suffixed keys', () => {
+    it('should write a plural as `key_<category>` keys', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          title: 'Inbox',
+          unread: plural({
+            one: insert('{{count}} unread message'),
+            other: insert('{{count}} unread messages'),
+          }),
+        })
+      ).toEqual({
+        title: 'Inbox',
+        unread_one: '{{count}} unread message',
+        unread_other: '{{count}} unread messages',
+      });
+    });
+
+    it('should write gender and select as context keys, fallback on the key', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          friend: gender({
+            male: 'His friend',
+            female: 'Her friend',
+            fallback: 'Their friend',
+          }),
+          place: select({ cart: 'your cart', fallback: 'your list' }, 'kind'),
+        })
+      ).toEqual({
+        friend_male: 'His friend',
+        friend_female: 'Her friend',
+        friend: 'Their friend',
+        place_cart: 'your cart',
+        place: 'your list',
+      });
+    });
+
+    it('should write a plural inside a context as `key_<context>_<category>`', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          friend: gender<unknown>({
+            male: plural({
+              one: insert('{{count}} male friend'),
+              other: insert('{{count}} male friends'),
+            }),
+            female: 'A female friend',
+            fallback: 'A friend',
+          }),
+        })
+      ).toEqual({
+        friend_male_one: '{{count}} male friend',
+        friend_male_other: '{{count}} male friends',
+        friend_female: 'A female friend',
+        friend: 'A friend',
+      });
+    });
+
+    it('should expand nodes in nested objects', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          inbox: { unread: plural({ one: 'One', other: 'Many' }) },
+        })
+      ).toEqual({ inbox: { unread_one: 'One', unread_other: 'Many' } });
+    });
+
+    it('should keep ICU when there is no suffix form', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          // Enumerations select on exact values
+          items: enu({ '0': 'No items', fallback: '{{count}} items' }),
+          // i18next plural suffixes only read `count`
+          pages: plural({ one: 'One page', other: 'Pages' }, { variable: 'n' }),
+          // `unread_one` already exists
+          unread: plural({ one: 'One', other: 'Many' }),
+          unread_one: 'Explicit',
+        })
+      ).toEqual({
+        items: '{count, plural, =0 {No items} other {# items}}',
+        pages: '{n, plural, one {One page} other {Pages}}',
+        unread: '{count, plural, one {One} other {Many}}',
+        unread_one: 'Explicit',
+      });
+    });
+  });
+
   describe('i18next Roundtrip', () => {
     it('should maintain consistency after roundtrip transformation', () => {
       const original = {
@@ -224,6 +261,8 @@ describe('i18next', () => {
           },
           insert: {
             greeting: 'Hello, {{name}}!',
+            spacedGreeting: 'Hello, {{ name }}!',
+            unescapedGreeting: 'Hello, {{- name}}!',
             shortcut: 'Press {Ctrl+K} to search',
             strayBrace: 'A } B',
             nesting: 'You have $t(inbox.unread, {"count": {{count}} }).',

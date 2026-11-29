@@ -155,6 +155,13 @@ const formatArgument = (
 };
 
 /**
+ * Placeholders read in plain strings: `'default'` reads `{{name}}`, `{name}`
+ * and `{value, number}`; `'double-brace'` reads only `{{…}}`, like i18next,
+ * which prints single braces (and ICU blocks) as text.
+ */
+export type MessageInterpolation = 'default' | 'double-brace';
+
+/**
  * Interpolates a message template with values.
  *
  * Handles, in order:
@@ -162,24 +169,33 @@ const formatArgument = (
  *    optionally formatted the i18next way (`{{price, number}}`)
  * 2. ICU formatted arguments `{value, number}` / `{ts, date, long}`
  * 3. Bare single-brace arguments `{name}` (ICU / vue-i18n simple args)
+ *
+ * With `'double-brace'` interpolation, only step 1 runs.
  */
 export const interpolateMessage = (
   template: string,
   values: MessageValues = {},
   locale: LocalesValues = 'en' as LocalesValues,
-  formatters?: MessageArgumentFormatters
-): string =>
-  template
-    .replace(
-      /\{\{\s*([^{},]+?)\s*(?:,\s*(\w+)\s*(?:,\s*([^{}]+?)\s*)?)?\}\}/g,
-      (match, path: string, type: string | undefined, style?: string) => {
-        const value = resolveValuePath(values, path);
-        if (value === undefined) return match;
-        return type
-          ? formatArgument(value, type, style, locale, formatters)
-          : String(value);
-      }
-    )
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
+): string => {
+  const interpolated = template.replace(
+    /\{\{\s*([^{},]+?)\s*(?:,\s*(\w+)\s*(?:,\s*([^{}]+?)\s*)?)?\}\}/g,
+    (match, path: string, type: string | undefined, style?: string) => {
+      // i18next's unescaped `{{- name}}` is read as `-name`
+      const value =
+        resolveValuePath(values, path) ??
+        resolveValuePath(values, path.replace(/^-\s+/, '-'));
+      if (value === undefined) return match;
+      return type
+        ? formatArgument(value, type, style, locale, formatters)
+        : String(value);
+    }
+  );
+
+  if (interpolation === 'double-brace') return interpolated;
+
+  return interpolated
     .replace(
       /\{\s*([\w.]+)\s*,\s*(\w+)\s*(?:,\s*([^}]+?)\s*)?\}/g,
       (match, path: string, type: string, style: string | undefined) => {
@@ -192,6 +208,7 @@ export const interpolateMessage = (
       const value = resolveValuePath(values, path);
       return value === undefined ? match : String(value);
     });
+};
 
 /** Reads the selector value of an enumeration/plural node from the values. */
 const getSelectorValue = (
@@ -211,12 +228,13 @@ export const resolveMessageNode = (
   node: unknown,
   values: MessageValues = {},
   locale: LocalesValues = 'en' as LocalesValues,
-  formatters?: MessageArgumentFormatters
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
 ): unknown => {
   if (node === null || node === undefined) return node;
 
   if (typeof node === 'string') {
-    return interpolateMessage(node, values, locale, formatters);
+    return interpolateMessage(node, values, locale, formatters, interpolation);
   }
 
   if (typeof node === 'number' || typeof node === 'boolean') {
@@ -231,7 +249,8 @@ export const resolveMessageNode = (
         (node as (arg: MessageValues) => unknown)(values),
         values,
         locale,
-        formatters
+        formatters,
+        interpolation
       );
     } catch {
       return undefined;
@@ -241,7 +260,10 @@ export const resolveMessageNode = (
   if (Array.isArray(node)) {
     return node
       .map((item) =>
-        String(resolveMessageNode(item, values, locale, formatters) ?? '')
+        String(
+          resolveMessageNode(item, values, locale, formatters, interpolation) ??
+            ''
+        )
       )
       .join('');
   }
@@ -253,7 +275,8 @@ export const resolveMessageNode = (
       typedNode[NodeTypes.INSERTION],
       values,
       locale,
-      formatters
+      formatters,
+      interpolation
     );
   }
 
@@ -263,7 +286,8 @@ export const resolveMessageNode = (
       typedNode[NodeTypes.HTML],
       values,
       locale,
-      formatters
+      formatters,
+      interpolation
     );
   }
 
@@ -281,7 +305,13 @@ export const resolveMessageNode = (
       count,
       locale
     );
-    return resolveMessageNode(selected, values, locale, formatters);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.ENUMERATION) {
@@ -335,7 +365,13 @@ export const resolveMessageNode = (
       selected = options[String(selector)] ?? options.fallback ?? options.other;
     }
 
-    return resolveMessageNode(selected, values, locale, formatters);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.SELECT) {
@@ -349,7 +385,13 @@ export const resolveMessageNode = (
     const selector = getSelectorValue(values, variableName);
     const selected = getSelect(selectState, String(selector ?? ''));
 
-    return resolveMessageNode(selected, values, locale, formatters);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.GENDER) {
@@ -357,7 +399,13 @@ export const resolveMessageNode = (
     const genderValue = String(values.gender ?? '');
     const selected =
       genderState[genderValue] ?? genderState.fallback ?? genderState.other;
-    return resolveMessageNode(selected, values, locale, formatters);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   return node;
@@ -370,15 +418,23 @@ export const resolveMessageNode = (
  * the bundle through a built dictionary: the build already converted every
  * dialect construct into intlayer nodes, and the interpreter turned those into
  * callables, so no message parser is involved. Plain strings still get
- * `{{name}}` / `{name}` / `{value, number}` interpolation.
+ * `{{name}}` / `{name}` / `{value, number}` interpolation (only `{{…}}` with
+ * `'double-brace'` interpolation).
  */
 export const resolveMessageNodeToString = (
   node: unknown,
   values: MessageValues = {},
   locale: LocalesValues = 'en' as LocalesValues,
-  formatters?: MessageArgumentFormatters
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
 ): string => {
-  const resolved = resolveMessageNode(node, values, locale, formatters);
+  const resolved = resolveMessageNode(
+    node,
+    values,
+    locale,
+    formatters,
+    interpolation
+  );
 
   return typeof resolved === 'string' ? resolved : String(resolved ?? '');
 };
@@ -411,19 +467,33 @@ export type MessageResolver = (
  * ```
  */
 export const createMessageResolver =
-  (formatter: MessageFormatter): MessageResolver =>
+  (
+    formatter: MessageFormatter,
+    interpolation: MessageInterpolation = 'default'
+  ): MessageResolver =>
   (message, values = {}, locale = 'en' as LocalesValues, formatters) =>
     resolveMessageNodeToString(
       typeof message === 'string' ? formatter(message) : message,
       values,
       locale,
-      formatters
+      formatters,
+      interpolation
     );
 
 const DIALECT_FORMATTERS: Record<MessageFormatDialect, MessageFormatter> = {
   icu: icuToIntlayerFormatter,
   i18next: i18nextToIntlayerFormatter,
   'vue-i18n': vueI18nToIntlayerFormatter,
+};
+
+/** i18next reads only `{{…}}`; the other dialects use single braces too. */
+const DIALECT_INTERPOLATION: Record<
+  MessageFormatDialect,
+  MessageInterpolation
+> = {
+  icu: 'default',
+  i18next: 'double-brace',
+  'vue-i18n': 'default',
 };
 
 /**
@@ -453,7 +523,10 @@ export const resolveMessage = (
   locale: LocalesValues = 'en' as LocalesValues,
   dialect: MessageFormatDialect = 'icu'
 ): string =>
-  createMessageResolver(DIALECT_FORMATTERS[dialect])(message, values, locale);
+  createMessageResolver(
+    DIALECT_FORMATTERS[dialect],
+    DIALECT_INTERPOLATION[dialect]
+  )(message, values, locale);
 
 /** A parsed token of a tagged message: plain text or a tag with children. */
 export type TaggedMessageToken =

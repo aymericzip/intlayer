@@ -19,5 +19,10 @@ export const getInsertion = (
 ) =>
   content.replace(/\{\{\s*(.*?)\s*\}\}/g, (_, key) => {
     const trimmedKey = key.trim();
-    return (values[trimmedKey] ?? '').toString();
+
+    // i18next's unescaped `{{- name}}` is read as `-name`
+    const value =
+      values[trimmedKey] ?? values[trimmedKey.replace(/^-\s+/, '-')];
+
+    return (value ?? '').toString();
   });

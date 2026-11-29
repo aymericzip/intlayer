@@ -142,7 +142,9 @@ export const createTranslationApi = ({
       return resolveMessageNodeToString(
         defaultValue,
         getInterpolationValues(translateOptions),
-        locale
+        locale,
+        undefined,
+        'double-brace'
       );
     }
 

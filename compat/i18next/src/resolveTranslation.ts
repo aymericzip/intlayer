@@ -484,7 +484,9 @@ export const resolveTranslation = ({
   let resolved = resolveMessageNodeToString(
     resolvedValue,
     values,
-    resolvedLocale
+    resolvedLocale,
+    undefined,
+    'double-brace'
   );
 
   // `$t(key)` nesting
