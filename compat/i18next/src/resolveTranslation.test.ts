@@ -42,6 +42,7 @@ vi.mock('@intlayer/core/interpreter', () => ({
   getIntlayer: vi.fn((ns: string, _lang: string) => registry[ns]),
 }));
 
+import { i18nextToIntlayerFormatter } from '@intlayer/core/messageFormat';
 import {
   getInterpolationValues,
   resolveTranslation,
@@ -142,6 +143,33 @@ describe('resolveTranslation fallback namespaces', () => {
         key: 'title',
       })
     ).toBe('About us');
+  });
+});
+
+describe('resolveTranslation with build-converted i18next JSON', () => {
+  // Content as `syncJSON({ format: 'i18next' })` compiles it (issue #549).
+  registry.app = i18nextToIntlayerFormatter({
+    shortcut: 'Press {Ctrl+K} to search',
+    strayBrace: 'A } B',
+    inbox: {
+      unread_one: '{{count}} unread message',
+      unread_other: '{{count}} unread messages',
+    },
+    summary: 'You have $t(inbox.unread, {"count": {{count}} }).',
+  });
+
+  const translate = (key: string, options?: Record<string, unknown>) =>
+    resolveTranslation({ locale: 'en', namespace: 'app', key, options });
+
+  it('keeps single-brace text literal, as i18next does', () => {
+    expect(translate('shortcut')).toBe('Press {Ctrl+K} to search');
+    expect(translate('strayBrace')).toBe('A } B');
+  });
+
+  it('resolves `$t(key, options)` nesting', () => {
+    expect(translate('summary', { count: 3 })).toBe(
+      'You have 3 unread messages.'
+    );
   });
 });
 

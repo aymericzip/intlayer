@@ -15,10 +15,35 @@ type I18NextNode =
   | { type: 'plural'; name: string; options: Record<string, I18NextNode[]> }
   | { type: 'select'; name: string; options: Record<string, I18NextNode[]> };
 
+/** `{name, plural|select|number|date|time …`: an ICU argument with a format. */
+const FORMATTED_ARGUMENT_PATTERN =
+  /^\{\s*[\p{L}\p{N}_$][\p{L}\p{N}_$.-]*\s*,\s*(?:plural|select|number|date|time)\s*[,}]/u;
+
+/** `{name}`: a bare ICU argument. */
+const SIMPLE_ARGUMENT_PATTERN = /^\{\s*[\p{L}\p{N}_$][\p{L}\p{N}_$.-]*\s*\}/u;
+
+/**
+ * Parses an i18next message into nodes.
+ *
+ * i18next treats single braces as literal text, so a lone `{…}` or `}` at the
+ * top level stays text (`Press {Ctrl+K}`, `$t(key, {"count": 1})`). Only ICU
+ * blocks with a known format (`{count, plural, …}`) are parsed there; bare
+ * `{name}` arguments are read inside plural/select options, where the reverse
+ * formatter writes them.
+ */
 const parseI18Next = (text: string): I18NextNode[] => {
   let index = 0;
 
-  const parseNodes = (): I18NextNode[] => {
+  const isICUArgumentStart = (isInsideOption: boolean): boolean => {
+    const remainingText = text.slice(index);
+
+    return (
+      FORMATTED_ARGUMENT_PATTERN.test(remainingText) ||
+      (isInsideOption && SIMPLE_ARGUMENT_PATTERN.test(remainingText))
+    );
+  };
+
+  const parseNodes = (isInsideOption: boolean): I18NextNode[] => {
     const nodes: I18NextNode[] = [];
     let currentText = '';
 
@@ -34,16 +59,16 @@ const parseI18Next = (text: string): I18NextNode[] => {
         index += 2; // skip {{
         nodes.push(parseStandardArgument());
       }
-      // ICU syntax: {var} or {var, plural, ...}
-      else if (char === '{') {
+      // ICU syntax: {var, plural, ...}, or {var} inside an option
+      else if (char === '{' && isICUArgumentStart(isInsideOption)) {
         if (currentText) {
           nodes.push(currentText);
           currentText = '';
         }
         index++; // skip {
         nodes.push(parseICUArgument());
-      } else if (char === '}') {
-        // End of current block (likely ICU block end)
+      } else if (char === '}' && isInsideOption) {
+        // End of the current plural/select option
         break;
       } else {
         currentText += char;
@@ -130,7 +155,7 @@ const parseI18Next = (text: string): I18NextNode[] => {
               throw new Error('Expected { after option key');
             index++; // skip {
 
-            const value = parseNodes();
+            const value = parseNodes(true);
 
             if (text[index] !== '}')
               throw new Error('Expected } after option value');
@@ -168,7 +193,7 @@ const parseI18Next = (text: string): I18NextNode[] => {
     throw new Error('Malformed argument');
   };
 
-  return parseNodes();
+  return parseNodes(false);
 };
 
 const i18nextNodesToIntlayer = (nodes: I18NextNode[]): any => {

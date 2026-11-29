@@ -29,9 +29,42 @@ describe('i18next', () => {
       );
     });
 
-    it('should transform ICU interpolation', () => {
-      expect(i18nextToIntlayerFormatter('Hello {name}')).toEqual(
-        insert('Hello {{name}}')
+    it('should keep single-brace text literal, as i18next does', () => {
+      for (const message of [
+        'Hello {name}',
+        'Press {Ctrl+K} to search',
+        'Item {0}',
+        'Set { x }',
+        'A } B',
+        'A { B',
+        'Empty {}',
+      ]) {
+        expect(i18nextToIntlayerFormatter(message)).toBe(message);
+      }
+    });
+
+    it('should keep literal braces next to i18next variables', () => {
+      expect(i18nextToIntlayerFormatter('Press {Ctrl+K}, {{name}}')).toEqual(
+        insert('Press {Ctrl+K}, {{name}}')
+      );
+    });
+
+    it('should keep `$t(key, options)` nesting intact', () => {
+      const message = 'You have $t(inbox.unread, {"count": {{count}} }).';
+
+      expect(i18nextToIntlayerFormatter(message)).toEqual(insert(message));
+    });
+
+    it('should read bare ICU arguments inside plural options', () => {
+      expect(
+        i18nextToIntlayerFormatter(
+          '{count, plural, one {{name} has one item} other {{name} has # items}}'
+        )
+      ).toEqual(
+        plural({
+          one: insert('{{name}} has one item'),
+          other: insert('{{name}} has {{count}} items'),
+        })
       );
     });
 
@@ -191,6 +224,9 @@ describe('i18next', () => {
           },
           insert: {
             greeting: 'Hello, {{name}}!',
+            shortcut: 'Press {Ctrl+K} to search',
+            strayBrace: 'A } B',
+            nesting: 'You have $t(inbox.unread, {"count": {{count}} }).',
             formattedNumber: 'Price: {price, number, currency}',
             formattedDate: 'Today is {date, date, long}',
             formattedTime: 'Current time: {time, time, short}',
