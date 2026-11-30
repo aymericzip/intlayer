@@ -76,6 +76,7 @@ import {
   resolveDictionaryTargets,
   type UsageTarget,
 } from './resolveDictionaryTarget';
+import { uriToPath } from './uriToPath';
 import {
   collectMessageUsages,
   collectNamespaceReferences,
@@ -747,7 +748,7 @@ const sendDiagnosticsForDocument = (
   text: string,
   version: number | null
 ): void => {
-  const absolutePath = decodeURIComponent(new URL(uri).pathname);
+  const absolutePath = uriToPath(uri);
   const config = getProjectConfig(absolutePath);
 
   const diagnostics =
@@ -869,7 +870,7 @@ connection.onInitialize((parameters: InitializeParams): InitializeResult => {
   workspaceRoot =
     parameters.rootPath ||
     (parameters.workspaceFolders?.[0]?.uri
-      ? decodeURIComponent(new URL(parameters.workspaceFolders[0].uri).pathname)
+      ? uriToPath(parameters.workspaceFolders[0].uri)
       : undefined);
   invalidateConfigCaches();
 
@@ -897,7 +898,7 @@ connection.onInitialize((parameters: InitializeParams): InitializeResult => {
 
 connection.onDefinition(async (parameters) => {
   const uri = parameters.textDocument.uri;
-  const absolutePath = decodeURIComponent(new URL(uri).pathname);
+  const absolutePath = uriToPath(uri);
   const position = parameters.position;
   const document = documents.get(uri);
 
@@ -989,7 +990,7 @@ connection.onDefinition(async (parameters) => {
  */
 connection.onReferences(async (parameters: ReferenceParams) => {
   const uri = parameters.textDocument.uri;
-  const absolutePath = decodeURIComponent(new URL(uri).pathname);
+  const absolutePath = uriToPath(uri);
   const position = parameters.position;
   const document = documents.get(uri);
 
@@ -1076,7 +1077,7 @@ connection.onReferences(async (parameters: ReferenceParams) => {
 
 connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
   const uri = parameters.textDocument.uri;
-  const absolutePath = decodeURIComponent(new URL(uri).pathname);
+  const absolutePath = uriToPath(uri);
   const document = documents.get(uri);
 
   if (!document) return null;
@@ -1176,7 +1177,7 @@ connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
 connection.onCompletion(
   async (parameters: CompletionParams): Promise<CompletionItem[] | null> => {
     const uri = parameters.textDocument.uri;
-    const absolutePath = decodeURIComponent(new URL(uri).pathname);
+    const absolutePath = uriToPath(uri);
     const document = documents.get(uri);
 
     if (!document) return null;
