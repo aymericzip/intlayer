@@ -25,9 +25,22 @@ const compatRequire = createRequire(import.meta.url);
 /**
  * Maps each original import specifier (next-i18next, react-i18next, i18next) to
  * the `@intlayer/*` specifier that should serve it instead.
+ *
+ * next-i18next's Pages Router subpaths are served by the compat root, which
+ * exports the whole Pages Router API: `/pages` and
+ * `/pages/serverSideTranslations` (v16+) and `/serverSideTranslations` (v15-).
  */
 const ALIAS_ENTRIES: { request: string; replacement: string }[] = [
   { request: 'next-i18next', replacement: '@intlayer/next-i18next' },
+  { request: 'next-i18next/pages', replacement: '@intlayer/next-i18next' },
+  {
+    request: 'next-i18next/pages/serverSideTranslations',
+    replacement: '@intlayer/next-i18next',
+  },
+  {
+    request: 'next-i18next/serverSideTranslations',
+    replacement: '@intlayer/next-i18next',
+  },
   { request: 'react-i18next', replacement: '@intlayer/react-i18next' },
   { request: 'i18next', replacement: '@intlayer/i18next' },
 ];
@@ -49,6 +62,23 @@ const splitSpecifier = (
   const subpath = specifier.slice(packageName.length);
   return { packageName, exportKey: subpath === '' ? '.' : `.${subpath}` };
 };
+
+/**
+ * Packages Next.js must bundle rather than externalize on the server.
+ *
+ * Pages Router keeps `node_modules` packages external by default, and its
+ * externals handler re-emits the *original* request (`require('next-i18next')`)
+ * even after the alias resolved it, so Node would load the real library at
+ * runtime. Transpiled packages are always bundled, so the alias applies.
+ */
+export const TRANSPILED_PACKAGES: string[] = [
+  ...new Set(
+    ALIAS_ENTRIES.flatMap(({ request, replacement }) => [
+      splitSpecifier(request).packageName,
+      splitSpecifier(replacement).packageName,
+    ])
+  ),
+];
 
 /**
  * Resolve the absolute path of a package export, preferring the ESM (`import`)
@@ -156,10 +186,12 @@ export const createNextI18nPlugin = (i18nConfigPath?: string) => {
       absolutePath: resolveEsmPath(replacement),
     }));
 
-    // Webpack resolves aliases from absolute paths.
+    // Webpack resolves aliases from absolute paths. The `$` suffix makes each
+    // key an exact match: a bare `next-i18next` key would also rewrite
+    // `next-i18next/<subpath>` to the unresolvable `<file>/<subpath>`.
     const webpackAlias = Object.fromEntries(
       resolvedTargets.map(({ request, absolutePath }) => [
-        request,
+        `${request}$`,
         absolutePath,
       ])
     );
@@ -189,6 +221,12 @@ export const createNextI18nPlugin = (i18nConfigPath?: string) => {
     const mergedConfig: NextConfig = {
       ...nextConfig,
       ...aliasConfig,
+      transpilePackages: [
+        ...new Set([
+          ...(nextConfig.transpilePackages ?? []),
+          ...TRANSPILED_PACKAGES,
+        ]),
+      ],
       env: {
         ...nextConfig.env,
         ...(runtimeI18nextOptions && {
