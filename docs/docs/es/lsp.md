@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Servidor de lenguaje de Intlayer (LSP) para tu IDE"
 description: Descubra cómo el servidor de lenguaje de Intlayer aporta Go-to-Definition, búsqueda de referencias, vistas previas al pasar el cursor, autocompletado de claves y diagnósticos a su IDE y a su agente de IA.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Corrección de la configuración de Zed"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Se añaden búsqueda de referencias, hover, autocompletado y diagnósticos"
@@ -133,29 +136,45 @@ Si Go-to-Definition sigue sin hacer nada, puede que su versión de Claude Code l
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed tiene soporte LSP nativo. Añada el servidor a sus ajustes de usuario:
+Zed solo inicia los servidores de lenguaje que registra el propio Zed o una extensión, por lo que `@intlayer/lsp` necesita la extensión **Intlayer**. Una entrada `lsp.intlayer-lsp.binary` solo en los ajustes (como `npx --yes @intlayer/lsp`) no inicia nada por sí sola.
+
+Instale **Intlayer** desde la página de extensiones de Zed. Hasta que se publique allí, instale [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) con `zed: install dev extension`. Una instalación de desarrollo compila la extensión, por lo que necesita Rust instalado mediante [rustup](https://rustup.rs) con el target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+La extensión instala `@intlayer/lsp` desde npm, lo mantiene actualizado y lo inicia con el binario de Node.js propio de Zed. Después, añada el servidor a cada lenguaje:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+Coloque `intlayer-lsp` **en primer lugar** en `language_servers`. Zed envía Go-to-Definition y Find References al primer servidor que los admite ([documentación de Zed](https://zed.dev/docs/configuring-languages#choosing-language-servers), [código fuente](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). Si el servidor de TypeScript va primero, la navegación no hace nada, mientras que el autocompletado y los diagnósticos siguen funcionando porque Zed los recoge de todos los servidores. El marcador `"..."` mantiene los demás servidores de lenguaje de Zed después del de Intlayer.
+
+Para ejecutar otra build del servidor, como un checkout local, defina `lsp.intlayer-lsp.binary`. La extensión inicia entonces ese comando en lugar del paquete npm; `arguments` toma por defecto el valor `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-El marcador `"..."` mantiene los servidores de lenguaje por defecto de Zed junto al de Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "IDE'niz için Intlayer dil sunucusu (LSP)"
 description: Intlayer dil sunucusunun IDE’nize ve yapay zekâ ajanınıza tanıma gitme, referans arama, imleçle önizleme, anahtar otomatik tamamlama ve tanılama özelliklerini nasıl kazandırdığını öğrenin.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Zed kurulumu düzeltildi"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Referans arama, imleçle önizleme, otomatik tamamlama ve tanılama eklendi"
@@ -133,29 +136,45 @@ Tanıma gitme hâlâ çalışmıyorsa, Claude Code sürümünüz LSP aracını b
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed yerleşik LSP desteğine sahiptir. Sunucuyu kullanıcı ayarlarınıza ekleyin:
+Zed yalnızca Zed’in kendisinin veya bir eklentinin kaydettiği dil sunucularını başlatır, bu yüzden `@intlayer/lsp` için **Intlayer** eklentisi gerekir. Ayarlarda tek başına bir `lsp.intlayer-lsp.binary` girdisi (örneğin `npx --yes @intlayer/lsp`) hiçbir şey başlatmaz.
+
+**Intlayer**’ı Zed Extensions sayfasından yükleyin. Orada yayımlanana kadar [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) klasörünü `zed: install dev extension` ile yükleyin. Dev kurulumu eklentiyi derler, bu nedenle [rustup](https://rustup.rs) ile kurulmuş ve `wasm32-wasip2` target’ı eklenmiş Rust gerekir (`rustup target add wasm32-wasip2`).
+
+Eklenti `@intlayer/lsp` paketini npm’den yükler, güncel tutar ve Zed’in kendi Node.js binary’si ile başlatır. Ardından sunucuyu her dile ekleyin:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+`intlayer-lsp`’yi `language_servers` içinde **ilk sıraya** koyun. Zed, Go-to-Definition ve Find References isteklerini bunları destekleyen ilk sunucuya gönderir ([Zed dokümantasyonu](https://zed.dev/docs/configuring-languages#choosing-language-servers), [kaynak kod](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). TypeScript sunucusu ilk sıradaysa gezinme hiçbir şey yapmaz, ancak otomatik tamamlama ve tanılamalar çalışmaya devam eder, çünkü Zed bunları tüm sunuculardan toplar. `"..."` yer tutucusu, Zed’in diğer dil sunucularını Intlayer’ınkinden sonra korur.
+
+Sunucunun başka bir build’ini, örneğin yerel bir checkout’u çalıştırmak için `lsp.intlayer-lsp.binary` ayarlayın. Eklenti bu durumda npm paketi yerine o komutu başlatır; `arguments` varsayılan olarak `["--stdio"]` değerini alır:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-`"..."` yer tutucusu, Zed’in varsayılan dil sunucularını Intlayer’ınkiyle birlikte korur.
 
   </Tab>
   <Tab label="Neovim" value="neovim">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-10-08
+updatedAt: 2026-11-30
 priority: 6
 title: "适用于 IDE 的 Intlayer 语言服务器（LSP）"
 description: 了解 Intlayer 语言服务器如何为你的 IDE 和 AI 智能体带来转到定义、查找引用、悬停预览、键名自动补全与诊断能力。
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "修复 Zed 配置"
   - version: 9.1.3
     date: 2026-08-10
     changes: "新增查找引用、悬停、自动补全与诊断"
@@ -133,29 +136,45 @@ claude plugin install intlayer-lsp@intlayer
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed 原生支持 LSP。请将该服务器添加到用户设置中：
+Zed 只会启动由 Zed 本身或扩展注册的语言服务器，因此 `@intlayer/lsp` 需要 **Intlayer** 扩展。仅在设置中添加 `lsp.intlayer-lsp.binary` 条目（例如 `npx --yes @intlayer/lsp`）不会启动任何服务器。
+
+请从 Zed 的 Extensions 页面安装 **Intlayer**。在其发布之前，请使用 `zed: install dev extension` 安装 [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension)。dev 安装会编译扩展，因此需要通过 [rustup](https://rustup.rs) 安装 Rust 并添加 `wasm32-wasip2` target（`rustup target add wasm32-wasip2`）。
+
+该扩展会从 npm 安装 `@intlayer/lsp`，保持其为最新版本，并使用 Zed 自带的 Node.js 二进制文件启动它。然后将该服务器添加到每种语言：
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+请将 `intlayer-lsp` 放在 `language_servers` 的**第一位**。Zed 会将 Go-to-Definition 和 Find References 请求发送给第一个支持它们的服务器（[Zed 文档](https://zed.dev/docs/configuring-languages#choosing-language-servers)，[源代码](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)）。如果 TypeScript 服务器排在第一位，导航将没有任何反应，而自动补全和诊断仍然有效，因为 Zed 会从所有服务器收集这些结果。`"..."` 占位符会将 Zed 的其他语言服务器保留在 Intlayer 服务器之后。
+
+要运行服务器的其他构建（例如本地 checkout），请设置 `lsp.intlayer-lsp.binary`。扩展随后会启动该命令而不是 npm 包；`arguments` 默认为 `["--stdio"]`：
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-`"..."` 占位符可让 Zed 的默认语言服务器与 Intlayer 的服务器共存。
 
   </Tab>
   <Tab label="Neovim" value="neovim">

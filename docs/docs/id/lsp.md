@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Language server Intlayer (LSP) untuk IDE Anda"
 description: Pelajari bagaimana language server Intlayer menghadirkan Go-to-Definition, pencarian referensi, pratinjau saat hover, autocomplete kunci, dan diagnostik ke IDE dan agen AI Anda.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Perbaikan pengaturan Zed"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Menambahkan pencarian referensi, hover, autocomplete, dan diagnostik"
@@ -133,29 +136,45 @@ Jika Go-to-Definition masih tidak bekerja, versi Claude Code Anda mungkin membat
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed mendukung LSP secara bawaan. Tambahkan server ke pengaturan pengguna Anda:
+Zed hanya menjalankan language server yang didaftarkan oleh Zed sendiri atau oleh sebuah ekstensi, sehingga `@intlayer/lsp` membutuhkan ekstensi **Intlayer**. Entri `lsp.intlayer-lsp.binary` saja di pengaturan (seperti `npx --yes @intlayer/lsp`) tidak menjalankan apa pun.
+
+Instal **Intlayer** dari halaman Extensions Zed. Sampai ekstensi tersebut dipublikasikan di sana, instal [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) dengan `zed: install dev extension`. Instalasi dev mengompilasi ekstensi, sehingga membutuhkan Rust yang diinstal melalui [rustup](https://rustup.rs) dengan target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+Ekstensi ini menginstal `@intlayer/lsp` dari npm, menjaganya tetap mutakhir, dan menjalankannya dengan binary Node.js milik Zed sendiri. Lalu tambahkan server ke setiap bahasa:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+Letakkan `intlayer-lsp` **paling awal** di `language_servers`. Zed mengirim Go-to-Definition dan Find References ke server pertama yang mendukungnya ([dokumentasi Zed](https://zed.dev/docs/configuring-languages#choosing-language-servers), [kode sumber](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). Jika server TypeScript berada di urutan pertama, navigasi tidak melakukan apa pun, sementara autocomplete dan diagnostik tetap berfungsi karena Zed mengumpulkannya dari semua server. Placeholder `"..."` mempertahankan language server Zed lainnya setelah milik Intlayer.
+
+Untuk menjalankan build server yang lain, seperti checkout lokal, atur `lsp.intlayer-lsp.binary`. Ekstensi kemudian menjalankan perintah tersebut, bukan package npm; nilai default `arguments` adalah `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-Placeholder `"..."` mempertahankan language server bawaan Zed berdampingan dengan milik Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
