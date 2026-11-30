@@ -598,11 +598,16 @@ const getFieldUsageLocations = async (
     const text = await tryReadFile(filePath);
 
     if (!text) return;
-    // Pre-filter: dictionaryKey and every segment of the path must appear in the file
 
+    // Pre-filter: the dictionary key, and every segment of the path unless a
+    // runtime key may read it (`errors[error.code]` never spells the leaf).
     if (!text.includes(dictionaryKey)) return;
 
-    if (fieldPath.some((segment) => !text.includes(segment))) return;
+    const hasMissingSegment = fieldPath.some(
+      (segment) => !text.includes(segment)
+    );
+
+    if (hasMissingSegment && !text.includes('[')) return;
 
     if (!useCallRegularExpression.test(text)) return;
 

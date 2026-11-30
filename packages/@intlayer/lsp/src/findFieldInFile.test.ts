@@ -349,3 +349,38 @@ describe('findFieldRangesInFile — nested field path', () => {
     expect(ranges[0]!.start.character).toBe(text.indexOf('greet'));
   });
 });
+
+// ---------------------------------------------------------------------------
+// Runtime keys
+// ---------------------------------------------------------------------------
+
+describe('findFieldRangesInFile — runtime keys', () => {
+  const text = [
+    `const { errors } = useIntlayer('popup-app');`,
+    `const message = errors[error.code];`,
+  ].join('\n');
+
+  it('links a field to the runtime-key read of its parent', () => {
+    const ranges = findFieldRangesInFile(
+      text,
+      escapeRegularExpression('popup-app'),
+      'noActiveTab',
+      escapeRegularExpression('noActiveTab'),
+      ['errors', 'noActiveTab']
+    );
+
+    expect(ranges).toEqual([createRange(1, 16, 1, 34)]);
+  });
+
+  it('ignores fields outside the runtime-key parent', () => {
+    const ranges = findFieldRangesInFile(
+      text,
+      escapeRegularExpression('popup-app'),
+      'title',
+      escapeRegularExpression('title'),
+      ['title']
+    );
+
+    expect(ranges).toHaveLength(0);
+  });
+});

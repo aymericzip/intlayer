@@ -11,6 +11,7 @@ import type {
   TextDocument,
 } from 'vscode';
 import { dedupeDefinitionLinks } from '../utils/dedupeDefinitionLinks';
+import { findDynamicAccessParent } from '../utils/findDynamicAccessParent';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import {
   ALL_FIELDS_USED,
@@ -55,11 +56,22 @@ export const intlayerContentDefinitionProvider: DefinitionProvider = {
       // Dictionary key: where the dictionary is instantiated
       if (clickedField === 'key') return [toLink(usage.range)];
 
-      // Content field: where it is read, else where the content escapes or
-      // its trace is lost
+      // Content field: where it is read, else where a runtime key may read
+      // it, else where the content escapes or its trace is lost
       const fieldRanges = usage.keyLocations.get(clickedField) ?? [];
 
       if (fieldRanges.length > 0) return fieldRanges.map(toLink);
+
+      const dynamicParentKey = findDynamicAccessParent(
+        clickedField,
+        usage.dynamicAccessLocations.keys()
+      );
+
+      if (dynamicParentKey !== null) {
+        return (usage.dynamicAccessLocations.get(dynamicParentKey) ?? []).map(
+          toLink
+        );
+      }
 
       const isUntraced =
         usage.keysUsed.has(ALL_FIELDS_USED) ||

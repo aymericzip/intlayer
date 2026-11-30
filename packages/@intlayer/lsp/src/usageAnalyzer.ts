@@ -78,6 +78,12 @@ export type MessageUsage = {
    * find-references results but kept for decorations and hover.
    */
   isBareReference?: boolean;
+  /**
+   * Span of the computed access that reads below `fieldPath` with a key known
+   * only at runtime (`errors[error.code]`): any field under `fieldPath` may be
+   * read there.
+   */
+  dynamicAccess?: { start: number; end: number };
 };
 
 // ---------------------------------------------------------------------------
@@ -1493,6 +1499,7 @@ const pushMemberChainUsage = (
   }));
 
   let currentNode: OxcNode = rootNode;
+  let dynamicAccess: MessageUsage['dynamicAccess'];
 
   while (true) {
     const parent = parentMap.get(currentNode);
@@ -1532,7 +1539,11 @@ const pushMemberChainUsage = (
         parent['property'] as OxcNode | undefined
       );
 
-      if (propertyValue === null) break;
+      // Runtime key: content.errors[error.code] may read any field below.
+      if (propertyValue === null) {
+        dynamicAccess = { start: nodeStart(parent), end: nodeEnd(parent) };
+        break;
+      }
 
       fieldPath.push(propertyValue);
       fieldSpans.push({
@@ -1565,6 +1576,7 @@ const pushMemberChainUsage = (
     moduleSource: binding.moduleSource,
     // No explicit property segment: the usage only names the variable.
     isBareReference: fieldPath.length === binding.basePath.length,
+    ...(dynamicAccess && { dynamicAccess }),
   });
 };
 

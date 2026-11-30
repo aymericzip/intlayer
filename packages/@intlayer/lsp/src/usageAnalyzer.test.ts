@@ -145,6 +145,54 @@ describe('base intlayer usages', () => {
     expect(usages[0].start).toBe(text.indexOf('{footer}') + 1);
   });
 
+  it('marks a runtime key on a destructured field as a dynamic access', () => {
+    const text = [
+      `const { errors } = useIntlayer('popup-app');`,
+      `const message = errors[error.code];`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage).toMatchObject({
+      dictionaryKey: 'popup-app',
+      fieldPath: ['errors'],
+      dynamicAccess: {
+        start: text.indexOf('errors[error.code]'),
+        end: text.indexOf('errors[error.code]') + 'errors[error.code]'.length,
+      },
+    });
+  });
+
+  it('marks a runtime key on the content root as a dynamic access', () => {
+    const text = [
+      `const content = useIntlayer('home');`,
+      `const label = content[fieldName].value;`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage?.fieldPath).toEqual([]);
+    expect(usage?.dynamicAccess).toBeDefined();
+  });
+
+  it('keeps static computed keys out of dynamic accesses', () => {
+    const text = [
+      `const content = useIntlayer('home');`,
+      `const label = content.errors['notFound'];`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage?.fieldPath).toEqual(['errors', 'notFound']);
+    expect(usage?.dynamicAccess).toBeUndefined();
+  });
+
   it('resolves Svelte store references ($content)', () => {
     const text = [
       `const content = useIntlayer('home');`,

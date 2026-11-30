@@ -35,6 +35,11 @@ export interface UsageLocation {
   range: Range;
   keysUsed: Set<string>;
   keyLocations: Map<string, Range[]>;
+  /**
+   * Reads with a runtime key (`errors[error.code]`) per parent dotted path,
+   * `''` for the content root: any field below may be read there.
+   */
+  dynamicAccessLocations: Map<string, Range[]>;
 }
 
 /**
@@ -327,6 +332,7 @@ const analyzeCompilerTextUsages = (
     range: offsetsToRange(firstSpan.start, firstSpan.end),
     keysUsed,
     keyLocations,
+    dynamicAccessLocations: new Map(),
   };
 };
 
@@ -356,6 +362,7 @@ const analyzeFileForUsages = (
   range: Range;
   keysUsed: Set<string>;
   keyLocations: Map<string, Range[]>;
+  dynamicAccessLocations: Map<string, Range[]>;
 } | null => {
   const usages = [
     ...messageUsages.filter((usage) => usage.dictionaryKey === targetKey),
@@ -366,6 +373,7 @@ const analyzeFileForUsages = (
 
   const keysUsed = new Set<string>();
   const keyLocations = new Map<string, Range[]>();
+  const dynamicAccessLocations = new Map<string, Range[]>();
 
   const offsetToPosition = createOffsetToPosition(scriptContent);
   const offsetsToRange = (start: number, end: number): Range => {
@@ -397,6 +405,19 @@ const analyzeFileForUsages = (
 
   for (const usage of usages) {
     if (usage.kind === 'namespace') continue;
+
+    if (usage.dynamicAccess) {
+      const parentKey = usage.fieldPath.join('.');
+
+      dynamicAccessLocations.set(parentKey, [
+        ...(dynamicAccessLocations.get(parentKey) ?? []),
+        offsetsToRange(usage.dynamicAccess.start, usage.dynamicAccess.end),
+      ]);
+      hasFieldUsage = true;
+
+      // `content[key]`: every field may be read, but none is known to be
+      if (usage.fieldPath.length === 0) continue;
+    }
 
     if (usage.fieldPath.length === 0) {
       // Bare reference to the whole content object — the variable escapes,
@@ -452,6 +473,7 @@ const analyzeFileForUsages = (
     range: offsetsToRange(firstUsage.start, firstUsage.end),
     keysUsed,
     keyLocations,
+    dynamicAccessLocations,
   };
 };
 

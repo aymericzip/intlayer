@@ -21,6 +21,7 @@ import {
   onDidChangeDictionaries,
 } from '../utils/cacheInvalidation';
 import { extractScriptContent } from '../utils/extractScript';
+import { findDynamicAccessParent } from '../utils/findDynamicAccessParent';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import {
   ALL_FIELDS_USED,
@@ -291,6 +292,9 @@ const updateUnusedDecorations = async (editor: TextEditor) => {
   } else {
     const usedKeys = new Set(usages.flatMap((usage) => [...usage.keysUsed]));
     const hasUntrackedUsage = usedKeys.has(UNTRACKED_FIELDS);
+    const dynamicParentKeys = new Set(
+      usages.flatMap((usage) => [...usage.dynamicAccessLocations.keys()])
+    );
 
     if (!usedKeys.has(ALL_FIELDS_USED)) {
       for (const { dottedKey, start, end } of getContentFields(
@@ -303,8 +307,17 @@ const updateUnusedDecorations = async (editor: TextEditor) => {
           document.positionAt(start),
           document.positionAt(end)
         );
+        const dynamicParentKey = findDynamicAccessParent(
+          dottedKey,
+          dynamicParentKeys
+        );
 
-        if (hasUntrackedUsage) {
+        if (dynamicParentKey !== null) {
+          markUnclear(
+            fieldRange,
+            `Property '${dottedKey}' may be used: ${dynamicParentKey ? `'${dynamicParentKey}'` : 'the content'} is read with a runtime key`
+          );
+        } else if (hasUntrackedUsage) {
           markUnclear(
             fieldRange,
             `Property '${dottedKey}' may be used: the dictionary is read where its fields cannot be traced`
