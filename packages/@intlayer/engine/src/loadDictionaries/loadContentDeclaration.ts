@@ -5,6 +5,7 @@ import {
   cacheDisk,
   getPackageJsonPath,
   getProjectRequire,
+  normalizePath,
   parallelize,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -179,7 +180,8 @@ export const loadContentDeclarations = async (
   try {
     const dictionariesPromises = contentDeclarationFilePath.map(
       async (path) => {
-        const relativePath = relative(system.baseDir, path);
+        // POSIX separators: `filePath` is shared with the CMS and other machines
+        const relativePath = normalizePath(relative(system.baseDir, path));
 
         const dictionary = await loadContentDeclaration(
           path,

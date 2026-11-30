@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
+import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { loadContentDeclarations } from './loadContentDeclaration';
@@ -26,7 +27,10 @@ export const loadLocalDictionaries = async (
       configuration
     );
 
-    const relativeFilePath = relative(baseDir, contentDeclarationPath);
+    // POSIX separators: `filePath` is shared with the CMS and other machines
+    const relativeFilePath = normalizePath(
+      relative(baseDir, contentDeclarationPath)
+    );
 
     const firstDict = dictionary[0];
     if (!firstDict) continue;

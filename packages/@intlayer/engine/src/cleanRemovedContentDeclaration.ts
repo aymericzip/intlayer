@@ -66,12 +66,15 @@ export const cleanRemovedContentDeclaration = async (
 
   const baseDir = configuration.system.baseDir;
 
-  const relativeFilePath = relative(baseDir, filePath);
+  const relativeFilePath = normalizePath(relative(baseDir, filePath));
+  /** Stored paths may predate POSIX normalization (Windows builds). */
+  const isSameFilePath = (storedFilePath: string | undefined): boolean =>
+    normalizePath(storedFilePath ?? '') === relativeFilePath;
   const flatUnmergedDictionaries = Object.values(unmergedDictionaries).flat();
 
   const filteredUnmergedDictionaries = flatUnmergedDictionaries.filter(
     (dictionary) =>
-      dictionary.filePath === relativeFilePath &&
+      isSameFilePath(dictionary.filePath) &&
       !keysToKeep.includes(dictionary.key)
   );
 
@@ -104,7 +107,7 @@ export const cleanRemovedContentDeclaration = async (
         const parsedContent = JSON.parse(jsonContent);
 
         if (parsedContent.length === 1) {
-          if (parsedContent[0].filePath === relativeFilePath) {
+          if (isSameFilePath(parsedContent[0].filePath)) {
             appLogger(
               `Removing outdated dictionary ${colorizeKey(dictionary.key)}`,
               { isVerbose: true }
@@ -114,7 +117,7 @@ export const cleanRemovedContentDeclaration = async (
           }
         } else {
           const filteredContent = parsedContent.filter(
-            (content: any) => content.filePath !== relativeFilePath
+            (content: any) => !isSameFilePath(content.filePath)
           );
           await writeJsonIfChanged(unmergedFilePath, filteredContent);
           changedDictionariesLocalIds.push(dictionary.localId!);
@@ -135,7 +138,7 @@ export const cleanRemovedContentDeclaration = async (
   const flatDictionaries = Object.values(dictionaries) as Dictionary[];
 
   const isFromChangedFile = (localId: LocalDictionaryId) =>
-    localId.endsWith(`::local::${relativeFilePath}`);
+    normalizePath(localId).endsWith(`::local::${relativeFilePath}`);
 
   const filteredMergedDictionaries = flatDictionaries?.filter(
     (dictionary) =>
@@ -178,11 +181,11 @@ export const cleanRemovedContentDeclaration = async (
 
             // Mark Dynamic Dictionaries for removal
             // We use glob to catch the loader files (.cjs, .mjs) AND the split locale files (.en.json, etc.)
-            const dynamicFilesGlob = join(
-              configuration.system.dynamicDictionariesDir,
-              `${dictionary.key}.*`
-            );
-            const dynamicFiles = await fg(normalizePath(dynamicFilesGlob), {
+            // Escaped: special characters in the dir or key are not glob syntax
+            const dynamicFilesGlob = `${fg.convertPathToPattern(
+              configuration.system.dynamicDictionariesDir
+            )}/${fg.escapePath(dictionary.key)}.*`;
+            const dynamicFiles = await fg(dynamicFilesGlob, {
               absolute: true,
             });
             filesToRemove.push(...dynamicFiles);

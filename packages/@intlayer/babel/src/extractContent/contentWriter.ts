@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, extname, relative } from 'node:path';
+import { normalizePath } from '@intlayer/config/utils';
 import { insertContentInDictionary } from '@intlayer/core/plugins';
 import {
   buildDictionary,
@@ -266,7 +267,9 @@ export const writeContentHelper = async (
   const isPruned = prune && readFields !== 'all';
   const keptFields = readFields === 'all' ? new Set<string>() : readFields;
 
-  const relativeContentFilePath = relative(baseDir, absolutePath);
+  const relativeContentFilePath = normalizePath(
+    relative(baseDir, absolutePath)
+  );
   // Only compiler-owned dictionaries carry `componentFilePath`: a partial
   // (manual) extraction never creates the link, it only keeps an existing one.
   const ownership =
@@ -328,7 +331,9 @@ export const writeContentHelper = async (
   // Build the dictionary immediately
   const dictionaryToBuild: Dictionary = {
     ...mergedDictionary,
-    filePath: relative(baseDir, writeResult?.path ?? absolutePath),
+    filePath: normalizePath(
+      relative(baseDir, writeResult?.path ?? absolutePath)
+    ),
   };
 
   await buildDictionary([dictionaryToBuild], configuration);

@@ -264,7 +264,7 @@ export const createModuleAugmentation = async (
   await mkdir(moduleAugmentationDir, { recursive: true });
 
   const dictionariesTypesDefinitions: string[] = await fg(
-    normalizePath(`${typesDir}/*.ts`),
+    `${fg.convertPathToPattern(typesDir)}/*.ts`,
     { ignore: ['**/*.d.ts'] }
   );
 

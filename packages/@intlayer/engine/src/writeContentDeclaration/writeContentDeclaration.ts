@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { COMPILER_NO_METADATA } from '@intlayer/config/defaultValues';
+import { normalizePath } from '@intlayer/config/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -64,7 +65,7 @@ export const writeContentDeclaration = async (
 
     const filePath = resolve(
       configuration.system.baseDir,
-      existingDictionary.filePath
+      normalizePath(existingDictionary.filePath)
     );
 
     // Up to date, nothing to do
@@ -86,7 +87,12 @@ export const writeContentDeclaration = async (
   }
 
   if (dictionary.filePath) {
-    const filePath = resolve(configuration.system.baseDir, dictionary.filePath);
+    // A dictionary pushed from Windows may carry `\` separators: on POSIX
+    // they would end up in the file name instead of creating directories
+    const filePath = resolve(
+      configuration.system.baseDir,
+      normalizePath(dictionary.filePath)
+    );
 
     await writeFileWithDirectories(
       filePath,

@@ -1,4 +1,8 @@
-import { type ChildProcess, spawn } from 'node:child_process';
+import {
+  type ChildProcess,
+  type SpawnOptions,
+  spawn,
+} from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
@@ -9,6 +13,7 @@ import {
 import { fileURLToPath } from 'node:url';
 import { isESModule } from '@intlayer/config/utils';
 import { getParentPackageJSON } from './utils/getParentPackageJSON';
+import { isCommandNotFoundExitCode, spawnCommand } from './utils/spawnCommand';
 
 type StartEditorOptions = {
   env?: string;
@@ -79,9 +84,23 @@ const resolveInstalledEditor = (): InstalledEditor | undefined => {
   return undefined;
 };
 
-/** Exits with the editor's exit code, so callers notice a failed start. */
-const forwardExit = (child: ChildProcess): void => {
-  child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+/**
+ * Exits with the editor's exit code, so callers notice a failed start.
+ * `onCommandNotFound` runs instead when the Windows shell could not find the
+ * runner (no `error` event is emitted in that case).
+ */
+const forwardExit = (
+  child: ChildProcess,
+  onCommandNotFound?: () => void
+): void => {
+  child.on('exit', (code, signal) => {
+    if (onCommandNotFound && isCommandNotFoundExitCode(code)) {
+      onCommandNotFound();
+      return;
+    }
+
+    process.exit(code ?? (signal ? 1 : 0));
+  });
 };
 
 /**
@@ -97,11 +116,10 @@ export const startEditor = (options: StartEditorOptions): void => {
   if (options.env) args.push('--env', options.env);
   if (options.envFile) args.push('--env-file', options.envFile);
 
-  const spawnInheriting = (command: string, commandArgs: string[]) =>
-    spawn(command, commandArgs, {
-      stdio: 'inherit',
-      env: { ...process.env },
-    });
+  const spawnOptions = {
+    stdio: 'inherit',
+    env: { ...process.env },
+  } satisfies SpawnOptions;
 
   const runRemote = (runnerIndex: number): void => {
     const runner = remoteRunners[runnerIndex];
@@ -114,11 +132,13 @@ export const startEditor = (options: StartEditorOptions): void => {
     }
 
     const [command, runnerArgs] = runner;
-    const child = spawnInheriting(command, [...runnerArgs, ...args]);
+    // `npx` is a `.cmd` shim on Windows, only runnable through a shell
+    const child = spawnCommand(command, [...runnerArgs, ...args], spawnOptions);
+    const runNextRunner = () => runRemote(runnerIndex + 1);
 
     // `error` only fires when the runner itself cannot be spawned
-    child.on('error', () => runRemote(runnerIndex + 1));
-    forwardExit(child);
+    child.on('error', runNextRunner);
+    forwardExit(child, runNextRunner);
   };
 
   const installedEditor = resolveInstalledEditor();
@@ -140,10 +160,11 @@ export const startEditor = (options: StartEditorOptions): void => {
     );
   }
 
-  const child = spawnInheriting(process.execPath, [
-    installedEditor.binaryPath,
-    ...args,
-  ]);
+  const child = spawn(
+    process.execPath,
+    [installedEditor.binaryPath, ...args],
+    spawnOptions
+  );
 
   child.on('error', () => runRemote(0));
   forwardExit(child);

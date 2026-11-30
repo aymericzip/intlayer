@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import type { NestedRenameMap, PruneContext } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { PluginOption } from 'vite';
@@ -184,8 +185,12 @@ export const intlayerMinify = (
   // top-level metadata strip are keyPath-neutral and stay active.
   const isFieldRenameEnabled = !intlayerConfig.editor.enabled;
 
-  const { dictionariesDir, dynamicDictionariesDir, baseDir } =
-    intlayerConfig.system;
+  const { baseDir } = intlayerConfig.system;
+  // Vite module ids use forward slashes, the configured dirs native separators
+  const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
+  const dynamicDictionariesDir = normalizePath(
+    intlayerConfig.system.dynamicDictionariesDir
+  );
 
   // Fetch-mode dictionaries are served from a remote API at runtime using their
   // original field names.  Minifying them (renaming fields) would create a
@@ -241,7 +246,7 @@ export const intlayerMinify = (
     apply: isMinifyEnabled,
 
     transform: (rawJsonCode, moduleId) => {
-      const absoluteFilePath = moduleId.split('?', 1)[0];
+      const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
 
       if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
         return null;

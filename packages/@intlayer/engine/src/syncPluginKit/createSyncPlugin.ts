@@ -1,5 +1,6 @@
 import { relative, resolve } from 'node:path';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { Plugin } from '@intlayer/types/plugin';
@@ -158,7 +159,9 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
 
     if (direction === 'both' && adapter.getFillPattern) {
       const fillPattern = await adapter.getFillPattern(context);
-      patternFill = relative(baseDir, resolve(baseDir, fillPattern));
+      patternFill = normalizePath(
+        relative(baseDir, resolve(baseDir, fillPattern))
+      );
     }
 
     const dictionaries: Dictionary[] = [];
@@ -167,7 +170,7 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
       const content = (await adapter.read(entry, context)) ?? {};
 
       const relativeFilePath = entry.filePath
-        ? relative(baseDir, entry.filePath)
+        ? normalizePath(relative(baseDir, entry.filePath))
         : undefined;
 
       const usedLocale = (localeOverride ?? entry.locale) as Locale;

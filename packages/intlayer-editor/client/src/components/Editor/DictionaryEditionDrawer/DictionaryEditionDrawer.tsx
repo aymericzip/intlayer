@@ -136,7 +136,7 @@ export const DictionaryEditionDrawer: FunctionComponent<
             </Tag>
             {dictionary.filePath && (
               <Tag color="neutral" roundedSize="full" size="xs">
-                {dictionary.filePath.split('/').pop()}
+                {dictionary.filePath.split(/[\\/]/).pop()}
               </Tag>
             )}
             {dictionary.id && (

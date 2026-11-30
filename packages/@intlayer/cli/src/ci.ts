@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { resolve, sep } from 'node:path';
 import { logger } from '@intlayer/config/logger';
 import {
@@ -6,6 +5,10 @@ import {
   listProjects,
   type PackageManager,
 } from '@intlayer/engine/cli';
+import {
+  isCommandNotFoundExitCode,
+  spawnCommandSync,
+} from './utils/spawnCommand';
 
 /** CMS access keys of a single project. */
 type ProjectCredentials = {
@@ -231,15 +234,16 @@ export const runCI = async (commands: string[]): Promise<number> => {
       );
     }
 
-    const result = spawnSync(command, finalArgs, {
+    // `npx`, `pnpm` and `yarn` are `.cmd` shims on Windows: run via a shell
+    const result = spawnCommandSync(command, finalArgs, {
       cwd: projectPath,
       stdio: 'inherit',
       env: envVars,
     });
 
-    if (result.error) {
+    if (result.error || isCommandNotFoundExitCode(result.status)) {
       logger(
-        `CI: Failed to launch "${command}" for ${projectPath}: ${result.error.message}`,
+        `CI: Failed to launch "${command}" for ${projectPath}: ${result.error?.message ?? 'command not found'}`,
         { level: 'error' }
       );
       failedProjects.push(projectPath);

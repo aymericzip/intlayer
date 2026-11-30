@@ -1,8 +1,9 @@
-import { join, relative } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
+import { normalizePath } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { type ListGitFilesOptions, listGitFiles } from '@intlayer/engine/cli';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -33,15 +34,17 @@ export const getTargetUnmergedDictionaries = async (
   // 1. if filePath not defined, list all content declaration files based on unmerged dictionaries list
   if (typeof options?.file !== 'undefined') {
     const fileArray = ensureArray(options?.file);
+    // POSIX separators, as stored in `filePath`; `isAbsolute` covers `C:\`
     const relativeFilePaths = fileArray.map((file) =>
-      file.startsWith('/') ? relative(baseDir, file) : join('./', file)
+      normalizePath(
+        isAbsolute(file) ? relative(baseDir, file) : join('./', file)
+      )
     );
 
     result = result.filter(
       (dict) =>
         dict.filePath &&
-        // Check for absolute path
-        relativeFilePaths.includes(dict.filePath)
+        relativeFilePaths.includes(normalizePath(dict.filePath))
     );
   }
 
@@ -58,8 +61,10 @@ export const getTargetUnmergedDictionaries = async (
   }
 
   if (typeof options?.pathFilter !== 'undefined') {
+    const pathFilter = ensureArray(options.pathFilter).map(normalizePath);
+
     result = result.filter((dict) =>
-      ensureArray(options?.pathFilter)?.includes(dict.filePath ?? '')
+      pathFilter.includes(normalizePath(dict.filePath ?? ''))
     );
   }
 
@@ -78,7 +83,12 @@ export const getTargetUnmergedDictionaries = async (
       result = result.filter((dict) => {
         if (!dict.filePath) return false;
 
-        return gitChangedFiles.some((gitFile) => dict.filePath === gitFile);
+        const dictionaryFilePath = normalizePath(dict.filePath);
+
+        // git always lists paths with forward slashes
+        return gitChangedFiles.some(
+          (gitFile) => dictionaryFilePath === normalizePath(gitFile)
+        );
       });
     }
   }
