@@ -52,6 +52,23 @@ const splitSpecifier = (
 };
 
 /**
+ * Packages Next.js must bundle rather than externalize on the server.
+ *
+ * Pages Router keeps `node_modules` packages external by default, and its
+ * externals handler re-emits the *original* request (`require('next-intl')`)
+ * even after the alias resolved it, so Node would load the real library at
+ * runtime. Transpiled packages are always bundled, so the alias applies.
+ */
+export const TRANSPILED_PACKAGES: string[] = [
+  ...new Set(
+    ALIAS_ENTRIES.flatMap(({ request, replacement }) => [
+      splitSpecifier(request).packageName,
+      splitSpecifier(replacement).packageName,
+    ])
+  ),
+];
+
+/**
  * Resolve the absolute path of a package export, preferring the ESM (`import`)
  * condition so Turbopack and modern bundlers load the `.mjs` build (which keeps
  * the `"use client"` directives) rather than the CommonJS fallback.
@@ -195,9 +212,11 @@ export const createNextIntlPlugin = (_i18nPath?: string) => {
         ? replacement
         : toTurbopackAlias(resolveEsmPath(replacement));
 
+    // The `$` suffix makes each key an exact match: a bare `next-intl` key
+    // would also rewrite any other `next-intl/<subpath>` to `<target>/<subpath>`.
     const webpackAlias = Object.fromEntries(
       resolvedTargets.map(({ request, replacement, hasReactServerBuild }) => [
-        request,
+        `${request}$`,
         hasReactServerBuild ? replacement : resolveEsmPath(replacement),
       ])
     );
@@ -223,6 +242,12 @@ export const createNextIntlPlugin = (_i18nPath?: string) => {
     const mergedConfig: NextConfig = {
       ...nextConfig,
       ...aliasConfig,
+      transpilePackages: [
+        ...new Set([
+          ...(nextConfig.transpilePackages ?? []),
+          ...TRANSPILED_PACKAGES,
+        ]),
+      ],
       turbopack: {
         ...(nextConfig.turbopack ?? {}),
         resolveAlias: {
