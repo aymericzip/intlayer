@@ -27,6 +27,9 @@ const entry: Record<string, string> = Object.fromEntries(
 const external: string[] = [
   ...Object.keys(packageJson.dependencies),
   ...Object.keys(packageJson.peerDependencies),
+  // Optional packages (e.g. `@intlayer/analytics`) must stay external so they
+  // are resolved from the consumer's install instead of being inlined.
+  ...Object.keys(packageJson.optionalDependencies),
   ...Object.keys(packageJson.devDependencies),
   'solid-js',
 ];
@@ -85,8 +88,8 @@ export default defineConfig(({ mode }) => {
       copyPublicDir: false,
       sourcemap: false,
       manifest: false,
-      // Uncompiled JSX is compiled (and minified) by the consuming app.
-      minify: !isSolidSourceBuild,
+      // Libraries ship readable code; the consuming app's bundler minifies.
+      minify: false,
       lib: {
         entry,
         name: 'SolidIntlayer',

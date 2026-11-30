@@ -26,6 +26,9 @@ const entry: Record<string, string> = Object.fromEntries(
 const external: string[] = [
   ...Object.keys(packageJson.dependencies),
   ...Object.keys(packageJson.peerDependencies),
+  // Optional packages (e.g. `@intlayer/analytics`) must stay external so they
+  // are resolved from the consumer's install instead of being inlined.
+  ...Object.keys(packageJson.optionalDependencies),
   ...Object.keys(packageJson.devDependencies),
   'vue',
   'vue/runtime-core',
@@ -70,7 +73,8 @@ export default defineConfig({
     copyPublicDir: false,
     sourcemap: false,
     manifest: false,
-    minify: true,
+    // Libraries ship readable code; the consuming app's bundler minifies.
+    minify: false,
     lib: {
       entry,
       name: 'VueIntlayer',
