@@ -135,7 +135,7 @@ export const App: FunctionComponent = () => {
       {isLoading && <p className="m-0 text-neutral">{analyzing}</p>}
       {error && (
         <p className="m-0 text-error">
-          {errors[error.code]}
+          {errors(error.code)}
           {error.detail && (
             <span className="block text-xs text-neutral">{error.detail}</span>
           )}
