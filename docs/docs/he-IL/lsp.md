@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-03
+updatedAt: 2026-11-30
 priority: 6
 title: "שרת השפה של Intlayer (LSP) עבור סביבת הפיתוח שלך"
 description: למד כיצד שרת השפה של Intlayer מביא מעבר להגדרה (Go-to-Definition), חיפוש הפניות, תצוגות מקדימות בריחוף, השלמה אוטומטית של מפתחות ואבחון לסביבת הפיתוח (IDE) ולסוכן ה-AI שלך.
@@ -23,6 +23,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "תיקון הגדרת Zed"
   - version: 9.1.3
     date: 2026-08-10
     changes: "הוספת חיפוש הפניות (Find References), ריחוף (hover), השלמה אוטומטית ואבחון"
@@ -137,29 +140,45 @@ claude plugin install intlayer-lsp@intlayer
   </Tab>
   <Tab label="Zed" value="zed">
 
-ל-Zed יש תמיכה מובנית ב-LSP. הוסף את השרת להגדרות המשתמש שלך:
+Zed מפעיל רק שרתי שפה ש-Zed עצמו או הרחבה רושמים, ולכן `@intlayer/lsp` דורש את ההרחבה **Intlayer**. רשומת `lsp.intlayer-lsp.binary` בהגדרות בלבד (כמו `npx --yes @intlayer/lsp`) לא מפעילה דבר בעצמה.
+
+התקן את **Intlayer** מדף ההרחבות של Zed. עד שתפורסם שם, התקן את [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) באמצעות `zed: install dev extension`. התקנת dev מהדרת את ההרחבה, ולכן נדרש Rust שהותקן דרך [rustup](https://rustup.rs) עם ה-target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+ההרחבה מתקינה את `@intlayer/lsp` מ-npm, שומרת אותו מעודכן ומפעילה אותו עם קובץ ה-Node.js הבינארי של Zed עצמו. לאחר מכן הוסף את השרת לכל שפה:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+שים את `intlayer-lsp` **ראשון** ב-`language_servers`. Zed שולח Go-to-Definition ו-Find References לשרת הראשון שתומך בהם ([התיעוד של Zed](https://zed.dev/docs/configuring-languages#choosing-language-servers), [קוד המקור](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). כששרת TypeScript ראשון, הניווט לא עושה דבר, בעוד שהשלמה אוטומטית ואבחונים ממשיכים לעבוד, כי Zed אוסף אותם מכל השרתים. ממלא המקום `"..."` שומר על שאר שרתי השפה של Zed אחרי השרת של Intlayer.
+
+כדי להריץ build אחר של השרת, כמו checkout מקומי, הגדר את `lsp.intlayer-lsp.binary`. ההרחבה תפעיל אז את הפקודה הזו במקום חבילת ה-npm; ערך ברירת המחדל של `arguments` הוא `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-ממלא המקום `"..."` שומר על שרתי השפה המוגדרים כברירת מחדל ב-Zed לצד זה של Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">

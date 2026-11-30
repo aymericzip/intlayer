@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "आपके IDE के लिए Intlayer लैंग्वेज सर्वर (LSP)"
 description: जानें कि Intlayer लैंग्वेज सर्वर आपके IDE और AI एजेंट में परिभाषा पर जाना, संदर्भ खोजना, होवर पूर्वावलोकन, कुंजी ऑटोकम्प्लीशन और डायग्नोस्टिक्स कैसे लाता है।
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Zed सेटअप ठीक किया गया"
   - version: 9.1.3
     date: 2026-08-10
     changes: "संदर्भ खोज, होवर, ऑटोकम्प्लीशन और डायग्नोस्टिक्स जोड़े गए"
@@ -133,29 +136,45 @@ claude plugin install intlayer-lsp@intlayer
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed में LSP का मूल समर्थन है। सर्वर को अपनी यूज़र सेटिंग्स में जोड़ें:
+Zed केवल वही लैंग्वेज सर्वर शुरू करता है जिन्हें Zed खुद या कोई एक्सटेंशन रजिस्टर करता है, इसलिए `@intlayer/lsp` के लिए **Intlayer** एक्सटेंशन ज़रूरी है। सेटिंग्स में केवल `lsp.intlayer-lsp.binary` एंट्री (जैसे `npx --yes @intlayer/lsp`) अपने आप कुछ भी शुरू नहीं करती।
+
+Zed के Extensions पेज से **Intlayer** इंस्टॉल करें। जब तक यह वहाँ प्रकाशित नहीं होता, [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) को `zed: install dev extension` से इंस्टॉल करें। dev इंस्टॉल एक्सटेंशन को कंपाइल करता है, इसलिए इसके लिए [rustup](https://rustup.rs) से इंस्टॉल किया गया Rust और `wasm32-wasip2` टारगेट चाहिए (`rustup target add wasm32-wasip2`)।
+
+एक्सटेंशन `@intlayer/lsp` को npm से इंस्टॉल करता है, उसे अप-टू-डेट रखता है और Zed की अपनी Node.js बाइनरी से शुरू करता है। फिर सर्वर को हर भाषा में जोड़ें:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+`language_servers` में `intlayer-lsp` को **सबसे पहले** रखें। Zed, Go-to-Definition और Find References को उस पहले सर्वर पर भेजता है जो उन्हें सपोर्ट करता है ([Zed डॉक्स](https://zed.dev/docs/configuring-languages#choosing-language-servers), [सोर्स कोड](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298))। अगर TypeScript का सर्वर पहले है, तो नेविगेशन कुछ नहीं करता, जबकि ऑटोकम्प्लीशन और डायग्नोस्टिक्स काम करते रहते हैं क्योंकि Zed इन्हें हर सर्वर से इकट्ठा करता है। `"..."` प्लेसहोल्डर Zed के बाकी लैंग्वेज सर्वरों को Intlayer वाले के बाद बनाए रखता है।
+
+सर्वर का कोई दूसरा build चलाने के लिए, जैसे लोकल checkout, `lsp.intlayer-lsp.binary` सेट करें। तब एक्सटेंशन npm पैकेज की जगह वह कमांड शुरू करता है; `arguments` का डिफ़ॉल्ट मान `["--stdio"]` है:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-`"..."` प्लेसहोल्डर Zed के डिफ़ॉल्ट लैंग्वेज सर्वरों को Intlayer वाले के साथ बनाए रखता है।
 
   </Tab>
   <Tab label="Neovim" value="neovim">

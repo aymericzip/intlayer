@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "خادم لغة Intlayer (LSP) لبيئة التطوير لديك"
 description: تعرّف على كيفية إتاحة خادم اللغة الخاص بـ Intlayer للانتقال إلى التعريف، والبحث عن المراجع، والمعاينة عند التحويم، والإكمال التلقائي للمفاتيح، والتشخيصات داخل محرّرك ووكيل الذكاء الاصطناعي لديك.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "إصلاح إعداد Zed"
   - version: 9.1.3
     date: 2026-08-10
     changes: "إضافة البحث عن المراجع والتحويم والإكمال التلقائي والتشخيصات"
@@ -133,29 +136,45 @@ claude plugin install intlayer-lsp@intlayer
   </Tab>
   <Tab label="Zed" value="zed">
 
-يدعم Zed بروتوكول LSP أصلًا. أضف الخادم إلى إعدادات المستخدم لديك:
+لا يشغّل Zed إلا خوادم اللغة التي يسجّلها Zed نفسه أو إحدى الإضافات، لذلك يحتاج `@intlayer/lsp` إلى إضافة **Intlayer**. إدخال `lsp.intlayer-lsp.binary` وحده في الإعدادات (مثل `npx --yes @intlayer/lsp`) لا يشغّل أي شيء.
+
+ثبّت **Intlayer** من صفحة الإضافات في Zed. إلى أن تُنشر هناك، ثبّت [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) باستخدام `zed: install dev extension`. يقوم تثبيت dev بتصريف (compile) الإضافة، لذا يتطلب Rust مثبتًا عبر [rustup](https://rustup.rs) مع الهدف `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+تثبّت الإضافة `@intlayer/lsp` من npm، وتحافظ على تحديثه، وتشغّله باستخدام ملف Node.js التنفيذي الخاص بـ Zed. ثم أضف الخادم إلى كل لغة:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+ضع `intlayer-lsp` **أولًا** في `language_servers`. يرسل Zed طلبات Go-to-Definition وFind References إلى أول خادم يدعمها ([توثيق Zed](https://zed.dev/docs/configuring-languages#choosing-language-servers)، [الشيفرة المصدرية](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). إذا كان خادم TypeScript أولًا، فلن تفعل الملاحة شيئًا، بينما يستمر الإكمال التلقائي والتشخيصات في العمل لأن Zed يجمعها من كل الخوادم. يُبقي العنصر النائب `"..."` خوادم اللغة الأخرى في Zed بعد خادم Intlayer.
+
+لتشغيل build آخر من الخادم، مثل checkout محلي، اضبط `lsp.intlayer-lsp.binary`. عندها تشغّل الإضافة هذا الأمر بدلًا من حزمة npm؛ والقيمة الافتراضية لـ `arguments` هي `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-يُبقي العنصر النائب `"..."` خوادم اللغة الافتراضية في Zed جنبًا إلى جنب مع خادم Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">

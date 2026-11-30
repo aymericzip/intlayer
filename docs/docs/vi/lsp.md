@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Language server Intlayer (LSP) cho IDE của bạn"
 description: Tìm hiểu cách máy chủ ngôn ngữ Intlayer mang đến khả năng đi tới định nghĩa, tìm tham chiếu, xem trước khi rê chuột, tự động hoàn thành khóa và chẩn đoán cho IDE và tác nhân AI của bạn.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Sửa thiết lập Zed"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Bổ sung tìm tham chiếu, xem nhanh khi rê chuột, tự động hoàn thành và chẩn đoán"
@@ -133,29 +136,45 @@ Nếu đi tới định nghĩa vẫn không hoạt động, phiên bản Claude 
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed hỗ trợ LSP sẵn có. Hãy thêm máy chủ vào thiết lập người dùng của bạn:
+Zed chỉ khởi chạy các máy chủ ngôn ngữ do chính Zed hoặc một extension đăng ký, vì vậy `@intlayer/lsp` cần extension **Intlayer**. Chỉ một mục `lsp.intlayer-lsp.binary` trong thiết lập (chẳng hạn `npx --yes @intlayer/lsp`) sẽ không tự khởi chạy gì cả.
+
+Hãy cài **Intlayer** từ trang Extensions của Zed. Cho đến khi extension được phát hành ở đó, hãy cài [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) bằng `zed: install dev extension`. Bản cài dev sẽ biên dịch extension, nên cần Rust được cài qua [rustup](https://rustup.rs) với target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+Extension cài `@intlayer/lsp` từ npm, giữ nó luôn cập nhật và khởi chạy nó bằng binary Node.js riêng của Zed. Sau đó, hãy thêm máy chủ vào từng ngôn ngữ:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "languages": {
+    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
+    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
+    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
+    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
+    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  }
+}
+```
+
+Đặt `intlayer-lsp` **đầu tiên** trong `language_servers`. Zed gửi Go-to-Definition và Find References tới máy chủ đầu tiên hỗ trợ chúng ([tài liệu Zed](https://zed.dev/docs/configuring-languages#choosing-language-servers), [mã nguồn](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). Nếu máy chủ TypeScript đứng đầu, điều hướng sẽ không làm gì, trong khi tự động hoàn thành và chẩn đoán vẫn hoạt động vì Zed thu thập chúng từ mọi máy chủ. Ký hiệu `"..."` giữ lại các máy chủ ngôn ngữ khác của Zed sau máy chủ của Intlayer.
+
+Để chạy một bản build khác của máy chủ, chẳng hạn một checkout cục bộ, hãy đặt `lsp.intlayer-lsp.binary`. Khi đó extension sẽ khởi chạy lệnh này thay cho package npm; `arguments` mặc định là `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-Ký hiệu `"..."` giữ lại các máy chủ ngôn ngữ mặc định của Zed bên cạnh máy chủ của Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
