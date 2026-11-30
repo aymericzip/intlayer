@@ -1,6 +1,6 @@
 {
   "name": "elysia-app",
-  "version": "9.9.3-canary.1",
+  "version": "9.9.3",
   "private": true,
   "type": "module",
   "scripts": {
