@@ -56,6 +56,9 @@
       ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "config": [
+        "./dist/types/config.d.ts"
       ]
     }
   },
@@ -70,6 +73,11 @@
       "types": "./dist/types/server/index.d.ts",
       "require": "./dist/cjs/server/index.cjs",
       "import": "./dist/esm/server/index.mjs"
+    },
+    "./config": {
+      "types": "./dist/types/config.d.ts",
+      "require": "./dist/cjs/config.cjs",
+      "import": "./dist/esm/config.mjs"
     },
     "./routing": {
       "types": "./dist/types/routing.d.ts",

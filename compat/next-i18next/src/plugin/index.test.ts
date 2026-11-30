@@ -56,22 +56,39 @@ describe('createNextI18nPlugin', () => {
     ]);
   });
 
-  it('aliases the next-i18next Pages Router subpaths to the compat root', async () => {
+  it('aliases every upstream subpath to the matching compat file', async () => {
     const nextConfig = await createNextI18nPlugin()({});
     const webpackAliases = getWebpackAliases(nextConfig);
     const turbopackAliases = nextConfig.turbopack?.resolveAlias ?? {};
 
-    const subpaths = [
-      'next-i18next/pages',
-      'next-i18next/pages/serverSideTranslations',
-      'next-i18next/serverSideTranslations',
-    ];
+    const expectedTargets: Record<string, string> = {
+      'next-i18next': 'next-i18next/dist/esm/index.mjs',
+      'next-i18next/client': 'next-i18next/dist/esm/client/index.mjs',
+      'next-i18next/icu': 'next-i18next/dist/esm/icu/index.mjs',
+      'next-i18next/mf2': 'next-i18next/dist/esm/mf2/index.mjs',
+      'next-i18next/middleware': 'next-i18next/dist/esm/proxy/index.mjs',
+      'next-i18next/proxy': 'next-i18next/dist/esm/proxy/index.mjs',
+      'next-i18next/pages': 'next-i18next/dist/esm/pages/index.mjs',
+      'next-i18next/pages/serverSideTranslations':
+        'next-i18next/dist/esm/pages/serverSideTranslations.mjs',
+      'next-i18next/serverSideTranslations':
+        'next-i18next/dist/esm/pages/serverSideTranslations.mjs',
+      'next-i18next/server': 'next-i18next/dist/esm/server/index.mjs',
+      'react-i18next/TransWithoutContext':
+        'react-i18next/dist/esm/TransWithoutContext.mjs',
+      'react-i18next/IcuTransWithoutContext':
+        'react-i18next/dist/esm/IcuTransWithoutContext.mjs',
+      'react-i18next/initReactI18next':
+        'react-i18next/dist/esm/initReactI18next.mjs',
+    };
 
-    for (const subpath of subpaths) {
-      expect(webpackAliases[`${subpath}$`]).toBe(
-        webpackAliases['next-i18next$']
+    for (const [request, target] of Object.entries(expectedTargets)) {
+      expect(webpackAliases[`${request}$`]?.replaceAll('\\', '/')).toMatch(
+        new RegExp(`/${target}$`)
       );
-      expect(turbopackAliases[subpath]).toBe(turbopackAliases['next-i18next']);
+      // Turbopack aliases are relative to the project root (here, this package).
+      const distPath = target.slice(target.indexOf('/dist/'));
+      expect(turbopackAliases[request]).toMatch(new RegExp(`${distPath}$`));
     }
   });
 

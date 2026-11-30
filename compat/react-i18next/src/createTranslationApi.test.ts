@@ -74,3 +74,39 @@ describe('createTranslationApi fallbackNS', () => {
     expect(translate('greeting', { name: '<b>x</b>' })).toBe('Hello <b>x</b>');
   });
 });
+
+describe('createTranslationApi selectors', () => {
+  type Translate = (key: unknown, options?: object) => string;
+
+  it('resolves selector keys in t(), exists() and getFixedT()', () => {
+    const { translate, i18n: i18nFacade } = createAppTranslationApi();
+
+    expect((translate as Translate)(($: { title: string }) => $.title)).toBe(
+      'Dashboard'
+    );
+    expect(
+      (i18nFacade.exists as (key: unknown) => boolean)(
+        ($: { title: string }) => $.title
+      )
+    ).toBe(true);
+    expect(
+      (i18nFacade.getFixedT(null, 'common') as Translate)(
+        ($: { actions: { save: string } }) => $.actions.save
+      )
+    ).toBe('Save');
+  });
+
+  it('accepts a selector as keyPrefix', () => {
+    const { translate } = createTranslationApi({
+      locale: 'en',
+      setLocale: () => {},
+      availableLocales: ['en'],
+      namespace: 'common',
+      keyPrefix: ($: { actions: object }) => $.actions,
+    });
+
+    expect((translate as Translate)(($: { save: string }) => $.save)).toBe(
+      'Save'
+    );
+  });
+});

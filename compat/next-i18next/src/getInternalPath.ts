@@ -1,37 +1,40 @@
 import type { getInternalPath as UpstreamGetInternalPath } from 'next-i18next';
-import { resolvePathConfig, translatePath } from './pathnames';
+import { normalizeConfig, toBasePathPrefix } from './config';
+import { toInternalPath } from './pathnames';
 
-/** Recover the language and internal route from a public pathname. */
+/**
+ * The language and internal route of a public path:
+ * `getInternalPath('/de/kontakt', config)` → `{ lng: 'de', path: '/contact' }`.
+ * `lng` is undefined when the path has no locale prefix (and is the default
+ * language with `hideDefaultLocale`).
+ */
 export const getInternalPath: typeof UpstreamGetInternalPath = (
   pathname,
-  configuration
+  userConfig
 ) => {
-  const config = resolvePathConfig(configuration);
+  const config = normalizeConfig(userConfig);
+  const basePath = toBasePathPrefix(config.basePath);
   const path =
-    config.basePath &&
-    (pathname === config.basePath || pathname.startsWith(`${config.basePath}/`))
-      ? pathname.slice(config.basePath.length) || '/'
+    basePath && (pathname === basePath || pathname.startsWith(`${basePath}/`))
+      ? pathname.slice(basePath.length) || '/'
       : pathname;
   const segment = path.match(/^\/([^/]+)/)?.[1];
 
   let language =
     segment &&
-    config.supportedLanguages.find(
+    config.supportedLngs.find(
       (locale) => locale.toLowerCase() === segment.toLowerCase()
     );
   let rest = path;
 
   if (language) rest = path.slice(segment!.length + 1) || '/';
-  else if (config.hideDefaultLocale) language = config.fallbackLanguage;
+  else if (config.hideDefaultLocale) language = config.fallbackLng;
   if (!language) return { path };
+
+  const pathnames = config.localeInPath === true ? config.pathnames : undefined;
 
   return {
     lng: language,
-    path: translatePath(
-      rest,
-      language,
-      config.localeInPath === true ? config.pathnames : undefined,
-      'internal'
-    ),
+    path: toInternalPath(rest, language, pathnames) ?? rest,
   };
 };

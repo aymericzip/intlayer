@@ -22,7 +22,7 @@ export type RichChunkRenderer = (chunks: ReactNode) => ReactNode;
 export type MarkupChunkRenderer = (chunks: string) => string;
 
 /** Splits rich values into scalar interpolation values and tag renderers. */
-const splitRichValues = (
+export const splitRichValues = (
   values: Record<string, unknown> = {}
 ): { scalarValues: MessageValues; renderers: Record<string, unknown> } => {
   const scalarValues: MessageValues = {};
@@ -36,7 +36,7 @@ const splitRichValues = (
   return { scalarValues, renderers };
 };
 
-const renderRichTokens = (
+export const renderRichTokens = (
   tokens: TaggedMessageToken[],
   renderers: Record<string, unknown>
 ): ReactNode[] =>
@@ -58,7 +58,7 @@ const renderRichTokens = (
     return <Fragment key={tokenIndex}>{children}</Fragment>;
   });
 
-const renderMarkupTokens = (
+export const renderMarkupTokens = (
   tokens: TaggedMessageToken[],
   renderers: Record<string, unknown>
 ): string =>

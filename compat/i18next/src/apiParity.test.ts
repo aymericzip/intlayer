@@ -11,20 +11,10 @@ import { describe, expect, it } from 'vitest';
 import * as compat from './index';
 
 /** `i18next` exports the compat does not match yet, and why. */
-const KNOWN_GAPS: KnownGaps = {
-  isSafeLanguageCode: 'Not implemented by the compat yet.',
-};
+const KNOWN_GAPS: KnownGaps = {};
 
 /** Instance members the compat does not match yet, and why. */
-const INSTANCE_KNOWN_GAPS: KnownGaps = {
-  hydrate: 'Not implemented by the compat yet.',
-  logger: 'Internal i18next logger; intlayer logs through its own logger.',
-  observers:
-    'Internal event-emitter storage; events go through on()/off()/emit().',
-  setResolvedLanguage: 'Not implemented by the compat yet.',
-  userOptions:
-    'Raw init() options; the compat keeps only the resolved `options`.',
-};
+const INSTANCE_KNOWN_GAPS: KnownGaps = {};
 
 describe('i18next compat API parity', () => {
   it('exposes every i18next export', () => {

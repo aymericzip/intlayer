@@ -1,6 +1,10 @@
 export * from './client/index';
 export * from './core/index';
 export {
+  createExtractedTranslator,
+  type ExtractedTranslator,
+} from './shared/extractedTranslator';
+export {
   createDictionaryTranslator,
   type MarkupChunkRenderer,
   type RichChunkRenderer,

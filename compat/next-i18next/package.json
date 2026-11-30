@@ -43,6 +43,30 @@
   "types": "dist/types/index.d.ts",
   "typesVersions": {
     "*": {
+      "client": [
+        "./dist/types/client/index.d.ts"
+      ],
+      "icu": [
+        "./dist/types/icu/index.d.ts"
+      ],
+      "mf2": [
+        "./dist/types/mf2/index.d.ts"
+      ],
+      "middleware": [
+        "./dist/types/proxy/index.d.ts"
+      ],
+      "pages": [
+        "./dist/types/pages/index.d.ts"
+      ],
+      "pages/serverSideTranslations": [
+        "./dist/types/pages/serverSideTranslations.d.ts"
+      ],
+      "proxy": [
+        "./dist/types/proxy/index.d.ts"
+      ],
+      "server": [
+        "./dist/types/server/index.d.ts"
+      ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
       ]
@@ -53,6 +77,46 @@
       "types": "./dist/types/index.d.ts",
       "require": "./dist/cjs/index.cjs",
       "import": "./dist/esm/index.mjs"
+    },
+    "./client": {
+      "types": "./dist/types/client/index.d.ts",
+      "require": "./dist/cjs/client/index.cjs",
+      "import": "./dist/esm/client/index.mjs"
+    },
+    "./icu": {
+      "types": "./dist/types/icu/index.d.ts",
+      "require": "./dist/cjs/icu/index.cjs",
+      "import": "./dist/esm/icu/index.mjs"
+    },
+    "./mf2": {
+      "types": "./dist/types/mf2/index.d.ts",
+      "require": "./dist/cjs/mf2/index.cjs",
+      "import": "./dist/esm/mf2/index.mjs"
+    },
+    "./middleware": {
+      "types": "./dist/types/proxy/index.d.ts",
+      "require": "./dist/cjs/proxy/index.cjs",
+      "import": "./dist/esm/proxy/index.mjs"
+    },
+    "./pages": {
+      "types": "./dist/types/pages/index.d.ts",
+      "require": "./dist/cjs/pages/index.cjs",
+      "import": "./dist/esm/pages/index.mjs"
+    },
+    "./pages/serverSideTranslations": {
+      "types": "./dist/types/pages/serverSideTranslations.d.ts",
+      "require": "./dist/cjs/pages/serverSideTranslations.cjs",
+      "import": "./dist/esm/pages/serverSideTranslations.mjs"
+    },
+    "./proxy": {
+      "types": "./dist/types/proxy/index.d.ts",
+      "require": "./dist/cjs/proxy/index.cjs",
+      "import": "./dist/esm/proxy/index.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/server/index.d.ts",
+      "require": "./dist/cjs/server/index.cjs",
+      "import": "./dist/esm/server/index.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",

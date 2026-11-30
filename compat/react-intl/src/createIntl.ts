@@ -36,9 +36,9 @@ export const createIntlCache: typeof _createIntlCache = (): IntlCache =>
  * for the given `locale`. Use this in non-React contexts (e.g. server-side
  * route handlers).
  *
- * `messages`, `formats`, `timeZone`, `onError`, and `cache` are accepted for
- * API compatibility but have no effect — Intlayer uses its own compiled
- * dictionaries.
+ * `defaultRichTextElements` and `onError` apply to every message. `messages`,
+ * `formats`, `timeZone` and `cache` are accepted for API compatibility only —
+ * Intlayer uses its own compiled dictionaries.
  *
  * @example
  * ```ts
@@ -47,6 +47,12 @@ export const createIntlCache: typeof _createIntlCache = (): IntlCache =>
  * ```
  */
 export const createIntl: typeof _createIntl = (
-  { locale }: IntlConfig,
+  { locale, defaultRichTextElements, onError }: IntlConfig,
   _cache?: IntlCache
-): IntlShape => createIntlObject(locale as LocalesValues);
+): IntlShape =>
+  createIntlObject(locale as LocalesValues, undefined, {
+    defaultRichTextElements: defaultRichTextElements as
+      | Record<string, unknown>
+      | undefined,
+    onError: onError as ((error: Error) => void) | undefined,
+  });

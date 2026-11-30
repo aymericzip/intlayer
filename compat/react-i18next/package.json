@@ -42,6 +42,18 @@
   "types": "dist/types/index.d.ts",
   "typesVersions": {
     "*": {
+      "TransWithoutContext": [
+        "./dist/types/TransWithoutContext.d.ts"
+      ],
+      "IcuTransWithoutContext": [
+        "./dist/types/IcuTransWithoutContext.d.ts"
+      ],
+      "initReactI18next": [
+        "./dist/types/initReactI18next.d.ts"
+      ],
+      "augment-react": [
+        "./dist/types/augment-react.d.ts"
+      ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
       ]
@@ -51,6 +63,26 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.mjs"
+    },
+    "./TransWithoutContext": {
+      "types": "./dist/types/TransWithoutContext.d.ts",
+      "require": "./dist/cjs/TransWithoutContext.cjs",
+      "import": "./dist/esm/TransWithoutContext.mjs"
+    },
+    "./IcuTransWithoutContext": {
+      "types": "./dist/types/IcuTransWithoutContext.d.ts",
+      "require": "./dist/cjs/IcuTransWithoutContext.cjs",
+      "import": "./dist/esm/IcuTransWithoutContext.mjs"
+    },
+    "./initReactI18next": {
+      "types": "./dist/types/initReactI18next.d.ts",
+      "require": "./dist/cjs/initReactI18next.cjs",
+      "import": "./dist/esm/initReactI18next.mjs"
+    },
+    "./augment-react": {
+      "types": "./dist/types/augment-react.d.ts",
+      "require": "./dist/cjs/augment-react.cjs",
+      "import": "./dist/esm/augment-react.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",

@@ -1,6 +1,7 @@
 import { log } from '@intlayer/config/built';
 import { CYAN } from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import type { serverSideTranslations as UpstreamServerSideTranslations } from 'next-i18next/pages/serverSideTranslations';
 import {
   applyNextI18nextConfig,
   type NextI18nextConfig,
@@ -34,26 +35,25 @@ import {
  * });
  * ```
  */
-export const serverSideTranslations = async (
-  locale: string,
-  namespacesRequired?: string[],
-  configOverride?: Record<string, unknown>
-): Promise<{ _nextI18Next: Record<string, unknown> }> => {
-  if (process.env.NODE_ENV === 'development') {
-    const appLogger = getAppLogger({ log });
-    appLogger(
-      `${colorize('serverSideTranslations', CYAN)} has no use case with intlayer. Dictionaries are compiled at build time and loaded automatically under the hood.`
-    );
-  }
+export const serverSideTranslations: typeof UpstreamServerSideTranslations =
+  async (locale, namespacesRequired, configOverride) => {
+    if (process.env.NODE_ENV === 'development') {
+      const appLogger = getAppLogger({ log });
+      appLogger(
+        `${colorize('serverSideTranslations', CYAN)} has no use case with intlayer. Dictionaries are compiled at build time and loaded automatically under the hood.`
+      );
+    }
 
-  applyNextI18nextConfig(configOverride as NextI18nextConfig | undefined);
+    applyNextI18nextConfig(configOverride as NextI18nextConfig | undefined);
 
-  return {
-    _nextI18Next: {
-      initialLocale: locale,
-      initialI18nStore: {},
-      ns: namespacesRequired ?? ['common'],
-      userConfig: configOverride ?? null,
-    },
+    return {
+      _nextI18Next: {
+        initialLocale: locale,
+        initialI18nStore: {},
+        ns: namespacesRequired
+          ? [namespacesRequired].flat().map(String)
+          : ['common'],
+        userConfig: configOverride ?? null,
+      },
+    };
   };
-};

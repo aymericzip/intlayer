@@ -6,10 +6,14 @@ import {
 } from '@utils/compat-api-parity';
 import * as upstreamRoot from 'use-intl';
 import * as upstreamCore from 'use-intl/core';
+import * as upstreamFormatMessage from 'use-intl/format-message';
+import * as upstreamFormatOnly from 'use-intl/format-message/format-only';
 import * as upstreamReact from 'use-intl/react';
 import { describe, expect, it } from 'vitest';
 import * as compatReact from './client/index';
 import * as compatCore from './core/index';
+import * as compatFormatOnly from './format-message/format-only';
+import * as compatFormatMessage from './format-message/index';
 import * as compatRoot from './index';
 
 /** `use-intl` exports the compat does not match yet, and why. */
@@ -37,6 +41,15 @@ describe('use-intl compat API parity', () => {
   it('exposes every use-intl/react export', () => {
     expect(
       getExportDifferences(upstreamReact, compatReact, REACT_KNOWN_GAPS)
+    ).toEqual([]);
+  });
+
+  it('exposes every use-intl/format-message export', () => {
+    expect(
+      getExportDifferences(upstreamFormatMessage, compatFormatMessage, {})
+    ).toEqual([]);
+    expect(
+      getExportDifferences(upstreamFormatOnly, compatFormatOnly, {})
     ).toEqual([]);
   });
 

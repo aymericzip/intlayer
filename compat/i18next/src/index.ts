@@ -79,11 +79,12 @@ export const loadNamespaces: typeof _loadNamespaces =
 export const loadLanguages: typeof _loadLanguages =
   i18next.loadLanguages.bind(i18next);
 
-/**
- * No-op shim for i18next's `keyFromSelector`. This helper is not exposed by
- * every supported i18next version, so a permissive identity function is
- * provided to keep `.keyFromSelector(...)` call-sites working.
- */
-export const keyFromSelector = (selector: unknown): unknown => selector;
+export { isSafeLanguageCode } from './isSafeLanguageCode';
+export {
+  type KeySelector,
+  keyFromSelector,
+  type SelectorOptions,
+  toTranslationKey,
+} from './keyFromSelector';
 
 export type { InitOptions, i18n, TFunction, TOptions } from 'i18next';

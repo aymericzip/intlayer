@@ -22,26 +22,47 @@ import {
  */
 const compatRequire = createRequire(import.meta.url);
 
+/** next-i18next export subpaths, each served by the same compat subpath. */
+const NEXT_I18NEXT_SUBPATHS = [
+  'client',
+  'icu',
+  'middleware',
+  'mf2',
+  'pages',
+  'pages/serverSideTranslations',
+  'proxy',
+  'server',
+] as const;
+
+/** react-i18next export subpaths, each served by the same compat subpath. */
+const REACT_I18NEXT_SUBPATHS = [
+  'IcuTransWithoutContext',
+  'initReactI18next',
+  'TransWithoutContext',
+] as const;
+
 /**
- * Maps each original import specifier (next-i18next, react-i18next, i18next) to
- * the `@intlayer/*` specifier that should serve it instead.
+ * Maps each original import specifier (next-i18next, react-i18next, i18next)
+ * and export subpath to the `@intlayer/*` specifier that serves it instead.
  *
- * next-i18next's Pages Router subpaths are served by the compat root, which
- * exports the whole Pages Router API: `/pages` and
- * `/pages/serverSideTranslations` (v16+) and `/serverSideTranslations` (v15-).
+ * `next-i18next/serverSideTranslations` is the v15 location of
+ * `next-i18next/pages/serverSideTranslations`.
  */
 const ALIAS_ENTRIES: { request: string; replacement: string }[] = [
   { request: 'next-i18next', replacement: '@intlayer/next-i18next' },
-  { request: 'next-i18next/pages', replacement: '@intlayer/next-i18next' },
-  {
-    request: 'next-i18next/pages/serverSideTranslations',
-    replacement: '@intlayer/next-i18next',
-  },
+  ...NEXT_I18NEXT_SUBPATHS.map((subpath) => ({
+    request: `next-i18next/${subpath}`,
+    replacement: `@intlayer/next-i18next/${subpath}`,
+  })),
   {
     request: 'next-i18next/serverSideTranslations',
-    replacement: '@intlayer/next-i18next',
+    replacement: '@intlayer/next-i18next/pages/serverSideTranslations',
   },
   { request: 'react-i18next', replacement: '@intlayer/react-i18next' },
+  ...REACT_I18NEXT_SUBPATHS.map((subpath) => ({
+    request: `react-i18next/${subpath}`,
+    replacement: `@intlayer/react-i18next/${subpath}`,
+  })),
   { request: 'i18next', replacement: '@intlayer/i18next' },
 ];
 

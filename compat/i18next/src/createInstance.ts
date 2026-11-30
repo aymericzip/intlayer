@@ -17,6 +17,8 @@ import type {
   InitOptions,
   TOptions,
 } from 'i18next';
+import { type SelectorOptions, toTranslationKey } from './keyFromSelector';
+import { type ConcreteLogger, createLogger } from './logger';
 import {
   getInterpolationValues,
   type ResolveTranslationParams,
@@ -63,6 +65,9 @@ export const createInstance: typeof _createInstance = (
 
   const config = internationalization;
 
+  /** Options as the user passed them to `createInstance` and `init()`. */
+  const userOptions: InitOptions = { ...instanceOptions };
+
   /** `createInstance` options, with every later `init()` merged in. */
   const currentOptions: InitOptions = withDerivedDefaultNamespace({
     ...instanceOptions,
@@ -70,14 +75,27 @@ export const createInstance: typeof _createInstance = (
 
   let currentLanguage: string =
     (currentOptions.lng as string) ?? config?.defaultLocale ?? 'en';
+  let resolvedLanguage: string | undefined;
 
-  const listeners = new Map<string, Set<EventHandler>>();
+  /** Listeners per event, each with the number of times it was added. */
+  const observers: Record<string, Map<EventHandler, number>> = {};
   let initialized = false;
 
+  const logger = createLogger(undefined, { debug: currentOptions.debug });
+  /** Logger module registered with `use()`, applied on `init()`. */
+  let loggerModule: ConcreteLogger | undefined;
+
+  /**
+   * Calls each listener as many times as it was added, then `*` ones. The
+   * listeners are copied first: a `once()` listener removes itself.
+   */
   const emit = (event: string, ...args: unknown[]) => {
-    listeners.get(event)?.forEach((h) => {
-      h(...args);
-    });
+    for (const [handler, count] of Array.from(observers[event] ?? [])) {
+      for (let call = 0; call < count; call += 1) handler(...args);
+    }
+    for (const [handler, count] of Array.from(observers['*'] ?? [])) {
+      for (let call = 0; call < count; call += 1) handler(event, ...args);
+    }
   };
 
   /** Configured default namespaces as written, else i18next's `translation`. */
@@ -91,6 +109,12 @@ export const createInstance: typeof _createInstance = (
   /** Whether interpolated values are HTML-escaped (i18next default: on). */
   const getEscapeValue = (): boolean =>
     currentOptions.interpolation?.escapeValue ?? true;
+
+  /** Options a selector key is read with: the instance's, then the call's. */
+  const getSelectorOptions = (options?: unknown): SelectorOptions => ({
+    ...(currentOptions as SelectorOptions),
+    ...(options as SelectorOptions | undefined),
+  });
 
   /**
    * `resolveTranslation` params for one lookup, with the instance settings
@@ -160,8 +184,15 @@ export const createInstance: typeof _createInstance = (
       ]) as readonly string[];
     },
     get resolvedLanguage() {
-      return currentLanguage;
+      return resolvedLanguage ?? currentLanguage;
     },
+    get userOptions() {
+      return userOptions;
+    },
+    get observers() {
+      return observers;
+    },
+    logger,
     get isInitialized() {
       return initialized;
     },
@@ -185,8 +216,10 @@ export const createInstance: typeof _createInstance = (
         warnIgnoredResources('i18next.init');
       }
       // i18next merges `init()` options over the `createInstance()` ones
+      Object.assign(userOptions, opts);
       Object.assign(currentOptions, withDerivedDefaultNamespace(opts));
       if (opts.lng) currentLanguage = opts.lng as string;
+      logger.init(loggerModule, { debug: currentOptions.debug });
       initialized = true;
       emit('initialized', opts);
       const t = instance.t.bind(instance);
@@ -207,9 +240,10 @@ export const createInstance: typeof _createInstance = (
               ...((extraOpts ?? {}) as Record<string, unknown>),
             }
           : (optionsOrDefaultValue as TOptions | undefined);
-      const keys: string[] = Array.isArray(key)
-        ? (key as string[])
-        : [String(key)];
+      const selectorOptions = getSelectorOptions(options);
+      const keys: string[] = (Array.isArray(key) ? key : [key]).map(
+        (candidate: unknown) => toTranslationKey(candidate, selectorOptions)
+      );
       for (const candidateKey of keys) {
         const result = resolveTranslation(
           getResolveParams(
@@ -237,13 +271,16 @@ export const createInstance: typeof _createInstance = (
         );
       }
 
-      return defaultValue ?? (Array.isArray(key) ? key[key.length - 1] : key);
+      return defaultValue ?? keys[keys.length - 1];
     },
 
     async changeLanguage(language?: string, cb?: unknown) {
       const prev = currentLanguage;
 
-      if (language) currentLanguage = language;
+      if (language) {
+        currentLanguage = language;
+        resolvedLanguage = undefined;
+      }
 
       emit('languageChanged', currentLanguage, prev);
       const t = instance.t.bind(instance);
@@ -253,13 +290,44 @@ export const createInstance: typeof _createInstance = (
       return t as unknown as Promise<I18nInterface['t']>;
     },
 
-    exists(key: string, options?: unknown): boolean {
+    /**
+     * Seeds the instance with server-rendered state. Resources are ignored
+     * (dictionaries are compiled by intlayer); the language is applied once.
+     */
+    hydrate(resources?: unknown, language?: string) {
+      if ((currentOptions as { isClone?: boolean }).isClone) {
+        return instance as unknown as I18nInterface;
+      }
+      if (resources !== undefined) warnIgnoredResources('i18next.hydrate');
+
+      if (resources && !instance.initializedStoreOnce) {
+        instance.initializedStoreOnce = true;
+        initialized = true;
+      }
+      if (language && !instance.initializedLanguageOnce) {
+        void instance.changeLanguage(language);
+        instance.initializedLanguageOnce = true;
+      }
+      return instance as unknown as I18nInterface;
+    },
+
+    /**
+     * Sets `resolvedLanguage` to `language` unless it is `cimode` / `dev`.
+     * Every configured locale has its compiled dictionaries, so the first
+     * candidate always has translations.
+     */
+    setResolvedLanguage(language?: string) {
+      if (!language || ['cimode', 'dev'].includes(language)) return;
+      resolvedLanguage = language;
+    },
+
+    exists(key: unknown, options?: unknown): boolean {
       return (
         resolveTranslation(
           getResolveParams(
             currentLanguage,
             getDefaultNamespaces(),
-            key,
+            toTranslationKey(key, getSelectorOptions(options)),
             options as TOptions
           )
         ) !== undefined
@@ -283,14 +351,24 @@ export const createInstance: typeof _createInstance = (
     getFixedT: ((
       language: string | readonly string[] | null,
       ns?: string | readonly string[] | null,
-      keyPrefix?: string
+      keyPrefix?: unknown
     ) => {
       const fixedLng = Array.isArray(language)
         ? ((language[0] as string) ?? currentLanguage)
         : ((language as string) ?? currentLanguage);
 
-      return (key: string, opts?: TOptions): string => {
-        const fullKey = keyPrefix ? `${keyPrefix}.${key}` : key;
+      return (key: unknown, opts?: TOptions): string => {
+        // Selectors (`$ => $.a.b`) are read with the fixed namespaces.
+        const selectorOptions = getSelectorOptions({
+          ...opts,
+          ns: opts?.ns ?? ns ?? undefined,
+        });
+        const prefix =
+          keyPrefix === undefined || keyPrefix === null || keyPrefix === ''
+            ? undefined
+            : toTranslationKey(keyPrefix, selectorOptions);
+        const resolvedKey = toTranslationKey(key, selectorOptions);
+        const fullKey = prefix ? `${prefix}.${resolvedKey}` : resolvedKey;
         return resolveKey(
           fixedLng,
           ns ?? getDefaultNamespaces(),
@@ -301,6 +379,10 @@ export const createInstance: typeof _createInstance = (
     }) as TypedGetFixedT,
 
     use(module: unknown) {
+      if ((module as { type?: string } | undefined)?.type === 'logger') {
+        loggerModule = module as ConcreteLogger;
+        return instance as unknown as I18nInterface;
+      }
       (module as { init?: (i18n: I18nInterface) => void })?.init?.(
         instance as unknown as I18nInterface
       );
@@ -308,8 +390,8 @@ export const createInstance: typeof _createInstance = (
     },
 
     on(event: string, handler: EventHandler) {
-      if (!listeners.has(event)) listeners.set(event, new Set());
-      listeners.get(event)!.add(handler);
+      observers[event] ??= new Map();
+      observers[event].set(handler, (observers[event].get(handler) ?? 0) + 1);
       return instance as unknown as I18nInterface;
     },
 
@@ -323,8 +405,8 @@ export const createInstance: typeof _createInstance = (
     },
 
     off(event: string, handler?: EventHandler) {
-      if (!handler) listeners.delete(event);
-      else listeners.get(event)?.delete(handler);
+      if (!handler) Reflect.deleteProperty(observers, event);
+      else observers[event]?.delete(handler);
     },
 
     emit(eventName: string, ...args: unknown[]) {
@@ -336,7 +418,11 @@ export const createInstance: typeof _createInstance = (
     },
 
     cloneInstance(opts?: Record<string, unknown>, _cb?: unknown) {
-      return createInstance({ ...currentOptions, ...opts });
+      return createInstance({
+        ...currentOptions,
+        ...opts,
+        isClone: true,
+      } as InitOptions);
     },
 
     dir(language?: string): 'ltr' | 'rtl' {

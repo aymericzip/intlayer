@@ -7,23 +7,16 @@ import {
   type KnownGaps,
 } from '@utils/compat-api-parity';
 import * as upstream from 'react-intl';
+import * as upstreamServer from 'react-intl/server';
 import { describe, expect, it } from 'vitest';
 import * as compat from './index';
+import * as compatServer from './server';
 
 /** `react-intl` exports the compat does not match yet, and why. */
-const KNOWN_GAPS: KnownGaps = {
-  FormattedDuration: 'Not implemented by the compat yet.',
-  FormattedDurationParts: 'Not implemented by the compat yet.',
-  FormattedMessage:
-    'Upstream wraps it in React.memo (an object); the compat exports a plain component, used the same way in JSX.',
-};
+const KNOWN_GAPS: KnownGaps = {};
 
 /** Instance members the compat does not match yet, and why. */
-const INSTANCE_KNOWN_GAPS: KnownGaps = {
-  defaultRichTextElements: 'Not implemented by the compat yet.',
-  formatDuration: 'Not implemented by the compat yet.',
-  formatDurationToParts: 'Not implemented by the compat yet.',
-};
+const INSTANCE_KNOWN_GAPS: KnownGaps = {};
 
 describe('react-intl compat API parity', () => {
   it('exposes every react-intl export', () => {
@@ -38,6 +31,10 @@ describe('react-intl compat API parity', () => {
         INSTANCE_KNOWN_GAPS
       )
     ).toEqual([]);
+  });
+
+  it('exposes every react-intl/server export', () => {
+    expect(getExportDifferences(upstreamServer, compatServer, {})).toEqual([]);
   });
 
   it('keeps no stale known gap', () => {

@@ -42,6 +42,9 @@
     "*": {
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "server": [
+        "./dist/types/server.d.ts"
       ]
     }
   },
@@ -49,6 +52,11 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "require": "./dist/cjs/server.cjs",
+      "import": "./dist/esm/server.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",

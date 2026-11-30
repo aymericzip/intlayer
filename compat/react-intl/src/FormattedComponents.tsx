@@ -6,6 +6,8 @@ import type {
   FormattedDateParts as _FormattedDateParts,
   FormattedDateTimeRange as _FormattedDateTimeRange,
   FormattedDisplayName as _FormattedDisplayName,
+  FormattedDuration as _FormattedDuration,
+  FormattedDurationParts as _FormattedDurationParts,
   FormattedList as _FormattedList,
   FormattedListParts as _FormattedListParts,
   FormattedNumber as _FormattedNumber,
@@ -247,3 +249,43 @@ export const FormattedListParts: typeof _FormattedListParts = ({
   const parts = intl.formatListToParts(strings, options);
   return <>{children(parts)}</>;
 };
+
+/** `IntlShape` with react-intl's duration formatters. */
+type IntlWithDuration = {
+  formatDuration: (value: unknown, options: object) => string;
+  formatDurationToParts: (value: unknown, options: object) => unknown[];
+};
+
+/**
+ * Drop-in for react-intl's `<FormattedDuration>`.
+ * Renders a locale-aware duration using `Intl.DurationFormat`.
+ */
+export const FormattedDuration = (({
+  value,
+  children,
+  ...options
+}: {
+  value: unknown;
+  children?: (formatted: string) => ReactElement | null;
+}) => {
+  const intl = useIntl() as unknown as IntlWithDuration;
+  const formatted = intl.formatDuration(value, options);
+  if (typeof children === 'function') return children(formatted);
+  return <>{formatted}</>;
+}) as unknown as typeof _FormattedDuration;
+
+/**
+ * Drop-in for react-intl's `<FormattedDurationParts>`.
+ * Renders duration format parts via a `children` render-prop.
+ */
+export const FormattedDurationParts = (({
+  value,
+  children,
+  ...options
+}: {
+  value: unknown;
+  children: (parts: unknown[]) => ReactElement | null;
+}) => {
+  const intl = useIntl() as unknown as IntlWithDuration;
+  return children(intl.formatDurationToParts(value, options));
+}) as unknown as typeof _FormattedDurationParts;

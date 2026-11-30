@@ -8,22 +8,8 @@ import type * as compat from './index';
 
 /** `vue-i18n` exports typed differently from upstream, and why. */
 type TypeGaps =
-  /** Not implemented by the compat yet. */
-  | 'DatetimeFormat'
-  /** Not implemented by the compat yet. */
-  | 'I18nD'
-  /** Not implemented by the compat yet. */
-  | 'I18nN'
-  /** Not implemented by the compat yet. */
-  | 'I18nT'
-  /** Not implemented by the compat yet. */
-  | 'NumberFormat'
-  /** Not implemented by the compat yet. */
-  | 'Translation'
   /** Typed from the intlayer dictionaries: only declared keys are accepted. */
-  | 'useI18n'
-  /** Not implemented by the compat yet. */
-  | 'vTDirective';
+  'useI18n';
 
 describe('vue-i18n compat type parity', () => {
   it('types every vue-i18n export compatibly', () => {

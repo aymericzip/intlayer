@@ -9,11 +9,7 @@ import type * as compat from './index';
 /** `i18next` exports typed differently from upstream, and why. */
 type TypeGaps =
   /** Typed from the intlayer dictionaries: only declared keys are accepted. */
-  | 'getFixedT'
-  /** Not implemented by the compat yet. */
-  | 'isSafeLanguageCode'
-  /** Identity shim: selectors are not resolved, so it is typed loosely. */
-  | 'keyFromSelector';
+  'getFixedT';
 
 describe('i18next compat type parity', () => {
   it('types every i18next export compatibly', () => {

@@ -49,6 +49,12 @@
       ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "format-message": [
+        "./dist/types/format-message/index.d.ts"
+      ],
+      "format-message/format-only": [
+        "./dist/types/format-message/format-only.d.ts"
       ]
     }
   },
@@ -64,6 +70,16 @@
     "./react": {
       "types": "./dist/types/client/index.d.ts",
       "import": "./dist/esm/client/index.mjs"
+    },
+    "./format-message": {
+      "types": "./dist/types/format-message/index.d.ts",
+      "require": "./dist/cjs/format-message/index.cjs",
+      "import": "./dist/esm/format-message/index.mjs"
+    },
+    "./format-message/format-only": {
+      "types": "./dist/types/format-message/format-only.d.ts",
+      "require": "./dist/cjs/format-message/format-only.cjs",
+      "import": "./dist/esm/format-message/format-only.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",

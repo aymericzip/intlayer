@@ -30,6 +30,22 @@ export const getChoiceIndex = (
   return absoluteChoice ? Math.min(absoluteChoice, 2) : 0;
 };
 
+/** Picks the choice index of a pipe message: `(choice, choicesLength)`. */
+export type ChoiceRule = (choice: number, choicesLength: number) => number;
+
+/** vue-i18n's per-call `t()` options (the last object argument). */
+export type TranslateOptions = {
+  /** Locale to translate in, instead of the composer's. */
+  locale?: string;
+  /** Default message, or `true` to use the key. */
+  default?: string | boolean;
+  /** Plural choice count. */
+  plural?: number;
+  /** HTML-escape interpolation values for this call. */
+  escapeParameter?: boolean;
+  [option: string]: unknown;
+};
+
 /** Arguments parsed from vue-i18n's polymorphic `t()` signatures. */
 export type ParsedTranslateArguments = {
   /** Named (`{name}`) or list (`{0}`) interpolation values. */
@@ -38,6 +54,8 @@ export type ParsedTranslateArguments = {
   count?: number;
   /** Default message, when a string argument was provided. */
   defaultMessage?: string;
+  /** Per-call options, when an object follows the values or the count. */
+  options: TranslateOptions;
 };
 
 /**
@@ -48,9 +66,9 @@ export type ParsedTranslateArguments = {
 export const parseTranslateArguments = (
   args: unknown[]
 ): ParsedTranslateArguments => {
-  const parsed: ParsedTranslateArguments = { values: {} };
+  const parsed: ParsedTranslateArguments = { values: {}, options: {} };
 
-  for (const arg of args) {
+  args.forEach((arg, index) => {
     if (typeof arg === 'number') {
       parsed.count = arg;
     } else if (typeof arg === 'string') {
@@ -59,12 +77,23 @@ export const parseTranslateArguments = (
       // List interpolation: ['a', 'b'] → { 0: 'a', 1: 'b' }
       parsed.values = { ...arg.map(String) } as unknown as MessageValues;
     } else if (typeof arg === 'object' && arg !== null) {
+      // The first argument holds values; an object after it holds options.
+      if (index > 0) {
+        parsed.options = arg as TranslateOptions;
+        return;
+      }
       const objectArg = arg as MessageValues & { plural?: number };
       parsed.values = objectArg;
       if (typeof objectArg.plural === 'number') {
         parsed.count = objectArg.plural;
       }
     }
+  });
+
+  const { options } = parsed;
+  if (typeof options.plural === 'number') parsed.count = options.plural;
+  if (typeof options.default === 'string') {
+    parsed.defaultMessage = options.default;
   }
 
   return parsed;
@@ -80,7 +109,8 @@ export const resolveVueMessage = (
   value: unknown,
   values: MessageValues,
   count: number | undefined,
-  locale: LocalesValues
+  locale: LocalesValues,
+  choiceRule: ChoiceRule = getChoiceIndex
 ): string => {
   const interpolationValues: MessageValues = { ...values };
   if (count !== undefined) {
@@ -93,7 +123,7 @@ export const resolveVueMessage = (
 
     if (/(?<!\\)\|/.test(message)) {
       const parts = splitChoices(message);
-      message = parts[getChoiceIndex(count ?? 1, parts.length)] ?? message;
+      message = parts[choiceRule(count ?? 1, parts.length)] ?? message;
     }
 
     return interpolateMessage(message, interpolationValues, locale);

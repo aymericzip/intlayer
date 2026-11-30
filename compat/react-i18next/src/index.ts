@@ -6,7 +6,6 @@ import type {
   I18nContext as _I18nContext,
   setDefaults as _setDefaults,
   setI18n as _setI18n,
-  Trans as _Trans,
   Translation as _Translation,
   TransWithoutContext as _TransWithoutContext,
   useSSR as _useSSR,
@@ -60,10 +59,4 @@ export const Translation = TranslationImpl as typeof _Translation;
 export const I18nContext = I18nContextImpl as typeof _I18nContext;
 
 export const TransWithoutContext = Trans as typeof _TransWithoutContext;
-// `IcuTrans` / `IcuTransWithoutContext` are aliases for the standard `Trans`
-// component (they only differ by interpolation engine, which the compat shim
-// does not distinguish). They are typed against `Trans` for broad version
-// compatibility, since the dedicated ICU exports are not present in every
-// supported react-i18next release.
-export const IcuTrans = Trans as typeof _Trans;
-export const IcuTransWithoutContext = Trans as typeof _Trans;
+export { IcuTrans, IcuTransWithoutContext } from './IcuTrans';

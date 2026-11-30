@@ -10,8 +10,6 @@ import type * as compatRoot from './index';
 type RootTypeGaps =
   /** Typed from the intlayer dictionaries: only declared keys are accepted. */
   | 'createTranslator'
-  /** Extraction is handled by the intlayer compiler; typed from the dictionaries. */
-  | 'useExtracted'
   /** Typed from the intlayer dictionaries: only declared keys are accepted. */
   | 'useTranslations';
 import type * as upstreamServer from 'next-intl/server';
@@ -19,16 +17,14 @@ import type * as compatServer from './server/index';
 
 /** `next-intl/server` exports typed differently from upstream, and why. */
 type ServerTypeGaps =
-  /** Not implemented by the compat yet. */
-  | 'getExtracted'
   /** Typed from the intlayer dictionaries: only declared keys are accepted. */
-  | 'getTranslations';
+  'getTranslations';
 import type * as upstreamRouting from 'next-intl/routing';
 import type * as compatRouting from './routing';
 
 /** `next-intl/routing` exports typed differently from upstream, and why. */
 type RoutingTypeGaps =
-  /** Reimplemented with its own types; signature not aligned with upstream yet. */
+  /** Accepts a partial config (intlayer fills the omitted fields), so it returns its own `Routing`. */
   'defineRouting';
 import type * as upstreamNavigation from 'next-intl/navigation';
 import type * as compatNavigation from './navigation/index';
