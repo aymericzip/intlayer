@@ -79,6 +79,34 @@ const flattenKeyPrefix = (
   return flattened;
 };
 
+/** Replace rebuilt namespaces, preserving the other messages in a split catalog. */
+const updateSplitCatalog = (
+  catalog: SyncContent,
+  namespaces: Map<string, unknown>,
+  splitMode: true | 'key-prefix'
+): SyncContent => {
+  if (splitMode === true)
+    return { ...catalog, ...Object.fromEntries(namespaces) };
+
+  const updated = Object.fromEntries(
+    [...namespaces].flatMap(([prefix, content]) =>
+      Object.entries(flattenKeyPrefix(prefix, content))
+    )
+  );
+  // Keep the order of existing ids, including a scalar followed by dotted
+  // ids with the same prefix. Their order influences grouping on the next read.
+  let grouped: ReturnType<typeof groupByKeyPrefix> | undefined;
+  const retained = Object.entries(catalog).filter(([id]) => {
+    if (Object.hasOwn(updated, id)) return true;
+    grouped ??= groupByKeyPrefix(catalog);
+    const namespace = Object.hasOwn(grouped, id)
+      ? id
+      : id.split(KEY_PREFIX_SEPARATOR, 1)[0]!;
+    return !namespaces.has(namespace);
+  });
+  return { ...Object.fromEntries(retained), ...updated };
+};
+
 /**
  * Content that carries nothing to persist: `undefined`, `null`, or an object
  * without any own key. Writing it back would erase the target.
@@ -104,8 +132,7 @@ const toPlainContent = (content: unknown): unknown =>
  * (`loadDictionaries`), content-declaration reformatting (`formatOutput`) and
  * write-back (`afterBuild`) — so adapters only describe *where* content lives
  * (filesystem, TMS such as Crowdin, extra CMS…) and codecs only describe the
- * payload format. Write-back only processes dictionaries whose `location`
- * matches this plugin instance, so adapters never see foreign content.
+ * payload format. Each adapter writes merged content for the keys it supplied.
  */
 export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
   const {
@@ -270,19 +297,31 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
   }) => {
     // Lazy imports to keep the module graph light when configs are transpiled
     const { getPerLocaleDictionary } = await import('@intlayer/core/plugins');
+    const { isQualifiedDictionaryGroup } =
+      await import('@intlayer/core/dictionaryManipulator');
     const { formatDictionaryOutput } = await import('../formatDictionary');
     const { parallelize } = await import('@intlayer/config/utils');
 
     const context: SyncPluginContext = { configuration };
     const { locales } = configuration.internationalization;
 
-    // Only ever hand the adapter dictionaries owned by THIS plugin instance.
+    // A multi-source dictionary has no single location. Its declarations
+    // identify every adapter that should receive the merged content.
     const ownedDictionaries = Object.entries(dictionaries.mergedDictionaries)
       .map(([key, result]) => ({
         key,
         dictionary: result.dictionary as Dictionary,
       }))
-      .filter(({ dictionary }) => dictionary.location === location);
+      .filter(
+        ({ key, dictionary }) =>
+          !isQualifiedDictionaryGroup(dictionary) &&
+          (dictionary.location === location ||
+            dictionaries.unmergedDictionaries[key]?.dictionaries.some(
+              (source) => source.location === location
+            ))
+      );
+
+    if (ownedDictionaries.length === 0) return;
 
     const splitMode = await resolveSplitKeys();
 
@@ -291,11 +330,12 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
       // per-locale target. Re-assemble them under their top-level key and
       // write each target once, instead of one write per key (which would
       // overwrite).
-      const mergedContentByLocale = {} as Record<Locale, SyncContent>;
-      const writeKeyByLocale = {} as Record<Locale, string>;
+      const entries = await adapter.list(context);
+      await parallelize(locales, async (locale) => {
+        const namespaces = new Map<string, unknown>();
+        let writeKey: string | undefined;
 
-      for (const { key, dictionary } of ownedDictionaries) {
-        for (const locale of locales) {
+        for (const { key, dictionary } of ownedDictionaries) {
           const localizedDictionary = getPerLocaleDictionary(
             dictionary,
             locale
@@ -310,34 +350,26 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
 
           if (isEmptyContent(content)) continue;
 
-          mergedContentByLocale[locale] ??= {};
-
-          // `'key-prefix'` split the flat dotted ids apart on read; restore
-          // them so the source file keeps the shape its library expects,
-          // instead of gaining a nested object per prefix.
-          if (splitMode === 'key-prefix') {
-            Object.assign(
-              mergedContentByLocale[locale],
-              flattenKeyPrefix(key, content)
-            );
-          } else {
-            mergedContentByLocale[locale][key] = content;
-          }
-
-          writeKeyByLocale[locale] = key;
+          namespaces.set(key, content);
+          writeKey = key;
         }
-      }
 
-      await parallelize(
-        Object.keys(mergedContentByLocale) as Locale[],
-        async (locale) => {
-          await adapter.write(
-            { key: writeKeyByLocale[locale], locale },
-            mergedContentByLocale[locale],
-            context
-          );
-        }
-      );
+        if (writeKey === undefined) return;
+
+        const target = { key: writeKey, locale };
+        const uri = await adapter.resolveUri?.(target, context);
+        const entry = entries.find(
+          (entry) =>
+            entry.locale === locale && (uri === undefined || entry.uri === uri)
+        );
+        const catalog = entry ? await adapter.read(entry, context) : undefined;
+
+        await adapter.write(
+          target,
+          updateSplitCatalog(catalog ?? {}, namespaces, splitMode),
+          context
+        );
+      });
 
       return;
     }

@@ -1,10 +1,13 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { t } from '@intlayer/core/transpiler';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { writeMergedDictionaries } from '../buildIntlayerDictionary/writeMergedDictionary';
+import { writeUnmergedDictionaries } from '../buildIntlayerDictionary/writeUnmergedDictionary';
 import { createFileAdapter } from './createFileAdapter';
 import { createSyncPlugin } from './createSyncPlugin';
 import type { FormatCodec } from './types';
@@ -16,7 +19,12 @@ const jsonCodec: FormatCodec = {
 
 const createConfiguration = (baseDir: string): IntlayerConfig =>
   ({
-    system: { baseDir },
+    system: {
+      baseDir,
+      dictionariesDir: join(baseDir, '.intlayer/dictionary'),
+      unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged_dictionary'),
+    },
+    editor: { enabled: false },
     internationalization: {
       locales: ['en', 'fr'] as Locale[],
       defaultLocale: 'en' as Locale,
@@ -27,6 +35,26 @@ const createConfiguration = (baseDir: string): IntlayerConfig =>
 const writeFixture = async (filePath: string, content: unknown) => {
   await mkdir(dirname(filePath), { recursive: true });
   await writeFile(filePath, `${JSON.stringify(content, null, 2)}\n`, 'utf-8');
+};
+
+/** Build the same source groups and merged dictionaries passed to afterBuild. */
+const buildHookInput = async (
+  declarations: Dictionary[],
+  configuration: IntlayerConfig
+) => {
+  const unmergedDictionaries = await writeUnmergedDictionaries(
+    declarations,
+    configuration,
+    'prod'
+  );
+  const mergedDictionaries = await writeMergedDictionaries(
+    unmergedDictionaries,
+    configuration
+  );
+  return {
+    dictionaries: { unmergedDictionaries, mergedDictionaries },
+    configuration,
+  };
 };
 
 describe('syncPluginKit', () => {
@@ -321,6 +349,121 @@ describe('syncPluginKit', () => {
         readFile(join(testDir, 'messages/en/foreign.json'), 'utf-8')
       ).rejects.toThrow();
     });
+
+    it.each([
+      { locales: ['en', 'fr'], extraDeclaration: false },
+      { locales: ['en'], extraDeclaration: true },
+      { locales: ['en', 'fr'], extraDeclaration: true },
+    ] as const)(
+      'writes merged JSON for $locales (extra declaration: $extraDeclaration)',
+      async ({ locales, extraDeclaration }) => {
+        configuration.internationalization.locales = [...locales];
+        const titles = { en: 'Dashboard', fr: 'Tableau de bord' };
+        const features = { en: 'Offline sync', fr: 'Synchro hors ligne' };
+        const plugin = createSyncPlugin({
+          name: 'sync-json',
+          location: 'test-location',
+          adapter: createFileAdapter({
+            source: './messages/{{locale}}/{{key}}.json',
+            codec: jsonCodec,
+          }),
+        });
+
+        for (const locale of locales) {
+          const directory = join(testDir, 'messages', locale);
+          await mkdir(directory, { recursive: true });
+          await writeFile(
+            join(directory, 'app.json'),
+            JSON.stringify({ title: titles[locale] })
+          );
+        }
+
+        const declarations = (await plugin.loadDictionaries!({
+          configuration,
+        })) as Dictionary[];
+        if (extraDeclaration) {
+          declarations.push({
+            key: 'app',
+            location: 'local',
+            content: { newFeature: t(features) },
+          });
+        }
+        declarations.push({
+          key: 'unrelated',
+          location: 'local',
+          content: 'Other',
+        });
+        await plugin.afterBuild!(
+          await buildHookInput(declarations, configuration)
+        );
+
+        for (const locale of locales) {
+          const directory = join(testDir, 'messages', locale);
+          const written = await readFile(join(directory, 'app.json'), 'utf8');
+          expect(written.endsWith('\n')).toBe(true);
+          expect(JSON.parse(written)).toEqual({
+            title: titles[locale],
+            ...(extraDeclaration && { newFeature: features[locale] }),
+          });
+          await expect(
+            readFile(join(directory, 'unrelated.json'))
+          ).rejects.toMatchObject({ code: 'ENOENT' });
+        }
+      }
+    );
+
+    it.each([true, 'key-prefix'] as const)(
+      'preserves sibling namespaces on a partial build (splitKeys: %s)',
+      async (splitKeys) => {
+        const source = './messages/{{locale}}.json';
+        const plugin = createSyncPlugin({
+          name: 'sync-json',
+          location: 'test-location',
+          splitKeys,
+          adapter: createFileAdapter({ source, codec: jsonCodec }),
+        });
+        const titles = { en: 'Dashboard', fr: 'Tableau de bord' };
+        for (const locale of ['en', 'fr'] as const) {
+          await writeFixture(
+            join(testDir, 'messages', `${locale}.json`),
+            splitKeys === true
+              ? { app: { title: titles[locale] }, nav: { home: locale } }
+              : { 'app.title': titles[locale], 'nav.home': locale }
+          );
+        }
+        const declarations = (await plugin.loadDictionaries!({
+          configuration,
+        })) as Dictionary[];
+        const appSources = declarations.filter(({ key }) => key === 'app');
+        appSources.push({
+          key: 'app',
+          location: 'local',
+          content: { newFeature: 'Sync' },
+        });
+        await plugin.afterBuild!(
+          await buildHookInput(appSources, configuration)
+        );
+
+        for (const locale of ['en', 'fr'] as const) {
+          const written = await readFile(
+            join(testDir, 'messages', `${locale}.json`),
+            'utf8'
+          );
+          expect(JSON.parse(written)).toEqual(
+            splitKeys === true
+              ? {
+                  app: { title: titles[locale], newFeature: 'Sync' },
+                  nav: { home: locale },
+                }
+              : {
+                  'app.title': titles[locale],
+                  'app.newFeature': 'Sync',
+                  'nav.home': locale,
+                }
+          );
+        }
+      }
+    );
 
     it('re-assembles namespaces into one file per locale in split mode', async () => {
       const plugin = createSyncPlugin({
