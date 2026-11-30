@@ -1,5 +1,3 @@
-import { internationalization } from '@intlayer/config/built';
-
 /**
  * Reimplementation of `@lingui/core`'s `formats` namespace.
  *
@@ -21,35 +19,38 @@ export type PluralOptions = {
   other: string;
 };
 
-const SIZE_FORMAT_MAP: Record<DateTimeFormatSize, Intl.DateTimeFormatOptions> =
-  {
-    short: { dateStyle: 'short', timeStyle: 'short' },
-    default: { dateStyle: 'medium', timeStyle: 'medium' },
-    long: { dateStyle: 'long', timeStyle: 'long' },
-    full: { dateStyle: 'full', timeStyle: 'full' },
-  };
+export const defaultLocale = 'en' as const;
 
-const toDateObject = (value: string | DateTimeFormatValue): Date =>
-  typeof value === 'string' ? new Date(value) : new Date(value as number);
-
-const resolveLocales = (locales: string | string[]): string | string[] =>
-  locales;
+const resolveLocales = (locales: string | string[]): string[] => [
+  ...(typeof locales === 'string' ? [locales] : locales),
+  defaultLocale,
+];
 
 /**
  * Formats a date value.
  * @deprecated Use `Intl.DateTimeFormat` directly.
  */
-const date = (
+export const date = (
   locales: string | string[],
   value: string | DateTimeFormatValue,
   format?: Intl.DateTimeFormatOptions | DateTimeFormatSize
 ): string => {
   const options: Intl.DateTimeFormatOptions =
-    typeof format === 'string'
-      ? (SIZE_FORMAT_MAP[format] ?? SIZE_FORMAT_MAP.default)
-      : (format ?? {});
+    typeof format === 'object'
+      ? format
+      : {
+          day: 'numeric',
+          year: 'numeric',
+          month:
+            format === 'short'
+              ? 'numeric'
+              : format === 'long' || format === 'full'
+                ? 'long'
+                : 'short',
+          weekday: format === 'full' ? 'long' : undefined,
+        };
   return new Intl.DateTimeFormat(resolveLocales(locales), options).format(
-    toDateObject(value)
+    typeof value === 'string' ? new Date(value) : value
   );
 };
 
@@ -57,17 +58,23 @@ const date = (
  * Formats a time value.
  * @deprecated Use `Intl.DateTimeFormat` directly.
  */
-const time = (
+export const time = (
   locales: string | string[],
   value: string | DateTimeFormatValue,
   format?: Intl.DateTimeFormatOptions | DateTimeFormatSize
 ): string => {
-  const options: Intl.DateTimeFormatOptions =
-    typeof format === 'string'
-      ? (SIZE_FORMAT_MAP[format] ?? SIZE_FORMAT_MAP.default)
-      : (format ?? { timeStyle: 'medium' });
-  return new Intl.DateTimeFormat(resolveLocales(locales), options).format(
-    toDateObject(value)
+  return date(
+    locales,
+    value,
+    typeof format === 'object'
+      ? format
+      : {
+          hour: 'numeric',
+          minute: 'numeric',
+          second: format === 'short' ? undefined : 'numeric',
+          timeZoneName:
+            format === 'full' || format === 'long' ? 'short' : undefined,
+        }
   );
 };
 
@@ -75,7 +82,7 @@ const time = (
  * Formats a number value.
  * @deprecated Use `Intl.NumberFormat` directly.
  */
-const number = (
+export const number = (
   locales: string | string[],
   value: NumberFormatValue,
   format?: Intl.NumberFormatOptions
@@ -86,7 +93,7 @@ const number = (
  * Selects the correct plural form from a set of plural rules.
  * @deprecated Use `Intl.PluralRules` directly.
  */
-const plural = (
+export const plural = (
   locales: string | string[],
   ordinal: boolean,
   value: number,
@@ -97,19 +104,8 @@ const plural = (
     type: ordinal ? 'ordinal' : 'cardinal',
   }).select(count);
   return (
-    (rules[String(count)] as string | undefined) ??
+    (rules[String(value)] as string | undefined) ??
     (rules[pluralRule] as string | undefined) ??
     rules.other
   );
-};
-
-/** Default locale from the intlayer configuration. */
-const { defaultLocale } = internationalization;
-
-export const formats = {
-  date,
-  time,
-  number,
-  plural,
-  defaultLocale,
 };

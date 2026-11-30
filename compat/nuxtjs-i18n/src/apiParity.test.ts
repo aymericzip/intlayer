@@ -1,22 +1,29 @@
 import * as upstream from '@nuxtjs/i18n';
+import upstreamManifest from '@nuxtjs/i18n/package.json';
 // @vitest-environment node
-import {
-  getExportDifferences,
-  getResolvedGaps,
-  type KnownGaps,
-} from '@utils/compat-api-parity';
+import { getExportDifferences } from '@utils/compat-api-parity';
 import { describe, expect, it } from 'vitest';
+import compatManifest from '../package.json';
 import * as compat from './index';
 
-/** `@nuxtjs/i18n` exports the compat does not match yet, and why. */
-const KNOWN_GAPS: KnownGaps = {};
+const ENTRY_POINTS = [
+  { subpath: '.', upstreamModule: upstream, compatModule: compat },
+];
 
 describe('nuxtjs-i18n compat API parity', () => {
-  it('exposes every @nuxtjs/i18n export', () => {
-    expect(getExportDifferences(upstream, compat, KNOWN_GAPS)).toEqual([]);
-  });
+  it.each(ENTRY_POINTS)(
+    'matches the $subpath exports',
+    ({ upstreamModule, compatModule }) => {
+      expect(getExportDifferences(upstreamModule, compatModule)).toEqual([]);
+    }
+  );
 
-  it('keeps no stale known gap', () => {
-    expect([...getResolvedGaps(upstream, compat, KNOWN_GAPS)]).toEqual([]);
+  it('covers every published upstream entry point', () => {
+    expect(Object.keys(upstreamManifest.exports).sort()).toEqual(
+      [...ENTRY_POINTS.map((entry) => entry.subpath), './package.json'].sort()
+    );
+    for (const subpath of Object.keys(upstreamManifest.exports)) {
+      expect(compatManifest.exports).toHaveProperty([subpath]);
+    }
   });
 });

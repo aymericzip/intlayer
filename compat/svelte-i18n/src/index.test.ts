@@ -185,3 +185,25 @@ describe('svelte-i18n compat adapter', () => {
     expect(values.at(-1)).toBe('Welcome Ada');
   });
 });
+
+it('matches upstream ICU formatter instances and cached locale selection', async () => {
+  const upstream = await import('svelte-i18n');
+  const message = '{price, number, price} <b>{name}</b>';
+  const options = {
+    initialLocale: 'fr',
+    fallbackLocale: 'en',
+    ignoreTag: true,
+    formats: {
+      number: { price: { style: 'currency' as const, currency: 'EUR' } },
+    },
+  };
+  await Promise.all([init(options), upstream.init(options)]);
+  const expected = upstream.getMessageFormatter(message, 'en');
+  const actual = getMessageFormatter(message, 'en');
+  const values = { price: 12.5, name: 'Zoé' };
+  expect(actual.format(values)).toEqual(expected.format(values));
+  expect(actual.formatToParts(values)).toEqual(expected.formatToParts(values));
+  expect(actual.getAst()).toEqual(expected.getAst());
+  expect(actual.resolvedOptions()).toEqual(expected.resolvedOptions());
+  expect(getMessageFormatter(message, 'de')).toBe(actual);
+});

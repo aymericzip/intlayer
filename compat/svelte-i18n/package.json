@@ -74,6 +74,7 @@
     "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
+    "intl-messageformat": "^10.7.18",
     "svelte-intlayer": "workspace:*",
     "vite-intlayer": "workspace:*"
   },

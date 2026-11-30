@@ -8,38 +8,39 @@ import type {
 import { describe, expectTypeOf, it } from 'vitest';
 import type * as compat from './index';
 
-/**
- * `I18n`: lingui's class has private fields, so no other class is ever
- * assignable to it. Its instance surface is checked below and at runtime.
- */
-type CoreTypeGaps =
-  | 'I18n'
-  /** Holds `FormatsTypeGaps`; its other members are checked one by one. */
-  | 'formats';
-
-/**
- * `defaultLocale`: lingui hardcodes the `'en'` literal; the compat reads the
- * intlayer configuration's default locale instead.
- */
-type FormatsTypeGaps = 'defaultLocale';
-
 describe('@intlayer/lingui type parity', () => {
   it('types every @lingui/core export compatibly', () => {
     expectTypeOf<
       ExpectNoIncompatibleMembers<
-        IncompatibleMembers<typeof compat, typeof upstreamCore, CoreTypeGaps>
+        IncompatibleMembers<typeof compat, typeof upstreamCore>
       >
     >().toBeNever();
+  });
+
+  it('preserves all macro and server signatures', () => {
+    expectTypeOf<typeof import('./runtime-macro')>().toExtend<
+      typeof import('@lingui/core/runtime-macro')
+    >();
+    expectTypeOf<typeof import('./core-macro')>().toExtend<
+      typeof import('@lingui/core/macro')
+    >();
+    expectTypeOf<typeof import('./react-macro')>().toExtend<
+      typeof import('@lingui/react/macro')
+    >();
+    expectTypeOf<typeof import('./server')>().toExtend<
+      typeof import('@lingui/react/server')
+    >();
+    expectTypeOf<typeof import('./index-rsc')>().toExtend<
+      Pick<typeof upstreamReact, 'Trans' | 'useLingui'>
+    >();
+    expectTypeOf<ReturnType<typeof compat.setupI18n>>().toExtend<compat.I18n>();
+    expectTypeOf<compat.formats.DateTimeFormatSize>().toEqualTypeOf<upstreamCore.formats.DateTimeFormatSize>();
   });
 
   it('types the formats helpers compatibly', () => {
     expectTypeOf<
       ExpectNoIncompatibleMembers<
-        IncompatibleMembers<
-          typeof compat.formats,
-          typeof upstreamCore.formats,
-          FormatsTypeGaps
-        >
+        IncompatibleMembers<typeof compat.formats, typeof upstreamCore.formats>
       >
     >().toBeNever();
   });
@@ -55,7 +56,10 @@ describe('@intlayer/lingui type parity', () => {
   it('accepts every upstream call on I18n instance methods', () => {
     expectTypeOf<
       ExpectNoIncompatibleMembers<
-        IncompatibleParameters<compat.I18n, upstreamCore.I18n>
+        IncompatibleParameters<
+          import('./I18nClass').I18nClass,
+          upstreamCore.I18n
+        >
       >
     >().toBeNever();
   });

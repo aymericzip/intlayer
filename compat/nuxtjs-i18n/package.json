@@ -97,10 +97,14 @@
   "peerDependencies": {
     "@nuxt/kit": ">=3.0.0",
     "@nuxt/schema": ">=3.0.0",
+    "@nuxtjs/i18n": "^10.7.0",
     "vue": ">=3.0.0",
     "vue-router": ">=4.0.0"
   },
   "peerDependenciesMeta": {
+    "@nuxtjs/i18n": {
+      "optional": true
+    },
     "vue-router": {
       "optional": true
     }

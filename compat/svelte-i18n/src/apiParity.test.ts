@@ -1,9 +1,5 @@
 // @vitest-environment node
-import {
-  getExportDifferences,
-  getResolvedGaps,
-  type KnownGaps,
-} from '@utils/compat-api-parity';
+import { getExportDifferences } from '@utils/compat-api-parity';
 import * as upstream from 'svelte-i18n';
 import { writable } from 'svelte/store';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,15 +15,15 @@ vi.mock('svelte-intlayer', () => {
   };
 });
 
-/** `svelte-i18n` exports the compat does not match yet, and why. */
-const KNOWN_GAPS: KnownGaps = {};
+const ENTRY_POINTS = [
+  { subpath: '.', upstreamModule: upstream, compatModule: compat },
+];
 
 describe('svelte-i18n compat API parity', () => {
-  it('exposes every svelte-i18n export', () => {
-    expect(getExportDifferences(upstream, compat, KNOWN_GAPS)).toEqual([]);
-  });
-
-  it('keeps no stale known gap', () => {
-    expect([...getResolvedGaps(upstream, compat, KNOWN_GAPS)]).toEqual([]);
-  });
+  it.each(ENTRY_POINTS)(
+    'matches the $subpath exports',
+    ({ upstreamModule, compatModule }) => {
+      expect(getExportDifferences(upstreamModule, compatModule)).toEqual([]);
+    }
+  );
 });

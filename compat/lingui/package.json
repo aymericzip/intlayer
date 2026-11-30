@@ -34,7 +34,9 @@
     "./dist",
     "./package.json"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/esm/*-macro/browser.mjs"
+  ],
   "main": "dist/esm/index.mjs",
   "module": "dist/esm/index.mjs",
   "types": "dist/types/index.d.ts",
@@ -42,11 +44,32 @@
     "*": {
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "runtime-macro": [
+        "./dist/types/runtime-macro/index.d.ts"
+      ],
+      "server": [
+        "./dist/types/server.d.ts"
+      ],
+      "macro": [
+        "./dist/types/core-macro/index.d.ts"
+      ],
+      "react/macro": [
+        "./dist/types/react-macro/index.d.ts"
       ]
     }
   },
+  "imports": {
+    "#lingui-core-macro": "@lingui/core/macro",
+    "#lingui-react-macro": "@lingui/react/macro",
+    "#lingui-react-server": "@lingui/react/server"
+  },
   "exports": {
     ".": {
+      "react-server": {
+        "types": "./dist/types/index-rsc.d.ts",
+        "import": "./dist/esm/index-rsc.mjs"
+      },
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.mjs"
     },
@@ -54,7 +77,25 @@
       "types": "./dist/types/plugin/index.d.ts",
       "import": "./dist/esm/plugin/index.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./runtime-macro": {
+      "types": "./dist/types/runtime-macro/index.d.ts",
+      "import": "./dist/esm/runtime-macro/index.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "import": "./dist/esm/server.mjs"
+    },
+    "./macro": {
+      "types": "./dist/types/core-macro/index.d.ts",
+      "browser": "./dist/esm/core-macro/browser.mjs",
+      "default": "./dist/esm/core-macro/index.mjs"
+    },
+    "./react/macro": {
+      "types": "./dist/types/react-macro/index.d.ts",
+      "browser": "./dist/esm/react-macro/browser.mjs",
+      "default": "./dist/esm/react-macro/index.mjs"
+    }
   },
   "scripts": {
     "build": "bun --bun tsdown --config tsdown.config.ts",

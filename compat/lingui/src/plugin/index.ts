@@ -64,6 +64,8 @@ export const lingui = (
     config: () => ({
       resolve: {
         alias: {
+          '@lingui/core/macro': '@intlayer/lingui/macro',
+          '@lingui/react/macro': '@intlayer/lingui/react/macro',
           '@lingui/core': '@intlayer/lingui',
           '@lingui/react': '@intlayer/lingui',
         },
