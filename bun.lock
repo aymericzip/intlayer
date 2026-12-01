@@ -110,7 +110,7 @@
     },
     "apps/backend": {
       "name": "@intlayer/backend",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@aws-sdk/client-s3": "3.1182.0",
         "@better-auth/core": "1.7.29",
@@ -179,7 +179,7 @@
     },
     "apps/marketplace": {
       "name": "intlayer-marketplace",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/api": "workspace:*",
         "@intlayer/config": "workspace:*",
@@ -291,7 +291,7 @@
     },
     "apps/vscode-extension": {
       "name": "intlayer-vs-code-extension",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "esbuild": "0.28.2",
         "fast-glob": "3.3.3",
@@ -338,7 +338,7 @@
     },
     "apps/website": {
       "name": "website-tanstack",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@fontsource/geist-sans": "^5.3.0",
         "@intlayer/analytics": "workspace:*",
@@ -404,7 +404,7 @@
     },
     "compat/i18next": {
       "name": "@intlayer/i18next",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -438,7 +438,7 @@
     },
     "compat/lingui": {
       "name": "@intlayer/lingui",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -475,7 +475,7 @@
     },
     "compat/next-i18next": {
       "name": "@intlayer/next-i18next",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -512,7 +512,7 @@
     },
     "compat/next-intl": {
       "name": "@intlayer/next-intl",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -545,7 +545,7 @@
     },
     "compat/ngx-translate": {
       "name": "@intlayer/ngx-translate",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -587,7 +587,7 @@
     },
     "compat/nuxtjs-i18n": {
       "name": "@intlayer/nuxtjs-i18n",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -627,7 +627,7 @@
     },
     "compat/react-i18next": {
       "name": "@intlayer/react-i18next",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -666,7 +666,7 @@
     },
     "compat/react-intl": {
       "name": "@intlayer/react-intl",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -703,7 +703,7 @@
     },
     "compat/svelte-i18n": {
       "name": "@intlayer/svelte-i18n",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -740,7 +740,7 @@
     },
     "compat/use-intl": {
       "name": "@intlayer/use-intl",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -776,7 +776,7 @@
     },
     "compat/vue-i18n": {
       "name": "@intlayer/vue-i18n",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -3146,7 +3146,7 @@
     },
     "plugins/sync-json-plugin": {
       "name": "@intlayer/sync-json-plugin",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
@@ -3167,7 +3167,7 @@
     },
     "plugins/sync-po-plugin": {
       "name": "@intlayer/sync-po-plugin",
-      "version": "9.9.3",
+      "version": "9.9.4",
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
