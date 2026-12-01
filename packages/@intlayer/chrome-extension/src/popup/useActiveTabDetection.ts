@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { buildPageDetection } from '../detector/buildPageDetection';
 import { collectPageSignals } from '../detector/collectPageSignals';
 import type { PageDetectionResult, RawPageSignals } from '../detector/types';
+import { isActiveTabGrantedMessage } from './activeTabGrantedMessage';
 
 /** Why the active tab could not be inspected — translated by the panel. */
 export type ActiveTabErrorCode =
@@ -47,7 +48,8 @@ const ALL_SITES_PERMISSION: chrome.permissions.Permissions = {
  * when the tab finishes loading a new page, and when site access is granted.
  *
  * Without the optional all-sites permission, only the tab the toolbar icon was
- * clicked on is readable (`activeTab`); other tabs report `accessRequired`.
+ * clicked on is readable (`activeTab`); other tabs report `accessRequired`
+ * until the icon is clicked on them too.
  */
 export const useActiveTabDetection = (): ActiveTabDetection => {
   const [tabId, setTabId] = useState<number | null>(null);
@@ -172,9 +174,18 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
       void rerunOnInspectedTab();
     };
 
+    // A toolbar click granted `activeTab` on the tab the panel follows.
+    const handleRuntimeMessage = (message: unknown): void => {
+      if (!isActiveTabGrantedMessage(message)) return;
+      if (message.tabId !== inspectedTabId) return;
+
+      void rerunOnInspectedTab();
+    };
+
     chrome.tabs.onUpdated.addListener(handleTabUpdated);
     chrome.tabs.onActivated.addListener(handleTabActivated);
     chrome.permissions.onAdded.addListener(handlePermissionsAdded);
+    chrome.runtime.onMessage.addListener(handleRuntimeMessage);
 
     void chrome.tabs
       .query({ active: true, currentWindow: true })
@@ -194,6 +205,7 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
       chrome.tabs.onUpdated.removeListener(handleTabUpdated);
       chrome.tabs.onActivated.removeListener(handleTabActivated);
       chrome.permissions.onAdded.removeListener(handlePermissionsAdded);
+      chrome.runtime.onMessage.removeListener(handleRuntimeMessage);
     };
   }, []);
 
