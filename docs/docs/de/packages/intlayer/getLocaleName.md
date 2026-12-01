@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName Funktionsdokumentation | intlayer
-description: "Nutzen Sie getLocaleName, um den Namen einer Locale in einer anderen Sprache zu erhalten, etwa „French“ oder „français“, für einen Sprachumschalter."
+description: "Nutzen Sie getLocaleName, um den Namen einer Locale in einer anderen Sprache zu erhalten, etwa „French“ oder „Français“, für einen Sprachumschalter."
 keywords:
   - getLocaleName
   - Übersetzung
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Der Name beginnt immer mit einem Großbuchstaben, damit Server und Browser denselben Text rendern"
   - version: 7.5.0
     date: 2025-12-18
     changes: "Polyfills für React Native und ältere Umgebungen hinzufügen"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Ausgabe: "Unbekannte Locale"
 
 - **Kein `targetLocale` angegeben:**
   - Die Funktion gibt standardmäßig den eigenen Namen von `displayLocale` zurück.
+- **Groß- und Kleinschreibung:**
+  - Der Name beginnt immer mit einem Großbuchstaben (`"Русский"`, `"Español"`), nach den Schreibregeln der Locale, in der er geschrieben ist. JavaScript-Engines sind sich hier nicht einig: V8 (Node.js, Chrome) gibt `"русский"` zurück, JavaScriptCore (Bun, Safari) dagegen `"Русский"`. Ein Server und ein Browser mit unterschiedlichen Engines würden unterschiedlichen Text rendern und einen Hydration-Fehler auslösen.
 - **Fehlende Übersetzungen:**
   - Wenn `localeNameTranslations` keinen Eintrag für das `targetLocale` oder das spezifische `displayLocale` enthält, greift die Funktion auf den `ownLocalesName` zurück oder gibt `"Unbekannte Sprache"` zurück.
 

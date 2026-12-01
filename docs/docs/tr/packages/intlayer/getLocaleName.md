@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName Fonksiyonu Dokümantasyonu | intlayer
-description: "getLocaleName ile bir locale'in adını başka bir dilde alın, örneğin 'French' veya 'français'; dil seçici etiketleri için."
+description: "getLocaleName ile bir locale'in adını başka bir dilde alın, örneğin 'French' veya 'Français'; dil seçici etiketleri için."
 keywords:
   - getLocaleName
   - çeviri
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Ad her zaman büyük harfle başlar, böylece sunucu ve tarayıcı aynı metni gösterir"
   - version: 7.5.0
     date: 2025-12-18
     changes: "React Native ve eski ortamlar için polyfills ekle"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Çıktı: "Unknown locale"
 
 - **`targetLocale` sağlanmadı:**
   - Fonksiyon varsayılan olarak `displayLocale`'un kendi adını döndürür.
+- **Büyük/küçük harf:**
+  - Ad her zaman büyük harfle başlar (`"Русский"`, `"Español"`) ve yazıldığı yerel ayarın büyük harf kurallarını kullanır. JavaScript motorları burada farklı davranır: V8 (Node.js, Chrome) `"русский"` döndürürken JavaScriptCore (Bun, Safari) `"Русский"` döndürür. Farklı motorlarda çalışan bir sunucu ve tarayıcı farklı metin gösterir ve bir hydration hatasına yol açar.
 - **Eksik çeviriler:**
   - `localeNameTranslations` `targetLocale` veya belirli `displayLocale` için bir giriş içermezse, fonksiyon `ownLocalesName`'e geri döner veya `"Unknown locale"` döndürür.
 

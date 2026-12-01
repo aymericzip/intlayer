@@ -646,7 +646,7 @@ export const LocaleSwitcher: Component = () => {
 
 > In Solid, `locale` from `useLocale` is a **signal accessor**. Use `locale()` (with parentheses) to read its current value reactively.
 >
-> `getLocaleName(localeItem)` renders each language in its own language, `English / Français / Español`. Pass a second argument to translate the names into the language currently displayed instead: `getLocaleName(localeItem, locale())` gives `English / French / Spanish` in English, `anglais / français / espagnol` in French.
+> `getLocaleName(localeItem)` renders each language in its own language, `English / Français / Español`. Pass a second argument to translate the names into the language currently displayed instead: `getLocaleName(localeItem, locale())` gives `English / French / Spanish` in English, `Anglais / Français / Espagnol` in French.
 >
 > `<A>` already sets `aria-current="page"` on the link matching the current URL, so there is nothing to add for that. `replace` is read back from the rendered attribute by the router: it swaps the history entry instead of pushing one, so the browser "go back" button returns to the page visited before the switch rather than to the same page in the previous language.
 >

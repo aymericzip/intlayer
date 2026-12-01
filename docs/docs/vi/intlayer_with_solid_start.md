@@ -646,7 +646,7 @@ export const LocaleSwitcher: Component = () => {
 
 > Trong Solid, `locale` từ `useLocale` là một **signal accessor**. Sử dụng `locale()` (có dấu ngoặc đơn) để đọc giá trị hiện tại của nó một cách phản ứng.
 >
-> `getLocaleName(localeItem)` render mỗi ngôn ngữ bằng chính ngôn ngữ đó, `English / Français / Español`. Truyền tham số thứ hai để dịch tên ngôn ngữ sang ngôn ngữ đang hiển thị: `getLocaleName(localeItem, locale())` trả về `English / French / Spanish` bằng tiếng Anh, `anglais / français / espagnol` bằng tiếng Pháp.
+> `getLocaleName(localeItem)` render mỗi ngôn ngữ bằng chính ngôn ngữ đó, `English / Français / Español`. Truyền tham số thứ hai để dịch tên ngôn ngữ sang ngôn ngữ đang hiển thị: `getLocaleName(localeItem, locale())` trả về `English / French / Spanish` bằng tiếng Anh, `Anglais / Français / Espagnol` bằng tiếng Pháp.
 >
 > `<A>` đã tự động thiết lập `aria-current="page"` trên liên kết khớp với URL hiện tại, nên không cần thêm gì cho việc đó. `replace` được đọc từ thuộc tính được render bởi router: nó thay thế mục lịch sử thay vì đẩy thêm một mục mới, để nút "quay lại" của trình duyệt trở về trang đã truy cập trước khi chuyển đổi thay vì trở về cùng trang đó ở ngôn ngữ trước.
 >

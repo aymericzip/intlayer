@@ -645,7 +645,7 @@ export const LocaleSwitcher: Component = () => {
 
 > Solid में, `useLocale` से `locale` एक **सिग्नल एक्सेससर (signal accessor)** है। इसके वर्तमान मान को प्रतिक्रियात्मक रूप से पढ़ने के लिए `locale()` (कोष्ठक के साथ) का उपयोग करें।
 >
-> `getLocaleName(localeItem)` प्रत्येक भाषा को उसकी अपनी भाषा में रेंडर करता है, `English / Français / Español`। इसके बजाय वर्तमान में प्रदर्शित भाषा में नामों का अनुवाद करने के लिए दूसरा तर्क पास करें: `getLocaleName(localeItem, locale())` अंग्रेजी में `English / French / Spanish` देता है, फ्रेंच में `anglais / français / espagnol`।
+> `getLocaleName(localeItem)` प्रत्येक भाषा को उसकी अपनी भाषा में रेंडर करता है, `English / Français / Español`। इसके बजाय वर्तमान में प्रदर्शित भाषा में नामों का अनुवाद करने के लिए दूसरा तर्क पास करें: `getLocaleName(localeItem, locale())` अंग्रेजी में `English / French / Spanish` देता है, फ्रेंच में `Anglais / Français / Espagnol`।
 >
 > `<A>` पहले से ही वर्तमान URL से मेल खाने वाले लिंक पर `aria-current="page"` सेट करता है, इसलिए इसके लिए कुछ भी जोड़ने की आवश्यकता नहीं है। `replace` को राउटर द्वारा रेंडर की गई विशेषता से वापस पढ़ा जाता है: यह एक प्रविष्टि को पुश करने के बजाय इतिहास प्रविष्टि को बदल देता है, इसलिए ब्राउज़र "वापस जाएं" बटन पिछली भाषा में उसी पेज के बजाय स्विच से पहले देखे गए पेज पर लौटता है।
 >

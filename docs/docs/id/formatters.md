@@ -503,8 +503,8 @@ Mendapatkan nama yang dilokalkan dari sebuah locale dalam locale lain:
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-01
 priority: 5
 title: "תיעוד הפונקציה getLocaleName | intlayer"
-description: "השתמש ב-getLocaleName כדי לקבל את שמה של שפה בשפה אחרת, למשל 'French' או 'français', כדי לתייג בורר שפות."
+description: "השתמש ב-getLocaleName כדי לקבל את שמה של שפה בשפה אחרת, למשל 'French' או 'Français', כדי לתייג בורר שפות."
 keywords:
   - getLocaleName
   - תרגום
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "השם תמיד מתחיל באות רישית כדי שהשרת והדפדפן ירנדרו את אותו הטקסט"
   - version: 7.5.0
     date: 2025-12-18
     changes: "הוספת פוליפילים (polyfills) עבור React Native וסביבות ישנות יותר"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // פלט: "Unknown locale"
 
 - **לא סופק `targetLocale`:**
   - הפונקציה מחזירה כברירת מחדל את שמה של `displayLocale` בשפתה שלה.
+- **אותיות רישיות:**
+  - השם תמיד מתחיל באות רישית (`"Русский"`, `"Español"`), לפי כללי האותיות הרישיות של הלוקאל שבו הוא כתוב. מנועי JavaScript חלוקים כאן: V8 (Node.js, Chrome) מחזיר `"русский"`, ואילו JavaScriptCore (Bun, Safari) מחזיר `"Русский"`. שרת ודפדפן שרצים על מנועים שונים היו מרנדרים טקסט שונה וגורמים לשגיאת hydration.
 - **תרגומים חסרים:**
   - אם `localeNameTranslations` אינו מכיל רשומה עבור `targetLocale` או עבור `displayLocale` הספציפית, הפונקציה חוזרת ל-`ownLocalesName` או מחזירה `"Unknown locale"`.
 

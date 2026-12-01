@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName 函数文档 | intlayer
-description: "使用 getLocaleName 获取某个语言在另一种语言中的名称，例如「French」或「français」，用于语言切换器。"
+description: "使用 getLocaleName 获取某个语言在另一种语言中的名称，例如「French」或「Français」，用于语言切换器。"
 keywords:
   - getLocaleName
   - 翻译
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "名称始终以大写字母开头，使服务端和浏览器渲染相同的文本"
   - version: 7.5.0
     date: 2025-12-18
     changes: "为 React Native 和旧环境添加 polyfills"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // 输出: "未知语言"
 
 - **未提供 `targetLocale`：**
   - 该函数默认返回 `displayLocale` 自身的名称。
+- **大小写：**
+  - 名称始终以大写字母开头（`"Русский"`、`"Español"`），并使用名称所用语言环境的大小写规则。各 JavaScript 引擎在这一点上并不一致：V8（Node.js、Chrome）返回 `"русский"`，而 JavaScriptCore（Bun、Safari）返回 `"Русский"`。如果服务端和浏览器使用不同的引擎，渲染出的文本就会不同，从而导致水合错误。
 - **缺少翻译：**
   - 如果 `localeNameTranslations` 中不包含 `targetLocale` 或特定 `displayLocale` 的条目，函数将回退到 `ownLocalesName`，或者返回 `"Unknown locale"`。
 

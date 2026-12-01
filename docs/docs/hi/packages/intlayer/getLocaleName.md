@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName फ़ंक्शन दस्तावेज़ | intlayer
-description: 'getLocaleName से किसी लोकेल का नाम दूसरी भाषा में पाएँ, जैसे "French" या "français", भाषा स्विचर के लेबल के लिए।'
+description: 'getLocaleName से किसी लोकेल का नाम दूसरी भाषा में पाएँ, जैसे "French" या "Français", भाषा स्विचर के लेबल के लिए।'
 keywords:
   - getLocaleName
   - अनुवाद
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "नाम हमेशा बड़े अक्षर से शुरू होता है ताकि सर्वर और ब्राउज़र एक जैसा टेक्स्ट रेंडर करें"
   - version: 7.5.0
     date: 2025-12-18
     changes: "React Native और पुराने वातावरण के लिए polyfills जोड़ें"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // आउटपुट: "Unknown locale"
 
 - **कोई `targetLocale` प्रदान नहीं किया गया:**
   - फ़ंक्शन डिफ़ॉल्ट रूप से `displayLocale` के अपने नाम को लौटाता है।
+- **अक्षरों का केस:**
+  - नाम हमेशा बड़े अक्षर से शुरू होता है (`"Русский"`, `"Español"`), और उस लोकेल के केस नियमों का उपयोग करता है जिसमें नाम लिखा गया है। यहाँ JavaScript इंजन अलग-अलग व्यवहार करते हैं: V8 (Node.js, Chrome) `"русский"` लौटाता है, जबकि JavaScriptCore (Bun, Safari) `"Русский"` लौटाता है। अलग-अलग इंजन पर चलने वाले सर्वर और ब्राउज़र अलग टेक्स्ट रेंडर करेंगे और hydration त्रुटि होगी।
 - **अनुवाद गायब:**
   - यदि `localeNameTranslations` में `targetLocale` या विशिष्ट `displayLocale` के लिए कोई प्रविष्टि नहीं है, तो फ़ंक्शन `ownLocalesName` पर वापस चला जाता है या `"Unknown locale"` लौटाता है।
 

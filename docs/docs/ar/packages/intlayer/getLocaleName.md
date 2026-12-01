@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: توثيق دالة getLocaleName | intlayer
-description: 'استخدم getLocaleName للحصول على اسم لغة بلغة أخرى، مثل "French" أو "français"، لتسمية خيارات مبدّل اللغة.'
+description: 'استخدم getLocaleName للحصول على اسم لغة بلغة أخرى، مثل "French" أو "Français"، لتسمية خيارات مبدّل اللغة.'
 keywords:
   - getLocaleName
   - الترجمة
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "يبدأ الاسم دائمًا بحرف كبير حتى يعرض الخادم والمتصفح النص نفسه"
   - version: 7.5.0
     date: 2025-12-18
     changes: "إضافة polyfills لـ React Native والبيئات الأقدم"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // الناتج: "Unknown locale"
 
 - **عدم توفير `targetLocale`:**
 - تقوم الدالة بشكل افتراضي بإرجاع اسم `displayLocale` الخاص به.
+- **حالة الأحرف:**
+  - يبدأ الاسم دائمًا بحرف كبير (`"Русский"`، `"Español"`) وفق قواعد حالة الأحرف الخاصة باللغة المكتوب بها. تختلف محركات JavaScript هنا: يعيد V8 (Node.js وChrome) القيمة `"русский"` بينما يعيد JavaScriptCore (Bun وSafari) القيمة `"Русский"`. إذا عمل الخادم والمتصفح على محركين مختلفين فسيعرضان نصًا مختلفًا ويتسبب ذلك في خطأ hydration.
 - **الترجمات المفقودة:**
   - إذا لم يحتوي `localeNameTranslations` على إدخال لـ `targetLocale` أو لـ `displayLocale` المحدد، فإن الدالة تعود إلى `ownLocalesName` أو تُرجع `"Unknown locale"`.
 

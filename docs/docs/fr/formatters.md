@@ -96,8 +96,8 @@ Exemples :
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleFromPath(inputUrl)`
@@ -383,8 +383,8 @@ Obtient le nom localisé d'une locale :
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

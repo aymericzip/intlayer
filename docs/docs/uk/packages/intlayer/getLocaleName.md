@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-01
 priority: 5
 title: Документація функції getLocaleName | intlayer
-description: "Використовуйте getLocaleName, щоб отримати назву локалі іншою мовою, наприклад «French» чи «français», для перемикача мови."
+description: "Використовуйте getLocaleName, щоб отримати назву локалі іншою мовою, наприклад «French» чи «Français», для перемикача мови."
 keywords:
   - getLocaleName
   - локалізація
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Назва завжди починається з великої літери, щоб сервер і браузер відображали однаковий текст"
   - version: 7.5.0
     date: 2025-12-18
     changes: "Додано поліфіли для React Native та старіших середовищ"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Вивід: "Unknown locale"
 
 - **Не вказано `targetLocale`:**
   - Функція за замовчуванням повертає власну назву `displayLocale`.
+- **Регістр:**
+  - Назва завжди починається з великої літери (`"Русский"`, `"Español"`) за правилами регістру тієї локалі, якою вона написана. JavaScript-рушії тут розходяться: V8 (Node.js, Chrome) повертає `"русский"`, а JavaScriptCore (Bun, Safari) — `"Русский"`. Сервер і браузер на різних рушіях відобразили б різний текст, що спричинило б помилку гідратації.
 - **Відсутні переклади:**
   - Якщо `localeNameTranslations` не містить запису для `targetLocale` або конкретного `displayLocale`, функція використовує `ownLocalesName` або повертає `"Unknown locale"`.
 

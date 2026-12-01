@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName 함수 문서 | intlayer
-description: "getLocaleName으로 로케일 이름을 다른 언어로 가져옵니다. 예: 'French' 또는 'français'. 언어 전환기 라벨에 사용하세요."
+description: "getLocaleName으로 로케일 이름을 다른 언어로 가져옵니다. 예: 'French' 또는 'Français'. 언어 전환기 라벨에 사용하세요."
 keywords:
   - getLocaleName
   - 번역
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "서버와 브라우저가 같은 텍스트를 렌더링하도록 이름이 항상 대문자로 시작"
   - version: 7.5.0
     date: 2025-12-18
     changes: "React Native 및 구형 환경용 polyfills 추가"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // 출력: "알 수 없는 로케일"
 
 - **`targetLocale`가 제공되지 않은 경우:**
 - 함수는 기본적으로 `displayLocale` 자신의 이름을 반환합니다.
+- **대소문자:**
+  - 이름은 항상 대문자로 시작합니다(`"Русский"`, `"Español"`). 이름이 쓰인 로케일의 대소문자 규칙을 따릅니다. 이 부분은 JavaScript 엔진마다 다릅니다. V8(Node.js, Chrome)은 `"русский"`를, JavaScriptCore(Bun, Safari)는 `"Русский"`를 반환합니다. 서버와 브라우저의 엔진이 다르면 서로 다른 텍스트가 렌더링되어 하이드레이션 오류가 발생합니다.
 - **번역 누락:**
   - `localeNameTranslations`에 `targetLocale` 또는 특정 `displayLocale`에 대한 항목이 없으면, 함수는 `ownLocalesName`을 사용하거나 `"Unknown locale"`을 반환합니다.
 

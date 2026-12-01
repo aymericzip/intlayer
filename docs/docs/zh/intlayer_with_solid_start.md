@@ -645,7 +645,7 @@ export const LocaleSwitcher: Component = () => {
 
 > 在 Solid 中，来自 `useLocale` 的 `locale` 是一个 **signal 访问器**。使用带有括号的 `locale()` 响应式地读取其当前值。
 >
-> `getLocaleName(localeItem)` 会以各自的语言渲染每种语言名称，`English / Français / Español`。传递第二个参数可以将其翻译为当前显示语言：例如 `getLocaleName(localeItem, locale())` 在英语中为 `English / French / Spanish`，在法语中为 `anglais / français / espagnol`。
+> `getLocaleName(localeItem)` 会以各自的语言渲染每种语言名称，`English / Français / Español`。传递第二个参数可以将其翻译为当前显示语言：例如 `getLocaleName(localeItem, locale())` 在英语中为 `English / French / Spanish`，在法语中为 `Anglais / Français / Espagnol`。
 >
 > `<A>` 已经在匹配当前 URL 的链接上设置了 `aria-current="page"`，因此无需额外添加处理。`replace` 由路由器从渲染的属性中读取：它会替换历史记录条目而不是推入新条目，因此浏览器的“后退”按钮会返回切换前访问的页面，而不是返回前一种语言的同一页面。
 >

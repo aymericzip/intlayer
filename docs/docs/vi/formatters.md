@@ -503,8 +503,8 @@ Lấy tên địa phương hóa của một locale trong một locale khác:
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French" // tiếng Pháp
-getLocaleName("en", "fr"); // "anglais" // tiếng Anh
-getLocaleName("de", "es"); // "alemán" // tiếng Đức
+getLocaleName("en", "fr"); // "Anglais" // tiếng Anh
+getLocaleName("de", "es"); // "Alemán" // tiếng Đức
 ```
 
 ### `getLocaleLang(locale?)`

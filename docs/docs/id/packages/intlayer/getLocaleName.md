@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-01
 priority: 5
 title: Dokumentasi Fungsi getLocaleName | intlayer
-description: 'Gunakan getLocaleName untuk mendapatkan nama locale dalam bahasa lain, misalnya "French" atau "français", untuk label pengalih bahasa.'
+description: 'Gunakan getLocaleName untuk mendapatkan nama locale dalam bahasa lain, misalnya "French" atau "Français", untuk label pengalih bahasa.'
 keywords:
   - getLocaleName
   - terjemahan
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Nama selalu diawali huruf kapital agar server dan browser menampilkan teks yang sama"
   - version: 7.5.0
     date: 2025-12-18
     changes: "Tambahkan polyfills untuk React Native dan lingkungan yang lebih lama"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Output: "Unknown locale"
 
 - **Tidak ada `targetLocale` yang diberikan:**
   - Fungsi secara default mengembalikan nama dari `displayLocale` itu sendiri.
+- **Huruf kapital:**
+  - Nama selalu diawali huruf kapital (`"Русский"`, `"Español"`), mengikuti aturan huruf kapital dari locale tempat nama itu ditulis. Mesin JavaScript berbeda di sini: V8 (Node.js, Chrome) mengembalikan `"русский"`, sedangkan JavaScriptCore (Bun, Safari) mengembalikan `"Русский"`. Server dan browser dengan mesin berbeda akan menampilkan teks yang berbeda dan menyebabkan error hidrasi.
 - **Terjemahan yang hilang:**
   - Jika `localeNameTranslations` tidak berisi entri untuk `targetLocale` atau `displayLocale` tertentu, fungsi akan kembali ke `ownLocalesName` atau mengembalikan `"Unknown locale"`.
 

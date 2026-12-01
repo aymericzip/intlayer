@@ -507,8 +507,8 @@ Ermittelt den lokalisierten Namen eines Sprachraums in einem anderen Sprachraum:
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

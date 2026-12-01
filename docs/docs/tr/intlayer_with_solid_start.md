@@ -646,7 +646,7 @@ export const LocaleSwitcher: Component = () => {
 
 > Solid'de `useLocale` içindeki `locale` bir **signal erişimcisidir**. Mevcut değerini reaktif olarak okumak için `locale()` (parantezler ile) kullanın.
 >
-> `getLocaleName(localeItem)` her dili kendi dilinde işler, `English / Français / Español`. İsimleri şu anda görüntülenen dile çevirmek için ikinci bir bağımsız değişken geçirin: `getLocaleName(localeItem, locale())`, İngilizce'de `English / French / Spanish`, Fransızca'da `anglais / français / espagnol` verir.
+> `getLocaleName(localeItem)` her dili kendi dilinde işler, `English / Français / Español`. İsimleri şu anda görüntülenen dile çevirmek için ikinci bir bağımsız değişken geçirin: `getLocaleName(localeItem, locale())`, İngilizce'de `English / French / Spanish`, Fransızca'da `Anglais / Français / Espagnol` verir.
 >
 > `<A>` zaten geçerli URL ile eşleşen bağlantıda `aria-current="page"` ayarlar, bu nedenle bunun için eklenecek bir şey yoktur. `replace`, işlenen öznitelikten yönlendirici tarafından geri okunur: bir geçmiş girdisi eklemek yerine onu değiştirir, böylece tarayıcının "geri" düğmesi önceki dildeki aynı sayfaya değil, geçişten önce ziyaret edilen sayfaya geri döner.
 >

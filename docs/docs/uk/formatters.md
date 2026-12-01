@@ -93,8 +93,8 @@ list(["яблуко", "банан"]); // "яблуко et банан"
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // англійською: "French"
-getLocaleName("en", "fr"); // французькою: "anglais"
-getLocaleName("de", "es"); // іспанською: "alemán"
+getLocaleName("en", "fr"); // французькою: "Anglais"
+getLocaleName("de", "es"); // іспанською: "Alemán"
 ```
 
 ### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
@@ -384,8 +384,8 @@ pluralRules.select(11); // "many"
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

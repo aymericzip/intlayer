@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-01
 priority: 5
 title: Tài liệu hàm getLocaleName | intlayer
-description: 'Dùng getLocaleName để lấy tên của một locale bằng ngôn ngữ khác, ví dụ "French" hoặc "français", cho nhãn bộ chuyển ngôn ngữ.'
+description: 'Dùng getLocaleName để lấy tên của một locale bằng ngôn ngữ khác, ví dụ "French" hoặc "Français", cho nhãn bộ chuyển ngôn ngữ.'
 keywords:
   - getLocaleName
   - dịch thuật
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Tên luôn bắt đầu bằng chữ hoa để máy chủ và trình duyệt hiển thị cùng một văn bản"
   - version: 7.5.0
     date: 2025-12-18
     changes: "Thêm polyfills cho React Native và các môi trường cũ hơn"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Kết quả: "Unknown locale"
 
 - **Không cung cấp `targetLocale`:**
   - Hàm mặc định trả về tên của chính `displayLocale`.
+- **Viết hoa:**
+  - Tên luôn bắt đầu bằng chữ hoa (`"Русский"`, `"Español"`), theo quy tắc viết hoa của locale mà tên được viết. Các engine JavaScript không thống nhất ở điểm này: V8 (Node.js, Chrome) trả về `"русский"` còn JavaScriptCore (Bun, Safari) trả về `"Русский"`. Máy chủ và trình duyệt chạy trên các engine khác nhau sẽ hiển thị văn bản khác nhau và gây lỗi hydration.
 - **Thiếu bản dịch:**
   - Nếu `localeNameTranslations` không chứa mục cho `targetLocale` hoặc `displayLocale` cụ thể, hàm sẽ sử dụng lại `ownLocalesName` hoặc trả về `"Unknown locale"`.
 

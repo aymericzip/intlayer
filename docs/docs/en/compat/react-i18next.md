@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-28
+updatedAt: 2026-12-01
 priority: 7
 title: "@intlayer/react-i18next: Compat Adapter for react-i18next"
 description: "Keep your react-i18next code and serve it from Intlayer: install @intlayer/react-i18next, alias the imports, and see what the adapter changes under the hood."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 9.9.5
+    date: 2026-12-01
+    changes: "Document Trans value escaping, nested tags, children defaults and instance language sync"
   - version: 9.9.3
     date: 2026-11-28
     changes: "Document fallbackNS support"
@@ -60,8 +63,8 @@ Under the hood:
 
 - **`useTranslation` & `withTranslation`:** Rewritten to use Intlayer's native hooks, giving you automatic TypeScript completion for your dictionary keys. It seamlessly supports namespaces (e.g. `t('namespace:key')`) and the `fallbackNS` set on the i18next instance registered with `initReactI18next`. Keys from the namespaces declared in i18next's `CustomTypeOptions['fallbackNS']` type-check too. Interpolated values are not HTML-escaped, since React escapes rendered text.
 - **Plurals & Context:** Handles i18next's suffix-based pluralization (`key_one`, `key_other`) using native `Intl.PluralRules` and context suffixes (`key_male`).
-- **`<Trans>` Component:** Re-implemented to support the `components` prop, object and array forms, and numbered tags `<1>...</1>` directly mapping to your React nodes.
-- **`i18n` instance:** Resolves keys directly from Intlayer without fetching large JSON files, resulting in significantly lower bundle sizes.
+- **`<Trans>` Component:** Re-implemented to support the `components` prop, object and array forms, and numbered tags `<1>...</1>` directly mapping to your React nodes, nested tags included (`<1>a <1>b</1></1>`). Without `defaults`, the children serve as the default message, and as the key when there is no `i18nKey`. Values passed in `values` render as text: markup in a value never becomes an element, as with react-i18next.
+- **`i18n` instance:** Resolves keys directly from Intlayer without fetching large JSON files, resulting in significantly lower bundle sizes. The language of the instance registered with `initReactI18next` or passed to `I18nextProvider` drives the components: `init({ lng })` and `i18n.changeLanguage()` switch the locale, and the Intlayer provider's locale (routing, storage) is kept in sync with it.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName 関数のドキュメント | intlayer
-description: "getLocaleName でロケール名を別の言語で取得します。たとえば「French」や「français」など、言語切り替えのラベルに使えます。"
+description: "getLocaleName でロケール名を別の言語で取得します。たとえば「French」や「Français」など、言語切り替えのラベルに使えます。"
 keywords:
   - getLocaleName
   - 翻訳
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "サーバーとブラウザーで同じテキストを表示するため、名前の先頭を常に大文字にする"
   - version: 7.5.0
     date: 2025-12-18
     changes: "React Native と古い環境用の polyfills を追加"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // 出力: "Unknown locale"
 
 - **`targetLocale` が指定されていない場合:**
   - 関数はデフォルトで `displayLocale` 自身の名前を返します。
+- **大文字・小文字:**
+  - 名前は常に大文字で始まります（`"Русский"`、`"Español"`）。大文字化には、その名前が書かれているロケールの規則が使われます。この点は JavaScript エンジンによって異なり、V8（Node.js、Chrome）は `"русский"`、JavaScriptCore（Bun、Safari）は `"Русский"` を返します。サーバーとブラウザーのエンジンが異なると表示されるテキストが変わり、ハイドレーションエラーが発生します。
 - **翻訳が見つからない場合:**
   - `localeNameTranslations` に `targetLocale` または特定の `displayLocale` のエントリが存在しない場合、関数は `ownLocalesName` にフォールバックするか、 `"Unknown locale"` を返します。
 

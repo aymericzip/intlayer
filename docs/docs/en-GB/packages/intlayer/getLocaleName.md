@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-01
 priority: 5
 title: getLocaleName Function Documentation | intlayer
-description: "Use getLocaleName to get the name of a locale in another language, for example 'French' or 'français', to label a locale switcher."
+description: "Use getLocaleName to get the name of a locale in another language, for example 'French' or 'Français', to label a locale switcher."
 keywords:
   - getLocaleName
   - translation
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getLocaleName
 history:
+  - version: 9.9.6
+    date: 2026-12-01
+    changes: "Always start the name with an upper-case letter so server and browser render the same text"
   - version: 7.5.0
     date: 2025-12-18
     changes: "Add polyfills for React Native and older environments"
@@ -77,6 +80,8 @@ getLocaleName("unknown-locale"); // Output: "Unknown locale"
 
 - **No `targetLocale` provided:**
   - The function defaults to returning the `displayLocale`'s own name.
+- **Casing:**
+  - The name always starts with an upper-case letter (`"Русский"`, `"Español"`), using the casing rules of the locale it is written in. JavaScript engines disagree here: V8 (Node.js, Chrome) returns `"русский"` while JavaScriptCore (Bun, Safari) returns `"Русский"`. A server and a browser on different engines would render different text and cause a hydration error.
 - **Missing translations:**
   - If `localeNameTranslations` does not contain an entry for the `targetLocale` or the specific `displayLocale`, the function falls back to the `ownLocalesName` or returns `"Unknown locale"`.
 
