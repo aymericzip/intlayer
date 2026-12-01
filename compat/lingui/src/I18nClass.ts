@@ -408,6 +408,22 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
     return this;
   }
 
+  /** Binds one optimized call without changing a sibling component's dictionaries. */
+  withDictionaries(dictionaries: Record<string, unknown>): I18nClass {
+    const instance = new I18nClass({
+      locale: this.locale,
+      locales: this.locales,
+      variables: this.variables,
+      formatters: this.formatters,
+      registry: this._registry,
+    });
+    instance._catalogs = this._catalogs;
+    return instance.bindDictionaries({
+      ...this._boundDictionaries,
+      ...dictionaries,
+    });
+  }
+
   /**
    * Sets the active locale and emits `'change'` to notify React consumers.
    */

@@ -1,4 +1,4 @@
-export type { Composer, I18n, I18nOptions, UseI18nOptions } from 'vue-i18n';
+export type * from 'vue-i18n';
 export {
   DatetimeFormat,
   I18nD,

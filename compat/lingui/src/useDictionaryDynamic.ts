@@ -16,7 +16,7 @@ import {
   useLoadDynamic as loadDynamicChunk,
   useLocale,
 } from 'react-intlayer';
-import { createBoundLinguiContext } from './useDictionary';
+import { createBoundLinguiContext } from './createBoundLinguiContext';
 
 /** One dictionary to load lazily: its per-locale loader map and its key. */
 export type DynamicDictionaryEntry = [

@@ -1,18 +1,31 @@
 import * as i0 from '@angular/core';
 import {
   computed,
+  DestroyRef,
   InjectionToken,
   inject,
   type Signal,
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { internationalization } from '@intlayer/config/built';
 import { resolveMessageNodeToString } from '@intlayer/core/messageFormat';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { createIntlayerClient } from 'angular-intlayer';
 import {
+  defer,
+  filter,
+  finalize,
   firstValueFrom,
+  ReplaySubject,
+  retry,
+  share,
+  take,
+  takeUntil,
+  tap,
+  throwError,
+  timer,
   forkJoin,
   switchMap,
   isObservable,
@@ -194,7 +207,18 @@ export class TranslateService extends ITranslateService {
   private readonly fallbackChain = signal<readonly Language[]>([]);
   readonly fallbackLangs: Signal<readonly Language[]> =
     this.parent?.fallbackLangs ?? this.fallbackChain.asReadonly();
-  private readonly isLoadingSignal = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly pendingLoads = signal(
+    new Map<
+      Language,
+      {
+        result: Observable<InterpolatableTranslationObject>;
+        cancel: ReplaySubject<void>;
+      }
+    >()
+  );
+  private lastFallbackRequest?: readonly Language[];
+  private lastLanguageRequest?: object;
   private readonly langChangeSubject = new Subject<LangChangeEvent>();
   private readonly fallbackLangChangeSubject =
     new Subject<FallbackLangChangeEvent>();
@@ -206,11 +230,14 @@ export class TranslateService extends ITranslateService {
   readonly fallbackLang: Signal<Language | null> = computed(
     () => this.fallbackLangs()[0] ?? null
   );
-  readonly isLoading: Signal<boolean> = this.isLoadingSignal.asReadonly();
+  readonly isLoading: Signal<boolean> = computed(
+    () => this.pendingLoads().size > 0 || Boolean(this.parent?.isLoading())
+  );
 
   readonly onLangChange: Observable<LangChangeEvent> =
-    this.langChangeSubject.asObservable();
+    this.parent?.onLangChange ?? this.langChangeSubject.asObservable();
   readonly onFallbackLangChange: Observable<FallbackLangChangeEvent> =
+    this.parent?.onFallbackLangChange ??
     this.fallbackLangChangeSubject.asObservable();
   /** @deprecated Use `onFallbackLangChange`. */
   readonly onDefaultLangChange = this.onFallbackLangChange;
@@ -218,9 +245,15 @@ export class TranslateService extends ITranslateService {
     this.store.translationChange$;
   /** Emits whenever displayed translations may have changed. */
   readonly onTranslationRefresh: Observable<void> = merge(
-    this.onLangChange,
-    this.onTranslationChange,
-    this.onFallbackLangChange
+    this.onTranslationChange.pipe(
+      filter(
+        (event) =>
+          event.lang === this.getCurrentLang() ||
+          this.getFallbackLangs().includes(event.lang)
+      )
+    ),
+    this.parent?.onTranslationRefresh ??
+      merge(this.onLangChange, this.onFallbackLangChange)
   ).pipe(map(() => undefined));
 
   constructor() {
@@ -228,11 +261,27 @@ export class TranslateService extends ITranslateService {
 
     const fallbackLang =
       this.config?.fallbackLang ?? this.config?.defaultLanguage;
-    this.addLangs(this.config?.langs ?? []);
-    if (this.config?.fallbackLangs)
-      this.setFallbackLangs(this.config.fallbackLangs);
-    else if (fallbackLang) this.setFallbackLang(fallbackLang);
-    if (this.config?.lang) this.use(this.config.lang);
+    if (this.parent) {
+      // Each child owns its loader and follows the languages selected by the root.
+      const load = (languages: readonly Language[]) => {
+        for (const language of languages) {
+          if (language) this.loadTranslations(language);
+        }
+      };
+      load([this.getCurrentLang(), ...this.getFallbackLangs()]);
+      this.onLangChange
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((event) => load([event.lang]));
+      this.onFallbackLangChange
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((event) => load(event.langs ?? [event.lang]));
+    } else {
+      this.addLangs(this.config?.langs ?? []);
+      if (this.config?.lang) this.use(this.config.lang);
+      if (this.config?.fallbackLangs)
+        this.setFallbackLangs(this.config.fallbackLangs);
+      else if (fallbackLang) this.setFallbackLang(fallbackLang);
+    }
   }
 
   getCurrentLang(): Language {
@@ -259,16 +308,28 @@ export class TranslateService extends ITranslateService {
   ): Observable<InterpolatableTranslationObject[]> {
     if (this.parent) return this.parent.setFallbackLangs(languages);
     const chain = [...new Set(languages)];
-    this.fallbackChain.set(chain);
-    const language = chain[0] ?? '';
-    this.fallbackLangChangeSubject.next({
-      lang: language,
-      translations: this.store.getTranslations(language),
-      ...(chain.length !== 1 && { langs: chain }),
-    });
-    return chain.length
-      ? forkJoin(chain.map((candidate) => this.loadTranslations(candidate)))
+    this.lastFallbackRequest = chain;
+    if (!this.getFallbackLang()) this.fallbackChain.set(chain);
+    const pending = chain.length
+      ? forkJoin(chain.map((language) => this.loadTranslations(language)))
       : of([]);
+    pending.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (translations) => {
+        if (this.lastFallbackRequest !== chain) return;
+        this.fallbackChain.set(chain);
+        this.fallbackLangChangeSubject.next({
+          lang: chain[0] ?? '',
+          translations: translations[0] ?? {},
+          ...(chain.length !== 1 && { langs: chain }),
+        });
+      },
+      error: (error) =>
+        console.warn(
+          `@intlayer/ngx-translate: failed to load fallback "${chain.join(', ')}"`,
+          error
+        ),
+    });
+    return pending;
   }
 
   /** @deprecated Use `setFallbackLang`. */
@@ -283,17 +344,24 @@ export class TranslateService extends ITranslateService {
 
   /** Activates a language, through angular-intlayer's locale. */
   use(lang: Language): Observable<InterpolatableTranslationObject> {
-    const translations$ = this.loadTranslations(lang);
-
-    if (lang !== this.getCurrentLang()) {
-      this.intlayerClient.setLocale(lang as LocalesValues);
-      this.langChangeSubject.next({
-        lang,
-        translations: this.store.getTranslations(lang),
-      });
-    }
-
-    return translations$;
+    if (this.parent) return this.parent.use(lang);
+    const request = {};
+    this.lastLanguageRequest = request;
+    const pending = this.loadTranslations(lang);
+    pending.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (translations) => {
+        if (this.lastLanguageRequest !== request) return;
+        if (lang !== this.getCurrentLang())
+          this.intlayerClient.setLocale(lang as LocalesValues);
+        this.langChangeSubject.next({ lang, translations });
+      },
+      error: (error) =>
+        console.warn(
+          `@intlayer/ngx-translate: failed to load "${lang}"`,
+          error
+        ),
+    });
+    return pending;
   }
 
   /**
@@ -310,15 +378,68 @@ export class TranslateService extends ITranslateService {
       return of(this.store.getTranslations(lang));
     }
 
-    this.isLoadingSignal.set(true);
+    const existing = untracked(this.pendingLoads).get(lang);
+    if (existing) return existing.result;
 
-    return this.currentLoader.getTranslation(lang).pipe(
-      map((translations) => {
-        this.setTranslation(lang, translations, true);
-        this.isLoadingSignal.set(false);
-        return this.store.getTranslations(lang);
+    const policy = this.config?.retry;
+    const retryOptions =
+      typeof policy === 'number' ? { count: policy } : policy;
+    const cancel = new ReplaySubject<void>(1);
+    const clear = () => {
+      this.pendingLoads.update((current) => {
+        if (current.get(lang)?.cancel !== cancel) return current;
+        const remaining = new Map(current);
+        remaining.delete(lang);
+        return remaining;
+      });
+    };
+    const result = defer(() => {
+      const source = this.currentLoader.getTranslation(lang);
+      if (!retryOptions || retryOptions.count <= 0) return source;
+      return source.pipe(
+        retry({
+          count: retryOptions.count,
+          delay: (error: unknown, attempt: number) => {
+            if (retryOptions.shouldRetry && !retryOptions.shouldRetry(error))
+              return throwError(() => error);
+            const delay =
+              typeof retryOptions.delay === 'function'
+                ? retryOptions.delay(error, attempt)
+                : (retryOptions.delay ?? 100);
+            if (!Number.isFinite(delay) || delay < 0 || delay > 2147483647) {
+              throw new RangeError(
+                '@ngx-translate/core: retry delay must be a finite number between 0 and 2147483647 milliseconds.'
+              );
+            }
+            return timer(delay);
+          },
+        })
+      );
+    }).pipe(
+      take(1),
+      map((translations) =>
+        this.compiler.compileTranslations(translations, lang)
+      ),
+      tap((translations) =>
+        this.store.setTranslations(lang, translations, false)
+      ),
+      takeUntil(cancel),
+      takeUntilDestroyed(this.destroyRef),
+      tap({ next: clear, error: clear }),
+      finalize(clear),
+      share({
+        connector: () => new ReplaySubject<InterpolatableTranslationObject>(1),
+        resetOnError: false,
+        resetOnComplete: false,
+        resetOnRefCountZero: true,
       })
     );
+    this.pendingLoads.update((current) =>
+      new Map(current).set(lang, { result, cancel })
+    );
+    // use(), reloadLang() and fallback changes start the shared load immediately.
+    result.subscribe({ error: () => undefined });
+    return result;
   }
 
   reloadLang(lang: Language): Observable<InterpolatableTranslationObject> {
@@ -327,6 +448,9 @@ export class TranslateService extends ITranslateService {
   }
 
   resetLang(lang: Language): void {
+    const pending = untracked(this.pendingLoads).get(lang);
+    pending?.cancel.next();
+    pending?.cancel.complete();
     this.store.deleteTranslations(lang);
   }
 
@@ -345,6 +469,8 @@ export class TranslateService extends ITranslateService {
   }
 
   deleteLanguage(language: Language): void {
+    if (this.lastFallbackRequest?.includes(language))
+      this.lastFallbackRequest = undefined;
     this.store.removeLanguages([language]);
     this.resetLang(language);
   }
