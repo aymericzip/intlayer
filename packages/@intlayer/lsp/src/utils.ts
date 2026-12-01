@@ -100,6 +100,8 @@ export {
 export {
   DICTIONARIES_NOT_BUILT_NOTIFICATION,
   type DictionariesNotBuiltParams,
+  type IntlayerClientFeatures,
+  type IntlayerInitializationOptions,
 } from './protocol';
 export {
   type DictionaryKeyLister,

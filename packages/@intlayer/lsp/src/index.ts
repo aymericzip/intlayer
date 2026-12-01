@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, extname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
+  configurationFilesCandidates,
   getConfiguration,
   searchConfigurationFile,
 } from '@intlayer/config/node';
-import { clearAllCache } from '@intlayer/config/utils';
+import { clearAllCache, normalizePath } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { buildComponentFilesList } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -19,10 +20,14 @@ import {
   createConnection,
   type Diagnostic,
   DiagnosticSeverity,
+  DiagnosticTag,
+  DidChangeWatchedFilesNotification,
   type Hover,
   type HoverParams,
   type InitializeParams,
   type InitializeResult,
+  type InlayHint,
+  type InlayHintParams,
   Location,
   MarkupKind,
   Position,
@@ -47,12 +52,27 @@ import {
   toComponentFilePath,
 } from './compilerTextUsage';
 import {
+  formatContentPreview,
+  getValueFromPath,
+  pickPreviewContent,
+  resolveIntlayerNode,
+} from './contentPreview';
+import { findDictionaryKeyDeclaration } from './dictionaryKeyOccurrences';
+import {
   formatDictionaryHover,
   formatFieldHover,
   formatFieldValue,
   getFieldByPath,
   getFieldsAtPath,
 } from './dictionaryUtils';
+import { extractScriptContent } from './extractScript';
+import {
+  analyzeCompilerTextFieldUsages,
+  analyzeFileFieldUsages,
+  collectContentFieldSpans,
+  type FileFieldUsage,
+  findUnreadContentFields,
+} from './fieldUsage';
 import { findFieldDeclaration } from './findFieldDeclaration';
 import {
   escapeRegularExpression,
@@ -68,6 +88,8 @@ import { type OxcNode, parseText, walkAst } from './oxcUtils';
 import {
   DICTIONARIES_NOT_BUILT_NOTIFICATION,
   type DictionariesNotBuiltParams,
+  type IntlayerClientFeatures,
+  type IntlayerInitializationOptions,
 } from './protocol';
 import {
   getFallbackNamespaceUsages,
@@ -83,6 +105,7 @@ import {
   findMessageUsageAtOffset,
   matchCallNamespace,
 } from './usageAnalyzer';
+import { collectValueHints } from './valueHints';
 
 /** Transport flags understood by `createConnection` when read from argv. */
 const TRANSPORT_FLAGS = ['--stdio', '--node-ipc', '--socket=', '--pipe='];
@@ -110,6 +133,52 @@ const log = (message: string): void =>
 
 let workspaceRoot: string | null | undefined;
 
+/**
+ * Features the client implements itself (the VS Code extension declares them
+ * in `initializationOptions`). Empty for every other editor.
+ */
+let clientFeatures: IntlayerClientFeatures = {};
+
+/** Whether the client accepts file watchers registered by the server. */
+let canRegisterFileWatchers = false;
+
+/** Whether the client re-requests inlay hints when asked to. */
+let canRefreshInlayHints = false;
+
+/** Single-file components, whose scripts are analysed apart from templates. */
+const SINGLE_FILE_COMPONENT_EXTENSIONS = new Set(['.vue', '.svelte', '.astro']);
+
+/**
+ * Text the analyzers can parse: single-file components keep their scripts
+ * only (templates blanked, offsets unchanged).
+ *
+ * @returns `null` for a single-file component the client analyses itself.
+ */
+const getAnalyzableText = (uri: string, text: string): string | null => {
+  const extension = extname(uriToPath(uri)).toLowerCase();
+
+  if (!SINGLE_FILE_COMPONENT_EXTENSIONS.has(extension)) return text;
+
+  return clientFeatures.singleFileComponents
+    ? null
+    : extractScriptContent(text, extension);
+};
+
+/**
+ * Files whose changes invalidate the caches: content declarations,
+ * configuration, env and package.json files, and built dictionaries.
+ */
+const INVALIDATING_FILE_GLOBS = [
+  '**/*.content.*',
+  `**/{${[
+    ...configurationFilesCandidates,
+    '.env',
+    '.env.*',
+    'package.json',
+  ].join(',')}}`,
+  '**/.intlayer/unmerged_dictionary/*.json',
+];
+
 type WorkspaceConfig = Pick<
   IntlayerConfig,
   'system' | 'build' | 'content' | 'compiler' | 'internationalization'
@@ -136,6 +205,14 @@ type SourceFilesCache = {
 const projectSourceFiles = new Map<string, SourceFilesCache>();
 const SOURCE_FILES_CACHE_TTL_MS = 30_000;
 
+type DictionaryUsagesCache = {
+  usages: FileFieldUsage[];
+  cachedAt: number;
+};
+/** Field usages per `${baseDir}:${dictionaryKey}`: a scan reads every source. */
+const dictionaryUsages = new Map<string, DictionaryUsagesCache>();
+const DICTIONARY_USAGES_CACHE_TTL_MS = 5_000;
+
 /**
  * Directory of the file → directory holding the closest intlayer config.
  * Populated lazily by `getProjectRoot`.
@@ -159,6 +236,7 @@ const invalidateConfigCaches = () => {
   buildRequestedProjects.clear();
 
   projectSourceFiles.clear();
+  dictionaryUsages.clear();
 };
 
 /**
@@ -247,6 +325,20 @@ const tryReadFile = async (filePath: string): Promise<string | null> => {
   } catch {
     return null;
   }
+};
+
+/**
+ * Read a source file for the analyzers: single-file components keep their
+ * scripts only, positions unchanged. `null` on any read error.
+ */
+const tryReadAnalyzableFile = async (
+  filePath: string
+): Promise<string | null> => {
+  const text = await tryReadFile(filePath);
+
+  return text === null
+    ? null
+    : extractScriptContent(text, extname(filePath).toLowerCase());
 };
 
 /**
@@ -595,7 +687,7 @@ const getFieldUsageLocations = async (
   const startTime = Date.now();
 
   await runConcurrent(filePaths, async (filePath) => {
-    const text = await tryReadFile(filePath);
+    const text = await tryReadAnalyzableFile(filePath);
 
     if (!text) return;
 
@@ -652,7 +744,7 @@ const getFallbackNamespaceUsageLocations = async (
   const locations: Location[] = [];
 
   await runConcurrent(filePaths, async (filePath) => {
-    const text = await tryReadFile(filePath);
+    const text = await tryReadAnalyzableFile(filePath);
 
     if (!text || !mayReadFallbackNamespaces(text)) return;
 
@@ -696,10 +788,19 @@ const requestDictionaryBuild = (baseDir: string): void => {
   if (buildRequestedProjects.has(baseDir)) return;
 
   buildRequestedProjects.add(baseDir);
-  log(`no built dictionary under ${baseDir} — asking the client to build`);
-  connection.sendNotification(DICTIONARIES_NOT_BUILT_NOTIFICATION, {
-    baseDir,
-  } satisfies DictionariesNotBuiltParams);
+
+  if (clientFeatures.dictionaryBuild) {
+    log(`no built dictionary under ${baseDir} — asking the client to build`);
+    connection.sendNotification(DICTIONARIES_NOT_BUILT_NOTIFICATION, {
+      baseDir,
+    } satisfies DictionariesNotBuiltParams);
+    return;
+  }
+
+  log(`no built dictionary under ${baseDir} — telling the user to build`);
+  void connection.window.showWarningMessage(
+    `Intlayer: no built dictionaries in ${baseDir}. Run "npx intlayer build" or start your dev server to enable navigation, hover and completion.`
+  );
 };
 
 const computeDiagnostics = (
@@ -748,18 +849,220 @@ const computeDiagnostics = (
   return diagnostics;
 };
 
-const sendDiagnosticsForDocument = (
+/**
+ * Where the compiler extracted the fields of `dictionaryKey`, as field usages:
+ * with `saveComponents: false` the components keep their raw strings and
+ * never name the dictionary.
+ */
+const scanCompilerTextUsages = async (
+  dictionaryKey: string,
+  config: WorkspaceConfig
+): Promise<FileFieldUsage[]> => {
+  const dictionariesByComponent = new Map<string, Dictionary[]>();
+
+  for (const dictionary of getDictionariesForKey(config, dictionaryKey)) {
+    if (!dictionary.componentFilePath) continue;
+
+    dictionariesByComponent.set(dictionary.componentFilePath, [
+      ...(dictionariesByComponent.get(dictionary.componentFilePath) ?? []),
+      dictionary,
+    ]);
+  }
+
+  const usages = await Promise.all(
+    [...dictionariesByComponent].map(
+      async ([componentFilePath, dictionaries]) => {
+        const text = await tryReadFile(
+          resolveComponentFilePath(config.system.baseDir, componentFilePath)
+        );
+
+        if (text === null) return null;
+
+        const fields = collectCompilerTextFields(
+          dictionaries,
+          config.internationalization.defaultLocale
+        );
+
+        return analyzeCompilerTextFieldUsages(
+          findCompilerTextMatches(text, fields).map((match) => ({
+            dottedKey: match.field.fieldPath.join('.'),
+            start: match.start,
+            end: match.end,
+          }))
+        );
+      }
+    )
+  );
+
+  return usages.filter((usage): usage is FileFieldUsage => usage !== null);
+};
+
+/**
+ * The fields of `dictionaryKey` each source file reads, i18next
+ * `fallbackNS` reads and compiler-extracted strings included. Reused for a
+ * few seconds: a scan reads every source file.
+ */
+const getDictionaryUsages = async (
+  dictionaryKey: string,
+  config: WorkspaceConfig
+): Promise<FileFieldUsage[]> => {
+  const cacheKey = `${config.system.baseDir}:${dictionaryKey}`;
+  const cached = dictionaryUsages.get(cacheKey);
+
+  if (cached && Date.now() - cached.cachedAt < DICTIONARY_USAGES_CACHE_TTL_MS) {
+    return cached.usages;
+  }
+
+  const filePaths = await getSourceFiles(config.system.baseDir, config);
+  const usages: FileFieldUsage[] = [];
+
+  await runConcurrent(filePaths, async (filePath) => {
+    const text = await tryReadFile(filePath);
+
+    if (text === null) return;
+
+    const mayReadThroughFallback = mayReadFallbackNamespaces(text);
+
+    // Cheap pre-filter before parsing
+    if (!text.includes(dictionaryKey) && !mayReadThroughFallback) return;
+
+    const scriptContent = extractScriptContent(
+      text,
+      extname(filePath).toLowerCase()
+    );
+    const messageUsages = collectMessageUsages(scriptContent);
+    const fallbackUsages = mayReadThroughFallback
+      ? await getFallbackNamespaceUsages(
+          messageUsages,
+          dictionaryKey,
+          (usageDictionaryKey) =>
+            getDictionariesForKey(config, usageDictionaryKey)
+        )
+      : [];
+    const fileUsage = analyzeFileFieldUsages(
+      scriptContent,
+      dictionaryKey,
+      messageUsages,
+      fallbackUsages
+    );
+
+    if (fileUsage) usages.push(fileUsage);
+  });
+
+  usages.push(...(await scanCompilerTextUsages(dictionaryKey, config)));
+  dictionaryUsages.set(cacheKey, { usages, cachedAt: Date.now() });
+
+  return usages;
+};
+
+/** A faded hint: the editor greys the span out as unused code. */
+const createUnusedDiagnostic = (
+  text: string,
+  start: number,
+  end: number,
+  message: string
+): Diagnostic => ({
+  range: offsetToRange(text, start, end),
+  severity: DiagnosticSeverity.Hint,
+  tags: [DiagnosticTag.Unnecessary],
+  source: 'intlayer',
+  message,
+});
+
+/**
+ * In a content file: the dictionary key when no source file reads the
+ * dictionary, and each field no source file reads. Fields that may be read
+ * (runtime keys, untraceable reads) are left alone.
+ */
+const computeUnusedFieldDiagnostics = async (
+  text: string,
+  absolutePath: string,
+  config: WorkspaceConfig
+): Promise<Diagnostic[]> => {
+  const declaration = findDictionaryKeyDeclaration(text, absolutePath);
+
+  if (!declaration) return [];
+
+  const { dictionaryKey } = declaration;
+  const dictionaries = getDictionariesForKey(config, dictionaryKey);
+
+  // Compiler content without saveComponents is traceable only through the
+  // `componentFilePath` of the built dictionaries: without it, nothing to judge
+  const isCompilerOutput =
+    config.compiler?.enabled && !config.compiler?.saveComponents;
+
+  if (
+    isCompilerOutput &&
+    !dictionaries.some((dictionary) => dictionary.componentFilePath)
+  ) {
+    return [];
+  }
+
+  const usages = await getDictionaryUsages(dictionaryKey, config);
+
+  if (usages.length === 0) {
+    const ownPath = normalizePath(absolutePath);
+    const hasOtherDeclaration = dictionaries.some(
+      (dictionary) =>
+        dictionary.location === 'remote' ||
+        (dictionary.filePath &&
+          normalizePath(
+            isAbsolute(dictionary.filePath)
+              ? dictionary.filePath
+              : join(config.system.baseDir, dictionary.filePath)
+          ) !== ownPath)
+    );
+
+    // Another declaration of the key may be the one in use
+    return hasOtherDeclaration
+      ? []
+      : [
+          createUnusedDiagnostic(
+            text,
+            declaration.start,
+            declaration.end,
+            `Dictionary "${dictionaryKey}" is never used in the project`
+          ),
+        ];
+  }
+
+  return findUnreadContentFields(
+    collectContentFieldSpans(text, extname(absolutePath).toLowerCase()),
+    usages
+  )
+    .filter(({ reason }) => reason.kind === 'unused')
+    .map(({ field }) =>
+      createUnusedDiagnostic(
+        text,
+        field.start,
+        field.end,
+        `Field "${field.dottedKey}" is not used in the project`
+      )
+    );
+};
+
+const sendDiagnosticsForDocument = async (
   uri: string,
   text: string,
   version: number | null
-): void => {
+): Promise<void> => {
   const absolutePath = uriToPath(uri);
   const config = getProjectConfig(absolutePath);
+  const analyzableText = getAnalyzableText(uri, text);
+  let diagnostics: Diagnostic[] = [];
 
-  const diagnostics =
-    config && !isContentFile(uri, config)
-      ? computeDiagnostics(text, config)
-      : [];
+  if (config && isContentFile(uri, config)) {
+    diagnostics = clientFeatures.unusedFields
+      ? []
+      : await computeUnusedFieldDiagnostics(text, absolutePath, config).catch(
+          (error: unknown) => {
+            log(`unused field scan failed: ${error}`);
+            return [];
+          }
+        );
+  } else if (config && analyzableText !== null) {
+    diagnostics = computeDiagnostics(analyzableText, config);
+  }
 
   connection.sendDiagnostics({
     uri,
@@ -781,7 +1084,7 @@ const scheduleDiagnostics = (
     uri,
     setTimeout(() => {
       diagnosticTimers.delete(uri);
-      sendDiagnosticsForDocument(uri, text, version);
+      void sendDiagnosticsForDocument(uri, text, version);
     }, DIAGNOSTIC_DEBOUNCE_MS)
   );
 };
@@ -872,6 +1175,18 @@ const getCompletionContext = (
 };
 
 connection.onInitialize((parameters: InitializeParams): InitializeResult => {
+  const initializationOptions = parameters.initializationOptions as
+    | IntlayerInitializationOptions
+    | undefined;
+
+  clientFeatures = initializationOptions?.clientFeatures ?? {};
+  canRegisterFileWatchers = Boolean(
+    parameters.capabilities.workspace?.didChangeWatchedFiles
+      ?.dynamicRegistration
+  );
+  canRefreshInlayHints = Boolean(
+    parameters.capabilities.workspace?.inlayHint?.refreshSupport
+  );
   workspaceRoot =
     parameters.rootPath ||
     (parameters.workspaceFolders?.[0]?.uri
@@ -889,7 +1204,12 @@ connection.onInitialize((parameters: InitializeParams): InitializeResult => {
 
   return {
     capabilities: {
-      textDocumentSync: TextDocumentSyncKind.Incremental,
+      textDocumentSync: {
+        openClose: true,
+        change: TextDocumentSyncKind.Incremental,
+        // Saved sources change which content fields are read
+        save: { includeText: false },
+      },
       definitionProvider: true,
       referencesProvider: true,
       hoverProvider: true,
@@ -897,9 +1217,58 @@ connection.onInitialize((parameters: InitializeParams): InitializeResult => {
         triggerCharacters: ['"', "'", '`', '.'],
         resolveProvider: false,
       },
+      inlayHintProvider: !clientFeatures.valuePreview,
     },
   };
 });
+
+// Clients without their own watchers (Zed, Neovim, Helix…) would otherwise
+// never report a rebuild, leaving the caches and diagnostics stale.
+connection.onInitialized(() => {
+  if (clientFeatures.fileWatching || !canRegisterFileWatchers) return;
+
+  void connection.client.register(DidChangeWatchedFilesNotification.type, {
+    watchers: INVALIDATING_FILE_GLOBS.map((globPattern) => ({ globPattern })),
+  });
+});
+
+/**
+ * Usages of the key or field under the cursor of a content file: the
+ * components reading it.
+ *
+ * @returns `null` when the cursor is on neither a key nor a field.
+ */
+const getContentFileUsageLocations = async (
+  text: string,
+  offset: number,
+  uri: string,
+  absolutePath: string
+): Promise<Location[] | null> => {
+  // Cursor on `key: "…"` → all useIntlayer(key) call sites
+  const key = findKeyInContentFile(text, offset);
+
+  if (key) {
+    const locations = await getKeyUsageLocations(key, absolutePath);
+    log(`content file — key "${key}" → ${locations.length} call site(s)`);
+    return locations;
+  }
+
+  // Cursor on a content field → all field usage sites
+  const extension = uri.match(/\.[^.]+$/)?.[0] ?? '';
+  const fieldInfo = findContentFieldAtOffset(text, offset, extension);
+
+  if (!fieldInfo) return null;
+
+  const locations = await getFieldUsageLocations(
+    fieldInfo.dictionaryKey,
+    fieldInfo.fieldPath,
+    absolutePath
+  );
+  log(
+    `content file — field "${fieldInfo.fieldPath.join('.')}" → ${locations.length} usage(s)`
+  );
+  return locations;
+};
 
 connection.onDefinition(async (parameters) => {
   const uri = parameters.textDocument.uri;
@@ -924,16 +1293,29 @@ connection.onDefinition(async (parameters) => {
   const config = getProjectConfig(absolutePath);
 
   if (config && isContentFile(uri, config)) {
-    // Content-file → component navigation is handled exclusively by the VS Code
-    // extension's intlayerContentDefinitionProvider (which returns DefinitionLink[]
-    // with a proper originSelectionRange). Returning null here prevents the LSP
-    // from emitting a duplicate set of Location[] results for the same request.
-    log('onDefinition — content file: delegating to extension provider');
-    return null;
+    // The VS Code extension answers content-file → component navigation with
+    // its own provider (DefinitionLinks with an origin range); answering too
+    // would list every usage twice.
+    if (clientFeatures.contentDefinition) {
+      log('onDefinition — content file: delegating to extension provider');
+      return null;
+    }
+
+    const locations = await getContentFileUsageLocations(
+      text,
+      offset,
+      uri,
+      absolutePath
+    );
+    return locations?.length ? locations : null;
   }
 
+  const analyzableText = getAnalyzableText(uri, text);
+
+  if (analyzableText === null) return null;
+
   // Cursor on the key string / function name → navigate to content declaration.
-  const key = findKeyAtOffset(text, offset);
+  const key = findKeyAtOffset(analyzableText, offset);
 
   if (key) {
     log(
@@ -951,7 +1333,7 @@ connection.onDefinition(async (parameters) => {
 
   // Cursor on any message usage: destructured property, member access,
   // t('path.to.field') call, formatMessage({ id }), <Trans>, lingui t`…`, …
-  const usage = findMessageUsageAtOffset(text, offset);
+  const usage = findMessageUsageAtOffset(analyzableText, offset);
 
   // Dictionary-level usages (a bare content variable) land on the dictionary.
   if (usage) {
@@ -965,7 +1347,7 @@ connection.onDefinition(async (parameters) => {
 
   // Cursor on a raw string the compiler extracted (`saveComponents: false`)
   const compilerTarget = config
-    ? findCompilerTextTarget(text, offset, absolutePath, config)
+    ? findCompilerTextTarget(analyzableText, offset, absolutePath, config)
     : null;
 
   if (compilerTarget) {
@@ -1013,37 +1395,21 @@ connection.onReferences(async (parameters: ReferenceParams) => {
   const config = getProjectConfig(absolutePath);
 
   if (config && isContentFile(uri, config)) {
-    // Cursor on `key: "…"` → all useIntlayer(key) call sites
-    const key = findKeyInContentFile(text, offset);
-
-    if (key) {
-      const locations = await getKeyUsageLocations(key, absolutePath);
-      log(`onReferences — key "${key}" → ${locations.length} call site(s)`);
-      return locations.length ? locations : null;
-    }
-
-    // Cursor on a content field → all field usage sites
-    const extMatch = uri.match(/\.[^.]+$/);
-    const ext = extMatch ? extMatch[0] : '';
-    const fieldInfo = findContentFieldAtOffset(text, offset, ext);
-
-    if (fieldInfo) {
-      const locations = await getFieldUsageLocations(
-        fieldInfo.dictionaryKey,
-        fieldInfo.fieldPath,
-        absolutePath
-      );
-      log(
-        `onReferences — field "${fieldInfo.fieldPath.join('.')}" → ${locations.length} usage(s)`
-      );
-      return locations.length ? locations : null;
-    }
-
-    return null;
+    const locations = await getContentFileUsageLocations(
+      text,
+      offset,
+      uri,
+      absolutePath
+    );
+    return locations?.length ? locations : null;
   }
 
+  const analyzableText = getAnalyzableText(uri, text);
+
+  if (analyzableText === null) return null;
+
   // Source file: key string → content-file declarations
-  const key = findKeyAtOffset(text, offset);
+  const key = findKeyAtOffset(analyzableText, offset);
 
   if (key) {
     const locations = await getDeclarationLocations(
@@ -1056,13 +1422,13 @@ connection.onReferences(async (parameters: ReferenceParams) => {
 
   // Source file: field property, t('field') call, JSX message component, …
   // → content-file field definitions
-  const usage = findMessageUsageAtOffset(text, offset);
+  const usage = findMessageUsageAtOffset(analyzableText, offset);
 
   const fieldTarget =
     usage && usage.fieldPath.length > 0
       ? usage
       : config
-        ? findCompilerTextTarget(text, offset, absolutePath, config)
+        ? findCompilerTextTarget(analyzableText, offset, absolutePath, config)
         : null;
 
   if (fieldTarget) {
@@ -1135,16 +1501,18 @@ connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
     return null;
   }
 
-  // Source file: cursor on key string inside useIntlayer("key")
-  const key = findKeyAtOffset(text, offset);
+  const analyzableText = getAnalyzableText(uri, text);
+
+  if (analyzableText === null) return null;
 
   // Source file: cursor on the key string inside useIntlayer("key"), or on
   // any message usage (field property, t('field'), formatMessage({ id }),
   // <Trans>, lingui t`…`, …)
+  const key = findKeyAtOffset(analyzableText, offset);
   const target: UsageTarget | null = key
     ? { dictionaryKey: key, fieldPath: [] }
-    : (findMessageUsageAtOffset(text, offset) ??
-      findCompilerTextTarget(text, offset, absolutePath, config));
+    : (findMessageUsageAtOffset(analyzableText, offset) ??
+      findCompilerTextTarget(analyzableText, offset, absolutePath, config));
 
   if (!target) return null;
 
@@ -1193,7 +1561,9 @@ connection.onCompletion(
 
     if (!config) return null;
 
-    const program = parseText(text);
+    // Key completion reads the raw text (templates included); member access
+    // resolves variables through the script alone
+    const program = parseText(getAnalyzableText(uri, text) ?? text);
     const context = getCompletionContext(
       text.slice(0, offset),
       text.slice(offset),
@@ -1255,11 +1625,75 @@ connection.onCompletion(
 );
 
 // ---------------------------------------------------------------------------
+// Inlay hints — field value previews
+// ---------------------------------------------------------------------------
+
+/** Preview of the field a usage reads, in the default locale. */
+const resolveValuePreview = async (
+  target: UsageTarget,
+  config: WorkspaceConfig
+): Promise<string | null> => {
+  const [resolved] = await resolveTargets(target, config);
+
+  if (!resolved) return null;
+
+  const { defaultLocale } = config.internationalization;
+  const rawValue = getValueFromPath(
+    pickPreviewContent(resolved.dictionaries, defaultLocale),
+    resolved.fieldPath,
+    defaultLocale,
+    false
+  );
+
+  if (rawValue === null || rawValue === undefined) return null;
+
+  return formatContentPreview(
+    resolveIntlayerNode(rawValue, defaultLocale, (dictionaryKey) =>
+      pickPreviewContent(
+        getDictionariesForKey(config, dictionaryKey),
+        defaultLocale
+      )
+    )
+  );
+};
+
+connection.languages.inlayHint.on(
+  async (parameters: InlayHintParams): Promise<InlayHint[] | null> => {
+    const uri = parameters.textDocument.uri;
+    const document = documents.get(uri);
+
+    if (!document) return null;
+
+    const config = getProjectConfig(uriToPath(uri));
+
+    if (!config || isContentFile(uri, config)) return null;
+
+    const analyzableText = getAnalyzableText(uri, document.getText());
+
+    if (analyzableText === null) return null;
+
+    const rangeStart = document.offsetAt(parameters.range.start);
+    const rangeEnd = document.offsetAt(parameters.range.end);
+    const hints = await collectValueHints(
+      analyzableText,
+      (target) => resolveValuePreview(target, config),
+      (offset) => offset >= rangeStart && offset <= rangeEnd
+    );
+
+    return hints.map(({ offset, label }) => ({
+      position: document.positionAt(offset),
+      label,
+      paddingLeft: true,
+    }));
+  }
+);
+
+// ---------------------------------------------------------------------------
 // Push diagnostics
 // ---------------------------------------------------------------------------
 
 documents.onDidOpen((event) => {
-  sendDiagnosticsForDocument(
+  void sendDiagnosticsForDocument(
     event.document.uri,
     event.document.getText(),
     event.document.version
@@ -1272,6 +1706,21 @@ documents.onDidChangeContent((event) => {
     event.document.getText(),
     event.document.version
   );
+});
+
+// Unused-field hints read the sources from disk: refresh them on save
+documents.onDidSave((event) => {
+  dictionaryUsages.clear();
+
+  for (const document of documents.all()) {
+    if (document.uri === event.document.uri) continue;
+
+    const config = getProjectConfig(uriToPath(document.uri));
+
+    if (config && isContentFile(document.uri, config)) {
+      scheduleDiagnostics(document.uri, document.getText(), document.version);
+    }
+  }
 });
 
 documents.onDidClose((event) => {
@@ -1299,6 +1748,11 @@ connection.onDidChangeWatchedFiles(() => {
   // dictionaries) appear. Re-publish for every open document.
   for (const document of documents.all()) {
     scheduleDiagnostics(document.uri, document.getText(), document.version);
+  }
+
+  // Previews read the built dictionaries too
+  if (canRefreshInlayHints && !clientFeatures.valuePreview) {
+    void connection.languages.inlayHint.refresh();
   }
 });
 

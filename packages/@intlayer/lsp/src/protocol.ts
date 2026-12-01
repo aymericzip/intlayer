@@ -23,3 +23,28 @@ export type DictionariesNotBuiltParams = {
   /** Root directory of the project whose dictionaries are missing. */
   baseDir: string;
 };
+
+/**
+ * Features a client implements on its own, so the server leaves them out
+ * instead of answering twice. Every flag defaults to `false`: editors other
+ * than VS Code (Zed, Neovim, Helix, Claude Code) get the full LSP behaviour.
+ */
+export type IntlayerClientFeatures = {
+  /** Go-to-Definition from a content file to the components using it. */
+  contentDefinition?: boolean;
+  /** Building dictionaries on {@link DICTIONARIES_NOT_BUILT_NOTIFICATION}. */
+  dictionaryBuild?: boolean;
+  /** Watching content, configuration and built dictionary files. */
+  fileWatching?: boolean;
+  /** Every request on Vue, Svelte and Astro single-file components. */
+  singleFileComponents?: boolean;
+  /** Flagging content fields and dictionaries no source file reads. */
+  unusedFields?: boolean;
+  /** Inline previews of field values in source files. */
+  valuePreview?: boolean;
+};
+
+/** `initializationOptions` the server reads from the `initialize` request. */
+export type IntlayerInitializationOptions = {
+  clientFeatures?: IntlayerClientFeatures;
+};
