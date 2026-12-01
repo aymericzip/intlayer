@@ -14,7 +14,8 @@ COPY \
     --exclude=apps/app \
     --exclude=apps/backend \
     --exclude=apps/marketplace \
-    --exclude=apps/vscode-extension \
+    --exclude=apps/vscode-extension \    
+    --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
     --exclude=docs/assets \

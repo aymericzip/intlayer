@@ -32,7 +32,8 @@ COPY \
     --exclude=apps/app \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
-    --exclude=apps/vscode-extension \
+    --exclude=apps/vscode-extension \    
+    --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
     --exclude=docs/assets \
