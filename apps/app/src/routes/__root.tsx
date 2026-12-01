@@ -15,7 +15,7 @@ import { IntlayerProvider } from 'react-intlayer';
 import { AnimatePresenceProvider } from '#/providers/AnimatePresenceProvider';
 import { IntlayerMarkdownProvider } from '#/providers/IntlayerMarkdownProvider';
 import { PostHogProvider } from '#/providers/PostHogProvider';
-import { ThemeProvider } from '#/providers/ThemeProvider';
+import { ThemeProvider, ThemeScript } from '#/providers/ThemeProvider';
 import { ErrorComponent } from '#components/ErrorComponent';
 import { ServiceWorkerSubscriber } from '#components/ServiceWorker/ServiceWorkerSubscriber';
 import { WebMCPTools } from '#components/WebMCP';
@@ -144,6 +144,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale} suppressHydrationWarning>
       <head>
+        <ThemeScript />
         <HeadContent />
       </head>
       <body className="relative flex size-full min-h-screen flex-col overflow-auto overflow-x-clip scroll-smooth leading-6 text-text transition md:flex">

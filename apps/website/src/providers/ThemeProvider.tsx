@@ -1,5 +1,6 @@
 import {
   ThemeProvider as DesignSystemThemeProvider,
+  ThemeScript as DesignSystemThemeScript,
   useTheme,
 } from '@intlayer/design-system/providers';
 import type { FC, PropsWithChildren } from 'react';
@@ -13,8 +14,14 @@ const cspNonce = import.meta.env.VITE_CSP_NONCE;
 
 export { useTheme };
 
+/** Applies the persisted theme before the first paint. Render it in `<head>`. */
+export const ThemeScript: FC = () => (
+  <DesignSystemThemeScript nonce={cspNonce} />
+);
+
+/** Theme state; the bootstrap is rendered in `<head>` by {@link ThemeScript}. */
 export const ThemeProvider: FC<PropsWithChildren> = ({ children }) => (
-  <DesignSystemThemeProvider nonce={cspNonce}>
+  <DesignSystemThemeProvider nonce={cspNonce} hasBootstrapScript={false}>
     {children}
   </DesignSystemThemeProvider>
 );

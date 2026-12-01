@@ -56,6 +56,9 @@ const THEME_SCRIPT_SOURCE = `(function (storageKey, themeAttribute, darkMediaQue
   element.style.colorScheme = theme;
 })`;
 
+/** `localStorage` key holding the preference when none is given. */
+const DEFAULT_STORAGE_KEY = 'theme';
+
 /** Serializes the bootstrap and its arguments into inline script source. */
 const buildBootstrap = (storageKey: string): string =>
   `${THEME_SCRIPT_SOURCE}(${JSON.stringify(storageKey)},${JSON.stringify(THEME_ATTRIBUTE)},${JSON.stringify(DARK_MEDIA_QUERY)})`;
@@ -105,6 +108,36 @@ const suppressTransitions = (nonce?: string): (() => void) => {
 
 const useIsomorphicLayoutEffect = isServer ? useEffect : useLayoutEffect;
 
+export type ThemeScriptProps = {
+  /** `localStorage` key holding the preference. Defaults to `theme`. */
+  storageKey?: string;
+  /** CSP nonce, required when the page forbids unsafe inline scripts. */
+  nonce?: string;
+};
+
+/**
+ * Render in the document head to set the theme before the body is parsed.
+ * Pass `hasBootstrapScript={false}` to the provider to emit the script once.
+ */
+export const ThemeScript: FC<ThemeScriptProps> = ({
+  storageKey = DEFAULT_STORAGE_KEY,
+  nonce,
+}) => (
+  <script
+    // Browsers hide the nonce value from the DOM API, so echoing it while
+    // hydrating would mismatch the server markup — hence the suppression.
+    // The script has already run by then; React never patches it.
+    suppressHydrationWarning
+    nonce={isServer ? nonce : ''}
+    // A client-mounted copy must stay inert: renderers that build it with
+    // `createElement` (Redact) would execute it without its nonce and hit
+    // the CSP. The provider's layout effect applies the theme on the client.
+    type={isServer ? undefined : 'text/plain'}
+    // oxlint-disable-next-line react/no-danger -- the bootstrap has to run before hydration, and its content is built from literals
+    dangerouslySetInnerHTML={{ __html: buildBootstrap(storageKey) }}
+  />
+);
+
 type ThemeContextValue = {
   /** Persisted preference — `system` while following the OS. */
   theme: Theme;
@@ -140,8 +173,9 @@ export type ThemeProviderProps = {
   /** CSP nonce, required when the page forbids unsafe inline scripts. */
   nonce?: string;
   /**
-   * Renders the inline bootstrap applying the theme before hydration.
-   * Disable it on client-only pages whose CSP forbids inline scripts (browser
+   * Renders {@link ThemeScript} where the provider is mounted. Disable it when
+   * the document renders `ThemeScript` in `<head>` (avoids the Firefox flash),
+   * and on client-only pages whose CSP forbids inline scripts (browser
    * extensions): Preact executes client-created scripts, unlike React.
    * Defaults to `true`.
    */
@@ -154,7 +188,7 @@ export type ThemeProviderProps = {
 };
 
 const Theme: FC<PropsWithChildren<ThemeProviderProps>> = ({
-  storageKey = 'theme',
+  storageKey = DEFAULT_STORAGE_KEY,
   nonce,
   hasBootstrapScript = true,
   forcedTheme,
@@ -234,19 +268,7 @@ const Theme: FC<PropsWithChildren<ThemeProviderProps>> = ({
   return (
     <ThemeContext.Provider value={value}>
       {hasBootstrapScript && (
-        <script
-          // Browsers hide the nonce value from the DOM API, so echoing it while
-          // hydrating would mismatch the server markup — hence the suppression.
-          // The script has already run by then; React never patches it.
-          suppressHydrationWarning
-          nonce={isServer ? nonce : ''}
-          // A client-mounted copy must stay inert: renderers that build it with
-          // `createElement` (Redact) would execute it without its nonce and hit
-          // the CSP. The layout effect below applies the theme on the client.
-          type={isServer ? undefined : 'text/plain'}
-          // oxlint-disable-next-line react/no-danger -- the bootstrap has to run before hydration, and its content is built from literals
-          dangerouslySetInnerHTML={{ __html: buildBootstrap(storageKey) }}
-        />
+        <ThemeScript storageKey={storageKey} nonce={nonce} />
       )}
       {children}
     </ThemeContext.Provider>

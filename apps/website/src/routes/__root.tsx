@@ -22,6 +22,7 @@ import { ServiceWorkerSubscriber } from '~/components/ServiceWorker/ServiceWorke
 import { WebMCPTools } from '~/components/WebMCP';
 import { AnimatePresenceProvider } from '~/providers/AnimatePresenceProvider';
 import { FirstConsultationProvider } from '~/providers/FirstConsultationProvider';
+import { ThemeScript } from '~/providers/ThemeProvider';
 import { loadGithubStars } from '~/serverFunctions/githubStars';
 import { hasInlinedStylesheet } from '~/utils/inlinedStylesheet';
 import { toAbsoluteUrl } from '~/utils/seo';
@@ -196,6 +197,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale} suppressHydrationWarning>
       <head>
+        <ThemeScript />
         <HeadContent />
       </head>
       <body className="relative flex size-full min-h-screen flex-col overflow-auto overflow-x-clip scroll-smooth bg-background leading-8 transition md:flex">

@@ -464,6 +464,33 @@ const blogDataContent: Dictionary = {
           ),
           frameworks: ['react', 'nextjs', 'svelte'],
         },
+        't3code-i18n-reverse-engineered': {
+          title: t({
+            en: "I reverse-engineered T3 Code's i18n",
+            'en-GB': "I reverse-engineered T3 Code's i18n",
+            fr: "J'ai disséqué l'i18n de T3 Code",
+            es: 'Hice ingeniería inversa del i18n de T3 Code',
+            de: 'Ich habe das i18n von T3 Code zerlegt',
+            ja: 'T3 Code の i18n をリバースエンジニアリングした',
+            ko: 'T3 Code의 i18n을 리버스 엔지니어링했습니다',
+            zh: '我逆向分析了 T3 Code 的 i18n',
+            it: "Ho fatto reverse engineering dell'i18n di T3 Code",
+            pt: 'Fiz engenharia reversa do i18n do T3 Code',
+            hi: 'मैंने T3 Code के i18n को रिवर्स-इंजीनियर किया',
+            ar: 'قمت بالهندسة العكسية لـ i18n في T3 Code',
+            'he-IL': 'ביצעתי הנדסה לאחור ל-i18n של T3 Code',
+            ru: 'Я разобрал i18n в T3 Code',
+            tr: "T3 Code'un i18n'ini tersine mühendislikle inceledim",
+            pl: 'Rozłożyłem na części i18n w T3 Code',
+            id: 'Saya membongkar i18n T3 Code',
+            vi: 'Tôi đã dịch ngược i18n của T3 Code',
+            uk: 'Я розібрав i18n у T3 Code',
+          }),
+          default: getBlogMetadata(
+            './blog/en/t3code_i18n_reverse_engineered.md'
+          ),
+          frameworks: ['react'],
+        },
         'is-i18next-outdated': {
           title: t({
             en: 'Is i18next outdated?',
