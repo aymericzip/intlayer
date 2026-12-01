@@ -2,17 +2,15 @@
 
 import type { ScopedTFunction, TypedTFunction } from '@intlayer/i18next';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type {
-  DictionaryKeys,
-  LocalesValues,
-} from '@intlayer/types/module_augmentation';
+import type { DictionaryKeys } from '@intlayer/types/module_augmentation';
 import { useMemo } from 'react';
 import type { UseTranslationOptions } from 'react-i18next';
-import { useDictionary as useDictionaryBase, useLocale } from 'react-intlayer';
+import { useDictionary as useDictionaryBase } from 'react-intlayer';
 import {
   createTranslationApi,
   type TypedTranslationResult,
 } from './createTranslationApi';
+import { useActiveLocale } from './useActiveLocale';
 
 /**
  * Overload set for {@link useDictionary}: without a key prefix the returned
@@ -54,8 +52,8 @@ export const useDictionary = (<T extends Dictionary>(
   keyPrefix?: string | UseTranslationOptions<string>,
   options?: UseTranslationOptions<string>
 ) => {
-  const content = useDictionaryBase(dictionary);
-  const { locale, setLocale, availableLocales } = useLocale();
+  const { locale, setLocale, availableLocales } = useActiveLocale();
+  const content = useDictionaryBase(dictionary, locale);
 
   const resolvedOptions = typeof keyPrefix === 'object' ? keyPrefix : options;
   const prefix =
@@ -65,9 +63,9 @@ export const useDictionary = (<T extends Dictionary>(
   const { translate, i18n } = useMemo(
     () =>
       createTranslationApi({
-        locale: locale as LocalesValues,
-        setLocale: setLocale as (newLocale: LocalesValues) => void,
-        availableLocales: (availableLocales ?? []) as LocalesValues[],
+        locale,
+        setLocale,
+        availableLocales,
         namespace: dictionary.key,
         keyPrefix: prefix,
         dictionaryContent: content,

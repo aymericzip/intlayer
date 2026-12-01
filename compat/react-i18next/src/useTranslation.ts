@@ -5,18 +5,15 @@ import {
   type TypedTFunction,
   toNamespaceList,
 } from '@intlayer/i18next';
-import type {
-  DictionaryKeys,
-  LocalesValues,
-} from '@intlayer/types/module_augmentation';
+import type { DictionaryKeys } from '@intlayer/types/module_augmentation';
 import { useMemo } from 'react';
 import type { UseTranslationOptions } from 'react-i18next';
-import { useLocale } from 'react-intlayer';
 import {
   createTranslationApi,
   type TypedTranslationResult,
 } from './createTranslationApi';
 import { getI18n } from './globalI18n';
+import { useActiveLocale } from './useActiveLocale';
 
 /**
  * Overload set for {@link useTranslation}: with a `keyPrefix` option the
@@ -68,16 +65,16 @@ const useTranslationImplementation = (
     ? (ns[0] ?? defaultNamespace)
     : (ns ?? defaultNamespace);
 
-  const { locale, setLocale, availableLocales } = useLocale();
+  const { locale, setLocale, availableLocales } = useActiveLocale();
 
   const keyPrefix = options?.keyPrefix;
 
   const { translate, i18n } = useMemo(
     () =>
       createTranslationApi({
-        locale: locale as LocalesValues,
-        setLocale: setLocale as (newLocale: LocalesValues) => void,
-        availableLocales: (availableLocales ?? []) as LocalesValues[],
+        locale,
+        setLocale,
+        availableLocales,
         namespace,
         keyPrefix,
       }),

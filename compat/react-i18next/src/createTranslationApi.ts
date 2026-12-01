@@ -172,7 +172,13 @@ export const createTranslationApi = ({
     languages: (availableLocales ?? []) as string[],
     resolvedLanguage: locale as string,
     isInitialized: true,
+    // Through the registered instance too, so its `language` and
+    // `languageChanged` listeners follow, as with react-i18next
     changeLanguage: async (newLanguage: string) => {
+      const instance = getI18n();
+      if (typeof instance?.changeLanguage === 'function') {
+        await instance.changeLanguage(newLanguage);
+      }
       setLocale(newLanguage as LocalesValues);
     },
     dir: (language?: string): 'ltr' | 'rtl' => {
