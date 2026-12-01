@@ -76,4 +76,45 @@ describe('resolveContentFilePaths', () => {
     expect(relativePath).toBe('src/i18n/en/admin.content.json');
     expect(isPerLocale).toBe(true);
   });
+
+  it('gives a module-scope dictionary its own file when the pattern ignores the key', async () => {
+    const fileNameConfiguration = {
+      ...configuration,
+      compiler: {
+        output: ({ fileName, locale }: { fileName: string; locale: string }) =>
+          `/locales/${locale}/${fileName}.content.json`,
+      },
+    } as unknown as IntlayerConfig;
+
+    const component = await resolveContentFilePaths(
+      '/project/src/SettingsPanels.tsx',
+      'general-settings-panel',
+      fileNameConfiguration
+    );
+    const moduleScope = await resolveContentFilePaths(
+      '/project/src/SettingsPanels.tsx',
+      'general-settings-panel-module',
+      fileNameConfiguration
+    );
+
+    expect(component.relativePath).toBe(
+      'locales/en/settingsPanels.content.json'
+    );
+    expect(moduleScope.relativePath).toBe(
+      'locales/en/settingsPanels.module.content.json'
+    );
+    expect(moduleScope.isPerLocale).toBe(true);
+  });
+
+  it('keeps the file name of a module-scope dictionary when the pattern uses the key', async () => {
+    const { relativePath } = await resolveContentFilePaths(
+      '/project/src/SettingsPanels.tsx',
+      'general-settings-panel-module',
+      configuration
+    );
+
+    expect(relativePath).toBe(
+      'src/i18n/en/general-settings-panel-module.content.json'
+    );
+  });
 });

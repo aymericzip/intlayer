@@ -1,6 +1,7 @@
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { describe, expect, it } from 'vitest';
+import { isModuleScopeDictionaryKey } from './moduleScopeKey';
 import {
   getComponentFilePath,
   resolveDictionaryKey,
@@ -143,5 +144,39 @@ describe('resolveDictionaryKey', () => {
         unmergedDictionaries
       )
     ).toBe('async');
+  });
+
+  it('reclaims only the owned keys of the requested kind', () => {
+    const componentFilePath = 'src/settings/panel.tsx';
+    // Module-scope dictionary first: a plain owned-key lookup would pick it
+    const unmergedDictionaries = {
+      'renamed-panel-module': [
+        createDictionary('renamed-panel-module', componentFilePath),
+      ],
+      'renamed-panel': [createDictionary('renamed-panel', componentFilePath)],
+    };
+    const filePath = `${BASE_DIR}/${componentFilePath}`;
+
+    expect(
+      resolveDictionaryKey(
+        'panel',
+        filePath,
+        configuration,
+        unmergedDictionaries,
+        new Set(),
+        (key) => !isModuleScopeDictionaryKey(key)
+      )
+    ).toBe('renamed-panel');
+
+    expect(
+      resolveDictionaryKey(
+        'panel-module',
+        filePath,
+        configuration,
+        unmergedDictionaries,
+        new Set(['renamed-panel']),
+        isModuleScopeDictionaryKey
+      )
+    ).toBe('renamed-panel-module');
   });
 });

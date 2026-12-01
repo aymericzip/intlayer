@@ -1465,10 +1465,14 @@ export function LocaleSwitcher() {
 
       const updatedCode = readFileSync(componentPath, 'utf-8');
 
+      // The text and the element it wraps form one insertion in React
       expect(updatedCode).toMatch(
-        /const \{\s*switchLocale,\s*hereContentToExtract\s*\} = useIntlayer\(['"]react-demo['"]\);/
+        /const \{\s*switchLocale,\s*hereContentToExtractlocaleitem\s*\} =\s*useIntlayer\(['"]react-demo['"]\);/
       );
-      expect(updatedCode).toContain('{hereContentToExtract}');
+      expect(updatedCode).toContain('{hereContentToExtractlocaleitem({');
+      expect(updatedCode).toContain(
+        'localeItem: <span className="ls-code">{localeItem}</span>'
+      );
       expect(updatedCode).not.toContain('getIntlayer(');
       const callCount = (updatedCode.match(/useIntlayer\(/g) ?? []).length;
       expect(callCount).toBe(1);

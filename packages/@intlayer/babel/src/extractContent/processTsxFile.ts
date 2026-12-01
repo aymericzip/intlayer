@@ -1,16 +1,18 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
-import _traverse, { type NodePath } from '@babel/traverse';
+import _traverse, { type NodePath, type Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
+  type EdgeWhitespace,
   extractBabelContentForComponents,
   type SourceSelection,
 } from './babelProcessor';
 import {
   type ExistingIntlayerInfo,
   getParserPlugins,
+  NODE_INSERTION_PACKAGES,
   type PackageName,
   SERVER_CAPABLE_PACKAGES,
 } from './utils';
@@ -42,6 +44,43 @@ const isInJsxNodeContext = (path: NodePath): boolean => {
 const traverse = (
   typeof _traverse === 'function' ? _traverse : (_traverse as any).default
 ) as typeof _traverse;
+
+/**
+ * Wraps a JSX child access with the whitespace its text rendered around it:
+ * `Authenticated as <Email />` → `{content.authenticatedAs}{" "}<Email />`.
+ */
+const wrapJsxChildWhitespace = (
+  jsxChildCode: string,
+  { leadingWhitespace, trailingWhitespace }: Partial<EdgeWhitespace>
+): string =>
+  `${leadingWhitespace ? `{${JSON.stringify(leadingWhitespace)}}` : ''}${jsxChildCode}${trailingWhitespace ? `{${JSON.stringify(trailingWhitespace)}}` : ''}`;
+
+/**
+ * Wraps an expression access with the whitespace of the string it replaces,
+ * as a concatenation in value position (`'in ' + link` keeps its space) and
+ * as a fragment in a JSX child slot, where the access renders a node.
+ */
+const wrapExpressionWhitespace = (
+  expressionCode: string,
+  edgeWhitespace: Partial<EdgeWhitespace>,
+  isJsxNodeContext = false
+): string => {
+  const { leadingWhitespace, trailingWhitespace } = edgeWhitespace;
+
+  if (!leadingWhitespace && !trailingWhitespace) return expressionCode;
+
+  if (isJsxNodeContext) {
+    return `<>${wrapJsxChildWhitespace(`{${expressionCode}}`, edgeWhitespace)}</>`;
+  }
+
+  const operands = [
+    leadingWhitespace ? JSON.stringify(leadingWhitespace) : undefined,
+    expressionCode,
+    trailingWhitespace ? JSON.stringify(trailingWhitespace) : undefined,
+  ].filter((operand): operand is string => operand !== undefined);
+
+  return `(${operands.join(' + ')})`;
+};
 
 /**
  * Processes a TSX/JSX/TS/JS file to extract content and inject Intlayer hooks/calls.
@@ -96,7 +135,8 @@ export const processTsxFile = (
     configuration,
     filePath,
     unmergedDictionaries,
-    selection
+    selection,
+    { supportsNodeInsertion: NODE_INSERTION_PACKAGES.has(packageName) }
   );
 
   if (Object.keys(extractedContent).length === 0) return null;
@@ -159,34 +199,93 @@ export const processTsxFile = (
     return 'useIntlayer';
   };
 
+  /** Function (or Program) whose injected call provides the content of `path`. */
+  const getProviderPath = (path: NodePath): NodePath | undefined => {
+    for (
+      let current: NodePath | null = path;
+      current;
+      current = current.parentPath
+    ) {
+      const componentPath = componentNodeToPath.get(current.node);
+
+      if (
+        componentPath &&
+        (existingInfoCache.get(componentPath.node) ||
+          componentsNeedingHooks.has(componentPath))
+      )
+        return componentPath;
+    }
+
+    return undefined;
+  };
+
+  /** Paths where each provider's variable will be read. */
+  const accessPathsByProvider = new Map<NodePath, NodePath[]>();
+  for (const { path } of replacements) {
+    const providerPath = getProviderPath(path);
+    if (!providerPath) continue;
+
+    accessPathsByProvider.set(providerPath, [
+      ...(accessPathsByProvider.get(providerPath) ?? []),
+      path,
+    ]);
+  }
+
+  /**
+   * Whether `name` can hold the content in `providerPath`: not declared in or
+   * above its scope (the declaration would shadow it), not an undeclared
+   * global the code reads, and not redeclared in any scope between the
+   * provider and a place it is read (`const content = await page.text()`
+   * inside a loop would capture the access).
+   */
+  const isVariableNameFree = (
+    providerPath: NodePath,
+    name: string
+  ): boolean => {
+    const providerScope = providerPath.scope;
+
+    if (providerScope.hasBinding(name) || providerScope.hasGlobal(name))
+      return false;
+
+    return (accessPathsByProvider.get(providerPath) ?? []).every(
+      (accessPath) => {
+        for (
+          let scope: Scope | undefined = accessPath.scope;
+          scope && scope !== providerScope;
+          scope = scope.parent
+        ) {
+          if (scope.hasOwnBinding(name)) return false;
+        }
+
+        return true;
+      }
+    );
+  };
+
+  // `content` when free, so the usual output is unchanged
   const generatedVarNames = new Map<NodePath, string>();
   for (const componentPath of componentsNeedingHooks) {
     let varName = 'content';
-    let counter = 1;
-    while (componentPath.scope.hasBinding(varName)) {
+    for (
+      let counter = 1;
+      !isVariableNameFree(componentPath, varName);
+      counter++
+    ) {
       varName = `content${counter}`;
-      counter++;
     }
     generatedVarNames.set(componentPath, varName);
   }
 
   const getProvidingVarName = (path: NodePath): string => {
-    let current: NodePath | null = path;
-    while (current) {
-      const componentPath = componentNodeToPath.get(current.node);
+    const providerPath = getProviderPath(path);
 
-      if (componentPath) {
-        const existingInfo = existingInfoCache.get(componentPath.node);
-        if (existingInfo) {
-          return existingInfo.variableName ?? 'content';
-        }
-        if (componentsNeedingHooks.has(componentPath)) {
-          return generatedVarNames.get(componentPath) || 'content';
-        }
-      }
-      current = current.parentPath;
-    }
-    return 'content';
+    if (!providerPath) return 'content';
+
+    return (
+      existingInfoCache.get(providerPath.node)?.variableName ??
+      generatedVarNames.get(providerPath) ??
+      'content'
+    );
   };
 
   for (const {
@@ -196,7 +295,10 @@ export const processTsxFile = (
     variables,
     childrenToReplace,
     insertionExpressions,
+    leadingWhitespace,
+    trailingWhitespace,
   } of replacements) {
+    const edgeWhitespace = { leadingWhitespace, trailingWhitespace };
     const existingInfo = getExistingInfoForPath(path);
     // When the existing call is destructured (e.g. `const { a } = getIntlayer(...)`),
     // new keys are added directly to that destructuring, so access them by name alone.
@@ -213,7 +315,10 @@ export const processTsxFile = (
       textEdits.push({
         start: path.node.start!,
         end: path.node.end!,
-        replacement: `{${contentAccessCode}}`,
+        replacement: wrapJsxChildWhitespace(
+          `{${contentAccessCode}}`,
+          edgeWhitespace
+        ),
       });
     } else if (type === 'jsx-attribute' && path.isJSXAttribute()) {
       const valNode = path.node.value;
@@ -222,22 +327,30 @@ export const processTsxFile = (
         textEdits.push({
           start: valNode.start!,
           end: valNode.end!,
-          replacement: `{${contentAccessCode}${valueSuffix}}`,
+          replacement: `{${wrapExpressionWhitespace(`${contentAccessCode}${valueSuffix}`, edgeWhitespace)}}`,
         });
       }
     } else if (type === 'string-literal' && path.isStringLiteral()) {
-      const suffix = isInJsxNodeContext(path) ? '' : valueSuffix;
+      const isJsxNodeContext = isInJsxNodeContext(path);
+      const suffix = isJsxNodeContext ? '' : valueSuffix;
       textEdits.push({
         start: path.node.start!,
         end: path.node.end!,
-        replacement: `${contentAccessCode}${suffix}`,
+        replacement: wrapExpressionWhitespace(
+          `${contentAccessCode}${suffix}`,
+          edgeWhitespace,
+          isJsxNodeContext
+        ),
       });
     } else if (
       type === 'jsx-text-combined' &&
       childrenToReplace &&
       childrenToReplace.length > 0
     ) {
-      const accessStr = `{${contentAccessCode}}`;
+      const accessStr = wrapJsxChildWhitespace(
+        `{${contentAccessCode}}`,
+        edgeWhitespace
+      );
       const firstChild = childrenToReplace[0];
       const lastChild = childrenToReplace[childrenToReplace.length - 1];
       if (
@@ -280,11 +393,18 @@ export const processTsxFile = (
         // in place, so the edits nested in them still apply
         let cursor = firstChild.start;
 
+        const leadingCode = leadingWhitespace
+          ? `{${JSON.stringify(leadingWhitespace)}}`
+          : '';
+        const trailingCode = trailingWhitespace
+          ? `{${JSON.stringify(trailingWhitespace)}}`
+          : '';
+
         insertionExpressions.forEach(({ name, node }, index) => {
           textEdits.push({
             start: cursor,
             end: node.start!,
-            replacement: `${index === 0 ? `{${contentAccessCode}({ ` : ', '}${name}: `,
+            replacement: `${index === 0 ? `${leadingCode}{${contentAccessCode}({ ` : ', '}${name}: `,
           });
           cursor = node.end!;
         });
@@ -292,12 +412,15 @@ export const processTsxFile = (
         textEdits.push({
           start: cursor,
           end: lastChild.end,
-          replacement: ' })}',
+          replacement: ` })}${trailingCode}`,
         });
         continue;
       }
 
-      const accessStr = `{${contentAccessCode}({ ${objProps} })}`;
+      const accessStr = wrapJsxChildWhitespace(
+        `{${contentAccessCode}({ ${objProps} })}`,
+        edgeWhitespace
+      );
       const start = firstChild.start;
       const end = lastChild.end;
       textEdits.push({ start, end, replacement: accessStr });
@@ -323,7 +446,7 @@ export const processTsxFile = (
       textEdits.push({
         start: path.node.start!,
         end: path.node.end!,
-        replacement,
+        replacement: wrapExpressionWhitespace(replacement, edgeWhitespace),
       });
     }
   }
@@ -472,7 +595,7 @@ export const processTsxFile = (
           textEdits.push({
             start: parenStart,
             end: parenStart + 1,
-            replacement: `{\n  const content = ${hook}('${finalKey}');\n  return (`,
+            replacement: `{\n  const ${hookVarName} = ${hook}('${finalKey}');\n  return (`,
           });
         } else {
           textEdits.push({
@@ -483,7 +606,7 @@ export const processTsxFile = (
           textEdits.push({
             start: start,
             end: start,
-            replacement: `{\n  const content = ${hook}('${finalKey}');\n  return `,
+            replacement: `{\n  const ${hookVarName} = ${hook}('${finalKey}');\n  return `,
           });
         }
       }
@@ -599,5 +722,8 @@ export const processTsxFile = (
     runFormatCommand(filePath, configuration);
   }
 
-  return { extractedContent, modifiedCode: formattedCode };
+  return {
+    extractedContent,
+    modifiedCode: formattedCode,
+  };
 };

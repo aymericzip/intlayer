@@ -6,13 +6,15 @@ import {
   shouldExtract,
 } from '@intlayer/config/extract';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { resolveDictionaryKey } from '../extractContent/utils';
 import {
   type ExistingIntlayerInfo,
   getComponentName,
   getExistingIntlayerInfo,
+  getModuleScopeDictionaryKey,
   getOrGenerateKey,
   getReadFieldsOfComponent,
+  isModuleScopeDictionaryKey,
+  resolveDictionaryKey,
 } from './utils';
 
 export type BabelReplacement = {
@@ -34,6 +36,43 @@ export type BabelReplacement = {
    * ternary) still apply.
    */
   insertionExpressions?: { name: string; node: t.Expression }[];
+  /**
+   * Whitespace the source renders before the text. The dictionary stores the
+   * trimmed text, so the access is emitted with this whitespace around it.
+   */
+  leadingWhitespace?: string;
+  /** Whitespace the source renders after the text. */
+  trailingWhitespace?: string;
+};
+
+/** Whitespace around a text, which stays in the code around its access. */
+export type EdgeWhitespace = {
+  leadingWhitespace: string;
+  trailingWhitespace: string;
+};
+
+/**
+ * Leading and trailing whitespace of a rendered text (`'Use $skill in '` →
+ * trailing `' '`). Empty for a whitespace-only text.
+ */
+export const getEdgeWhitespace = (text: string): EdgeWhitespace => {
+  if (text.trim().length === 0) {
+    return { leadingWhitespace: '', trailingWhitespace: '' };
+  }
+
+  return {
+    leadingWhitespace: /^\s*/.exec(text)?.[0] ?? '',
+    trailingWhitespace: /\s*$/.exec(text)?.[0] ?? '',
+  };
+};
+
+/** Options of `extractBabelContentForComponents`. */
+export type ExtractBabelContentOptions = {
+  /**
+   * Whether the target package renders elements passed as insertion values,
+   * so `Authenticated as <Email />` is extracted as one message.
+   */
+  supportsNodeInsertion?: boolean;
 };
 
 /** Offset range of the source, end exclusive. */
@@ -88,6 +127,10 @@ const getDeclaredFieldNames = (
     )
   );
 };
+
+/** Keys a component dictionary resolution may reclaim: not module-scope ones. */
+const isComponentDictionaryKey = (key: string): boolean =>
+  !isModuleScopeDictionaryKey(key);
 
 // CJS/ESM interop: @babel/traverse exports its function as `.default` in CJS bundles
 const traverse = (
@@ -431,12 +474,63 @@ const containsJsx = (expression: t.Node): boolean => {
   return hasJsx;
 };
 
+/** `my-element` → `myElement`, `ProviderAuthEmail` → `providerAuthEmail`. */
+const toCamelCaseIdentifier = (name: string): string => {
+  const camelCaseName = name
+    .replace(/[^\p{L}\p{N}]+(.)?/gu, (_match, character?: string) =>
+      character ? character.toUpperCase() : ''
+    )
+    .replace(/^[^\p{L}_$]+/u, '');
+
+  return camelCaseName
+    ? camelCaseName.charAt(0).toLowerCase() + camelCaseName.slice(1)
+    : 'value';
+};
+
+/**
+ * Insertion variable name of an element: its component name
+ * (`<ProviderAuthEmail />` → `providerAuthEmail`), or for a plain tag wrapping
+ * a single expression, that expression's name (`<b>{label}</b>` → `label`).
+ */
+const getJsxElementVariableName = (element: t.JSXElement): string => {
+  const { name } = element.openingElement;
+
+  if (t.isJSXIdentifier(name) && /^[a-z]/.test(name.name)) {
+    const expressionChildren = element.children.filter(
+      (child): child is t.JSXExpressionContainer =>
+        t.isJSXExpressionContainer(child) &&
+        !t.isJSXEmptyExpression(child.expression)
+    );
+    const hasOnlyOneExpression =
+      expressionChildren.length === 1 &&
+      element.children.every(
+        (child) =>
+          child === expressionChildren[0] ||
+          (t.isJSXText(child) && child.value.trim().length === 0)
+      );
+    const expression = expressionChildren[0]?.expression;
+
+    if (hasOnlyOneExpression && t.isExpression(expression)) {
+      const expressionName = getInsertionVariableName(expression);
+      if (expressionName !== 'value') return expressionName;
+    }
+  }
+
+  if (t.isJSXIdentifier(name)) return toCamelCaseIdentifier(name.name);
+  if (t.isJSXMemberExpression(name))
+    return toCamelCaseIdentifier(name.property.name);
+
+  return 'value';
+};
+
 /**
  * Readable insertion variable name for an expression: `count` → `count`,
  * `user.name` → `name`, `formatDate(at)` → `formatDate`, otherwise `value`.
  */
 const getInsertionVariableName = (expression: t.Expression): string => {
   if (t.isIdentifier(expression)) return expression.name;
+
+  if (t.isJSXElement(expression)) return getJsxElementVariableName(expression);
 
   if (
     (t.isMemberExpression(expression) ||
@@ -459,6 +553,11 @@ const getInsertionVariableName = (expression: t.Expression): string => {
 /**
  * Handles JSX insertions (elements with multiple children, including expressions).
  * Replaces complex JSX structures with variable-based translations.
+ *
+ * @param isNodeInsertionAllowed - Whether child elements may become insertion
+ *   values (`Authenticated as <Email />` → `Authenticated as {{email}}`). Only
+ *   true where the content is read through a hook whose insertion renders
+ *   elements; elsewhere the texts around an element are extracted apart.
  */
 export const handleJsxInsertionBabel = (
   path: NodePath<t.JSXElement | t.JSXFragment>,
@@ -467,7 +566,8 @@ export const handleJsxInsertionBabel = (
   getComponentKeyForPath: (path: NodePath) => string,
   extractedContent: Record<string, Record<string, string>>,
   replacements: BabelReplacement[],
-  handledNodes: Set<t.Node>
+  handledNodes: Set<t.Node>,
+  isNodeInsertionAllowed = false
 ): boolean => {
   const children = path.node.children;
 
@@ -489,7 +589,12 @@ export const handleJsxInsertionBabel = (
 
   const pushVariable = (expression: t.Expression): void => {
     const originalExpr = fileCode.substring(expression.start!, expression.end!);
-    let name = variableNames.get(originalExpr);
+    // An element keeps its own variable even when repeated: its texts are
+    // extracted in place, so it must stay in the code.
+    const variableIdentity = t.isJSXElement(expression)
+      ? `${expression.start}:${expression.end}`
+      : originalExpr;
+    let name = variableNames.get(variableIdentity);
 
     if (name) {
       // A repeated expression is dropped from the code: keep its strings as is
@@ -504,7 +609,7 @@ export const handleJsxInsertionBabel = (
       for (let index = 2; usedNames.has(name); index++) {
         name = `${baseName}${index}`;
       }
-      variableNames.set(originalExpr, name);
+      variableNames.set(variableIdentity, name);
       insertionExpressions.push({ name, node: expression });
     }
 
@@ -556,6 +661,8 @@ export const handleJsxInsertionBabel = (
       } else {
         pushVariable(expression);
       }
+    } else if (isNodeInsertionAllowed && t.isJSXElement(child)) {
+      pushVariable(child);
     } else {
       return false;
     }
@@ -573,6 +680,7 @@ export const handleJsxInsertionBabel = (
 
   if (shouldExtract(cleanString)) {
     const componentKey = getComponentKeyForPath(path);
+    const edgeWhitespace = getEdgeWhitespace(combinedString);
     const key = getOrGenerateKey(
       cleanString,
       componentKey,
@@ -594,6 +702,7 @@ export const handleJsxInsertionBabel = (
         childrenToReplace: children,
         variables: uniqueVars,
         insertionExpressions,
+        ...edgeWhitespace,
       });
     } else {
       replacements.push({
@@ -602,10 +711,14 @@ export const handleJsxInsertionBabel = (
         type: 'jsx-text-combined',
         componentKey,
         childrenToReplace: children,
+        ...edgeWhitespace,
       });
     }
 
-    for (const node of [...children, ...foldedNodes]) handledNodes.add(node);
+    // Child elements stay unhandled: their own texts are extracted in place
+    for (const node of [...children, ...foldedNodes]) {
+      if (!t.isJSXElement(node)) handledNodes.add(node);
+    }
     return true;
   }
 
@@ -615,6 +728,12 @@ export const handleJsxInsertionBabel = (
 /**
  * Traverses the AST to identify components and extract content.
  * Returns extraction results and metadata about which components need Intlayer hooks.
+ *
+ * Strings read at module scope or by plain helper functions go through
+ * `getIntlayer`. When the file's components read the same dictionary through
+ * `useIntlayer`, those strings move to a `<key>-module` dictionary (see
+ * `splitModuleScopeContent`). Module-scope values are resolved once, when the
+ * module evaluates, so they keep the locale active at that moment.
  */
 export const extractBabelContentForComponents = (
   ast: t.File,
@@ -624,7 +743,8 @@ export const extractBabelContentForComponents = (
   configuration: IntlayerConfig,
   filePath: string,
   unmergedDictionaries: Record<string, unknown> = {},
-  selection?: SourceSelection
+  selection?: SourceSelection,
+  { supportsNodeInsertion = false }: ExtractBabelContentOptions = {}
 ): {
   extractedContent: Record<string, Record<string, string>>;
   replacements: BabelReplacement[];
@@ -709,7 +829,8 @@ export const extractBabelContentForComponents = (
               filePath,
               configuration,
               unmergedDictionaries,
-              usedKeysInFile
+              usedKeysInFile,
+              isComponentDictionaryKey
             );
             usedKeysInFile.add(globalFileKey);
           }
@@ -734,7 +855,8 @@ export const extractBabelContentForComponents = (
               filePath,
               configuration,
               unmergedDictionaries,
-              usedKeysInFile
+              usedKeysInFile,
+              isComponentDictionaryKey
             );
             usedKeysInFile.add(globalFileKey);
           }
@@ -782,6 +904,38 @@ export const extractBabelContentForComponents = (
       current = current.parentPath;
     }
     return globalFileKey || defaultKey;
+  };
+
+  /**
+   * Whether the content of `path` is read through `useIntlayer`, whose
+   * insertion renders elements: the outermost enclosing function (the one
+   * that receives the hook) is a component or a hook, and no enclosing
+   * function already reads it through an existing `getIntlayer`.
+   */
+  const isNodeInsertionAllowed = (path: NodePath): boolean => {
+    if (!supportsNodeInsertion) return false;
+
+    let outermostFunction: NodePath | undefined;
+
+    for (
+      let current: NodePath | null = path.parentPath;
+      current;
+      current = current.parentPath
+    ) {
+      if (current.isProgram() || !componentNodeToPath.has(current.node))
+        continue;
+
+      const existingInfo = existingInfoByNode.get(current.node);
+
+      if (existingInfo) return existingInfo.hook === 'useIntlayer';
+
+      outermostFunction = current;
+    }
+
+    return (
+      outermostFunction !== undefined &&
+      hookMap.get(outermostFunction.node) === 'useIntlayer'
+    );
   };
 
   const ignoreDirectives = getExtractionIgnoreDirectives(fileCode);
@@ -835,7 +989,8 @@ export const extractBabelContentForComponents = (
         getComponentKeyForPath,
         extractedContent,
         replacements,
-        handledNodes
+        handledNodes,
+        isNodeInsertionAllowed(path)
       );
     },
     JSXFragment(path) {
@@ -849,7 +1004,8 @@ export const extractBabelContentForComponents = (
         getComponentKeyForPath,
         extractedContent,
         replacements,
-        handledNodes
+        handledNodes,
+        isNodeInsertionAllowed(path)
       );
     },
     JSXText(path) {
@@ -866,7 +1022,14 @@ export const extractBabelContentForComponents = (
           existingKeys,
           extractedContent
         );
-        replacements.push({ path, key, type: 'jsx-text', componentKey });
+        replacements.push({
+          path,
+          key,
+          type: 'jsx-text',
+          componentKey,
+          // Whitespace next to an element or expression on the same line renders
+          ...getEdgeWhitespace(normalizeJsxText(text)),
+        });
       }
     },
     JSXAttribute(path) {
@@ -894,7 +1057,13 @@ export const extractBabelContentForComponents = (
           existingKeys,
           extractedContent
         );
-        replacements.push({ path, key, type: 'jsx-attribute', componentKey });
+        replacements.push({
+          path,
+          key,
+          type: 'jsx-attribute',
+          componentKey,
+          ...getEdgeWhitespace(value.value),
+        });
       }
     },
     StringLiteral(path) {
@@ -954,7 +1123,14 @@ export const extractBabelContentForComponents = (
         existingKeys,
         extractedContent
       );
-      replacements.push({ path, key, type: 'string-literal', componentKey });
+      replacements.push({
+        path,
+        key,
+        type: 'string-literal',
+        componentKey,
+        // `'Use $skill in ' + link` concatenates: the space is part of the code
+        ...getEdgeWhitespace(text),
+      });
     },
     TemplateLiteral(path) {
       if (handledNodes.has(path.node)) return;
@@ -1024,6 +1200,7 @@ export const extractBabelContentForComponents = (
         type: 'template-literal',
         componentKey,
         variables: uniqueVars,
+        ...getEdgeWhitespace(combinedString),
       });
     },
   });
@@ -1122,6 +1299,28 @@ export const extractBabelContentForComponents = (
     }
   }
 
+  extractedContent = splitModuleScopeContent({
+    replacements,
+    extractedContent,
+    componentsNeedingHooks,
+    componentKeyMap,
+    componentNodeToPath,
+    hookMap,
+    existingInfoByNode,
+    resolveModuleScopeKey: (baseKey) => {
+      const moduleScopeKey = resolveDictionaryKey(
+        getModuleScopeDictionaryKey(baseKey),
+        filePath,
+        configuration,
+        unmergedDictionaries,
+        usedKeysInFile,
+        isModuleScopeDictionaryKey
+      );
+      usedKeysInFile.add(moduleScopeKey);
+      return moduleScopeKey;
+    },
+  });
+
   return {
     extractedContent,
     replacements,
@@ -1132,6 +1331,127 @@ export const extractBabelContentForComponents = (
     existingInfoByNode,
     isSolid: false,
   };
+};
+
+type SplitModuleScopeContentParams = {
+  replacements: BabelReplacement[];
+  extractedContent: Record<string, Record<string, string>>;
+  componentsNeedingHooks: Set<NodePath>;
+  componentKeyMap: Map<t.Node, string>;
+  componentNodeToPath: Map<t.Node, NodePath>;
+  hookMap: Map<t.Node, 'useIntlayer' | 'getIntlayer'>;
+  existingInfoByNode: Map<t.Node, ExistingIntlayerInfo | undefined>;
+  /** Resolves (and reserves) the module-scope key paired with a key. */
+  resolveModuleScopeKey: (baseKey: string) => string;
+};
+
+/**
+ * Moves the strings read through a generated `getIntlayer` (module scope,
+ * plain helper functions) to a `<key>-module` dictionary when components of
+ * the same file read that key through `useIntlayer`.
+ *
+ * The optimizer compiles `getIntlayer('key')` to a static import of the
+ * dictionary with every locale, and `useIntlayer('key')` to a per-locale
+ * chunk loaded on demand. Sharing one key would inline the components' whole
+ * dictionary, in every locale, into the module that declares a single
+ * top-level label. Rewrites the replacements' keys in place and returns the
+ * content regrouped by dictionary.
+ */
+const splitModuleScopeContent = ({
+  replacements,
+  extractedContent,
+  componentsNeedingHooks,
+  componentKeyMap,
+  componentNodeToPath,
+  hookMap,
+  existingInfoByNode,
+  resolveModuleScopeKey,
+}: SplitModuleScopeContentParams): Record<string, Record<string, string>> => {
+  /** Function receiving the content of `path`: an existing call or a new hook. */
+  const getProviderPath = (path: NodePath): NodePath | undefined => {
+    for (
+      let current: NodePath | null = path;
+      current;
+      current = current.parentPath
+    ) {
+      const componentPath = componentNodeToPath.get(current.node);
+
+      if (
+        componentPath &&
+        (existingInfoByNode.get(current.node) ||
+          componentsNeedingHooks.has(componentPath))
+      )
+        return componentPath;
+    }
+
+    return undefined;
+  };
+
+  /** Keys some function of the file reads through `useIntlayer`. */
+  const reactiveKeys = new Set<string>();
+
+  for (const [node, existingInfo] of existingInfoByNode) {
+    if (existingInfo?.hook === 'useIntlayer')
+      reactiveKeys.add(existingInfo.key);
+    else if (
+      !existingInfo &&
+      hookMap.get(node) === 'useIntlayer' &&
+      componentsNeedingHooks.has(componentNodeToPath.get(node)!)
+    ) {
+      const key = componentKeyMap.get(node);
+      if (key) reactiveKeys.add(key);
+    }
+  }
+
+  const movedProviders = new Set<NodePath>();
+  const moduleScopeKeyByBaseKey = new Map<string, string>();
+
+  for (const providerPath of componentsNeedingHooks) {
+    if (existingInfoByNode.get(providerPath.node)) continue;
+    if (hookMap.get(providerPath.node) !== 'getIntlayer') continue;
+
+    const baseKey = componentKeyMap.get(providerPath.node);
+    if (!baseKey || !reactiveKeys.has(baseKey)) continue;
+
+    let moduleScopeKey = moduleScopeKeyByBaseKey.get(baseKey);
+    if (!moduleScopeKey) {
+      moduleScopeKey = resolveModuleScopeKey(baseKey);
+      moduleScopeKeyByBaseKey.set(baseKey, moduleScopeKey);
+    }
+
+    componentKeyMap.set(providerPath.node, moduleScopeKey);
+    movedProviders.add(providerPath);
+  }
+
+  if (movedProviders.size === 0) return extractedContent;
+
+  const textByField = new Map(
+    Object.values(extractedContent).flatMap((content) =>
+      Object.entries(content)
+    )
+  );
+
+  for (const replacement of replacements) {
+    const providerPath = getProviderPath(replacement.path);
+
+    if (providerPath && movedProviders.has(providerPath)) {
+      replacement.componentKey = componentKeyMap.get(providerPath.node)!;
+    }
+  }
+
+  // Each dictionary keeps the fields its replacements read; a field read from
+  // both scopes lands in both
+  const regroupedContent: Record<string, Record<string, string>> = {};
+
+  for (const { componentKey, key } of replacements) {
+    const text = extractedContent[componentKey]?.[key] ?? textByField.get(key);
+    if (text === undefined) continue;
+
+    regroupedContent[componentKey] ??= {};
+    regroupedContent[componentKey][key] = text;
+  }
+
+  return regroupedContent;
 };
 
 /**

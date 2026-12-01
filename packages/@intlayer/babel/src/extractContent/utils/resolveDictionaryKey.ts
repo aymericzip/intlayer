@@ -40,13 +40,15 @@ const isOwnedByComponent = (
 const findKeyOwnedByComponent = (
   dictionariesByKey: Record<string, unknown>,
   componentFilePath: string,
-  usedKeys: Set<string>
+  usedKeys: Set<string>,
+  isCandidateKey: (key: string) => boolean
 ): string | undefined =>
   Object.keys(dictionariesByKey).find((key) => {
     const dictionaries = dictionariesByKey[key] as Dictionary[] | undefined;
 
     return (
       !usedKeys.has(key) &&
+      isCandidateKey(key) &&
       Array.isArray(dictionaries) &&
       isOwnedByComponent(dictionaries, componentFilePath)
     );
@@ -56,13 +58,18 @@ const findKeyOwnedByComponent = (
  * Resolves a unique dictionary key, checking for existing dictionaries and files.
  * A key already used by a dictionary extracted from the same component is
  * reused, so the key stays stable when the component is not rewritten.
+ *
+ * @param isCandidateKey - Which keys the component already owns may be
+ *   reused. A component owns up to two dictionaries (its own and its
+ *   module-scope one), so each resolution only reclaims its own kind.
  */
 export const resolveDictionaryKey = (
   initialKey: string,
   filePath: string,
   configuration: IntlayerConfig,
   unmergedDictionaries?: Record<string, unknown>,
-  usedKeys: Set<string> = new Set()
+  usedKeys: Set<string> = new Set(),
+  isCandidateKey: (key: string) => boolean = () => true
 ): string => {
   const dicts =
     unmergedDictionaries ?? getUnmergedDictionaries(configuration) ?? {};
@@ -70,7 +77,12 @@ export const resolveDictionaryKey = (
   const { fileExtensions } = configuration.content;
   const componentFilePath = getComponentFilePath(filePath, configuration);
 
-  const ownedKey = findKeyOwnedByComponent(dicts, componentFilePath, usedKeys);
+  const ownedKey = findKeyOwnedByComponent(
+    dicts,
+    componentFilePath,
+    usedKeys,
+    isCandidateKey
+  );
 
   if (ownedKey) return ownedKey;
 

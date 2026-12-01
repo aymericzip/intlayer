@@ -18,6 +18,11 @@ import type {
   FilePathPatternFunction,
 } from '@intlayer/types/filePathPattern';
 import { extractDictionaryKey } from './extractDictionaryKey';
+import {
+  getModuleScopeBaseKey,
+  isModuleScopeDictionaryKey,
+  MODULE_SCOPE_FILE_SUFFIX,
+} from './moduleScopeKey';
 
 export const getOutput = (
   configuration: IntlayerConfig,
@@ -62,6 +67,31 @@ export const getOutput = (
   throw new Error(
     `No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`
   );
+};
+
+/**
+ * Gives a module-scope dictionary its own file name when the output pattern
+ * would place it in the same file as the component dictionary it pairs with
+ * (a pattern built from `fileName` rather than `key`).
+ */
+const separateModuleScopeFile = async (
+  pattern: FilePathPatternFunction,
+  context: FilePathPatternContext
+): Promise<FilePathPatternContext> => {
+  if (!isModuleScopeDictionaryKey(context.key)) return context;
+
+  const [moduleScopePath, componentPath] = await Promise.all([
+    pattern(context),
+    pattern({ ...context, key: getModuleScopeBaseKey(context.key) }),
+  ]);
+
+  if (moduleScopePath !== componentPath) return context;
+
+  return {
+    ...context,
+    fileName: `${context.fileName}${MODULE_SCOPE_FILE_SUFFIX}`,
+    componentFileName: `${context.componentFileName}${MODULE_SCOPE_FILE_SUFFIX}`,
+  };
 };
 
 export type ResolveContentFilePaths = {
@@ -166,7 +196,9 @@ export const resolveContentFilePaths = async (
         `compiler.output is disabled for locale "${targetLocale}".`
       );
     }
-    const rawAbsolutePath = await pattern(context);
+    const rawAbsolutePath = await pattern(
+      await separateModuleScopeFile(pattern, context)
+    );
     const absolutePath = resolveRelativePath(
       rawAbsolutePath,
       filePath,
@@ -187,7 +219,12 @@ export const resolveContentFilePaths = async (
     );
   }
 
-  const rawAbsolutePath = await pattern({ ...context, locale: defaultLocale });
+  const outputContext = await separateModuleScopeFile(pattern, {
+    ...context,
+    locale: defaultLocale,
+  });
+
+  const rawAbsolutePath = await pattern(outputContext);
 
   // Apply the resolution rules
   const absolutePath = resolveRelativePath(rawAbsolutePath, filePath, baseDir);
@@ -195,7 +232,7 @@ export const resolveContentFilePaths = async (
   const localeIdentifier = '###########locale###########' as Locale;
 
   const rawPerLocalePath = await pattern({
-    ...context,
+    ...outputContext,
     locale: localeIdentifier,
   });
   const isPerLocale = rawPerLocalePath.includes(localeIdentifier);
