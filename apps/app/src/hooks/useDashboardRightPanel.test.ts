@@ -36,6 +36,31 @@ describe('resolveActivePanel', () => {
     ).toBe(DashboardRightPanelId.Chat);
   });
 
+  it('opens nothing by default when defaults are disallowed (mobile)', () => {
+    expect(
+      resolveActivePanel(
+        undefined,
+        available(
+          DashboardRightPanelId.Chat,
+          DashboardRightPanelId.VisualEditor
+        ),
+        false
+      )
+    ).toBeNull();
+  });
+
+  it('still opens the selected panel when defaults are disallowed', () => {
+    const selection = selectPanel(undefined, DashboardRightPanelId.Chat);
+
+    expect(
+      resolveActivePanel(
+        selection,
+        available(DashboardRightPanelId.Chat),
+        false
+      )
+    ).toBe(DashboardRightPanelId.Chat);
+  });
+
   it('keeps the selected chat on pages offering an editor', () => {
     const selection = selectPanel(undefined, DashboardRightPanelId.Chat);
 

@@ -1,4 +1,4 @@
-import { usePersistedStore } from '@intlayer/design-system/hooks';
+import { useDevice, usePersistedStore } from '@intlayer/design-system/hooks';
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 
 /** Identifiers of the panels rendered in the dashboard right sidebar. */
@@ -33,14 +33,19 @@ const SELECTION_STORAGE_KEY = 'dashboard-right-panel-selection';
 /**
  * Resolves the panel to display: the most recently selected panel that has
  * content on the current page, or `null` (sidebar closed) when none has.
+ *
+ * @param isDefaultAllowed - Whether `DEFAULT_PANEL_PRIORITY` applies before the
+ * user selects a panel. Off on mobile, where the panel covers the whole page.
  */
 export const resolveActivePanel = (
   selection: DashboardRightPanelSelection | undefined,
-  availablePanels: ReadonlySet<DashboardRightPanelId>
+  availablePanels: ReadonlySet<DashboardRightPanelId>,
+  isDefaultAllowed = true
 ): DashboardRightPanelId | null => {
   if (selection?.isClosed) return null;
 
-  const candidates = selection?.history ?? DEFAULT_PANEL_PRIORITY;
+  const candidates =
+    selection?.history ?? (isDefaultAllowed ? DEFAULT_PANEL_PRIORITY : []);
 
   return candidates.find((panelId) => availablePanels.has(panelId)) ?? null;
 };
@@ -188,10 +193,14 @@ export const useDashboardRightPanel = () => {
   const [selection, setSelection, , resetSelection] = usePersistedStore<
     DashboardRightPanelSelection | undefined
   >(SELECTION_STORAGE_KEY);
+  // Undefined until hydrated: wait for a known desktop viewport, so mobile
+  // never flashes the default panel open.
+  const { isMobile } = useDevice('md');
+  const isDefaultAllowed = isMobile === false;
 
   const activePanel = useMemo(
-    () => resolveActivePanel(selection, availablePanels),
-    [selection, availablePanels]
+    () => resolveActivePanel(selection, availablePanels, isDefaultAllowed),
+    [selection, availablePanels, isDefaultAllowed]
   );
 
   const open = useCallback(
