@@ -1,5 +1,6 @@
 import { fetchText, type ScanFetchOptions } from './fetchText';
 import { parseRobots } from './robots';
+import { findElements, findOpeningTags } from './scanTags';
 
 /** A `<url>` entry of a sitemap with its hreflang alternates. */
 export type SitemapEntry = {
@@ -46,12 +47,12 @@ const readXmlAttribute = (tag: string, name: string): string | undefined => {
 
 /** Extract every `<loc>` value of an XML fragment. */
 const extractLocs = (xml: string): string[] =>
-  Array.from(xml.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi), (match) =>
-    decodeXmlEntities((match[1] ?? '').replace(/^<!\[CDATA\[|\]\]>$/g, ''))
+  findElements(xml, 'loc').map(({ content }) =>
+    decodeXmlEntities(content.trim().replace(/^<!\[CDATA\[|\]\]>$/g, ''))
   );
 
 /**
- * Parse a sitemap or sitemap index (regex based, no XML dependency). Handles
+ * Parse a sitemap or sitemap index (linear tag scan, no XML dependency). Handles
  * `<xhtml:link rel="alternate" hreflang>` alternates in any namespace prefix.
  */
 export const parseSitemap = (xml: string): ParsedSitemap => {
@@ -60,12 +61,15 @@ export const parseSitemap = (xml: string): ParsedSitemap => {
   }
 
   const entries: SitemapEntry[] = [];
-  for (const [urlBlock] of xml.matchAll(/<url\b[\s\S]*?<\/url>/gi)) {
+  for (const { content: urlBlock } of findElements(xml, 'url')) {
     const loc = extractLocs(urlBlock)[0];
     if (!loc) continue;
 
     const alternates: SitemapEntry['alternates'] = [];
-    for (const [linkTag] of urlBlock.matchAll(/<(?:\w+:)?link\b[^>]*>/gi)) {
+    for (const { source: linkTag } of findOpeningTags(
+      urlBlock,
+      '(?:\\w+:)?link'
+    )) {
       const hreflang = readXmlAttribute(linkTag, 'hreflang');
       const href = readXmlAttribute(linkTag, 'href');
       if (hreflang && href) alternates.push({ hreflang, href });

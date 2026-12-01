@@ -2,10 +2,20 @@
  * Tiny dependency-free HTML extraction helpers.
  *
  * The hosted backend audit relies on Cheerio + a real browser, but the CLI scan
- * must stay dependency-light. These regex-based helpers cover the handful of
- * head/anchor signals the score needs. They are intentionally forgiving: when a
- * tag can't be parsed it is simply skipped rather than throwing.
+ * must stay dependency-light. These helpers cover the handful of head/anchor
+ * signals the score needs. Tags are found by the linear scanner of
+ * `scanTags.ts` (the document is remote, so no backtracking tag regex). They
+ * are intentionally forgiving: when a tag can't be parsed it is simply skipped
+ * rather than throwing.
  */
+
+import {
+  findElements,
+  findOpeningTags,
+  replaceComments,
+  replaceElements,
+  replaceTags,
+} from './scanTags';
 
 /** Compute the UTF-8 byte length of a string in both Node and browser builds. */
 export const byteLength = (text: string): number =>
@@ -25,27 +35,39 @@ const readAttribute = (
   return match[2] ?? match[3] ?? match[4];
 };
 
+/** Every `<meta>` tag as written. */
+const findMetaTags = (html: string): string[] =>
+  findOpeningTags(html, 'meta').map(({ source }) => source);
+
+/** Every `<link>` tag as written. */
+const findLinkTags = (html: string): string[] =>
+  findOpeningTags(html, 'link').map(({ source }) => source);
+
 /** Extract the `lang` attribute of the `<html>` element, if present. */
 export const extractHtmlLang = (html: string): string | undefined => {
-  const htmlTag = html.match(/<html\b([^>]*)>/i);
-  return htmlTag?.[1] ? readAttribute(htmlTag[1], 'lang') : undefined;
+  const htmlTag = findOpeningTags(html, 'html')[0];
+  return htmlTag?.attributes
+    ? readAttribute(htmlTag.attributes, 'lang')
+    : undefined;
 };
 
 /** Extract the `dir` attribute of the `<html>` element, if present. */
 export const extractHtmlDir = (html: string): string | undefined => {
-  const htmlTag = html.match(/<html\b([^>]*)>/i);
-  return htmlTag?.[1] ? readAttribute(htmlTag[1], 'dir') : undefined;
+  const htmlTag = findOpeningTags(html, 'html')[0];
+  return htmlTag?.attributes
+    ? readAttribute(htmlTag.attributes, 'dir')
+    : undefined;
 };
 
 /** Extract the document `<title>` text. */
 export const extractTitle = (html: string): string => {
-  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  return match?.[1] ? match[1].trim() : '';
+  const titleElement = findElements(html, 'title')[0];
+  return titleElement ? titleElement.content.trim() : '';
 };
 
 /** Extract the `<meta name="description">` content. */
 export const extractMetaDescription = (html: string): string => {
-  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const metas = findMetaTags(html);
   for (const meta of metas) {
     if (/name\s*=\s*("|')?description\1?/i.test(meta)) {
       return readAttribute(meta, 'content') ?? '';
@@ -56,7 +78,7 @@ export const extractMetaDescription = (html: string): string => {
 
 /** Extract the `<meta property="og:image">` content. */
 export const extractOgImage = (html: string): string | undefined => {
-  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const metas = findMetaTags(html);
   for (const meta of metas) {
     if (/property\s*=\s*("|')?og:image\1?[\s>/]/i.test(meta)) {
       return readAttribute(meta, 'content');
@@ -67,7 +89,7 @@ export const extractOgImage = (html: string): string | undefined => {
 
 /** Extract the `<meta property="og:locale">` content. */
 export const extractOgLocale = (html: string): string | undefined => {
-  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const metas = findMetaTags(html);
   for (const meta of metas) {
     if (/property\s*=\s*("|')?og:locale\1?[\s>/]/i.test(meta)) {
       return readAttribute(meta, 'content');
@@ -78,7 +100,7 @@ export const extractOgLocale = (html: string): string | undefined => {
 
 /** Extract every `<meta property="og:locale:alternate">` content. */
 export const extractOgLocaleAlternates = (html: string): string[] => {
-  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const metas = findMetaTags(html);
   return metas.flatMap((meta) => {
     if (!/property\s*=\s*("|')?og:locale:alternate\1?[\s>/]/i.test(meta)) {
       return [];
@@ -90,7 +112,7 @@ export const extractOgLocaleAlternates = (html: string): string[] => {
 
 /** Extract the `href` of the `<link rel="canonical">` element, if present. */
 export const extractCanonicalHref = (html: string): string | undefined => {
-  const links = html.match(/<link\b[^>]*>/gi) ?? [];
+  const links = findLinkTags(html);
   const canonicalLink = links.find((link) =>
     /rel\s*=\s*("|')?canonical\1?/i.test(link)
   );
@@ -108,7 +130,7 @@ export type HreflangLink = { hreflang: string; href: string };
 
 /** Extract every `<link rel="alternate" hreflang="…" href="…">` element. */
 export const extractHreflangs = (html: string): HreflangLink[] => {
-  const links = html.match(/<link\b[^>]*>/gi) ?? [];
+  const links = findLinkTags(html);
   const result: HreflangLink[] = [];
   for (const link of links) {
     if (!/rel\s*=\s*("|')?alternate\1?/i.test(link)) continue;
@@ -139,11 +161,13 @@ export const extractScriptUrls = (html: string, baseUrl: string): string[] => {
     }
   };
 
-  for (const script of html.match(/<script\b[^>]*>/gi) ?? []) {
+  for (const script of findOpeningTags(html, 'script').map(
+    ({ source }) => source
+  )) {
     add(readAttribute(script, 'src'));
   }
 
-  for (const link of html.match(/<link\b[^>]*>/gi) ?? []) {
+  for (const link of findLinkTags(html)) {
     const rel = readAttribute(link, 'rel')?.toLowerCase();
     const as = readAttribute(link, 'as')?.toLowerCase();
     if (rel === 'modulepreload' || (rel === 'preload' && as === 'script')) {
@@ -163,29 +187,14 @@ export type Anchor = {
 };
 
 /** Extract every `<a href="…">text</a>` anchor from the document. */
-export const extractAnchors = (html: string): Anchor[] => {
-  const anchors: Anchor[] = [];
-  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
-  let match = anchorPattern.exec(html);
-  while (match !== null) {
-    const rawAttrs = match[1] ?? '';
-    const rawContent = match[2] ?? '';
-    const href = readAttribute(rawAttrs, 'href');
-    if (href) {
-      const text = rawContent
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      anchors.push({
-        href,
-        text,
-        hreflang: readAttribute(rawAttrs, 'hreflang'),
-      });
-    }
-    match = anchorPattern.exec(html);
-  }
-  return anchors;
-};
+export const extractAnchors = (html: string): Anchor[] =>
+  findElements(html, 'a').flatMap(({ attributes, content }) => {
+    const href = readAttribute(attributes, 'href');
+    if (!href) return [];
+
+    const text = replaceTags(content, ' ').replace(/\s+/g, ' ').trim();
+    return [{ href, text, hreflang: readAttribute(attributes, 'hreflang') }];
+  });
 
 /**
  * Extract every resource URL referenced by the document (`<script src>`,
@@ -200,11 +209,12 @@ export const extractResourceUrls = (
   baseUrl: string
 ): string[] => {
   const urls = new Set<string>();
-  const tagPattern = /<(script|link|iframe)\b([^>]*)>/gi;
-  let match = tagPattern.exec(html);
-  while (match !== null) {
-    const attributeName = match[1]?.toLowerCase() === 'link' ? 'href' : 'src';
-    const rawUrl = readAttribute(match[2] ?? '', attributeName);
+  for (const { source, attributes } of findOpeningTags(
+    html,
+    'script|link|iframe'
+  )) {
+    const attributeName = /^<link/i.test(source) ? 'href' : 'src';
+    const rawUrl = readAttribute(attributes, attributeName);
     if (rawUrl) {
       try {
         urls.add(new URL(rawUrl, baseUrl).href);
@@ -212,7 +222,6 @@ export const extractResourceUrls = (
         /* ignore malformed URLs */
       }
     }
-    match = tagPattern.exec(html);
   }
   return Array.from(urls);
 };
@@ -222,14 +231,16 @@ export const extractResourceUrls = (
  * tags stripped). Used to approximate the rendered content size without a DOM.
  */
 export const extractVisibleTextStrings = (html: string): string[] => {
-  const withoutNonVisible = html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const withoutNonVisible = replaceComments(
+    replaceElements(
+      replaceElements(replaceElements(html, 'script', ' '), 'style', ' '),
+      'noscript',
+      ' '
+    ),
+    ' '
+  );
 
-  return withoutNonVisible
-    .replace(/<[^>]+>/g, '\n')
+  return replaceTags(withoutNonVisible, '\n')
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter((line) => line.length > 1);
