@@ -16,6 +16,7 @@ import { getProjectRequire } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { SourceMap } from 'magic-string';
 import { extractTsContent, type SourceSelection } from './babelProcessor';
 import { writeContentHelper } from './contentWriter';
 import { processTsxFile } from './processTsxFile';
@@ -74,6 +75,8 @@ let svelteCompiler: SvelteCompiler | null = null;
 type InternalExtractResult = {
   extractedContentMap: Record<string, Record<string, string>> | null;
   transformedCode: string | null;
+  /** Source map of `transformedCode`, when the processor can produce one. */
+  createSourceMap?: () => SourceMap | null;
 };
 
 const formatCompilerResult = (
@@ -254,6 +257,7 @@ const processFileInternal = (
       return {
         extractedContentMap: result.extractedContent,
         transformedCode: result.modifiedCode,
+        createSourceMap: result.createSourceMap,
       };
     }
   }
@@ -313,6 +317,11 @@ const handleExtractionSideEffects = async (
 type ExtractResult = {
   transformedCode: string | null;
   extractedContentMap: Record<string, Record<string, string>>;
+  /**
+   * Builds the source map of `transformedCode` (JS/TS files). Absent or
+   * returning `null` when no map can be produced.
+   */
+  createSourceMap?: () => SourceMap | null;
 };
 
 type ExtractContext = {
@@ -416,6 +425,7 @@ export const extractContent = async (
   return {
     transformedCode: result.transformedCode,
     extractedContentMap: result.extractedContentMap,
+    createSourceMap: result.createSourceMap,
   };
 };
 
@@ -489,5 +499,9 @@ export const extractContentSync = (
     }
   }
 
-  return { transformedCode, extractedContentMap };
+  return {
+    transformedCode,
+    extractedContentMap,
+    createSourceMap: result.createSourceMap,
+  };
 };

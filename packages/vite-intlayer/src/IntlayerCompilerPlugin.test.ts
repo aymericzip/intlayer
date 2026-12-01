@@ -169,6 +169,21 @@ describe('intlayerCompiler transform', () => {
     );
   });
 
+  it('returns the source map of the transformed code', async () => {
+    const sourceMap = { version: 3, sources: ['Home.tsx'], mappings: 'AAAA' };
+    extractContentMock.mockResolvedValue({
+      transformedCode: 'transformed',
+      extractedContentMap: {},
+      createSourceMap: () => sourceMap,
+    });
+    const { transform } = await setupCompiler();
+
+    await expect(transform('source', COMPONENT_PATH)).resolves.toEqual({
+      code: 'transformed',
+      map: sourceMap,
+    });
+  });
+
   it('skips asset and framework sub-block modules', async () => {
     await transformComponent(false, `${COMPONENT_PATH}?raw`);
 

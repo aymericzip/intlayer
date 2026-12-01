@@ -4,6 +4,7 @@ import _traverse, { type NodePath, type Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { SourceMap } from 'magic-string';
 import {
   type EdgeWhitespace,
   extractBabelContentForComponents,
@@ -16,6 +17,7 @@ import {
   type PackageName,
   SERVER_CAPABLE_PACKAGES,
 } from './utils';
+import { createTextEditsSourceMap } from './utils/createTextEditsSourceMap';
 
 export type TextEdit = {
   start: number;
@@ -97,6 +99,8 @@ export const processTsxFile = (
 ): {
   extractedContent: Record<string, Record<string, string>>;
   modifiedCode: string;
+  /** Source map from `modifiedCode` back to the source, built on demand. */
+  createSourceMap: () => SourceMap | null;
 } | null => {
   const fileCode = providedFileCode ?? readFileSync(filePath, 'utf-8');
 
@@ -725,5 +729,7 @@ export const processTsxFile = (
   return {
     extractedContent,
     modifiedCode: formattedCode,
+    createSourceMap: () =>
+      createTextEditsSourceMap(fileCode, textEdits, formattedCode, filePath),
   };
 };

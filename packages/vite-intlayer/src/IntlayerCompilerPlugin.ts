@@ -495,6 +495,8 @@ export const intlayerCompiler = (
       if (result?.transformedCode) {
         return {
           code: result.transformedCode,
+          // Without a map, Rolldown reports SOURCEMAP_BROKEN for every module
+          map: result.createSourceMap?.() ?? undefined,
         };
       }
     } catch (error) {
