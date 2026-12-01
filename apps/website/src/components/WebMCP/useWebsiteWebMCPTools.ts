@@ -36,10 +36,6 @@ const AUTHENTICATION_PATHS: Record<
   demo: App_Auth_Demo_Path,
 };
 
-/** Strips the site origin so a metadata URL becomes a router path. */
-const toRelativeDocPath = (url: string): string =>
-  url.replace(import.meta.env.VITE_URL ?? '', '') || '/';
-
 /** Rejects anything an injected page could aim at another host. */
 const resolveSameOriginPath = (path: string): URL | null => {
   const target = new URL(path, window.location.origin);
@@ -58,7 +54,7 @@ const toMarkdownPathname = (pathname: string): string => {
 const toSearchResult = (doc: DocMetadata) => ({
   title: doc.title,
   description: doc.description,
-  path: toRelativeDocPath(doc.url),
+  path: doc.relativeUrl,
   url: doc.url,
   docKey: doc.docKey,
 });
