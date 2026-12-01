@@ -25,6 +25,7 @@ import type { PluginOption } from 'vite';
 import { intlayerChunk } from './intlayerChunkPlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
+import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
 import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
 import { intlayerPreload } from './intlayerPreloadPlugin';
@@ -293,7 +294,12 @@ export const intlayerPlugin = (
   // Preload: makes each dynamic entry point await its locale's dictionary while
   // it evaluates, so the content travels with the chunk that needs it instead
   // of being fetched — and suspended on — once that chunk renders.
-  plugins.push(intlayerPreload(intlayerConfig));
+  const preloadedDictionaryKeys = new Set<string>();
+  plugins.push(intlayerPreload(intlayerConfig, preloadedDictionaryKeys));
+
+  // HTML preload: starts the startup dictionary chunks from index.html, in
+  // parallel with the entry JS, instead of once that JS has evaluated.
+  plugins.push(intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys));
 
   // Dictionary HMR: a content edit hot-updates only the modules reading the
   // changed dictionary, instead of every module importing an Intlayer package.

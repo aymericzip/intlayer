@@ -48,8 +48,14 @@ const preloadModuleId = normalizePath(
  * requests a boundary makes, this decides when they start.
  *
  * @param intlayerConfig - Resolved Intlayer configuration.
+ * @param injectedKeys - Optional registry receiving every key that got the
+ *   preamble. Never cleared, so it survives watch rebuilds that skip cached
+ *   transforms; `intlayerHtmlPreload` reads it.
  */
-export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
+export const intlayerPreload = (
+  intlayerConfig: IntlayerConfig,
+  injectedKeys?: Set<string>
+): Plugin => {
   const dynamicDictionariesDir = normalizePath(
     intlayerConfig.system.dynamicDictionariesDir
   );
@@ -100,6 +106,7 @@ export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
       }
 
       preloadedKeys.add(key);
+      injectedKeys?.add(key);
 
       return { code: result.code, map: null };
     },
