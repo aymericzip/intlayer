@@ -1,4 +1,4 @@
-import { type Dictionary, t, select } from 'intlayer';
+import { type Dictionary, insert, t, select } from 'intlayer';
 
 const appContent = {
   key: 'popup-app',
@@ -238,6 +238,29 @@ const appContent = {
         uk: 'Не вдалося проаналізувати сторінку',
       }),
     }),
+    grantSiteAccess: insert(
+      t({
+        en: 'Allow access to {{hostname}}',
+        'en-GB': 'Allow access to {{hostname}}',
+        fr: "Autoriser l'accès à {{hostname}}",
+        es: 'Permitir el acceso a {{hostname}}',
+        de: 'Zugriff auf {{hostname}} erlauben',
+        ja: '{{hostname}} へのアクセスを許可',
+        ko: '{{hostname}}에 대한 액세스 허용',
+        zh: '允许访问 {{hostname}}',
+        it: "Consenti l'accesso a {{hostname}}",
+        pt: 'Permitir acesso a {{hostname}}',
+        hi: '{{hostname}} तक पहुँच की अनुमति दें',
+        ar: 'السماح بالوصول إلى {{hostname}}',
+        'he-IL': 'אפשרו גישה אל {{hostname}}',
+        ru: 'Разрешить доступ к {{hostname}}',
+        tr: '{{hostname}} sitesine erişime izin ver',
+        pl: 'Zezwól na dostęp do {{hostname}}',
+        id: 'Izinkan akses ke {{hostname}}',
+        vi: 'Cho phép truy cập {{hostname}}',
+        uk: 'Дозволити доступ до {{hostname}}',
+      })
+    ),
     grantAllSitesAccess: t({
       en: 'Allow access to all sites',
       'en-GB': 'Allow access to all sites',

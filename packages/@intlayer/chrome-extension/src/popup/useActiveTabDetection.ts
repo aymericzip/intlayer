@@ -29,6 +29,11 @@ export type ActiveTabDetection = {
   /** Set when the tab cannot be inspected (chrome:// pages, injection error). */
   error: ActiveTabError | null;
   /**
+   * Last URL read from the inspected tab, kept when access is lost (Firefox
+   * revokes `activeTab` on reload), so access to that site can be requested.
+   */
+  lastKnownTabUrl: string | null;
+  /**
    * Asks the user for the optional all-sites host permission, so the panel can
    * inspect every tab it follows. Must run inside a user gesture (click).
    */
@@ -57,6 +62,7 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
   const [detection, setDetection] = useState<PageDetectionResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<ActiveTabError | null>(null);
+  const [lastKnownTabUrl, setLastKnownTabUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let inspectedTabId: number | undefined;
@@ -64,6 +70,8 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
     // Only the latest run may write state: switching tabs quickly would
     // otherwise let a slow injection overwrite the newer tab's result.
     let latestRunId = 0;
+    // URLs read while access was granted, used once the URL gets hidden.
+    const lastKnownUrlByTabId = new Map<number, string>();
 
     const runDetection = async (tab: chrome.tabs.Tab): Promise<void> => {
       const runId = ++latestRunId;
@@ -83,6 +91,7 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
         }
 
         setTabId(tab.id);
+        setLastKnownTabUrl(lastKnownUrlByTabId.get(tab.id) ?? null);
 
         // The URL is hidden when the extension has no access to the tab:
         // either site access is missing, or the page is a browser page that
@@ -107,6 +116,8 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
         }
 
         setTabUrl(tab.url);
+        lastKnownUrlByTabId.set(tab.id, tab.url);
+        setLastKnownTabUrl(tab.url);
 
         const { globals, versionGlobals } = getTechnologyGlobalNames();
         const [injectionResult] = await chrome.scripting.executeScript({
@@ -220,6 +231,7 @@ export const useActiveTabDetection = (): ActiveTabDetection => {
     detection,
     isLoading,
     error,
+    lastKnownTabUrl,
     requestAllSitesAccess,
   };
 };

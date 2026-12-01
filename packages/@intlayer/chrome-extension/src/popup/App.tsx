@@ -22,6 +22,11 @@ import { PageNavigator } from './components/PageNavigator';
 import { ShowcaseSuggestion } from './components/ShowcaseSuggestion';
 import { SwitchThemeSwitcher } from './components/SwitchThemeSwitcher';
 import { TechnologyList } from './components/TechnologyList';
+import {
+  getSiteOriginPattern,
+  isSiteAccessLostOnNavigation,
+  requestSiteAccess,
+} from './siteAccess';
 import { useActiveTabDetection } from './useActiveTabDetection';
 import { useAuditScan } from './useAuditScan';
 import { useExtensionWebMCPTools } from './useExtensionWebMCPTools';
@@ -50,8 +55,15 @@ const Section: FunctionComponent<{
 
 /** Side panel root: local page detection + on-demand backend audit. */
 export const App: FunctionComponent = () => {
-  const { tabId, tabUrl, detection, isLoading, error, requestAllSitesAccess } =
-    useActiveTabDetection();
+  const {
+    tabId,
+    tabUrl,
+    detection,
+    isLoading,
+    error,
+    lastKnownTabUrl,
+    requestAllSitesAccess,
+  } = useActiveTabDetection();
   const scan = useAuditScan();
   const sitemap = useSitemapPages(tabId, tabUrl);
   const { locale, availableLocales, setLocale } = useLocale();
@@ -61,6 +73,7 @@ export const App: FunctionComponent = () => {
     sectionTitles,
     errors,
     grantAllSitesAccess,
+    grantSiteAccess,
     fullReport,
   } = useIntlayer('popup-app');
 
@@ -84,8 +97,20 @@ export const App: FunctionComponent = () => {
 
   const navigateTab = (url: string): void => {
     if (tabId === null) return;
-    void chrome.tabs.update(tabId, { url });
+
+    // The prompt needs the click gesture: request before anything is awaited.
+    // Navigation goes ahead even if refused: the panel then offers the grant.
+    const siteAccessRequest = isSiteAccessLostOnNavigation(tabUrl, url)
+      ? requestSiteAccess(url)
+      : Promise.resolve(true);
+
+    void siteAccessRequest.then(() => chrome.tabs.update(tabId, { url }));
   };
+
+  const lastKnownHostname =
+    lastKnownTabUrl && getSiteOriginPattern(lastKnownTabUrl)
+      ? new URL(lastKnownTabUrl).hostname
+      : null;
 
   // Lets a browser agent inspect and audit the tab the way a user would,
   // alongside the documentation tools of the Intlayer MCP server.
@@ -141,9 +166,21 @@ export const App: FunctionComponent = () => {
           )}
         </p>
       )}
+      {error?.code === 'accessRequired' &&
+        lastKnownTabUrl &&
+        lastKnownHostname && (
+          <Button
+            label={grantSiteAccess({ hostname: lastKnownHostname }).value}
+            isFullWidth
+            onClick={() => void requestSiteAccess(lastKnownTabUrl)}
+          >
+            {grantSiteAccess({ hostname: lastKnownHostname })}
+          </Button>
+        )}
       {error?.code === 'accessRequired' && (
         <Button
           label={grantAllSitesAccess.value}
+          variant={lastKnownHostname ? 'outline' : undefined}
           isFullWidth
           onClick={() => void requestAllSitesAccess()}
         >
