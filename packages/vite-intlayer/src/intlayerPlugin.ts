@@ -23,6 +23,7 @@ import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
 import { intlayerChunk } from './intlayerChunkPlugin';
+import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
 import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
@@ -312,6 +313,12 @@ export const intlayerPlugin = (
   // well is safe — the compiler deduplicates itself.
   if (intlayerConfig.compiler?.enabled && intlayerConfig.compiler?.output) {
     plugins.push(intlayerCompiler({ configOptions: getConfigOptions }));
+
+    // Reads the calls the compiler injected in memory, so its dictionaries
+    // can be purged and minified. Must follow the compiler.
+    plugins.push(
+      intlayerCompiledUsage(intlayerConfig, pruneContext, compatCallers)
+    );
   }
 
   // Proxy: locale-routing middleware (detection / redirect / rewrite) for dev,

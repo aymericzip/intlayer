@@ -5,7 +5,8 @@ import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { PluginOption } from 'vite';
+import type { Plugin, PluginOption } from 'vite';
+import { settleCompilerDictionaryUsage } from './intlayerCompiledUsagePlugin';
 
 // Field-rename helper
 
@@ -237,7 +238,7 @@ export const intlayerMinify = (
     return true;
   };
 
-  const minifyPlugin: PluginOption = {
+  const minifyPlugin: Plugin = {
     name: 'vite-intlayer-dictionary-minify',
     // 'pre' so we receive raw JSON before Vite's built-in JSON → ESM
     // conversion.  Declaration order in the plugin array ensures this runs
@@ -245,7 +246,8 @@ export const intlayerMinify = (
     enforce: 'pre',
     apply: isMinifyEnabled,
 
-    transform: (rawJsonCode, moduleId) => {
+    // A function, not an arrow: settling a compiler dictionary uses `this.load`.
+    async transform(rawJsonCode, moduleId) {
       const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
 
       if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
@@ -272,6 +274,11 @@ export const intlayerMinify = (
 
       const dictionaryKey =
         typeof parsedDict.key === 'string' ? parsedDict.key : undefined;
+
+      // Compiler dictionaries: the rename map exists once every owner is read
+      if (pruneContext && dictionaryKey) {
+        await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
+      }
 
       // Skip edge-case dictionaries
       if (

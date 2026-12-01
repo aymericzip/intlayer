@@ -46,8 +46,9 @@ export type OpaqueFieldOccurrence = {
  * Shared mutable state created once by the vite plugin and passed by reference
  * to the usage-analyzer (writer) and the prune/minify plugins (readers).
  *
- * All mutations happen during the usage-analysis `buildStart` phase; readers
- * only access this state during the subsequent `transform` phase.
+ * Hand-written call sites are analysed in `buildStart`; dictionaries the
+ * compiler extracts in memory are analysed during `transform`, and their JSON
+ * waits for that analysis (see {@link CompilerDictionaryUsage}).
  */
 export type PruneContext = {
   /**
@@ -128,6 +129,183 @@ export type PruneContext = {
     string,
     { variableName: string; dictionaryKey: string }[]
   >;
+
+  /**
+   * Dictionaries read through a plain call (`getIntlayer`) inside a component
+   * or hook. React Compiler memoizes such a call into a cache slot, so a rename
+   * pass running after it can lose the binding.
+   */
+  dictionariesReadByPlainCallsInComponents: Set<string>;
+
+  /**
+   * Dictionaries extracted in memory by the compiler, analysed from compiled
+   * code during `transform` rather than from disk in `buildStart`.
+   */
+  compilerDictionaryUsage: CompilerDictionaryUsage;
+};
+
+/**
+ * Usage of dictionaries the Intlayer compiler extracts in memory.
+ *
+ * With `compiler.saveComponents: false` the `useIntlayer` call the compiler
+ * injects never reaches the disk, so the `buildStart` scan cannot see it. Its
+ * owner (the dictionary's `componentFilePath`) is analysed instead from the
+ * compiled code during `transform`, and a dictionary JSON waits for every owner
+ * before it is pruned or renamed.
+ */
+export type CompilerDictionaryUsage = {
+  /** Dictionary key → absolute, POSIX-normalized paths of its owner sources. */
+  ownersByDictionaryKey: Map<string, Set<string>>;
+
+  /** Owner source → dictionary keys it owns (reverse of the map above). */
+  ownedKeysBySource: Map<string, Set<string>>;
+
+  /** Owner sources whose compiled code has been analysed. */
+  analyzedOwners: Set<string>;
+
+  /**
+   * Keys whose prune / rename decision is final: a JSON of theirs has been
+   * transformed, so a late analysis must not add a rename map any more.
+   */
+  sealedDictionaryKeys: Set<string>;
+
+  /** Why a compiler dictionary keeps its field names, for the build summary. */
+  renameVetoReasons: Map<string, CompilerRenameVetoReason>;
+};
+
+/** Why a compiler dictionary was not renamed. */
+export type CompilerRenameVetoReason =
+  /** Declared by several components: each would need the decision first. */
+  | 'multiple-owners'
+  /** Another source names the key; its accesses are decided at `buildStart`. */
+  | 'named-elsewhere'
+  /** Owned by a Vue / Svelte / Astro file, which is not analysed whole. */
+  | 'sfc-owner'
+  /** A JSON of the key was transformed before its owner was analysed. */
+  | 'owner-not-analyzed'
+  /** A call site reads the dictionary in a way the analyser cannot follow. */
+  | 'untracked-usage'
+  /**
+   * Read through `getIntlayer` inside a component or hook: React Compiler
+   * memoizes the call into a cache slot, hiding it from the rename pass.
+   */
+  | 'plain-call-in-component'
+  /** Fetch mode, SFC indirection or unreadable content. */
+  | 'not-renamable';
+
+/** Creates an empty {@link CompilerDictionaryUsage}. */
+export const createCompilerDictionaryUsage = (): CompilerDictionaryUsage => ({
+  ownersByDictionaryKey: new Map(),
+  ownedKeysBySource: new Map(),
+  analyzedOwners: new Set(),
+  sealedDictionaryKeys: new Set(),
+  renameVetoReasons: new Map(),
+});
+
+/**
+ * Whether every compiler owner of a dictionary has been analysed. Keys the
+ * compiler does not own are always settled.
+ */
+export const areCompilerOwnersAnalyzed = (
+  pruneContext: PruneContext,
+  dictionaryKey: string
+): boolean => {
+  const { ownersByDictionaryKey, analyzedOwners } =
+    pruneContext.compilerDictionaryUsage;
+  const owners = ownersByDictionaryKey.get(dictionaryKey);
+
+  if (!owners) return true;
+
+  for (const owner of owners) {
+    if (!analyzedOwners.has(owner)) return false;
+  }
+
+  return true;
+};
+
+/**
+ * Freezes the prune / rename decision of a dictionary. A key whose owners were
+ * not all analysed falls back to keeping every field under its original name.
+ */
+export const sealDictionaryUsage = (
+  pruneContext: PruneContext,
+  dictionaryKey: string
+): void => {
+  const { sealedDictionaryKeys } = pruneContext.compilerDictionaryUsage;
+
+  if (sealedDictionaryKeys.has(dictionaryKey)) return;
+
+  if (!areCompilerOwnersAnalyzed(pruneContext, dictionaryKey)) {
+    pruneContext.compilerDictionaryUsage.renameVetoReasons.set(
+      dictionaryKey,
+      'owner-not-analyzed'
+    );
+    recordFieldUsage(pruneContext, dictionaryKey, 'all');
+    pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+    pruneContext.dictionaryKeyToFieldRenameMap.delete(dictionaryKey);
+  }
+
+  sealedDictionaryKeys.add(dictionaryKey);
+};
+
+/**
+ * Copies what an analysis recorded into a scratch context for the given keys
+ * into the shared context. Other keys are left out, so an analysis of compiled
+ * code cannot alter decisions already taken for hand-written dictionaries.
+ */
+export const mergeDictionaryAnalysis = (
+  target: PruneContext,
+  source: PruneContext,
+  dictionaryKeys: ReadonlySet<string>
+): void => {
+  for (const dictionaryKey of dictionaryKeys) {
+    const fieldUsage = source.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+    if (fieldUsage) recordFieldUsage(target, dictionaryKey, fieldUsage);
+
+    if (source.dictionariesWithEdgeCases.has(dictionaryKey)) {
+      target.dictionariesWithEdgeCases.add(dictionaryKey);
+    }
+
+    if (source.dictionariesSkippingFieldRename.has(dictionaryKey)) {
+      target.dictionariesSkippingFieldRename.add(dictionaryKey);
+    }
+
+    const untrackedPaths =
+      source.dictionaryKeysWithUntrackedBindings.get(dictionaryKey);
+    if (untrackedPaths) {
+      const existingPaths =
+        target.dictionaryKeysWithUntrackedBindings.get(dictionaryKey) ?? [];
+      target.dictionaryKeysWithUntrackedBindings.set(dictionaryKey, [
+        ...new Set([...existingPaths, ...untrackedPaths]),
+      ]);
+    }
+
+    const opaqueFields =
+      source.dictionaryKeysWithOpaqueFields.get(dictionaryKey);
+    if (opaqueFields) {
+      const targetOpaqueFields =
+        target.dictionaryKeysWithOpaqueFields.get(dictionaryKey) ??
+        new Map<string, OpaqueFieldOccurrence>();
+
+      for (const [joinedFieldPath, occurrence] of opaqueFields) {
+        const existingOccurrence = targetOpaqueFields.get(joinedFieldPath);
+        targetOpaqueFields.set(joinedFieldPath, {
+          fieldPath: [...occurrence.fieldPath],
+          locations: [
+            ...new Set([
+              ...(existingOccurrence?.locations ?? []),
+              ...occurrence.locations,
+            ]),
+          ],
+        });
+      }
+
+      target.dictionaryKeysWithOpaqueFields.set(
+        dictionaryKey,
+        targetOpaqueFields
+      );
+    }
+  }
 };
 
 export const createPruneContext = (): PruneContext => ({
@@ -142,6 +320,8 @@ export const createPruneContext = (): PruneContext => ({
   >(),
   dictionariesSkippingFieldRename: new Set(),
   pendingFrameworkAnalysis: new Map(),
+  dictionariesReadByPlainCallsInComponents: new Set(),
+  compilerDictionaryUsage: createCompilerDictionaryUsage(),
 });
 
 /**

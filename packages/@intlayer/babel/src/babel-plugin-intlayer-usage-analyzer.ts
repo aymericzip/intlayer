@@ -1,7 +1,10 @@
 import type { PluginObject, PluginPass } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
 import type { CallerDescriptor } from '@intlayer/config/callers';
-import { analyzeCallExpressionUsage } from './analyzeContentUsage';
+import {
+  analyzeCallExpressionUsage,
+  isInsideComponentOrHook,
+} from './analyzeContentUsage';
 import { createCompatUsageAnalyzer } from './compat/usageAnalysis';
 import { NATIVE_CALLER_NAME_SET } from './nativeCallers';
 import type { PruneContext } from './pruneContext';
@@ -21,6 +24,10 @@ export {
 // Re-exported so `@intlayer/babel`'s public surface stays unchanged after the
 // split into `pruneContext` / `analyzeContentUsage` / `compat/*` modules.
 export {
+  areCompilerOwnersAnalyzed,
+  type CompilerDictionaryUsage,
+  type CompilerRenameVetoReason,
+  createCompilerDictionaryUsage,
   createPruneContext,
   type DictionaryFieldNames,
   type DictionaryFieldUsage,
@@ -30,8 +37,11 @@ export {
   type OpaqueFieldOccurrence,
   type PruneContext,
   preserveFallbackNamespaceFields,
+  mergeDictionaryAnalysis,
   preserveNestedDictionaryFields,
   readTopLevelFieldNames,
+  recordFieldUsage,
+  sealDictionaryUsage,
 } from './pruneContext';
 export { unwrapAwait } from './staticAstReaders';
 
@@ -100,6 +110,8 @@ export const makeUsageAnalyzerBabelPlugin =
             // An import declaration is only ever a direct child of Program, so
             // the body is scanned directly rather than walking the whole AST.
             const nativeCallerLocalNames = new Set<string>();
+            /** Local names of native readers that are not hooks. */
+            const plainCallerLocalNames = new Set<string>();
 
             for (const statement of programPath.node.body) {
               if (!babelTypes.isImportDeclaration(statement)) continue;
@@ -118,6 +130,9 @@ export const makeUsageAnalyzerBabelPlugin =
 
                 if (NATIVE_CALLER_NAME_SET.has(importedName)) {
                   nativeCallerLocalNames.add(localName);
+                  if (!importedName.startsWith('use')) {
+                    plainCallerLocalNames.add(localName);
+                  }
                   continue;
                 }
 
@@ -163,6 +178,15 @@ export const makeUsageAnalyzerBabelPlugin =
                     callArguments[0]
                   );
                   if (!dictionaryKey) return; // dynamic key
+
+                  if (
+                    plainCallerLocalNames.has(localCallerName) &&
+                    isInsideComponentOrHook(babelTypes, callExpressionPath)
+                  ) {
+                    pruneContext.dictionariesReadByPlainCallsInComponents.add(
+                      dictionaryKey
+                    );
+                  }
 
                   analyzeCallExpressionUsage(
                     babelTypes,

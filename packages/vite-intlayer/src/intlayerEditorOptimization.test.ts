@@ -72,13 +72,13 @@ const createContextWithFieldRename = (): PruneContext => {
 const firstPluginOf = (plugins: unknown[]): Plugin => plugins[0] as Plugin;
 
 /** Runs a plugin's `transform` hook over a dictionary file. */
-const runTransform = (plugin: Plugin, code: string): string => {
+const runTransform = async (plugin: Plugin, code: string): Promise<string> => {
   const transform = plugin.transform as unknown as (
     code: string,
     moduleId: string
-  ) => { code: string } | null;
+  ) => Promise<{ code: string } | null>;
 
-  return transform(code, STATIC_DICTIONARY_PATH)?.code ?? code;
+  return (await transform(code, STATIC_DICTIONARY_PATH))?.code ?? code;
 };
 
 /** Whether a plugin opts into the production build. */
@@ -93,19 +93,20 @@ describe('dictionary optimization with the visual editor enabled', () => {
     rmSync(BASE_DIR, { recursive: true, force: true });
   });
 
-  it('still purges the fields no component reads', () => {
+  it('still purges the fields no component reads', async () => {
     const prunePlugin = firstPluginOf(
       intlayerPrune(createConfig(true), createContextWithFieldRename())
     );
 
     expect(appliesToBuild(prunePlugin)).toBe(true);
     expect(
-      JSON.parse(runTransform(prunePlugin, JSON.stringify(compiledDictionary)))
-        .content
+      JSON.parse(
+        await runTransform(prunePlugin, JSON.stringify(compiledDictionary))
+      ).content
     ).toEqual({ title: translationNode('Title') });
   });
 
-  it('minifies without renaming the fields the keyPath is built from', () => {
+  it('minifies without renaming the fields the keyPath is built from', async () => {
     const minifyPlugin = firstPluginOf(
       intlayerMinify(createConfig(true), createContextWithFieldRename())
     );
@@ -115,7 +116,9 @@ describe('dictionary optimization with the visual editor enabled', () => {
     // Metadata is stripped and the JSON compacted, but `title` — the key the
     // editor resolves its keyPath against — survives untouched.
     expect(
-      JSON.parse(runTransform(minifyPlugin, JSON.stringify(compiledDictionary)))
+      JSON.parse(
+        await runTransform(minifyPlugin, JSON.stringify(compiledDictionary))
+      )
     ).toEqual({
       key: 'about',
       content: {
@@ -125,13 +128,15 @@ describe('dictionary optimization with the visual editor enabled', () => {
     });
   });
 
-  it('renames the fields once the editor is disabled', () => {
+  it('renames the fields once the editor is disabled', async () => {
     const minifyPlugin = firstPluginOf(
       intlayerMinify(createConfig(false), createContextWithFieldRename())
     );
 
     expect(
-      JSON.parse(runTransform(minifyPlugin, JSON.stringify(compiledDictionary)))
+      JSON.parse(
+        await runTransform(minifyPlugin, JSON.stringify(compiledDictionary))
+      )
     ).toEqual({
       key: 'about',
       content: {

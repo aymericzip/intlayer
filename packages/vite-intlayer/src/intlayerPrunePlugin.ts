@@ -10,7 +10,8 @@ import {
 import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { PluginOption } from 'vite';
+import type { Plugin, PluginOption } from 'vite';
+import { settleCompilerDictionaryUsage } from './intlayerCompiledUsagePlugin';
 
 // Dictionary JSON types
 
@@ -310,13 +311,14 @@ export const intlayerPrune = (
     return true;
   };
 
-  const prunePlugin: PluginOption = {
+  const prunePlugin: Plugin = {
     name: 'vite-intlayer-dictionary-prune',
     // 'pre' so we receive raw JSON before Vite's built-in JSON → ESM conversion
     enforce: 'pre',
     apply: isPruneEnabled,
 
-    transform: (rawJsonCode, moduleId) => {
+    // A function, not an arrow: settling a compiler dictionary uses `this.load`.
+    async transform(rawJsonCode, moduleId) {
       const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
 
       if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
@@ -344,6 +346,9 @@ export const intlayerPrune = (
         );
         return null;
       }
+
+      // Compiler dictionaries: wait until every owner's compiled code is read
+      await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
 
       // Skip keys already marked as edge cases─
       if (pruneContext.dictionariesWithEdgeCases.has(dictionaryKey)) {

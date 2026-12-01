@@ -12,6 +12,83 @@ import {
   skipTransparentWrappers,
 } from './staticAstReaders';
 
+/** Component (`Welcome`) or hook (`useWelcome`) name, as React Compiler infers them. */
+const COMPONENT_OR_HOOK_NAME_REGEX = /^(?:[A-Z]|use[A-Z0-9])/;
+
+/** Wrappers whose function argument React Compiler compiles as a component. */
+const COMPONENT_WRAPPER_NAMES = new Set(['memo', 'forwardRef']);
+
+/** Name a function is declared or bound under, if any. */
+const getFunctionName = (
+  babelTypes: typeof BabelTypes,
+  functionPath: NodePath<BabelTypes.Function>
+): string | undefined => {
+  const functionNode = functionPath.node;
+
+  if (
+    (babelTypes.isFunctionDeclaration(functionNode) ||
+      babelTypes.isFunctionExpression(functionNode)) &&
+    functionNode.id
+  ) {
+    return functionNode.id.name;
+  }
+
+  const parentNode = functionPath.parent;
+
+  if (
+    babelTypes.isVariableDeclarator(parentNode) &&
+    babelTypes.isIdentifier(parentNode.id)
+  ) {
+    return parentNode.id.name;
+  }
+
+  return undefined;
+};
+
+/** Whether a function is passed to `memo(…)` / `forwardRef(…)`. */
+const isWrappedAsComponent = (
+  babelTypes: typeof BabelTypes,
+  functionPath: NodePath<BabelTypes.Function>
+): boolean => {
+  const parentNode = functionPath.parent;
+  if (!babelTypes.isCallExpression(parentNode)) return false;
+
+  const callee = parentNode.callee;
+  const calleeName = babelTypes.isIdentifier(callee)
+    ? callee.name
+    : babelTypes.isMemberExpression(callee) &&
+        babelTypes.isIdentifier(callee.property)
+      ? callee.property.name
+      : undefined;
+
+  return calleeName !== undefined && COMPONENT_WRAPPER_NAMES.has(calleeName);
+};
+
+/**
+ * Whether a node sits inside a function React Compiler would compile: a
+ * component or hook by name, or a function wrapped in `memo` / `forwardRef`.
+ */
+export const isInsideComponentOrHook = (
+  babelTypes: typeof BabelTypes,
+  path: NodePath<BabelTypes.Node>
+): boolean => {
+  for (
+    let functionPath = path.getFunctionParent();
+    functionPath;
+    functionPath = functionPath.parentPath?.getFunctionParent() ?? null
+  ) {
+    const functionName = getFunctionName(babelTypes, functionPath);
+
+    if (functionName && COMPONENT_OR_HOOK_NAME_REGEX.test(functionName)) {
+      return true;
+    }
+
+    if (isWrappedAsComponent(babelTypes, functionPath)) return true;
+  }
+
+  return false;
+};
+
 /**
  * Analyses how the result of a single `useIntlayer('key')` / `getIntlayer('key')`
  * call expression is consumed, then records the field usage into `pruneContext`.
