@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
-import { dirname, extname, relative } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { normalizePath } from '@intlayer/config/utils';
 import { insertContentInDictionary } from '@intlayer/core/plugins';
 import {
@@ -82,6 +83,9 @@ const getComponentReadFields = async (
   try {
     const fileCode = await readFile(filePath, 'utf-8');
 
+    // A hook call names its key as a literal: without it, nothing to parse
+    if (!fileCode.includes(dictionaryKey)) return new Set();
+
     return (
       getReadFieldsByDictionary(fileCode, filePath).get(dictionaryKey) ??
       new Set()
@@ -97,6 +101,41 @@ const getComponentReadFields = async (
 let cachedBundleFilePath: string | undefined;
 
 /**
+ * Replaces the insertion nodes of re-extracted keys by the node they wrap
+ * (translation node or per-locale string), which `insertContentInDictionary`
+ * knows how to update. Without it, the merge overwrites an insertion node
+ * with the raw source text and drops its translations. The caller wraps the
+ * merged node back when the text still holds `{{variables}}`.
+ */
+const unwrapExtractedInsertionNodes = (
+  existingDictionary: Dictionary | null,
+  extractedContent: Record<string, string>
+): Dictionary | null => {
+  const content = existingDictionary?.content as
+    | Record<string, unknown>
+    | undefined;
+
+  if (!content || typeof content !== 'object') return existingDictionary;
+
+  let unwrappedContent: Record<string, unknown> | undefined;
+
+  for (const key in extractedContent) {
+    const node = content[key] as
+      | { nodeType?: string; [NodeTypes.INSERTION]?: unknown }
+      | undefined;
+
+    if (node?.nodeType !== NodeTypes.INSERTION) continue;
+
+    unwrappedContent ??= { ...content };
+    unwrappedContent[key] = node[NodeTypes.INSERTION];
+  }
+
+  return unwrappedContent
+    ? ({ ...existingDictionary, content: unwrappedContent } as Dictionary)
+    : existingDictionary;
+};
+
+/**
  * Merge extracted content with existing dictionary for multilingual format.
  * - Keys in extracted but not in existing: added with default locale only
  * - Keys in both: preserve existing translations, update default locale value
@@ -110,7 +149,7 @@ export const mergeWithExistingMultilingualDictionary = (
   keptFields: ReadonlySet<string> = new Set()
 ): DictionaryContentMap => {
   const dictionary: Dictionary =
-    existingDictionary ??
+    unwrapExtractedInsertionNodes(existingDictionary, extractedContent) ??
     ({
       key: '',
       content: {},
@@ -167,7 +206,7 @@ export const mergeWithExistingPerLocaleDictionary = (
   keptFields: ReadonlySet<string> = new Set()
 ): Record<string, string> => {
   const dictionary: Dictionary =
-    existingDictionary ??
+    unwrapExtractedInsertionNodes(existingDictionary, extractedContent) ??
     ({
       key: '',
       content: {},
@@ -210,42 +249,94 @@ export const mergeWithExistingPerLocaleDictionary = (
   return finalContent;
 };
 
+/** Options of {@link writeExtractedContent}. */
+export type WriteExtractedContentOptions = {
+  /**
+   * Drop the existing fields that are neither in `extractedContent` nor read
+   * by the component through its hook (full-file extraction). Off for a
+   * partial extraction, which only adds.
+   */
+  prune?: boolean;
+  /** Skip the project formatter after writing the declaration. */
+  skipFormat?: boolean;
+  /**
+   * Already loaded unmerged dictionaries. Without it, every call reads all
+   * the dictionaries from disk, which turns bulk extraction quadratic.
+   */
+  unmergedDictionaries?: Record<string, Dictionary[]>;
+};
+
+/** Result of {@link writeExtractedContent}. */
+export type WriteExtractedContentResult = {
+  /** Absolute path of the content declaration. */
+  absolutePath: string;
+  /**
+   * Dictionary to pass to `buildDictionary`, or `null` when the declaration
+   * on disk already holds this content and its build output exists.
+   */
+  dictionaryToBuild: Dictionary | null;
+};
+
 /**
- * Helper to write extracted content to dictionary file(s).
- *
- * @param prune - Drop the existing fields that are neither in
- * `extractedContent` nor read by the component through its hook (full-file
- * extraction). Off for a partial extraction, which only adds.
+ * Whether the declaration on disk already matches the merge result and its
+ * built dictionary exists, so neither a write nor a build is needed.
  */
-export const writeContentHelper = async (
+const isDeclarationUpToDate = (
+  existingDictionary: Dictionary | null,
+  mergedDictionary: Dictionary,
+  configuration: IntlayerConfig
+): boolean => {
+  if (!existingDictionary) return false;
+
+  const isSameDeclaration =
+    existingDictionary.key === mergedDictionary.key &&
+    existingDictionary.locale === mergedDictionary.locale &&
+    existingDictionary.componentFilePath ===
+      mergedDictionary.componentFilePath &&
+    isDeepStrictEqual(existingDictionary.content, mergedDictionary.content);
+
+  if (!isSameDeclaration) return false;
+
+  return existsSync(
+    join(configuration.system.dictionariesDir, `${mergedDictionary.key}.json`)
+  );
+};
+
+/**
+ * Merges extracted content into its content declaration and writes it, without
+ * building. Callers build the returned dictionary themselves, which lets a
+ * bundler plugin build many dictionaries in one `buildDictionary` call.
+ */
+export const writeExtractedContent = async (
   extractedContent: Record<string, string>,
   dictionaryKey: DictionaryKey,
   filePath: string,
   configuration: IntlayerConfig,
-  prune = true
-): Promise<string> => {
+  options: WriteExtractedContentOptions = {}
+): Promise<WriteExtractedContentResult> => {
+  const { prune = true, skipFormat = false, unmergedDictionaries } = options;
+
   const { absolutePath, isPerLocale } = await resolveContentFilePaths(
     filePath,
     dictionaryKey,
-    configuration
+    configuration,
+    undefined,
+    undefined,
+    unmergedDictionaries
   );
 
   const { defaultLocale } = configuration.internationalization;
   const { baseDir } = configuration.system;
 
-  if (!cachedBundleFilePath) {
-    cachedBundleFilePath = await ensureIntlayerBundle(configuration);
-  }
-
   const outputDir = dirname(absolutePath);
 
-  // Ensure output directory exists
-  await mkdir(outputDir, { recursive: true });
-
-  // Read existing dictionary to preserve translations and metadata
   let existingDictionary: Dictionary | null = null;
 
   if (existsSync(absolutePath)) {
+    if (!cachedBundleFilePath) {
+      cachedBundleFilePath = await ensureIntlayerBundle(configuration);
+    }
+
     try {
       const dictionary = await loadContentDeclaration(
         absolutePath,
@@ -259,8 +350,7 @@ export const writeContentHelper = async (
     }
   }
 
-  // A full extraction prunes the fields absent from the component, except the
-  // ones it reads through its hook; untraceable reads disable pruning.
+  // Fields the component still reads through its hook survive the prune
   const readFields = prune
     ? await getComponentReadFields(filePath, dictionaryKey)
     : new Set<string>();
@@ -270,8 +360,7 @@ export const writeContentHelper = async (
   const relativeContentFilePath = normalizePath(
     relative(baseDir, absolutePath)
   );
-  // Only compiler-owned dictionaries carry `componentFilePath`: a partial
-  // (manual) extraction never creates the link, it only keeps an existing one.
+  // Record the owning component once the compiler maintains the file
   const ownership =
     prune || existingDictionary?.componentFilePath
       ? { componentFilePath: getComponentFilePath(filePath, configuration) }
@@ -280,7 +369,6 @@ export const writeContentHelper = async (
   let mergedDictionary: Dictionary;
 
   if (isPerLocale) {
-    // Per-locale format: simple string content for a single locale
     const mergedContent = mergeWithExistingPerLocaleDictionary(
       extractedContent,
       existingDictionary,
@@ -289,7 +377,6 @@ export const writeContentHelper = async (
     );
 
     mergedDictionary = {
-      // Preserve existing metadata
       ...existingDictionary,
       key: dictionaryKey,
       content: mergedContent,
@@ -298,7 +385,6 @@ export const writeContentHelper = async (
       ...ownership,
     };
   } else {
-    // Multilingual format: content wrapped in translation nodes for multiple locales
     const mergedContent = mergeWithExistingMultilingualDictionary(
       extractedContent,
       existingDictionary,
@@ -308,7 +394,6 @@ export const writeContentHelper = async (
     );
 
     mergedDictionary = {
-      // Preserve existing metadata
       ...existingDictionary,
       key: dictionaryKey,
       content: mergedContent,
@@ -316,6 +401,14 @@ export const writeContentHelper = async (
       ...ownership,
     };
   }
+
+  if (
+    isDeclarationUpToDate(existingDictionary, mergedDictionary, configuration)
+  ) {
+    return { absolutePath, dictionaryToBuild: null };
+  }
+
+  await mkdir(outputDir, { recursive: true });
 
   const relativeDir = relative(baseDir, outputDir);
 
@@ -325,18 +418,48 @@ export const writeContentHelper = async (
     {
       newDictionariesPath: relativeDir,
       localeList: [defaultLocale],
+      skipFormat,
+      unmergedDictionaries,
     }
   );
 
-  // Build the dictionary immediately
-  const dictionaryToBuild: Dictionary = {
-    ...mergedDictionary,
-    filePath: normalizePath(
-      relative(baseDir, writeResult?.path ?? absolutePath)
-    ),
+  return {
+    absolutePath,
+    dictionaryToBuild: {
+      ...mergedDictionary,
+      filePath: normalizePath(
+        relative(baseDir, writeResult?.path ?? absolutePath)
+      ),
+    },
   };
+};
 
-  await buildDictionary([dictionaryToBuild], configuration);
+/**
+ * Helper to write extracted content to dictionary file(s), then build it.
+ * Skips both when the declaration is already up to date.
+ *
+ * @param prune - Drop the existing fields that are neither in
+ * `extractedContent` nor read by the component through its hook (full-file
+ * extraction). Off for a partial extraction, which only adds.
+ */
+export const writeContentHelper = async (
+  extractedContent: Record<string, string>,
+  dictionaryKey: DictionaryKey,
+  filePath: string,
+  configuration: IntlayerConfig,
+  prune = true
+): Promise<string> => {
+  const { absolutePath, dictionaryToBuild } = await writeExtractedContent(
+    extractedContent,
+    dictionaryKey,
+    filePath,
+    configuration,
+    { prune }
+  );
+
+  if (dictionaryToBuild) {
+    await buildDictionary([dictionaryToBuild], configuration);
+  }
 
   return absolutePath;
 };

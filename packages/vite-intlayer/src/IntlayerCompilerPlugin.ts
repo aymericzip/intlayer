@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { dirname, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import {
   type CompilerMode,
   detectPackageName,
@@ -7,7 +7,7 @@ import {
   type ExtractResult,
   extractContent,
   getExtractPluginOptions,
-  writeContentHelper,
+  writeExtractedContent,
 } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
 import {
@@ -23,8 +23,12 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { normalizePath } from '@intlayer/config/utils';
+import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { buildDictionary } from '@intlayer/engine/build';
 import type { CompilerConfig, IntlayerConfig } from '@intlayer/types/config';
+import type { Dictionary } from '@intlayer/types/dictionary';
 import type { HmrContext, Plugin, PluginOption } from 'vite';
+import { createBatcher } from './createBatcher';
 import { createPrimaryInstanceGuard } from './dedupePlugin';
 
 const COMPILER_PLUGIN_NAME = 'vite-intlayer-compiler';
@@ -101,22 +105,18 @@ export const intlayerCompiler = (
   let compilerConfig: ExtractPluginOptions;
   let logger: ReturnType<typeof getAppLogger>;
   let projectRoot = '';
-  let filesList: string[] = [];
+  let compilerMode: CompilerMode = 'dev';
+  /** POSIX paths of the files to compile. */
+  let filesList = new Set<string>();
 
   // Ensures the compiler runs its side effects only once, even when it is
   // registered both via `intlayer()` (which now bundles it) and a manual
   // `intlayerCompiler()` call.
   const guard = createPrimaryInstanceGuard(COMPILER_PLUGIN_NAME);
 
-  // Promise to track dictionary writing (for synchronization)
-  let pendingDictionaryWrite: Promise<void> | null = null;
-
   // Track recently processed files to prevent infinite loops
   // Key: file path, Value: timestamp of last processing
   const recentlyProcessedFiles = new Map<string, number>();
-  // Track recently written dictionaries to prevent duplicate writes
-  // Key: dictionary key, Value: hash of content that was written
-  const recentDictionaryContent = new Map<string, string>();
   // Debounce window in milliseconds - skip re-processing files within this window
   const DEBOUNCE_MS = 500;
 
@@ -148,8 +148,18 @@ export const intlayerCompiler = (
   };
 
   /**
-   * Create a simple hash of content for comparison
-   * Used to detect if dictionary content has actually changed
+   * Last persistence task per dictionary key, with the content it persists.
+   * A transform extracting the same content (client and SSR environments,
+   * code-split virtual modules) reuses the task instead of writing again, and
+   * a changed content queues behind the previous write of that key.
+   */
+  const dictionaryTasks = new Map<
+    string,
+    { contentHash: string; task: Promise<void> }
+  >();
+
+  /**
+   * Stable serialization of extracted content, used to detect repeats.
    */
   const hashContent = (content: Record<string, string>): string =>
     JSON.stringify(
@@ -159,36 +169,74 @@ export const intlayerCompiler = (
     );
 
   /**
-   * Check if dictionary content has changed since last write
+   * Unmerged dictionaries loaded once per build. Extraction and the content
+   * writer otherwise read every dictionary from disk on each call, which
+   * makes a build quadratic in the number of dictionaries. Left unset in dev,
+   * where other processes (watcher, `intlayer fill`) rewrite them.
    */
-  const hasDictionaryContentChanged = (
-    dictionaryKey: string,
-    content: Record<string, string>
-  ): boolean => {
-    const newHash = hashContent(content);
-    const previousHash = recentDictionaryContent.get(dictionaryKey);
+  let unmergedDictionariesCache: Record<string, Dictionary[]> | undefined;
 
-    if (previousHash === newHash) {
-      return false;
-    }
+  const getBuildUnmergedDictionaries = ():
+    | Record<string, Dictionary[]>
+    | undefined => {
+    if (compilerMode !== 'build') return undefined;
 
-    // Update the stored hash
-    recentDictionaryContent.set(dictionaryKey, newHash);
-    return true;
+    unmergedDictionariesCache ??= getUnmergedDictionaries(config) as Record<
+      string,
+      Dictionary[]
+    >;
+
+    return unmergedDictionariesCache;
   };
+
+  /** Re-reads the unmerged entries of the keys a build just rewrote. */
+  const refreshUnmergedDictionaries = async (
+    dictionaryKeys: Iterable<string>
+  ): Promise<void> => {
+    if (!unmergedDictionariesCache) return;
+
+    for (const dictionaryKey of dictionaryKeys) {
+      try {
+        const unmergedJson = await readFile(
+          join(config.system.unmergedDictionariesDir, `${dictionaryKey}.json`),
+          'utf-8'
+        );
+        unmergedDictionariesCache[dictionaryKey] = JSON.parse(unmergedJson);
+      } catch {
+        Reflect.deleteProperty(unmergedDictionariesCache, dictionaryKey);
+      }
+    }
+  };
+
+  /**
+   * Builds the written dictionaries in batches: each `buildDictionary` call
+   * reads every dictionary from disk, so one call per extraction made the
+   * build quadratic. Batches run one at a time, never concurrently.
+   */
+  const dictionaryBuildBatcher = createBatcher<Dictionary>(
+    async (dictionaries) => {
+      await buildDictionary(dictionaries, config);
+      await refreshUnmergedDictionaries(
+        new Set(dictionaries.map((dictionary) => dictionary.key))
+      );
+    },
+    (dictionary) => `${dictionary.key}\0${dictionary.filePath ?? ''}`
+  );
 
   /**
    * Build the list of files to transform based on configuration patterns
    */
   const buildFilesListFn = async (): Promise<void> => {
     // Normalize to POSIX so comparisons match on Windows.
-    filesList = (compilerConfig.filesList ?? []).map(normalizePath);
+    filesList = new Set((compilerConfig.filesList ?? []).map(normalizePath));
   };
 
   /**
    * Initialize the compiler with the given mode
    */
-  const init = async (compilerMode: CompilerMode): Promise<void> => {
+  const init = async (mode: CompilerMode): Promise<void> => {
+    compilerMode = mode;
+    unmergedDictionariesCache = undefined;
     config = getConfiguration(options?.configOptions);
 
     compilerConfig = getExtractPluginOptions(config, compilerMode);
@@ -245,10 +293,7 @@ export const intlayerCompiler = (
    * Build end hook - wait for any pending dictionary writes
    */
   const buildEnd = async (): Promise<void> => {
-    // Wait for any pending dictionary writes to complete
-    if (pendingDictionaryWrite) {
-      await pendingDictionaryWrite;
-    }
+    await Promise.all([...dictionaryTasks.values()].map(({ task }) => task));
   };
 
   /**
@@ -264,9 +309,7 @@ export const intlayerCompiler = (
 
     // Check if this is a file we should transform (compare as POSIX paths).
     const normalizedFile = normalizePath(file);
-    const isTransformableFile = filesList.some(
-      (fileEl) => fileEl === normalizedFile
-    );
+    const isTransformableFile = filesList.has(normalizedFile);
 
     if (isTransformableFile) {
       // Check if this file was recently processed to prevent infinite loops
@@ -313,28 +356,41 @@ export const intlayerCompiler = (
   };
 
   /**
-   * Write and build one or more dictionaries based on extracted content.
-   * Leverages shared logic from @intlayer/babel.
+   * Writes the content declaration of one extraction, then builds it with the
+   * other dictionaries written meanwhile. Both are skipped when the
+   * declaration on disk already holds this content, so a build without source
+   * changes does no dictionary work.
    */
   const writeAndBuildDictionary = async (
     result: ExtractResult
   ): Promise<void> => {
     const { dictionaryKey, content, filePath: sourceFilePath } = result;
 
-    // Skip if content hasn't changed - prevents infinite loops during HMR
-    if (!hasDictionaryContentChanged(dictionaryKey, content)) {
-      logger(
-        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Skipping dictionary ${colorizeKey(dictionaryKey)} (content unchanged)`,
+    try {
+      const { dictionaryToBuild } = await writeExtractedContent(
+        content,
+        dictionaryKey,
+        sourceFilePath!,
+        config,
         {
-          level: 'info',
-          isVerbose: true,
+          // Spawning the formatter per file dominates a bulk build
+          skipFormat: compilerMode === 'build',
+          unmergedDictionaries: getBuildUnmergedDictionaries(),
         }
       );
-      return;
-    }
 
-    try {
-      await writeContentHelper(content, dictionaryKey, sourceFilePath!, config);
+      if (!dictionaryToBuild) {
+        logger(
+          `${colorize('Compiler:', ANSIColors.GREY_DARK)} Dictionary ${colorizeKey(dictionaryKey)} is up to date`,
+          {
+            level: 'info',
+            isVerbose: true,
+          }
+        );
+        return;
+      }
+
+      await dictionaryBuildBatcher.add(dictionaryToBuild);
     } catch (error) {
       logger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Failed to write/build dictionary for ${colorizeKey(dictionaryKey)}: ${error}`,
@@ -346,34 +402,33 @@ export const intlayerCompiler = (
   };
 
   /**
-   * Callback for when content is extracted from a file
-   * Immediately writes and builds the dictionary
+   * Callback for when content is extracted from a file. Resolves once the
+   * dictionary exists on disk, so the generated imports can be resolved.
    */
-  const handleExtractedContent = async (
-    result: ExtractResult
-  ): Promise<void> => {
-    const contentKeys = Object.keys(result.content);
+  const handleExtractedContent = (result: ExtractResult): Promise<void> => {
+    const contentHash = hashContent(result.content);
+    const previousTask = dictionaryTasks.get(result.dictionaryKey);
+
+    // Same content already persisted (or being persisted): share that task
+    if (previousTask?.contentHash === contentHash) {
+      return previousTask.task;
+    }
 
     logger(
-      `${colorize('Compiler:', ANSIColors.GREY_DARK)} Extracted ${colorizeNumber(contentKeys.length)} content keys from ${colorizePath(relative(projectRoot, result.filePath))}`,
+      `${colorize('Compiler:', ANSIColors.GREY_DARK)} Extracted ${colorizeNumber(Object.keys(result.content).length)} content keys from ${colorizePath(relative(projectRoot, result.filePath))}`,
       {
         level: 'info',
       }
     );
 
-    // Chain the write operation to ensure sequential writes
-    pendingDictionaryWrite = (pendingDictionaryWrite ?? Promise.resolve())
-      .then(() => writeAndBuildDictionary(result))
-      .catch((error) => {
-        logger(
-          `${colorize('Compiler:', ANSIColors.GREY_DARK)} Error in dictionary write chain: ${error}`,
-          {
-            level: 'error',
-          }
-        );
-      });
+    // Writes of one key stay ordered; other keys proceed concurrently
+    const task = (previousTask?.task ?? Promise.resolve()).then(() =>
+      writeAndBuildDictionary(result)
+    );
 
-    return pendingDictionaryWrite;
+    dictionaryTasks.set(result.dictionaryKey, { contentHash, task });
+
+    return task;
   };
 
   /**
@@ -403,7 +458,7 @@ export const intlayerCompiler = (
     const filename = compilableModule.filePath;
 
     // Compare as POSIX paths; filename stays raw for extraction below.
-    if (!filesList.includes(normalizePath(filename))) {
+    if (!filesList.has(normalizePath(filename))) {
       return undefined;
     }
 
@@ -421,11 +476,12 @@ export const intlayerCompiler = (
       const result = await extractContent(filename, packageName, {
         configuration: config,
         code,
+        unmergedDictionaries: getBuildUnmergedDictionaries(),
         // Keep the transformation in memory unless `saveComponents` is enabled.
         // A virtual module holds only part of the file, never write it back.
         declarationOnly:
           compilableModule.isVirtualModule || !config.compiler.saveComponents,
-        // Dictionary writing is handled by handleExtractedContent below.
+        // Awaiting it keeps the module until its dictionary exists on disk.
         onExtract: async ({ key, content }) => {
           await handleExtractedContent({
             dictionaryKey: key,
@@ -435,12 +491,6 @@ export const intlayerCompiler = (
           });
         },
       });
-
-      // Wait for the dictionary to be written before returning
-      // This ensures the dictionary exists before any subsequent processing
-      if (pendingDictionaryWrite) {
-        await pendingDictionaryWrite;
-      }
 
       if (result?.transformedCode) {
         return {

@@ -11,7 +11,7 @@ import {
 } from '@intlayer/engine/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Fill } from '@intlayer/types/dictionary';
+import type { Dictionary, Fill } from '@intlayer/types/dictionary';
 import type {
   FilePathPattern,
   FilePathPatternContext,
@@ -109,12 +109,15 @@ export const resolveContentFilePaths = async (
   componentKey: string,
   configuration: IntlayerConfig,
   locale?: Locale,
-  format?: Format
+  format?: Format,
+  /** Already loaded unmerged dictionaries, read from disk when omitted. */
+  loadedUnmergedDictionaries?: Record<string, Dictionary[]>
 ): Promise<ResolveContentFilePaths> => {
   const { baseDir } = configuration.system;
   const { defaultLocale } = configuration.internationalization;
 
-  const unmergedDictionaries = getUnmergedDictionaries(configuration) ?? {};
+  const unmergedDictionaries: Record<string, Dictionary[] | undefined> =
+    loadedUnmergedDictionaries ?? getUnmergedDictionaries(configuration) ?? {};
   const existingDicts = unmergedDictionaries[componentKey]
     ?.filter(
       (dictionary) =>
