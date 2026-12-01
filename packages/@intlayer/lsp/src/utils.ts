@@ -31,12 +31,40 @@ export {
   toComponentFilePath,
 } from './compilerTextUsage';
 export {
+  collectNestedNodeDictionaryKeys,
+  formatContentPreview,
+  getValueFromPath,
+  isReactElementLike,
+  type NestedDictionaryResolver,
+  pickPreviewContent,
+  resolveIntlayerNode,
+  stripAccessorSuffix,
+} from './contentPreview';
+export {
   collectNestedDictionaryKeys,
   collectSourceDictionaryKeys,
   type DictionaryKeyOccurrence,
   findDictionaryKeyDeclaration,
   findDictionaryKeyOccurrenceAtOffset,
 } from './dictionaryKeyOccurrences';
+export {
+  ANGULAR_INLINE_TEMPLATE_PATTERN,
+  extractScriptContent,
+  findTemplateBlock,
+} from './extractScript';
+export {
+  ALL_FIELDS_USED,
+  analyzeCompilerTextFieldUsages,
+  analyzeFileFieldUsages,
+  collectContentFieldSpans,
+  type ContentFieldSpan,
+  type FileFieldUsage,
+  findDynamicAccessParent,
+  findUnreadContentFields,
+  type TextSpan,
+  UNTRACKED_FIELDS,
+  type UnreadFieldReason,
+} from './fieldUsage';
 export { findFieldDeclaration, type OffsetSpan } from './findFieldDeclaration';
 export {
   escapeRegularExpression,

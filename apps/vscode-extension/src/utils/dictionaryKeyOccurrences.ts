@@ -5,9 +5,9 @@ import {
   type DictionaryKeyOccurrence,
   findDictionaryKeyDeclaration,
   findDictionaryKeyOccurrenceAtOffset,
+  extractScriptContent,
 } from '@intlayer/lsp/utils';
 import { type Position, Range, type TextDocument } from 'vscode';
-import { extractScriptContent } from './extractScript';
 import { findProjectRoot } from './findProjectRoot';
 import { getCachedConfig, isContentDeclarationFile } from './intlayerCache';
 

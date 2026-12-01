@@ -1,9 +1,17 @@
 import { dirname, extname } from 'node:path';
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import {
+  ANGULAR_INLINE_TEMPLATE_PATTERN,
   collectCallerBindings,
   collectMessageUsages,
+  collectNestedNodeDictionaryKeys,
+  extractScriptContent,
+  findTemplateBlock,
+  formatContentPreview,
+  getValueFromPath,
+  pickPreviewContent,
   resolveDictionaryTarget,
+  resolveIntlayerNode,
 } from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
 import {
@@ -18,22 +26,11 @@ import {
   onDidChangeConfiguration,
   onDidChangeDictionaries,
 } from '../utils/cacheInvalidation';
-import {
-  ANGULAR_INLINE_TEMPLATE_PATTERN,
-  extractScriptContent,
-  findTemplateBlock,
-} from '../utils/extractScript';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import {
   getCachedConfig,
   getCachedUnmergedDictionaries,
 } from '../utils/intlayerCache';
-import {
-  collectNestedDictionaryKeys,
-  getValueFromPath,
-  isReactElementLike,
-  resolveIntlayerNode,
-} from '../utils/intlayerValueResolver';
 import { listBuiltDictionaryKeys } from '../utils/resolveDeclaration';
 import {
   collectTemplateCallUsages,
@@ -151,31 +148,17 @@ const updateDecorations = async (editor: TextEditor) => {
     return builtDictionaryKeys;
   };
 
-  /**
-   * The content previews are read from. Per-locale catalogs build one
-   * dictionary per locale file: the default locale's wins, then a
-   * multilingual one (no `locale`), then any.
-   */
-  const pickPreviewContent = (dictionaries: Dictionary[]): any | null => {
-    const withContent = dictionaries.filter((dictionary) => dictionary.content);
-
-    return (
-      (
-        withContent.find((dictionary) => dictionary.locale === defaultLocale) ??
-        withContent.find((dictionary) => !dictionary.locale) ??
-        withContent[0]
-      )?.content ?? null
-    );
-  };
-
   const getDictionaryContent = async (
     dictionaryKey: string
   ): Promise<any | null> =>
-    pickPreviewContent(await getDictionaries(dictionaryKey));
+    pickPreviewContent(await getDictionaries(dictionaryKey), defaultLocale);
 
   /** Content of an already loaded dictionary — for `nest()` resolution. */
   const getLoadedDictionaryContent = (dictionaryKey: string): any | null =>
-    pickPreviewContent(loadedDictionaries.get(dictionaryKey) ?? []);
+    pickPreviewContent(
+      loadedDictionaries.get(dictionaryKey) ?? [],
+      defaultLocale
+    );
 
   /** Load the dictionaries a `nest()` chain points at, so previews resolve. */
   const preloadNestedDictionaries = async (
@@ -184,7 +167,7 @@ const updateDecorations = async (editor: TextEditor) => {
   ): Promise<void> => {
     if (depth > 2) return;
 
-    for (const nestedKey of collectNestedDictionaryKeys(node)) {
+    for (const nestedKey of collectNestedNodeDictionaryKeys(node)) {
       if (loadedDictionaries.has(nestedKey)) continue;
 
       await getDictionaries(nestedKey);
@@ -213,8 +196,9 @@ const updateDecorations = async (editor: TextEditor) => {
 
     await preloadNestedDictionaries(rawNode);
 
-    return parseContentValue(
-      resolveIntlayerNode(rawNode, defaultLocale, getLoadedDictionaryContent)
+    return formatContentPreview(
+      resolveIntlayerNode(rawNode, defaultLocale, getLoadedDictionaryContent),
+      TRUNCATE_LENGTH
     );
   };
 
@@ -305,7 +289,10 @@ const updateDecorations = async (editor: TextEditor) => {
 
     if (!resolved?.isFieldResolved) continue;
 
-    const dictionaryContent = pickPreviewContent(resolved.dictionaries);
+    const dictionaryContent = pickPreviewContent(
+      resolved.dictionaries,
+      defaultLocale
+    );
 
     if (!dictionaryContent) continue;
 
@@ -431,78 +418,4 @@ const getDeclarations = (dictionaries: Dictionary[]): Dictionary[] => {
     seen.add(declarationId);
     return true;
   });
-};
-
-// Content Parsing Helpers
-
-/**
- * Turn a resolved value into the inline preview text. Leaves are shown as-is
- * (insertion placeholders such as `{{name}}` included); arrays, branch maps
- * (enu / plural / cond / gender) and objects are shown as JSON, so the
- * preview mirrors what the content file declares.
- */
-const parseContentValue = (value: any): string | null => {
-  if (value === null || value === undefined) {
-    return null;
-  }
-
-  let text = '';
-
-  if (typeof value === 'string') {
-    text = value;
-  } else if (typeof value === 'number' || typeof value === 'boolean') {
-    text = String(value);
-  } else if (typeof value === 'object') {
-    if (isReactElementLike(value)) {
-      text = extractTextFromReactNode(value);
-    } else {
-      text = stringifyStructure(value);
-    }
-  }
-
-  if (!text) {
-    return null;
-  }
-
-  text = text.replace(/\s+/g, ' ').trim();
-
-  if (text.length > TRUNCATE_LENGTH) {
-    return `${text.substring(0, TRUNCATE_LENGTH)}...`;
-  }
-  return text;
-};
-
-/**
- * JSON for arrays and objects, with React elements flattened to their text so
- * they do not serialise as `{}`.
- */
-const stringifyStructure = (value: any): string => {
-  try {
-    return JSON.stringify(value, (_key, entry) =>
-      isReactElementLike(entry) ? extractTextFromReactNode(entry) : entry
-    );
-  } catch {
-    // Cyclic or non-serialisable value — nothing meaningful to preview.
-    return '';
-  }
-};
-
-const extractTextFromReactNode = (node: any): string => {
-  if (!node) {
-    return '';
-  }
-
-  if (typeof node === 'string' || typeof node === 'number') {
-    return String(node);
-  }
-
-  if (Array.isArray(node)) {
-    return node.map(extractTextFromReactNode).join('');
-  }
-
-  if (typeof node === 'object' && node.props && node.props.children) {
-    return extractTextFromReactNode(node.props.children);
-  }
-
-  return '';
 };

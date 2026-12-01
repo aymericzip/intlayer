@@ -1,11 +1,11 @@
 import { dirname } from 'node:path';
+import { stripAccessorSuffix } from '@intlayer/lsp/utils';
 import type { DefinitionProvider } from 'vscode';
 import { isDefinitionHandledByLSPServer } from '../lsp/lspCoverage';
 import { findCompilerTextTarget } from '../utils/findCompilerTextTarget';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import { getKeyOriginRange } from '../utils/getKeyOriginRange';
 import { resolveIntlayerPath } from '../utils/intlayerPathResolver';
-import { stripAccessorSuffix } from '../utils/intlayerValueResolver';
 import {
   getDeclarationLinks,
   getRemoteDeclarationLinks,

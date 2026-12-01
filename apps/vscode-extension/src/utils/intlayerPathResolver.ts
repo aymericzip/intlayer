@@ -1,7 +1,9 @@
 import { extname } from 'node:path';
-import { findMessageUsageAtOffset } from '@intlayer/lsp/utils';
+import {
+  findMessageUsageAtOffset,
+  extractScriptContent,
+} from '@intlayer/lsp/utils';
 import type { Position, TextDocument } from 'vscode';
-import { extractScriptContent } from './extractScript';
 import {
   findTemplateCallUsageAtOffset,
   TEMPLATE_EXTENSIONS,

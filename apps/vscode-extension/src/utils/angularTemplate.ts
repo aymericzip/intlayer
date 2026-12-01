@@ -1,5 +1,7 @@
-import { isParsableExpression } from '@intlayer/lsp/utils';
-import { ANGULAR_INLINE_TEMPLATE_PATTERN } from './extractScript';
+import {
+  isParsableExpression,
+  ANGULAR_INLINE_TEMPLATE_PATTERN,
+} from '@intlayer/lsp/utils';
 
 /** Angular external component template (`templateUrl: './app.html'`). */
 const ANGULAR_TEMPLATE_URL_PATTERN = /templateUrl\s*:\s*(["'`])(.*?)\1/g;

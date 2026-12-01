@@ -1,6 +1,7 @@
 import { dirname, extname } from 'node:path';
 import {
   findContentFieldAtOffset,
+  findDynamicAccessParent,
   findKeyInContentFile,
 } from '@intlayer/lsp/utils';
 import type {
@@ -11,7 +12,6 @@ import type {
   TextDocument,
 } from 'vscode';
 import { dedupeDefinitionLinks } from '../utils/dedupeDefinitionLinks';
-import { findDynamicAccessParent } from '../utils/findDynamicAccessParent';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import {
   ALL_FIELDS_USED,

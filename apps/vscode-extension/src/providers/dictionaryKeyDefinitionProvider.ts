@@ -1,8 +1,7 @@
 import { dirname, extname } from 'node:path';
-import { findKeyAtOffset } from '@intlayer/lsp/utils';
+import { findKeyAtOffset, extractScriptContent } from '@intlayer/lsp/utils';
 import type { DefinitionProvider } from 'vscode';
 import { isDefinitionHandledByLSPServer } from '../lsp/lspCoverage';
-import { extractScriptContent } from '../utils/extractScript';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import { getKeyOriginRange } from '../utils/getKeyOriginRange';
 import {

@@ -1,15 +1,15 @@
 import { dirname, join } from 'node:path';
+import {
+  getValueFromPath,
+  isReactElementLike,
+  stripAccessorSuffix,
+} from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
 import { Hover, type HoverProvider, MarkdownString, Uri } from 'vscode';
 import { getCmsDictionaryUrl } from '../utils/cmsDictionaryUrl';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import { getCachedConfig } from '../utils/intlayerCache';
 import { resolveIntlayerPath } from '../utils/intlayerPathResolver';
-import {
-  getValueFromPath,
-  isReactElementLike,
-  stripAccessorSuffix,
-} from '../utils/intlayerValueResolver';
 import { resolveProjectTarget } from '../utils/resolveDeclaration';
 
 const REACT_NODE_PREVIEW = '`<ReactNode />`';

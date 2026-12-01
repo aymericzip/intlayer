@@ -1,34 +1,30 @@
 import { dirname, extname, resolve } from 'node:path';
 import {
-  collectCallerBindings,
+  ALL_FIELDS_USED,
+  analyzeCompilerTextFieldUsages,
+  analyzeFileFieldUsages,
   collectCompilerTextFields,
   collectMessageUsages,
+  extractScriptContent,
+  type FileFieldUsage,
   findCompilerTextMatches,
   getFallbackNamespaceUsages,
-  isFallbackNamespaceLibrary,
-  type MessageUsage,
   mayReadFallbackNamespaces,
   resolveComponentFilePath,
+  type TextSpan,
+  UNTRACKED_FIELDS,
 } from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
 import fg from 'fast-glob';
 import { Range, Uri, workspace } from 'vscode';
 import { inlineAngularTemplates } from './angularTemplate';
-import { extractScriptContent } from './extractScript';
 import {
   getCachedConfig,
   getCachedUnmergedDictionaries,
 } from './intlayerCache';
 import { createOffsetToPosition } from './textPosition';
 
-/** Usage marker: field usage cannot be tracked, every field may be read. */
-export const ALL_FIELDS_USED = '__ALL__';
-
-/**
- * Usage marker: the dictionary is read, but the analyzer lost track of its
- * fields (e.g. the result is cast or passed through untraced code).
- */
-export const UNTRACKED_FIELDS = '__UNTRACKED__';
+export { ALL_FIELDS_USED, UNTRACKED_FIELDS };
 
 export interface UsageLocation {
   uri: Uri;
@@ -171,7 +167,7 @@ export const findUsagesOfDictionary = async (
             loadDictionaries
           )
         : [];
-      const fileUsage = analyzeFileForUsages(
+      const fileUsage = analyzeFileFieldUsages(
         scriptContent,
         dictionaryKey,
         messageUsages,
@@ -179,7 +175,7 @@ export const findUsagesOfDictionary = async (
       );
 
       if (fileUsage) {
-        usageLocations.push({ uri: fileUri, ...fileUsage });
+        usageLocations.push(toUsageLocation(scriptContent, fileUsage, fileUri));
       }
     } catch (error) {
       console.error(`Error parsing ${fileUri.fsPath}`, error);
@@ -292,188 +288,43 @@ const analyzeCompilerTextUsages = (
   fieldSpans: { dottedKey: string; start: number; end: number }[],
   fileUri: Uri
 ): UsageLocation | null => {
-  if (fieldSpans.length === 0) return null;
+  const fileUsage = analyzeCompilerTextFieldUsages(fieldSpans);
 
-  const offsetToPosition = createOffsetToPosition(text);
-  const offsetsToRange = (start: number, end: number): Range => {
-    const startPosition = offsetToPosition(start);
-    const endPosition = offsetToPosition(end);
-
-    return new Range(
-      startPosition.line,
-      startPosition.character,
-      endPosition.line,
-      endPosition.character
-    );
-  };
-
-  const keysUsed = new Set<string>();
-  const keyLocations = new Map<string, Range[]>();
-
-  for (const { dottedKey, start, end } of fieldSpans) {
-    const parts = dottedKey.split('.');
-
-    for (let index = 1; index <= parts.length; index++) {
-      keysUsed.add(parts.slice(0, index).join('.'));
-    }
-
-    keyLocations.set(dottedKey, [
-      ...(keyLocations.get(dottedKey) ?? []),
-      offsetsToRange(start, end),
-    ]);
-  }
-
-  const firstSpan = [...fieldSpans].sort(
-    (first, second) => first.start - second.start
-  )[0]!;
-
-  return {
-    uri: fileUri,
-    range: offsetsToRange(firstSpan.start, firstSpan.end),
-    keysUsed,
-    keyLocations,
-    dynamicAccessLocations: new Map(),
-  };
+  return fileUsage ? toUsageLocation(text, fileUsage, fileUri) : null;
 };
 
-/**
- * Analyse one file's script content for usages of `targetKey`, using the
- * registry-driven analyzer from `@intlayer/lsp` (covers useIntlayer member
- * chains and every compat form: t() calls, formatMessage, JSX components,
- * lingui tagged templates).
- *
- * Returned markers:
- *  - dotted field keys (+ parent prefixes) with precise ranges
- *  - `__ALL__` when field usage cannot be fully tracked (variable escapes,
- *    translator functions that may be forwarded or used in templates)
- *  - `__UNTRACKED__` when the dictionary is referenced without any
- *    trackable binding (e.g. `getIntlayer('key') as Section`)
- *
- * @param messageUsages - Every usage of the file.
- * @param fallbackUsages - Usages re-targeted at `targetKey` because their key
- * is only declared there (i18next `fallbackNS`).
- */
-const analyzeFileForUsages = (
-  scriptContent: string,
-  targetKey: string,
-  messageUsages: MessageUsage[],
-  fallbackUsages: MessageUsage[]
-): {
-  range: Range;
-  keysUsed: Set<string>;
-  keyLocations: Map<string, Range[]>;
-  dynamicAccessLocations: Map<string, Range[]>;
-} | null => {
-  const usages = [
-    ...messageUsages.filter((usage) => usage.dictionaryKey === targetKey),
-    ...fallbackUsages,
-  ].sort((first, second) => first.start - second.start);
-
-  if (usages.length === 0) return null;
-
-  const keysUsed = new Set<string>();
-  const keyLocations = new Map<string, Range[]>();
-  const dynamicAccessLocations = new Map<string, Range[]>();
-
-  const offsetToPosition = createOffsetToPosition(scriptContent);
-  const offsetsToRange = (start: number, end: number): Range => {
-    const startPosition = offsetToPosition(start);
-    const endPosition = offsetToPosition(end);
-    return new Range(
-      startPosition.line,
-      startPosition.character,
-      endPosition.line,
-      endPosition.character
-    );
-  };
-
-  const addLocation = (dottedKey: string, start: number, end: number) => {
-    keysUsed.add(dottedKey);
-
-    const parts = dottedKey.split('.');
-    for (let i = 1; i < parts.length; i++) {
-      keysUsed.add(parts.slice(0, i).join('.'));
-    }
-
-    const range = offsetsToRange(start, end);
-    const list = keyLocations.get(dottedKey) ?? [];
-    list.push(range);
-    keyLocations.set(dottedKey, list);
-  };
-
-  let hasFieldUsage = false;
-
-  for (const usage of usages) {
-    if (usage.kind === 'namespace') continue;
-
-    if (usage.dynamicAccess) {
-      const parentKey = usage.fieldPath.join('.');
-
-      dynamicAccessLocations.set(parentKey, [
-        ...(dynamicAccessLocations.get(parentKey) ?? []),
-        offsetsToRange(usage.dynamicAccess.start, usage.dynamicAccess.end),
-      ]);
-      hasFieldUsage = true;
-
-      // `content[key]`: every field may be read, but none is known to be
-      if (usage.fieldPath.length === 0) continue;
-    }
-
-    if (usage.fieldPath.length === 0) {
-      // Bare reference to the whole content object — the variable escapes,
-      // any field may be read.
-      keysUsed.add(ALL_FIELDS_USED);
-      continue;
-    }
-
-    hasFieldUsage = true;
-
-    // Member chains anchor on the leaf property; other usages on their span.
-    const leafSpan = usage.fieldSpans?.[usage.fieldSpans.length - 1];
-    const start =
-      usage.kind === 'member' && leafSpan ? leafSpan.start : usage.start;
-    const end = usage.kind === 'member' && leafSpan ? leafSpan.end : usage.end;
-
-    addLocation(usage.fieldPath.join('.'), start, end);
-  }
-
-  const fileBindings = collectCallerBindings(scriptContent);
-  const bindings = fileBindings.filter(
-    (binding) => binding.dictionaryKey === targetKey
-  );
-
-  // Translator functions (t) may be forwarded, called with dynamic keys or
-  // used inside stripped template regions — stay conservative. The same holds
-  // for an i18next translator whose keys fall back to this dictionary.
-  const hasFallbackTranslator =
-    fallbackUsages.length > 0 &&
-    fileBindings.some(
-      (binding) =>
-        binding.bindingKind === 'translator' &&
-        isFallbackNamespaceLibrary(binding.library)
-    );
-
-  if (
-    hasFallbackTranslator ||
-    bindings.some((binding) => binding.bindingKind === 'translator')
-  ) {
-    keysUsed.add(ALL_FIELDS_USED);
-  }
-
-  if (!hasFieldUsage && keysUsed.size === 0) {
-    // Content binding without any tracked field usage: the usages are likely
-    // in a stripped template region (Vue/Svelte) — don't flag fields unused.
-    // Without any binding, the field reads cannot be traced.
-    keysUsed.add(bindings.length > 0 ? ALL_FIELDS_USED : UNTRACKED_FIELDS);
-  }
-
-  const firstUsage = usages[0]!;
-
-  return {
-    range: offsetsToRange(firstUsage.start, firstUsage.end),
+/** A file's field usage, its offsets turned into editor ranges. */
+const toUsageLocation = (
+  text: string,
+  {
     keysUsed,
     keyLocations,
     dynamicAccessLocations,
+    firstUsage,
+  }: FileFieldUsage,
+  fileUri: Uri
+): UsageLocation => {
+  const offsetToPosition = createOffsetToPosition(text);
+  const toRange = ({ start, end }: TextSpan): Range => {
+    const startPosition = offsetToPosition(start);
+    const endPosition = offsetToPosition(end);
+
+    return new Range(
+      startPosition.line,
+      startPosition.character,
+      endPosition.line,
+      endPosition.character
+    );
+  };
+  const toRanges = (spansByKey: Map<string, TextSpan[]>) =>
+    new Map([...spansByKey].map(([key, spans]) => [key, spans.map(toRange)]));
+
+  return {
+    uri: fileUri,
+    range: toRange(firstUsage),
+    keysUsed,
+    keyLocations: toRanges(keyLocations),
+    dynamicAccessLocations: toRanges(dynamicAccessLocations),
   };
 };
 

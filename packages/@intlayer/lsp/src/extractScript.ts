@@ -2,12 +2,20 @@
  * Angular inline component template (`template: \`…\``); group 2 is its body.
  * Global: use with `matchAll` / `replace`.
  */
-export const ANGULAR_INLINE_TEMPLATE_PATTERN =
+export const ANGULAR_INLINE_TEMPLATE_PATTERN: RegExp =
   /template\s*:\s*(["'`])([\s\S]*?)\1/g;
 
 /**
+ * Every character turned into a space except line breaks, so both offsets and
+ * line / column positions computed on the result match the original text.
+ */
+const blankKeepingLines = (text: string): string =>
+  text.replace(/[^\r\n]/g, ' ');
+
+/**
  * Extracts script content from Svelte, Vue, and Astro files while preserving offsets.
- * Non-script content is replaced with spaces (same length) so byte offsets stay valid.
+ * Non-script content is replaced with spaces, line breaks kept, so offsets and
+ * line / column positions stay valid.
  */
 export const extractScriptContent = (
   text: string,
@@ -43,7 +51,7 @@ export const extractScriptContent = (
  * Offset formula: body starts at  match.index + 7 (for "<script") + attrs.length + 1 (for ">")
  */
 const extractScriptBlocks = (text: string): string => {
-  let result = ' '.repeat(text.length);
+  let result = blankKeepingLines(text);
 
   for (const match of text.matchAll(
     /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
@@ -104,11 +112,8 @@ export const findTemplateBlock = (
 /** Replace an entire <tagName>...</tagName> block with spaces (preserves length). */
 const stripBlockContent = (text: string, tagName: string): string =>
   text.replace(
-    new RegExp(`(<${tagName}\\b[^>]*>)([\\s\\S]*?)(<\\/${tagName}>)`, 'gi'),
-    (_, open, content, close) =>
-      ' '.repeat(open.length) +
-      ' '.repeat(content.length) +
-      ' '.repeat(close.length)
+    new RegExp(`<${tagName}\\b[^>]*>[\\s\\S]*?<\\/${tagName}>`, 'gi'),
+    blankKeepingLines
   );
 
 /**

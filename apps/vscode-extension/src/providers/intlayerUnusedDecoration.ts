@@ -1,12 +1,7 @@
 import { dirname, extname, join } from 'node:path';
 import {
-  collectJsonContentFields,
-  getPropertyKeyName,
-  nodeEnd,
-  nodeStart,
-  type OxcNode,
-  parseText,
-  walkAst,
+  collectContentFieldSpans,
+  findUnreadContentFields,
 } from '@intlayer/lsp/utils';
 import {
   type DecorationOptions,
@@ -20,14 +15,8 @@ import {
   onDidChangeConfiguration,
   onDidChangeDictionaries,
 } from '../utils/cacheInvalidation';
-import { extractScriptContent } from '../utils/extractScript';
-import { findDynamicAccessParent } from '../utils/findDynamicAccessParent';
 import { findProjectRoot } from '../utils/findProjectRoot';
-import {
-  ALL_FIELDS_USED,
-  findCachedUsagesOfDictionary,
-  UNTRACKED_FIELDS,
-} from '../utils/findUsages';
+import { findCachedUsagesOfDictionary } from '../utils/findUsages';
 import {
   getCachedConfig,
   getCachedUnmergedDictionaries,
@@ -39,8 +28,6 @@ const DEBOUNCE_DELAY = 1000;
 
 /** Usage scans are reused this long between keystrokes. */
 const USAGE_SCAN_MAX_AGE = 5 * 1000;
-
-const JSON_EXTENSIONS = new Set(['.json', '.jsonc', '.json5']);
 
 const SUPPORTED_EXTENSIONS = new Set([
   '.ts',
@@ -74,82 +61,6 @@ const lineLabelDecorationType = window.createTextEditorDecorationType({
     margin: '0 0 0 1ch',
   },
 });
-
-type ContentField = { dottedKey: string; start: number; end: number };
-
-const isObjectProperty = (node: OxcNode): boolean =>
-  node['type'] === 'Property' || node['type'] === 'ObjectProperty';
-
-const getObjectProperties = (objectNode: OxcNode): OxcNode[] =>
-  ((objectNode['properties'] as OxcNode[] | undefined) ?? []).filter(
-    isObjectProperty
-  );
-
-/**
- * Every field declared in a `content` object literal, nested ones as dotted
- * keys. `t({ … })` translation maps are leaves, not nested fields.
- */
-const collectContentFields = (
-  objectNode: OxcNode,
-  parentKey = ''
-): ContentField[] =>
-  getObjectProperties(objectNode).flatMap((property) => {
-    const keyNode = property['key'] as OxcNode;
-    const name = getPropertyKeyName(keyNode) ?? '';
-    const dottedKey = parentKey ? `${parentKey}.${name}` : name;
-    const value = property['value'] as OxcNode | undefined;
-    const field = {
-      dottedKey,
-      start: nodeStart(keyNode),
-      end: nodeEnd(keyNode),
-    };
-
-    return value?.['type'] === 'ObjectExpression'
-      ? [field, ...collectContentFields(value, dottedKey)]
-      : [field];
-  });
-
-/** The `content` object literal of the dictionary declared in `program`. */
-const findContentObject = (program: OxcNode): OxcNode | null => {
-  let contentObject: OxcNode | null = null;
-
-  walkAst(program, (node) => {
-    // Prune everything once found
-    if (contentObject) return true;
-
-    if (node['type'] !== 'ObjectExpression') return false;
-
-    const properties = getObjectProperties(node);
-    const findProperty = (name: string) =>
-      properties.find(
-        (property) =>
-          getPropertyKeyName(property['key'] as OxcNode | undefined) === name
-      );
-    const contentProperty = findProperty('content');
-    const contentValue = contentProperty?.['value'] as OxcNode | undefined;
-
-    if (findProperty('key') && contentValue?.['type'] === 'ObjectExpression') {
-      contentObject = contentValue;
-    }
-
-    return false;
-  });
-
-  return contentObject;
-};
-
-/**
- * Content fields of a content declaration file — a JS/TS object literal or a
- * JSON file — with the span of each key.
- */
-const getContentFields = (text: string, extension: string): ContentField[] => {
-  if (JSON_EXTENSIONS.has(extension)) return collectJsonContentFields(text);
-
-  const program = parseText(extractScriptContent(text, extension));
-  const contentObject = program ? findContentObject(program) : null;
-
-  return contentObject ? collectContentFields(contentObject) : [];
-};
 
 /** End-of-line label for another declaration of the same dictionary. */
 const getDuplicateLabel = async (
@@ -290,41 +201,27 @@ const updateUnusedDecorations = async (editor: TextEditor) => {
       markUnused(keyRange, 'This dictionary is never used in the project');
     }
   } else {
-    const usedKeys = new Set(usages.flatMap((usage) => [...usage.keysUsed]));
-    const hasUntrackedUsage = usedKeys.has(UNTRACKED_FIELDS);
-    const dynamicParentKeys = new Set(
-      usages.flatMap((usage) => [...usage.dynamicAccessLocations.keys()])
-    );
+    for (const { field, reason } of findUnreadContentFields(
+      collectContentFieldSpans(text, extension),
+      usages
+    )) {
+      const fieldRange = new Range(
+        document.positionAt(field.start),
+        document.positionAt(field.end)
+      );
 
-    if (!usedKeys.has(ALL_FIELDS_USED)) {
-      for (const { dottedKey, start, end } of getContentFields(
-        text,
-        extension
-      )) {
-        if (usedKeys.has(dottedKey)) continue;
-
-        const fieldRange = new Range(
-          document.positionAt(start),
-          document.positionAt(end)
+      if (reason.kind === 'dynamic') {
+        markUnclear(
+          fieldRange,
+          `Property '${field.dottedKey}' may be used: ${reason.parentKey ? `'${reason.parentKey}'` : 'the content'} is read with a runtime key`
         );
-        const dynamicParentKey = findDynamicAccessParent(
-          dottedKey,
-          dynamicParentKeys
+      } else if (reason.kind === 'untracked') {
+        markUnclear(
+          fieldRange,
+          `Property '${field.dottedKey}' may be used: the dictionary is read where its fields cannot be traced`
         );
-
-        if (dynamicParentKey !== null) {
-          markUnclear(
-            fieldRange,
-            `Property '${dottedKey}' may be used: ${dynamicParentKey ? `'${dynamicParentKey}'` : 'the content'} is read with a runtime key`
-          );
-        } else if (hasUntrackedUsage) {
-          markUnclear(
-            fieldRange,
-            `Property '${dottedKey}' may be used: the dictionary is read where its fields cannot be traced`
-          );
-        } else {
-          markUnused(fieldRange, `Property '${dottedKey}' is unused`);
-        }
+      } else {
+        markUnused(fieldRange, `Property '${field.dottedKey}' is unused`);
       }
     }
   }
