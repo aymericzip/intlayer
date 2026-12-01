@@ -45,6 +45,7 @@ O **servidor de linguagem do Intlayer** é uma implementação do [Language Serv
 | **Autocompletar**                  | `"` `'` `` ` `` `.`  | Sugerir as chaves de dicionário declaradas dentro de um getter, e os campos de conteúdo após `.` ou em desestruturação |
 | **Diagnósticos**                   | automático           | Avisar quando uma chave não está declarada em nenhum arquivo de conteúdo                                               |
 | **Pré-visualização de valores**    | automático           | Mostrar o valor de cada campo na locale padrão no fim da linha                                                         |
+| **Conteúdo não utilizado**         | automático           | Esmaecer os dicionários e campos que nenhum componente lê                                                              |
 
 Vale a pena conhecer alguns comportamentos adicionais:
 

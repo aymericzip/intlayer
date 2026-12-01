@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 9.9.4
     date: 2026-11-30
-    changes: "Zed 설정 수정"
+    changes: "Zed 설정 수정, 값 미리보기 및 Vue, Svelte, Astro 지원 추가"
   - version: 9.1.3
     date: 2026-08-10
     changes: "참조 찾기, 호버, 자동 완성, 진단 추가"
@@ -37,18 +37,22 @@ author: aymericzip
 
 ## 기능
 
-| 기능               | 단축키              | 설명                                                                            |
-| ------------------ | ------------------- | ------------------------------------------------------------------------------- |
-| **정의로 이동**    | `F12` / `Cmd+클릭`  | 사전 키 또는 필드 사용처에서 콘텐츠 파일의 선언으로 이동합니다                  |
-| **모든 참조 찾기** | `Shift+F12`         | 콘텐츠 파일에서 해당 키나 필드를 사용하는 모든 호출 지점을 나열합니다           |
-| **호버**           | 커서 올리기         | 파일을 벗어나지 않고 사전의 필드나 필드의 번역 값을 미리 봅니다                 |
-| **자동 완성**      | `"` `'` `` ` `` `.` | 게터 안에서 선언된 사전 키를, `.` 뒤나 구조 분해에서는 콘텐츠 필드를 제안합니다 |
-| **진단**           | 자동                | 어떤 콘텐츠 파일에도 선언되지 않은 키를 경고합니다                              |
+| 기능                     | 단축키              | 설명                                                                            |
+| ------------------------ | ------------------- | ------------------------------------------------------------------------------- |
+| **정의로 이동**          | `F12` / `Cmd+클릭`  | 사전 키 또는 필드 사용처에서 콘텐츠 파일의 선언으로 이동합니다                  |
+| **모든 참조 찾기**       | `Shift+F12`         | 콘텐츠 파일에서 해당 키나 필드를 사용하는 모든 호출 지점을 나열합니다           |
+| **호버**                 | 커서 올리기         | 파일을 벗어나지 않고 사전의 필드나 필드의 번역 값을 미리 봅니다                 |
+| **자동 완성**            | `"` `'` `` ` `` `.` | 게터 안에서 선언된 사전 키를, `.` 뒤나 구조 분해에서는 콘텐츠 필드를 제안합니다 |
+| **진단**                 | 자동                | 어떤 콘텐츠 파일에도 선언되지 않은 키를 경고합니다                              |
+| **값 미리보기**          | 자동                | 각 필드의 기본 로케일 값을 줄 끝에 표시합니다                                   |
+| **사용되지 않는 콘텐츠** | 자동                | 어떤 컴포넌트도 읽지 않는 사전과 필드를 흐리게 표시합니다                       |
 
-알아 두면 좋은 동작이 두 가지 더 있습니다.
+알아 두면 좋은 동작이 몇 가지 더 있습니다.
 
 - **병합된 사전**: 여러 콘텐츠 파일에 나뉜 키는 파일마다 하나씩 결과를 반환하므로 모든 선언으로 이동할 수 있습니다.
 - **모노레포 지원**: 서버는 각 파일에서 _가장 가까운_ `intlayer.config.*`를 해석하므로, 한 워크스페이스의 여러 프로젝트가 각자의 사전을 갖습니다.
+- **양방향**: 콘텐츠 파일에서는 정의로 이동이 해당 키나 필드를 사용하는 컴포넌트를 나열합니다.
+- **Vue, Svelte, Astro**: 싱글 파일 컴포넌트는 script 블록을 통해 분석됩니다.
 
 ### 지원되는 호출
 
@@ -140,23 +144,21 @@ Zed는 Zed 자체나 확장 프로그램이 등록한 언어 서버만 실행합
 
 Zed의 Extensions 페이지에서 **Intlayer**를 설치하세요. 그곳에 게시되기 전까지는 `zed: install dev extension`으로 [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension)을 설치하세요. dev 설치는 확장 프로그램을 컴파일하므로 [rustup](https://rustup.rs)으로 설치한 Rust와 `wasm32-wasip2` 타깃이 필요합니다(`rustup target add wasm32-wasip2`).
 
-확장 프로그램은 npm에서 `@intlayer/lsp`를 설치하고 최신 상태로 유지하며, Zed 자체 Node.js 바이너리로 실행합니다. 그런 다음 각 언어에 서버를 추가하세요.
+확장 프로그램은 npm에서 `@intlayer/lsp`를 설치하고 최신 상태로 유지하며, Zed 자체 Node.js 바이너리로 Zed의 다른 언어 서버와 함께 실행합니다. 별도 설정은 필요 없습니다. 코드에서 필드 값을 보려면 인레이 힌트를 켜세요.
 
 ```json fileName="~/.config/zed/settings.json"
 {
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
-    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
   }
 }
 ```
 
-`language_servers`에서 `intlayer-lsp`를 **맨 앞**에 두세요. Zed는 Go-to-Definition과 Find References 요청을 이를 지원하는 첫 번째 서버로 보냅니다([Zed 문서](https://zed.dev/docs/configuring-languages#choosing-language-servers), [소스 코드](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). TypeScript 서버가 맨 앞에 있으면 탐색이 아무 동작도 하지 않지만, 자동 완성과 진단은 Zed가 모든 서버에서 수집하므로 계속 작동합니다. `"..."` 자리 표시자는 Zed의 다른 언어 서버를 Intlayer 서버 뒤에 유지합니다.
+`show_type_hints`와 `show_parameter_hints`는 모든 언어 서버에 적용됩니다. `false`로 설정하면 TypeScript의 타입 및 매개변수 힌트는 숨겨지고 Intlayer 값은 유지됩니다.
+
+확장 프로그램은 Intlayer [MCP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)도 등록하므로 Zed의 에이전트가 Intlayer 문서를 읽고 CLI를 실행할 수 있습니다. Agent Panel 설정에서 켜세요.
 
 로컬 checkout 같은 다른 빌드의 서버를 실행하려면 `lsp.intlayer-lsp.binary`를 설정하세요. 그러면 확장 프로그램은 npm 패키지 대신 해당 명령을 실행합니다. `arguments`의 기본값은 `["--stdio"]`입니다.
 
@@ -289,13 +291,14 @@ LSP를 지원하는 모든 에디터에서 `@intlayer/lsp`를 실행할 수 있�
 
 ## 문제 해결
 
-| 증상                                        | 가능한 원인               | 해결                                                                 |
-| ------------------------------------------- | ------------------------- | -------------------------------------------------------------------- |
-| 아무 일도 일어나지 않음                     | 서버가 실행되지 않음      | `@intlayer/lsp`가 설치되어 있고 에디터가 이를 실행하는지 확인하세요  |
-| 에디터에서는 되지만 Claude Code에서는 안 됨 | 세션 도중에 플러그인 설치 | Claude Code를 재시작하세요, 언어 서버는 시작 시 로드됩니다           |
-| 키의 정의를 찾지 못함                       | 사전이 빌드되지 않음      | `npx intlayer build`를 실행하거나 개발 서버를 시작하세요             |
-| 모든 키가 미선언으로 보고됨                 | 설정이 해석되지 않음      | 프로젝트 루트에 `intlayer.config.ts`(또는 `.js`)가 있는지 확인하세요 |
-| 모노레포에서 잘못된 프로젝트가 사용됨       | 패키지별 설정 누락        | 자체 콘텐츠를 선언하는 각 패키지에 `intlayer.config.*`를 추가하세요  |
-| 시작 시 서버가 충돌함                       | Node.js 버전이 너무 낮음  | Node.js 14.18 이상이 필요합니다                                      |
+| 증상                                        | 가능한 원인                        | 해결                                                                 |
+| ------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
+| 아무 일도 일어나지 않음                     | 서버가 실행되지 않음               | `@intlayer/lsp`가 설치되어 있고 에디터가 이를 실행하는지 확인하세요  |
+| 에디터에서는 되지만 Claude Code에서는 안 됨 | 세션 도중에 플러그인 설치          | Claude Code를 재시작하세요, 언어 서버는 시작 시 로드됩니다           |
+| 키의 정의를 찾지 못함                       | 사전이 빌드되지 않음               | `npx intlayer build`를 실행하거나 개발 서버를 시작하세요             |
+| 모든 키가 미선언으로 보고됨                 | 설정이 해석되지 않음               | 프로젝트 루트에 `intlayer.config.ts`(또는 `.js`)가 있는지 확인하세요 |
+| 모노레포에서 잘못된 프로젝트가 사용됨       | 패키지별 설정 누락                 | 자체 콘텐츠를 선언하는 각 패키지에 `intlayer.config.*`를 추가하세요  |
+| 시작 시 서버가 충돌함                       | Node.js 버전이 너무 낮음           | Node.js 14.18 이상이 필요합니다                                      |
+| Zed에서 값 미리보기가 보이지 않음           | 인레이 힌트가 기본적으로 꺼져 있음 | `inlay_hints.enabled`를 `true`로 설정하세요                          |
 
 VS Code에서 서버는 **보기 → 출력 → "Intlayer LSP"**에 로그를 남깁니다. 어떤 설정이 해석되었고 사전이 몇 개 발견되었는지 확인하는 데 유용합니다.

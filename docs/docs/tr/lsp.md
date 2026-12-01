@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 9.9.4
     date: 2026-11-30
-    changes: "Zed kurulumu düzeltildi"
+    changes: "Zed kurulumu düzeltildi, değer önizlemesi ve Vue, Svelte ve Astro desteği eklendi"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Referans arama, imleçle önizleme, otomatik tamamlama ve tanılama eklendi"
@@ -44,11 +44,15 @@ author: aymericzip
 | **İmleçle önizleme**     | imleci üzerine getirin | Bir sözlüğün alanlarını veya bir alanın çevrilmiş değerini dosyadan çıkmadan gösterir                           |
 | **Otomatik tamamlama**   | `"` `'` `` ` `` `.`    | Bir getter içinde bildirilmiş sözlük anahtarlarını, `.` sonrasında veya yapı bozumunda içerik alanlarını önerir |
 | **Tanılama**             | otomatik               | Bir anahtar hiçbir içerik dosyasında bildirilmemişse uyarır                                                     |
+| **Değer önizlemesi**     | otomatik               | Her alanın varsayılan locale’deki değerini satır sonunda gösterir                                               |
+| **Kullanılmayan içerik** | otomatik               | Hiçbir bileşenin okumadığı sözlükleri ve alanları soluk gösterir                                                |
 
-Bilinmeye değer iki ek davranış vardır:
+Bilinmesi gereken birkaç ek davranış daha var:
 
 - **Birleştirilmiş sözlükler**: birkaç içerik dosyasına bölünmüş bir anahtar, dosya başına bir sonuç döndürür; böylece her bildirime gidebilirsiniz.
 - **Monorepo uyumlu**: sunucu her dosyaya _en yakın_ `intlayer.config.*` dosyasını çözer; böylece tek bir çalışma alanındaki birden çok proje kendi sözlüklerine sahip olur.
+- **İki yönde**: bir içerik dosyasında Go-to-Definition, anahtarı veya alanı kullanan bileşenleri listeler.
+- **Vue, Svelte ve Astro**: single-file component’ler script blokları üzerinden analiz edilir.
 
 ### Desteklenen çağrılar
 
@@ -140,23 +144,21 @@ Zed yalnızca Zed’in kendisinin veya bir eklentinin kaydettiği dil sunucular�
 
 **Intlayer**’ı Zed Extensions sayfasından yükleyin. Orada yayımlanana kadar [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) klasörünü `zed: install dev extension` ile yükleyin. Dev kurulumu eklentiyi derler, bu nedenle [rustup](https://rustup.rs) ile kurulmuş ve `wasm32-wasip2` target’ı eklenmiş Rust gerekir (`rustup target add wasm32-wasip2`).
 
-Eklenti `@intlayer/lsp` paketini npm’den yükler, güncel tutar ve Zed’in kendi Node.js binary’si ile başlatır. Ardından sunucuyu her dile ekleyin:
+Eklenti `@intlayer/lsp` paketini npm’den yükler, güncel tutar ve Zed’in kendi Node.js binary’si ile Zed’in diğer dil sunucularının yanında başlatır: herhangi bir ayar gerekmez. Alan değerlerini kodun içinde görmek için inlay hint’leri açın:
 
 ```json fileName="~/.config/zed/settings.json"
 {
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
-    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
   }
 }
 ```
 
-`intlayer-lsp`’yi `language_servers` içinde **ilk sıraya** koyun. Zed, Go-to-Definition ve Find References isteklerini bunları destekleyen ilk sunucuya gönderir ([Zed dokümantasyonu](https://zed.dev/docs/configuring-languages#choosing-language-servers), [kaynak kod](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). TypeScript sunucusu ilk sıradaysa gezinme hiçbir şey yapmaz, ancak otomatik tamamlama ve tanılamalar çalışmaya devam eder, çünkü Zed bunları tüm sunuculardan toplar. `"..."` yer tutucusu, Zed’in diğer dil sunucularını Intlayer’ınkinden sonra korur.
+`show_type_hints` ve `show_parameter_hints` tüm dil sunucuları için geçerlidir. Bunları `false` yapmak TypeScript’in tür ve parametre hint’lerini gizler ve Intlayer değerlerini korur.
+
+Eklenti ayrıca Intlayer [MCP sunucusunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) kaydeder, böylece Zed’in agent’ı Intlayer dokümantasyonunu okuyabilir ve CLI’ı çalıştırabilir. Agent Panel ayarlarından etkinleştirin.
 
 Sunucunun başka bir build’ini, örneğin yerel bir checkout’u çalıştırmak için `lsp.intlayer-lsp.binary` ayarlayın. Eklenti bu durumda npm paketi yerine o komutu başlatır; `arguments` varsayılan olarak `["--stdio"]` değerini alır:
 
@@ -289,13 +291,14 @@ Bir istek geldiğinde sunucu belgeyi ([oxc](https://oxc.rs/) ile) ayrıştırır
 
 ## Sorun giderme
 
-| Belirti                                       | Olası neden                      | Çözüm                                                                     |
-| --------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
-| Hiçbir şey olmuyor                            | Sunucu çalışmıyor                | `@intlayer/lsp` kurulu mu ve editörünüz onu başlatıyor mu kontrol edin    |
-| Editörde çalışıyor, Claude Code’da çalışmıyor | Eklenti oturum ortasında kuruldu | Claude Code’u yeniden başlatın, dil sunucuları başlangıçta yüklenir       |
-| Bir anahtar için tanım bulunamıyor            | Sözlükler derlenmemiş            | `npx intlayer build` çalıştırın veya geliştirme sunucunuzu başlatın       |
-| Her anahtar bildirilmemiş olarak raporlanıyor | Yapılandırma çözülemedi          | Proje kökünüzde bir `intlayer.config.ts` (veya `.js`) olduğunu doğrulayın |
-| Monorepo’da yanlış proje kullanılıyor         | Paket başına yapılandırma eksik  | Kendi içeriğini bildiren her pakete bir `intlayer.config.*` ekleyin       |
-| Sunucu başlangıçta çöküyor                    | Node.js sürümü çok eski          | Node.js ≥ 14.18 gerektirir                                                |
+| Belirti                                       | Olası neden                                | Çözüm                                                                     |
+| --------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
+| Hiçbir şey olmuyor                            | Sunucu çalışmıyor                          | `@intlayer/lsp` kurulu mu ve editörünüz onu başlatıyor mu kontrol edin    |
+| Editörde çalışıyor, Claude Code’da çalışmıyor | Eklenti oturum ortasında kuruldu           | Claude Code’u yeniden başlatın, dil sunucuları başlangıçta yüklenir       |
+| Bir anahtar için tanım bulunamıyor            | Sözlükler derlenmemiş                      | `npx intlayer build` çalıştırın veya geliştirme sunucunuzu başlatın       |
+| Her anahtar bildirilmemiş olarak raporlanıyor | Yapılandırma çözülemedi                    | Proje kökünüzde bir `intlayer.config.ts` (veya `.js`) olduğunu doğrulayın |
+| Monorepo’da yanlış proje kullanılıyor         | Paket başına yapılandırma eksik            | Kendi içeriğini bildiren her pakete bir `intlayer.config.*` ekleyin       |
+| Sunucu başlangıçta çöküyor                    | Node.js sürümü çok eski                    | Node.js ≥ 14.18 gerektirir                                                |
+| Zed’de değer önizlemesi yok                   | Inlay hint’ler varsayılan olarak kapalıdır | `inlay_hints.enabled` değerini `true` yapın                               |
 
 VS Code’da sunucu **Görünüm → Çıktı → “Intlayer LSP”** altına log yazar, hangi yapılandırmanın çözüldüğünü ve kaç sözlük bulunduğunu doğrulamak için kullanışlıdır.

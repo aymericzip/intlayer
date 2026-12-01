@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 9.9.4
     date: 2026-11-30
-    changes: "Zed のセットアップを修正"
+    changes: "Zed のセットアップを修正し、値のプレビューと Vue、Svelte、Astro のサポートを追加"
   - version: 9.1.3
     date: 2026-08-10
     changes: "参照の検索、ホバー、自動補完、診断を追加"
@@ -44,11 +44,15 @@ author: aymericzip
 | **ホバー**             | カーソルを重ねる       | ファイルを離れずに、辞書のフィールドやフィールドの翻訳値をプレビューします                 |
 | **自動補完**           | `"` `'` `` ` `` `.`    | ゲッター内で宣言済みの辞書キーを、`.` の後や分割代入ではコンテンツフィールドを提案します   |
 | **診断**               | 自動                   | どのコンテンツファイルにも宣言されていないキーを警告します                                 |
+| **値のプレビュー**     | 自動                   | 各フィールドの既定ロケールの値を行末に表示します                                           |
+| **未使用のコンテンツ** | 自動                   | どのコンポーネントからも読まれない辞書とフィールドを薄く表示します                         |
 
-知っておくとよい挙動が 2 つあります。
+ほかにも知っておくとよい挙動がいくつかあります。
 
 - **マージされた辞書**：複数のコンテンツファイルに分割されたキーは、ファイルごとに 1 件の結果を返すため、すべての宣言へ移動できます。
 - **モノレポ対応**：サーバーは各ファイルに _最も近い_ `intlayer.config.*` を解決するため、1 つのワークスペース内の複数プロジェクトがそれぞれ独自の辞書を持てます。
+- **双方向**：コンテンツファイルでは、定義へ移動でそのキーやフィールドを使うコンポーネントが一覧表示されます。
+- **Vue、Svelte、Astro**：シングルファイルコンポーネントは script ブロックを通じて解析されます。
 
 ### サポートされる呼び出し
 
@@ -140,23 +144,21 @@ Zed は、Zed 自身または拡張機能が登録した言語サーバーしか
 
 Zed の Extensions ページから **Intlayer** をインストールしてください。公開されるまでは、`zed: install dev extension` で [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) をインストールします。dev インストールでは拡張機能をコンパイルするため、[rustup](https://rustup.rs) でインストールした Rust と `wasm32-wasip2` ターゲットが必要です（`rustup target add wasm32-wasip2`）。
 
-拡張機能は `@intlayer/lsp` を npm からインストールして最新の状態に保ち、Zed 自身の Node.js バイナリで起動します。続いて、各言語にサーバーを追加してください。
+拡張機能は `@intlayer/lsp` を npm からインストールして最新の状態に保ち、Zed 自身の Node.js バイナリで、Zed のほかの言語サーバーと並べて起動します。設定は不要です。フィールドの値をコード内に表示するには、インレイヒントを有効にします。
 
 ```json fileName="~/.config/zed/settings.json"
 {
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
-    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
   }
 }
 ```
 
-`language_servers` では `intlayer-lsp` を**先頭**に置いてください。Zed は Go-to-Definition と Find References を、それらをサポートする最初のサーバーに送ります（[Zed ドキュメント](https://zed.dev/docs/configuring-languages#choosing-language-servers)、[ソースコード](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)）。TypeScript のサーバーが先頭にあるとナビゲーションは何も起きませんが、補完と診断は Zed がすべてのサーバーから集めるため動作し続けます。`"..."` のプレースホルダーにより、Zed のその他の言語サーバーは Intlayer の後に維持されます。
+`show_type_hints` と `show_parameter_hints` はすべての言語サーバーに適用されます。`false` にすると TypeScript の型ヒントとパラメーターヒントが非表示になり、Intlayer の値は残ります。
+
+拡張機能は Intlayer の [MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md) も登録するため、Zed のエージェントが Intlayer のドキュメントを読み、CLI を実行できます。Agent Panel の設定で有効にしてください。
 
 別のビルドのサーバー（ローカルの checkout など）を実行するには、`lsp.intlayer-lsp.binary` を設定します。拡張機能は npm パッケージの代わりにそのコマンドを起動します。`arguments` の既定値は `["--stdio"]` です。
 
@@ -297,5 +299,6 @@ LSP に対応したエディターであれば `@intlayer/lsp` を実行でき�
 | すべてのキーが未宣言として報告される          | 設定が解決されていない             | プロジェクトルートに `intlayer.config.ts`（または `.js`）があるか確認してください |
 | モノレポで誤ったプロジェクトが使われる        | パッケージごとの設定がない         | 独自のコンテンツを宣言する各パッケージに `intlayer.config.*` を追加してください   |
 | 起動時にサーバーがクラッシュする              | Node.js のバージョンが古すぎる     | Node.js 14.18 以上が必要です                                                      |
+| Zed で値のプレビューが表示されない            | インレイヒントが既定で無効         | `inlay_hints.enabled` を `true` に設定します                                      |
 
 VS Code では、サーバーは **表示 → 出力 →「Intlayer LSP」** にログを出力します。どの設定が解決され、辞書がいくつ見つかったかを確認するのに役立ちます。

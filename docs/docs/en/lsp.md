@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 9.9.4
     date: 2026-11-30
-    changes: "Fix Zed setup"
+    changes: "Fix Zed setup, add value hints and Vue, Svelte and Astro support"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Add Find References, hover, autocompletion and diagnostics"
@@ -44,11 +44,15 @@ The **Intlayer Language Server** is a [Language Server Protocol (LSP)](https://m
 | **Hover**               | hover the cursor    | Preview a dictionary's fields, or a field's translated value, without leaving the file             |
 | **Autocompletion**      | `"` `'` `` ` `` `.` | Suggest declared dictionary keys inside a getter, and content fields after `.` or in destructuring |
 | **Diagnostics**         | automatic           | Warn when a key is not declared in any content file                                                |
+| **Value hints**         | automatic           | Show each field's value in the default locale at the end of the line                               |
+| **Unused content**      | automatic           | Fade the dictionaries and fields no component reads                                                |
 
-Two extra behaviours are worth knowing:
+A few extra behaviours are worth knowing:
 
 - **Merged dictionaries**: a key split across several content files returns one result per file, so you can navigate to every declaration.
 - **Monorepo-aware**: the server resolves the _closest_ `intlayer.config.*` to each file, so several projects in one workspace each get their own dictionaries.
+- **Both directions**: in a content file, Go to Definition lists the components using the key or field.
+- **Vue, Svelte and Astro**: single-file components are analyzed through their script blocks.
 
 ### Supported calls
 
@@ -140,23 +144,21 @@ Zed starts only the language servers that Zed itself or an extension registers, 
 
 Install **Intlayer** from the Zed Extensions page. Until it is published there, install [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) with `zed: install dev extension`. A dev install compiles the extension, so it needs Rust installed via [rustup](https://rustup.rs) with the `wasm32-wasip2` target (`rustup target add wasm32-wasip2`).
 
-The extension installs `@intlayer/lsp` from npm, keeps it up to date and starts it with Zed's own Node.js binary. Then add the server to each language:
+The extension installs `@intlayer/lsp` from npm, keeps it up to date and starts it with Zed's own Node.js binary, next to Zed's other language servers: no setting is needed. To see field values inline, turn on inlay hints:
 
 ```json fileName="~/.config/zed/settings.json"
 {
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
-    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
   }
 }
 ```
 
-Put `intlayer-lsp` **first** in `language_servers`. Zed sends go-to-definition and find references to the first server that supports them ([Zed docs](https://zed.dev/docs/configuring-languages#choosing-language-servers), [source](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)). With TypeScript's server first, navigation does nothing, while completion and diagnostics still work because Zed collects those from every server. The `"..."` placeholder keeps Zed's other language servers after the Intlayer one.
+`show_type_hints` and `show_parameter_hints` apply to every language server. Setting them to `false` hides TypeScript's type and parameter hints and keeps the Intlayer values.
+
+The extension also registers the Intlayer [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md), so Zed's agent can read the Intlayer docs and run the CLI. Turn it on in the Agent Panel settings.
 
 To run another build of the server, such as a local checkout, set `lsp.intlayer-lsp.binary`. The extension then starts that command instead of the npm package; `arguments` defaults to `["--stdio"]`:
 
@@ -289,13 +291,14 @@ On a request, the server parses the document (via [oxc](https://oxc.rs/)) and in
 
 ## Troubleshooting
 
-| Symptom                                 | Likely cause                 | Fix                                                                      |
-| --------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| Nothing happens at all                  | Server not running           | Check `@intlayer/lsp` is installed and your editor is launching it       |
-| Works in the editor, not in Claude Code | Plugin installed mid-session | Restart Claude Code, language servers load at startup                    |
-| No definitions found for a key          | Dictionaries not built       | Run `npx intlayer build`, or start your dev server                       |
-| Every key reported as undeclared        | Config not resolved          | Verify an `intlayer.config.ts` (or `.js`) exists at your project root    |
-| Wrong project used in a monorepo        | Missing per-package config   | Add an `intlayer.config.*` to each package that declares its own content |
-| Server crashes on start                 | Node.js version too old      | Requires Node.js ≥ 14.18                                                 |
+| Symptom                                 | Likely cause                   | Fix                                                                      |
+| --------------------------------------- | ------------------------------ | ------------------------------------------------------------------------ |
+| Nothing happens at all                  | Server not running             | Check `@intlayer/lsp` is installed and your editor is launching it       |
+| Works in the editor, not in Claude Code | Plugin installed mid-session   | Restart Claude Code, language servers load at startup                    |
+| No definitions found for a key          | Dictionaries not built         | Run `npx intlayer build`, or start your dev server                       |
+| Every key reported as undeclared        | Config not resolved            | Verify an `intlayer.config.ts` (or `.js`) exists at your project root    |
+| Wrong project used in a monorepo        | Missing per-package config     | Add an `intlayer.config.*` to each package that declares its own content |
+| Server crashes on start                 | Node.js version too old        | Requires Node.js ≥ 14.18                                                 |
+| No value hints in Zed                   | Inlay hints are off by default | Set `inlay_hints.enabled` to `true`                                      |
 
 In VS Code, the server logs to **View → Output → "Intlayer LSP"**, useful to confirm which config was resolved and how many dictionaries were found.

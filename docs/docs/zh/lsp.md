@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 9.9.4
     date: 2026-11-30
-    changes: "修复 Zed 配置"
+    changes: "修复 Zed 配置，新增值预览以及 Vue、Svelte 和 Astro 支持"
   - version: 9.1.3
     date: 2026-08-10
     changes: "新增查找引用、悬停、自动补全与诊断"
@@ -44,11 +44,15 @@ author: aymericzip
 | **悬停**         | 将光标悬停其上      | 无需离开当前文件即可预览字典的字段，或某个字段的翻译值            |
 | **自动补全**     | `"` `'` `` ` `` `.` | 在 getter 内提示已声明的字典键，并在 `.` 之后或解构时提示内容字段 |
 | **诊断**         | 自动                | 当某个键未在任何内容文件中声明时发出警告                          |
+| **值预览**       | 自动                | 在行末显示每个字段在默认语言环境中的值                            |
+| **未使用的内容** | 自动                | 淡化显示没有任何组件读取的字典和字段                              |
 
-还有两个行为值得了解：
+还有几项值得了解的行为：
 
 - **合并字典**：分散在多个内容文件中的键会按文件各返回一个结果，因此你可以跳转到每一处声明。
 - **支持 monorepo**：服务器会解析距离每个文件_最近的_ `intlayer.config.*`，因此同一工作区中的多个项目各自拥有独立的字典。
+- **双向导航**：在内容文件中，跳转到定义会列出使用该键或字段的组件。
+- **Vue、Svelte 和 Astro**：单文件组件通过其 script 块进行分析。
 
 ### 支持的调用
 
@@ -140,23 +144,21 @@ Zed 只会启动由 Zed 本身或扩展注册的语言服务器，因此 `@intla
 
 请从 Zed 的 Extensions 页面安装 **Intlayer**。在其发布之前，请使用 `zed: install dev extension` 安装 [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension)。dev 安装会编译扩展，因此需要通过 [rustup](https://rustup.rs) 安装 Rust 并添加 `wasm32-wasip2` target（`rustup target add wasm32-wasip2`）。
 
-该扩展会从 npm 安装 `@intlayer/lsp`，保持其为最新版本，并使用 Zed 自带的 Node.js 二进制文件启动它。然后将该服务器添加到每种语言：
+该扩展会从 npm 安装 `@intlayer/lsp`，保持其为最新版本，并使用 Zed 自带的 Node.js 二进制文件，与 Zed 的其他语言服务器一同启动它，无需任何设置。若要在代码中直接看到字段值，请开启 inlay hints：
 
 ```json fileName="~/.config/zed/settings.json"
 {
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "JSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] },
-    "Astro": { "language_servers": ["intlayer-lsp", "..."] }
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
   }
 }
 ```
 
-请将 `intlayer-lsp` 放在 `language_servers` 的**第一位**。Zed 会将 Go-to-Definition 和 Find References 请求发送给第一个支持它们的服务器（[Zed 文档](https://zed.dev/docs/configuring-languages#choosing-language-servers)，[源代码](https://github.com/zed-industries/zed/blob/42c776f3becac5f4f5f07643c8281accdf19b53e/crates/project/src/lsp_store.rs#L6273-L6298)）。如果 TypeScript 服务器排在第一位，导航将没有任何反应，而自动补全和诊断仍然有效，因为 Zed 会从所有服务器收集这些结果。`"..."` 占位符会将 Zed 的其他语言服务器保留在 Intlayer 服务器之后。
+`show_type_hints` 和 `show_parameter_hints` 对所有语言服务器生效。将它们设为 `false` 会隐藏 TypeScript 的类型和参数提示，同时保留 Intlayer 的值。
+
+该扩展还会注册 Intlayer [MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)，让 Zed 的 agent 可以阅读 Intlayer 文档并运行 CLI。请在 Agent Panel 设置中启用它。
 
 要运行服务器的其他构建（例如本地 checkout），请设置 `lsp.intlayer-lsp.binary`。扩展随后会启动该命令而不是 npm 包；`arguments` 默认为 `["--stdio"]`：
 
@@ -289,13 +291,14 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## 故障排查
 
-| 现象                                    | 可能原因           | 解决办法                                               |
-| --------------------------------------- | ------------------ | ------------------------------------------------------ |
-| 完全没有反应                            | 服务器未运行       | 检查是否已安装 `@intlayer/lsp`，以及编辑器是否会启动它 |
-| 在编辑器中可用，在 Claude Code 中不可用 | 会话中途安装了插件 | 重启 Claude Code，语言服务器在启动时加载               |
-| 找不到某个键的定义                      | 字典尚未构建       | 运行 `npx intlayer build`，或启动开发服务器            |
-| 所有键都被报告为未声明                  | 配置未解析         | 确认项目根目录存在 `intlayer.config.ts`（或 `.js`）    |
-| 在 monorepo 中使用了错误的项目          | 缺少各自的包级配置 | 为每个声明自有内容的包添加 `intlayer.config.*`         |
-| 服务器启动时崩溃                        | Node.js 版本过低   | 需要 Node.js ≥ 14.18                                   |
+| 现象                                    | 可能原因             | 解决办法                                               |
+| --------------------------------------- | -------------------- | ------------------------------------------------------ |
+| 完全没有反应                            | 服务器未运行         | 检查是否已安装 `@intlayer/lsp`，以及编辑器是否会启动它 |
+| 在编辑器中可用，在 Claude Code 中不可用 | 会话中途安装了插件   | 重启 Claude Code，语言服务器在启动时加载               |
+| 找不到某个键的定义                      | 字典尚未构建         | 运行 `npx intlayer build`，或启动开发服务器            |
+| 所有键都被报告为未声明                  | 配置未解析           | 确认项目根目录存在 `intlayer.config.ts`（或 `.js`）    |
+| 在 monorepo 中使用了错误的项目          | 缺少各自的包级配置   | 为每个声明自有内容的包添加 `intlayer.config.*`         |
+| 服务器启动时崩溃                        | Node.js 版本过低     | 需要 Node.js ≥ 14.18                                   |
+| Zed 中没有值预览                        | Inlay hints 默认关闭 | 将 `inlay_hints.enabled` 设为 `true`                   |
 
 在 VS Code 中，服务器会将日志输出到 **查看 → 输出 → “Intlayer LSP”**，便于确认解析到的是哪份配置以及找到了多少字典。
