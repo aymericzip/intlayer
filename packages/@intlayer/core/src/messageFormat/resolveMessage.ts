@@ -534,38 +534,152 @@ export type TaggedMessageToken =
   | { tag: string; children: TaggedMessageToken[] };
 
 /**
+ * Stand-ins for `<` and `>` (Unicode private-use characters) inside
+ * interpolated values. See {@link shieldTagMarkup}.
+ */
+const SHIELDED_LESS_THAN = '\uE000';
+const SHIELDED_GREATER_THAN = '\uE001';
+const SHIELDED_MARKUP_PATTERN = /[\uE000\uE001]/g;
+
+/**
+ * Hides `<` and `>` in a value (every string, deeply for plain objects and
+ * arrays) so that, once interpolated, it cannot form a tag for
+ * {@link parseTaggedMessage}, which restores them in its text tokens.
+ *
+ * Interpolate shielded values whenever the message is parsed for tags after
+ * interpolation: a value then renders as text, as with the upstream libraries
+ * that parse tags first. React elements and class instances are kept as is.
+ */
+export const shieldTagMarkup = <T>(value: T): T => {
+  if (typeof value === 'string') {
+    return value
+      .replaceAll('<', SHIELDED_LESS_THAN)
+      .replaceAll('>', SHIELDED_GREATER_THAN) as T;
+  }
+
+  if (Array.isArray(value)) return value.map(shieldTagMarkup) as T;
+
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    !('$$typeof' in value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    return Object.fromEntries(
+      Object.entries(value).map(([name, entry]) => [
+        name,
+        shieldTagMarkup(entry),
+      ])
+    ) as T;
+  }
+
+  return value;
+};
+
+/** Restores the `<` / `>` hidden by {@link shieldTagMarkup}. */
+export const restoreTagMarkup = (text: string): string =>
+  text.replace(SHIELDED_MARKUP_PATTERN, (character) =>
+    character === SHIELDED_LESS_THAN ? '<' : '>'
+  );
+
+/** Opening (`<b>`, `<a href="…">`), closing (`</b>`) or self-closing (`<br/>`) tag. */
+const TAG_PATTERN = /<(\/?)([\w-]+)[^<>]*?(\/?)>/g;
+
+/** A tag opened but not yet closed while tokenizing. */
+type OpenTag = {
+  tag: string;
+  /** The opening tag as written, restored as text if it is never closed. */
+  source: string;
+  children: TaggedMessageToken[];
+};
+
+/** Appends text to a token list, merging it into a trailing text token. */
+const appendText = (tokens: TaggedMessageToken[], rawText: string): void => {
+  if (!rawText) return;
+  const text = restoreTagMarkup(rawText);
+
+  const lastIndex = tokens.length - 1;
+  const lastToken = tokens[lastIndex];
+
+  if (typeof lastToken === 'string') tokens[lastIndex] = lastToken + text;
+  else tokens.push(text);
+};
+
+/**
  * Tokenizes a message containing XML-like tags (`'Visit <link>the docs</link>'`,
  * `'hello <1>{{name}}</1>'`, `'line<br/>break'`) into a token tree.
+ *
+ * Tags nest, including tags of the same name (`'<1>a <1>b</1></1>'`, the
+ * react-i18next numbered-tag shape). A tag that is never closed, or a closing
+ * tag without an opening one, stays as text. Values interpolated through
+ * {@link shieldTagMarkup} come back as plain text.
  *
  * Used by rich-text renderers (`t.rich`, `<Trans components>`,
  * `<i18n-t>` slots) to map tags to framework elements.
  */
 export const parseTaggedMessage = (message: string): TaggedMessageToken[] => {
-  const tokens: TaggedMessageToken[] = [];
-  const tagRegex = /<([\w-]+)\s*\/>|<([\w-]+)[^>]*>([\s\S]*?)<\/\2>/g;
+  const rootTokens: TaggedMessageToken[] = [];
+  const openTags: OpenTag[] = [];
+
+  const getCurrentTokens = (): TaggedMessageToken[] =>
+    openTags[openTags.length - 1]?.children ?? rootTokens;
+
+  /** Pops the innermost open tag; unclosed, it is written back as text. */
+  const popOpenTag = (isClosed: boolean): void => {
+    const openTag = openTags.pop() as OpenTag;
+    const parentTokens = getCurrentTokens();
+
+    if (isClosed) {
+      parentTokens.push({ tag: openTag.tag, children: openTag.children });
+      return;
+    }
+
+    appendText(parentTokens, openTag.source);
+    for (const child of openTag.children) {
+      if (typeof child === 'string') appendText(parentTokens, child);
+      else parentTokens.push(child);
+    }
+  };
+
   let lastIndex = 0;
-  let match = tagRegex.exec(message);
 
-  while (match !== null) {
-    if (match.index > lastIndex) {
-      tokens.push(message.slice(lastIndex, match.index));
+  for (const match of message.matchAll(TAG_PATTERN)) {
+    const [source, closingSlash, tag, selfClosingSlash] = match as unknown as [
+      string,
+      string,
+      string,
+      string,
+    ];
+
+    appendText(getCurrentTokens(), message.slice(lastIndex, match.index));
+    lastIndex = match.index + source.length;
+
+    if (!closingSlash && selfClosingSlash) {
+      getCurrentTokens().push({ tag, children: [] });
+      continue;
     }
 
-    const [, selfClosingTag, tag, inner] = match;
-
-    if (selfClosingTag) {
-      tokens.push({ tag: selfClosingTag, children: [] });
-    } else if (tag) {
-      tokens.push({ tag, children: parseTaggedMessage(inner ?? '') });
+    if (!closingSlash) {
+      openTags.push({ tag, source, children: [] });
+      continue;
     }
 
-    lastIndex = match.index + match[0].length;
-    match = tagRegex.exec(message);
+    let openTagIndex = openTags.length - 1;
+    while (openTagIndex >= 0 && openTags[openTagIndex]?.tag !== tag) {
+      openTagIndex -= 1;
+    }
+
+    if (openTagIndex === -1) {
+      appendText(getCurrentTokens(), source);
+      continue;
+    }
+
+    while (openTags.length - 1 > openTagIndex) popOpenTag(false);
+    popOpenTag(true);
   }
 
-  if (lastIndex < message.length) {
-    tokens.push(message.slice(lastIndex));
-  }
+  appendText(getCurrentTokens(), message.slice(lastIndex));
+  while (openTags.length > 0) popOpenTag(false);
 
-  return tokens;
+  return rootTokens;
 };

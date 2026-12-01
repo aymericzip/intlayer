@@ -7,6 +7,8 @@ import {
   interpolateMessage,
   type MessageArgumentFormatters,
   parseTaggedMessage,
+  restoreTagMarkup,
+  shieldTagMarkup,
   resolveMessage,
   resolveMessageNode,
   resolveMessageNodeToString,
@@ -380,6 +382,31 @@ describe('parseTaggedMessage', () => {
     ]);
   });
 
+  it('should nest tags of the same name', () => {
+    expect(parseTaggedMessage('Hello <1>dear <1>John</1></1>!')).toEqual([
+      'Hello ',
+      { tag: '1', children: ['dear ', { tag: '1', children: ['John'] }] },
+      '!',
+    ]);
+  });
+
+  it('should drop attributes and accept self-closing tags with them', () => {
+    expect(parseTaggedMessage('<a href="/x">go</a><br class="y"/>')).toEqual([
+      { tag: 'a', children: ['go'] },
+      { tag: 'br', children: [] },
+    ]);
+  });
+
+  it('should keep unclosed and unmatched tags as text', () => {
+    expect(parseTaggedMessage('a <b>c')).toEqual(['a <b>c']);
+    expect(parseTaggedMessage('a </b> c')).toEqual(['a </b> c']);
+    expect(parseTaggedMessage('<b>x <i>y</b> z')).toEqual([
+      { tag: 'b', children: ['x <i>y'] },
+      ' z',
+    ]);
+    expect(parseTaggedMessage('1 < 2 > 0')).toEqual(['1 < 2 > 0']);
+  });
+
   it('should return a single text token for plain messages', () => {
     expect(parseTaggedMessage('plain text')).toEqual(['plain text']);
   });
@@ -442,5 +469,34 @@ describe('custom argument formatters', () => {
     expect(
       resolveIcu('Hi {name, upper}', { name: 'ada' }, 'en', formatters)
     ).toBe('Hi ADA');
+  });
+});
+
+describe('shieldTagMarkup', () => {
+  it('keeps interpolated markup out of the tag tree', () => {
+    const name = shieldTagMarkup('<b>x</b> & <0>y</0>');
+    const message = interpolateMessage('Hi {{name}}, <link>docs</link>', {
+      name,
+    });
+
+    expect(parseTaggedMessage(message)).toEqual([
+      'Hi <b>x</b> & <0>y</0>, ',
+      { tag: 'link', children: ['docs'] },
+    ]);
+  });
+
+  it('shields plain objects and arrays deeply, nothing else', () => {
+    const date = new Date(0);
+    const element = { $$typeof: Symbol.for('react.element'), props: {} };
+
+    expect(
+      shieldTagMarkup({ user: { name: '<i>' }, list: ['>'], count: 2 })
+    ).toEqual({ user: { name: '\uE000i\uE001' }, list: ['\uE001'], count: 2 });
+    expect(shieldTagMarkup(date)).toBe(date);
+    expect(shieldTagMarkup(element)).toBe(element);
+  });
+
+  it('round-trips through restoreTagMarkup', () => {
+    expect(restoreTagMarkup(shieldTagMarkup('a <b> c'))).toBe('a <b> c');
   });
 });
