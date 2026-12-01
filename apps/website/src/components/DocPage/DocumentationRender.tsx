@@ -277,7 +277,12 @@ const ListRenderer = (props: ComponentProps<'ul'>) => {
     return <TechGrid>{items.map(renderDocLinkItem)}</TechGrid>;
   }
 
-  return <ul {...props} className="flex flex-col gap-4" />;
+  return (
+    <ul
+      {...props}
+      className="flex list-disc flex-col gap-4 ps-5 marker:text-neutral/80"
+    />
+  );
 };
 
 const TocRenderer = (props: ComponentProps<typeof TableOfContents>) => {

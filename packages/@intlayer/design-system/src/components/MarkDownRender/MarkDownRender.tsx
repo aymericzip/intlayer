@@ -113,7 +113,7 @@ const BlockquoteRenderer = ({
 const UlRenderer = ({ className, ...props }: ComponentProps<'ul'>) => (
   <ul
     className={cn(
-      'mt-5 flex list-disc flex-col gap-3 ps-5 marker:text-neutral/80',
+      'mt-5 flex list-item flex-col gap-3 ps-5 marker:text-neutral/80',
       className
     )}
     {...props}
@@ -142,7 +142,7 @@ const ImgRenderer = ({
     loading="lazy"
     decoding="async"
     className={cn(
-      'max-h-[80vh] max-w-full rounded-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-lg',
+      'm-auto max-h-[65vh] max-w-full rounded-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-lg',
       className
     )}
     src={
