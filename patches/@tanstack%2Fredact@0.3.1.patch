@@ -1,3 +1,29 @@
+diff --git a/dist/dom/document-metadata.js b/dist/dom/document-metadata.js
+index 9d8e82bf80ab90ef92a8e7e82ff4e7cefdb20f40..bc45c10f085563342e7680683303d07edf6c914a 100644
+--- a/dist/dom/document-metadata.js
++++ b/dist/dom/document-metadata.js
+@@ -19,6 +19,12 @@ function documentMetadataParent(fiber) {
+   }
+   return fiber.r.c.head;
+ }
++// Patched (intlayer): scripts survive a container reset so they never run
++// twice, but a JSON-LD block is inert data the re-render recreates. Keeping it
++// duplicated every node after a hydration recovery: crawlers then merged the
++// copies sharing an `@id` into one item with repeated fields (e.g. two
++// `aggregateRating`s, "Review has multiple aggregate ratings").
++const isStructuredDataScript = (node) => node.localName === "script" && /^\s*application\/ld\+json\s*$/i.test(node.type);
+ function clearHostContainer(container) {
+   if (container.nodeType !== 9 && !DOCUMENT_SHELL_TAGS.test(container.localName)) {
+     container.textContent = "";
+@@ -28,7 +34,7 @@ function clearHostContainer(container) {
+     const node = container.childNodes[index], tag = node.localName;
+     if (DOCUMENT_SHELL_TAGS.test(tag))
+       clearHostContainer(node);
+-    else if (node.nodeType !== 10 && !/^(script|style)$/.test(tag) && !(tag === "link" && /^stylesheet$/i.test(node.rel)))
++    else if (node.nodeType !== 10 && (!/^(script|style)$/.test(tag) || isStructuredDataScript(node)) && !(tag === "link" && /^stylesheet$/i.test(node.rel)))
+       node.remove();
+   }
+ }
 diff --git a/dist/dom/features/context/full.js b/dist/dom/features/context/full.js
 index 460c2eb4f284717dc75cde98787a28360294d31c..fd855a9883c0969354099f4fbf1b76fb818549d4 100644
 --- a/dist/dom/features/context/full.js
