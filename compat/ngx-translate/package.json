@@ -82,8 +82,10 @@
     "vite-intlayer": "workspace:*"
   },
   "devDependencies": {
+    "@angular/common": "22.3.0",
     "@angular/compiler": "22.3.0",
     "@angular/core": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
     "@ngx-translate/core": "^18.1.0",
     "@types/node": "^26",
     "@utils/compat-api-parity": "workspace:*",
@@ -98,7 +100,8 @@
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "@angular/core": ">=17.0.0",
+    "@angular/common": ">=17.3.0",
+    "@angular/core": ">=17.3.0",
     "@ngx-translate/core": ">=18.0.0",
     "rxjs": ">=7.0.0",
     "vite": ">=4.0.0"

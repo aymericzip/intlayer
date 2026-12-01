@@ -1,4 +1,5 @@
 import type { Provider } from '@angular/core';
+import type { ITranslateService } from './translateService';
 
 export type Language = string;
 
@@ -17,21 +18,20 @@ export type TranslationObject = {
   [key: string]: Translation;
 };
 
-export type Translation =
+export type StrictTranslation =
   | string
-  | number
-  | boolean
-  | null
+  | StrictTranslation[]
   | TranslationObject
-  | Translation[];
-
-export type StrictTranslation = Exclude<Translation, null>;
-
+  | null
+  | undefined;
+export type Translation = StrictTranslation;
 export type InterpolatableTranslation =
   | string
   | InterpolateFunction
   | InterpolatableTranslationObject
-  | InterpolatableTranslation[];
+  | InterpolatableTranslation[]
+  | undefined
+  | null;
 
 export type InterpolatableTranslationObject = {
   [key: string]: InterpolatableTranslation;
@@ -53,6 +53,7 @@ export type LangChangeEvent = {
 export type TranslationChangeEvent = LangChangeEvent;
 
 export type FallbackLangChangeEvent = {
+  langs?: readonly Language[];
   lang: Language;
   translations: InterpolatableTranslationObject;
 };
@@ -62,11 +63,11 @@ export type DefaultLangChangeEvent = FallbackLangChangeEvent;
 
 export type MissingTranslationHandlerParams = {
   key: string;
-  translateService: unknown;
-  interpolateParams?: InterpolationParameters;
+  translateService: ITranslateService;
+  interpolateParams?: object;
 };
 
-export type TranslateProvider = Provider;
+export type TranslateProvider = Provider | (() => unknown);
 
 export type TranslateProviders = {
   loader?: TranslateProvider;
@@ -78,17 +79,29 @@ export type TranslateProviders = {
 export type ChildTranslateServiceConfig = TranslateProviders & {
   /** Kept for API parity: every service shares intlayer's locale. */
   extend?: boolean;
+  retry?: number | TranslateRetryConfig;
 };
 
-export type RootTranslateServiceConfig = TranslateProviders & {
+export type RootTranslateServiceConfig = ChildTranslateServiceConfig & {
   /** Language activated when the service is created. */
   lang?: Language;
   /** Language whose translations fill the gaps of the active one. */
   fallbackLang?: Language;
+  fallbackLangs?: readonly Language[];
+  langs?: Language[];
   /** @deprecated Use `fallbackLang`. */
   defaultLanguage?: Language;
   /** @deprecated Use `lang`. */
   useDefaultLang?: boolean;
 };
 
-export type TranslateServiceConfig = RootTranslateServiceConfig;
+export type TranslateRetryConfig = {
+  count: number;
+  delay?: number | ((error: unknown, retryAttempt: number) => number);
+  shouldRetry?: (error: unknown) => boolean;
+};
+
+export type TranslateServiceConfig = Omit<
+  RootTranslateServiceConfig,
+  'fallbackLang'
+> & { fallbackLang?: Language | null; isRoot: boolean };

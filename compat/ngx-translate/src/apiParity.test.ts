@@ -1,32 +1,29 @@
 // @vitest-environment node
-// Upstream injectables are partially compiled: load the JIT compiler first.
-import '@angular/compiler';
 import * as upstream from '@ngx-translate/core';
-import {
-  getExportDifferences,
-  getResolvedGaps,
-  type KnownGaps,
-} from '@utils/compat-api-parity';
+import upstreamManifest from '@ngx-translate/core/package.json';
+import { getExportDifferences } from '@utils/compat-api-parity';
 import { describe, expect, it } from 'vitest';
+import compatManifest from '../package.json';
 import * as compat from './index';
 
-/** `@ngx-translate/core` exports the compat does not match yet, and why. */
-const KNOWN_GAPS: KnownGaps = {
-  TranslateSlotDirective: 'Rich translation slots are not implemented yet.',
-  TranslateSlotsComponent: 'Rich translation slots are not implemented yet.',
-};
+const ENTRY_POINTS = [
+  { subpath: '.', upstreamModule: upstream, compatModule: compat },
+];
 
-/**
- * Class members are compared at the type level only: Angular classes keep
- * TypeScript-private methods without a `_` prefix, which runtime reflection
- * cannot tell apart from public ones.
- */
 describe('ngx-translate compat API parity', () => {
-  it('exposes every @ngx-translate/core export', () => {
-    expect(getExportDifferences(upstream, compat, KNOWN_GAPS)).toEqual([]);
-  });
+  it.each(ENTRY_POINTS)(
+    'matches the $subpath exports',
+    ({ upstreamModule, compatModule }) => {
+      expect(getExportDifferences(upstreamModule, compatModule)).toEqual([]);
+    }
+  );
 
-  it('keeps no stale known gap', () => {
-    expect([...getResolvedGaps(upstream, compat, KNOWN_GAPS)]).toEqual([]);
+  it('covers every published upstream entry point', () => {
+    expect(Object.keys(upstreamManifest.exports).sort()).toEqual(
+      [...ENTRY_POINTS.map((entry) => entry.subpath), './package.json'].sort()
+    );
+    for (const subpath of Object.keys(upstreamManifest.exports)) {
+      expect(compatManifest.exports).toHaveProperty([subpath]);
+    }
   });
 });

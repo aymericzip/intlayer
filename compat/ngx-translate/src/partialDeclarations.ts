@@ -21,3 +21,7 @@ export type PipeDeclaration = WithMinVersion<
 export type DirectiveDeclaration = WithMinVersion<
   Parameters<typeof i0.ɵɵngDeclareDirective>[0]
 >;
+
+export type ComponentDeclaration = WithMinVersion<
+  Parameters<typeof i0.ɵɵngDeclareComponent>[0]
+>;

@@ -12,6 +12,9 @@ import { resolveMessageNodeToString } from '@intlayer/core/messageFormat';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { createIntlayerClient } from 'angular-intlayer';
 import {
+  firstValueFrom,
+  forkJoin,
+  switchMap,
   isObservable,
   map,
   merge,
@@ -40,7 +43,7 @@ import type {
   InterpolationParameters,
   LangChangeEvent,
   Language,
-  RootTranslateServiceConfig,
+  TranslateServiceConfig,
   StrictTranslation,
   Translation,
   TranslationChangeEvent,
@@ -50,7 +53,7 @@ import { insertValue, isDict, isString } from './util';
 
 /** Resolved `provideTranslateService()` options. */
 export const TRANSLATE_SERVICE_CONFIG =
-  new InjectionToken<RootTranslateServiceConfig>('TRANSLATE_SERVICE_CONFIG');
+  new InjectionToken<TranslateServiceConfig>('TRANSLATE_SERVICE_CONFIG');
 
 /** A key, a key list, or a reactive source of either. */
 type KeyInput = string | string[] | (() => string | string[]);
@@ -59,8 +62,100 @@ type KeyInput = string | string[] | (() => string | string[]);
 const readInput = <T>(input: T | (() => T)): T =>
   typeof input === 'function' ? (input as () => T)() : input;
 
-/** Abstract API of {@link TranslateService}, kept for type compatibility. */
-export abstract class ITranslateService {}
+/**
+ * Abstract API of {@link TranslateService}. Declared as an interface (the
+ * optional v18 members) merged with an abstract class, exactly as upstream,
+ * so both are typed the same.
+ */
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- mirrors upstream's public declaration
+export interface ITranslateService {
+  setFallbackLangs?(
+    langs: readonly Language[]
+  ): Observable<InterpolatableTranslationObject[]>;
+  getFallbackLangs?(): readonly Language[];
+  readonly fallbackLangs?: Signal<readonly Language[]>;
+  deleteLanguage?(lang: Language): void;
+  getAsync?(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Promise<Translation>;
+  hasTranslationKey?(key: string, lang?: Language): boolean;
+}
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- mirrors upstream's public declaration
+export abstract class ITranslateService {
+  abstract readonly onTranslationChange: Observable<TranslationChangeEvent>;
+  abstract readonly onLangChange: Observable<LangChangeEvent>;
+  abstract readonly onFallbackLangChange: Observable<FallbackLangChangeEvent>;
+  abstract readonly onTranslationRefresh: Observable<void>;
+  abstract use(lang: Language): Observable<InterpolatableTranslationObject>;
+  abstract setFallbackLang(
+    lang: Language
+  ): Observable<InterpolatableTranslationObject>;
+  abstract getFallbackLang(): Language | null;
+  abstract addLangs(languages: Language[]): void;
+  abstract getLangs(): readonly Language[];
+  abstract reloadLang(
+    lang: Language
+  ): Observable<InterpolatableTranslationObject>;
+  abstract resetLang(lang: Language): void;
+  abstract instant(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Translation;
+  abstract translate(
+    key: string | string[] | (() => string | string[]),
+    params?:
+      | InterpolationParameters
+      | (() => InterpolationParameters | undefined),
+    lang?: Language | (() => Language | undefined)
+  ): Signal<Translation | TranslationObject>;
+  abstract stream(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Observable<Translation>;
+  abstract getStreamOnTranslationChange(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Observable<Translation>;
+  abstract set(
+    key: string,
+    translation: string | TranslationObject,
+    lang?: Language
+  ): void;
+  abstract get(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Observable<Translation>;
+  abstract setTranslation(
+    lang: Language,
+    translations: TranslationObject,
+    shouldMerge?: boolean
+  ): void;
+  abstract setCompiledTranslation(
+    lang: Language,
+    translations: InterpolatableTranslationObject,
+    shouldMerge?: boolean
+  ): void;
+  abstract getParsedResult(
+    key: string | string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): StrictTranslation | Observable<StrictTranslation>;
+  abstract getBrowserLang(): Language | undefined;
+  abstract getBrowserCultureLang(): Language | undefined;
+  abstract readonly currentLang: Signal<Language | null>;
+  abstract readonly fallbackLang: Signal<Language | null>;
+  abstract readonly isLoading: Signal<boolean>;
+  abstract getCurrentLang(): Language | null;
+  abstract getTranslations(language: Language): InterpolatableTranslationObject;
+  abstract getParent(): ITranslateService | null;
+  abstract getRoot(): ITranslateService;
+}
 
 /**
  * ngx-translate's `TranslateService` over intlayer.
@@ -79,13 +174,26 @@ export class TranslateService extends ITranslateService {
     optional: true,
   });
 
+  private readonly parent: TranslateService | null =
+    this.config?.isRoot === false
+      ? inject(TranslateService, { skipSelf: true, optional: true })
+      : null;
+  getParent(): TranslateService | null {
+    return this.parent;
+  }
+  getRoot(): TranslateService {
+    return this.parent?.getRoot() ?? this;
+  }
+
   readonly store = inject(TranslateStore);
   readonly currentLoader = inject(TranslateLoader);
   readonly compiler = inject(TranslateCompiler);
   readonly parser = inject(TranslateParser);
   readonly missingTranslationHandler = inject(MissingTranslationHandler);
 
-  private readonly fallbackLangSignal = signal<Language | null>(null);
+  private readonly fallbackChain = signal<readonly Language[]>([]);
+  readonly fallbackLangs: Signal<readonly Language[]> =
+    this.parent?.fallbackLangs ?? this.fallbackChain.asReadonly();
   private readonly isLoadingSignal = signal(false);
   private readonly langChangeSubject = new Subject<LangChangeEvent>();
   private readonly fallbackLangChangeSubject =
@@ -95,8 +203,9 @@ export class TranslateService extends ITranslateService {
   readonly currentLang: Signal<Language> = computed(
     () => this.intlayerClient.locale() as Language
   );
-  readonly fallbackLang: Signal<Language | null> =
-    this.fallbackLangSignal.asReadonly();
+  readonly fallbackLang: Signal<Language | null> = computed(
+    () => this.fallbackLangs()[0] ?? null
+  );
   readonly isLoading: Signal<boolean> = this.isLoadingSignal.asReadonly();
 
   readonly onLangChange: Observable<LangChangeEvent> =
@@ -108,18 +217,21 @@ export class TranslateService extends ITranslateService {
   readonly onTranslationChange: Observable<TranslationChangeEvent> =
     this.store.translationChange$;
   /** Emits whenever displayed translations may have changed. */
-  readonly onTranslationRefresh: Observable<unknown> = merge(
+  readonly onTranslationRefresh: Observable<void> = merge(
     this.onLangChange,
     this.onTranslationChange,
     this.onFallbackLangChange
-  );
+  ).pipe(map(() => undefined));
 
   constructor() {
     super();
 
     const fallbackLang =
       this.config?.fallbackLang ?? this.config?.defaultLanguage;
-    if (fallbackLang) this.setFallbackLang(fallbackLang);
+    this.addLangs(this.config?.langs ?? []);
+    if (this.config?.fallbackLangs)
+      this.setFallbackLangs(this.config.fallbackLangs);
+    else if (fallbackLang) this.setFallbackLang(fallbackLang);
     if (this.config?.lang) this.use(this.config.lang);
   }
 
@@ -133,12 +245,30 @@ export class TranslateService extends ITranslateService {
 
   /** Sets the language whose translations fill the gaps of the active one. */
   setFallbackLang(lang: Language): Observable<InterpolatableTranslationObject> {
-    this.fallbackLangSignal.set(lang);
+    return this.setFallbackLangs([lang]).pipe(
+      map((translations) => translations[0] ?? {})
+    );
+  }
+
+  getFallbackLangs(): readonly Language[] {
+    return untracked(this.fallbackLangs);
+  }
+
+  setFallbackLangs(
+    languages: readonly Language[]
+  ): Observable<InterpolatableTranslationObject[]> {
+    if (this.parent) return this.parent.setFallbackLangs(languages);
+    const chain = [...new Set(languages)];
+    this.fallbackChain.set(chain);
+    const language = chain[0] ?? '';
     this.fallbackLangChangeSubject.next({
-      lang,
-      translations: this.store.getTranslations(lang),
+      lang: language,
+      translations: this.store.getTranslations(language),
+      ...(chain.length !== 1 && { langs: chain }),
     });
-    return this.loadTranslations(lang);
+    return chain.length
+      ? forkJoin(chain.map((candidate) => this.loadTranslations(candidate)))
+      : of([]);
   }
 
   /** @deprecated Use `setFallbackLang`. */
@@ -205,13 +335,19 @@ export class TranslateService extends ITranslateService {
     return [
       ...new Set([
         ...((internationalization?.locales ?? []) as Language[]),
-        ...Object.keys(this.store.translations()),
+        ...this.store.getLanguages(),
       ]),
     ];
   }
 
-  /** Kept for API parity: the intlayer configuration owns the locale list. */
-  addLangs(_languages: Language[]): void {}
+  addLangs(languages: Language[]): void {
+    this.store.addLanguages(languages);
+  }
+
+  deleteLanguage(language: Language): void {
+    this.store.removeLanguages([language]);
+    this.resetLang(language);
+  }
 
   getTranslations(lang: Language): InterpolatableTranslationObject {
     return this.store.getTranslations(lang);
@@ -344,9 +480,11 @@ export class TranslateService extends ITranslateService {
     }
 
     const targetLang = lang ?? this.currentLang();
-    const fallbackLang = this.fallbackLang();
+    const candidates = lang
+      ? [targetLang]
+      : [targetLang, ...this.fallbackLangs()];
 
-    for (const candidateLang of [targetLang, fallbackLang]) {
+    for (const candidateLang of candidates) {
       if (!candidateLang) continue;
 
       const translation = this.resolveKey(
@@ -357,6 +495,8 @@ export class TranslateService extends ITranslateService {
       if (translation !== undefined) return translation as StrictTranslation;
     }
 
+    if (this.parent)
+      return this.parent.getParsedResult(key, interpolateParams, lang);
     return (
       this.missingTranslationHandler.handle({
         key,
@@ -381,13 +521,47 @@ export class TranslateService extends ITranslateService {
     return isObservable(result) ? key : result;
   }
 
+  hasTranslationKey(key: string, language?: Language): boolean {
+    if (!key) return false;
+    const candidates = language
+      ? [language]
+      : [this.currentLang(), ...this.fallbackLangs()];
+    return (
+      candidates.some(
+        (candidate) =>
+          this.store.getTranslationValue(candidate, key) != null ||
+          lookupRegistryTranslation(key, candidate) != null
+      ) || Boolean(this.parent?.hasTranslationKey(key, language))
+    );
+  }
+
+  getAsync(
+    key: string | string[],
+    params?: InterpolationParameters,
+    language?: Language
+  ): Promise<Translation> {
+    return firstValueFrom(this.get(key, params, language));
+  }
+
+  getStreamOnTranslationChange(
+    key: string | string[],
+    params?: InterpolationParameters,
+    language?: Language
+  ): Observable<Translation> {
+    return this.onTranslationChange.pipe(
+      startWith(null),
+      switchMap(() => this.get(key, params, language))
+    );
+  }
+
   /** Emits the translation once. */
   get(
     key: string | string[],
     interpolateParams?: InterpolationParameters,
     lang?: Language
   ): Observable<Translation> {
-    return of(this.instant(key, interpolateParams, lang));
+    const translation = this.getParsedResult(key, interpolateParams, lang);
+    return isObservable(translation) ? translation : of(translation);
   }
 
   /** Emits the translation now and after every language change. */

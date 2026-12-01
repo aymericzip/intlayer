@@ -9,6 +9,7 @@ export default defineConfig({
     restoreMocks: true,
     passWithNoTests: true,
     include: ['src/**/*.test.{js,jsx,ts,tsx}'],
+    setupFiles: ['./vitest.setup.ts'],
     exclude: ['**/node_modules/**', '**/dist/**'],
     typecheck: {
       // API parity with the upstream library — see @utils/compat-api-parity.

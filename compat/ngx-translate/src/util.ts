@@ -1,4 +1,5 @@
 import { navigatePath } from '@intlayer/core/messageFormat';
+import type { InterpolatableTranslationObject } from './types';
 
 type PlainObject = Record<string, unknown>;
 
@@ -12,7 +13,9 @@ export const isDefinedAndNotNull = <T>(
 export const isObject = (value: unknown): value is PlainObject =>
   typeof value === 'object' && value !== null;
 
-export const isDict = (value: unknown): value is PlainObject =>
+export const isDict = (
+  value: unknown
+): value is InterpolatableTranslationObject =>
   isObject(value) && !Array.isArray(value);
 
 export const isArray = (value: unknown): value is unknown[] =>

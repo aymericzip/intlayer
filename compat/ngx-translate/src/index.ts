@@ -44,6 +44,7 @@ export type {
   MissingTranslationHandlerParams,
   RootTranslateServiceConfig,
   StrictTranslation,
+  TranslateRetryConfig,
   TranslateProvider,
   TranslateProviders,
   TranslateServiceConfig,
@@ -64,3 +65,8 @@ export {
   isString,
   mergeDeep,
 } from './util';
+
+export {
+  TranslateSlotDirective,
+  TranslateSlotsComponent,
+} from './translateSlots';

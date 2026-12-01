@@ -1,5 +1,4 @@
 // @vitest-environment node
-import '@angular/compiler';
 import {
   type Injector,
   Injector as InjectorClass,
