@@ -22,7 +22,8 @@ export const writeJSFile = async (
   filePath: string,
   dictionary: Dictionary,
   configuration: IntlayerConfig,
-  noMetadata?: boolean
+  noMetadata?: boolean,
+  skipFormat = false
 ): Promise<void> => {
   const mergedDictionary = {
     ...configuration.dictionary,
@@ -135,5 +136,5 @@ export const writeJSFile = async (
     throw new Error(`Failed to write updated file ${filePath}: ${err.message}`);
   }
 
-  runFormatCommand(filePath, configuration);
+  if (!skipFormat) runFormatCommand(filePath, configuration);
 };
