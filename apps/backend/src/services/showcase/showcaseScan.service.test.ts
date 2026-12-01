@@ -12,6 +12,26 @@ vi.mock('@utils/puppeteer/launchBrowser', () => ({
   launchBrowser: vi.fn(),
 }));
 
+vi.mock('@utils/puppeteer/guardPageRequests', () => ({
+  guardPageRequests: async () => {},
+}));
+
+// The SSRF guard is covered in isPublicUrl.test.ts: here hosts containing
+// "internal" stand for private addresses, everything else is public.
+vi.mock('@utils/isPublicUrl', () => {
+  const isPublicHttpUrl = async (url: string) =>
+    !String(url).includes('internal');
+  class UnsafeUrlError extends Error {}
+  return {
+    isPublicHttpUrl,
+    UnsafeUrlError,
+    fetchPublicHttpUrl: async (url: string | URL, init?: RequestInit) => {
+      if (!(await isPublicHttpUrl(String(url)))) throw new UnsafeUrlError();
+      return fetch(String(url), init);
+    },
+  };
+});
+
 // Import after mocks so vi.fn() references are resolved
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
 
@@ -280,6 +300,14 @@ describe('scanShowcaseProject', () => {
     );
 
     expect(mockBrowser.close).toHaveBeenCalledOnce();
+  });
+
+  it('refuses a private URL without launching a browser', async () => {
+    await expect(
+      scanShowcaseProject('http://admin.internal/')
+    ).rejects.toThrow();
+
+    expect(launchBrowser).not.toHaveBeenCalled();
   });
 
   // ── Framework-specific scenarios ───────────────────────────────────────────

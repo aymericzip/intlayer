@@ -1,6 +1,7 @@
 import { configurationFilesCandidates } from '@intlayer/config/node';
 import { logger } from '@logger';
 import { AccountModel } from '@schemas/account.schema';
+import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
 
 const GITLAB_DEFAULT_URL = 'https://gitlab.com';
 
@@ -74,7 +75,7 @@ export const exchangeCodeForToken = async (
   }
 
   try {
-    const response = await fetch(`${baseUrl}/oauth/token`, {
+    const response = await fetchPublicHttpUrl(`${baseUrl}/oauth/token`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -116,7 +117,7 @@ export const getUserProjects = async (
   const baseUrl = instanceUrl || GITLAB_DEFAULT_URL;
 
   try {
-    const response = await fetch(
+    const response = await fetchPublicHttpUrl(
       `${baseUrl}/api/v4/projects?membership=true&order_by=last_activity_at&per_page=100`,
       {
         headers: {
@@ -154,7 +155,7 @@ export const checkIntlayerConfig = async (
 
   try {
     // Use GitLab's repository tree API with recursive option
-    const response = await fetch(
+    const response = await fetchPublicHttpUrl(
       `${baseUrl}/api/v4/projects/${projectId}/repository/tree?ref=${encodeURIComponent(branch)}&recursive=true&per_page=10000`,
       {
         headers: {
@@ -205,7 +206,7 @@ export const getRepositoryFileContents = async (
 
   try {
     const encodedPath = encodeURIComponent(path);
-    const response = await fetch(
+    const response = await fetchPublicHttpUrl(
       `${baseUrl}/api/v4/projects/${projectId}/repository/files/${encodedPath}/raw?ref=${encodeURIComponent(branch)}`,
       {
         headers: {
@@ -268,7 +269,7 @@ export const checkPipelineFileExists = async (
 
   try {
     const encodedPath = encodeURIComponent(filename);
-    const response = await fetch(
+    const response = await fetchPublicHttpUrl(
       `${baseUrl}/api/v4/projects/${projectId}/repository/files/${encodedPath}?ref=${encodeURIComponent(branch)}`,
       {
         headers: {
@@ -312,7 +313,7 @@ export const createPipelineFile = async (
     // Check if file exists to get content_sha256 for update
     let existingContentSha: string | undefined;
     try {
-      const checkResponse = await fetch(
+      const checkResponse = await fetchPublicHttpUrl(
         `${baseUrl}/api/v4/projects/${projectId}/repository/files/${encodedPath}?ref=${encodeURIComponent(branch)}`,
         {
           headers: {
@@ -344,7 +345,7 @@ export const createPipelineFile = async (
       body.last_commit_id = existingContentSha;
     }
 
-    const response = await fetch(
+    const response = await fetchPublicHttpUrl(
       `${baseUrl}/api/v4/projects/${projectId}/repository/files/${encodedPath}`,
       {
         method: 'PUT',

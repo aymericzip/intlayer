@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// No DNS in tests: hosts containing "internal" stand for private addresses.
-vi.mock('@utils/isPublicUrl', () => ({
-  isPublicHttpUrl: async (url: string) =>
-    url.startsWith('http') && !url.includes('internal'),
-}));
+// No DNS in tests: hosts containing "internal" resolve to a private address.
+vi.mock('node:dns/promises', () => {
+  const lookup = async (hostname: string) => [
+    {
+      address: hostname.includes('internal') ? '10.0.0.1' : '93.184.216.34',
+      family: 4,
+    },
+  ];
+  return { lookup, default: { lookup } };
+});
 import type {
   AudienceSeriesPoint,
   IncomingAnalyticsEvent,

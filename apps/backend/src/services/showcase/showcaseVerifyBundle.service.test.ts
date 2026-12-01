@@ -7,6 +7,22 @@ vi.mock('@logger', () => ({
   },
 }));
 
+// The SSRF guard is covered in isPublicUrl.test.ts: here hosts containing
+// "internal" stand for private addresses, everything else is public.
+vi.mock('@utils/isPublicUrl', () => {
+  const isPublicHttpUrl = async (url: string) =>
+    !String(url).includes('internal');
+  class UnsafeUrlError extends Error {}
+  return {
+    isPublicHttpUrl,
+    UnsafeUrlError,
+    fetchPublicHttpUrl: async (url: string | URL, init?: RequestInit) => {
+      if (!(await isPublicHttpUrl(String(url)))) throw new UnsafeUrlError();
+      return fetch(String(url), init);
+    },
+  };
+});
+
 describe('verifyIntlayerBundle', () => {
   beforeEach(() => {
     global.fetch = vi.fn();

@@ -1,5 +1,11 @@
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
+import {
+  fetchPublicHttpUrl,
+  isPublicHttpUrl,
+  UnsafeUrlError,
+} from '@utils/isPublicUrl';
+import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
 import type { ShowcaseScanDetails } from '@/types/showcaseProject.types';
 
@@ -69,11 +75,15 @@ export const scanShowcaseProject = async (
 ): Promise<ShowcaseScannedInfo> => {
   logger.info(`[scanShowcaseProject] Scanning ${url}...`);
 
+  // The URL is user-submitted: never scan the backend's own network
+  if (!(await isPublicHttpUrl(url))) throw new UnsafeUrlError(url);
+
   const browser = await launchBrowser({ pipe: false, dumpio: false });
 
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 720 });
+    await guardPageRequests(page);
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('body', { timeout: 10000 });
     await page
@@ -181,7 +191,7 @@ export const scanShowcaseProject = async (
     // robots.txt
     let robotsAccessible = false;
     try {
-      const robotsRes = await fetch(new URL('/robots.txt', url).toString());
+      const robotsRes = await fetchPublicHttpUrl(new URL('/robots.txt', url));
       robotsAccessible = robotsRes.ok;
     } catch {}
 
@@ -189,7 +199,7 @@ export const scanShowcaseProject = async (
     let sitemapDiscoverable = false;
     let sitemapUrlCount = 0;
     try {
-      const sitemapRes = await fetch(new URL('/sitemap.xml', url).toString());
+      const sitemapRes = await fetchPublicHttpUrl(new URL('/sitemap.xml', url));
 
       if (sitemapRes.ok) {
         sitemapDiscoverable = true;
@@ -237,7 +247,7 @@ export const scanShowcaseProject = async (
               const controller = new AbortController();
               const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-              const res = await fetch(src, {
+              const res = await fetchPublicHttpUrl(src, {
                 signal: controller.signal,
               }).finally(() => clearTimeout(timeoutId));
 

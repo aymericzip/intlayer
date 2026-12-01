@@ -5,6 +5,7 @@ import { ForgeRequestError, type ForgeService } from '@services/forge.service';
 import { giteeService } from '@services/gitee.service';
 import * as githubService from '@services/github.service';
 import * as gitlabService from '@services/gitlab.service';
+import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
 import type {
   BitbucketRepository,
   CodebergRepository,
@@ -272,7 +273,7 @@ const createGitLabClient = (
       ),
 
     listRecentCommitMessages: async (branch, limit) => {
-      const response = await fetch(
+      const response = await fetchPublicHttpUrl(
         `${projectUrl}/repository/commits?ref_name=${encodeURIComponent(branch)}&per_page=${limit}`,
         { headers }
       );
@@ -284,20 +285,23 @@ const createGitLabClient = (
     },
 
     commitFiles: async ({ files, message, branch, startBranch }) => {
-      const response = await fetch(`${projectUrl}/repository/commits`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          branch,
-          ...(startBranch && { start_branch: startBranch }),
-          commit_message: message,
-          actions: files.map((file) => ({
-            action: file.isNewFile ? 'create' : 'update',
-            file_path: file.path,
-            content: file.content,
-          })),
-        }),
-      });
+      const response = await fetchPublicHttpUrl(
+        `${projectUrl}/repository/commits`,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            branch,
+            ...(startBranch && { start_branch: startBranch }),
+            commit_message: message,
+            actions: files.map((file) => ({
+              action: file.isNewFile ? 'create' : 'update',
+              file_path: file.path,
+              content: file.content,
+            })),
+          }),
+        }
+      );
       await assertResponseOk(response, 'GitLab commit');
 
       const commit = (await response.json()) as {
@@ -314,17 +318,20 @@ const createGitLabClient = (
       title,
       description,
     }) => {
-      const response = await fetch(`${projectUrl}/merge_requests`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          source_branch: sourceBranch,
-          target_branch: targetBranch,
-          title,
-          description,
-          remove_source_branch: true,
-        }),
-      });
+      const response = await fetchPublicHttpUrl(
+        `${projectUrl}/merge_requests`,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            source_branch: sourceBranch,
+            target_branch: targetBranch,
+            title,
+            description,
+            remove_source_branch: true,
+          }),
+        }
+      );
       await assertResponseOk(response, 'GitLab merge request');
 
       const mergeRequest = (await response.json()) as { web_url: string };
