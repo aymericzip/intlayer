@@ -148,6 +148,14 @@ export const toBoundaryName = (moduleId: string): string => {
 };
 
 /**
+ * Whether a module is a root of the graph: an entry, or a module nothing
+ * imports. Its static closure is evaluated at startup.
+ */
+const isGraphRootNode = (node: ModuleGraphNode): boolean =>
+  node.isEntry ||
+  (node.importers.length === 0 && node.dynamicImporters.length === 0);
+
+/**
  * Walks up the import graph from a dictionary JSON to the code-split boundaries
  * that reach it.
  *
@@ -157,6 +165,12 @@ export const toBoundaryName = (moduleId: string): string => {
  * dictionary. The walk deliberately starts from the JSON's importers rather
  * than the JSON itself, because *every* dictionary is reached through
  * `import()` and would otherwise be read as its own boundary.
+ *
+ * A module both `import()`ed and statically imported is not a boundary: it is
+ * evaluated whenever a static importer is, so the walk climbs through those
+ * (up to the startup chunk when the entry reaches it). Its own `import()` may
+ * then fetch that importer's group too, a small overfetch traded for not
+ * splitting startup text into many tiny chunks.
  *
  * @returns Boundary ids reaching this dictionary, empty when the graph is
  *          unavailable (the module was pruned, or resolution failed).
@@ -168,9 +182,25 @@ export const resolveBoundaries = (
   const jsonNode = context.getModuleInfo(jsonModuleId);
   if (!jsonNode) return [];
 
+  return climbToBoundaries(
+    [...jsonNode.dynamicImporters, ...jsonNode.importers],
+    context
+  );
+};
+
+/**
+ * Climbs static importers from the given modules up to the boundaries that
+ * evaluate them: entries, and modules reached only through `import()`.
+ *
+ * @returns Sorted boundary ids.
+ */
+const climbToBoundaries = (
+  startModuleIds: string[],
+  context: ChunkingContext
+): string[] => {
   const visited = new Set<string>();
   const boundaries = new Set<string>();
-  const queue: string[] = [...jsonNode.dynamicImporters, ...jsonNode.importers];
+  const queue: string[] = [...startModuleIds];
 
   while (queue.length > 0) {
     const currentId = queue.pop() as string;
@@ -180,10 +210,11 @@ export const resolveBoundaries = (
     const node = context.getModuleInfo(currentId);
     if (!node) continue;
 
-    const isCodeSplitBoundary = node.dynamicImporters.length > 0;
-    const isGraphRoot = node.isEntry || node.importers.length === 0;
+    // Only static importers make a module run with another chunk: one reached
+    // solely through `import()` (or nothing) starts its own chunk.
+    const isBoundary = node.isEntry || node.importers.length === 0;
 
-    if (isCodeSplitBoundary || isGraphRoot) {
+    if (isBoundary) {
       boundaries.add(currentId);
       continue;
     }
@@ -192,6 +223,141 @@ export const resolveBoundaries = (
   }
 
   return [...boundaries].sort();
+};
+
+/** Memoized boundary dominators, shared across one build's chunking calls. */
+export type BoundaryDominatorCache = Map<string, ReadonlySet<string>>;
+
+/**
+ * Boundaries that are always loaded before the given boundary: every chain of
+ * `import()` leading to it passes through each of them.
+ *
+ * Computed as the intersection, over the boundaries whose closure `import()`s
+ * it, of that parent plus the parent's own dominators. A cycle resolves to no
+ * dominator, which only means fewer groups are merged.
+ *
+ * @param boundaryId - Boundary module id.
+ * @param context - Module graph accessor.
+ * @param cache - Per-build memo; also marks boundaries being computed.
+ */
+export const resolveBoundaryDominators = (
+  boundaryId: string,
+  context: ChunkingContext,
+  cache: BoundaryDominatorCache = new Map()
+): ReadonlySet<string> => {
+  const cachedDominators = cache.get(boundaryId);
+  if (cachedDominators) return cachedDominators;
+
+  // Placeholder while computing, so a cycle terminates with no dominator.
+  const noDominators: ReadonlySet<string> = new Set();
+  cache.set(boundaryId, noDominators);
+
+  const node = context.getModuleInfo(boundaryId);
+  if (!node || node.isEntry || node.dynamicImporters.length === 0) {
+    return noDominators;
+  }
+
+  const parentBoundaries = climbToBoundaries(node.dynamicImporters, context);
+  const parentChains = parentBoundaries.map(
+    (parentId) =>
+      new Set<string>([
+        parentId,
+        ...resolveBoundaryDominators(parentId, context, cache),
+      ])
+  );
+  const [firstChain, ...otherChains] = parentChains;
+  const dominators = new Set<string>(
+    [...(firstChain ?? [])].filter((dominatorId) =>
+      otherChains.every((parentChain) => parentChain.has(dominatorId))
+    )
+  );
+
+  // A cycle back to itself must not make a boundary its own dominator.
+  dominators.delete(boundaryId);
+  const resolvedDominators: ReadonlySet<string> = dominators;
+  cache.set(boundaryId, resolvedDominators);
+
+  return resolvedDominators;
+};
+
+/** How a dictionary's group was chosen, for the build summary. */
+export type DictionaryGroupKind = 'boundary' | 'entry' | 'shared';
+
+/** Locale-independent group a dictionary belongs to. */
+export type DictionaryGroupScope = {
+  kind: DictionaryGroupKind;
+  /** Chunk-name fragment placed between `intlayer-` and the locale. */
+  scope: string;
+};
+
+/**
+ * Picks the group of a dictionary from the boundaries that reach it.
+ *
+ * First, a boundary always loaded after another member of the set is dropped:
+ * that member needs the dictionary itself and loads first, so the dictionary
+ * is fetched with it anyway (e.g. an entry lazily importing the app root, whose
+ * routes are lazy too). Then, on the remaining set:
+ *
+ * - One boundary → that boundary's group.
+ * - Reached from exactly one graph root (entry) → the entry's group: the entry's
+ *   static closure is evaluated at startup, so the dictionary is fetched then
+ *   anyway, and lazy boundaries only ever load after it.
+ * - Otherwise → a group keyed by the *set* of boundaries (the roots alone when
+ *   several entries reach it). A page therefore only downloads dictionaries
+ *   that every member of its group's set needs, never another page's content.
+ *
+ * Small set groups are deliberately not merged: merging two sets makes the
+ * pages of one download the content of the other, which is the exact defect
+ * a single global shared chunk had. The cost is more, smaller requests, which
+ * HTTP/2 multiplexing absorbs far better than unused bytes.
+ *
+ * @param reachingBoundaries - Sorted boundary ids from `resolveBoundaries`.
+ * @param context - Module graph accessor.
+ * @param dominatorCache - Per-build memo for `resolveBoundaryDominators`.
+ * @returns The group scope, or `null` when no boundary reaches the dictionary.
+ */
+export const resolveDictionaryGroupScope = (
+  reachingBoundaries: string[],
+  context: ChunkingContext,
+  dominatorCache: BoundaryDominatorCache = new Map()
+): DictionaryGroupScope | null => {
+  if (reachingBoundaries.length === 0) return null;
+
+  const reachingSet = new Set(reachingBoundaries);
+  const undominatedBoundaries = reachingBoundaries.filter(
+    (boundaryId) =>
+      ![...resolveBoundaryDominators(boundaryId, context, dominatorCache)].some(
+        (dominatorId) => reachingSet.has(dominatorId)
+      )
+  );
+  // Boundaries dominating each other (an import cycle) cancel out: keep all.
+  const boundaries =
+    undominatedBoundaries.length > 0
+      ? undominatedBoundaries
+      : reachingBoundaries;
+
+  const rootBoundaries = boundaries.filter((boundaryId) => {
+    const node = context.getModuleInfo(boundaryId);
+    return node !== null && isGraphRootNode(node);
+  });
+
+  if (boundaries.length === 1) {
+    return {
+      kind: rootBoundaries.length === 1 ? 'entry' : 'boundary',
+      scope: toBoundaryName(boundaries[0]!),
+    };
+  }
+
+  if (rootBoundaries.length === 1) {
+    return { kind: 'entry', scope: toBoundaryName(rootBoundaries[0]!) };
+  }
+
+  const setMembers = rootBoundaries.length > 1 ? rootBoundaries : boundaries;
+
+  return {
+    kind: 'shared',
+    scope: `shared-${digest(setMembers.map(normalizePath).join('\n'))}`,
+  };
 };
 
 /**
@@ -209,9 +375,10 @@ export const resolveBoundaries = (
  * every locale into the bundle, which does not scale past a handful of
  * languages. Grouping keeps the per-locale split and removes the fragmentation.
  *
- * Dictionaries reached from more than one boundary are placed in a shared
- * chunk, so no page ships another page's content and the bytes are not
- * duplicated across chunks.
+ * Dictionaries reached from more than one boundary go to the entry's chunk when
+ * an entry reaches them, and otherwise to a chunk keyed by the set of boundaries
+ * reaching them (see `resolveDictionaryGroupScope`). No page ships another
+ * page's content and the bytes are not duplicated across chunks.
  *
  * Because a boundary's dictionaries share one chunk, warming that chunk warms
  * the whole boundary in a single request — which is why the top-level-await
@@ -237,14 +404,28 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
 
   /** Dictionary modules assigned to each group, for the build summary. */
   const grouped = new Map<string, string[]>();
+  /** Locale-independent scope of each group, keyed by group kind. */
+  const scopesByKind = new Map<DictionaryGroupKind, Set<string>>();
   /** Dictionaries the graph walk could not attribute to any boundary. */
   const unresolved: string[] = [];
+  /** Boundary dominators, memoized for the build's chunking calls. */
+  const dominatorCache: BoundaryDominatorCache = new Map();
 
   /** Records a dictionary against its group and returns the group name. */
-  const assign = (groupName: string, dictionaryKey: string): string => {
+  const assign = (
+    groupScope: DictionaryGroupScope,
+    locale: string,
+    dictionaryKey: string
+  ): string => {
+    const groupName = `intlayer-${groupScope.scope}-${locale}`;
     const members = grouped.get(groupName) ?? [];
     members.push(dictionaryKey);
     grouped.set(groupName, members);
+
+    const kindScopes = scopesByKind.get(groupScope.kind) ?? new Set<string>();
+    kindScopes.add(groupScope.scope);
+    scopesByKind.set(groupScope.kind, kindScopes);
+
     return groupName;
   };
 
@@ -294,22 +475,21 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
                             return null;
                           }
 
-                          const boundaries = resolveBoundaries(
-                            moduleId,
-                            context
+                          const groupScope = resolveDictionaryGroupScope(
+                            resolveBoundaries(moduleId, context),
+                            context,
+                            dominatorCache
                           );
-                          if (boundaries.length === 0) {
+                          if (!groupScope) {
                             unresolved.push(moduleId);
                             return null;
                           }
 
-                          const scope =
-                            boundaries.length > 1
-                              ? 'shared'
-                              : toBoundaryName(boundaries[0]!);
-                          const groupName = `intlayer-${scope}-${dictionary.locale}`;
-
-                          return assign(groupName, dictionary.key);
+                          return assign(
+                            groupScope,
+                            dictionary.locale,
+                            dictionary.key
+                          );
                         },
                         test: isGroupableDictionaryModule,
                         // Dictionaries are small individually; the point is to
@@ -343,8 +523,11 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
         0
       );
 
+      const countScopes = (kind: DictionaryGroupKind): number =>
+        scopesByKind.get(kind)?.size ?? 0;
+
       appLogger(
-        `Grouped ${colorizeNumber(dictionaryCount)} dictionary chunks into ${colorizeNumber(groupCount)} per-boundary chunks.`
+        `Grouped ${colorizeNumber(dictionaryCount)} dictionary chunks into ${colorizeNumber(groupCount)} chunks (per locale: ${colorizeNumber(countScopes('entry'))} entry, ${colorizeNumber(countScopes('boundary'))} boundary, ${colorizeNumber(countScopes('shared'))} shared-set groups).`
       );
 
       if (unresolved.length > 0) {
@@ -355,6 +538,8 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
       }
 
       grouped.clear();
+      scopesByKind.clear();
+      dominatorCache.clear();
       unresolved.length = 0;
     },
   };
