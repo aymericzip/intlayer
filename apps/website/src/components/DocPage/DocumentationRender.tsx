@@ -1,4 +1,5 @@
 import {
+  baseMarkdownComponents,
   MarkDownIframe,
   MarkdownRenderer,
   type ParsedMarkdown,
@@ -22,6 +23,7 @@ import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import type { NpmDownloadPeriod } from '~/serverFunctions/repositoryStats';
 import { getNodeText } from '~/utils/getNodeText';
+import { toLocalDocAssetUrl } from '~/utils/localDocAsset';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
 import { FAQ, Question } from './FAQ';
@@ -333,6 +335,16 @@ const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => (
   <MarkDownIframe {...props} src={toDeploymentOrigin(src)} />
 );
 
+const BaseImageRenderer = baseMarkdownComponents.img;
+
+/** In dev, serves `docs/assets` images from disk instead of GitHub's `main`. */
+const ImageRenderer = ({ src, ...props }: ComponentProps<'img'>) => (
+  <BaseImageRenderer
+    {...props}
+    src={import.meta.env.DEV ? toLocalDocAssetUrl(src) : src}
+  />
+);
+
 const ClickToOpenIframeRenderer = ({
   src,
   ...props
@@ -350,6 +362,7 @@ const documentationComponents = {
   GithubCommits: GithubCommitsRenderer,
   NpmDownloads: NpmDownloadsRenderer,
   Sponsor,
+  img: ImageRenderer,
   iframe: IframeRenderer,
   ClickToOpenIframe: ClickToOpenIframeRenderer,
   Step,

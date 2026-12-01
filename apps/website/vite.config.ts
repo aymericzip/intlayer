@@ -24,6 +24,7 @@ import {
   buildDynamicPrerenderPaths,
   staticPrerenderPaths,
 } from './src/siteRoutes.ts';
+import { LOCAL_DOC_ASSETS_PATH } from './src/utils/localDocAsset.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -255,6 +256,33 @@ const mdRawRewritePlugin = {
   },
 };
 
+/** Repository `docs/assets` folder, linked from docs through GitHub URLs. */
+const DOC_ASSETS_DIRECTORY = resolve(__dirname, '../../docs/assets');
+
+/**
+ * Dev only: maps `LOCAL_DOC_ASSETS_PATH` onto `docs/assets` through Vite's
+ * `/@fs/` route, which keeps its `server.fs` access checks. Lets docs render
+ * images that are not pushed to GitHub yet (see `toLocalDocAssetUrl`).
+ */
+const localDocAssetsPlugin = {
+  name: 'local-doc-assets',
+  apply: 'serve' as const,
+  configureServer(server: {
+    middlewares: {
+      use: (
+        fn: (req: { url?: string }, _: unknown, next: () => void) => void
+      ) => void;
+    };
+  }) {
+    server.middlewares.use((req, _, next) => {
+      if (req.url?.startsWith(`${LOCAL_DOC_ASSETS_PATH}/`)) {
+        req.url = `/@fs${DOC_ASSETS_DIRECTORY}${req.url.slice(LOCAL_DOC_ASSETS_PATH.length)}`;
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
@@ -445,6 +473,7 @@ export default defineConfig(async ({ mode }) => {
     plugins: [
       rawMarkdownPlugin,
       mdRawRewritePlugin,
+      localDocAssetsPlugin,
       nitro({
         preset: 'bun',
         serverDir: resolve(__dirname, 'server'),
