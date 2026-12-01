@@ -2,6 +2,7 @@
 
 import {
   parseTaggedMessage,
+  shieldTagMarkup,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -80,8 +81,14 @@ const renderTrans = (
   i18n: I18n,
   DefaultComponent: I18nContext['defaultComponent']
 ): ReactElement | null => {
-  const translation = i18n._(id as MessageId, values ?? {}, { message });
   const hasComponents = components && Object.keys(components).length > 0;
+  // Shielded when parsed for tags: tags come from the message only, values
+  // render as text
+  const translation = i18n._(
+    id as MessageId,
+    hasComponents ? shieldTagMarkup(values ?? {}) : (values ?? {}),
+    { message }
+  );
 
   let content: ReactNode;
 

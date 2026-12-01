@@ -3,6 +3,7 @@ import {
   type MessageValues,
   navigatePath,
   parseTaggedMessage,
+  shieldTagMarkup,
   resolveMessageNodeToString,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
@@ -225,7 +226,8 @@ const createLookupTranslator = (
      */
     rich: (key: string, values?: Record<string, unknown>): ReactNode => {
       const { scalarValues, renderers } = splitRichValues(values);
-      const message = resolveToString(key, scalarValues);
+      // Shielded: tags come from the message only, values render as text
+      const message = resolveToString(key, shieldTagMarkup(scalarValues));
       if (message === undefined) return missingKeyFallback(key);
       return <>{renderRichTokens(parseTaggedMessage(message), renderers)}</>;
     },
@@ -236,7 +238,8 @@ const createLookupTranslator = (
      */
     markup: (key: string, values?: Record<string, unknown>): string => {
       const { scalarValues, renderers } = splitRichValues(values);
-      const message = resolveToString(key, scalarValues);
+      // Shielded: value markup stays raw text, never mapped to a renderer
+      const message = resolveToString(key, shieldTagMarkup(scalarValues));
       if (message === undefined) return missingKeyFallback(key);
       return renderMarkupTokens(parseTaggedMessage(message), renderers);
     },

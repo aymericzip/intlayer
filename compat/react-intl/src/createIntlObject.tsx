@@ -5,6 +5,7 @@ import {
   type MessageValues,
   navigatePath,
   parseTaggedMessage,
+  shieldTagMarkup,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
 import type {
@@ -175,7 +176,10 @@ export const createIntlObject = (
     }
 
     const { scalarValues, renderers } = splitRichValues(mergedValues);
-    const message = resolveMessage(messageTemplate, scalarValues, locale) ?? id;
+    // Shielded: tags come from the message only, values render as text
+    const message =
+      resolveMessage(messageTemplate, shieldTagMarkup(scalarValues), locale) ??
+      id;
     return renderRichTokens(parseTaggedMessage(message), renderers);
   };
 

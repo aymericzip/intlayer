@@ -3,6 +3,7 @@ import {
   icuToIntlayerFormatter,
   type MessageValues,
   parseTaggedMessage,
+  shieldTagMarkup,
 } from '@intlayer/core/messageFormat';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import type { ReactNode } from 'react';
@@ -72,7 +73,7 @@ export const createExtractedTranslator = (locale: LocalesValues) => {
         <>
           {renderRichTokens(
             parseTaggedMessage(
-              resolveIcuMessage(message, scalarValues, locale)
+              resolveIcuMessage(message, shieldTagMarkup(scalarValues), locale)
             ),
             renderers
           )}
@@ -91,7 +92,9 @@ export const createExtractedTranslator = (locale: LocalesValues) => {
       );
       const { scalarValues, renderers } = splitRichValues(messageValues);
       return renderMarkupTokens(
-        parseTaggedMessage(resolveIcuMessage(message, scalarValues, locale)),
+        parseTaggedMessage(
+          resolveIcuMessage(message, shieldTagMarkup(scalarValues), locale)
+        ),
         renderers
       );
     },

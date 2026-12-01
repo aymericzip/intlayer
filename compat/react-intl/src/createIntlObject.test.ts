@@ -7,6 +7,8 @@ vi.mock('@intlayer/core/interpreter', () => ({
 }));
 
 import { getIntlayer } from '@intlayer/core/interpreter';
+import { createElement, Fragment } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createIntlObject } from './createIntlObject';
 
 const mockGetIntlayer = vi.mocked(getIntlayer);
@@ -94,6 +96,26 @@ describe('createIntlObject', () => {
       { link: (chunks: unknown) => chunks }
     );
     expect(Array.isArray(result)).toBe(true);
+  });
+
+  it('renders rich-text values as text, like react-intl', () => {
+    mockGetIntlayer.mockReturnValue({
+      greeting: 'Hi {name}, <bold>docs</bold>',
+    } as never);
+    const intl = createIntlObject('en');
+    const result = intl.formatMessage(
+      { id: 'home.greeting' },
+      {
+        name: '<b>x</b><bold>evil</bold>',
+        bold: (chunks: unknown) =>
+          createElement('strong', null, chunks as never),
+      }
+    );
+
+    // Expected output measured on react-intl 12.2
+    expect(renderToStaticMarkup(createElement(Fragment, null, result))).toBe(
+      'Hi &lt;b&gt;x&lt;/b&gt;&lt;bold&gt;evil&lt;/bold&gt;, <strong>docs</strong>'
+    );
   });
 
   // ── $t alias ────────────────────────────────────────────────────────────────
