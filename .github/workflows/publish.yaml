@@ -258,7 +258,9 @@ jobs:
       - name: 🔆 Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/@intlayer/swc
+          workspaces: |
+            packages/@intlayer/swc
+            packages/@intlayer/swc/builds/next-16.1
 
       - uses: ./.github/actions/restore-workspaces
 
@@ -399,7 +401,9 @@ jobs:
       - name: 🔆 Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/@intlayer/swc
+          workspaces: |
+            packages/@intlayer/swc
+            packages/@intlayer/swc/builds/next-16.1
 
       # The version bump only touches package.json files: align the crate
       # manifest with the npm version being released.

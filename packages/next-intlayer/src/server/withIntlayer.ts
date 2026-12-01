@@ -48,6 +48,7 @@ import {
 } from './prepareSwcOptimization';
 import {
   getIsSwcPluginSupported,
+  getSwcPluginPackageSpecifier,
   MINIMUM_SWC_PLUGIN_NEXT_VERSION,
 } from './swcPluginCompatibility';
 
@@ -87,12 +88,15 @@ const getNextVersionFlags = (intlayerConfig: IntlayerConfig) => {
   };
 };
 
-// Check if SWC plugin is available
-const getIsSwcPluginAvailable = (intlayerConfig: IntlayerConfig) => {
+// Check if the SWC plugin binary matching this Next.js version is available
+const getIsSwcPluginAvailable = (
+  intlayerConfig: IntlayerConfig,
+  nextVersion: string
+) => {
   try {
     const requireFunction =
       intlayerConfig.build?.require ?? getProjectRequire();
-    requireFunction.resolve('@intlayer/swc');
+    requireFunction.resolve(getSwcPluginPackageSpecifier(nextVersion));
     return true;
   } catch (_e) {
     return false;
@@ -302,7 +306,10 @@ const getPruneConfig = ({
 
   if (!isGteNext13) return {};
 
-  const isSwcPluginAvailable = getIsSwcPluginAvailable(intlayerConfig);
+  const isSwcPluginAvailable = getIsSwcPluginAvailable(
+    intlayerConfig,
+    nextVersion
+  );
 
   runOnce(
     join(baseDir, '.intlayer', 'cache', 'intlayer-prune-plugin-enabled.lock'),
@@ -421,7 +428,7 @@ const getPruneConfig = ({
       swcPlugins: [
         [
           resolvePluginPath(
-            '@intlayer/swc',
+            getSwcPluginPackageSpecifier(nextVersion),
             intlayerConfig,
             isTurbopackEnabled
           ),
@@ -960,14 +967,16 @@ export const withIntlayer = async <T extends NextConfig | Partial<NextConfig>>(
   // `isSwcPluginUsable` gates the dictionary rewrite on the plugin actually
   // running: it is the only half that fixes up the source, so minifying without
   // it would leave the code reading field names the dictionaries no longer have.
-  const { isSwcPluginSupported } = getNextVersionFlags(intlayerConfig);
+  const { isSwcPluginSupported, nextVersion } =
+    getNextVersionFlags(intlayerConfig);
 
   const fieldRenameMap = isBuildCommand
     ? await prepareSwcOptimization(intlayerConfig, {
         configOptions: resolvedConfigOptions,
         compatCallers: configOptions?.compatCallers,
         isSwcPluginUsable:
-          isSwcPluginSupported && getIsSwcPluginAvailable(intlayerConfig),
+          isSwcPluginSupported &&
+          getIsSwcPluginAvailable(intlayerConfig, nextVersion),
       })
     : {};
 

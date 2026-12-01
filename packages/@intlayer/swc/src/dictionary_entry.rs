@@ -54,6 +54,9 @@ pub fn build_empty_dictionaries_entry() -> Program {
                     is_generator: false,
                     type_params: None,
                     return_type: None,
+                    // The legacy build (`swc_core` 54) predates `ArrowFunctionBody`, so
+                    // the deprecated alias is the one spelling both toolchains accept.
+                    #[allow(deprecated)]
                     body: Box::new(BlockStmtOrExpr::Expr(empty_object())),
                 }))),
                 definite: false,

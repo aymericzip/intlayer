@@ -37,35 +37,37 @@ serde = { version = "1.0.207", features = ["derive"] }
 serde_json = "1.0.125"
 pathdiff = "0.2"
 # ─────────────────────────────────────────────────────────────────────────────
-#  DO NOT BUMP PAST 54.x WITHOUT RE-READING THIS
+#  DO NOT BUMP PAST 77.x WITHOUT RE-READING THIS
 # ─────────────────────────────────────────────────────────────────────────────
 # A Wasm plugin can only be loaded by a host whose `swc_ecma_ast` schema it
 # understands, and SWC's forward-compatibility guarantee runs one way: a plugin
 # built against an *older* CBOR-era `swc_core` keeps working on *newer* hosts,
 # never the reverse.
 #
-# So the pin has to sit at the oldest Next.js release we want to support, and
-# `54.x` is the newest `swc_core` still on `swc_ecma_ast` 19 — the schema
-# Next.js 16.1.0 ships. Bumping to 55+ moves the plugin to schema 20 and drops
-# Next.js 16.1 and 16.2; the plugin would only load on 16.3+.
+# `swc_core` 77 introduced a breaking change to the AST schema (plugin runner
+# 34) that CBOR's self-describing format cannot absorb. Measured by loading
+# builds of this crate into the shipped `@next/swc` binaries:
 #
-# Host schemas, read out of the shipped `@next/swc` binaries:
+#   swc_core 54 .. 76   loads on Next.js 16.1 .. 16.3, fails on 16.4+
+#   swc_core 77 .. 79   loads on Next.js 16.4+,        fails on 16.3 and older
 #
-#   next 14.2.x  swc_ecma_ast 0.112.7  rkyv ABI    — cannot load this plugin
-#   next 15.5.x  swc_ecma_ast 14.0.0   rkyv ABI    — cannot load this plugin
-#   next 16.0.x  swc_ecma_ast 16.0.0   rkyv ABI    — cannot load this plugin
-#   next 16.1.x  swc_ecma_ast 19.0.0   CBOR ABI    — exact match, the floor
-#   next 16.2.x  swc_ecma_ast 20.0.1   CBOR ABI    — forward compatible
-#   next 16.3.x  swc_ecma_ast 25.0.0   CBOR ABI    — forward compatible
+# No single binary covers both sides, so one build is shipped per schema:
 #
-# `next-intlayer` refuses to register the plugin below the floor, so those
-# builds fall back to running unoptimised instead of failing. Whenever this pin
-# moves, update `MINIMUM_SWC_PLUGIN_NEXT_VERSION` in
-# `packages/next-intlayer/src/server/withIntlayer.ts` to match.
+#   this crate               swc_core 77.x  -> `@intlayer/swc`          Next.js >= 16.4
+#   `builds/next-16.1/`      swc_core 54.x  -> `@intlayer/swc/next-16.1` Next.js 16.1 - 16.3
+#
+# This crate is always the newest schema. When a later Next.js breaks again,
+# the current pin moves to a new `builds/next-<floor>/` crate named after the
+# oldest Next.js it serves, and this crate takes the new pin.
+#
+# Both compile `src/` as-is. `77.x` is the oldest `swc_core` on the new schema
+# (Next.js 16.4 ships 79), which keeps the floor of this binary at 16.4.0.
+# `next-intlayer` picks the binary from the Next.js version; whenever a pin
+# moves, update `swcPluginCompatibility.ts` in `packages/next-intlayer` to match.
 # Keep this list minimal — every feature is compiled into the Wasm binary.
 # The parser and code generator are only needed by the tests (dev-dependency
 # below) and by the opt-in `debug-output` feature.
-swc_core = { version = "54.0.0", features = [
+swc_core = { version = "77.0.0", features = [
   "ecma_visit",
   "ecma_ast",
   "common",
@@ -76,7 +78,7 @@ base62 = "2.2.1"
 [dev-dependencies]
 # Dev-only features never reach the release Wasm (resolver 2 keeps dev and
 # normal dependency features apart).
-swc_core = { version = "54.0.0", features = [
+swc_core = { version = "77.0.0", features = [
   "testing_transform",
   "ecma_plugin_transform",
   "ecma_parser",
