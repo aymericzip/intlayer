@@ -2,7 +2,10 @@
 //! transforms care about.
 
 use base62::encode as base62_encode;
-use std::hash::{BuildHasher, BuildHasherDefault, Hasher};
+use std::{
+    borrow::Cow,
+    hash::{BuildHasher, BuildHasherDefault, Hasher},
+};
 use swc_core::{
     common::{SyntaxContext, DUMMY_SP},
     ecma::{ast::*, atoms::Atom},
@@ -31,6 +34,23 @@ pub fn unsupported_ast_node(node_kind: &str) -> ! {
          Upgrade @intlayer/swc, or set `build.optimize: false` in your Intlayer \
          configuration to build without the transform."
     )
+}
+
+/// Gives string literal values the same reading API on every supported
+/// `swc_core`.
+///
+/// Recent schemas type them as `Wtf8Atom`, which has its own `to_string_lossy`
+/// and never reaches this trait. The `next-15.2` build types them as `Atom`,
+/// which dereferences to `str` and picks up this implementation.
+pub trait LossyText {
+    /// The text of the value, borrowed whenever it is already valid UTF-8.
+    fn to_string_lossy(&self) -> Cow<'_, str>;
+}
+
+impl LossyText for str {
+    fn to_string_lossy(&self) -> Cow<'_, str> {
+        Cow::Borrowed(self)
+    }
 }
 
 /// Splits a namespace string at the first `.` to separate the dictionary key

@@ -1,0 +1,71 @@
+# Build of the plugin for Next.js 15.2 - 15.5: same sources as the parent
+# crate, compiled against the `swc_core` whose AST schema those hosts speak.
+# Not published to crates.io.
+[package]
+name = "intlayer-swc-plugin-next-15-2"
+version = "0.0.0"
+edition = "2021"
+description = "Build of the Intlayer SWC plugin for Next.js 15.2 to 15.5."
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "intlayer_swc_plugin"
+path = "../../src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# Enables the Wasm plugin entry point (`#[plugin_transform]`).
+# Required when compiling to wasm32-wasip1 / wasm32-unknown-unknown for use with SWC/Next.js.
+plugin = ["swc_core/ecma_plugin_transform"]
+# Prints the emitted code of every transformed file at `logLevel: 'debug'`.
+# Off in the published binary: the ECMAScript code generator it needs is about
+# two thirds of the Wasm size. Build with `--features plugin,debug-output`.
+debug-output = ["swc_core/ecma_codegen"]
+
+[profile.release]
+lto = true
+opt-level = "s" # Optimize for size
+strip = "symbols" # Remove symbols to reduce the WASM binary size
+codegen-units = 1 # Maximize optimizations
+
+[dependencies]
+serde = { version = "1.0.207", features = ["derive"] }
+serde_json = "1.0.125"
+pathdiff = "0.2"
+# ─────────────────────────────────────────────────────────────────────────────
+#  DO NOT BUMP THIS PIN
+# ─────────────────────────────────────────────────────────────────────────────
+# Next.js 15 hosts use SWC's rkyv plugin ABI, which has no forward
+# compatibility: only schemas the host accepts load. `swc_core` 26.2.2
+# (`swc_ecma_ast` 11) is what `@intlayer/swc` 7.3 shipped, and it loads on
+# Next.js 15.2 through 15.5. The 52.x pin that followed does not.
+# Keep this list minimal — every feature is compiled into the Wasm binary.
+# The parser and code generator are only needed by the tests (dev-dependency
+# below) and by the opt-in `debug-output` feature.
+swc_core = { version = "=26.2.2", features = [
+  "ecma_visit",
+  "ecma_ast",
+  "common",
+] }
+twox-hash = "2.1.0"
+base62 = "2.2.1"
+
+[dev-dependencies]
+# Dev-only features never reach the release Wasm (resolver 2 keeps dev and
+# normal dependency features apart).
+swc_core = { version = "=26.2.2", features = [
+  "testing_transform",
+  "ecma_plugin_transform",
+  "ecma_parser",
+  "ecma_codegen",
+] }
+
+[lints.rust]
+# The shared `.cargo/config.toml` sets `swc_ast_unknown` for every Wasm build,
+# but this schema has no `Unknown` variant, so those catch-all arms never match.
+unreachable_patterns = "allow"
+# `swc_ast_unknown` is set from `.cargo/config.toml` for the Wasm targets only;
+# without this the native `cargo test` build warns about it as an unknown cfg.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(swc_ast_unknown)'] }

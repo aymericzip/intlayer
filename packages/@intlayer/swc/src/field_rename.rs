@@ -25,6 +25,8 @@
 //! 2. a mutating pass rewrites member chains and destructuring patterns.
 
 #[cfg(swc_ast_unknown)]
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::ast::unsupported_ast_node;
 use crate::{
     ast::{

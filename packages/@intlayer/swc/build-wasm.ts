@@ -26,6 +26,7 @@ type WasmBuild = {
 const WASM_BUILDS: readonly WasmBuild[] = [
   { name: 'next-16.4', crateDirectory: '.' },
   { name: 'next-16.1', crateDirectory: 'builds/next-16.1' },
+  { name: 'next-15.2', crateDirectory: 'builds/next-15.2' },
 ];
 
 const packageDirectory = dirname(fileURLToPath(import.meta.url));

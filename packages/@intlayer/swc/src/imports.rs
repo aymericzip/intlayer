@@ -1,6 +1,8 @@
 //! Injection of the dictionary import declarations collected by the optimize
 //! transform.
 
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::{
     ast::{make_ident, make_str},
     dictionary_imports::InjectedImports,
@@ -64,9 +66,7 @@ fn import_insert_position(body: &[ModuleItem]) -> usize {
         let Expr::Lit(Lit::Str(Str { value, .. })) = &**expr else {
             break;
         };
-        let Some(directive) = value.as_str() else {
-            break;
-        };
+        let directive = value.to_string_lossy();
         if directive.starts_with("import") || directive.starts_with("require") {
             break;
         }

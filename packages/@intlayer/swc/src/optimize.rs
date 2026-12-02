@@ -8,6 +8,8 @@
 //! guarded by it is skipped, and the native rewrite runs exactly as if the
 //! adapters did not exist.
 
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::{
     ast::{
         callee_ident_name, imported_specifier_name, make_ident, make_ident_arg, read_static_string,
@@ -204,7 +206,7 @@ impl VisitMut for TransformVisitor<'_> {
     fn visit_mut_import_decl(&mut self, import: &mut ImportDecl) {
         import.visit_mut_children_with(self);
 
-        let package_specifier = import.src.value.as_str().unwrap_or_default().to_string();
+        let package_specifier = import.src.value.to_string_lossy().into_owned();
 
         let is_native_package = PACKAGE_LIST.contains(&package_specifier.as_str());
         let is_extra_package = self
