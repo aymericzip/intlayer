@@ -8,6 +8,7 @@ For blogs:
 - Should looks human written, keep everything concise as possible
 - Should avoid commercial positioning
 - For blogs, list it in `apps/website/src/components/BlogPage/blogData.content.ts`
+- Write the English first, run the humanizer skills available, and get it validated before translating
 
 For both:
 
@@ -55,3 +56,10 @@ Structure:
 
 If not explicitly mentioned, never use AI generation for translations using the scripts `translate` or `review` + `MODE = 'apply'`. Those will consume extra token no included in the plan. But you can use `review` + `MODE = 'synthesis' | 'synthesis'` to validate the doc consistency.
 If not mentioned, you should iterate doc by doc and translate manually each doc for each locale without using script.
+
+Translation quality:
+
+- Keep the anglicisms devs actually say in that language: strings, patch, hash/hasher, codebase, wrapper, provider, build, fix, merge, Disclaimer (e.g. FR "strings" not "chaînes", "codebase" not "base de code"). Keep native words only where they are the normal dev usage (JA 文字列, RU строки)
+- When swapping a term, fix the grammar around it (gender, case, suffixes): ES "cada string enviado", HE "כל סטרינג נשלח", TR "patch'leniyor", PL "stringów"
+- Match the register and number format already used in the file (tu/vous, du/Sie, "27 M$" vs "US$ 27 milhões")
+- Keep the same choice across the whole post, not only in the part you edited
