@@ -66,18 +66,28 @@ describe('transform cache plugin scoping', () => {
   const createPlugins = (): Plugins[] => [{ id: 'plugin' } as Plugins];
 
   /**
-   * Forces a full garbage collection: exposes `gc` at runtime, so the suite
-   * needs no `--expose-gc` flag.
+   * Returns a function forcing a full garbage collection, on Bun
+   * (`bun --bun vitest`) as on Node — where `gc` is exposed at runtime, so the
+   * suite needs no `--expose-gc` flag. `undefined` when the runtime has neither.
    */
-  const collectGarbage = async (): Promise<void> => {
-    setFlagsFromString('--expose-gc');
-    const gc = runInNewContext('gc') as () => void;
+  const getGarbageCollector = (): (() => void) | undefined => {
+    const bunRuntime = (
+      globalThis as typeof globalThis & {
+        Bun?: { gc: (force: boolean) => void };
+      }
+    ).Bun;
 
-    for (let attempt = 0; attempt < 5; attempt++) {
-      gc();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+    if (bunRuntime) return () => bunRuntime.gc(true);
+
+    try {
+      setFlagsFromString('--expose-gc');
+      return runInNewContext('gc') as () => void;
+    } catch {
+      return undefined;
     }
   };
+
+  const garbageCollector = getGarbageCollector();
 
   it('keeps entries apart per plugin array', () => {
     const dictionary = {};
@@ -124,28 +134,41 @@ describe('transform cache plugin scoping', () => {
     });
   });
 
-  it('releases the entries of a plugin array that is no longer referenced', async () => {
-    // The dictionary outlives the plugin arrays, like an unchanged dictionary
-    // module surviving a dev-server re-evaluation of the framework package.
-    const dictionary = {};
-    const released: string[] = [];
-    const registry = new FinalizationRegistry<string>((label) =>
-      released.push(label)
-    );
+  it.skipIf(!garbageCollector)(
+    'releases the entries of plugin arrays that are no longer referenced',
+    async () => {
+      // The dictionary outlives the plugin arrays, like an unchanged dictionary
+      // module surviving a dev-server re-evaluation of the framework package.
+      const dictionary = {};
+      const releasedPluginCount = 20;
 
-    (() => {
-      const plugins = createPlugins();
-      const content = { title: 'rendered with replaced plugins' };
+      /** Caches one entry per discarded plugin array, keeping only weak refs. */
+      const writeDiscardedEntries = (): WeakRef<object>[] =>
+        Array.from({ length: releasedPluginCount }, (_, index) => {
+          const content = { title: `rendered with plugin set ${index}` };
 
-      writeTransformCache(dictionary, 'en_', content, plugins);
-      registry.register(content, 'content');
-    })();
+          writeTransformCache(dictionary, 'en_', content, createPlugins());
 
-    await collectGarbage();
+          return new WeakRef(content);
+        });
 
-    expect(released).toEqual(['content']);
-    expect(dictionary).toBeDefined();
-  });
+      const contentReferences = writeDiscardedEntries();
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        garbageCollector?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+
+      const retainedCount = contentReferences.filter(
+        (reference) => reference.deref() !== undefined
+      ).length;
+
+      // A conservative collector (Bun's) may keep a stray object alive through
+      // a stale stack slot; a cache holding the entries would keep all of them.
+      expect(retainedCount).toBeLessThan(releasedPluginCount / 2);
+      expect(dictionary).toBeDefined();
+    }
+  );
 });
 
 describe('getDictionaryTransformCacheKey', () => {
