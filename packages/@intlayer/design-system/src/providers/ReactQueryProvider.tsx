@@ -1,9 +1,12 @@
 import {
+  type DefaultError,
+  type DefaultedQueryObserverOptions,
   type DefaultOptions,
   MutationCache,
   QueryClient,
   QueryClientProvider,
   type QueryKey,
+  type QueryObserverOptions,
   timeoutManager,
   type UseMutationOptions,
 } from '@tanstack/react-query';
@@ -32,11 +35,9 @@ const LEGACY_PERSISTED_CACHE_KEY = 'intlayer-rq-cache';
 // those pending timers keep the event loop alive, so the prerender server
 // never closes and the build hangs after every page has been rendered.
 //
-// `gcTime: Infinity` on the server avoids the *default* timer, but per-query
-// overrides (e.g. `useSession` sets its own `gcTime`) would reintroduce it. To
-// make this robust regardless of per-query options, override react-query's
-// timeout provider on the server so every timer is `unref`-ed — Node can then
-// exit while they are still pending.
+// The server client never schedules a gcTime timer (see `ServerQueryClient`).
+// The timers left — retry delays, `refetchInterval` — are `unref`-ed through
+// react-query's timeout provider, so Node can exit while they are pending.
 if (isServer) {
   const unref = (timer: unknown): void => {
     if (
@@ -70,8 +71,8 @@ const defaultQueryOptions: DefaultOptions = {
     retry: 1,
     // Keep data fresh for 30 seconds to avoid unnecessary refetches during navigation
     staleTime: 30 * 1000,
-    // Server: no gc timer at all (see above). Client: react-query's default.
-    ...(isServer && { gcTime: Infinity }),
+    // Server: forced to Infinity by `ServerQueryClient`. Client: react-query's
+    // default.
     // Only refetch on mount if data is stale (not every single mount)
     refetchOnMount: true,
     refetchOnWindowFocus: false,
@@ -185,9 +186,57 @@ const useToastEvents = () => {
   };
 };
 
+/**
+ * Query client for server rendering: every query gets `gcTime: Infinity`,
+ * per-query overrides included (`useSession`, analytics…).
+ *
+ * A server client lives for one request, so collecting its queries is
+ * pointless. A gcTime timer is also worse than useless there: it captures the
+ * request's async context — router, query cache, rendered data and, in dev, the
+ * whole SSR module graph — and keeps it alive until it fires, 30 minutes to 7
+ * days later. `unref` lets the process exit but frees none of that memory.
+ */
+class ServerQueryClient extends QueryClient {
+  override defaultQueryOptions<
+    TQueryFnData = unknown,
+    TError = DefaultError,
+    TData = TQueryFnData,
+    TQueryData = TQueryFnData,
+    TQueryKey extends QueryKey = QueryKey,
+    TPageParam = never,
+  >(
+    options:
+      | QueryObserverOptions<
+          TQueryFnData,
+          TError,
+          TData,
+          TQueryData,
+          TQueryKey,
+          TPageParam
+        >
+      | DefaultedQueryObserverOptions<
+          TQueryFnData,
+          TError,
+          TData,
+          TQueryData,
+          TQueryKey
+        >
+  ): DefaultedQueryObserverOptions<
+    TQueryFnData,
+    TError,
+    TData,
+    TQueryData,
+    TQueryKey
+  > {
+    return { ...super.defaultQueryOptions(options), gcTime: Infinity };
+  }
+}
+
 /** Creates a query client with the shared defaults (e.g. for router context). */
 export const getQueryClient = (): QueryClient =>
-  new QueryClient({ defaultOptions: defaultQueryOptions });
+  isServer
+    ? new ServerQueryClient({ defaultOptions: defaultQueryOptions })
+    : new QueryClient({ defaultOptions: defaultQueryOptions });
 
 type ToastHandlers = ReturnType<typeof useToastEvents>;
 
