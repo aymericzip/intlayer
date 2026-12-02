@@ -56,6 +56,9 @@
       "bitbucket": [
         "./dist/types/getIntlayerAPI/bitbucket.d.ts"
       ],
+      "blogComment": [
+        "./dist/types/getIntlayerAPI/blogComment.d.ts"
+      ],
       "gitee": [
         "./dist/types/getIntlayerAPI/gitee.d.ts"
       ],
@@ -159,6 +162,11 @@
       "types": "./dist/types/getIntlayerAPI/bitbucket.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/bitbucket.cjs",
       "import": "./dist/esm/getIntlayerAPI/bitbucket.mjs"
+    },
+    "./blogComment": {
+      "types": "./dist/types/getIntlayerAPI/blogComment.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/blogComment.cjs",
+      "import": "./dist/esm/getIntlayerAPI/blogComment.mjs"
     },
     "./gitee": {
       "types": "./dist/types/getIntlayerAPI/gitee.d.ts",

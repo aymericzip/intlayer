@@ -1,6 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
 import {
   App_Admin_Affiliate_Path,
+  App_Admin_BlogComments_Path,
   App_Admin_Discussions_Path,
   App_Admin_Organizations_Path,
   App_Admin_Projects_Path,
@@ -19,6 +20,7 @@ import {
   HandCoins,
   Languages,
   MessageCircle,
+  MessagesSquare,
   ScanSearch,
   Ticket,
   Users,
@@ -71,6 +73,13 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       icon: MessageCircle,
       label: navigation.management.discussions.label.value,
       title: navigation.management.discussions.title,
+    },
+    {
+      key: 'blog-comments',
+      href: App_Admin_BlogComments_Path,
+      icon: MessagesSquare,
+      label: navigation.management.blogComments.label.value,
+      title: navigation.management.blogComments.title,
     },
     {
       key: 'scans',

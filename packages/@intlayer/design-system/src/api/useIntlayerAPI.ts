@@ -10,6 +10,7 @@ import { getAnalyticsAPI } from '@intlayer/api/analytics';
 import { getAssetAPI } from '@intlayer/api/asset';
 import { getAuditAPI } from '@intlayer/api/audit';
 import { getBitbucketAPI } from '@intlayer/api/bitbucket';
+import { getBlogCommentAPI } from '@intlayer/api/blogComment';
 import { getCodebergAPI } from '@intlayer/api/codeberg';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
@@ -147,6 +148,13 @@ export const useAuditAPI = (
 ): ReturnType<typeof getAuditAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getAuditAPI(options, resolvedConfig);
+};
+
+export const useBlogCommentAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getBlogCommentAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getBlogCommentAPI(options, resolvedConfig);
 };
 
 export const useAnalyticsAPI = (

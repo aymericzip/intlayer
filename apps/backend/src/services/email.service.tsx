@@ -87,6 +87,7 @@ import {
   AffiliateWelcomeEmailVI,
   AffiliateWelcomeEmailZH,
 } from '@emails/AffiliateWelcomeEmail';
+import { BlogCommentSubmittedEmailEN } from '@emails/BlogCommentSubmittedEmail';
 import {
   InviteUserEmailAR,
   InviteUserEmailDE,
@@ -1225,6 +1226,10 @@ const getEmailComponents = (locale?: Locale) =>
     showcaseProjectSubmitted: {
       template: ShowcaseProjectSubmittedEmailEN,
       subject: 'New showcase project submitted — Intlayer',
+    },
+    blogCommentSubmitted: {
+      template: BlogCommentSubmittedEmailEN,
+      subject: 'New blog comment to review — Intlayer',
     },
   }) satisfies EmailComponents;
 

@@ -116,3 +116,27 @@ export const analyticsIngestLimiter: RateLimitOptions = {
     };
   },
 };
+
+/**
+ * Limiter for public blog comment submissions: each one emails the team, so
+ * an IP may post 5 comments per 10 minutes.
+ */
+export const blogCommentSubmissionLimiter: RateLimitOptions = {
+  ...analyticsIngestLimiter,
+  max: 5,
+  timeWindow: 10 * 60 * 1000, // 10-minute window
+  errorResponseBuilder: (_request: FastifyRequest, context) => {
+    const retryAfter = Math.ceil(context.ttl / 1000);
+    const errorResponse = ErrorHandler.formatGenericErrorResponse(
+      'RATE_LIMIT_EXCEEDED',
+      {
+        limit: `${context.max} per 10 minutes`,
+        retryAfter,
+      }
+    );
+    return {
+      statusCode: errorResponse.status,
+      ...errorResponse,
+    };
+  },
+};

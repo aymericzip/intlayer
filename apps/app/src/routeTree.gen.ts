@@ -42,6 +42,7 @@ import { Route as Char123LocaleChar125OtherAuthCliRepositoryRouteImport } from '
 import { Route as Char123LocaleChar125OtherAuthDemoRouteImport } from './routes/{-$locale}/_other/auth/demo'
 import { Route as Char123LocaleChar125OtherOnboardingStepRouteImport } from './routes/{-$locale}/_other/onboarding.$step'
 import { Route as Char123LocaleChar125DashboardAdminAdminAffiliateRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/affiliate/route'
+import { Route as Char123LocaleChar125DashboardAdminAdminBlogCommentsRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/blog-comments'
 import { Route as Char123LocaleChar125DashboardAdminAdminDiscussionsRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/discussions'
 import { Route as Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/organizations/route'
 import { Route as Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/projects/route'
@@ -264,6 +265,12 @@ const Char123LocaleChar125DashboardAdminAdminAffiliateRouteRoute =
   Char123LocaleChar125DashboardAdminAdminAffiliateRouteRouteImport.update({
     id: '/admin/affiliate',
     path: '/admin/affiliate',
+    getParentRoute: () => Char123LocaleChar125DashboardAdminRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute =
+  Char123LocaleChar125DashboardAdminAdminBlogCommentsRouteImport.update({
+    id: '/admin/blog-comments',
+    path: '/admin/blog-comments',
     getParentRoute: () => Char123LocaleChar125DashboardAdminRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardAdminAdminDiscussionsRoute =
@@ -535,6 +542,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/promo-code': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
   '/{-$locale}/admin/reviewers': typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   '/{-$locale}/admin/users': typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
+  '/{-$locale}/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
   '/{-$locale}/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
@@ -593,6 +601,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/auth/demo': typeof Char123LocaleChar125OtherAuthDemoRoute
   '/{-$locale}/onboarding/$step': typeof Char123LocaleChar125OtherOnboardingStepRoute
   '/{-$locale}/affiliation': typeof Char123LocaleChar125OtherAffiliationIndexRoute
+  '/{-$locale}/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
   '/{-$locale}/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
@@ -664,6 +673,7 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/_admin/admin/promo-code': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/reviewers': typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/users': typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
+  '/{-$locale}/_dashboard/_admin/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/_dashboard/_admin/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
   '/{-$locale}/_dashboard/_admin/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/_dashboard/_editor/_content/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
@@ -731,6 +741,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/promo-code'
     | '/{-$locale}/admin/reviewers'
     | '/{-$locale}/admin/users'
+    | '/{-$locale}/admin/blog-comments'
     | '/{-$locale}/admin/discussions'
     | '/{-$locale}/admin/scans'
     | '/{-$locale}/editor'
@@ -789,6 +800,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/auth/demo'
     | '/{-$locale}/onboarding/$step'
     | '/{-$locale}/affiliation'
+    | '/{-$locale}/admin/blog-comments'
     | '/{-$locale}/admin/discussions'
     | '/{-$locale}/admin/scans'
     | '/{-$locale}/editor'
@@ -859,6 +871,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/_admin/admin/promo-code'
     | '/{-$locale}/_dashboard/_admin/admin/reviewers'
     | '/{-$locale}/_dashboard/_admin/admin/users'
+    | '/{-$locale}/_dashboard/_admin/admin/blog-comments'
     | '/{-$locale}/_dashboard/_admin/admin/discussions'
     | '/{-$locale}/_dashboard/_admin/admin/scans'
     | '/{-$locale}/_dashboard/_editor/_content/editor'
@@ -1131,6 +1144,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/affiliate'
       fullPath: '/{-$locale}/admin/affiliate'
       preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminAffiliateRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardAdminRouteRoute
+    }
+    '/{-$locale}/_dashboard/_admin/admin/blog-comments': {
+      id: '/{-$locale}/_dashboard/_admin/admin/blog-comments'
+      path: '/admin/blog-comments'
+      fullPath: '/{-$locale}/admin/blog-comments'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardAdminRouteRoute
     }
     '/{-$locale}/_dashboard/_admin/admin/discussions': {
@@ -1496,6 +1516,7 @@ interface Char123LocaleChar125DashboardAdminRouteRouteChildren {
   Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminUsersRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
+  Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute: typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   Char123LocaleChar125DashboardAdminAdminDiscussionsRoute: typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
   Char123LocaleChar125DashboardAdminAdminScansRoute: typeof Char123LocaleChar125DashboardAdminAdminScansRoute
 }
@@ -1514,6 +1535,8 @@ const Char123LocaleChar125DashboardAdminRouteRouteChildren: Char123LocaleChar125
       Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren,
     Char123LocaleChar125DashboardAdminAdminUsersRouteRoute:
       Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren,
+    Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute:
+      Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute,
     Char123LocaleChar125DashboardAdminAdminDiscussionsRoute:
       Char123LocaleChar125DashboardAdminAdminDiscussionsRoute,
     Char123LocaleChar125DashboardAdminAdminScansRoute:
