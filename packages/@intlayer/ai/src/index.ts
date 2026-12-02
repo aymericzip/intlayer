@@ -12,6 +12,7 @@ export {
   customQuery,
 } from './customQuery';
 export {
+  type ComponentContext,
   type TranslateJSONOptions,
   type TranslateJSONResultData,
   translateJSON,

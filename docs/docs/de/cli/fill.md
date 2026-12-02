@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: Wörterbücher mit KI übersetzen"
 description: "Fehlende Übersetzungen ergänzen, bestehende prüfen und Ihre Intlayer-Wörterbücher per KI über die CLI übersetzen, lokal oder in CI."
@@ -45,6 +45,7 @@ Dieser Befehl analysiert Ihre Content-Deklarationsdateien auf potenzielle Proble
 - Teilt große JSON-Dateien in Chunks auf, um innerhalb der Kontextfenster-Limits des AI-Modells zu bleiben.
 - Wiederholt die Übersetzung, wenn das Ausgabeformat falsch ist.
 - Berücksichtigt anwendungs- und dateispezifische Kontexte für verbesserte Übersetzungsgenauigkeit.
+- Sendet bei vom Compiler extrahierten Inhalten die Quellkomponente zusammen mit den Strings, damit jeder String im Wissen um seine Anzeigestelle übersetzt wird (Button, Überschrift, Placeholder…).
 - Bewahrt bestehende Übersetzungen, indem sie nicht überschrieben werden.
 - Verarbeitet Dateien, Chunks und Locales parallel mit einem Queue-System, um die Geschwindigkeit zu erhöhen.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: Baut die Wörterbücher vor dem Pushen, um sicherzustellen, dass der Inhalt aktuell ist. True erzwingt den Build, false überspringt den Build, undefined erlaubt die Verwendung des Build-Caches.
 
 - **`--skip-metadata`**: Überspringt das Ausfüllen fehlender Metadaten (Beschreibung, Titel, Tags) für Wörterbücher.
+
+- **`--no-component-context`**: Sendet die Quellkomponente von Compiler-extrahierten Wörterbüchern nicht an die AI. Standardmäßig wird der Code der Komponente (gekürzt auf 30.000 Zeichen) als Kontext an die Übersetzungsanfrage angehängt.
 
 **Protokollierungsoptionen:**
 

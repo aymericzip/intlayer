@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: AI से डिक्शनरी का अनुवाद"
 description: "CLI से, लोकल या CI में, छूटे अनुवाद भरें, मौजूदा की जाँच करें और अपनी Intlayer डिक्शनरी का AI से अनुवाद करें।"
@@ -45,6 +45,7 @@ bun x intlayer fill
 - बड़ी JSON फ़ाइलों को chunks में विभाजित करता है ताकि AI मॉडल के context window की सीमा के भीतर रहा जा सके।
 - यदि आउटपुट format गलत है तो translation को retry करता है।
 - बेहतर translation accuracy के लिए application और file-specific context को शामिल करता है।
+- Compiler द्वारा extract किए गए content के लिए, strings के साथ source component भी भेजता है, ताकि हर string का translation यह जानते हुए हो कि वह कहाँ दिखती है (button, heading, placeholder…)।
 - मौजूदा translations को preserve करता है और उन्हें overwrite नहीं करता है।
 - Speed बढ़ाने के लिए queue system का उपयोग करके files, chunks, और locales को parallel में process करता है।
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: पुश करने से पहले डिक्शनरीज़ बनाएं ताकि सामग्री अद्यतित रहे। True से बिल्ड ज़बरदस्ती होगा, false से बिल्ड छोड़ दिया जाएगा, undefined से बिल्ड के कैश का उपयोग करने की अनुमति होगी।
 
 - **`--skip-metadata`**: शब्दकोशों के लिए गायब मेटाडेटा (विवरण, शीर्षक, टैग) भरने से बचें।
+
+- **`--no-component-context`**: Compiler द्वारा extract की गई dictionaries का source component AI को न भेजें। Default रूप से, component code (30,000 characters तक truncate किया गया) context के रूप में translation request के साथ जोड़ा जाता है।
 
 **लॉग विकल्प:**
 

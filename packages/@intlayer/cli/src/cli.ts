@@ -1085,6 +1085,10 @@ export const setAPI = (): Command => {
     .option(
       '--skip-metadata',
       'Skip filling missing metadata (description, title, tags) for dictionaries'
+    )
+    .option(
+      '--no-component-context',
+      'Do not send the source component of compiler-extracted dictionaries to the AI as translation context'
     );
 
   applyConfigOptions(fillProgram);

@@ -6,6 +6,7 @@ import {
   type ChatCompletionRequestMessage,
   streamText,
 } from '@intlayer/ai';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
 import { getBlogs, getDocs, getFrequentQuestions } from '@intlayer/docs';
 import { logger } from '@logger';
@@ -350,26 +351,27 @@ export const askDocQuestion = async (
   const relevantFilesReferences = await searchChunkReference(query);
 
   // Integrate the relevant documents into the initial system prompt
-  const systemPrompt = initPrompt.content.replace(
-    '{{relevantFilesReferences}}',
-    relevantFilesReferences.length === 0
-      ? 'Not relevant file found related to the question.'
-      : relevantFilesReferences
-          .map((doc, idx) =>
-            [
-              '-----',
-              '---',
-              `chunkId: ${idx}`,
-              `docChunk: "${doc.chunkNumber}/${doc.fileKey.length}"`,
-              `docName: "${doc.docName}"`,
-              `docUrl: "${doc.docUrl}"`,
-              `---`,
-              doc.content,
-              `-----`,
-            ].join('\n')
-          )
-          .join('\n\n') // Insert relevant docs into the prompt
-  );
+  // Single pass: doc chunks may contain `$&` or `{{…}}`
+  const systemPrompt = fillPromptTemplate(initPrompt.content, {
+    relevantFilesReferences:
+      relevantFilesReferences.length === 0
+        ? 'Not relevant file found related to the question.'
+        : relevantFilesReferences
+            .map((doc, idx) =>
+              [
+                '-----',
+                '---',
+                `chunkId: ${idx}`,
+                `docChunk: "${doc.chunkNumber}/${doc.fileKey.length}"`,
+                `docName: "${doc.docName}"`,
+                `docUrl: "${doc.docUrl}"`,
+                `---`,
+                doc.content,
+                `-----`,
+              ].join('\n')
+            )
+            .join('\n\n'), // Insert relevant docs into the prompt
+  });
 
   let processedMessages: ChatCompletionRequestMessage[] = messages;
 

@@ -1,3 +1,5 @@
+import { isCssClassList } from './isCssClassList';
+
 /** SVG path commands, numbers, separators and exponents only. */
 const SVG_PATH_DATA_REGEX = /^[MmZzLlHhVvCcSsQqTtAa\d\s.,eE+-]+$/;
 
@@ -213,27 +215,8 @@ export const shouldExtract = (text: string): boolean => {
 
   const wordCount = trimmed.split(/\s+/).length;
 
-  // Ignore CSS/Tailwind utility class strings. A string whose tokens all look
-  // like CSS utility classes (lowercase, optional responsive/state prefix like
-  // "sm:" or "hover:", optional hyphenated suffix like "-4" or "-full") and
-  // where at least one token contains a hyphen is almost certainly a className
-  // value, not translatable text. Tailwind arbitrary values (`border-[1.3px]`,
-  // `[corner-shape:squircle]`, `supports-[…]:`) are reduced to `x` first.
-  const cssClassTokenRegex =
-    /^!?([a-z0-9*@-]+:)*-?[a-z][a-z0-9.-]*(\/[a-z0-9.]+)?!?$/;
-  const toCssClassToken = (token: string): string =>
-    token.replace(/\[[^\]]*\]/g, 'x');
-  if (wordCount > 1) {
-    const tokens = trimmed.split(/\s+/);
-    if (
-      tokens.every((token) =>
-        cssClassTokenRegex.test(toCssClassToken(token))
-      ) &&
-      tokens.some((token) => token.includes('-'))
-    ) {
-      return false;
-    }
-  }
+  // Ignore CSS/Tailwind utility class strings
+  if (isCssClassList(trimmed)) return false;
 
   // Check if starts with a capital letter (including after an opening parenthesis/quote)
   const isCapitalized = /^['"([]*\p{Lu}/u.test(trimmed);

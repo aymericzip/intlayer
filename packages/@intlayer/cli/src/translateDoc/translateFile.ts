@@ -8,7 +8,7 @@ import {
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
-import { retryManager } from '@intlayer/config/utils';
+import { fillPromptTemplate, retryManager } from '@intlayer/config/utils';
 import { formatLocale, formatPath } from '@intlayer/engine/utils';
 import { readAsset } from 'utils:asset';
 import { chunkText } from '../utils/calculateChunks';
@@ -51,13 +51,19 @@ export const translateFile = async ({
       `${filePrefix}Split into ${colorizeNumber(totalChunks)} chunks. Queuing...`
     );
 
-    const basePrompt = readAsset('./prompts/TRANSLATE_PROMPT.md', 'utf-8')
-      .replaceAll('{{localeName}}', `${formatLocale(locale, false)}`)
-      .replaceAll('{{baseLocaleName}}', `${formatLocale(baseLocale, false)}`)
-      .replace('{{applicationContext}}', aiOptions?.applicationContext ?? '-')
-      .replace('{{customInstructions}}', customInstructions ?? '-');
+    const basePrompt = fillPromptTemplate(
+      readAsset('./prompts/TRANSLATE_PROMPT.md', 'utf-8'),
+      {
+        localeName: formatLocale(locale, false),
+        baseLocaleName: formatLocale(baseLocale, false),
+        applicationContext: aiOptions?.applicationContext ?? '-',
+        customInstructions: customInstructions ?? '-',
+      }
+    );
 
-    const translatedParts: string[] = new Array(totalChunks).fill('');
+    const translatedParts: string[] = Array.from({ length: totalChunks }).fill(
+      ''
+    );
 
     // Fallback if no limiter is provided (runs immediately)
     const runTask = limit ?? ((fn) => fn());
@@ -81,13 +87,13 @@ export const translateFile = async ({
 
         // Context Preparation
         const getPrevChunkPrompt = () =>
-          `>>> CONTEXT: PREVIOUS SOURCE CONTENT <<<\n\`\`\`\n${ 
-          chunks[i - 1]?.content ?? '' 
+          `>>> CONTEXT: PREVIOUS SOURCE CONTENT <<<\n\`\`\`\n${
+            chunks[i - 1]?.content ?? ''
           }\n\`\`\`\n>>> END PREVIOUS CONTEXT <<<`;
 
         const getBaseChunkContextPrompt = () =>
-          `>>> CONTEXT: NEXT CONTENT <<<\n\`\`\`\n${ 
-          chunks[i + 1]?.content ?? '' 
+          `>>> CONTEXT: NEXT CONTENT <<<\n\`\`\`\n${
+            chunks[i + 1]?.content ?? ''
           }\n\`\`\`\n>>> END NEXT CONTEXT <<<`;
 
         chunkLogger('Process started');

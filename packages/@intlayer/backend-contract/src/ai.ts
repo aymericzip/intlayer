@@ -56,6 +56,16 @@ export const chatCompletionRequestMessageSchema = z.object({
 });
 
 const localeSchema = typedStringSchema<Locale>();
+
+/**
+ * Component the translated content was extracted from, sent as translation
+ * context. Clients truncate the source well below this cap.
+ */
+const componentContextSchema = z.object({
+  filePath: z.string().check(z.maxLength(1024)),
+  sourceCode: z.string().check(z.maxLength(100_000)),
+});
+
 const tokenUsedShape = { tokenUsed: z.number() };
 
 /** Text result of an AI step (translation, audit, query). */
@@ -252,6 +262,7 @@ export const aiContract = defineRouteGroup({
           outputLocale: localeSchema,
           mode: z.enum(['complete', 'review']),
           applicationContext: z.optional(z.string()),
+          componentContext: z.optional(componentContextSchema),
         }),
         response: {
           200: responseDataSchema(

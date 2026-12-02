@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: dịch từ điển bằng AI"
 description: "Bổ sung bản dịch còn thiếu, kiểm tra bản dịch hiện có và dịch từ điển Intlayer bằng AI từ CLI, cục bộ hoặc trong CI."
@@ -45,6 +45,7 @@ Lệnh này phân tích các tệp khai báo nội dung của bạn để tìm c
 - Chia các tệp JSON lớn thành các chunks để duy trì trong giới hạn cửa sổ ngữ cảnh của mô hình AI.
 - Thử lại dịch nếu định dạng đầu ra không chính xác.
 - Kết hợp ngữ cảnh cụ thể cho ứng dụng và tệp để cải thiện độ chính xác của bản dịch.
+- Với nội dung được compiler trích xuất, gửi kèm component nguồn cùng các string, để mỗi string được dịch khi biết nó hiển thị ở đâu (nút, tiêu đề, placeholder…).
 - Bảo tồn các bản dịch hiện có bằng cách không ghi đè chúng.
 - Xử lý các tệp, chunks và locales song song bằng cách sử dụng hệ thống queue để tăng tốc độ.
 
@@ -171,6 +172,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: Xây dựng các từ điển trước khi đẩy để đảm bảo nội dung được cập nhật. True sẽ bắt buộc xây dựng, false sẽ bỏ qua việc xây dựng, undefined sẽ cho phép sử dụng bộ nhớ đệm của lần xây dựng trước đó.
 
 - **`--skip-metadata`**: Bỏ qua việc điền các metadata còn thiếu (mô tả, tiêu đề, thẻ) cho các từ điển.
+
+- **`--no-component-context`**: Không gửi component nguồn của các từ điển do compiler trích xuất cho AI. Theo mặc định, mã component (cắt còn 30.000 ký tự) được đính kèm vào yêu cầu dịch làm ngữ cảnh.
 
 **Tùy chọn ghi log:**
 

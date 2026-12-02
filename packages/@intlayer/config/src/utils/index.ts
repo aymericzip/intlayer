@@ -7,6 +7,7 @@ export * from './clearModuleCache';
 export * from './compareVersions';
 export * from './ESMxCJSHelpers';
 export * from './extractErrorMessage';
+export * from './fillPromptTemplate';
 export * from './getDictionarySelectorUsage';
 export * from './getExtension';
 export * from './getPackageJsonPath';

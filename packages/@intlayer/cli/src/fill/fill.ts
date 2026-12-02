@@ -53,6 +53,11 @@ export type FillOptions = {
   nbConcurrentTasks?: number; // NEW: number of tasks that may run at once
   build?: boolean;
   skipMetadata?: boolean;
+  /**
+   * Send the source component of compiler-extracted dictionaries to the AI as
+   * translation context. Defaults to `true`.
+   */
+  componentContext?: boolean;
 } & GetTargetDictionaryOptions;
 
 /** Outcome of a {@link fill} run. */
@@ -226,6 +231,7 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
           mode,
           aiOptions: options?.aiOptions,
           fillMetadata: !options?.skipMetadata,
+          includeComponentContext: options?.componentContext ?? true,
           onHandle: globalLimiter,
           aiClient,
           aiConfig,

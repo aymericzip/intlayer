@@ -13,7 +13,7 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import { retryManager } from '@intlayer/config/utils';
+import { fillPromptTemplate, retryManager } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import {
   buildAlignmentPlan,
@@ -64,11 +64,15 @@ export const reviewFileBlockAware = async (
   const baseText = await readFile(baseFilePath, 'utf-8');
   const targetText = await readFile(outputFilePath, 'utf-8').catch(() => '');
 
-  const basePrompt = readAsset('./prompts/REVIEW_PROMPT.md', 'utf-8')
-    .replaceAll('{{localeName}}', `${formatLocale(locale, false)}`)
-    .replaceAll('{{baseLocaleName}}', `${formatLocale(baseLocale, false)}`)
-    .replace('{{applicationContext}}', aiOptions?.applicationContext ?? '-')
-    .replace('{{customInstructions}}', customInstructions ?? '-');
+  const basePrompt = fillPromptTemplate(
+    readAsset('./prompts/REVIEW_PROMPT.md', 'utf-8'),
+    {
+      localeName: formatLocale(locale, false),
+      baseLocaleName: formatLocale(baseLocale, false),
+      applicationContext: aiOptions?.applicationContext ?? '-',
+      customInstructions: customInstructions ?? '-',
+    }
+  );
 
   const filePrefixText = `${ANSIColors.GREY_DARK}[${formatPath(baseFilePath)}${ANSIColors.GREY_DARK}] `;
   const filePrefix = [
@@ -168,15 +172,11 @@ export const reviewFileBlockAware = async (
 
     const getBaseChunkContextPrompt = () =>
       `**BLOCK ${displayNumber} of ${segmentsToReview.length}** is the base block in ${formatLocale(baseLocale, false)} as reference.\n` +
-      `///chunksStart///\n${ 
-      baseBlock.content 
-      }///chunksEnd///`;
+      `///chunksStart///\n${baseBlock.content}///chunksEnd///`;
 
     const getTargetChunkPrompt = () =>
       `**BLOCK ${displayNumber} of ${segmentsToReview.length}** is the current block to review in ${formatLocale(locale, false)}.\n` +
-      `///chunksStart///\n${ 
-      segment.targetBlockText ?? '' 
-      }///chunksEnd///`;
+      `///chunksStart///\n${segment.targetBlockText ?? ''}///chunksEnd///`;
 
     const reviewedChunkResult = await retryManager(async () => {
       const result = await chunkInference(

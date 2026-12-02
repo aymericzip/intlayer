@@ -1,3 +1,4 @@
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { generateText, Output } from 'ai';
 import { readAsset } from 'utils:asset';
 import { z } from 'zod/mini';
@@ -46,12 +47,9 @@ export const auditDictionaryMetadata = async ({
   const EXAMPLE_RESPONSE = readAsset('./EXAMPLE_RESPONSE.md');
 
   // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = CHAT_GPT_PROMPT.replace(
-    '{{applicationContext}}',
-    applicationContext ?? ''
-  ).replace(
-    '{{tags}}',
-    tags
+  const prompt = fillPromptTemplate(CHAT_GPT_PROMPT, {
+    applicationContext: applicationContext ?? '',
+    tags: tags
       ? JSON.stringify(
           tags
             .map(({ key, description }) => `- ${key}: ${description}`)
@@ -59,10 +57,13 @@ export const auditDictionaryMetadata = async ({
           null,
           2
         )
-      : ''
-  );
+      : '',
+  });
 
-  const { dataSerialization, ...restAiConfig } = aiConfig;
+  const {
+    dataSerialization: _, // not used
+    ...restAiConfig
+  } = aiConfig;
   const { output: _unusedOutput, ...validAiConfig } = restAiConfig;
 
   // Use the AI SDK to generate the completion

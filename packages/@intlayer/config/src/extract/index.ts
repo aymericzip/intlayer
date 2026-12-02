@@ -17,6 +17,7 @@ export {
   IGNORE_LINE_DIRECTIVE,
   IGNORE_NEXT_LINE_DIRECTIVE,
 } from './ignoreDirectives';
+export { isCssClassList } from './isCssClassList';
 export { shouldExtract } from './shouldExtract';
 export {
   findIntlayerNodeStringUsage,

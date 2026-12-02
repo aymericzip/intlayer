@@ -8,6 +8,7 @@ import {
   generateText,
 } from '@intlayer/ai';
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
@@ -86,17 +87,13 @@ export const auditDictionary = async ({
   const otherLocales = locales.filter((locale) => locale !== defaultLocale);
 
   // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = CHAT_GPT_PROMPT.replace(
-    '{{defaultLocale}}',
-    formatLocaleWithName(defaultLocale)
-  )
-    .replace(
-      '{{otherLocales}}',
-      `{${otherLocales.map(formatLocaleWithName).join(', ')}}`
-    )
-    .replace('{{filePath}}', filePath ?? '')
-    .replace('{{applicationContext}}', applicationContext ?? '')
-    .replace('{{tagsInstructions}}', formatTagInstructions(tags));
+  const prompt = fillPromptTemplate(CHAT_GPT_PROMPT, {
+    defaultLocale: formatLocaleWithName(defaultLocale),
+    otherLocales: `{${otherLocales.map(formatLocaleWithName).join(', ')}}`,
+    filePath: filePath ?? '',
+    applicationContext: applicationContext ?? '',
+    tagsInstructions: formatTagInstructions(tags),
+  });
 
   // Use the AI SDK to generate the completion
   const { text: newContent, usage } = await generateText({

@@ -14,8 +14,11 @@ import {
   translateJSON,
 } from '@controllers/ai.controller';
 import fastifyRateLimit from '@fastify/rate-limit';
+import type { AIOptions } from '@intlayer/ai';
 import { aiContract } from '@intlayer/backend-contract/ai';
+import { sanitizeClientAIOptions } from '@utils/AI/sanitizeClientAIOptions';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
+import { ErrorHandler } from '@utils/errors';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import { unauthenticatedChatBotLimiter } from '@utils/rateLimiter';
 import type { FastifyInstance } from 'fastify';
@@ -23,6 +26,24 @@ import type { FastifyInstance } from 'fastify';
 export const aiRoute = aiContract.prefix;
 
 export const aiRouter = async (fastify: FastifyInstance) => {
+  // Runs after body validation, before every AI handler of this scope
+  fastify.addHook('preHandler', async (request, reply) => {
+    const body = request.body as { aiOptions?: AIOptions } | undefined;
+
+    if (!body?.aiOptions) return;
+
+    const aiOptions = await sanitizeClientAIOptions(body.aiOptions);
+
+    if (aiOptions === null) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'AI_ENDPOINT_NOT_ALLOWED'
+      );
+    }
+
+    body.aiOptions = aiOptions;
+  });
+
   registerContractRoutes(fastify, aiContract, {
     customQuery,
     translateJSON,
