@@ -407,17 +407,17 @@ Usare il testo sorgente come chiave, tra l'altro, non è una novità. Lo fa anch
 
 I tre approcci a confronto:
 
-|                          | i18next (+ react-i18next)                           | GT (gt-react)                                 | Intlayer (react-intlayer)                                                                                      |
-| ------------------------ | --------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Marcatura delle stringhe | Sostituisci ciascuna con `t("key")`, scrivi il JSON | Avvolgi ciascuna in `<T>`, `gt()` o `msg()`   | Niente con il compilatore, che estrae il testo JSX semplice in fase di build. Oppure `useIntlayer("key")`      |
-| Chiave                   | Un nome che scegli tu: `t("thread.scrollHint")`     | Un hash del testo inglese                     | Il compilatore ne costruisce una dalle prime parole, modificabile quando il compilatore la scrive nel sorgente |
-| Layout del catalogo      | Namespace, che puoi caricare per rotta              | Un file per locale, generato dalla CLI        | Un dizionario per componente, per locale; quelli condivisi vengono mergiati in un unico chunk (vedi Parte 2)   |
-| Formato dei messaggi     | Sintassi `{{var}}` propria, ICU tramite un plugin   | ICU MessageFormat, analizzato a runtime       | Funzioni di contenuto tipizzate (`insert`, `enu`, `cond`…), ICU opzionale                                      |
-| Costo a runtime (gzip)   | 18,3 KB                                             | 38,0 KB                                       | 4,8 KB                                                                                                         |
-| Lavoro al render         | Legge una chiave                                    | Percorre, serializza e calcola l'hash del JSX | Legge una chiave                                                                                               |
-| Traduzione automatica    | Nessuna integrata: usa qualsiasi strumento o TMS    | Il servizio di GT                             | CLI che usa la tua chiave del provider IA. In locale o in CI                                                   |
-| Maturità                 | Dal 2012                                            | Giovane, sostenuta da un vendor di traduzioni | Dal 2024                                                                                                       |
-| Commit (30 nov 2026)     | 2.804 + 2.085 (due repo)                            | 4.053 (monorepo `generaltranslation/gt`)      | 8.040 (monorepo `aymericzip/intlayer`)                                                                         |
+|                          | i18next (+ react-i18next)                           | GT (gt-react)                                 | Intlayer (react-intlayer)                                                                                       |
+| ------------------------ | --------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Marcatura delle stringhe | Sostituisci ciascuna con `t("key")`, scrivi il JSON | Avvolgi ciascuna in `<T>`, `gt()` o `msg()`   | Niente con il compilatore, che estrae il testo JSX semplice in fase di build. Oppure `useIntlayer("key")`       |
+| Chiave                   | Un nome che scegli tu: `t("thread.scrollHint")`     | Un hash del testo inglese                     | Il compilatore ne costruisce una dalle prime parole, modificabile quando il compilatore la scrive nel sorgente  |
+| Layout del catalogo      | Namespace, che puoi caricare per rotta              | Un file per locale, generato dalla CLI        | Un dizionario per componente, per locale; quelli condivisi vengono raggruppati in base alle pagine che li usano |
+| Formato dei messaggi     | Sintassi `{{var}}` propria, ICU tramite un plugin   | ICU MessageFormat, analizzato a runtime       | Funzioni di contenuto tipizzate (`insert`, `enu`, `cond`…), ICU opzionale                                       |
+| Costo a runtime (gzip)   | 18,3 KB                                             | 38,0 KB                                       | 4,8 KB                                                                                                          |
+| Lavoro al render         | Legge una chiave                                    | Percorre, serializza e calcola l'hash del JSX | Legge una chiave                                                                                                |
+| Traduzione automatica    | Nessuna integrata: usa qualsiasi strumento o TMS    | Il servizio di GT                             | CLI che usa la tua chiave del provider IA. In locale o in CI                                                    |
+| Maturità                 | Dal 2012                                            | Giovane, sostenuta da un vendor di traduzioni | Dal 2024                                                                                                        |
+| Commit (30 nov 2026)     | 2.804 + 2.085 (due repo)                            | 4.053 (monorepo `generaltranslation/gt`)      | 8.040 (monorepo `aymericzip/intlayer`)                                                                          |
 
 T3 Code ha misurato GT. Una volta, su una pagina delle impostazioni, con un catalogo da 3,6 kB. Nessuno ha misurato di nuovo quando l'intera app è stata tradotta. Quella seconda misurazione è la parte "measure twice".
 
@@ -433,7 +433,7 @@ Cioè agenti di coding. Il team è ancora attento al suo codice come un tempo, o
 
 Nel 2026, vuoi che un'azienda sostenuta da VC controlli le tue traduzioni?
 
-## Parte 2: la stessa app, su Intlayer (primi risultati)
+## La stessa app, su Intlayer (primi risultati)
 
 Così ho migrato l'app web di T3 Code a Intlayer, sopra lo stesso commit: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

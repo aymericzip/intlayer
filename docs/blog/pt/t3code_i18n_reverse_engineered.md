@@ -407,17 +407,17 @@ Usar o texto-fonte como chave não é novidade, aliás. O Lingui também faz iss
 
 As três abordagens lado a lado:
 
-|                              | i18next (+ react-i18next)                          | GT (gt-react)                                | Intlayer (react-intlayer)                                                                                    |
-| ---------------------------- | -------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Marcação das strings         | Substitua cada uma por `t("key")`, escreva o JSON  | Envolva cada uma em `<T>`, `gt()` ou `msg()` | Nada com o compilador, que extrai o texto do JSX simples em tempo de build. Ou `useIntlayer("key")`          |
-| Chave                        | Um nome que você escolhe: `t("thread.scrollHint")` | Um hash do texto em inglês                   | O compilador gera uma a partir das primeiras palavras, editável quando o compilador a grava no código-fonte  |
-| Layout do catálogo           | Namespaces, que você pode carregar por rota        | Um arquivo por locale, gerado pela CLI       | Um dicionário por componente, por locale; os compartilhados são mergeados em um único chunk (veja a Parte 2) |
-| Formato de mensagem          | Sintaxe própria `{{var}}`, ICU via plugin          | ICU MessageFormat, parseado em runtime       | Funções de conteúdo tipadas (`insert`, `enu`, `cond`…), ICU opcional                                         |
-| Custo de runtime (gzip)      | 18,3 KB                                            | 38,0 KB                                      | 4,8 KB                                                                                                       |
-| Trabalho na renderização     | Lê uma chave                                       | Percorre, serializa e calcula o hash do JSX  | Lê uma chave                                                                                                 |
-| Tradução automática          | Nenhuma embutida: use qualquer ferramenta ou TMS   | Serviço da GT                                | CLI usando sua própria chave de provedor de IA. Execute localmente ou no CI                                  |
-| Maturidade                   | Desde 2012                                         | Jovem, apoiada por um fornecedor de tradução | Desde 2024                                                                                                   |
-| Commits (30 de nov. de 2026) | 2.804 + 2.085 (dois repositórios)                  | 4.053 (monorepo `generaltranslation/gt`)     | 8.040 (monorepo `aymericzip/intlayer`)                                                                       |
+|                              | i18next (+ react-i18next)                          | GT (gt-react)                                | Intlayer (react-intlayer)                                                                                   |
+| ---------------------------- | -------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Marcação das strings         | Substitua cada uma por `t("key")`, escreva o JSON  | Envolva cada uma em `<T>`, `gt()` ou `msg()` | Nada com o compilador, que extrai o texto do JSX simples em tempo de build. Ou `useIntlayer("key")`         |
+| Chave                        | Um nome que você escolhe: `t("thread.scrollHint")` | Um hash do texto em inglês                   | O compilador gera uma a partir das primeiras palavras, editável quando o compilador a grava no código-fonte |
+| Layout do catálogo           | Namespaces, que você pode carregar por rota        | Um arquivo por locale, gerado pela CLI       | Um dicionário por componente, por locale; os compartilhados são agrupados pelas páginas que os usam         |
+| Formato de mensagem          | Sintaxe própria `{{var}}`, ICU via plugin          | ICU MessageFormat, parseado em runtime       | Funções de conteúdo tipadas (`insert`, `enu`, `cond`…), ICU opcional                                        |
+| Custo de runtime (gzip)      | 18,3 KB                                            | 38,0 KB                                      | 4,8 KB                                                                                                      |
+| Trabalho na renderização     | Lê uma chave                                       | Percorre, serializa e calcula o hash do JSX  | Lê uma chave                                                                                                |
+| Tradução automática          | Nenhuma embutida: use qualquer ferramenta ou TMS   | Serviço da GT                                | CLI usando sua própria chave de provedor de IA. Execute localmente ou no CI                                 |
+| Maturidade                   | Desde 2012                                         | Jovem, apoiada por um fornecedor de tradução | Desde 2024                                                                                                  |
+| Commits (30 de nov. de 2026) | 2.804 + 2.085 (dois repositórios)                  | 4.053 (monorepo `generaltranslation/gt`)     | 8.040 (monorepo `aymericzip/intlayer`)                                                                      |
 
 O T3 Code mediu, sim, a GT. Uma vez, em uma página de configurações, com um catálogo de 3,6 kB. Ninguém mediu de novo depois que o app inteiro foi traduzido. Essa segunda medição é a parte do "measure twice".
 
@@ -433,7 +433,7 @@ Ou seja, agentes de código. A equipe ainda é tão cuidadosa com seu código qu
 
 Em 2026, você quer uma empresa financiada por VC no comando das suas traduções?
 
-## Parte 2: o mesmo app, no Intlayer (primeiros resultados)
+## O mesmo app, no Intlayer (primeiros resultados)
 
 Então migrei o app web do T3 Code para o Intlayer, em cima do mesmo commit: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

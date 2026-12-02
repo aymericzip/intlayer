@@ -433,7 +433,7 @@ That means coding agents. Is the team still as careful with its code as it used 
 
 In 2026, do you want a VC-backed company in charge of your translations?
 
-## Part 2: same app, on Intlayer (first results)
+## Same app, on Intlayer (first results)
 
 So I migrated T3 Code's web app to Intlayer, on top of the same commit: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

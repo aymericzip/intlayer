@@ -433,7 +433,7 @@ T3 Code 自己的指南说，现在大部分贡献都来自 T3 Code 本身：
 
 到了 2026 年，你愿意让一家风投支持的公司来掌管你的翻译吗？
 
-## 第 2 部分：同一个应用，用 Intlayer（初步结果）
+## 同一个应用，用 Intlayer（初步结果）
 
 于是我在同一个提交之上，把 T3 Code 的网页应用迁移到了 Intlayer：[`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)。
 

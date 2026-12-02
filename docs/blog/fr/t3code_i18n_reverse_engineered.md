@@ -407,17 +407,17 @@ Utiliser le texte source comme clé n'est pas nouveau, d'ailleurs. Lingui le fai
 
 Les trois approches côte à côte :
 
-|                           | i18next (+ react-i18next)                              | GT (gt-react)                                    | Intlayer (react-intlayer)                                                                                                   |
-| ------------------------- | ------------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Marquage des strings      | Remplacer chacune par `t("key")`, écrire le JSON       | Envelopper chacune dans `<T>`, `gt()` ou `msg()` | Rien avec le compilateur, qui extrait le texte JSX brut au build. Ou `useIntlayer("key")`                                   |
-| Clé                       | Un nom que vous choisissez : `t("thread.scrollHint")`  | Un hash du texte anglais                         | Le compilateur en construit une à partir des premiers mots, modifiable une fois que le compilateur l'écrit dans la source   |
-| Organisation du catalogue | Des namespaces, que vous pouvez charger par route      | Un fichier par locale, généré par la CLI         | Un dictionnaire par composant et par locale ; les dictionnaires partagés sont fusionnés en un seul chunk (voir la Partie 2) |
-| Format des messages       | Syntaxe `{{var}}` propre, ICU via un plugin            | ICU MessageFormat, parsé à l'exécution           | Fonctions de contenu typées (`insert`, `enu`, `cond`…), ICU optionnel                                                       |
-| Coût runtime (gzip)       | 18,3 Ko                                                | 38,0 Ko                                          | 4,8 Ko                                                                                                                      |
-| Travail au rendu          | Lit une clé                                            | Parcourt, sérialise et hashe le JSX              | Lit une clé                                                                                                                 |
-| Traduction automatique    | Aucune en natif : utilisez n'importe quel outil ou TMS | Le service de GT                                 | CLI utilisant votre propre clé de provider d'IA. À lancer en local ou en CI                                                 |
-| Maturité                  | Depuis 2012                                            | Jeune, soutenu par un éditeur de traduction      | Depuis 2024                                                                                                                 |
-| Commits (30 nov. 2026)    | 2 804 + 2 085 (deux dépôts)                            | 4 053 (monorepo `generaltranslation/gt`)         | 8 040 (monorepo `aymericzip/intlayer`)                                                                                      |
+|                           | i18next (+ react-i18next)                              | GT (gt-react)                                    | Intlayer (react-intlayer)                                                                                                 |
+| ------------------------- | ------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Marquage des strings      | Remplacer chacune par `t("key")`, écrire le JSON       | Envelopper chacune dans `<T>`, `gt()` ou `msg()` | Rien avec le compilateur, qui extrait le texte JSX brut au build. Ou `useIntlayer("key")`                                 |
+| Clé                       | Un nom que vous choisissez : `t("thread.scrollHint")`  | Un hash du texte anglais                         | Le compilateur en construit une à partir des premiers mots, modifiable une fois que le compilateur l'écrit dans la source |
+| Organisation du catalogue | Des namespaces, que vous pouvez charger par route      | Un fichier par locale, généré par la CLI         | Un dictionnaire par composant et par locale ; les dictionnaires partagés sont regroupés selon les pages qui les utilisent |
+| Format des messages       | Syntaxe `{{var}}` propre, ICU via un plugin            | ICU MessageFormat, parsé à l'exécution           | Fonctions de contenu typées (`insert`, `enu`, `cond`…), ICU optionnel                                                     |
+| Coût runtime (gzip)       | 18,3 Ko                                                | 38,0 Ko                                          | 4,8 Ko                                                                                                                    |
+| Travail au rendu          | Lit une clé                                            | Parcourt, sérialise et hashe le JSX              | Lit une clé                                                                                                               |
+| Traduction automatique    | Aucune en natif : utilisez n'importe quel outil ou TMS | Le service de GT                                 | CLI utilisant votre propre clé de provider d'IA. À lancer en local ou en CI                                               |
+| Maturité                  | Depuis 2012                                            | Jeune, soutenu par un éditeur de traduction      | Depuis 2024                                                                                                               |
+| Commits (30 nov. 2026)    | 2 804 + 2 085 (deux dépôts)                            | 4 053 (monorepo `generaltranslation/gt`)         | 8 040 (monorepo `aymericzip/intlayer`)                                                                                    |
 
 T3 Code a bien mesuré GT. Une fois, sur une page de paramètres, avec un catalogue de 3,6 Ko. Personne n'a mesuré à nouveau une fois toute l'application traduite. Cette seconde mesure, c'est le « measure twice ».
 
@@ -433,7 +433,7 @@ Autrement dit, des agents de code. L'équipe est-elle toujours aussi soigneuse a
 
 En 2026, voulez-vous qu'une entreprise soutenue par du capital-risque soit aux commandes de vos traductions ?
 
-## Partie 2 : la même application, sur Intlayer (premiers résultats)
+## La même application, sur Intlayer (premiers résultats)
 
 Instant promo : j'ai migré l'application web de T3 Code vers Intlayer, sur le même commit : [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

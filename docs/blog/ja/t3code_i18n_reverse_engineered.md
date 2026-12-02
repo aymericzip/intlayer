@@ -433,7 +433,7 @@ T3 Code 自身のガイドには、今やほとんどの貢献は T3 Code 自身
 
 2026 年、あなたは翻訳を VC 支援の企業に任せたいですか?
 
-## Part 2:同じアプリを Intlayer で(最初の結果)
+## 同じアプリを Intlayer で(最初の結果)
 
 そこで、T3 Code の Web アプリを、同じコミットの上で Intlayer に移行しました:[`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)。
 

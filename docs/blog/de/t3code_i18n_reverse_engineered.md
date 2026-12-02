@@ -433,7 +433,7 @@ Also Coding-Agenten. Ist das Team mit seinem Code noch so sorgfältig wie frühe
 
 Willst du 2026, dass ein VC-finanziertes Unternehmen über deine Übersetzungen bestimmt?
 
-## Teil 2: dieselbe App, auf Intlayer (erste Ergebnisse)
+## Dieselbe App, auf Intlayer (erste Ergebnisse)
 
 Also habe ich die Web-App von T3 Code auf Intlayer migriert, auf Basis desselben Commits: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

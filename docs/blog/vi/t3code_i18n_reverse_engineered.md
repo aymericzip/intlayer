@@ -407,17 +407,17 @@ Nhân tiện, dùng văn bản nguồn làm key không phải điều mới. Lin
 
 Ba hướng tiếp cận đặt cạnh nhau:
 
-|                        | i18next (+ react-i18next)                      | GT (gt-react)                                     | Intlayer (react-intlayer)                                                                                     |
-| ---------------------- | ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Đánh dấu string        | Thay từng string bằng `t("key")`, tự viết JSON | Wrap từng string trong `<T>`, `gt()` hoặc `msg()` | Không cần gì với compiler, nó trích xuất văn bản JSX thuần ở thời điểm build. Hoặc `useIntlayer("key")`       |
-| Key                    | Một tên bạn chọn: `t("thread.scrollHint")`     | Mã hash của văn bản tiếng Anh                     | Compiler tạo một key từ những từ đầu tiên, có thể chỉnh sửa khi compiler ghi nó vào mã nguồn                  |
-| Cách tổ chức catalog   | Namespace, có thể tải theo từng route          | Một tệp cho mỗi locale, do CLI tạo ra             | Một dictionary cho mỗi component, mỗi locale; các dictionary dùng chung được gộp thành một chunk (xem Phần 2) |
-| Định dạng thông điệp   | Cú pháp `{{var}}` riêng, ICU qua plugin        | ICU MessageFormat, phân tích lúc runtime          | Các hàm nội dung có kiểu (`insert`, `enu`, `cond`…), ICU là tùy chọn                                          |
-| Chi phí runtime (gzip) | 18.3 KB                                        | 38.0 KB                                           | 4.8 KB                                                                                                        |
-| Công việc khi render   | Đọc một key                                    | Duyệt, tuần tự hóa và hash JSX                    | Đọc một key                                                                                                   |
-| Dịch tự động           | Không có sẵn: dùng bất kỳ công cụ hoặc TMS nào | Dịch vụ của GT                                    | CLI dùng key provider AI của chính bạn. Chạy cục bộ hoặc trong CI                                             |
-| Độ trưởng thành        | Từ năm 2012                                    | Còn non trẻ, được một vendor dịch thuật hậu thuẫn | Từ năm 2024                                                                                                   |
-| Commit (30/11/2026)    | 2.804 + 2.085 (hai repo)                       | 4.053 (monorepo `generaltranslation/gt`)          | 8.040 (monorepo `aymericzip/intlayer`)                                                                        |
+|                        | i18next (+ react-i18next)                      | GT (gt-react)                                     | Intlayer (react-intlayer)                                                                                      |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Đánh dấu string        | Thay từng string bằng `t("key")`, tự viết JSON | Wrap từng string trong `<T>`, `gt()` hoặc `msg()` | Không cần gì với compiler, nó trích xuất văn bản JSX thuần ở thời điểm build. Hoặc `useIntlayer("key")`        |
+| Key                    | Một tên bạn chọn: `t("thread.scrollHint")`     | Mã hash của văn bản tiếng Anh                     | Compiler tạo một key từ những từ đầu tiên, có thể chỉnh sửa khi compiler ghi nó vào mã nguồn                   |
+| Cách tổ chức catalog   | Namespace, có thể tải theo từng route          | Một tệp cho mỗi locale, do CLI tạo ra             | Một dictionary cho mỗi component, mỗi locale; các dictionary dùng chung được nhóm theo các trang sử dụng chúng |
+| Định dạng thông điệp   | Cú pháp `{{var}}` riêng, ICU qua plugin        | ICU MessageFormat, phân tích lúc runtime          | Các hàm nội dung có kiểu (`insert`, `enu`, `cond`…), ICU là tùy chọn                                           |
+| Chi phí runtime (gzip) | 18.3 KB                                        | 38.0 KB                                           | 4.8 KB                                                                                                         |
+| Công việc khi render   | Đọc một key                                    | Duyệt, tuần tự hóa và hash JSX                    | Đọc một key                                                                                                    |
+| Dịch tự động           | Không có sẵn: dùng bất kỳ công cụ hoặc TMS nào | Dịch vụ của GT                                    | CLI dùng key provider AI của chính bạn. Chạy cục bộ hoặc trong CI                                              |
+| Độ trưởng thành        | Từ năm 2012                                    | Còn non trẻ, được một vendor dịch thuật hậu thuẫn | Từ năm 2024                                                                                                    |
+| Commit (30/11/2026)    | 2.804 + 2.085 (hai repo)                       | 4.053 (monorepo `generaltranslation/gt`)          | 8.040 (monorepo `aymericzip/intlayer`)                                                                         |
 
 T3 Code đã đo GT. Một lần, trên một trang cài đặt, với catalog 3,6 kB. Không ai đo lại khi cả ứng dụng đã được dịch. Lần đo thứ hai đó chính là phần "measure twice".
 
@@ -433,7 +433,7 @@ Tức là coding agent. Nhóm có còn cẩn thận với mã của mình như t
 
 Năm 2026, bạn có muốn một công ty được VC hậu thuẫn nắm quyền kiểm soát các bản dịch của bạn không?
 
-## Phần 2: cùng ứng dụng đó, trên Intlayer (kết quả đầu tiên)
+## Cùng ứng dụng đó, trên Intlayer (kết quả đầu tiên)
 
 Vì vậy tôi đã chuyển ứng dụng web của T3 Code sang Intlayer, trên cùng commit đó: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

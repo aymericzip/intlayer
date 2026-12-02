@@ -407,17 +407,17 @@ Omong-omong, memakai teks sumber sebagai key bukan hal baru. Lingui juga melakuk
 
 Ketiga pendekatan berdampingan:
 
-|                      | i18next (+ react-i18next)                         | GT (gt-react)                                           | Intlayer (react-intlayer)                                                                                  |
-| -------------------- | ------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Menandai string      | Ganti satu per satu dengan `t("key")`, tulis JSON | Bungkus masing-masing dengan `<T>`, `gt()` atau `msg()` | Tidak perlu apa pun dengan compiler, yang mengekstrak teks JSX biasa saat build. Atau `useIntlayer("key")` |
-| Key                  | Nama yang Anda pilih: `t("thread.scrollHint")`    | Hash dari teks bahasa Inggris                           | Compiler membuatnya dari beberapa kata pertama, dapat diedit setelah compiler menulisnya ke source         |
-| Tata letak katalog   | Namespace, yang bisa dimuat per route             | Satu file per locale, dihasilkan oleh CLI               | Satu dictionary per komponen, per locale; yang dipakai bersama digabung ke satu chunk (lihat Bagian 2)     |
-| Format pesan         | Sintaks `{{var}}` sendiri, ICU lewat plugin       | ICU MessageFormat, di-parse saat runtime                | Fungsi konten bertipe (`insert`, `enu`, `cond`…), ICU opsional                                             |
-| Biaya runtime (gzip) | 18,3 KB                                           | 38,0 KB                                                 | 4,8 KB                                                                                                     |
-| Kerja saat render    | Membaca sebuah key                                | Menelusuri, men-serialisasi, dan meng-hash JSX          | Membaca sebuah key                                                                                         |
-| Terjemahan otomatis  | Tidak ada bawaan: pakai alat atau TMS apa pun     | Layanan GT                                              | CLI memakai API key provider AI Anda sendiri. Jalankan secara lokal atau di CI                             |
-| Kematangan           | Sejak 2012                                        | Muda, didukung vendor terjemahan                        | Sejak 2024                                                                                                 |
-| Commit (30 Nov 2026) | 2.804 + 2.085 (dua repo)                          | 4.053 (monorepo `generaltranslation/gt`)                | 8.040 (monorepo `aymericzip/intlayer`)                                                                     |
+|                      | i18next (+ react-i18next)                         | GT (gt-react)                                           | Intlayer (react-intlayer)                                                                                    |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Menandai string      | Ganti satu per satu dengan `t("key")`, tulis JSON | Bungkus masing-masing dengan `<T>`, `gt()` atau `msg()` | Tidak perlu apa pun dengan compiler, yang mengekstrak teks JSX biasa saat build. Atau `useIntlayer("key")`   |
+| Key                  | Nama yang Anda pilih: `t("thread.scrollHint")`    | Hash dari teks bahasa Inggris                           | Compiler membuatnya dari beberapa kata pertama, dapat diedit setelah compiler menulisnya ke source           |
+| Tata letak katalog   | Namespace, yang bisa dimuat per route             | Satu file per locale, dihasilkan oleh CLI               | Satu dictionary per komponen, per locale; yang dipakai bersama dikelompokkan menurut halaman yang memakainya |
+| Format pesan         | Sintaks `{{var}}` sendiri, ICU lewat plugin       | ICU MessageFormat, di-parse saat runtime                | Fungsi konten bertipe (`insert`, `enu`, `cond`…), ICU opsional                                               |
+| Biaya runtime (gzip) | 18,3 KB                                           | 38,0 KB                                                 | 4,8 KB                                                                                                       |
+| Kerja saat render    | Membaca sebuah key                                | Menelusuri, men-serialisasi, dan meng-hash JSX          | Membaca sebuah key                                                                                           |
+| Terjemahan otomatis  | Tidak ada bawaan: pakai alat atau TMS apa pun     | Layanan GT                                              | CLI memakai API key provider AI Anda sendiri. Jalankan secara lokal atau di CI                               |
+| Kematangan           | Sejak 2012                                        | Muda, didukung vendor terjemahan                        | Sejak 2024                                                                                                   |
+| Commit (30 Nov 2026) | 2.804 + 2.085 (dua repo)                          | 4.053 (monorepo `generaltranslation/gt`)                | 8.040 (monorepo `aymericzip/intlayer`)                                                                       |
 
 T3 Code memang mengukur GT. Sekali, pada halaman pengaturan, dengan katalog 3,6 kB. Tak ada yang mengukur lagi setelah seluruh aplikasi diterjemahkan. Pengukuran kedua itulah bagian "measure twice".
 
@@ -433,7 +433,7 @@ Artinya coding agent. Apakah tim masih secermat dulu terhadap kodenya, atau kode
 
 Pada 2026, apakah Anda ingin perusahaan yang didukung VC memegang kendali atas terjemahan Anda?
 
-## Bagian 2: aplikasi yang sama, di Intlayer (hasil awal)
+## Aplikasi yang sama, di Intlayer (hasil awal)
 
 Jadi saya memigrasikan aplikasi web T3 Code ke Intlayer, di atas commit yang sama: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

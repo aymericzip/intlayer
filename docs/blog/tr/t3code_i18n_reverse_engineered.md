@@ -407,17 +407,17 @@ Bu arada, kaynak metni anahtar olarak kullanmak yeni değil. Lingui de bunu yap�
 
 Üç yaklaşım yan yana:
 
-|                                | i18next (+ react-i18next)                          | GT (gt-react)                                         | Intlayer (react-intlayer)                                                                                    |
-| ------------------------------ | -------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Metinleri işaretleme           | Her birini `t("key")` ile değiştir, JSON'u yaz     | Her birini `<T>`, `gt()` veya `msg()` ile sar         | Derleyiciyle hiçbir şey; derleyici sade JSX metnini derleme zamanında çıkarır. Ya da `useIntlayer("key")`    |
-| Anahtar                        | Seçtiğiniz bir ad: `t("thread.scrollHint")`        | İngilizce metnin hash'i                               | Derleyici ilk kelimelerden bir tane üretir; derleyici kaynağa yazdıktan sonra düzenlenebilir                 |
-| Katalog yapısı                 | Rota başına yükleyebileceğiniz namespace'ler       | Yerel ayar başına bir dosya, CLI tarafından üretilir  | Bileşen başına, yerel ayar başına bir sözlük; paylaşılanlar tek bir chunk içinde merge edilir (bkz. Bölüm 2) |
-| Mesaj biçimi                   | Kendi `{{var}}` sözdizimi, eklentiyle ICU          | ICU MessageFormat, çalışma zamanında ayrıştırılır     | Tipli içerik fonksiyonları (`insert`, `enu`, `cond`…), ICU isteğe bağlı                                      |
-| Çalışma zamanı maliyeti (gzip) | 18,3 KB                                            | 38,0 KB                                               | 4,8 KB                                                                                                       |
-| Render sırasında iş            | Bir anahtar okur                                   | JSX'i dolaşır, serileştirir ve hash'ler               | Bir anahtar okur                                                                                             |
-| Otomatik çeviri                | Yerleşik yok: herhangi bir araç ya da TMS kullanın | GT'nin hizmeti                                        | Kendi AI provider key'inizi kullanan CLI. Yerelde ya da CI'da çalıştırın                                     |
-| Olgunluk                       | 2012'den beri                                      | Genç, bir çeviri sağlayıcısı tarafından destekleniyor | 2024'ten beri                                                                                                |
-| Commit sayısı (30 Kasım 2026)  | 2.804 + 2.085 (iki repo)                           | 4.053 (`generaltranslation/gt` monorepo)              | 8.040 (`aymericzip/intlayer` monorepo)                                                                       |
+|                                | i18next (+ react-i18next)                          | GT (gt-react)                                         | Intlayer (react-intlayer)                                                                                 |
+| ------------------------------ | -------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Metinleri işaretleme           | Her birini `t("key")` ile değiştir, JSON'u yaz     | Her birini `<T>`, `gt()` veya `msg()` ile sar         | Derleyiciyle hiçbir şey; derleyici sade JSX metnini derleme zamanında çıkarır. Ya da `useIntlayer("key")` |
+| Anahtar                        | Seçtiğiniz bir ad: `t("thread.scrollHint")`        | İngilizce metnin hash'i                               | Derleyici ilk kelimelerden bir tane üretir; derleyici kaynağa yazdıktan sonra düzenlenebilir              |
+| Katalog yapısı                 | Rota başına yükleyebileceğiniz namespace'ler       | Yerel ayar başına bir dosya, CLI tarafından üretilir  | Bileşen başına, yerel ayar başına bir sözlük; paylaşılanlar onları kullanan sayfalara göre gruplanır      |
+| Mesaj biçimi                   | Kendi `{{var}}` sözdizimi, eklentiyle ICU          | ICU MessageFormat, çalışma zamanında ayrıştırılır     | Tipli içerik fonksiyonları (`insert`, `enu`, `cond`…), ICU isteğe bağlı                                   |
+| Çalışma zamanı maliyeti (gzip) | 18,3 KB                                            | 38,0 KB                                               | 4,8 KB                                                                                                    |
+| Render sırasında iş            | Bir anahtar okur                                   | JSX'i dolaşır, serileştirir ve hash'ler               | Bir anahtar okur                                                                                          |
+| Otomatik çeviri                | Yerleşik yok: herhangi bir araç ya da TMS kullanın | GT'nin hizmeti                                        | Kendi AI provider key'inizi kullanan CLI. Yerelde ya da CI'da çalıştırın                                  |
+| Olgunluk                       | 2012'den beri                                      | Genç, bir çeviri sağlayıcısı tarafından destekleniyor | 2024'ten beri                                                                                             |
+| Commit sayısı (30 Kasım 2026)  | 2.804 + 2.085 (iki repo)                           | 4.053 (`generaltranslation/gt` monorepo)              | 8.040 (`aymericzip/intlayer` monorepo)                                                                    |
 
 T3 Code GT'yi gerçekten ölçtü. Bir kez, bir ayarlar sayfasında, 3,6 kB'lık bir katalogla. Uygulamanın tamamı çevrildikten sonra kimse yeniden ölçmedi. "İki kez ölç"ün ikinci ölçümü o.
 
@@ -433,7 +433,7 @@ Yani kodlama ajanları. Ekip kodu konusunda hâlâ eskisi kadar dikkatli mi, yok
 
 2026'de çevirilerinizin başında bir VC destekli şirket olsun ister miydiniz?
 
-## Bölüm 2: aynı uygulama, Intlayer ile (ilk sonuçlar)
+## Aynı uygulama, Intlayer ile (ilk sonuçlar)
 
 Ben de T3 Code'un web uygulamasını Intlayer'a taşıdım, aynı commit'in üzerinde: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

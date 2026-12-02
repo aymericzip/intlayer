@@ -411,7 +411,7 @@ Trzy podejścia obok siebie:
 | ------------------------ | -------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Oznaczanie stringów      | Zamień każdy na `t("key")`, napisz JSON            | Opakuj każdy w `<T>`, `gt()` lub `msg()`  | Nic z kompilatorem, który wyciąga zwykły tekst JSX w czasie builda. Albo `useIntlayer("key")`    |
 | Klucz                    | Nazwa, którą wybierasz: `t("thread.scrollHint")`   | Hash angielskiego tekstu                  | Kompilator tworzy go z pierwszych słów, edytowalny, gdy kompilator zapisze go w kodzie źródłowym |
-| Układ katalogu           | Przestrzenie nazw, które możesz ładować per trasa  | Jeden plik na język, generowany przez CLI | Jeden słownik na komponent, na język; współdzielone są mergowane w jeden chunk (zobacz Część 2)  |
+| Układ katalogu           | Przestrzenie nazw, które możesz ładować per trasa  | Jeden plik na język, generowany przez CLI | Jeden słownik na komponent, na język; współdzielone są grupowane według stron, które ich używają |
 | Format komunikatów       | Własna składnia `{{var}}`, ICU przez wtyczkę       | ICU MessageFormat, parsowany w runtime    | Typowane funkcje treści (`insert`, `enu`, `cond`…), ICU opcjonalne                               |
 | Koszt runtime (gzip)     | 18,3 KB                                            | 38,0 KB                                   | 4,8 KB                                                                                           |
 | Praca przy renderze      | Czyta klucz                                        | Przechodzi, serializuje i hashuje JSX     | Czyta klucz                                                                                      |
@@ -433,7 +433,7 @@ Czyli agenci programistyczni. Czy zespół nadal dba o swój kod tak jak kiedyś
 
 Czy w 2026 chcesz, żeby za twoje tłumaczenia odpowiadała firma wspierana przez VC?
 
-## Część 2: ta sama aplikacja na Intlayer (pierwsze wyniki)
+## Ta sama aplikacja na Intlayer (pierwsze wyniki)
 
 Zmigrowałem więc aplikację web T3 Code na Intlayer, na tym samym commicie: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 

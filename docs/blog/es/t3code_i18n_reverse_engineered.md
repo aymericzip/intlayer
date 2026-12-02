@@ -433,7 +433,7 @@ Es decir, agentes de programación. ¿Sigue el equipo cuidando su código tanto 
 
 En 2026, ¿quieres que una empresa respaldada por capital riesgo se encargue de tus traducciones?
 
-## Parte 2: la misma aplicación, con Intlayer (primeros resultados)
+## La misma aplicación, con Intlayer (primeros resultados)
 
 Así que migré la aplicación web de T3 Code a Intlayer, sobre el mismo commit: [`030974a`](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3).
 
