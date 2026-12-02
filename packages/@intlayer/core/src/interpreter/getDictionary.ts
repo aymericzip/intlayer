@@ -69,18 +69,16 @@ export const getDictionary = <
         };
   const locale = resolveInterpreterLocale(requestedLocale);
 
-  // The base plugins are rebuilt on every call, so they cannot identify
-  // themselves — but they are fully determined by the locale, which the key
-  // already carries. Only an explicitly passed array needs its own identity.
+  // Entries are scoped by plugin array inside the cache, so the key only
+  // carries the locale and the selector.
   const cacheKey = getDictionaryTransformCacheKey(
     locale,
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? getDictionarySelectorCacheKey(selector)
-      : '',
-    plugins
+      : ''
   );
 
-  const cached = readTransformCache<any>(dictionary, cacheKey);
+  const cached = readTransformCache<any>(dictionary, cacheKey, plugins);
   if (cached.hit) return cached.content;
 
   const appliedPlugins = plugins ?? getBasePlugins(locale);
@@ -126,19 +124,21 @@ export const getDictionary = <
   };
 
   if (resolved === null)
-    return writeTransformCache(dictionary, cacheKey, null)!;
+    return writeTransformCache(dictionary, cacheKey, null, plugins)!;
 
   if (Array.isArray(resolved)) {
     return writeTransformCache(
       dictionary,
       cacheKey,
-      resolved.map(transformDictionary)
+      resolved.map(transformDictionary),
+      plugins
     ) as any;
   }
 
   return writeTransformCache(
     dictionary,
     cacheKey,
-    transformDictionary(resolved)
+    transformDictionary(resolved),
+    plugins
   ) as any;
 };

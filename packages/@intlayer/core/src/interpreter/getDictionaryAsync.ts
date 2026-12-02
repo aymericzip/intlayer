@@ -17,7 +17,10 @@ import {
   parseDictionarySelector,
 } from '../dictionaryManipulator/qualifiedDictionary';
 import type { QualifiedDynamicLoaderMap } from '../dictionaryManipulator/qualifiedDynamicLoader';
-import { getPluginsCacheKey } from './dictionaryTransformCache';
+import {
+  createPluginScopedStore,
+  getPluginScopedEntries,
+} from './dictionaryTransformCache';
 import type {
   DeepTransformContent,
   IInterpreterPluginState,
@@ -28,11 +31,12 @@ import { resolveInterpreterLocaleAsync } from './resolveInterpreterLocale';
 
 /**
  * Content already resolved for a `key + locale + selector` triple, or the
- * in-flight promise resolving it. Storing the promise itself makes the cache
- * double as an in-flight deduplication table: concurrent calls for the same
- * chunk await one single load.
+ * in-flight promise resolving it, scoped by plugin array (see
+ * `PluginScopedStore`). Storing the promise itself makes the cache double as
+ * an in-flight deduplication table: concurrent calls for the same chunk await
+ * one single load.
  */
-const contentPromiseCache = new Map<string, Promise<unknown>>();
+const contentPromiseCache = createPluginScopedStore<Promise<unknown>>();
 
 /**
  * Whether the build plugins passed the bundled dictionary itself (static import
@@ -116,9 +120,14 @@ export const getDictionaryAsync = async <
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? getDictionarySelectorCacheKey(selector)
       : '';
-  const cacheKey = `${key}_${localeTarget}_${selectorCacheKey}_${getPluginsCacheKey(plugins)}`;
+  const cacheKey = `${key}_${localeTarget}_${selectorCacheKey}`;
+  const cachedContents = getPluginScopedEntries(
+    contentPromiseCache,
+    plugins,
+    true
+  )!;
 
-  const cachedContent = contentPromiseCache.get(cacheKey);
+  const cachedContent = cachedContents.get(cacheKey);
   if (cachedContent) return cachedContent as Promise<any>;
 
   const contentPromise = resolveDynamicContentAsync({
@@ -130,11 +139,11 @@ export const getDictionaryAsync = async <
       getDictionary(dictionary, argument, plugins),
   });
 
-  contentPromiseCache.set(cacheKey, contentPromise);
+  cachedContents.set(cacheKey, contentPromise);
 
   // A rejected load must not stay cached, or every later call replays the
   // same failure without ever retrying the chunk.
-  contentPromise.catch(() => contentPromiseCache.delete(cacheKey));
+  contentPromise.catch(() => cachedContents.delete(cacheKey));
 
   return contentPromise as Promise<any>;
 };
