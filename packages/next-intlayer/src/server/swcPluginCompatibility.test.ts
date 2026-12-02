@@ -13,23 +13,33 @@ import {
  * means broken user builds rather than a merely unoptimised bundle.
  */
 describe('getIsSwcPluginSupported', () => {
-  describe('hosts on the rkyv plugin ABI, which cannot load the plugin', () => {
-    it.each(['14.0.0', '14.2.35', '15.0.0', '15.5.18', '16.0.0', '16.0.4'])(
-      'rejects Next.js %s',
-      (nextVersion) => {
-        expect(getIsSwcPluginSupported(nextVersion)).toBe(false);
-      }
-    );
+  describe('hosts that cannot load any build of the plugin', () => {
+    it.each([
+      '13.5.11',
+      '14.0.4',
+      '14.1.4',
+      '14.3.0',
+      '14.3.0-canary.87',
+      '15.0.0',
+      '15.0.4',
+      '15.1.12',
+    ])('rejects Next.js %s', (nextVersion) => {
+      expect(getIsSwcPluginSupported(nextVersion)).toBe(false);
+    });
   });
 
-  describe('hosts on the forward-compatible CBOR plugin ABI', () => {
+  describe('hosts served by one of the builds', () => {
     it.each([
+      '14.2.0',
+      '14.2.35',
+      '15.2.0',
+      '15.5.29',
+      '16.0.0',
       '16.1.0',
-      '16.1.7',
       '16.2.12',
       '16.3.0',
       '16.4.0',
-      '16.4.6',
+      '16.5.0',
       '17.0.0',
     ])('accepts Next.js %s', (nextVersion) => {
       expect(getIsSwcPluginSupported(nextVersion)).toBe(true);
@@ -41,7 +51,7 @@ describe('getIsSwcPluginSupported', () => {
   });
 
   it('rejects pre-releases of an unsupported version', () => {
-    expect(getIsSwcPluginSupported('16.0.0-canary.12')).toBe(false);
+    expect(getIsSwcPluginSupported('15.1.0-canary.12')).toBe(false);
   });
 
   it('accepts the documented floor itself', () => {
@@ -50,10 +60,35 @@ describe('getIsSwcPluginSupported', () => {
 });
 
 /**
- * Verified the same way, with both builds of the plugin: the `swc_core` 54
- * build loads on 16.1 - 16.3 only, the `swc_core` 77 build on 16.4+ only.
+ * Verified the same way, with every build of the plugin: each one loads on its
+ * own range of hosts only.
  */
 describe('getSwcPluginPackageSpecifier', () => {
+  it.each(['14.2.0', '14.2.15', '14.2.35'])(
+    'selects the next-14.2 binary for Next.js %s',
+    (nextVersion) => {
+      expect(getSwcPluginPackageSpecifier(nextVersion)).toBe(
+        '@intlayer/swc/next-14.2'
+      );
+    }
+  );
+
+  it.each(['14.1.4', '14.3.0', '15.0.4', '15.1.12'])(
+    'selects no binary for Next.js %s',
+    (nextVersion) => {
+      expect(getSwcPluginPackageSpecifier(nextVersion)).toBeUndefined();
+    }
+  );
+
+  it.each(['15.2.0', '15.4.11', '15.5.29', '16.0.0', '16.0.10'])(
+    'selects the next-15.2 binary for Next.js %s',
+    (nextVersion) => {
+      expect(getSwcPluginPackageSpecifier(nextVersion)).toBe(
+        '@intlayer/swc/next-15.2'
+      );
+    }
+  );
+
   it.each(['16.1.0', '16.1.7', '16.2.12', '16.3.0', '16.3.3'])(
     'selects the next-16.1 binary for Next.js %s',
     (nextVersion) => {
@@ -63,7 +98,7 @@ describe('getSwcPluginPackageSpecifier', () => {
     }
   );
 
-  it.each(['16.4.0', '16.4.1', '16.4.6', '17.0.0'])(
+  it.each(['16.4.0', '16.4.1', '16.4.6', '16.5.0', '17.0.0'])(
     'selects the current binary for Next.js %s',
     (nextVersion) => {
       expect(getSwcPluginPackageSpecifier(nextVersion)).toBe('@intlayer/swc');

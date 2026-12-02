@@ -43,6 +43,8 @@
   "exports": {
     ".": "./wasm/next-16.4.wasm",
     "./next-16.1": "./wasm/next-16.1.wasm",
+    "./next-15.2": "./wasm/next-15.2.wasm",
+    "./next-14.2": "./wasm/next-14.2.wasm",
     "./package.json": "./package.json"
   },
   "scripts": {

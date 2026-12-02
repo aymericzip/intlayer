@@ -1,14 +1,11 @@
 //! Call-site and import rewriting for the native `useIntlayer` / `getIntlayer`
 //! callers.
 
-use crate::tests::support::{get_config, TestFolder};
-use swc_core::ecma::{parser::Syntax, transforms::testing::test_transform};
+use crate::tests::support::{assert_transform, get_config, TestFolder};
 
 #[test]
 fn static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -27,9 +24,7 @@ fn static_import() {
 
 #[test]
 fn dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -48,9 +43,7 @@ fn dynamic_import() {
 
 #[test]
 fn fetch_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("fetch"),
             filename: "/app/src/page.tsx".to_string(),
@@ -69,9 +62,7 @@ fn fetch_import() {
 
 #[test]
 fn svelte_static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.svelte".to_string(),
@@ -90,9 +81,7 @@ fn svelte_static_import() {
 
 #[test]
 fn svelte_dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.svelte".to_string(),
@@ -111,9 +100,7 @@ fn svelte_dynamic_import() {
 
 #[test]
 fn vue_static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.vue".to_string(),
@@ -132,9 +119,7 @@ fn vue_static_import() {
 
 #[test]
 fn vue_dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.vue".to_string(),
@@ -156,9 +141,7 @@ fn nesting_dictionary_uses_companion_module() {
     let mut cfg = get_config("static");
     cfg.nesting_dictionary_keys = vec!["dashboard".to_string()];
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -180,9 +163,7 @@ fn dictionaries_entry_is_emptied() {
     let mut cfg = get_config("static");
     cfg.replace_dictionary_entry = Some(true);
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/.intlayer/dictionaries.mjs".to_string(),
@@ -204,9 +185,7 @@ fn unmerged_dictionaries_entry_is_left_untouched() {
     let mut cfg = get_config("static");
     cfg.replace_dictionary_entry = Some(true);
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/.intlayer/unmerged_dictionaries.mjs".to_string(),
@@ -229,9 +208,7 @@ fn file_outside_files_list_is_skipped() {
     let mut cfg = get_config("static");
     cfg.files_list = vec!["/app/src/other.tsx".to_string()];
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -256,9 +233,7 @@ fn per_dictionary_mode_overrides_global_static_mode() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -279,9 +254,7 @@ fn per_dictionary_mode_overrides_global_static_mode() {
 fn dictionary_key_holding_a_dot_is_not_split() {
     // Native callers look the dictionary up by the exact key string, so
     // `nav.links` is one dictionary — not the `links` field of `nav`.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -303,9 +276,7 @@ fn package_without_dynamic_helper_stays_static_in_dynamic_mode() {
     // `intlayer` exports no `useDictionaryDynamic`, so its calls keep the
     // static helper even though the sibling `react-intlayer` import goes
     // dynamic. The two decisions are taken per package, never per file.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -338,9 +309,7 @@ fn import_declared_after_the_call_still_drives_the_helper_choice() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -359,9 +328,7 @@ fn import_declared_after_the_call_still_drives_the_helper_choice() {
 
 #[test]
 fn use_client_directive_stays_first() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -382,9 +349,7 @@ fn use_client_directive_stays_first() {
 
 #[test]
 fn whole_directive_prologue_stays_first() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -409,9 +374,7 @@ fn whole_directive_prologue_stays_first() {
 fn get_intlayer_async_passes_the_bundled_dictionary_in_static_mode() {
     // Static dictionaries have no per-locale chunks: the bundled dictionary is
     // passed to `getDictionaryAsync`, which resolves it without loading.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -430,9 +393,7 @@ fn get_intlayer_async_passes_the_bundled_dictionary_in_static_mode() {
 
 #[test]
 fn get_intlayer_async_reads_the_per_locale_loader_in_dynamic_mode() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -458,9 +419,7 @@ fn get_intlayer_async_reads_the_fetch_loader_for_a_fetch_dictionary() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -479,9 +438,7 @@ fn get_intlayer_async_reads_the_fetch_loader_for_a_fetch_dictionary() {
 
 #[test]
 fn get_intlayer_async_leaves_a_sibling_get_intlayer_call_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),

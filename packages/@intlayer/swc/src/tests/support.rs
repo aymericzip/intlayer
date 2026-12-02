@@ -6,13 +6,40 @@ use crate::{
     process_transform, PluginConfig,
 };
 use std::collections::BTreeMap;
-use swc_core::{
-    common::DUMMY_SP,
-    ecma::{
-        ast::{Module, Pass, Program},
-        visit::Fold,
-    },
-};
+#[cfg(not(swc_ast_without_ctxt))]
+use swc_core::common::DUMMY_SP;
+#[cfg(not(swc_ast_without_ctxt))]
+use swc_core::ecma::ast::{Module, Pass};
+use swc_core::ecma::transforms::testing::{test_transform, Tester};
+use swc_core::ecma::{ast::Program, parser::Syntax, visit::Fold};
+
+/// Parser syntax of the fixtures. TypeScript, because the expected output holds
+/// import attributes, which the oldest supported parser rejects by default in
+/// plain ECMAScript.
+pub fn test_syntax() -> Syntax {
+    Syntax::Typescript(Default::default())
+}
+
+/// Asserts that `transform` turns `input` into `expected`.
+#[cfg(not(swc_ast_without_ctxt))]
+pub fn assert_transform<P: Pass>(
+    transform: impl FnOnce(&mut Tester<'_>) -> P,
+    input: &str,
+    expected: &str,
+) {
+    test_transform(test_syntax(), None, transform, input, expected);
+}
+
+/// Asserts that `transform` turns `input` into `expected`, through the older
+/// `Fold`-based harness of the `next-14.2` build.
+#[cfg(swc_ast_without_ctxt)]
+pub fn assert_transform<P: Fold>(
+    transform: impl FnOnce(&mut Tester<'_>) -> P,
+    input: &str,
+    expected: &str,
+) {
+    test_transform(test_syntax(), transform, input, expected, false);
+}
 
 /// Baseline config pointing at a `/app` project, for the given global import mode.
 pub fn get_config(mode: &str) -> PluginConfig {
@@ -123,6 +150,7 @@ pub fn field_rename_map_for(
 
 /// Replaces `program` with an empty module and hands the old value to `fold`,
 /// the shape `Pass` requires from an owned-AST transform.
+#[cfg(not(swc_ast_without_ctxt))]
 fn replace_program(program: &mut Program, fold: impl FnOnce(Program) -> Program) {
     let previous = std::mem::replace(
         program,
@@ -147,6 +175,7 @@ impl Fold for TestFolder {
     }
 }
 
+#[cfg(not(swc_ast_without_ctxt))]
 impl Pass for TestFolder {
     fn process(&mut self, program: &mut Program) {
         let cfg = self.cfg.clone();
@@ -163,9 +192,19 @@ pub struct FieldRenameFolder {
     pub field_rename_map: BTreeMap<String, FieldRenameMap>,
 }
 
+#[cfg(not(swc_ast_without_ctxt))]
 impl Pass for FieldRenameFolder {
     fn process(&mut self, program: &mut Program) {
         rename_field_accesses(program, &self.field_rename_map);
+    }
+}
+
+/// The `next-14.2` test harness drives transforms through `Fold` only.
+#[cfg(swc_ast_without_ctxt)]
+impl Fold for FieldRenameFolder {
+    fn fold_program(&mut self, mut program: Program) -> Program {
+        rename_field_accesses(&mut program, &self.field_rename_map);
+        program
     }
 }
 

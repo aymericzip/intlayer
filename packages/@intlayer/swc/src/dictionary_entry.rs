@@ -1,10 +1,9 @@
 //! Replacement of the generated dictionaries entry module.
 
 use crate::ast::make_ident;
-use swc_core::{
-    common::{SyntaxContext, DUMMY_SP},
-    ecma::ast::*,
-};
+#[cfg(not(swc_ast_without_ctxt))]
+use swc_core::common::SyntaxContext;
+use swc_core::{common::DUMMY_SP, ecma::ast::*};
 
 /// Name of the named export the entry module exposes alongside its default one.
 const GET_DICTIONARIES_EXPORT_NAME: &str = "getDictionaries";
@@ -37,6 +36,7 @@ pub fn build_empty_dictionaries_entry() -> Program {
         span: DUMMY_SP,
         decl: Decl::Var(Box::new(VarDecl {
             span: DUMMY_SP,
+            #[cfg(not(swc_ast_without_ctxt))]
             ctxt: SyntaxContext::empty(),
             kind: VarDeclKind::Const,
             declare: false,
@@ -48,6 +48,7 @@ pub fn build_empty_dictionaries_entry() -> Program {
                 }),
                 init: Some(Box::new(Expr::Arrow(ArrowExpr {
                     span: DUMMY_SP,
+                    #[cfg(not(swc_ast_without_ctxt))]
                     ctxt: SyntaxContext::empty(),
                     params: vec![],
                     is_async: false,

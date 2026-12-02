@@ -261,6 +261,8 @@ jobs:
           workspaces: |
             packages/@intlayer/swc
             packages/@intlayer/swc/builds/next-16.1
+            packages/@intlayer/swc/builds/next-15.2
+            packages/@intlayer/swc/builds/next-14.2
 
       - uses: ./.github/actions/restore-workspaces
 
@@ -404,6 +406,8 @@ jobs:
           workspaces: |
             packages/@intlayer/swc
             packages/@intlayer/swc/builds/next-16.1
+            packages/@intlayer/swc/builds/next-15.2
+            packages/@intlayer/swc/builds/next-14.2
 
       # The version bump only touches package.json files: align the crate
       # manifest with the npm version being released.

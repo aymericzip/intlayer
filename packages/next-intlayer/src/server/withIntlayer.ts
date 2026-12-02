@@ -49,7 +49,7 @@ import {
 import {
   getIsSwcPluginSupported,
   getSwcPluginPackageSpecifier,
-  MINIMUM_SWC_PLUGIN_NEXT_VERSION,
+  SUPPORTED_SWC_PLUGIN_NEXT_VERSIONS,
 } from './swcPluginCompatibility';
 
 export {
@@ -82,7 +82,7 @@ const getNextVersionFlags = (intlayerConfig: IntlayerConfig) => {
     isTurbopackStable: compareVersions(nextVersion, '≥', '15.3.0'),
     /**
      * Whether this Next.js release can load the `@intlayer/swc` Wasm plugin.
-     * See {@link MINIMUM_SWC_PLUGIN_NEXT_VERSION}.
+     * See {@link getIsSwcPluginSupported}.
      */
     isSwcPluginSupported: getIsSwcPluginSupported(nextVersion),
   };
@@ -96,7 +96,10 @@ const getIsSwcPluginAvailable = (
   try {
     const requireFunction =
       intlayerConfig.build?.require ?? getProjectRequire();
-    requireFunction.resolve(getSwcPluginPackageSpecifier(nextVersion));
+    // On an unsupported version, still report whether the package is installed
+    requireFunction.resolve(
+      getSwcPluginPackageSpecifier(nextVersion) ?? '@intlayer/swc'
+    );
     return true;
   } catch (_e) {
     return false;
@@ -320,15 +323,11 @@ const getPruneConfig = ({
             `Build optimization ${colorize('disabled', ANSIColors.GREY_DARK)}:`,
             colorize('@intlayer/swc', ANSIColors.GREY_LIGHT),
             colorize(
-              `cannot run on Next.js ${nextVersion} — its bundled SWC predates the`,
+              `cannot run on Next.js ${nextVersion} — no build of the plugin loads`,
               ANSIColors.GREY
             ),
-            colorize(
-              'stable Wasm plugin ABI. Upgrade to Next.js',
-              ANSIColors.GREY
-            ),
-            colorize(MINIMUM_SWC_PLUGIN_NEXT_VERSION, ANSIColors.BLUE),
-            colorize('or later to enable it.', ANSIColors.GREY),
+            colorize('in its bundled SWC. Supported: Next.js', ANSIColors.GREY),
+            colorize(SUPPORTED_SWC_PLUGIN_NEXT_VERSIONS, ANSIColors.BLUE),
           ],
           { level: 'warn' }
         );
@@ -383,7 +382,9 @@ const getPruneConfig = ({
   // build but a failed one: SWC aborts with `failed to invoke plugin`. Standing
   // down leaves the app running off the runtime dictionary registry, which the
   // transform would otherwise have emptied.
-  if (!isSwcPluginAvailable || !isSwcPluginSupported) {
+  const swcPluginSpecifier = getSwcPluginPackageSpecifier(nextVersion);
+
+  if (!isSwcPluginAvailable || !swcPluginSpecifier) {
     return {};
   }
 
@@ -428,7 +429,7 @@ const getPruneConfig = ({
       swcPlugins: [
         [
           resolvePluginPath(
-            getSwcPluginPackageSpecifier(nextVersion),
+            swcPluginSpecifier,
             intlayerConfig,
             isTurbopackEnabled
           ),

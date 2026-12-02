@@ -116,37 +116,28 @@ With `next-intlayer`, set `INTLAYER_SWC_LOG_LEVEL=info` (or `debug`) to turn it 
 ## Next.js compatibility
 
 An SWC Wasm plugin can only be loaded by a host that speaks its `swc_ecma_ast`
-schema. **Next.js 16.1.0 is the minimum**: it is the first release built on
-SWC's forward-compatible plugin ABI, where the AST travels as self-describing
-CBOR instead of rkyv. Earlier releases require an exact schema match and reject
-the plugin.
+schema, and that schema has broken compatibility several times. The package
+therefore ships one binary per schema generation:
 
-Next.js 16.4 then moved to a newer schema (`swc_core` 77+, plugin runner 34)
-that a plugin built for 16.1 - 16.3 can no longer deserialize (`Failed to
-deserialize program received from host`), and a plugin built for 16.4 cannot be
-loaded by 16.3 and older. No single binary covers both, so the package ships
-two:
-
-| Next.js | Binary                    | `swc_core` | Plugin loads |
-| ------- | ------------------------- | ---------- | ------------ |
-| 14.2.x  | -                         | -          | ❌ rkyv ABI  |
-| 15.5.x  | -                         | -          | ❌ rkyv ABI  |
-| 16.0.x  | -                         | -          | ❌ rkyv ABI  |
-| 16.1.x  | `@intlayer/swc/next-16.1` | 54         | ✅           |
-| 16.2.x  | `@intlayer/swc/next-16.1` | 54         | ✅           |
-| 16.3.x  | `@intlayer/swc/next-16.1` | 54         | ✅           |
-| 16.4.x+ | `@intlayer/swc`           | 77         | ✅           |
+| Next.js         | Binary                    | `swc_core` | Plugin ABI |
+| --------------- | ------------------------- | ---------- | ---------- |
+| 13.x - 14.1.x   | none                      | -          | rkyv       |
+| 14.2.x          | `@intlayer/swc/next-14.2` | 0.90.30    | rkyv       |
+| 15.0.x - 15.1.x | none                      | -          | rkyv       |
+| 15.2.0 - 16.0.x | `@intlayer/swc/next-15.2` | 26.2.2     | rkyv       |
+| 16.1.x - 16.3.x | `@intlayer/swc/next-16.1` | 54         | CBOR       |
+| 16.4.x+         | `@intlayer/swc`           | 77         | CBOR       |
 
 You do not have to pick one yourself: `withIntlayer` from
 [`next-intlayer`](https://www.npmjs.com/package/next-intlayer) reads the Next.js
-version from your project and registers the matching binary. Below 16.1.0 it
-does not register the plugin at all: those builds succeed, they just run without
+version from your project and registers the matching binary. On the versions with no
+binary it does not register the plugin at all: those builds succeed, they just run without
 the bundle optimisation instead of failing with `failed to invoke plugin`.
 
-Builds for older schemas are named after the oldest Next.js they serve; `@intlayer/swc` is always the newest. Each pin is the oldest `swc_core` on the schema it serves (see `Cargo.toml` and
-`builds/next-16.1/Cargo.toml`), which keeps the binary loadable on later releases. The
-`next-16.1` build compiles the same `src/` as the main crate and is not published to
-crates.io.
+Builds for older schemas are named after the oldest Next.js they serve, and
+`@intlayer/swc` is always the newest. Their manifests live in `builds/<name>/`,
+compile the same `src/` as the main crate and are not published to crates.io.
+`bun build-wasm.ts` compiles all of them into `wasm/`.
 
 ## Usage: Next.js / SWC Wasm plugin (recommended)
 

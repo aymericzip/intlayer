@@ -68,4 +68,8 @@ swc_core = { version = "=26.2.2", features = [
 unreachable_patterns = "allow"
 # `swc_ast_unknown` is set from `.cargo/config.toml` for the Wasm targets only;
 # without this the native `cargo test` build warns about it as an unknown cfg.
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(swc_ast_unknown)'] }
+unexpected_cfgs = { level = "warn", check-cfg = [
+  'cfg(swc_ast_unknown)',
+  # Set by `builds/next-14.2/build.rs` only.
+  'cfg(swc_ast_without_ctxt)',
+] }

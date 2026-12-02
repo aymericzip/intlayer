@@ -6,8 +6,10 @@ use std::{
     borrow::Cow,
     hash::{BuildHasher, BuildHasherDefault, Hasher},
 };
+#[cfg(not(swc_ast_without_ctxt))]
+use swc_core::common::SyntaxContext;
 use swc_core::{
-    common::{SyntaxContext, DUMMY_SP},
+    common::DUMMY_SP,
     ecma::{ast::*, atoms::Atom},
 };
 use twox_hash::XxHash64;
@@ -156,7 +158,12 @@ pub fn make_str(value: &str) -> Str {
 
 /// Builds a spanless identifier in the empty syntax context.
 pub fn make_ident(name: &str) -> Ident {
-    Ident::new(Atom::from(name), DUMMY_SP, SyntaxContext::empty())
+    Ident::new(
+        Atom::from(name),
+        DUMMY_SP,
+        #[cfg(not(swc_ast_without_ctxt))]
+        SyntaxContext::empty(),
+    )
 }
 
 /// Builds a plain (non-spread) string-literal call argument.
