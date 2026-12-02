@@ -30,21 +30,30 @@ export const mapBlogCommentToAPI = (
   content: comment.content,
   status: comment.status,
   isAdminReply: Boolean(comment.isAdminReply),
+  likeCount: comment.likeCount ?? 0,
   createdAt: toISOString(comment.createdAt),
   updatedAt: toISOString(comment.updatedAt),
 });
 
 /**
- * Maps a stored comment to the public wire shape (author email stripped).
+ * Maps a stored comment to the public wire shape: author email and liker
+ * hashes stripped, `isLiked` set for the given visitor.
  *
- * @param comment - The comment to map.
+ * @param comment - The comment to map, with `likerIds` selected.
+ * @param visitorHash - Hash of the requesting visitor's id, if any.
  * @returns The comment without its author email.
  */
 export const mapBlogCommentToPublicAPI = (
-  comment: BlogCommentRecord
+  comment: BlogCommentRecord,
+  visitorHash?: string
 ): BlogCommentPublicAPI => {
   const { authorEmail: _authorEmail, ...publicComment } =
     mapBlogCommentToAPI(comment);
 
-  return publicComment;
+  return {
+    ...publicComment,
+    isLiked: visitorHash
+      ? (comment.likerIds ?? []).includes(visitorHash)
+      : false,
+  };
 };

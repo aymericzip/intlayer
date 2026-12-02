@@ -6,6 +6,7 @@ const { blogCommentModel } = vi.hoisted(() => ({
     exists: vi.fn(),
     create: vi.fn(),
     find: vi.fn(),
+    findOneAndUpdate: vi.fn(),
     deleteMany: vi.fn(),
   },
 }));
@@ -14,8 +15,12 @@ vi.mock('@schemas/blogComment.schema', () => ({
   BlogCommentModel: blogCommentModel,
 }));
 
-const { createBlogComment, deleteBlogComment } =
-  await import('./blogComment.service');
+const {
+  createBlogComment,
+  deleteBlogComment,
+  hashVisitorId,
+  toggleBlogCommentLike,
+} = await import('./blogComment.service');
 
 /** Mimics `Model.find(...).lean().exec()` resolving to `result`. */
 const findResult = <Result>(result: Result) => ({
@@ -104,5 +109,53 @@ describe('deleteBlogComment', () => {
       deleteBlogComment(new Types.ObjectId().toString())
     ).rejects.toThrow();
     expect(blogCommentModel.deleteMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('toggleBlogCommentLike', () => {
+  const commentId = new Types.ObjectId().toString();
+  const visitorHash = hashVisitorId('5f0c3e8e-3c2b-4d0e-9a4c-0b6f3a1d2e7f');
+
+  it('never stores the raw visitor id', () => {
+    expect(visitorHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(visitorHash).not.toContain('5f0c3e8e');
+  });
+
+  it('likes a comment the visitor has not liked yet', async () => {
+    blogCommentModel.findOneAndUpdate.mockReturnValueOnce(
+      findResult({ likeCount: 4 })
+    );
+
+    await expect(
+      toggleBlogCommentLike(commentId, visitorHash)
+    ).resolves.toEqual({ likeCount: 4, isLiked: true });
+    expect(blogCommentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: commentId, status: 'approved', likerIds: { $ne: visitorHash } },
+      { $addToSet: { likerIds: visitorHash }, $inc: { likeCount: 1 } },
+      expect.anything()
+    );
+  });
+
+  it('removes the like when the visitor already liked it', async () => {
+    blogCommentModel.findOneAndUpdate
+      .mockReturnValueOnce(findResult(null))
+      .mockReturnValueOnce(findResult({ likeCount: 3 }));
+
+    await expect(
+      toggleBlogCommentLike(commentId, visitorHash)
+    ).resolves.toEqual({ likeCount: 3, isLiked: false });
+    expect(blogCommentModel.findOneAndUpdate).toHaveBeenLastCalledWith(
+      { _id: commentId, status: 'approved', likerIds: visitorHash },
+      { $pull: { likerIds: visitorHash }, $inc: { likeCount: -1 } },
+      expect.anything()
+    );
+  });
+
+  it('throws when the comment is missing or not approved', async () => {
+    blogCommentModel.findOneAndUpdate.mockReturnValue(findResult(null));
+
+    await expect(
+      toggleBlogCommentLike(commentId, visitorHash)
+    ).rejects.toThrow();
   });
 });

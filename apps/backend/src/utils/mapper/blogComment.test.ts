@@ -16,6 +16,8 @@ const leanComment = {
   content: 'Nice post',
   status: 'approved' as const,
   isAdminReply: false,
+  likeCount: 2,
+  likerIds: ['visitor-hash'],
   createdAt,
   updatedAt: createdAt,
 };
@@ -31,6 +33,7 @@ describe('mapBlogCommentToAPI', () => {
       content: 'Nice post',
       status: 'approved',
       isAdminReply: false,
+      likeCount: 2,
       createdAt: '2026-12-01T10:00:00.000Z',
       updatedAt: '2026-12-01T10:00:00.000Z',
     });
@@ -51,10 +54,21 @@ describe('mapBlogCommentToAPI', () => {
 });
 
 describe('mapBlogCommentToPublicAPI', () => {
-  it('strips the author email', () => {
+  it('strips the author email and the liker hashes', () => {
     const mapped = mapBlogCommentToPublicAPI(leanComment);
 
     expect(mapped).not.toHaveProperty('authorEmail');
+    expect(mapped).not.toHaveProperty('likerIds');
     expect(mapped.authorName).toBe('Jane');
+  });
+
+  it('flags the comments liked by the requesting visitor', () => {
+    expect(mapBlogCommentToPublicAPI(leanComment, 'visitor-hash').isLiked).toBe(
+      true
+    );
+    expect(mapBlogCommentToPublicAPI(leanComment, 'other-hash').isLiked).toBe(
+      false
+    );
+    expect(mapBlogCommentToPublicAPI(leanComment).isLiked).toBe(false);
   });
 });

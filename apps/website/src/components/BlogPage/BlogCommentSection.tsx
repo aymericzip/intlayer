@@ -6,8 +6,10 @@ import type {
 } from '@intlayer/backend-contract/blogComment';
 import {
   useGetApprovedBlogComments,
+  useToggleBlogCommentLike,
   useSubmitBlogComment,
 } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
   Form,
@@ -18,10 +20,12 @@ import {
 } from '@intlayer/design-system/form';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
+import { Heart } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { buildCommentTree, type CommentTreeNode } from './buildCommentTree';
+import { useBlogVisitorId } from './useBlogVisitorId';
 
 /** Nesting levels that get an extra indent; deeper replies stay aligned. */
 const MAX_INDENTED_DEPTH = 3;
@@ -176,6 +180,46 @@ const SubmittedBanner: FC = () => {
   );
 };
 
+type LikeButtonProps = {
+  comment: BlogCommentPublicAPI;
+  /** Anonymous id of this browser; the button is disabled until it is read. */
+  visitorId: string | undefined;
+};
+
+/** Heart toggle with the like count of a comment. */
+const LikeButton: FC<LikeButtonProps> = ({ comment, visitorId }) => {
+  const content = useIntlayer('blog-comment-section');
+  const { mutate: toggleLike, isPending } = useToggleBlogCommentLike();
+
+  const label = comment.isLiked ? content.unlike : content.like;
+
+  return (
+    <Button
+      variant="hoverable"
+      color="text"
+      size="sm"
+      label={label.value}
+      aria-pressed={Boolean(comment.isLiked)}
+      disabled={!visitorId || isPending}
+      onClick={() =>
+        visitorId && toggleLike({ commentId: comment.id, visitorId })
+      }
+      className="gap-1.5"
+    >
+      <Heart
+        aria-hidden
+        className={cn(
+          'size-4 transition-colors',
+          comment.isLiked && 'fill-current text-error'
+        )}
+      />
+      {comment.likeCount > 0 && (
+        <span className="tabular-nums">{comment.likeCount}</span>
+      )}
+    </Button>
+  );
+};
+
 type CommentThreadProps = {
   comment: CommentNode;
   depth: number;
@@ -184,6 +228,7 @@ type CommentThreadProps = {
   submittedTarget: SubmittedTarget;
   onReply: (commentId: string | null) => void;
   onReplySubmitted: (parentId: string) => void;
+  visitorId: string | undefined;
 };
 
 /** A comment, its reply form and, recursively, its replies. */
@@ -195,6 +240,7 @@ const CommentThread: FC<CommentThreadProps> = ({
   submittedTarget,
   onReply,
   onReplySubmitted,
+  visitorId,
 }) => {
   const content = useIntlayer('blog-comment-section');
   const isReplying = replyingToId === comment.id;
@@ -228,8 +274,9 @@ const CommentThread: FC<CommentThreadProps> = ({
         <p className="text-sm whitespace-pre-wrap text-foreground">
           {comment.content}
         </p>
-        {!isReplying && (
-          <div>
+        <div className="flex items-center gap-2">
+          <LikeButton comment={comment} visitorId={visitorId} />
+          {!isReplying && (
             <FormButton
               type="button"
               variant="hoverable"
@@ -240,8 +287,8 @@ const CommentThread: FC<CommentThreadProps> = ({
             >
               {content.reply}
             </FormButton>
-          </div>
-        )}
+          )}
+        </div>
       </Container>
 
       {submittedTarget === comment.id && <SubmittedBanner />}
@@ -272,6 +319,7 @@ const CommentThread: FC<CommentThreadProps> = ({
               submittedTarget={submittedTarget}
               onReply={onReply}
               onReplySubmitted={onReplySubmitted}
+              visitorId={visitorId}
             />
           ))}
         </ul>
@@ -294,7 +342,11 @@ export const BlogCommentSection: FC<BlogCommentSectionProps> = ({
 }) => {
   const content = useIntlayer('blog-comment-section');
 
-  const { data } = useGetApprovedBlogComments(blogSlug);
+  const visitorId = useBlogVisitorId();
+  // Wait for the visitor id so the list is fetched once, with `isLiked` set.
+  const { data } = useGetApprovedBlogComments(blogSlug, visitorId, {
+    enabled: Boolean(visitorId),
+  });
   const comments = (data as GetBlogCommentsResult | undefined)?.data;
 
   const commentTree = useMemo(
@@ -346,6 +398,7 @@ export const BlogCommentSection: FC<BlogCommentSectionProps> = ({
               submittedTarget={submittedTarget}
               onReply={handleReply}
               onReplySubmitted={handleReplySubmitted}
+              visitorId={visitorId}
             />
           ))}
         </ul>

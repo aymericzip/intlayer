@@ -114,5 +114,6 @@ BlogCommentSubmittedEmailEN.PreviewProps = {
   content: 'Great article, thanks!\nDoes this also apply to Vue?',
   parentAuthorName: 'John',
   postLink: 'https://intlayer.org/blog/what-is-internationalization',
-  moderationLink: 'https://app.intlayer.org/admin/blog-comments?status=pending',
+  moderationLink:
+    'https://app.intlayer.org/admin/blog-comments?status=pending&blogSlug=what-is-internationalization',
 } satisfies BlogCommentSubmittedEmailProps;

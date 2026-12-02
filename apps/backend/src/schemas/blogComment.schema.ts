@@ -44,6 +44,16 @@ export const blogCommentSchema = new Schema<BlogCommentSchema>(
       type: Boolean,
       default: false,
     },
+    likeCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    likerIds: {
+      type: [String],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,

@@ -9,6 +9,8 @@ import type {
   ReplyToBlogCommentResult,
   SubmitBlogCommentBody,
   SubmitBlogCommentResult,
+  ToggleBlogCommentLikeBody,
+  ToggleBlogCommentLikeResult,
   UpdateBlogCommentStatusBody,
   UpdateBlogCommentStatusResult,
 } from '@intlayer/backend-contract/blogComment';
@@ -35,6 +37,7 @@ const blogCommentEndpoints = {
   getApprovedBlogComments: { method: 'GET', path: '/:blogSlug' },
   updateBlogCommentStatus: { method: 'PATCH', path: '/:commentId/status' },
   replyToBlogComment: { method: 'POST', path: '/:commentId/replies' },
+  toggleBlogCommentLike: { method: 'POST', path: '/:commentId/like' },
   deleteBlogComment: { method: 'DELETE', path: '/:commentId' },
 } as const satisfies RouteEndpoints<BlogCommentRoutes>;
 
@@ -68,10 +71,12 @@ export const getBlogCommentAPI = (
     );
 
   /**
-   * Public — validated comments and replies of a post, oldest first.
+   * Public — approved comments and replies of a post, oldest first. Pass the
+   * browser's `visitorId` to get `isLiked` on each comment.
    */
   const getApprovedBlogComments = async (
     blogSlug: string,
+    visitorId?: string,
     otherOptions: FetcherOptions = {}
   ) =>
     await fetcher<GetBlogCommentsResult>(
@@ -83,7 +88,33 @@ export const getBlogCommentAPI = (
       ),
       authAPIOptions,
       otherOptions,
-      { method: blogCommentEndpoints.getApprovedBlogComments.method }
+      {
+        method: blogCommentEndpoints.getApprovedBlogComments.method,
+        params: visitorId ? { visitorId } : undefined,
+      }
+    );
+
+  /**
+   * Public — likes an approved comment for the visitor, or removes the like.
+   */
+  const toggleBlogCommentLike = async (
+    commentId: string,
+    body: ToggleBlogCommentLikeBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<ToggleBlogCommentLikeResult>(
+      buildRouteURL(
+        backendURL,
+        blogCommentGroup,
+        blogCommentEndpoints.toggleBlogCommentLike,
+        { commentId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: blogCommentEndpoints.toggleBlogCommentLike.method,
+        body,
+      }
     );
 
   /**
@@ -172,6 +203,7 @@ export const getBlogCommentAPI = (
   return {
     submitBlogComment,
     getApprovedBlogComments,
+    toggleBlogCommentLike,
     getAdminBlogComments,
     updateBlogCommentStatus,
     replyToBlogComment,

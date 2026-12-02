@@ -1,6 +1,7 @@
 import type {
   BlogCommentAdminItem,
   BlogCommentAPI,
+  BlogCommentLike,
   BlogCommentPublicAPI,
   BlogCommentRoutes,
 } from '@intlayer/backend-contract/blogComment';
@@ -131,7 +132,14 @@ export const getApprovedBlogComments = async (
     const comments =
       await blogCommentService.getApprovedCommentsBySlug(blogSlug);
 
-    const publicComments = comments.map(mapBlogCommentToPublicAPI);
+    const { visitorId } = request.query;
+    const visitorHash = visitorId
+      ? blogCommentService.hashVisitorId(visitorId)
+      : undefined;
+
+    const publicComments = comments.map((comment) =>
+      mapBlogCommentToPublicAPI(comment, visitorHash)
+    );
 
     const responseData = formatResponse<BlogCommentPublicAPI[]>({
       data: publicComments,
@@ -268,6 +276,28 @@ export const updateBlogCommentStatus = async (
     });
 
     return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Public — likes an approved comment for the visitor, or removes the like.
+ */
+export const toggleBlogCommentLike = async (
+  request: ContractRequest<BlogCommentRoutes['toggleBlogCommentLike']>,
+  reply: FastifyReply
+): Promise<void> => {
+  const { commentId } = request.params;
+  const { visitorId } = request.body;
+
+  try {
+    const likeState = await blogCommentService.toggleBlogCommentLike(
+      commentId,
+      blogCommentService.hashVisitorId(visitorId)
+    );
+
+    return reply.send(formatResponse<BlogCommentLike>({ data: likeState }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

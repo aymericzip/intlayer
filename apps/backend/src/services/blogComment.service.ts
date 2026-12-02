@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { BlogCommentModel } from '@schemas/blogComment.schema';
 import { GenericError } from '@utils/errors';
 import type { Types } from 'mongoose';
@@ -45,6 +46,19 @@ export const getBlogCommentById = async (
   return comment;
 };
 
+/** Like state of a comment for one visitor. */
+export type BlogCommentLikeState = {
+  likeCount: number;
+  isLiked: boolean;
+};
+
+/**
+ * Hashes a visitor id before it is stored or compared, so the database never
+ * holds the token a browser uses to like comments.
+ */
+export const hashVisitorId = (visitorId: string): string =>
+  createHash('sha256').update(visitorId).digest('hex');
+
 /**
  * Creates a comment, pending moderation unless a status is given.
  * A reply must target an approved comment of the same post, so nobody can
@@ -84,7 +98,8 @@ export const createBlogComment = async ({
 };
 
 /**
- * Returns the approved comments of a post, oldest first (public endpoint).
+ * Returns the approved comments of a post, oldest first (public endpoint),
+ * with their liker hashes so the caller can flag the visitor's likes.
  * Replies whose parent is not approved are left for the client to drop when
  * it builds the thread tree.
  */
@@ -92,6 +107,7 @@ export const getApprovedCommentsBySlug = async (
   blogSlug: string
 ): Promise<BlogCommentRecord[]> =>
   BlogCommentModel.find({ blogSlug, status: 'approved' })
+    .select('+likerIds')
     .sort({ createdAt: 1 })
     .lean<BlogCommentRecord[]>()
     .exec();
@@ -164,6 +180,46 @@ export const updateBlogCommentStatus = async (
   }
 
   return comment;
+};
+
+/**
+ * Likes an approved comment for a visitor, or removes the like when the
+ * visitor already liked it. Each branch is a single conditional update, so
+ * concurrent clicks can never count a visitor twice.
+ *
+ * @param commentId - The comment to like.
+ * @param visitorHash - The visitor id hashed with {@link hashVisitorId}.
+ * @throws BLOG_COMMENT_NOT_FOUND when the comment is missing or not approved.
+ */
+export const toggleBlogCommentLike = async (
+  commentId: string,
+  visitorHash: string
+): Promise<BlogCommentLikeState> => {
+  const likedComment = await BlogCommentModel.findOneAndUpdate(
+    { _id: commentId, status: 'approved', likerIds: { $ne: visitorHash } },
+    { $addToSet: { likerIds: visitorHash }, $inc: { likeCount: 1 } },
+    { new: true, projection: { likeCount: 1 } }
+  )
+    .lean<{ likeCount: number }>()
+    .exec();
+
+  if (likedComment) {
+    return { likeCount: likedComment.likeCount, isLiked: true };
+  }
+
+  const unlikedComment = await BlogCommentModel.findOneAndUpdate(
+    { _id: commentId, status: 'approved', likerIds: visitorHash },
+    { $pull: { likerIds: visitorHash }, $inc: { likeCount: -1 } },
+    { new: true, projection: { likeCount: 1 } }
+  )
+    .lean<{ likeCount: number }>()
+    .exec();
+
+  if (!unlikedComment) {
+    throw new GenericError('BLOG_COMMENT_NOT_FOUND', { commentId });
+  }
+
+  return { likeCount: Math.max(0, unlikedComment.likeCount), isLiked: false };
 };
 
 /**

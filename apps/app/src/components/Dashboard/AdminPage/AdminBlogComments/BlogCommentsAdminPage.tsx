@@ -26,6 +26,7 @@ import {
   Check,
   EyeOff,
   ExternalLink,
+  Heart,
   MessageSquareReply,
   Trash2,
   X,
@@ -78,6 +79,7 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
     replyPlaceholder,
     replyValidatesParent,
     parentHidden,
+    likeCount,
   } = useIntlayer('blog-comments-admin-page');
 
   const [isReplying, setIsReplying] = useState(false);
@@ -137,12 +139,18 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
             </Tag>
           )}
         </div>
-        <time
-          dateTime={comment.createdAt}
-          className="text-xs whitespace-nowrap text-neutral"
-        >
-          {new Date(comment.createdAt).toLocaleString()}
-        </time>
+        <div className="flex items-center gap-3 text-xs whitespace-nowrap text-neutral">
+          <span
+            className="flex items-center gap-1"
+            title={likeCount({ count: comment.likeCount }).value}
+          >
+            <Heart aria-hidden className="size-3.5" />
+            <span className="tabular-nums">{comment.likeCount}</span>
+          </span>
+          <time dateTime={comment.createdAt}>
+            {new Date(comment.createdAt).toLocaleString()}
+          </time>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">

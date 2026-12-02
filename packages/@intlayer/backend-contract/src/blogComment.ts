@@ -13,8 +13,9 @@ import {
 } from './responseData';
 
 /**
- * Moderation status of a blog comment. `rejected` is shown as "hidden" in
- * the UIs: a hidden comment (and its replies) can be validated again.
+ * Moderation status of a blog comment. New comments start `pending`;
+ * `rejected` is shown as "hidden" in the UIs: a hidden comment (and its
+ * replies) can be validated again.
  */
 export const blogCommentStatusSchema = z.enum([
   'pending',
@@ -33,6 +34,9 @@ export const blogCommentPublicSchema = z.looseObject({
   status: blogCommentStatusSchema,
   /** Reply written by an Intlayer admin. */
   isAdminReply: z.boolean(),
+  likeCount: z.number(),
+  /** Whether the visitor passed as `visitorId` liked it (public listing). */
+  isLiked: z.optional(z.boolean()),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -58,6 +62,18 @@ export const blogCommentAdminItemSchema = z.looseObject({
 
 const commentIdParamsSchema = z.object({ commentId: objectIdSchema });
 
+/**
+ * Anonymous id a browser keeps to like comments (a random UUID). Only its
+ * hash is stored.
+ */
+const visitorIdSchema = z.uuid();
+
+/** Like state of a comment for the visitor who toggled it. */
+export const blogCommentLikeSchema = z.object({
+  likeCount: z.number(),
+  isLiked: z.boolean(),
+});
+
 /** REST contract of the `/api/blog-comments` routes. */
 export const blogCommentContract = defineRouteGroup({
   prefix: '/api/blog-comments',
@@ -66,7 +82,7 @@ export const blogCommentContract = defineRouteGroup({
     submitBlogComment: defineRoute({
       method: 'POST',
       path: '/',
-      summary: 'Submit a comment on a blog post (moderated)',
+      summary: 'Submit a comment or a reply on a blog post (moderated)',
       schemas: {
         body: z.object({
           blogSlug: z.string().check(z.minLength(1), z.maxLength(300)),
@@ -100,6 +116,7 @@ export const blogCommentContract = defineRouteGroup({
       summary: 'Approved comments of a blog post',
       schemas: {
         params: z.object({ blogSlug: z.string() }),
+        querystring: z.object({ visitorId: z.optional(visitorIdSchema) }),
         response: {
           200: responseDataSchema(z.array(blogCommentPublicSchema)),
         },
@@ -125,6 +142,16 @@ export const blogCommentContract = defineRouteGroup({
           content: z.string().check(z.minLength(1), z.maxLength(5000)),
         }),
         response: { 201: responseDataSchema(blogCommentSchema) },
+      },
+    }),
+    toggleBlogCommentLike: defineRoute({
+      method: 'POST',
+      path: '/:commentId/like',
+      summary: 'Like an approved comment, or remove the like',
+      schemas: {
+        params: commentIdParamsSchema,
+        body: z.object({ visitorId: visitorIdSchema }),
+        response: { 200: responseDataSchema(blogCommentLikeSchema) },
       },
     }),
     deleteBlogComment: defineRoute({
@@ -162,6 +189,11 @@ export type ReplyToBlogCommentBody = RouteBodyInput<
 >;
 export type ReplyToBlogCommentResult = ResponseData<BlogCommentAPI>;
 export type DeleteBlogCommentResult = ResponseData<null>;
+export type BlogCommentLike = z.output<typeof blogCommentLikeSchema>;
+export type ToggleBlogCommentLikeBody = RouteBodyInput<
+  BlogCommentRoutes['toggleBlogCommentLike']
+>;
+export type ToggleBlogCommentLikeResult = ResponseData<BlogCommentLike>;
 /** Admin listing filters (`page` / `pageSize` as sent on the query string). */
 export type GetAdminBlogCommentsQuery = {
   blogSlug?: string;

@@ -3,6 +3,7 @@
 import type {
   BlogCommentStatus,
   GetAdminBlogCommentsQuery,
+  GetBlogCommentsResult,
   ReplyToBlogCommentBody,
   SubmitBlogCommentBody,
 } from '@intlayer/backend-contract/blogComment';
@@ -13,19 +14,69 @@ import { type AppQueryOptions, useAppQuery } from './utils';
 /** Root key of every blog comment query, invalidated after each mutation. */
 const BLOG_COMMENTS_QUERY_KEY = 'blog-comments';
 
-/** Public — validated comments and replies of a blog post. */
+/** Key of the public comment lists, all posts and visitors included. */
+const APPROVED_BLOG_COMMENTS_QUERY_KEY = [
+  BLOG_COMMENTS_QUERY_KEY,
+  'approved',
+] as const;
+
+/**
+ * Public — approved comments and replies of a blog post. With `visitorId`,
+ * each comment says whether that visitor liked it.
+ */
 export const useGetApprovedBlogComments = (
   blogSlug: string,
+  visitorId?: string,
   options?: AppQueryOptions
 ) => {
   const blogCommentAPI = useBlogCommentAPI();
 
   return useAppQuery({
-    queryKey: [BLOG_COMMENTS_QUERY_KEY, 'approved', blogSlug],
+    queryKey: [...APPROVED_BLOG_COMMENTS_QUERY_KEY, blogSlug, visitorId],
     queryFn: ({ signal }) =>
-      blogCommentAPI.getApprovedBlogComments(blogSlug, { signal }),
+      blogCommentAPI.getApprovedBlogComments(blogSlug, visitorId, { signal }),
     enabled: Boolean(blogSlug),
     ...options,
+  });
+};
+
+/**
+ * Public — likes a comment for the visitor, or removes the like. The new
+ * count is written into the cached comment lists, without a refetch.
+ */
+export const useToggleBlogCommentLike = () => {
+  const blogCommentAPI = useBlogCommentAPI();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: [BLOG_COMMENTS_QUERY_KEY, 'like'],
+    mutationFn: ({
+      commentId,
+      visitorId,
+    }: {
+      commentId: string;
+      visitorId: string;
+    }) => blogCommentAPI.toggleBlogCommentLike(commentId, { visitorId }),
+    onSuccess: (result, { commentId }) => {
+      const likeState = result.data;
+
+      if (!likeState) return;
+
+      queryClient.setQueriesData<GetBlogCommentsResult>(
+        { queryKey: APPROVED_BLOG_COMMENTS_QUERY_KEY },
+        (commentList) =>
+          commentList?.data
+            ? {
+                ...commentList,
+                data: commentList.data.map((comment) =>
+                  comment.id === commentId
+                    ? { ...comment, ...likeState }
+                    : comment
+                ),
+              }
+            : commentList
+      );
+    },
   });
 };
 

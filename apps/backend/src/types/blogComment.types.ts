@@ -2,8 +2,8 @@ import type { RenameId } from '@utils/mongoDB/types';
 import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
 
 /**
- * Moderation status. `rejected` is shown as "hidden" in the UIs: a hidden
- * comment can be validated again later.
+ * Moderation status. New comments start `pending`; `rejected` is shown as
+ * "hidden" in the UIs: a hidden comment can be validated again later.
  */
 export type BlogCommentStatus = 'pending' | 'approved' | 'rejected';
 
@@ -18,11 +18,14 @@ export type BlogComment = {
   status: BlogCommentStatus;
   /** Reply written by an Intlayer admin from the moderation dashboard. */
   isAdminReply: boolean;
+  likeCount: number;
+  /** SHA-256 hashes of the visitor ids that liked it. Never sent to clients. */
+  likerIds?: string[];
   createdAt: Date;
   updatedAt: Date;
 };
 
-export type BlogCommentAPI = ObjectIdToString<BlogComment>;
+export type BlogCommentAPI = ObjectIdToString<Omit<BlogComment, 'likerIds'>>;
 
 /**
  * Public-facing comment API — strips authorEmail for non-admin consumers.
