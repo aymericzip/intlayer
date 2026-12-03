@@ -335,7 +335,7 @@ describe('intlayerAwaitPreloads', () => {
     );
 
     expect(rendered?.code).toContain(
-      `import('./Page'), [import.meta.url, {"en":["./en.js","./intlayer-page-en.js"],"fr":["./fr.js","./intlayer-page-fr.js"]}])`
+      `import('./Page'), [import.meta.url, {"en":["./intlayer-page-en.js"],"fr":["./intlayer-page-fr.js"]}])`
     );
   });
 
@@ -402,6 +402,6 @@ describe('buildDictionaryChunksExpression', () => {
         DYNAMIC_DIR,
         new Set(['page'])
       )
-    ).toContain('"en":["../assets/en.js","../assets/intlayer-page-en.js"]');
+    ).toContain('"en":["../assets/intlayer-page-en.js"]');
   });
 });

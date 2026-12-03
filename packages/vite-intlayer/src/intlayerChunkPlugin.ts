@@ -4,6 +4,13 @@ import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
+import {
+  applyTextEdits,
+  collectFacadeRedirectEdits,
+  type DictionaryFacadeRedirect,
+  readDictionaryFacade,
+  shiftSourceMapMappings,
+} from './dictionaryFacades';
 
 /**
  * Module-graph accessor Rolldown passes to a chunk-name function.
@@ -410,6 +417,8 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
   const unresolved: string[] = [];
   /** Boundary dominators, memoized for the build's chunking calls. */
   const dominatorCache: BoundaryDominatorCache = new Map();
+  /** Facade chunks whose imports were pointed at their group. */
+  let facadeRedirectCount = 0;
 
   /** Records a dictionary against its group and returns the group name. */
   const assign = (
@@ -510,6 +519,90 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
     },
 
     /**
+     * Points every `import()` of a grouped dictionary at the chunk holding it,
+     * instead of the one-line facade the bundler emits for each dictionary and
+     * locale — one request per dictionary otherwise survives the grouping.
+     *
+     * The facades stay in the output, unreferenced, so anything this pass does
+     * not rewrite still resolves. Source maps are shifted to match.
+     */
+    generateBundle: {
+      order: 'post',
+      handler(_outputOptions, bundle) {
+        const redirects = new Map<string, DictionaryFacadeRedirect>();
+
+        for (const output of Object.values(bundle)) {
+          if (output.type !== 'chunk' || output.moduleIds.length > 0) continue;
+          if (!output.facadeModuleId) continue;
+          if (!isGroupableDictionaryModule(output.facadeModuleId)) continue;
+
+          let program: unknown;
+          try {
+            program = this.parse(output.code);
+          } catch {
+            continue;
+          }
+
+          const redirect = readDictionaryFacade(
+            output,
+            program,
+            isGroupableDictionaryModule
+          );
+          if (redirect && bundle[redirect.targetFileName]) {
+            redirects.set(redirect.facadeFileName, redirect);
+          }
+        }
+
+        if (redirects.size === 0) return;
+
+        for (const output of Object.values(bundle)) {
+          if (output.type !== 'chunk' || redirects.has(output.fileName)) {
+            continue;
+          }
+
+          const edits = collectFacadeRedirectEdits(
+            output.code,
+            output.fileName,
+            redirects
+          );
+          if (edits.length === 0) continue;
+
+          const originalCode = output.code;
+          output.code = applyTextEdits(originalCode, edits);
+
+          // Rollup writes `chunk.map` later; Rolldown already emitted the map
+          // as an asset next to the chunk.
+          if (output.map) {
+            output.map.mappings = shiftSourceMapMappings(
+              output.map.mappings,
+              originalCode,
+              edits
+            );
+          }
+
+          const mapAsset =
+            bundle[output.sourcemapFileName ?? `${output.fileName}.map`];
+          if (
+            mapAsset?.type === 'asset' &&
+            typeof mapAsset.source === 'string'
+          ) {
+            const sourceMap = JSON.parse(mapAsset.source) as {
+              mappings: string;
+            };
+            sourceMap.mappings = shiftSourceMapMappings(
+              sourceMap.mappings,
+              originalCode,
+              edits
+            );
+            mapAsset.source = JSON.stringify(sourceMap);
+          }
+        }
+
+        facadeRedirectCount += redirects.size;
+      },
+    },
+
+    /**
      * Reports what the grouping actually did. Silence here means the group
      * never matched — the usual cause is an `importMode` that emits no
      * per-dictionary chunks at all.
@@ -530,6 +623,13 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
         `Grouped ${colorizeNumber(dictionaryCount)} dictionary chunks into ${colorizeNumber(groupCount)} chunks (per locale: ${colorizeNumber(countScopes('entry'))} entry, ${colorizeNumber(countScopes('boundary'))} boundary, ${colorizeNumber(countScopes('shared'))} shared-set groups).`
       );
 
+      if (facadeRedirectCount > 0) {
+        appLogger(
+          `Pointed ${colorizeNumber(facadeRedirectCount)} dictionary imports at their grouped chunk, skipping their facade chunk.`,
+          { isVerbose: true }
+        );
+      }
+
       if (unresolved.length > 0) {
         appLogger(
           `${unresolved.length} dictionaries had no resolvable boundary and kept their own chunk.`,
@@ -541,6 +641,7 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
       scopesByKind.clear();
       dominatorCache.clear();
       unresolved.length = 0;
+      facadeRedirectCount = 0;
     },
   };
 };

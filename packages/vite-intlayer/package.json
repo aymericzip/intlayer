@@ -93,6 +93,7 @@
     "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
+    "@jridgewell/sourcemap-codec": "1.6.0",
     "magic-string": "1.4.5"
   },
   "devDependencies": {

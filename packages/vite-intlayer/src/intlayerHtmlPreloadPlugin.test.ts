@@ -102,9 +102,9 @@ describe('collectStartupDictionaryChunks', () => {
     expect(result.en).toEqual(['assets/intlayer-main-en.js']);
   });
 
-  // The entry point imports the facade, which re-exports the grouped chunk:
-  // leaving it out costs a round trip after the entry JS evaluates.
-  it('includes the facade chunk the entry point imports', () => {
+  // `intlayerChunk` points the entry point's import at the grouped chunk, so
+  // the facade is never requested.
+  it('leaves out the facade chunk of a grouped dictionary', () => {
     const bundle = createBundle();
     bundle['assets/en.js'] = {
       type: 'chunk',
@@ -121,7 +121,7 @@ describe('collectStartupDictionaryChunks', () => {
       new Set(['header'])
     );
 
-    expect(result.en).toEqual(['assets/en.js', 'assets/intlayer-main-en.js']);
+    expect(result.en).toEqual(['assets/intlayer-main-en.js']);
   });
 });
 

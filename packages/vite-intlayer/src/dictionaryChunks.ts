@@ -63,8 +63,7 @@ export const collectStaticClosure = (
 
 /**
  * Lists, per locale, the chunks a preloaded dictionary entry point evaluated
- * within `closure` will request: the JSON's facade chunk (the target of the
- * entry point's `import()`), the chunk holding the JSON, and their imports.
+ * within `closure` will request: the chunk holding the JSON, and its imports.
  *
  * Only keys whose entry point received the preload preamble count, and only
  * plain `<key>/<locale>.json` chunks: a qualified key reads its entries one at
@@ -122,14 +121,11 @@ export const collectDictionaryChunksByLocale = (params: {
   };
 
   for (const output of Object.values(chunks)) {
+    // A facade holds no module: `intlayerChunk` points its imports at the
+    // chunk holding the dictionary, which is listed through its own modules.
     if (!isBundleChunk(output)) continue;
 
-    const jsonIds = [
-      ...output.moduleIds,
-      ...(output.facadeModuleId ? [output.facadeModuleId] : []),
-    ];
-
-    for (const moduleId of jsonIds) {
+    for (const moduleId of output.moduleIds) {
       const posixId = toPosixModuleId(moduleId);
       if (!posixId.startsWith(jsonRoot) || !posixId.endsWith('.json')) {
         continue;
