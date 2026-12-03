@@ -37,12 +37,24 @@ export const QUALIFIER_DYNAMIC_METADATA_KEY = '__intlayerMetadata';
  * Marker property carrying the dictionary a generated dynamic entry point
  * already resolved for the browsing locale, before any component rendered.
  *
- * Build-tool plugins prepend a top-level `await` to those entry points, so the
- * chunk that statically imports one only finishes evaluating once the awaited
- * locale chunk has landed. A read during render then finds the content in place
+ * Build-tool plugins append a preamble to those entry points that starts the
+ * browsing locale's load as the entry point evaluates and stores the result
+ * here once it lands. A read during render then finds the content in place
  * instead of suspending.
  */
 export const PRELOADED_DYNAMIC_KEY = '__intlayerPreloaded';
+
+/**
+ * `globalThis` property holding the dictionary preloads still in flight, as
+ * `{ nextId: number, pending: Map<number, Promise<void>> }`.
+ *
+ * The preamble registers each load it starts there, and the build-injected
+ * `import()` wrapper waits for the ones registered while its target evaluated,
+ * so a lazily loaded module resolves with its dictionaries already in place.
+ * A global rather than a shared module, because the preamble is appended to
+ * generated files the bundler-agnostic transform cannot add imports to safely.
+ */
+export const DICTIONARY_PRELOAD_REGISTRY_KEY = '__intlayerDictionaryPreloads';
 
 /**
  * Name of the local binding a generated dynamic entry point holds its loader

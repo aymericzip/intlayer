@@ -1,8 +1,15 @@
-import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
+import {
+  type BundleChunk,
+  collectDictionaryChunksByLocale,
+  collectStaticClosure,
+  type DictionaryChunksByLocale,
+  isBundleChunk,
+  toPosixModuleId,
+} from './dictionaryChunks';
 
 /**
  * The subset of a Rolldown/Rollup output chunk this plugin reads.
@@ -10,13 +17,7 @@ import type { HtmlTagDescriptor, Plugin } from 'vite';
  * Declared structurally so the plugin keeps working against the bundler Vite
  * ships, whose output types are not re-exported identically across versions.
  */
-export type StartupChunk = {
-  type: 'chunk';
-  fileName: string;
-  /** Chunks this one statically imports. */
-  imports: string[];
-  moduleIds: readonly string[];
-};
+export type StartupChunk = BundleChunk & { type: 'chunk' };
 
 /** An output bundle, keyed by file name, as handed to `transformIndexHtml`. */
 export type StartupBundle = Record<
@@ -25,7 +26,7 @@ export type StartupBundle = Record<
 >;
 
 /** Dictionary chunk file names to preload, per locale. */
-export type StartupChunksByLocale = Record<string, string[]>;
+export type StartupChunksByLocale = DictionaryChunksByLocale;
 
 /** Resolved module ids each module `import()`s unconditionally on evaluation. */
 export type EagerDynamicImports = ReadonlyMap<string, ReadonlySet<string>>;
@@ -152,80 +153,35 @@ export const collectStartupDictionaryChunks = (
   preloadedKeys: ReadonlySet<string>,
   eagerDynamicImports: EagerDynamicImports = new Map()
 ): StartupChunksByLocale => {
-  const dictionariesRoot = `${normalizePath(dynamicDictionariesDir)}/`;
-  const jsonRoot = `${dictionariesRoot}${DYNAMIC_DICTIONARIES_JSON_SUBDIR}/`;
-  const toPosixId = (moduleId: string): string =>
-    normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
-
-  const chunkByModuleId = new Map<string, StartupChunk>();
+  const chunkByModuleId = new Map<string, BundleChunk>();
   for (const output of Object.values(bundle)) {
-    if (output.type !== 'chunk') continue;
+    if (!isBundleChunk(output)) continue;
     for (const moduleId of output.moduleIds) {
-      chunkByModuleId.set(toPosixId(moduleId), output);
+      chunkByModuleId.set(toPosixModuleId(moduleId), output);
     }
   }
 
   // Startup closure: everything evaluated before first paint.
-  const closure = new Set<string>();
-  const pending = [entryChunk.fileName];
-  while (pending.length > 0) {
-    const fileName = pending.pop() as string;
-    if (closure.has(fileName)) continue;
-    closure.add(fileName);
-    const output = bundle[fileName];
-    if (output?.type !== 'chunk') continue;
+  const closure = collectStaticClosure(
+    [entryChunk.fileName],
+    bundle,
+    (output) =>
+      output.moduleIds.flatMap((moduleId) =>
+        [...(eagerDynamicImports.get(toPosixModuleId(moduleId)) ?? [])].flatMap(
+          (targetId) => chunkByModuleId.get(targetId)?.fileName ?? []
+        )
+      )
+  );
 
-    pending.push(...output.imports);
-    for (const moduleId of output.moduleIds) {
-      for (const targetId of eagerDynamicImports.get(toPosixId(moduleId)) ??
-        []) {
-        const targetChunk = chunkByModuleId.get(targetId);
-        if (targetChunk) pending.push(targetChunk.fileName);
-      }
-    }
-  }
-
-  // Keys whose entry point evaluates within that closure.
-  const startupKeys = new Set<string>();
-  for (const fileName of closure) {
-    const output = bundle[fileName];
-    if (output?.type !== 'chunk') continue;
-    for (const moduleId of output.moduleIds) {
-      const posixId = toPosixId(moduleId);
-      if (!posixId.startsWith(dictionariesRoot)) continue;
-      const relativeId = posixId.slice(dictionariesRoot.length);
-      if (relativeId.includes('/') || !relativeId.endsWith('.mjs')) continue;
-      const key = relativeId.slice(0, -'.mjs'.length);
-      if (preloadedKeys.has(key)) startupKeys.add(key);
-    }
-  }
-
-  const chunksByLocale: StartupChunksByLocale = {};
-  for (const [posixId, output] of chunkByModuleId) {
-    if (!posixId.startsWith(jsonRoot) || !posixId.endsWith('.json')) continue;
-
-    // Plain `<key>/<locale>.json` only: a qualified key reads its entries one
-    // at a time, so the preamble never fetches them up front.
-    const segments = posixId.slice(jsonRoot.length).split('/');
-    if (segments.length !== 2) continue;
-
-    const [key, fileName] = segments as [string, string];
-    if (!startupKeys.has(key)) continue;
-
-    const locale = fileName.slice(0, -'.json'.length);
-    const files = chunksByLocale[locale] ?? [];
-
-    // A dictionary chunk's own imports (bundler runtime) usually sit in the
-    // closure already; the rest must arrive with it.
-    for (const file of [output.fileName, ...output.imports]) {
-      if (!closure.has(file) && !files.includes(file)) files.push(file);
-    }
-    chunksByLocale[locale] = files;
-  }
-
-  for (const files of Object.values(chunksByLocale)) files.sort();
-
-  return chunksByLocale;
+  // A dictionary chunk's own imports (bundler runtime) usually sit in the
+  // closure already; the rest must arrive with it.
+  return collectDictionaryChunksByLocale({
+    closure,
+    chunks: bundle,
+    dynamicDictionariesDir,
+    preloadedKeys,
+    loadedFileNames: closure,
+  });
 };
 
 /** Routing settings the inline locale resolver is specialised for. */

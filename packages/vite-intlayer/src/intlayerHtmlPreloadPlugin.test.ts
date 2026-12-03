@@ -101,6 +101,28 @@ describe('collectStartupDictionaryChunks', () => {
 
     expect(result.en).toEqual(['assets/intlayer-main-en.js']);
   });
+
+  // The entry point imports the facade, which re-exports the grouped chunk:
+  // leaving it out costs a round trip after the entry JS evaluates.
+  it('includes the facade chunk the entry point imports', () => {
+    const bundle = createBundle();
+    bundle['assets/en.js'] = {
+      type: 'chunk',
+      fileName: 'assets/en.js',
+      moduleIds: [],
+      imports: ['assets/intlayer-main-en.js'],
+      facadeModuleId: `${DYNAMIC_DIR}/json/header/en.json`,
+    };
+
+    const result = collectStartupDictionaryChunks(
+      bundle['assets/index.js'] as StartupChunk,
+      bundle,
+      DYNAMIC_DIR,
+      new Set(['header'])
+    );
+
+    expect(result.en).toEqual(['assets/en.js', 'assets/intlayer-main-en.js']);
+  });
 });
 
 /** Executes the generated script against a minimal fake browser. */

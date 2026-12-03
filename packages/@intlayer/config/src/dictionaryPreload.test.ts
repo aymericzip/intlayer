@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
+  DICTIONARY_PRELOAD_REGISTRY_KEY,
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from './defaultValues/dictionary';
 import {
   addDynamicEntryPreload,
+  buildDictionaryPreloadRuntime,
   createDynamicEntryFilter,
   DYNAMIC_ENTRY_PATTERN,
   PRELOAD_MODULE_SPECIFIER,
@@ -137,7 +139,7 @@ describe('addDynamicEntryPreload', () => {
   it('appends a preload that records the resolved locale', () => {
     const result = addDynamicEntryPreload(generatedEntry, preloadModuleId);
 
-    expect(result.code).toContain('__intlayerLoader().then(');
+    expect(result.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
     expect(result.code).toContain(PRELOADED_DYNAMIC_KEY);
   });
 
@@ -210,5 +212,186 @@ export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
     );
 
     expect(result).toEqual({ skipped: 'unrecognized-shape' });
+  });
+});
+
+/** Registry shape the preamble and the runtime share on `globalThis`. */
+type PreloadRegistry = {
+  nextId: number;
+  pending: Map<number, Promise<void>>;
+};
+
+type PreloadGlobals = typeof globalThis & {
+  window?: unknown;
+  [DICTIONARY_PRELOAD_REGISTRY_KEY]?: PreloadRegistry;
+};
+
+const preloadGlobals = globalThis as PreloadGlobals;
+
+/** Imports ES module source through a `data:` URL, as a browser would. */
+const importSource = <T>(source: string): Promise<T> =>
+  import(
+    /* @vite-ignore */ `data:text/javascript,${encodeURIComponent(source)}`
+  ) as Promise<T>;
+
+/** Promise whose settlement the test drives. */
+const createDeferred = <T>() => {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+};
+
+describe('dictionary preload registry', () => {
+  afterEach(() => {
+    delete preloadGlobals.window;
+    Reflect.deleteProperty(globalThis, DICTIONARY_PRELOAD_REGISTRY_KEY);
+  });
+
+  it('registers the preamble load until the dictionary is stored', async () => {
+    preloadGlobals.window = {};
+    const dictionary = createDeferred<{ key: string }>();
+    (globalThis as Record<string, unknown>).__testDictionaryLoad =
+      dictionary.promise;
+
+    const entrySource = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = {
+  'en': () => globalThis.__testDictionaryLoad
+};
+
+export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
+`;
+    const localeModuleId = `data:text/javascript;base64,${Buffer.from(
+      "export const getPreloadLocale = () => 'en';"
+    ).toString('base64')}`;
+    const { code } = addDynamicEntryPreload(entrySource, localeModuleId);
+
+    const { default: loaderMap } = await importSource<{
+      default: Record<string, unknown>;
+    }>(code!);
+    const registry = preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY]!;
+
+    expect(registry.pending.size).toBe(1);
+
+    dictionary.resolve({ key: 'landing' });
+    await Promise.all(registry.pending.values());
+
+    expect(registry.pending.size).toBe(0);
+    expect(loaderMap[PRELOADED_DYNAMIC_KEY]).toEqual({
+      locale: 'en',
+      dictionary: { key: 'landing' },
+    });
+
+    delete (globalThis as Record<string, unknown>).__testDictionaryLoad;
+  });
+});
+
+describe('buildDictionaryPreloadRuntime', () => {
+  type PreloadRuntime = {
+    awaitDictionaryPreloads: <T>(modulePromise: Promise<T>) => Promise<T>;
+  };
+
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, DICTIONARY_PRELOAD_REGISTRY_KEY);
+  });
+
+  /** Locale resolver the runtime imports, answering a fixed locale. */
+  const localeModuleId = `data:text/javascript;base64,${Buffer.from(
+    "export const getPreloadLocale = () => 'fr';"
+  ).toString('base64')}`;
+
+  /** Registers a pending preload the way the preamble does. */
+  const registerPreload = (registry: PreloadRegistry, preload: Promise<void>) =>
+    registry.pending.set(registry.nextId++, preload);
+
+  it('resolves with the module once the preloads started meanwhile settle', async () => {
+    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
+      buildDictionaryPreloadRuntime(localeModuleId)
+    );
+    const importedModule = createDeferred<{ page: string }>();
+    const dictionaryPreload = createDeferred<void>();
+    let resolvedModule: { page: string } | undefined;
+
+    awaitDictionaryPreloads(importedModule.promise).then((value) => {
+      resolvedModule = value;
+    });
+
+    // The target evaluates: its entry points register their preloads.
+    registerPreload(
+      preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY]!,
+      dictionaryPreload.promise
+    );
+    importedModule.resolve({ page: 'pricing' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(resolvedModule).toBeUndefined();
+
+    dictionaryPreload.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(resolvedModule).toEqual({ page: 'pricing' });
+  });
+
+  it('ignores preloads registered before the import started', async () => {
+    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
+      buildDictionaryPreloadRuntime(localeModuleId)
+    );
+    const registry: PreloadRegistry = { nextId: 0, pending: new Map() };
+    preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY] = registry;
+
+    // Another page, preloaded on hover, still waiting for its dictionary.
+    registerPreload(registry, new Promise<void>(() => undefined));
+
+    await expect(
+      awaitDictionaryPreloads(Promise.resolve({ page: 'pricing' }))
+    ).resolves.toEqual({ page: 'pricing' });
+  });
+
+  it('requests the browsing locale chunks of the target at once, a single time', async () => {
+    const appendedLinks: { rel: string; href: string }[] = [];
+    (globalThis as Record<string, unknown>).document = {
+      createElement: () => ({}),
+      head: {
+        appendChild: (link: { rel: string; href: string }) =>
+          appendedLinks.push(link),
+      },
+    };
+
+    try {
+      const { awaitDictionaryPreloads } = await importSource<{
+        awaitDictionaryPreloads: (
+          modulePromise: Promise<unknown>,
+          dictionaryChunks: [string, Record<string, string[]>]
+        ) => Promise<unknown>;
+      }>(buildDictionaryPreloadRuntime(localeModuleId));
+      const dictionaryChunks: [string, Record<string, string[]>] = [
+        'https://example.com/assets/index.js',
+        { en: ['./intlayer-page-en.js'], fr: ['./intlayer-page-fr.js'] },
+      ];
+
+      await awaitDictionaryPreloads(Promise.resolve({}), dictionaryChunks);
+      await awaitDictionaryPreloads(Promise.resolve({}), dictionaryChunks);
+
+      expect(appendedLinks).toEqual([
+        {
+          rel: 'modulepreload',
+          crossOrigin: '',
+          href: 'https://example.com/assets/intlayer-page-fr.js',
+        },
+      ]);
+    } finally {
+      delete (globalThis as Record<string, unknown>).document;
+    }
+  });
+
+  it('rejects with the import failure', async () => {
+    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
+      buildDictionaryPreloadRuntime(localeModuleId)
+    );
+    const failure = new Error('chunk failed to load');
+
+    await expect(awaitDictionaryPreloads(Promise.reject(failure))).rejects.toBe(
+      failure
+    );
   });
 });

@@ -796,6 +796,11 @@ export type BuildConfig = {
    * resolved locale is requested, so a page still downloads exactly the
    * language it renders.
    *
+   * With Vite, the application's `import()` expressions also resolve only once
+   * the dictionaries their target requested have landed, and those
+   * dictionaries start downloading together with the target's code. A router
+   * awaiting a route's code therefore renders it once, without a fallback.
+   *
    * Note:
    * - Only applies to dictionaries using `importMode: 'dynamic'`.
    * - Only applies to the client build; the server keeps loading on demand.

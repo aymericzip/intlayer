@@ -3079,6 +3079,7 @@
         "@intlayer/dictionaries-entry": "workspace:*",
         "@intlayer/engine": "workspace:*",
         "@intlayer/types": "workspace:*",
+        "magic-string": "1.4.5",
       },
       "devDependencies": {
         "@types/node": "^26",

@@ -22,6 +22,7 @@ import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
+import { intlayerAwaitPreloads } from './intlayerAwaitPreloadsPlugin';
 import { intlayerChunk } from './intlayerChunkPlugin';
 import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
@@ -292,11 +293,16 @@ export const intlayerPlugin = (
   // emits, so each code-split boundary loads its content in one request.
   plugins.push(intlayerChunk(intlayerConfig));
 
-  // Preload: makes each dynamic entry point await its locale's dictionary while
-  // it evaluates, so the content travels with the chunk that needs it instead
-  // of being fetched — and suspended on — once that chunk renders.
+  // Preload: makes each dynamic entry point start its locale's dictionary load
+  // while it evaluates, so the content travels with the chunk that needs it
+  // instead of being requested once that chunk renders.
   const preloadedDictionaryKeys = new Set<string>();
   plugins.push(intlayerPreload(intlayerConfig, preloadedDictionaryKeys));
+
+  // Await preloads: makes the application's `import()`s resolve once the
+  // dictionaries their target started loading are in place, so a lazily loaded
+  // route renders its text at once instead of suspending on it.
+  plugins.push(intlayerAwaitPreloads(intlayerConfig, preloadedDictionaryKeys));
 
   // HTML preload: starts the startup dictionary chunks from index.html, in
   // parallel with the entry JS, instead of once that JS has evaluated.

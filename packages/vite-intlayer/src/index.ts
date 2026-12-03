@@ -1,3 +1,4 @@
+export * from './intlayerAwaitPreloadsPlugin';
 export * from './IntlayerCompilerPlugin';
 export * from './intlayerChunkPlugin';
 export * from './intlayerDictionaryHmrPlugin';

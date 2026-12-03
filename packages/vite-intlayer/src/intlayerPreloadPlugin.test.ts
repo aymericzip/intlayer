@@ -70,7 +70,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toContain('__intlayerLoader().then(');
+    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
   });
 
   it('applies the shared preload transform to a generated entry point', () => {
@@ -82,7 +82,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toContain('__intlayerLoader().then(');
+    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
     expect(result?.code).toContain(
       `export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};`
     );
