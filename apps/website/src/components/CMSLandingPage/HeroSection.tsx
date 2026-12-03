@@ -7,7 +7,8 @@ import { useIntlayer } from 'react-intlayer';
 import { WindowFrame } from '~/components/ProductLanding/layout';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductHero } from '~/components/ProductLanding/ProductHero';
-import CMSScreenshot from './CMS_screenshot.png';
+import CMSScreenshotSmall from './CMS_screenshot-800.webp';
+import CMSScreenshotLarge from './CMS_screenshot-1600.webp';
 
 export const HeroSection: FC = () => {
   const { heroTag, heroTitle, heroDescription, primaryCta, secondaryCta } =
@@ -37,10 +38,16 @@ export const HeroSection: FC = () => {
       }
       visual={
         <WindowFrame title={heroTag}>
+          {/* The page's largest element: sized for its column, not the 3024px
+              capture, so it no longer arrives seconds after the text */}
           <img
-            src={CMSScreenshot}
+            src={CMSScreenshotSmall}
+            srcSet={`${CMSScreenshotSmall} 800w, ${CMSScreenshotLarge} 1600w`}
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            width={1600}
+            height={1000}
             alt="Intlayer CMS - Visual content management interface"
-            className="block w-full"
+            className="block h-auto w-full"
             fetchPriority="high"
           />
         </WindowFrame>

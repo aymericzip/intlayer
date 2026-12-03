@@ -7,7 +7,8 @@ import { useIntlayer } from 'react-intlayer';
 import { WindowFrame } from '~/components/ProductLanding/layout';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductHero } from '~/components/ProductLanding/ProductHero';
-import TMSScreenshot from './TMS_screenshot.png';
+import TMSScreenshotSmall from './TMS_screenshot-800.webp';
+import TMSScreenshotLarge from './TMS_screenshot-1600.webp';
 
 export const HeroSection: FC = () => {
   const {
@@ -40,10 +41,15 @@ export const HeroSection: FC = () => {
       }
       visual={
         <WindowFrame title={heroTag}>
+          {/* Sized for its column, not the 3024px capture (LCP candidate) */}
           <img
-            src={TMSScreenshot}
+            src={TMSScreenshotSmall}
+            srcSet={`${TMSScreenshotSmall} 800w, ${TMSScreenshotLarge} 1600w`}
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            width={1600}
+            height={1000}
             alt={screenshotAlt.value}
-            className="block w-full"
+            className="block h-auto w-full"
             fetchPriority="high"
           />
         </WindowFrame>

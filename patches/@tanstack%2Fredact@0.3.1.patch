@@ -1,5 +1,26 @@
+diff --git a/dist/core/attributes.js b/dist/core/attributes.js
+index e4060c7..58307f9 100644
+--- a/dist/core/attributes.js
++++ b/dist/core/attributes.js
+@@ -1,11 +1,15 @@
+ const BOOLEAN_ATTRS = /^(allowfullscreen|async|autofocus|autoplay|checked|controls|credentialless|default|defer|disabled|formnovalidate|hidden|inert|ismap|itemscope|loop|multiple|muted|nomodule|novalidate|open|playsinline|readonly|required|reversed|selected)$/;
+ const STRING_BOOLEAN_ATTRS = /^(contenteditable|draggable|spellcheck)$/;
++// Patched (intlayer): the camelCase SVG presentation attributes React writes
++// in kebab-case. Others were written literally (`shapeRendering="…"`): dead in
++// the browser, and lowercased by the HTML parser, so hydration found no match.
++const SVG_KEBAB_ATTRS = /^(accentHeight|alignmentBaseline|arabicForm|baselineShift|capHeight|colorInterpolation|colorInterpolationFilters|colorProfile|colorRendering|dominantBaseline|enableBackground|floodColor|floodOpacity|fontFamily|fontSize|fontSizeAdjust|fontStretch|fontStyle|fontVariant|fontWeight|glyphName|glyphOrientationHorizontal|glyphOrientationVertical|horizAdvX|horizOriginX|imageRendering|letterSpacing|lightingColor|markerEnd|markerMid|markerStart|overlinePosition|overlineThickness|paintOrder|pointerEvents|renderingIntent|shapeRendering|stopColor|stopOpacity|strikethroughPosition|strikethroughThickness|textAnchor|textDecoration|textRendering|transformOrigin|underlinePosition|underlineThickness|unicodeBidi|unicodeRange|unitsPerEm|vAlphabetic|vHanging|vIdeographic|vMathematical|vectorEffect|vertAdvY|vertOriginX|vertOriginY|wordSpacing|writingMode|xHeight)$/;
+ function attributeName(name, isSvg) {
+   if (name === "className")
+     return "class";
+   if (name === "htmlFor")
+     return "for";
+-  if (isSvg && /^(clip|fill|stroke)/.test(name) || /^(httpEquiv|acceptCharset|maskType)$/.test(name)) {
++  if (isSvg && (/^(clip|fill|stroke)/.test(name) || SVG_KEBAB_ATTRS.test(name)) || /^(httpEquiv|acceptCharset|maskType)$/.test(name)) {
+     return name.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+   }
+   if (name === "tabIndex" || name === "crossOrigin")
 diff --git a/dist/dom/document-metadata.js b/dist/dom/document-metadata.js
-index 9d8e82bf80ab90ef92a8e7e82ff4e7cefdb20f40..bc45c10f085563342e7680683303d07edf6c914a 100644
+index 9d8e82b..bc45c10 100644
 --- a/dist/dom/document-metadata.js
 +++ b/dist/dom/document-metadata.js
 @@ -19,6 +19,12 @@ function documentMetadataParent(fiber) {
@@ -25,7 +46,7 @@ index 9d8e82bf80ab90ef92a8e7e82ff4e7cefdb20f40..bc45c10f085563342e7680683303d07e
    }
  }
 diff --git a/dist/dom/features/context/full.js b/dist/dom/features/context/full.js
-index 460c2eb4f284717dc75cde98787a28360294d31c..fd855a9883c0969354099f4fbf1b76fb818549d4 100644
+index 460c2eb..fd855a9 100644
 --- a/dist/dom/features/context/full.js
 +++ b/dist/dom/features/context/full.js
 @@ -56,15 +56,42 @@ function hasContextChanged(fiber, includeFallback = true) {
@@ -77,8 +98,50 @@ index 460c2eb4f284717dc75cde98787a28360294d31c..fd855a9883c0969354099f4fbf1b76fb
      }
      child = child.s;
    }
+diff --git a/dist/dom/features/hydration/full.js b/dist/dom/features/hydration/full.js
+index 8aca788..ed1c1d7 100644
+--- a/dist/dom/features/hydration/full.js
++++ b/dist/dom/features/hydration/full.js
+@@ -76,7 +76,13 @@ function findMetadata(parent, tag, props, fallback) {
+   return null;
+ }
+ const PROD_HYDRATION_ERROR = "Hydration mismatch.";
+-const BOUNDARY_MARKER = /^(\$[?!E~]?)(\d*)$/;
++const BOUNDARY_MARKER = /^(\$[?!E~]?)(\d*)(?::(\d+):(\d+))?$/;
++// Patched (intlayer): the useId() index range the server consumed inside a
++// boundary, from its `<!--$<id>:<from>:<to>-->` marker.
++function readBoundaryIdRange(startMark) {
++  const match = BOUNDARY_MARKER.exec(startMark.data);
++  return match?.[3] === void 0 ? void 0 : [Number(match[3]), Number(match[4])];
++}
+ const isHydrationBailout = (error) => !!error && error.f !== void 0;
+ function endHydration(root) {
+   root.h = false;
+@@ -461,6 +467,7 @@ function hydrateRootImpl(container, initialChildren, options) {
+   };
+ }
+ export {
++  readBoundaryIdRange,
+   HydrationCursor,
+   abortHydration,
+   adoptHostDom,
+diff --git a/dist/dom/features/hydration/stub.js b/dist/dom/features/hydration/stub.js
+index 01bde86..f93ae41 100644
+--- a/dist/dom/features/hydration/stub.js
++++ b/dist/dom/features/hydration/stub.js
+@@ -53,7 +53,10 @@ function assignReactIds(_parent, _children) {
+ const deferHydration = () => false;
+ function finishHydration(_f, _isTextarea) {
+ }
++// Patched (intlayer): no server markers to read without hydration.
++const readBoundaryIdRange = () => void 0;
+ export {
++  readBoundaryIdRange,
+   HydrationCursor,
+   abortHydration,
+   adoptHostDom,
 diff --git a/dist/dom/features/lazy/full.js b/dist/dom/features/lazy/full.js
-index d7c090b10a48aaeb6336576325166bbc5d8871f6..e4ffdcd58a98ffaaa22f52524015af78b60bb487 100644
+index d7c090b..e4ffdcd 100644
 --- a/dist/dom/features/lazy/full.js
 +++ b/dist/dom/features/lazy/full.js
 @@ -10,6 +10,9 @@ function renderLazy(fiber) {
@@ -92,10 +155,33 @@ index d7c090b10a48aaeb6336576325166bbc5d8871f6..e4ffdcd58a98ffaaa22f52524015af78
          return;
        handleSuspended(fiber, thenable);
 diff --git a/dist/dom/features/suspense-hydration/full.js b/dist/dom/features/suspense-hydration/full.js
-index 8343e11a051e4cd1f550a412a37d6b0df32b82b5..4660d700ccc6308625cf12ca604d978f383ec607 100644
+index 8343e11..30a766d 100644
 --- a/dist/dom/features/suspense-hydration/full.js
 +++ b/dist/dom/features/suspense-hydration/full.js
-@@ -114,7 +114,11 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
+@@ -1,7 +1,7 @@
+ import { readOwnerStack, runWithOwnerStack } from "../../../core/devtools.js";
+ import { checkpointCommit, rewindCommit, queueMutation, onCommitFailure, commitSynchronously } from "../../commit.js";
+ import { findRoot, unmountAllChildren, withCurrentRoot, runEffects, discardPendingWork, reconcileRaw, isThenable } from "../../reconcile.js";
+-import { HydrationCursor, setHydrationCursor, clearHydrationCursor, advanceCursorPast, isHydrationBailout } from "../hydration/index.js";
++import { HydrationCursor, setHydrationCursor, clearHydrationCursor, advanceCursorPast, isHydrationBailout, readBoundaryIdRange } from "../hydration/index.js";
+ import { renderSuspense, scheduleRetry, retryHydration } from "../suspense/full.js";
+ function clearBoundaryRange(startMark, endMark) {
+   queueMutation(() => {
+@@ -97,6 +97,13 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
+   if (!pendingBoundary) {
+     const checkpoint = checkpointCommit(fiber);
+     const parent = startMark.parentNode;
++    // Patched (intlayer): number this boundary's useId() calls from where the
++    // server did, then resume after its range, whether it hydrates now, later
++    // (a lazy child), or out of order on a retry.
++    const idRange = readBoundaryIdRange(startMark);
++    const root = idRange ? findRoot(fiber) : void 0;
++    const outerIdIndex = root?.ic;
++    if (root) root.ic = idRange[0];
+     try {
+       setHydrationCursor(fiber, new HydrationCursor(parent, startMark.nextSibling, endMark));
+       reconcileRaw(fiber, props.children);
+@@ -114,9 +121,14 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
          });
          throw e;
        } else
@@ -107,9 +193,12 @@ index 8343e11a051e4cd1f550a412a37d6b0df32b82b5..4660d700ccc6308625cf12ca604d978f
 +        recoverBoundaryHydration(fiber, props.children, parent, startMark, endMark, true);
      } finally {
        clearHydrationCursor(fiber);
++      if (root) root.ic = Math.max(outerIdIndex ?? 0, idRange[1]);
      }
+     fiber.m = props;
+     return;
 diff --git a/dist/dom/features/suspense-runtime/stub.js b/dist/dom/features/suspense-runtime/stub.js
-index 67521879f7a646839833d90f691b9eea842ea0d3..ef384eb20d0c204016a4c7ed1edfe3ce20b0cc80 100644
+index 6752187..ef384eb 100644
 --- a/dist/dom/features/suspense-runtime/stub.js
 +++ b/dist/dom/features/suspense-runtime/stub.js
 @@ -1,4 +1,4 @@
@@ -128,7 +217,7 @@ index 67521879f7a646839833d90f691b9eea842ea0d3..ef384eb20d0c204016a4c7ed1edfe3ce
  };
  //# sourceMappingURL=stub.js.map
 diff --git a/dist/dom/features/suspense/full.js b/dist/dom/features/suspense/full.js
-index 1449439b96862749a1d5b3df098e21791274e5df..196e9c9c1f65fbd1654f46a422afe36806b1f308 100644
+index 1449439..196e9c9 100644
 --- a/dist/dom/features/suspense/full.js
 +++ b/dist/dom/features/suspense/full.js
 @@ -122,6 +122,15 @@ function renderSuspense(fiber) {
@@ -169,7 +258,7 @@ index 1449439b96862749a1d5b3df098e21791274e5df..196e9c9c1f65fbd1654f46a422afe368
    fiber.cx?.clear();
    let pendingThenable;
 diff --git a/dist/dom/reconcile.js b/dist/dom/reconcile.js
-index c91b3da5752d5f8f5b482dcb2a040ac3af031381..c22949076fa38a1aabaa737b88583a85d7b83a00 100644
+index c91b3da..c229490 100644
 --- a/dist/dom/reconcile.js
 +++ b/dist/dom/reconcile.js
 @@ -14,7 +14,7 @@ import { deferHydration } from "./features/hydration/index.js";
@@ -208,7 +297,7 @@ index c91b3da5752d5f8f5b482dcb2a040ac3af031381..c22949076fa38a1aabaa737b88583a85
  }
  function scheduleUpdate(fiber) {
 diff --git a/dist/dom/transitions.js b/dist/dom/transitions.js
-index 520687f58d6608841b2a6c33cff1c29151594392..a4bd74ddc0b6bb4672f7490facc4c011608ff0bf 100644
+index 520687f..a4bd74d 100644
 --- a/dist/dom/transitions.js
 +++ b/dist/dom/transitions.js
 @@ -5,6 +5,7 @@ import { checkpointCommit, rewindCommit, queueCommitEffects } from "./commit.js"
@@ -255,3 +344,32 @@ index 520687f58d6608841b2a6c33cff1c29151594392..a4bd74ddc0b6bb4672f7490facc4c011
 +  w
  };
  //# sourceMappingURL=transitions.js.map
+diff --git a/dist/server/walk.js b/dist/server/walk.js
+index 56938b1..8f6cecb 100644
+--- a/dist/server/walk.js
++++ b/dist/server/walk.js
+@@ -300,6 +300,10 @@ function walkSuspense(props, opts) {
+   const thrownInfo = {};
+   const childEmit = (s) => childParts.push(s);
+   const resourceScope = currentSSRFrame().shellFlushed ? {} : void 0;
++  // Patched (intlayer): useId() numbers ids in render order. The client may
++  // hydrate this boundary out of order (a lazy child it still has to load), so
++  // the marker carries the ids its content consumed: `<!--$<id>:<from>:<to>-->`.
++  const firstIdIndex = currentSSRFrame()?.idCounter;
+   try {
+     walkNode(props.children, {
+       ...opts,
+@@ -343,7 +347,12 @@ function walkSuspense(props, opts) {
+   }
+   if (resourceScope)
+     currentSSRFrame().resources?.mergeScope(resourceScope, opts.resourceScope);
+-  opts.emit(`<!--$${id}-->`);
++  const lastIdIndex = currentSSRFrame()?.idCounter;
++  opts.emit(
++    firstIdIndex === void 0 || lastIdIndex === void 0
++      ? `<!--$${id}-->`
++      : `<!--$${id}:${firstIdIndex}:${lastIdIndex}-->`
++  );
+   opts.emit(childParts.join(""));
+   opts.emit(`<!--/$-->`);
+   for (const boundary of nested)

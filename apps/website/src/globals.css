@@ -192,12 +192,13 @@
 }
 
 /*
- * Product landing hero entrance: a short fade and 8px rise on the shared
- * easing curve, in CSS for the same first-paint reason as `.hero-enter`.
+ * Product landing hero entrance: an 8px rise on the shared easing curve, in CSS
+ * for the same first-paint reason as `.hero-enter`. No fade: both columns hold
+ * a possible LCP (the headline, or the product screenshot), which must stay
+ * visible from the first paint (see `.hero-enter-rise`).
  */
 @keyframes product-hero-enter {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
