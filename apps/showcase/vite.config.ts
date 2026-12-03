@@ -287,8 +287,6 @@ export default defineConfig(({ mode }) => {
 
           '/Geist-VariableFont_wght.woff2': { headers: immutableAssetHeaders },
           '/logo.svg': { headers: immutableAssetHeaders },
-          '/cover.png': { headers: immutableAssetHeaders },
-          '/github-social-preview.png': { headers: immutableAssetHeaders },
           '/api/og': {
             headers: {
               ...headers,

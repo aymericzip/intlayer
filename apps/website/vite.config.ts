@@ -488,7 +488,6 @@ export default defineConfig(async ({ mode }) => {
           '/logo.svg': { headers: immutableAssetHeaders },
           '/logo.png': { headers: immutableAssetHeaders },
           '/cover.png': { headers: immutableAssetHeaders },
-          '/github-social-preview.png': { headers: immutableAssetHeaders },
           '/thumbnail.jpeg': { headers: immutableAssetHeaders },
           '/api/og': {
             headers: {
