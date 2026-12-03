@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -295,6 +295,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Réutiliser l'extraction des composants inchangés d'un build à l'autre.
+     */
+    cache: true,
   },
 };
 
@@ -373,6 +378,12 @@ Les propriétés suivantes peuvent être configurées dans le bloc `compiler` de
   - _Par défaut_: `false`
   - _Description_: Extrait aussi les props de type chaîne des composants qui contiennent du texte rédigé, comme `<SettingsRow hint="Shown in the sidebar" />`.
   - _Note_: S'applique uniquement aux éléments dont le nom commence par une majuscule (`SettingsRow`, `Menu.Item`) et aux valeurs de deux mots ou plus. Les props d'identifiant et de style ne sont jamais extraites : `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Type_: `boolean`
+  - _Par défaut_: `true`
+  - _Description_: Réutilise l'extraction d'un composant lorsque ni sa source, ni la configuration du compilateur, ni sa déclaration de contenu n'ont changé depuis le dernier build : un second build n'extrait donc pas à nouveau les mêmes composants. Les résultats sont stockés dans `.intlayer/cache/compiler`.
+  - _Note_: Modifier un composant, ou le fichier de contenu vers lequel il a été extrait, ne réextrait que ce composant. Passez-le à `false` pour extraire tous les composants à chaque build.
 
 ### Attributs extraits
 

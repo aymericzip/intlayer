@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "デフォルトで `description` を抽出、`extractAttributes` と `extractComponentProps` を追加、ロケール切り替え後のモジュールスコープの文字列について記載"
+    changes: "デフォルトで `description` を抽出、`extractAttributes`、`extractComponentProps` と `cache` を追加、ロケール切り替え後のモジュールスコープの文字列について記載"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`)。
      */
     extractComponentProps: false,
+
+    /**
+     * 変更のないコンポーネントの抽出結果をビルド間で再利用します
+     */
+    cache: true,
   },
 };
 
@@ -368,6 +373,12 @@ export default config;
   - _デフォルト_: `false`
   - _説明_: `<SettingsRow hint="Shown in the sidebar" />` のような、コンポーネントの文章のような文字列 props も抽出します。
   - _注_: 大文字で始まる要素 (`SettingsRow`、`Menu.Item`) と、2 語以上の値にのみ適用されます。識別子やスタイルの props は抽出されません: `className`、`variant`、`href`、`type`、`size`、`*Id`、`data-*`、`on*`…
+
+- **cache**:
+  - _タイプ_: `boolean`
+  - _デフォルト_: `true`
+  - _説明_: 前回のビルド以降、コンポーネントのソース、コンパイラーの設定、コンテンツ宣言のいずれも変更されていない場合、その抽出結果を再利用します。これにより、2 回目のビルドで同じコンポーネントが再び抽出されることはありません。結果は `.intlayer/cache/compiler` に保存されます。
+  - _注_: コンポーネント、またはその抽出先のコンテンツファイルを編集すると、そのコンポーネントだけが再抽出されます。ビルドごとにすべてのコンポーネントを抽出するには `false` に設定してください。
 
 ### 抽出される属性
 

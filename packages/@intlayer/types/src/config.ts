@@ -1027,6 +1027,15 @@ export type CompilerConfig = {
    * Default: false
    */
   extractComponentProps?: boolean;
+
+  /**
+   * Reuse the extraction of a component when neither its source, the
+   * compiler configuration nor its content declaration changed since the last
+   * build. Results are stored in `.intlayer/cache/compiler`.
+   *
+   * Default: true
+   */
+  cache?: boolean;
 };
 
 /**

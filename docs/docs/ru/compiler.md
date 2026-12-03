@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Повторно использовать извлечение неизменённых компонентов между сборками.
+     */
+    cache: true,
   },
 };
 ````
@@ -366,6 +371,12 @@ const config: IntlayerConfig = {
   - _По умолчанию_: `false`
   - _Описание_: Также извлекает строковые пропсы компонентов, похожие на обычный текст, например `<SettingsRow hint="Shown in the sidebar" />`.
   - _Примечание_: Применяется только к элементам с заглавной буквы (`SettingsRow`, `Menu.Item`) и к значениям из двух и более слов. Пропсы идентификаторов и стилей никогда не извлекаются: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Тип_: `boolean`
+  - _По умолчанию_: `true`
+  - _Описание_: Повторно использует результат извлечения компонента, если с последней сборки не изменились ни его исходный код, ни конфигурация компилятора, ни его декларация контента, поэтому повторная сборка не извлекает те же компоненты заново. Результаты хранятся в `.intlayer/cache/compiler`.
+  - _Примечание_: Изменение компонента или файла контента, в который он был извлечён, приводит к повторному извлечению только этого компонента. Установите `false`, чтобы извлекать все компоненты при каждой сборке.
 
 ### Извлекаемые атрибуты
 

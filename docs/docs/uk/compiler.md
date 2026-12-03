@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Витягування `description` за замовчуванням, додано `extractAttributes` і `extractComponentProps`, задокументовано рядки рівня модуля після зміни локалі"
+    changes: "Витягування `description` за замовчуванням, додано `extractAttributes`, `extractComponentProps` і `cache`, задокументовано рядки рівня модуля після зміни локалі"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -284,6 +284,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Повторно використовувати витягування незмінених компонентів між збірками.
+     */
+    cache: true,
   },
 };
 
@@ -360,6 +365,12 @@ export default config;
   - _Типово_: `false`
   - _Опис_: Також витягує прозові рядкові props компонентів, як-от `<SettingsRow hint="Shown in the sidebar" />`.
   - _Примітка_: Застосовується лише до елементів із великої літери (`SettingsRow`, `Menu.Item`) і до значень із двох і більше слів. Props-ідентифікатори та props стилів ніколи не витягуються: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Тип_: `boolean`
+  - _Типово_: `true`
+  - _Опис_: Повторно використовує результат витягування компонента, якщо з останньої збірки не змінилися ні його вихідний код, ні конфігурація компілятора, ні його декларація контенту, тож наступна збірка не витягує ті самі компоненти знову. Результати зберігаються в `.intlayer/cache/compiler`.
+  - _Примітка_: Редагування компонента або файлу контенту, до якого його було витягнуто, повторно витягує лише цей компонент. Установіть `false`, щоб витягувати всі компоненти під час кожної збірки.
 
 ### Атрибути, що витягуються
 

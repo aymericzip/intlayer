@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "استخراج `description` افتراضيًا، وإضافة `extractAttributes` و`extractComponentProps`، وتوثيق النصوص المعرّفة على مستوى الوحدة بعد تغيير اللغة"
+    changes: "استخراج `description` افتراضيًا، وإضافة `extractAttributes`، `extractComponentProps` و`cache`، وتوثيق النصوص المعرّفة على مستوى الوحدة بعد تغيير اللغة"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * إعادة استخدام نتيجة استخراج المكونات غير المعدّلة بين عمليات البناء.
+     */
+    cache: true,
   },
 };
 
@@ -368,6 +373,12 @@ export default config;
   - _الافتراضي_: `false`
   - _الوصف_: يستخرج أيضًا خصائص (props) المكونات النصية الشبيهة بالنثر، مثل `<SettingsRow hint="Shown in the sidebar" />`.
   - _ملاحظة_: ينطبق فقط على العناصر التي تبدأ بحرف كبير (`SettingsRow`، `Menu.Item`) وعلى القيم المكوّنة من كلمتين أو أكثر. لا تُستخرج أبدًا خصائص المعرّفات والأنماط: `className`، `variant`، `href`، `type`، `size`، `*Id`، `data-*`، `on*`…
+
+- **cache**:
+  - _النوع_: `boolean`
+  - _الافتراضي_: `true`
+  - _الوصف_: يعيد استخدام نتيجة استخراج المكوّن عندما لا يتغيّر مصدره ولا إعدادات المُصرّف ولا تصريح المحتوى الخاص به منذ آخر عملية بناء، فلا تعيد عملية البناء الثانية استخراج المكونات نفسها. تُخزَّن النتائج في `.intlayer/cache/compiler`.
+  - _ملاحظة_: تعديل مكوّن، أو ملف المحتوى الذي استُخرج إليه، يعيد استخراج ذلك المكوّن فقط. اضبطه على `false` لاستخراج جميع المكونات في كل عملية بناء.
 
 ### السمات المستخرجة
 

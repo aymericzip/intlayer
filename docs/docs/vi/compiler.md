@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Trích xuất `description` theo mặc định, thêm `extractAttributes` và `extractComponentProps`, ghi chú về các chuỗi ở cấp module sau khi chuyển đổi ngôn ngữ"
+    changes: "Trích xuất `description` theo mặc định, thêm `extractAttributes`, `extractComponentProps` và `cache`, ghi chú về các chuỗi ở cấp module sau khi chuyển đổi ngôn ngữ"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Tái sử dụng kết quả trích xuất của các component không thay đổi giữa các lần build.
+     */
+    cache: true,
   },
 };
 
@@ -368,6 +373,12 @@ Các thuộc tính sau có thể được cấu hình trong khối `compiler` c�
   - _Mặc định_: `false`
   - _Mô tả_: Trích xuất thêm các props dạng chuỗi văn bản của component, chẳng hạn `<SettingsRow hint="Shown in the sidebar" />`.
   - _Ghi chú_: Chỉ áp dụng cho các phần tử viết hoa chữ cái đầu (`SettingsRow`, `Menu.Item`) và cho các giá trị có từ hai từ trở lên. Các props định danh và style không bao giờ được trích xuất: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Loại_: `boolean`
+  - _Mặc định_: `true`
+  - _Mô tả_: Tái sử dụng kết quả trích xuất của một component khi mã nguồn, cấu hình compiler và khai báo nội dung của nó đều không thay đổi kể từ lần build trước, nhờ đó lần build thứ hai không trích xuất lại các component giống nhau. Kết quả được lưu trong `.intlayer/cache/compiler`.
+  - _Ghi chú_: Chỉnh sửa một component, hoặc file nội dung mà nó được trích xuất vào, chỉ trích xuất lại component đó. Đặt thành `false` để trích xuất mọi component ở mỗi lần build.
 
 ### Các thuộc tính được trích xuất
 

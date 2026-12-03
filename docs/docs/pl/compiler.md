@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Ponownie używaj wyodrębnienia niezmienionych komponentów między buildami.
+     */
+    cache: true,
   },
 };
 ````
@@ -366,6 +371,12 @@ Następujące właściwości można skonfigurować w bloku `compiler` pliku `int
   - _Domyślny_: `false`
   - _Opis_: Wyodrębnia także tekstowe propsy komponentów przypominające prozę, takie jak `<SettingsRow hint="Shown in the sidebar" />`.
   - _Uwaga_: Dotyczy tylko elementów zaczynających się wielką literą (`SettingsRow`, `Menu.Item`) oraz wartości składających się z co najmniej dwóch słów. Propsy identyfikatorów i stylów nigdy nie są wyodrębniane: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Typ_: `boolean`
+  - _Domyślny_: `true`
+  - _Opis_: Ponownie używa wyodrębnienia komponentu, gdy od ostatniego buildu nie zmienił się ani jego kod źródłowy, ani konfiguracja kompilatora, ani jego deklaracja treści, dzięki czemu kolejny build nie wyodrębnia ponownie tych samych komponentów. Wyniki są zapisywane w `.intlayer/cache/compiler`.
+  - _Uwaga_: Edycja komponentu lub pliku treści, do którego został wyodrębniony, powoduje ponowne wyodrębnienie tylko tego komponentu. Ustaw `false`, aby wyodrębniać wszystkie komponenty przy każdym buildzie.
 
 ### Wyodrębniane atrybuty
 

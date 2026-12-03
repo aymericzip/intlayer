@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Ekstrak `description` secara default, tambah `extractAttributes` dan `extractComponentProps`, dokumentasikan string tingkat modul setelah pergantian bahasa"
+    changes: "Ekstrak `description` secara default, tambah `extractAttributes`, `extractComponentProps` dan `cache`, dokumentasikan string tingkat modul setelah pergantian bahasa"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Gunakan ulang hasil ekstraksi komponen yang tidak berubah antar-build.
+     */
+    cache: true,
   },
 };
 ````
@@ -366,6 +371,12 @@ Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.c
   - _Default_: `false`
   - _Deskripsi_: Juga mengekstrak props string komponen yang berupa teks, seperti `<SettingsRow hint="Shown in the sidebar" />`.
   - _Catatan_: Hanya berlaku untuk elemen berhuruf kapital (`SettingsRow`, `Menu.Item`) dan untuk nilai yang terdiri dari dua kata atau lebih. Props identifier dan gaya tidak pernah diekstrak: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Tipe_: `boolean`
+  - _Default_: `true`
+  - _Deskripsi_: Menggunakan ulang hasil ekstraksi sebuah komponen jika kode sumbernya, konfigurasi compiler, maupun deklarasi kontennya tidak berubah sejak build terakhir, sehingga build kedua tidak mengekstrak ulang komponen yang sama. Hasilnya disimpan di `.intlayer/cache/compiler`.
+  - _Catatan_: Mengedit sebuah komponen, atau file konten tempat ia diekstrak, hanya mengekstrak ulang komponen tersebut. Atur ke `false` untuk mengekstrak semua komponen pada setiap build.
 
 ### Atribut yang diekstrak
 

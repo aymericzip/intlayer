@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "`description` varsayılan olarak çıkarılır, `extractAttributes` ve `extractComponentProps` eklendi, dil değişiminden sonra modül düzeyindeki dizeler belgelendi"
+    changes: "`description` varsayılan olarak çıkarılır, `extractAttributes`, `extractComponentProps` ve `cache` eklendi, dil değişiminden sonra modül düzeyindeki dizeler belgelendi"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Değişmeyen bileşenlerin çıkarımını build'ler arasında yeniden kullan.
+     */
+    cache: true,
   },
 };
 ````
@@ -366,6 +371,12 @@ Aşağıdaki özellikler `intlayer.config.ts` dosyanızın `compiler` bloğunda 
   - _Varsayılan_: `false`
   - _Açıklama_: Bileşenlerin düzyazı benzeri dize prop'larını da çıkarır; örneğin `<SettingsRow hint="Shown in the sidebar" />`.
   - _Not_: Yalnızca büyük harfle başlayan öğelere (`SettingsRow`, `Menu.Item`) ve iki veya daha fazla kelimeden oluşan değerlere uygulanır. Tanımlayıcı ve stil prop'ları asla çıkarılmaz: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Tip_: `boolean`
+  - _Varsayılan_: `true`
+  - _Açıklama_: Kaynak kodu, derleyici yapılandırması ve içerik bildirimi son build'den bu yana değişmemiş bir bileşenin çıkarımını yeniden kullanır; böylece ikinci bir build aynı bileşenleri yeniden çıkarmaz. Sonuçlar `.intlayer/cache/compiler` içinde saklanır.
+  - _Not_: Bir bileşeni veya çıkarıldığı içerik dosyasını düzenlemek yalnızca o bileşeni yeniden çıkarır. Her build'de tüm bileşenleri çıkarmak için `false` olarak ayarlayın.
 
 ### Çıkarılan öznitelikler
 

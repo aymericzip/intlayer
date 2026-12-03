@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -295,6 +295,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Die Extraktion unveränderter Komponenten zwischen Builds wiederverwenden.
+     */
+    cache: true,
   },
 };
 
@@ -373,6 +378,12 @@ Die folgenden Eigenschaften können im Block `compiler` Ihrer Datei `intlayer.co
   - _Standard_: `false`
   - _Beschreibung_: Extrahiert zusätzlich String-Props von Komponenten, die Fließtext enthalten, wie `<SettingsRow hint="Shown in the sidebar" />`.
   - _Hinweis_: Gilt nur für großgeschriebene Elemente (`SettingsRow`, `Menu.Item`) und für Werte aus zwei oder mehr Wörtern. Bezeichner- und Style-Props werden nie extrahiert: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Typ_: `boolean`
+  - _Standard_: `true`
+  - _Beschreibung_: Verwendet die Extraktion einer Komponente wieder, wenn sich seit dem letzten Build weder ihr Quellcode noch die Compiler-Konfiguration noch ihre Content-Deklaration geändert hat. So extrahiert ein zweiter Build dieselben Komponenten nicht erneut. Die Ergebnisse werden in `.intlayer/cache/compiler` gespeichert.
+  - _Hinweis_: Wird eine Komponente oder die Content-Datei, in die sie extrahiert wurde, bearbeitet, wird nur diese Komponente erneut extrahiert. Auf `false` setzen, um bei jedem Build alle Komponenten zu extrahieren.
 
 ### Extrahierte Attribute
 

@@ -28,7 +28,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "חילוץ `description` כברירת מחדל, הוספת `extractAttributes` ו-`extractComponentProps`, תיעוד מחרוזות ברמת המודול לאחר החלפת שפה"
+    changes: "חילוץ `description` כברירת מחדל, הוספת `extractAttributes`, `extractComponentProps` ו-`cache`, תיעוד מחרוזות ברמת המודול לאחר החלפת שפה"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -297,6 +297,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * שימוש חוזר בחילוץ של רכיבים שלא השתנו בין בניות.
+     */
+    cache: true,
   },
 };
 
@@ -375,6 +380,12 @@ export default config;
   - _ברירת מחדל_: `false`
   - _תיאור_: מחלץ גם props מחרוזת דמויי טקסט חופשי של רכיבים, כמו `<SettingsRow hint="Shown in the sidebar" />`.
   - _הערה_: חל רק על רכיבים ששמם מתחיל באות גדולה (`SettingsRow`, `Menu.Item`) ועל ערכים בני שתי מילים ומעלה. props של מזהים ושל עיצוב לעולם אינם מחולצים: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _סוג_: `boolean`
+  - _ברירת מחדל_: `true`
+  - _תיאור_: משתמש מחדש בחילוץ של רכיב כאשר לא קוד המקור שלו, לא תצורת המהדר ולא הצהרת התוכן שלו השתנו מאז הבנייה האחרונה, כך שבנייה שנייה אינה מחלצת שוב את אותם רכיבים. התוצאות נשמרות ב-`.intlayer/cache/compiler`.
+  - _הערה_: עריכת רכיב, או קובץ התוכן שאליו הוא חולץ, מחלצת מחדש רק את הרכיב הזה. הגדירו `false` כדי לחלץ את כל הרכיבים בכל בנייה.
 
 ### מאפיינים שמחולצים
 

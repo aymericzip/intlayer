@@ -486,6 +486,8 @@ export const intlayerCompiler = (
         // A virtual module holds only part of the file, never write it back.
         declarationOnly:
           compilableModule.isVirtualModule || !config.compiler.saveComponents,
+        // Reuse the extraction of an unchanged module (`compiler.cache`)
+        cache: true,
         // Awaiting it keeps the module until its dictionary exists on disk.
         onExtract: async ({ key, content }) => {
           await handleExtractedContent({

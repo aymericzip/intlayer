@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "默认提取 `description`，新增 `extractAttributes` 和 `extractComponentProps`，说明切换语言后模块级字符串的行为"
+    changes: "默认提取 `description`，新增 `extractAttributes`、`extractComponentProps` 和 `cache`，说明切换语言后模块级字符串的行为"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -295,6 +295,11 @@ const config: IntlayerConfig = {
      * （`<SettingsRow hint="Shown in the sidebar" />`）。
      */
     extractComponentProps: false,
+
+    /**
+     * 在多次构建之间复用未更改组件的提取结果
+     */
+    cache: true,
   },
 };
 
@@ -373,6 +378,12 @@ export default config;
   - _默认值_: `false`
   - _描述_: 同时提取组件中类似文案的字符串 props，例如 `<SettingsRow hint="Shown in the sidebar" />`。
   - _注意_: 仅适用于首字母大写的元素（`SettingsRow`、`Menu.Item`）以及包含两个或更多单词的值。标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`type`、`size`、`*Id`、`data-*`、`on*`…
+
+- **cache**:
+  - _类型_: `boolean`
+  - _默认值_: `true`
+  - _描述_: 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果，因此第二次构建不会再次提取相同的组件。结果存储在 `.intlayer/cache/compiler` 中。
+  - _注意_: 编辑某个组件或其提取到的内容文件时，只会重新提取该组件。设为 `false` 可在每次构建时提取所有组件。
 
 ### 提取的属性
 

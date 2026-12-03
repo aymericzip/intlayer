@@ -227,6 +227,8 @@ const extractFile = async (
     // so the config flag has to be forwarded — the transform is meant to stay
     // in the bundle output until the user opts into `saveComponents`.
     declarationOnly: !configuration.compiler.saveComponents,
+    // Reuse the extraction of an unchanged module (`compiler.cache`)
+    cache: true,
     // Supplying `onExtract` turns off the internal dictionary write, so the
     // writes stay serialised behind the lock below.
     onExtract: ({ key, content }) => {

@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * Reuse the extraction of unchanged components between builds.
+     */
+    cache: true,
   },
 };
 
@@ -370,6 +375,12 @@ The following properties can be configured in the `compiler` block of your `intl
   - _Default_: `false`
   - _Description_: Also extracts the prose-like string props of components, such as `<SettingsRow hint="Shown in the sidebar" />`.
   - _Note_: Only applies to capitalized elements (`SettingsRow`, `Menu.Item`) and to values of two words or more. Identifier and style props are never extracted: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Type_: `boolean`
+  - _Default_: `true`
+  - _Description_: Reuses the extraction of a component when neither its source, the compiler configuration nor its content declaration changed since the last build, so a second build does not extract the same components again. Results are stored in `.intlayer/cache/compiler`.
+  - _Note_: Editing a component, or the content file it extracted to, re-extracts that component only. Set it to `false` to extract every component on each build.
 
 ### Extracted attributes
 

@@ -114,6 +114,8 @@ const extractBabelPlugin = (_babel: {
               }
             },
             declarationOnly: !saveComponents,
+            // Reuse the extraction of an unchanged file (`compiler.cache`)
+            cache: true,
           });
 
           if (!result) return;

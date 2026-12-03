@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "기본적으로 `description` 추출, `extractAttributes` 및 `extractComponentProps` 추가, 로케일 전환 후 모듈 스코프 문자열 문서화"
+    changes: "기본적으로 `description` 추출, `extractAttributes`, `extractComponentProps` 및 `cache` 추가, 로케일 전환 후 모듈 스코프 문자열 문서화"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * 변경되지 않은 컴포넌트의 추출 결과를 빌드 간에 재사용합니다.
+     */
+    cache: true,
   },
 };
 
@@ -368,6 +373,12 @@ export default config;
   - _기본값_: `false`
   - _설명_: `<SettingsRow hint="Shown in the sidebar" />`처럼 컴포넌트의 문장형 문자열 props도 추출합니다.
   - _참고_: 대문자로 시작하는 요소(`SettingsRow`, `Menu.Item`)와 두 단어 이상의 값에만 적용됩니다. 식별자 및 스타일 props는 절대 추출되지 않습니다: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _형식_: `boolean`
+  - _기본값_: `true`
+  - _설명_: 마지막 빌드 이후 컴포넌트의 소스, 컴파일러 설정, 콘텐츠 선언이 모두 변경되지 않았다면 해당 컴포넌트의 추출 결과를 재사용하므로, 두 번째 빌드에서 같은 컴포넌트를 다시 추출하지 않습니다. 결과는 `.intlayer/cache/compiler`에 저장됩니다.
+  - _참고_: 컴포넌트나 그 추출 대상 콘텐츠 파일을 수정하면 해당 컴포넌트만 다시 추출됩니다. 빌드할 때마다 모든 컴포넌트를 추출하려면 `false`로 설정하세요.
 
 ### 추출되는 속성
 

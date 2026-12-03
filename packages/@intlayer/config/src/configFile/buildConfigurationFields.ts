@@ -23,6 +23,7 @@ import {
   TYPE_CHECKING,
 } from '../defaultValues/build';
 import {
+  COMPILER_CACHE,
   COMPILER_DICTIONARY_KEY_PREFIX,
   COMPILER_ENABLED,
   COMPILER_NO_METADATA,
@@ -631,6 +632,11 @@ const buildCompilerFields = (
   ...(customConfiguration?.extractComponentProps !== undefined && {
     extractComponentProps: customConfiguration.extractComponentProps,
   }),
+
+  /**
+   * Reuse the extraction of unchanged components between builds.
+   */
+  cache: customConfiguration?.cache ?? COMPILER_CACHE,
 });
 
 /**

@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 9.9.7
     date: 2026-12-02
-    changes: "डिफ़ॉल्ट रूप से `description` एक्सट्रैक्ट करें, `extractAttributes` और `extractComponentProps` जोड़ें, लोकेल बदलने के बाद मॉड्यूल-स्तर की स्ट्रिंग्स का दस्तावेज़ीकरण करें"
+    changes: "डिफ़ॉल्ट रूप से `description` एक्सट्रैक्ट करें, `extractAttributes`, `extractComponentProps` और `cache` जोड़ें, लोकेल बदलने के बाद मॉड्यूल-स्तर की स्ट्रिंग्स का दस्तावेज़ीकरण करें"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -292,6 +292,11 @@ const config: IntlayerConfig = {
      * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
     extractComponentProps: false,
+
+    /**
+     * बिल्ड के बीच अपरिवर्तित घटकों से निकाली गई सामग्री का पुनः उपयोग करें।
+     */
+    cache: true,
   },
 };
 
@@ -368,6 +373,12 @@ export default config;
   - _डिफ़ॉल्ट_: `false`
   - _विवरण_: घटकों के गद्य जैसे (prose-like) स्ट्रिंग props को भी एक्सट्रैक्ट करता है, जैसे `<SettingsRow hint="Shown in the sidebar" />`।
   - _नोट_: केवल कैपिटलाइज़्ड एलिमेंट्स (`SettingsRow`, `Menu.Item`) और दो या अधिक शब्दों वाले मानों पर लागू होता है। पहचानकर्ता (identifier) और स्टाइल props कभी एक्सट्रैक्ट नहीं किए जाते: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _प्रकार_: `boolean`
+  - _डिफ़ॉल्ट_: `true`
+  - _विवरण_: यदि पिछले बिल्ड के बाद से किसी घटक का सोर्स कोड, कंपाइलर कॉन्फ़िगरेशन और उसका कंटेंट डिक्लेरेशन नहीं बदला है, तो उससे निकाली गई सामग्री का पुनः उपयोग करता है, ताकि दूसरा बिल्ड उन्हीं घटकों को फिर से न निकाले। परिणाम `.intlayer/cache/compiler` में संग्रहीत होते हैं।
+  - _नोट_: किसी घटक को, या उस कंटेंट फ़ाइल को जिसमें उसकी सामग्री निकाली गई थी, संपादित करने पर केवल उसी घटक की सामग्री फिर से निकाली जाती है। हर बिल्ड पर सभी घटकों की सामग्री निकालने के लिए इसे `false` पर सेट करें।
 
 ### एक्सट्रैक्ट किए जाने वाले एट्रिब्यूट्स
 
