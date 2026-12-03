@@ -56,7 +56,7 @@ const detectExistingIntlayerCall = (
                 t.isObjectProperty(p) && t.isIdentifier(p.key)
             )
             .map((p: any) => (p.key as any).name as string);
-          const lastProp = properties[properties.length - 1];
+          const lastProp = properties[properties.length - 1]!;
 
           info = {
             isDestructured: true,
@@ -192,7 +192,7 @@ export const intlayerSvelteExtract = (
   const scriptRegex = /<script[^>]*>([\s\S]*?)<\/script>/;
   const scriptMatch = scriptRegex.exec(code);
   let hasScriptExtraction = false;
-  const scriptContent = scriptMatch ? scriptMatch[1] : '';
+  const scriptContent = scriptMatch ? scriptMatch[1]! : '';
 
   // Detect existing call BEFORE walking the template so the access pattern
   // (bare key vs. $content.key) can be chosen consistently.
