@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BundleChunk } from './dictionaryChunks';
 import {
   AWAIT_PRELOADS_IDENTIFIER,
-  buildDictionaryChunksExpression,
+  buildDictionaryChunkDependencies,
+  DICTIONARY_CHUNK_PATHS_IDENTIFIER,
   DICTIONARY_PRELOAD_RUNTIME_ID,
   intlayerAwaitPreloads,
   wrapDynamicImports,
@@ -63,12 +64,6 @@ const transform = (
     options
   );
 };
-
-/** Runs the plugin's `configResolved` hook for a build or a dev server. */
-const resolveCommand = (plugin: Plugin, command: 'build' | 'serve') =>
-  (plugin.configResolved as unknown as (config: { command: string }) => void)({
-    command,
-  });
 
 /** Invokes the plugin's `renderChunk` hook. */
 const renderChunk = (
@@ -198,8 +193,12 @@ describe('intlayerAwaitPreloads', () => {
     const enabled = intlayerAwaitPreloads(createConfig('dynamic'));
     const disabled = intlayerAwaitPreloads(createConfig('dynamic', false));
 
-    expect((enabled.apply as () => boolean)()).toBe(true);
-    expect((disabled.apply as () => boolean)()).toBe(false);
+    const applies = (plugin: Plugin, command: 'build' | 'serve') =>
+      typeof plugin.apply === 'function' &&
+      plugin.apply({}, { command, mode: 'production' });
+    expect(applies(enabled, 'build')).toBe(true);
+    expect(applies(enabled, 'serve')).toBe(false);
+    expect(applies(disabled, 'build')).toBe(false);
   });
 
   it('serves the runtime as a virtual module', () => {
@@ -224,7 +223,7 @@ describe('intlayerAwaitPreloads', () => {
           '/app/src/routes.tsx?tsr-split=component'
         )
       )?.code
-    ).toContain(`${AWAIT_PRELOADS_IDENTIFIER}(import('./Page'))`);
+    ).toContain(`${AWAIT_PRELOADS_IDENTIFIER}(import('./Page'), "`);
   });
 
   it('leaves the server build alone', async () => {
@@ -295,27 +294,11 @@ describe('intlayerAwaitPreloads', () => {
     dictionaries.current = { landing: { key: 'landing' } };
   });
 
-  it('passes no chunk marker on the dev server', async () => {
-    const plugin = intlayerAwaitPreloads(createConfig('dynamic'));
-    resolveCommand(plugin, 'serve');
-
-    expect(
-      (
-        await transform(
-          plugin,
-          "export const load = () => import('./Page');\n",
-          '/app/src/main.tsx'
-        )
-      )?.code
-    ).toContain(`${AWAIT_PRELOADS_IDENTIFIER}(import('./Page'))`);
-  });
-
   it('swaps the build marker for the target dictionary chunks', async () => {
     const plugin = intlayerAwaitPreloads(
       createConfig('dynamic'),
       new Set(['page'])
     );
-    resolveCommand(plugin, 'build');
 
     const transformed = await transform(
       plugin,
@@ -335,8 +318,36 @@ describe('intlayerAwaitPreloads', () => {
     );
 
     expect(rendered?.code).toContain(
-      `import('./Page'), [import.meta.url, {"en":["./intlayer-page-en.js"],"fr":["./intlayer-page-fr.js"]}])`
+      `const ${DICTIONARY_CHUNK_PATHS_IDENTIFIER} = ["./intlayer-page-en.js","./intlayer-page-fr.js","./Page.js"];`
     );
+    expect(rendered?.code).toContain(
+      `import('./Page'), [import.meta.url, ${DICTIONARY_CHUNK_PATHS_IDENTIFIER}, {"en":[0],"fr":[1]}, [2]])`
+    );
+  });
+
+  it('emits each path once per chunk, however many imports name it', async () => {
+    const plugin = intlayerAwaitPreloads(
+      createConfig('dynamic'),
+      new Set(['page'])
+    );
+
+    const transformed = await transform(
+      plugin,
+      "export const load = () => import('./Page');\nexport const reload = () => import('./Page');\n",
+      '/app/src/main.tsx'
+    );
+    const chunks = createChunks();
+    const rendered = renderChunk(
+      plugin,
+      transformed!.code,
+      chunks['assets/index.js']!,
+      chunks
+    );
+
+    expect(rendered?.code.match(/intlayer-page-en\.js/g)).toHaveLength(1);
+    expect(
+      rendered?.code.match(/\{"en":\[0\],"fr":\[1\]\}, \[2\]\]/g)
+    ).toHaveLength(2);
   });
 
   it('replaces a marker it cannot attribute with undefined', () => {
@@ -354,8 +365,8 @@ describe('intlayerAwaitPreloads', () => {
   });
 });
 
-describe('buildDictionaryChunksExpression', () => {
-  it('skips the dictionaries the importer already evaluates', () => {
+describe('buildDictionaryChunkDependencies', () => {
+  it('awaits previously evaluated owners without requesting their chunks again', () => {
     const chunks = createChunks();
     chunks['assets/index.js'] = outputChunk(
       'assets/index.js',
@@ -364,28 +375,60 @@ describe('buildDictionaryChunksExpression', () => {
     );
 
     expect(
-      buildDictionaryChunksExpression(
+      buildDictionaryChunkDependencies(
         chunks['assets/index.js']!,
         '/app/src/Page.tsx',
         chunks,
         DYNAMIC_DIR,
         new Set(['page'])
       )
-    ).toBe('void 0');
+    ).toEqual({ chunksByLocale: {}, entryChunkPaths: ['./Page.js'] });
+  });
+
+  it('matches exact split queries before falling back to a unique normalized id', () => {
+    const chunks = createChunks();
+    const page = chunks['assets/Page.js']!;
+    const base = '/app/src/Route.tsx';
+    const siblings = {
+      'assets/loader.js': outputChunk(
+        'assets/loader.js',
+        [`${base}?loader`],
+        [],
+        `${base}?loader`
+      ),
+      'assets/component.js': {
+        ...page,
+        fileName: 'assets/component.js',
+        moduleIds: [`${base}?component`, `${DYNAMIC_DIR}/page.mjs`],
+        facadeModuleId: `${base}?component`,
+      },
+    };
+    const lookup = (id: string) =>
+      buildDictionaryChunkDependencies(
+        chunks['assets/index.js']!,
+        id,
+        { ...chunks, ...siblings },
+        DYNAMIC_DIR,
+        new Set(['page'])
+      );
+    expect(lookup(`${base}?component`)?.entryChunkPaths).toEqual([
+      './component.js',
+    ]);
+    expect(lookup(`${base}?unknown`)).toBeUndefined();
   });
 
   it('skips the keys whose entry point got no preload preamble', () => {
     const chunks = createChunks();
 
     expect(
-      buildDictionaryChunksExpression(
+      buildDictionaryChunkDependencies(
         chunks['assets/index.js']!,
         '/app/src/Page.tsx',
         chunks,
         DYNAMIC_DIR,
         new Set()
       )
-    ).toBe('void 0');
+    ).toBeUndefined();
   });
 
   it('makes the paths relative to the importing chunk', () => {
@@ -395,13 +438,13 @@ describe('buildDictionaryChunksExpression', () => {
     ]);
 
     expect(
-      buildDictionaryChunksExpression(
+      buildDictionaryChunkDependencies(
         nestedImporter,
         '/app/src/Page.tsx',
         { ...chunks, 'nested/entry.js': nestedImporter },
         DYNAMIC_DIR,
         new Set(['page'])
-      )
-    ).toContain('"en":["../assets/intlayer-page-en.js"]');
+      )?.chunksByLocale.en
+    ).toEqual(['../assets/intlayer-page-en.js']);
   });
 });

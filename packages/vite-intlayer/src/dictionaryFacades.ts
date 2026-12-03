@@ -85,6 +85,11 @@ export const readDictionaryFacade = (
 
   const statements = program.body.filter(isEstreeNode);
   if (statements.length !== program.body.length) return null;
+  // A facade exposing more than the dictionary may be read for those names.
+  const exportSpecifiers = statements.at(-1)?.specifiers;
+  if (!Array.isArray(exportSpecifiers) || exportSpecifiers.length !== 1) {
+    return null;
+  }
 
   const getSource = (statement: EstreeNode): string | undefined =>
     isEstreeNode(statement.source) && typeof statement.source.value === 'string'
@@ -135,79 +140,102 @@ const toRelativeSpecifier = (fromFileName: string, toFileName: string) => {
   return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
 };
 
-/** String literals naming a JavaScript file, in any quote style. */
-const FILE_LITERAL_PATTERN = /(["'`])([^"'`\\\n$]+?\.m?js)\1/g;
+/** Reads a literal module path, including Rolldown's expression-free templates. */
+const readPath = (node: EstreeNode): string | undefined => {
+  if (node.type === 'Literal' && typeof node.value === 'string')
+    return node.value;
+  if (
+    node.type !== 'TemplateLiteral' ||
+    !Array.isArray(node.quasis) ||
+    node.quasis.length !== 1
+  )
+    return undefined;
+  const quasi = node.quasis[0];
+  return (quasi.value as { cooked?: string }).cooked;
+};
 
-/** `import(` right before a literal, on the same line. */
-const IMPORT_CALL_PREFIX = /import\([ \t]*$/;
-
-/** `)` closing an `import(` right after a literal, on the same line. */
-const IMPORT_CALL_SUFFIX = /^[ \t]*\)/;
-
-const IDENTIFIER_PATTERN = /^[A-Za-z_$][\w$]*$/;
-
-/**
- * Lists the edits redirecting a chunk's references to dictionary facades:
- *
- * - `import("./en.js")` → `import("./group.js").then((m) => ({ default: m.n }))`;
- * - any other literal naming a facade (bundler preload lists, relative or
- *   output-relative) → the same form naming the target chunk.
- *
- * @param code - Chunk code.
- * @param importerFileName - The chunk's file name.
- * @param redirects - Redirects keyed by facade file name.
- */
+/** Redirects literal imports and the file table in Vite's generated preload helper. */
 export const collectFacadeRedirectEdits = (
   code: string,
   importerFileName: string,
-  redirects: ReadonlyMap<string, DictionaryFacadeRedirect>
+  redirects: ReadonlyMap<string, DictionaryFacadeRedirect>,
+  program: unknown
 ): TextEdit[] => {
   const edits: TextEdit[] = [];
 
-  for (const match of code.matchAll(FILE_LITERAL_PATTERN)) {
-    const [literal, quote, path] = match as unknown as [string, string, string];
+  const redirectPath = (node: EstreeNode, importEnd?: number) => {
+    const path = readPath(node);
+    if (!path || typeof node.start !== 'number' || typeof node.end !== 'number')
+      return;
     const isRelative = path.startsWith('./') || path.startsWith('../');
+    if (importEnd !== undefined && !isRelative) return;
     const fileName = isRelative
       ? posix.join(posix.dirname(importerFileName), path)
       : path;
     const redirect = redirects.get(fileName);
-    if (!redirect) continue;
-
-    const literalStart = match.index!;
-    const literalEnd = literalStart + literal.length;
+    if (!redirect) return;
+    // Preserve source-map line offsets for path literals containing a line continuation.
+    if (/[\r\n]/.test(code.slice(node.start, node.end))) return;
     const targetPath = isRelative
       ? toRelativeSpecifier(importerFileName, redirect.targetFileName)
       : redirect.targetFileName;
-    const targetLiteral = `${quote}${targetPath}${quote}`;
-
-    const prefix = IMPORT_CALL_PREFIX.exec(
-      code.slice(Math.max(0, literalStart - 16), literalStart)
-    );
-    const suffix = IMPORT_CALL_SUFFIX.exec(
-      code.slice(literalEnd, literalEnd + 16)
-    );
-
-    if (isRelative && prefix && suffix) {
-      const property = IDENTIFIER_PATTERN.test(redirect.exportName)
+    edits.push({
+      start: node.start,
+      end: node.end,
+      replacement: JSON.stringify(targetPath),
+    });
+    if (importEnd !== undefined) {
+      const property = /^[A-Za-z_$][\w$]*$/.test(redirect.exportName)
         ? `.${redirect.exportName}`
         : `[${JSON.stringify(redirect.exportName)}]`;
-
       edits.push({
-        start: literalStart - prefix[0].length,
-        end: literalEnd + suffix[0].length,
-        replacement: `import(${targetLiteral}).then((m) => ({ default: m${property} }))`,
+        start: importEnd,
+        end: importEnd,
+        replacement: `.then((m) => ({ default: m${property} }))`,
       });
-      continue;
     }
+  };
 
-    edits.push({
-      start: literalStart,
-      end: literalEnd,
-      replacement: targetLiteral,
-    });
-  }
+  const visit = (value: unknown, inVitePreloadHelper = false): void => {
+    if (Array.isArray(value)) {
+      for (const child of value) visit(child, inVitePreloadHelper);
+      return;
+    }
+    if (!isEstreeNode(value)) return;
+    if (
+      value.type === 'ImportExpression' &&
+      isEstreeNode(value.source) &&
+      !value.options &&
+      !value.phase &&
+      typeof value.end === 'number'
+    ) {
+      redirectPath(value.source, value.end);
+      return;
+    }
+    if (
+      inVitePreloadHelper &&
+      value.type === 'ArrayExpression' &&
+      Array.isArray(value.elements)
+    ) {
+      for (const element of value.elements) {
+        if (isEstreeNode(element)) redirectPath(element);
+      }
+      return;
+    }
+    const isVitePreloadHelper =
+      value.type === 'VariableDeclarator' &&
+      isEstreeNode(value.id) &&
+      value.id.name === '__vite__mapDeps' &&
+      isEstreeNode(value.init) &&
+      value.init.type === 'ArrowFunctionExpression';
+    for (const child of Object.values(value)) {
+      if (typeof child === 'object')
+        visit(child, inVitePreloadHelper || isVitePreloadHelper);
+    }
+  };
 
-  return edits;
+  visit(program);
+  return edits.sort((first, second) => first.start - second.start);
 };
 
 /** Applies non-overlapping edits, sorted by `start`. */

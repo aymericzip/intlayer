@@ -560,10 +560,24 @@ export const intlayerChunk = (intlayerConfig: IntlayerConfig): Plugin => {
             continue;
           }
 
+          if (
+            !output.dynamicImports.some((fileName) =>
+              redirects.has(fileName)
+            ) &&
+            !output.code.includes('__vite__mapDeps')
+          )
+            continue;
+          let program: unknown;
+          try {
+            program = this.parse(output.code);
+          } catch {
+            continue;
+          }
           const edits = collectFacadeRedirectEdits(
             output.code,
             output.fileName,
-            redirects
+            redirects,
+            program
           );
           if (edits.length === 0) continue;
 

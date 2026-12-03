@@ -15,12 +15,13 @@ import {
   type BundleChunk,
   collectDictionaryChunksByLocale,
   collectStaticClosure,
+  DICTIONARY_PRELOAD_RUNTIME_ID,
+  getPreloadedKeysInChunk,
   isBundleChunk,
   toPosixModuleId,
 } from './dictionaryChunks';
 
-/** Specifier application modules import the preload runtime from. */
-export const DICTIONARY_PRELOAD_RUNTIME_ID = 'virtual:intlayer/await-preloads';
+export { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
 
 /** Resolved id of {@link DICTIONARY_PRELOAD_RUNTIME_ID}. */
 const RESOLVED_RUNTIME_ID = `\0${DICTIONARY_PRELOAD_RUNTIME_ID}`;
@@ -203,34 +204,45 @@ export const wrapDynamicImports = (
   };
 };
 
-/**
- * Builds the expression replacing a dictionary chunks marker: the target's
- * dictionary chunks per locale, relative to the importing chunk, or `void 0`
- * when the target loads none (or cannot be found).
- *
- * @param importerChunk - Chunk holding the `import()`.
- * @param targetId - Module id the `import()` resolved to.
- * @param chunks - Every chunk of the output, keyed by file name.
- * @param dynamicDictionariesDir - Dictionaries root.
- * @param preloadedKeys - Keys whose entry point got the preload preamble.
- */
-export const buildDictionaryChunksExpression = (
+/** Locates an exact module id before considering a unique query-free match. */
+const findTargetChunk = (targetId: string, outputs: BundleChunk[]) => {
+  const exactId = normalizePath(targetId);
+  const matchesExact = (id: string | null | undefined): boolean =>
+    !!id && normalizePath(id) === exactId;
+  const exact =
+    outputs.find((chunk) => matchesExact(chunk.facadeModuleId)) ??
+    outputs.find((chunk) => chunk.moduleIds.some(matchesExact));
+  if (exact) return exact;
+
+  const baseId = toPosixModuleId(targetId);
+  const matchesBase = (id: string | null | undefined): boolean =>
+    !!id && toPosixModuleId(id) === baseId;
+  const candidates = outputs.filter(
+    (chunk) =>
+      matchesBase(chunk.facadeModuleId) || chunk.moduleIds.some(matchesBase)
+  );
+  return candidates.length === 1 ? candidates[0] : undefined;
+};
+
+/** The files a target downloads eagerly and the chunks owning its readers. */
+export type DictionaryChunkPlan = {
+  chunksByLocale: Record<string, string[]>;
+  entryChunkPaths: string[];
+};
+
+/** Collects preloads and the full static closure's dictionary owners for an import. */
+export const buildDictionaryChunkDependencies = (
   importerChunk: BundleChunk,
   targetId: string,
   chunks: Readonly<Record<string, unknown>>,
   dynamicDictionariesDir: string,
   preloadedKeys: ReadonlySet<string>
-): string => {
-  const posixTargetId = toPosixModuleId(targetId);
-  const outputs = Object.values(chunks).filter(isBundleChunk);
-  const matchesTarget = (moduleId: string | null | undefined): boolean =>
-    moduleId === targetId ||
-    (!!moduleId && toPosixModuleId(moduleId) === posixTargetId);
-
-  const targetChunk =
-    outputs.find((output) => matchesTarget(output.facadeModuleId)) ??
-    outputs.find((output) => output.moduleIds.some(matchesTarget));
-  if (!targetChunk) return 'void 0';
+): DictionaryChunkPlan | undefined => {
+  const targetChunk = findTargetChunk(
+    targetId,
+    Object.values(chunks).filter(isBundleChunk)
+  );
+  if (!targetChunk) return undefined;
 
   const importerClosure = collectStaticClosure(
     [importerChunk.fileName],
@@ -252,43 +264,73 @@ export const buildDictionaryChunksExpression = (
   });
 
   const importerDirectory = posix.dirname(importerChunk.fileName);
-  const relativeChunksByLocale = Object.fromEntries(
-    Object.entries(chunksByLocale)
-      .filter(([, files]) => files.length > 0)
-      .map(([locale, files]) => [
-        locale,
-        files.map((file) => {
-          const relativePath = posix.relative(importerDirectory, file);
-          return relativePath.startsWith('.')
-            ? relativePath
-            : `./${relativePath}`;
-        }),
-      ])
+  const relativeToImporter = (file: string) => {
+    const relativePath = posix.relative(importerDirectory, file);
+    return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
+  };
+  const dictionariesRoot = `${normalizePath(dynamicDictionariesDir)}/`;
+  // An entry evaluated by the importer (or by a hover) may still be loading.
+  const entryChunkPaths = [...targetClosure]
+    .filter((fileName) => {
+      const chunk = chunks[fileName];
+      return (
+        isBundleChunk(chunk) &&
+        getPreloadedKeysInChunk(chunk, dictionariesRoot, preloadedKeys).length >
+          0
+      );
+    })
+    .map(relativeToImporter)
+    .sort();
+  if (!entryChunkPaths.length) return undefined;
+
+  return {
+    chunksByLocale: Object.fromEntries(
+      Object.entries(chunksByLocale)
+        .filter(([, files]) => files.length > 0)
+        .map(([locale, files]) => [locale, files.map(relativeToImporter)])
+    ),
+    entryChunkPaths,
+  };
+};
+
+/**
+ * Name of the table a chunk declares with every dictionary chunk path its
+ * wrapped imports name, so a path shared by many imports is emitted once.
+ */
+export const DICTIONARY_CHUNK_PATHS_IDENTIFIER =
+  '__intlayerDictionaryChunkPaths';
+
+/**
+ * Serializes a plan as the wrapper's second argument: the importing module's
+ * URL, the chunk's path table, then indexes into that table.
+ *
+ * @param plan - Plan of one import, or `undefined` when it loads nothing.
+ * @param getPathIndex - Index of a path in the chunk's table, adding it.
+ */
+export const serializeDictionaryChunkPlan = (
+  plan: DictionaryChunkPlan | undefined,
+  getPathIndex: (path: string) => number
+): string => {
+  if (!plan) return 'void 0';
+
+  const chunkIndexesByLocale = Object.fromEntries(
+    Object.entries(plan.chunksByLocale).map(([locale, paths]) => [
+      locale,
+      paths.map(getPathIndex),
+    ])
   );
 
-  if (Object.keys(relativeChunksByLocale).length === 0) return 'void 0';
-
-  return `[import.meta.url, ${JSON.stringify(relativeChunksByLocale)}]`;
+  return `[import.meta.url, ${DICTIONARY_CHUNK_PATHS_IDENTIFIER}, ${JSON.stringify(chunkIndexesByLocale)}, ${JSON.stringify(plan.entryChunkPaths.map(getPathIndex))}]`;
 };
 
 /**
  * Makes a lazily loaded module resolve together with its dictionaries.
  *
- * `intlayerPreload` starts a dictionary's load when the chunk using it
- * evaluates, but a router (or `React.lazy`) renders that chunk right after it
- * evaluates, before the load lands. Every reader then suspends, the nearest
- * Suspense boundary commits its fallback, and React holds the reveal for at
- * least 300 ms after a fallback was shown — on every navigation.
- *
- * This plugin wraps the application's `import()` expressions so their promise
- * resolves once the preloads started while the target evaluated have settled.
- * A router awaiting a route's code (TanStack Router's `router.load()`, a
- * `lazyRouteComponent` preload on hover, React Router's `lazy`) therefore also
- * awaits its text, and the route renders once, without a fallback.
- *
- * In a build, each wrapper also receives the dictionary chunks its target
- * will request, per locale, so the browsing locale's start downloading with
- * the target's code instead of once it has evaluated.
+ * In production, a dynamic import of a statically identified target receives
+ * the target's dictionary chunks per locale and the JS chunks owning its
+ * loader maps. The active locale's assets start downloading beside the route.
+ * Once the JS evaluates, the caller waits for those loader maps to be ready,
+ * including loads that a hover or shared dependency already started.
  *
  * Only application code is wrapped: `node_modules` and Intlayer's generated
  * files are left alone (the entry points' own loaders must never wait on
@@ -313,7 +355,6 @@ export const intlayerAwaitPreloads = (
   /** Imported module ids, indexed by their marker. */
   const targetIds: string[] = [];
   const targetIndexById = new Map<string, number>();
-  let isBuild = false;
   let hasDynamicDictionaries: boolean | undefined;
 
   /** Built on first use: the import modes need the dictionaries on disk. */
@@ -338,11 +379,8 @@ export const intlayerAwaitPreloads = (
   return {
     name: 'vite-intlayer-await-preloads-plugin',
 
-    apply: () => intlayerConfig.build.dictionariesPreload,
-
-    configResolved: (resolvedConfig) => {
-      isBuild = resolvedConfig.command === 'build';
-    },
+    apply: (_config, env) =>
+      intlayerConfig.build.dictionariesPreload && env.command === 'build',
 
     resolveId: (source) =>
       source === DICTIONARY_PRELOAD_RUNTIME_ID ? RESOLVED_RUNTIME_ID : null,
@@ -377,33 +415,32 @@ export const intlayerAwaitPreloads = (
 
       const markersByStart = new Map<number, string>();
 
-      if (isBuild) {
-        for (const importExpression of collectImportExpressions(program)) {
-          const specifier = getStaticImportSpecifier(importExpression);
-          if (!specifier) continue;
+      for (const importExpression of collectImportExpressions(program)) {
+        const specifier = getStaticImportSpecifier(importExpression);
+        if (!specifier) continue;
 
-          const resolved = await this.resolve(specifier, moduleId);
-          if (!resolved || resolved.external) continue;
+        const resolved = await this.resolve(specifier, moduleId);
+        if (!resolved || resolved.external) continue;
 
-          let targetIndex = targetIndexById.get(resolved.id);
-          if (targetIndex === undefined) {
-            targetIndex = targetIds.push(resolved.id) - 1;
-            targetIndexById.set(resolved.id, targetIndex);
-          }
-
-          markersByStart.set(
-            importExpression.start,
-            `${DICTIONARY_CHUNKS_MARKER_PREFIX}${targetIndex}`
-          );
+        let targetIndex = targetIndexById.get(resolved.id);
+        if (targetIndex === undefined) {
+          targetIndex = targetIds.push(resolved.id) - 1;
+          targetIndexById.set(resolved.id, targetIndex);
         }
+
+        markersByStart.set(
+          importExpression.start,
+          `${DICTIONARY_CHUNKS_MARKER_PREFIX}${targetIndex}`
+        );
       }
 
       return wrapDynamicImports(code, program, moduleId, markersByStart);
     },
 
     /**
-     * Swaps each marker for its target's dictionary chunks. File names still
-     * hold hash placeholders here, which the bundler resolves afterwards.
+     * Swaps each marker for its target's dictionary chunks, as indexes into a
+     * path table declared once per chunk. File names still hold hash
+     * placeholders here, which the bundler resolves afterwards.
      */
     renderChunk(code, chunk, _outputOptions, meta) {
       if (!code.includes(DICTIONARY_CHUNKS_MARKER_PREFIX)) return null;
@@ -412,23 +449,38 @@ export const intlayerAwaitPreloads = (
         (meta as { chunks?: Record<string, unknown> } | undefined)?.chunks ??
         {};
       const magicString = new MagicString(code);
+      const pathIndexes = new Map<string, number>();
+
+      const getPathIndex = (path: string): number => {
+        const existingIndex = pathIndexes.get(path);
+        if (existingIndex !== undefined) return existingIndex;
+
+        pathIndexes.set(path, pathIndexes.size);
+        return pathIndexes.size - 1;
+      };
 
       for (const match of code.matchAll(DICTIONARY_CHUNKS_MARKER_PATTERN)) {
         const targetId = targetIds[Number(match[2])];
-        const expression = targetId
-          ? buildDictionaryChunksExpression(
+        const plan = targetId
+          ? buildDictionaryChunkDependencies(
               chunk as unknown as BundleChunk,
               targetId,
               chunks,
               dynamicDictionariesDir,
               preloadedKeys
             )
-          : 'void 0';
+          : undefined;
 
         magicString.overwrite(
           match.index!,
           match.index! + match[0].length,
-          expression
+          serializeDictionaryChunkPlan(plan, getPathIndex)
+        );
+      }
+
+      if (pathIndexes.size > 0) {
+        magicString.prepend(
+          `const ${DICTIONARY_CHUNK_PATHS_IDENTIFIER} = ${JSON.stringify([...pathIndexes.keys()])};\n`
         );
       }
 

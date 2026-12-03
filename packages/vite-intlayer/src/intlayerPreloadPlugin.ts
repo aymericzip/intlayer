@@ -8,6 +8,7 @@ import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
+import { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
 
 /**
  * Absolute id of the locale resolver the injected preamble imports.
@@ -65,10 +66,20 @@ export const intlayerPreload = (
   /** Entry points that received the preamble, for the build summary. */
   const preloadedKeys = new Set<string>();
 
+  let registerChunkPreloads = false;
+
   return {
     name: 'vite-intlayer-preload-plugin',
 
     apply: () => intlayerConfig.build.dictionariesPreload,
+
+    configResolved: (config) => {
+      registerChunkPreloads =
+        config.command === 'build' &&
+        config.plugins.some(
+          (plugin) => plugin.name === 'vite-intlayer-await-preloads-plugin'
+        );
+    },
 
     // Runs before the optimize plugin's `post`-enforced transform, which only
     // rewrites component sources and dictionary list entries — never these
@@ -93,7 +104,11 @@ export const intlayerPreload = (
       const key = DYNAMIC_ENTRY_PATTERN.exec(posixId)?.groups?.key;
       if (!key) return null;
 
-      const result = addDynamicEntryPreload(code, preloadModuleId);
+      const result = addDynamicEntryPreload(
+        code,
+        preloadModuleId,
+        registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined
+      );
 
       if (result.skipped) {
         if (result.skipped === 'unrecognized-shape') {

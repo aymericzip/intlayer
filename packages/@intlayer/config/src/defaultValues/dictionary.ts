@@ -45,18 +45,6 @@ export const QUALIFIER_DYNAMIC_METADATA_KEY = '__intlayerMetadata';
 export const PRELOADED_DYNAMIC_KEY = '__intlayerPreloaded';
 
 /**
- * `globalThis` property holding the dictionary preloads still in flight, as
- * `{ nextId: number, pending: Map<number, Promise<void>> }`.
- *
- * The preamble registers each load it starts there, and the build-injected
- * `import()` wrapper waits for the ones registered while its target evaluated,
- * so a lazily loaded module resolves with its dictionaries already in place.
- * A global rather than a shared module, because the preamble is appended to
- * generated files the bundler-agnostic transform cannot add imports to safely.
- */
-export const DICTIONARY_PRELOAD_REGISTRY_KEY = '__intlayerDictionaryPreloads';
-
-/**
  * Name of the local binding a generated dynamic entry point holds its loader
  * map in, before exporting it as default.
  *

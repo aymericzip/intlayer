@@ -49,6 +49,15 @@ describe('readDictionaryFacade', () => {
     ).toBe('n');
   });
 
+  it('preserves facades with named exports alongside the default', () => {
+    expect(
+      read('export { n as default, t as title } from "./group.js";')
+    ).toBeNull();
+    expect(
+      read('import {n,t} from "./group.js"; export {n as default,t};')
+    ).toBeNull();
+  });
+
   it('ignores a chunk holding modules of its own', () => {
     expect(
       read('export { n as default } from "./intlayer-main-en.js";', {
@@ -90,7 +99,12 @@ const redirects = new Map<string, DictionaryFacadeRedirect>([
 const redirect = (code: string, importerFileName = 'assets/Page.js') =>
   applyTextEdits(
     code,
-    collectFacadeRedirectEdits(code, importerFileName, redirects)
+    collectFacadeRedirectEdits(
+      code,
+      importerFileName,
+      redirects,
+      parseAst(code)
+    )
   );
 
 describe('collectFacadeRedirectEdits', () => {
@@ -102,19 +116,19 @@ describe('collectFacadeRedirectEdits', () => {
     );
   });
 
-  it('keeps the quote style of minified output', () => {
+  it('handles template literals in minified output', () => {
     expect(redirect('x=()=>import(`./en-a1.js`)')).toBe(
-      'x=()=>import(`./intlayer-main-en.js`).then((m) => ({ default: m.n }))'
+      'x=()=>import("./intlayer-main-en.js").then((m) => ({ default: m.n }))'
     );
   });
 
   it('rewrites preload lists naming the facade', () => {
     expect(
       redirect(
-        'const deps = ["assets/en-a1.js", "assets/intlayer-main-en.js"];'
+        'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/en-a1.js", "assets/intlayer-main-en.js"])))=>i.map(i=>d[i]);'
       )
     ).toBe(
-      'const deps = ["assets/intlayer-main-en.js", "assets/intlayer-main-en.js"];'
+      'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/intlayer-main-en.js", "assets/intlayer-main-en.js"])))=>i.map(i=>d[i]);'
     );
   });
 
@@ -125,7 +139,8 @@ describe('collectFacadeRedirectEdits', () => {
   });
 
   it('leaves other literals alone', () => {
-    const code = 'import("./en-b2.js"); const label = "en-a1.js";';
+    const code =
+      'import("./en-b2.js"); const deps = ["./en-a1.js"]; import dict from "./en-a1.js"; export { default } from "./en-a1.js";';
 
     expect(redirect(code)).toBe(code);
   });
@@ -136,7 +151,12 @@ describe('shiftSourceMapMappings', () => {
     const code = 'a(import("./en-a1.js"));b();\nc();';
     const magicString = new MagicString(code);
     const mappings = magicString.generateMap({ hires: true }).mappings;
-    const edits = collectFacadeRedirectEdits(code, 'assets/Page.js', redirects);
+    const edits = collectFacadeRedirectEdits(
+      code,
+      'assets/Page.js',
+      redirects,
+      parseAst(code)
+    );
 
     const editedCode = applyTextEdits(code, edits);
     const shifted = decode(shiftSourceMapMappings(mappings, code, edits));

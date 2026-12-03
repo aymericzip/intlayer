@@ -1,6 +1,5 @@
 import { dirname, resolve } from 'node:path';
 import {
-  DICTIONARY_PRELOAD_REGISTRY_KEY,
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
@@ -131,36 +130,15 @@ const buildPreloadImport = (preloadModuleId: string): string =>
  * A failed load is swallowed: leaving the marker unset drops the read back onto
  * the asynchronous path, where the existing loading state surfaces the error.
  *
- * The load is also registered under {@link DICTIONARY_PRELOAD_REGISTRY_KEY}
- * until it settles, so an `import()` wrapped by
- * {@link buildDictionaryPreloadRuntime} can resolve only once the content its
- * target needs is in place.
  */
 const PRELOAD_PREAMBLE = [
   '',
-  '// Injected by Intlayer: starts the browsing locale load with this module.',
   'const __intlayerLocale = __intlayerGetPreloadLocale();',
   `const __intlayerLoader = ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale];`,
-  '',
-  `if (typeof window !== 'undefined' && typeof __intlayerLoader === 'function') {`,
-  `  const __intlayerPreloads = globalThis['${DICTIONARY_PRELOAD_REGISTRY_KEY}'] || (globalThis['${DICTIONARY_PRELOAD_REGISTRY_KEY}'] = { nextId: 0, pending: new Map() });`,
-  '  const __intlayerPreloadId = __intlayerPreloads.nextId++;',
-  '  __intlayerPreloads.pending.set(',
-  '    __intlayerPreloadId,',
-  '    __intlayerLoader()',
-  '      .then(',
-  '        (__intlayerDictionary) => {',
-  `          ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}['${PRELOADED_DYNAMIC_KEY}'] = {`,
-  '            locale: __intlayerLocale,',
-  '            dictionary: __intlayerDictionary,',
-  '          };',
-  '        },',
-  '        () => undefined',
-  '      )',
-  '      .then(() => {',
-  '        __intlayerPreloads.pending.delete(__intlayerPreloadId);',
-  '      })',
-  '  );',
+  "if (typeof window !== 'undefined' && typeof __intlayerLoader === 'function') {",
+  '  __intlayerLoader().then((dictionary) => {',
+  `    ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}['${PRELOADED_DYNAMIC_KEY}'] = { locale: __intlayerLocale, dictionary };`,
+  '  }, () => undefined);',
   '}',
   '',
 ].join('\n');
@@ -184,11 +162,13 @@ export type PreloadTransformResult =
  * @param code - Source of the generated `<key>.mjs` entry point.
  * @param preloadModuleId - Specifier the preamble imports the locale resolver
  *   from, already resolved against the plugin package.
+ * @param runtimeId - Production runtime that tracks the owning chunk, when available.
  * @returns The transformed source, or the reason it was left alone.
  */
 export const addDynamicEntryPreload = (
   code: string,
-  preloadModuleId: string
+  preloadModuleId: string,
+  runtimeId?: string
 ): PreloadTransformResult => {
   // Qualified entry points (collections, variants) expose a nested tree of
   // loaders per locale rather than one loader, so preloading them would have to
@@ -205,6 +185,17 @@ export const addDynamicEntryPreload = (
     return { skipped: 'unrecognized-shape' };
   }
 
+  if (runtimeId) {
+    return {
+      code: [
+        `import { registerDictionaryPreload as __intlayerRegister } from ${JSON.stringify(runtimeId)};`,
+        code,
+        `__intlayerRegister(import.meta.url, ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER});`,
+        '',
+      ].join('\n'),
+    };
+  }
+
   return {
     code: buildPreloadImport(preloadModuleId) + code + PRELOAD_PREAMBLE,
   };
@@ -213,87 +204,84 @@ export const addDynamicEntryPreload = (
 /**
  * Chunks a wrapped `import()`'s target loads dictionaries from, as the build
  * injects them: the URL the paths are relative to (the importing chunk's
- * `import.meta.url`), then the chunk paths per locale.
+ * `import.meta.url`), the importing chunk's path table (shared by all its
+ * imports), then indexes into it — the dictionary chunks to request per
+ * locale, and the chunks whose entry points the target evaluates.
  */
 export type DictionaryChunkDependencies = [
   baseUrl: string,
-  chunksByLocale: Record<string, string[]>,
+  chunkPaths: readonly string[],
+  chunkIndexesByLocale: Record<string, number[]>,
+  entryChunkIndexes: number[],
 ];
 
 /**
- * Source of the runtime module the bundler plugins wrap application `import()`
- * expressions with: `awaitDictionaryPreloads(import('./Page'), chunks)`
- * resolves with the module once the dictionary preloads started while it
- * evaluated (see `addDynamicEntryPreload`) have settled.
- *
- * Without it, a router or `React.lazy` renders a lazily loaded page as soon as
- * its code has evaluated, while the dictionaries that code just requested are
- * still in flight: every reader suspends, the nearest boundary commits its
- * fallback, and React then holds the reveal for at least 300 ms. Waiting here
- * instead moves that wait to where the application already expects one — the
- * route load — and the page renders once, synchronously.
- *
- * Only preloads registered after the call are awaited, so a dictionary still
- * loading for another page (a hover preload) never delays this one. Preloads
- * never reject, so neither does the wrapper beyond the import's own failure.
- *
- * When the build passes the target's dictionary chunks
- * ({@link DictionaryChunkDependencies}), the browsing locale's are requested
- * right away with `modulepreload`, in parallel with the target's code, instead
- * of once that code has evaluated.
- *
- * Kept as plain source so every bundler plugin can serve it as a virtual module.
- *
- * @param preloadModuleId - Specifier the runtime imports the locale resolver
- *   from, already resolved against the plugin package (see
- *   `resolvePreloadModuleId`).
+ * Generates the client runtime shared by production Vite entry points and
+ * their consumers. Imports wait for the dictionaries registered by their
+ * static dependencies, even when an earlier hover already started the loads.
  */
 export const buildDictionaryPreloadRuntime = (
   preloadModuleId: string
-): string =>
-  [
-    `import { getPreloadLocale } from '${preloadModuleId}';`,
-    '',
-    'const getRegistry = () =>',
-    `  globalThis['${DICTIONARY_PRELOAD_REGISTRY_KEY}'] ||`,
-    `  (globalThis['${DICTIONARY_PRELOAD_REGISTRY_KEY}'] = { nextId: 0, pending: new Map() });`,
-    '',
-    'const requestedChunkUrls = new Set();',
-    '',
-    'const requestDictionaryChunks = (dictionaryChunks) => {',
-    "  if (!dictionaryChunks || typeof document === 'undefined') return;",
-    '',
-    '  const [baseUrl, chunksByLocale] = dictionaryChunks;',
-    '',
-    '  for (const chunkPath of chunksByLocale[getPreloadLocale()] || []) {',
-    '    const chunkUrl = new URL(chunkPath, baseUrl).href;',
-    '    if (requestedChunkUrls.has(chunkUrl)) continue;',
-    '    requestedChunkUrls.add(chunkUrl);',
-    '',
-    "    const link = document.createElement('link');",
-    "    link.rel = 'modulepreload';",
-    "    link.crossOrigin = '';",
-    '    link.href = chunkUrl;',
-    '    document.head.appendChild(link);',
-    '  }',
-    '};',
-    '',
-    'export const awaitDictionaryPreloads = (modulePromise, dictionaryChunks) => {',
-    '  const firstPreloadId = getRegistry().nextId;',
-    '',
-    '  requestDictionaryChunks(dictionaryChunks);',
-    '',
-    '  return modulePromise.then((importedModule) => {',
-    '    const preloads = [];',
-    '',
-    '    for (const [preloadId, preload] of getRegistry().pending) {',
-    '      if (preloadId >= firstPreloadId) preloads.push(preload);',
-    '    }',
-    '',
-    '    return preloads.length === 0',
-    '      ? importedModule',
-    '      : Promise.all(preloads).then(() => importedModule);',
-    '  });',
-    '};',
-    '',
-  ].join('\n');
+): string => `import { getPreloadLocale } from ${JSON.stringify(preloadModuleId)};
+
+const entriesByChunkUrl = new Map();
+const requestedChunkUrls = new Set();
+
+export const registerDictionaryPreload = (chunkUrl, loaderMap) => {
+  if (typeof window === 'undefined') return;
+  const pendingByLocale = new Map();
+  let requestedLocale;
+
+  const preload = (locale) => {
+    requestedLocale = locale;
+    if (loaderMap['${PRELOADED_DYNAMIC_KEY}']?.locale === locale) return;
+    const pending = pendingByLocale.get(locale);
+    if (pending) return pending;
+    const loader = loaderMap[locale];
+    if (typeof loader !== 'function') return;
+
+    const promise = loader().then((dictionary) => {
+      if (locale === requestedLocale) {
+        loaderMap['${PRELOADED_DYNAMIC_KEY}'] = { locale, dictionary };
+      }
+    }, () => undefined).finally(() => pendingByLocale.delete(locale));
+    pendingByLocale.set(locale, promise);
+    return promise;
+  };
+
+  const entries = entriesByChunkUrl.get(chunkUrl);
+  if (entries) entries.push(preload);
+  else entriesByChunkUrl.set(chunkUrl, [preload]);
+  preload(getPreloadLocale());
+};
+
+export const awaitDictionaryPreloads = (modulePromise, dependencies) => {
+  if (!dependencies || typeof document === 'undefined') return modulePromise;
+  const [baseUrl, chunkPaths, chunkIndexesByLocale, entryChunkIndexes] = dependencies;
+  const toChunkUrl = (chunkIndex) => new URL(chunkPaths[chunkIndex], baseUrl).href;
+  for (const chunkIndex of chunkIndexesByLocale[getPreloadLocale(true)] || []) {
+    const chunkUrl = toChunkUrl(chunkIndex);
+    if (requestedChunkUrls.has(chunkUrl)) continue;
+    requestedChunkUrls.add(chunkUrl);
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.crossOrigin = '';
+    link.href = chunkUrl;
+    document.head.appendChild(link);
+  }
+
+  if (entryChunkIndexes.length === 0) return modulePromise;
+  return modulePromise.then((importedModule) => {
+    const preloads = [];
+    const currentLocale = getPreloadLocale(true);
+    for (const chunkIndex of entryChunkIndexes) {
+      const entries = entriesByChunkUrl.get(toChunkUrl(chunkIndex));
+      for (const preload of entries || []) {
+        const pending = preload(currentLocale);
+        if (pending) preloads.push(pending);
+      }
+    }
+    return preloads.length ? Promise.all(preloads).then(() => importedModule) : importedModule;
+  });
+};
+`;

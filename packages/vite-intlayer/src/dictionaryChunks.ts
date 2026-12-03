@@ -1,6 +1,9 @@
 import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import { normalizePath } from '@intlayer/config/utils';
 
+/** Specifier application modules import the preload runtime from. */
+export const DICTIONARY_PRELOAD_RUNTIME_ID = 'virtual:intlayer/await-preloads';
+
 /**
  * The subset of an output chunk the dictionary chunk lookups read. Matches
  * both an output bundle chunk and the `RenderedChunk`s `renderChunk` receives
@@ -61,6 +64,21 @@ export const collectStaticClosure = (
   return closure;
 };
 
+/** Identifies the preloaded entry points owned by a statically imported chunk. */
+export const getPreloadedKeysInChunk = (
+  chunk: BundleChunk,
+  dictionariesRoot: string,
+  preloadedKeys: ReadonlySet<string>
+): string[] =>
+  chunk.moduleIds.flatMap((moduleId) => {
+    const normalizedId = toPosixModuleId(moduleId);
+    if (!normalizedId.startsWith(dictionariesRoot)) return [];
+    const relativeId = normalizedId.slice(dictionariesRoot.length);
+    if (relativeId.includes('/') || !relativeId.endsWith('.mjs')) return [];
+    const key = relativeId.slice(0, -'.mjs'.length);
+    return preloadedKeys.has(key) ? [key] : [];
+  });
+
 /**
  * Lists, per locale, the chunks a preloaded dictionary entry point evaluated
  * within `closure` will request: the chunk holding the JSON, and its imports.
@@ -93,15 +111,12 @@ export const collectDictionaryChunksByLocale = (params: {
     const output = chunks[fileName];
     if (!isBundleChunk(output)) continue;
 
-    for (const moduleId of output.moduleIds) {
-      const posixId = toPosixModuleId(moduleId);
-      if (!posixId.startsWith(dictionariesRoot)) continue;
-
-      const relativeId = posixId.slice(dictionariesRoot.length);
-      if (relativeId.includes('/') || !relativeId.endsWith('.mjs')) continue;
-
-      const key = relativeId.slice(0, -'.mjs'.length);
-      if (preloadedKeys.has(key)) evaluatedKeys.add(key);
+    for (const key of getPreloadedKeysInChunk(
+      output,
+      dictionariesRoot,
+      preloadedKeys
+    )) {
+      evaluatedKeys.add(key);
     }
   }
 

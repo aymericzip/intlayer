@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  DICTIONARY_PRELOAD_REGISTRY_KEY,
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
@@ -10,6 +9,7 @@ import {
   buildDictionaryPreloadRuntime,
   createDynamicEntryFilter,
   DYNAMIC_ENTRY_PATTERN,
+  type DictionaryChunkDependencies,
   PRELOAD_MODULE_SPECIFIER,
   resolvePreloadModuleId,
 } from './dictionaryPreload';
@@ -215,26 +215,42 @@ export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
   });
 });
 
-/** Registry shape the preamble and the runtime share on `globalThis`. */
-type PreloadRegistry = {
-  nextId: number;
-  pending: Map<number, Promise<void>>;
+type PreloadRuntime = {
+  registerDictionaryPreload: (
+    chunkUrl: string,
+    loaderMap: Record<string, unknown>
+  ) => void;
+  awaitDictionaryPreloads: <T>(
+    modulePromise: Promise<T>,
+    dependencies?: DictionaryChunkDependencies
+  ) => Promise<T>;
 };
 
-type PreloadGlobals = typeof globalThis & {
-  window?: unknown;
-  [DICTIONARY_PRELOAD_REGISTRY_KEY]?: PreloadRegistry;
+const baseUrl = 'https://example.com/assets/main.js';
+const targetUrl = new URL('./target.js', baseUrl).href;
+const dependencies: DictionaryChunkDependencies = [
+  baseUrl,
+  ['./target.js'],
+  {},
+  [0],
+];
+
+let moduleIndex = 0;
+/** Imports an isolated copy of the generated runtime, as an ES module. */
+const createRuntime = async (): Promise<PreloadRuntime> => {
+  const asModule = (source: string) =>
+    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+  const localeModule = asModule(
+    'export const getPreloadLocale = () => globalThis.testPreloadLocale;'
+  );
+  const runtime = buildDictionaryPreloadRuntime(localeModule);
+  vi.stubGlobal('window', {});
+  vi.stubGlobal('document', {});
+  vi.stubGlobal('testPreloadLocale', 'fr');
+  return import(/* @vite-ignore */ asModule(`${runtime}\n// ${++moduleIndex}`));
 };
 
-const preloadGlobals = globalThis as PreloadGlobals;
-
-/** Imports ES module source through a `data:` URL, as a browser would. */
-const importSource = <T>(source: string): Promise<T> =>
-  import(
-    /* @vite-ignore */ `data:text/javascript,${encodeURIComponent(source)}`
-  ) as Promise<T>;
-
-/** Promise whose settlement the test drives. */
+/** Promise whose settlement the test controls. */
 const createDeferred = <T>() => {
   let resolve: (value: T) => void = () => undefined;
   const promise = new Promise<T>((resolvePromise) => {
@@ -243,155 +259,128 @@ const createDeferred = <T>() => {
   return { promise, resolve };
 };
 
-describe('dictionary preload registry', () => {
-  afterEach(() => {
-    delete preloadGlobals.window;
-    Reflect.deleteProperty(globalThis, DICTIONARY_PRELOAD_REGISTRY_KEY);
-  });
-
-  it('registers the preamble load until the dictionary is stored', async () => {
-    preloadGlobals.window = {};
-    const dictionary = createDeferred<{ key: string }>();
-    (globalThis as Record<string, unknown>).__testDictionaryLoad =
-      dictionary.promise;
-
-    const entrySource = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = {
-  'en': () => globalThis.__testDictionaryLoad
-};
-
-export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
-`;
-    const localeModuleId = `data:text/javascript;base64,${Buffer.from(
-      "export const getPreloadLocale = () => 'en';"
-    ).toString('base64')}`;
-    const { code } = addDynamicEntryPreload(entrySource, localeModuleId);
-
-    const { default: loaderMap } = await importSource<{
-      default: Record<string, unknown>;
-    }>(code!);
-    const registry = preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY]!;
-
-    expect(registry.pending.size).toBe(1);
-
-    dictionary.resolve({ key: 'landing' });
-    await Promise.all(registry.pending.values());
-
-    expect(registry.pending.size).toBe(0);
-    expect(loaderMap[PRELOADED_DYNAMIC_KEY]).toEqual({
-      locale: 'en',
-      dictionary: { key: 'landing' },
-    });
-
-    delete (globalThis as Record<string, unknown>).__testDictionaryLoad;
-  });
-});
-
 describe('buildDictionaryPreloadRuntime', () => {
-  type PreloadRuntime = {
-    awaitDictionaryPreloads: <T>(modulePromise: Promise<T>) => Promise<T>;
-  };
+  afterEach(() => vi.unstubAllGlobals());
 
-  afterEach(() => {
-    Reflect.deleteProperty(globalThis, DICTIONARY_PRELOAD_REGISTRY_KEY);
-  });
+  it('waits for an existing hover preload and starts the dictionary only once', async () => {
+    const runtime = await createRuntime();
+    const dictionary = createDeferred<string>();
+    const loaders = { fr: vi.fn(() => dictionary.promise) };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
 
-  /** Locale resolver the runtime imports, answering a fixed locale. */
-  const localeModuleId = `data:text/javascript;base64,${Buffer.from(
-    "export const getPreloadLocale = () => 'fr';"
-  ).toString('base64')}`;
-
-  /** Registers a pending preload the way the preamble does. */
-  const registerPreload = (registry: PreloadRegistry, preload: Promise<void>) =>
-    registry.pending.set(registry.nextId++, preload);
-
-  it('resolves with the module once the preloads started meanwhile settle', async () => {
-    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
-      buildDictionaryPreloadRuntime(localeModuleId)
+    let ready = false;
+    const load = runtime
+      .awaitDictionaryPreloads(Promise.resolve('page'), dependencies)
+      .then((value) => {
+        ready = true;
+        return value;
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(ready).toBe(false);
+    dictionary.resolve('bonjour');
+    await expect(load).resolves.toBe('page');
+    await runtime.awaitDictionaryPreloads(
+      Promise.resolve('page'),
+      dependencies
     );
-    const importedModule = createDeferred<{ page: string }>();
-    const dictionaryPreload = createDeferred<void>();
-    let resolvedModule: { page: string } | undefined;
-
-    awaitDictionaryPreloads(importedModule.promise).then((value) => {
-      resolvedModule = value;
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'fr',
+      dictionary: 'bonjour',
     });
-
-    // The target evaluates: its entry points register their preloads.
-    registerPreload(
-      preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY]!,
-      dictionaryPreload.promise
-    );
-    importedModule.resolve({ page: 'pricing' });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(resolvedModule).toBeUndefined();
-
-    dictionaryPreload.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(resolvedModule).toEqual({ page: 'pricing' });
+    expect(loaders.fr).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores preloads registered before the import started', async () => {
-    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
-      buildDictionaryPreloadRuntime(localeModuleId)
+  it('ignores unrelated concurrent imports, including an import with no dictionaries', async () => {
+    const runtime = await createRuntime();
+    const module = createDeferred<string>();
+    const target = runtime.awaitDictionaryPreloads(
+      module.promise,
+      dependencies
     );
-    const registry: PreloadRegistry = { nextId: 0, pending: new Map() };
-    preloadGlobals[DICTIONARY_PRELOAD_REGISTRY_KEY] = registry;
-
-    // Another page, preloaded on hover, still waiting for its dictionary.
-    registerPreload(registry, new Promise<void>(() => undefined));
-
-    await expect(
-      awaitDictionaryPreloads(Promise.resolve({ page: 'pricing' }))
-    ).resolves.toEqual({ page: 'pricing' });
+    runtime.registerDictionaryPreload(new URL('hover.js', baseUrl).href, {
+      fr: () => new Promise(() => undefined),
+    });
+    runtime.registerDictionaryPreload(targetUrl, { fr: async () => 'bonjour' });
+    module.resolve('target');
+    await expect(target).resolves.toBe('target');
+    const unrelated = Promise.resolve('unrelated');
+    expect(runtime.awaitDictionaryPreloads(unrelated)).toBe(unrelated);
   });
 
-  it('requests the browsing locale chunks of the target at once, a single time', async () => {
-    const appendedLinks: { rel: string; href: string }[] = [];
-    (globalThis as Record<string, unknown>).document = {
-      createElement: () => ({}),
-      head: {
-        appendChild: (link: { rel: string; href: string }) =>
-          appendedLinks.push(link),
-      },
+  it('warms every loader in a shared chunk and ignores a superseded locale result', async () => {
+    const runtime = await createRuntime();
+    const french = createDeferred<string>();
+    const english = createDeferred<string>();
+    const loaders = { en: () => english.promise, fr: () => french.promise };
+    const second = {
+      en: vi.fn(async () => 'second'),
+      fr: async () => 'deuxième',
     };
-
-    try {
-      const { awaitDictionaryPreloads } = await importSource<{
-        awaitDictionaryPreloads: (
-          modulePromise: Promise<unknown>,
-          dictionaryChunks: [string, Record<string, string[]>]
-        ) => Promise<unknown>;
-      }>(buildDictionaryPreloadRuntime(localeModuleId));
-      const dictionaryChunks: [string, Record<string, string[]>] = [
-        'https://example.com/assets/index.js',
-        { en: ['./intlayer-page-en.js'], fr: ['./intlayer-page-fr.js'] },
-      ];
-
-      await awaitDictionaryPreloads(Promise.resolve({}), dictionaryChunks);
-      await awaitDictionaryPreloads(Promise.resolve({}), dictionaryChunks);
-
-      expect(appendedLinks).toEqual([
-        {
-          rel: 'modulepreload',
-          crossOrigin: '',
-          href: 'https://example.com/assets/intlayer-page-fr.js',
-        },
-      ]);
-    } finally {
-      delete (globalThis as Record<string, unknown>).document;
-    }
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+    runtime.registerDictionaryPreload(targetUrl, second);
+    vi.stubGlobal('testPreloadLocale', 'en');
+    const ready = runtime.awaitDictionaryPreloads(
+      Promise.resolve({}),
+      dependencies
+    );
+    english.resolve('hello');
+    await ready;
+    french.resolve('bonjour');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'en',
+      dictionary: 'hello',
+    });
+    expect(second.en).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects with the import failure', async () => {
-    const { awaitDictionaryPreloads } = await importSource<PreloadRuntime>(
-      buildDictionaryPreloadRuntime(localeModuleId)
-    );
-    const failure = new Error('chunk failed to load');
+  it('requests the current locale chunks once, through the shared path table', async () => {
+    const runtime = await createRuntime();
+    const appendChild = vi.fn();
+    vi.stubGlobal('document', {
+      createElement: () => ({}),
+      head: { appendChild },
+    });
+    const chunkDependencies: DictionaryChunkDependencies = [
+      baseUrl,
+      ['./en.js', './fr.js'],
+      { en: [0], fr: [1] },
+      [],
+    ];
 
-    await expect(awaitDictionaryPreloads(Promise.reject(failure))).rejects.toBe(
-      failure
-    );
+    for (let call = 0; call < 2; call++) {
+      await runtime.awaitDictionaryPreloads(
+        Promise.resolve({}),
+        chunkDependencies
+      );
+    }
+
+    expect(appendChild).toHaveBeenCalledTimes(1);
+    expect(appendChild).toHaveBeenCalledWith({
+      rel: 'modulepreload',
+      crossOrigin: '',
+      href: new URL('./fr.js', baseUrl).href,
+    });
+  });
+
+  it('lets the reader retry failed dictionary loads and preserves import failures', async () => {
+    const runtime = await createRuntime();
+    const loaders = {
+      fr: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('dictionary'))
+        .mockResolvedValue('bonjour'),
+    };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await runtime.awaitDictionaryPreloads(Promise.resolve({}), dependencies);
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'fr',
+      dictionary: 'bonjour',
+    });
+    const error = new Error('module');
+    await expect(
+      runtime.awaitDictionaryPreloads(Promise.reject(error), dependencies)
+    ).rejects.toBe(error);
   });
 });
