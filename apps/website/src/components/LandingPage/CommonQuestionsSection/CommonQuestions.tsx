@@ -31,8 +31,23 @@ type CommonQuestionsSectionProps = {
   footer?: ReactNode;
 };
 
-const FAQItem: FC<CommonQuestion> = ({ question, answer, callToAction }) => (
-  <Accordion label={question.value} header={question} defaultIsOpen={false}>
+type FAQItemProps = CommonQuestion & {
+  /** `id` of the answer panel, which the question button controls. */
+  answerId: string;
+};
+
+const FAQItem: FC<FAQItemProps> = ({
+  question,
+  answer,
+  callToAction,
+  answerId,
+}) => (
+  <Accordion
+    label={question.value}
+    header={question}
+    defaultIsOpen={false}
+    contentId={answerId}
+  >
     <div className="overflow-hidden px-8 pb-4">
       <p className="pt-2 text-start text-[15px] leading-5 text-muted-foreground">
         {answer}
@@ -108,8 +123,16 @@ export const CommonQuestionsSection: FC<CommonQuestionsSectionProps> = ({
       >
         {faqs.length > 0 && <JsonLd jsonLd={buildFAQPageJsonLd({ faqs })} />}
 
-        {entries.map((data) => (
-          <FAQItem key={data.question.value} {...data} />
+        {entries.map((data, index) => (
+          <FAQItem
+            key={data.question.value}
+            // Not `useId()`: Redact numbers ids in render order, and a lazy
+            // section rendered before this one on the server hydrates after
+            // it on the client. The ids then differ, and Redact re-renders
+            // the whole page, hero title included, which becomes the LCP.
+            answerId={`common-question-${index + 1}-answer`}
+            {...data}
+          />
         ))}
       </Container>
 

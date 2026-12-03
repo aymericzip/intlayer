@@ -164,8 +164,29 @@
   animation-name: hero-enter;
 }
 
+/*
+ * Transform-only variant, for the hero element that can be the Largest
+ * Contentful Paint (the description, on mobile). Chrome skips an element at
+ * `opacity: 0`, and when the compositor fades it in, dates the LCP at the next
+ * main-thread paint — after hydration, seconds later on a slow device. Staying
+ * visible from the first paint keeps the rise without delaying the LCP.
+ */
+@keyframes hero-enter-rise {
+  from {
+    transform: translateY(30px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hero-enter-rise {
+  animation: hero-enter-rise 0.6s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-enter {
+  .hero-enter,
+  .hero-enter-rise {
     animation: none;
   }
 }

@@ -111,8 +111,9 @@ export const HeroSection: FC = () => {
               className="shrink-0"
             />
           </Container>
+          {/* Largest element on mobile: rises without fading (see globals.css) */}
           <p
-            className="hero-enter mx-auto max-w-xl px-2 text-center text-sm leading-relaxed text-muted-foreground sm:text-lg"
+            className="hero-enter-rise mx-auto max-w-xl px-2 text-center text-sm leading-relaxed text-muted-foreground sm:text-lg"
             style={{ animationDelay: '0.6s' }}
           >
             {description}
