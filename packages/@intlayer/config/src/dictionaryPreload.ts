@@ -80,17 +80,39 @@ type PackageManifest = {
  * @returns Absolute path to the ESM build, falling back to whatever the
  *   standard resolution yields if the package ever stops publishing one.
  */
-export const resolvePreloadModuleId = (requireFn: NodeRequire): string => {
-  const manifestPath = requireFn.resolve(
-    `${PRELOAD_PACKAGE_NAME}/package.json`
+export const resolvePreloadModuleId = (requireFn: NodeRequire): string =>
+  resolvePackageEsmEntry(
+    requireFn,
+    PRELOAD_PACKAGE_NAME,
+    PRELOAD_PACKAGE_SUBPATH
   );
+
+/**
+ * Resolves a package subpath to the absolute path of its ESM build, reading
+ * the manifest's `import` entry rather than letting `require.resolve` pick the
+ * CommonJS one (see {@link resolvePreloadModuleId}).
+ *
+ * @param requireFn - `require` of a package that depends on `packageName`.
+ * @param packageName - Package to resolve, e.g. `react-intlayer`.
+ * @param subpath - Export subpath, e.g. `./dynamic-entry`.
+ * @returns Absolute path to the ESM build, falling back to the standard
+ *   resolution when the manifest publishes none.
+ */
+export const resolvePackageEsmEntry = (
+  requireFn: NodeJS.Require,
+  packageName: string,
+  subpath: string
+): string => {
+  const manifestPath = requireFn.resolve(`${packageName}/package.json`);
   const manifest = requireFn(manifestPath) as PackageManifest;
-  const subpathExport = manifest.exports?.[PRELOAD_PACKAGE_SUBPATH];
+  const subpathExport = manifest.exports?.[subpath];
 
   const esmEntry =
     typeof subpathExport === 'string' ? subpathExport : subpathExport?.import;
 
-  if (!esmEntry) return requireFn.resolve(PRELOAD_MODULE_SPECIFIER);
+  if (!esmEntry) {
+    return requireFn.resolve(`${packageName}${subpath.slice(1)}`);
+  }
 
   return resolve(dirname(manifestPath), esmEntry);
 };
@@ -198,6 +220,51 @@ export const addDynamicEntryPreload = (
 
   return {
     code: buildPreloadImport(preloadModuleId) + code + PRELOAD_PREAMBLE,
+  };
+};
+
+/**
+ * Makes a generated dynamic entry point wait for the browsing locale's chunk
+ * before it finishes evaluating, through `awaitDynamicEntry(loaderMap, key)`
+ * exported by `runtimeId`.
+ *
+ * Meant for bundles whose framework treats a pending async module as "not
+ * loaded yet" rather than as a render that suspends: React Server Components
+ * (Next.js) wait for a client component's async module before rendering it,
+ * and start it on prefetch. The component then reads the dictionary
+ * synchronously and no Suspense fallback is shown. The runtime resolves at once
+ * when the chunk is already available (transferred with the HTML, or loaded).
+ *
+ * Unlike {@link addDynamicEntryPreload}, this awaits at the top level: apply
+ * it only to the browser bundle of such a framework, never to a `React.lazy`
+ * based router, where a late module strands the boundary (see the preamble).
+ *
+ * @param code - Source of the generated `<key>.mjs` entry point.
+ * @param runtimeSpecifier - Specifier of the runtime, as the importer resolves it.
+ * @param key - Dictionary key of the entry point.
+ * @returns The transformed source, or the reason it was left alone.
+ */
+export const addDynamicEntryAwait = (
+  code: string,
+  runtimeSpecifier: string,
+  key: string
+): PreloadTransformResult => {
+  // Qualified entry points need the call-site selector to pick their chunk.
+  if (code.includes(QUALIFIER_DYNAMIC_TYPES_KEY)) {
+    return { skipped: 'qualified' };
+  }
+
+  if (!code.includes(`const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} =`)) {
+    return { skipped: 'unrecognized-shape' };
+  }
+
+  return {
+    code: [
+      `import { awaitDynamicEntry as __intlayerAwaitDynamicEntry } from ${JSON.stringify(runtimeSpecifier)};`,
+      code,
+      `await __intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, ${JSON.stringify(key)});`,
+      '',
+    ].join('\n'),
   };
 };
 

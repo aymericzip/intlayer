@@ -178,6 +178,50 @@ describe('plain loader maps', () => {
     expect(loader).not.toHaveBeenCalled();
   });
 
+  it('should read a peeked chunk without calling its loader', () => {
+    const { loaderMap, loader } = createPlainLoaderMap({
+      en: createChunk('Hello'),
+    });
+    const peekChunk = vi.fn((cacheKey: string) =>
+      cacheKey === 'greeting.en' ? createChunk('Transferred') : undefined
+    );
+
+    expect(
+      resolveDynamicContent({
+        loaderMap,
+        key: 'greeting',
+        locale: 'en',
+        peekChunk,
+        loadChunk: () => {
+          throw new Error('loadChunk should not be called');
+        },
+        transform: readContent,
+      })
+    ).toEqual({ title: 'Transferred' });
+    expect(peekChunk).toHaveBeenCalledWith('greeting.en');
+    expect(loader).not.toHaveBeenCalled();
+  });
+
+  it('should load through the loader when the peek misses', () => {
+    const { loaderMap, loader } = createPlainLoaderMap({
+      en: createChunk('Hello'),
+    });
+    const loadChunk = vi.fn(() => createChunk('Loaded'));
+
+    expect(
+      resolveDynamicContent({
+        loaderMap,
+        key: 'greeting',
+        locale: 'en',
+        peekChunk: () => undefined,
+        loadChunk,
+        transform: readContent,
+      })
+    ).toEqual({ title: 'Loaded' });
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(loadChunk).toHaveBeenCalledWith('greeting.en', expect.any(Promise));
+  });
+
   it('should pass metadataOnly on to the transform', async () => {
     const { loaderMap } = createPlainLoaderMap({
       en: createChunk('Hello', { title: 'Meta' }),
@@ -351,6 +395,19 @@ describe('createChunkSuspenseCache', () => {
     await cache.preload('key', () => promise);
 
     expect(cache.read('key', promise)).toBe('chunk');
+  });
+
+  it('should peek only a resolved value', async () => {
+    const cache = createChunkSuspenseCache();
+    const promise = Promise.resolve('chunk');
+
+    expect(cache.peek('key')).toBeUndefined();
+    expect(() => cache.read('key', promise)).toThrow();
+    expect(cache.peek('key')).toBeUndefined();
+
+    await cache.preload('key', () => promise);
+
+    expect(cache.peek('key')).toBe('chunk');
   });
 
   it('should throw the rejection once settled', async () => {

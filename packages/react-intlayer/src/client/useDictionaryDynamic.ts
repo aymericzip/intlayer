@@ -17,6 +17,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { useContext } from 'react';
 import { getDictionary } from '../getDictionary';
+import { DynamicDictionaryCollectorContext } from './dynamicDictionaryCollectorContext';
 import { IntlayerClientContext } from './IntlayerProvider';
 // `useLoadDynamic` is a suspender cache, not a React hook — aliased to a
 // non-hook name so it can be invoked in loops / conditionally (e.g. when a
@@ -24,6 +25,7 @@ import { IntlayerClientContext } from './IntlayerProvider';
 import {
   hasDynamicEntry,
   useLoadDynamic as loadDynamicChunk,
+  peekDynamic,
 } from './useLoadDynamic';
 import {
   createDynamicLocaleWarmer,
@@ -69,6 +71,9 @@ export const useDictionaryDynamic = <
 ) => {
   const { locale: currentLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
+  const dynamicDictionaryCollector = useContext(
+    DynamicDictionaryCollectorContext
+  );
 
   const dictionaryKey = String(key);
   const loaderMap = dictionaryPromise as DynamicLoaderMap;
@@ -97,8 +102,25 @@ export const useDictionaryDynamic = <
     key: dictionaryKey,
     locale,
     selector,
-    loadChunk: (cacheKey, promise) =>
-      readDynamicChunk(cacheKey, promise, String(locale)),
+    // A server render records what it reads, to stream it with the HTML
+    peekChunk: dynamicDictionaryCollector
+      ? (cacheKey) =>
+          dynamicDictionaryCollector.record(
+            cacheKey,
+            peekDynamic<Dictionary>(cacheKey)
+          )
+      : peekDynamic,
+    loadChunk: (cacheKey, promise) => {
+      const dictionary = readDynamicChunk<Dictionary>(
+        cacheKey,
+        promise,
+        String(locale)
+      );
+
+      return (
+        dynamicDictionaryCollector?.record(cacheKey, dictionary) ?? dictionary
+      );
+    },
     transform: (dictionary, argument) => getDictionary(dictionary, argument),
   });
 };

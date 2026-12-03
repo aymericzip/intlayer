@@ -17,7 +17,10 @@ import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
 // `useLoadDynamic` is a suspender cache, not a hook — aliased to a non-hook
 // name so it can be invoked in loops / conditionally (collection chunks).
-import { useLoadDynamic as loadDynamicChunk } from './useLoadDynamic';
+import {
+  useLoadDynamic as loadDynamicChunk,
+  peekDynamic,
+} from './useLoadDynamic';
 
 /**
  * Preact hook that lazily loads a dictionary and returns its content.
@@ -57,6 +60,7 @@ export const useDictionaryDynamic = <
     key: dictionaryKey,
     locale,
     selector,
+    peekChunk: peekDynamic,
     loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
     transform: (dictionary, argument) => getDictionary(dictionary, argument),
   });

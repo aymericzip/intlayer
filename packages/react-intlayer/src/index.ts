@@ -27,6 +27,12 @@ export {
   IntlayerProviderContent,
   useIntlayerContext,
 } from './client/IntlayerProvider';
+export { DynamicDictionaryCollectorContext } from './client/dynamicDictionaryCollectorContext';
+export {
+  createDynamicDictionaryCollector,
+  type DynamicDictionaryCollector,
+} from './client/dynamicDictionaryTransfer';
+export { setDynamicEntryLocale } from './client/dynamicEntryLocale';
 export { t } from './client/t';
 export { useDictionary } from './client/useDictionary';
 export { useDictionaryAsync } from './client/useDictionaryAsync';

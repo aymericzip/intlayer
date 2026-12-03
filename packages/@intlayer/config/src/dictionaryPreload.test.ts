@@ -5,6 +5,7 @@ import {
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from './defaultValues/dictionary';
 import {
+  addDynamicEntryAwait,
   addDynamicEntryPreload,
   buildDictionaryPreloadRuntime,
   createDynamicEntryFilter,
@@ -258,6 +259,46 @@ const createDeferred = <T>() => {
   });
   return { promise, resolve };
 };
+
+describe('addDynamicEntryAwait', () => {
+  const runtimeSpecifier =
+    '../../node_modules/react-intlayer/dist/esm/client/dynamicEntry.mjs';
+
+  it('awaits the runtime for the entry key after the generated source', () => {
+    const { code, skipped } = addDynamicEntryAwait(
+      generatedEntry,
+      runtimeSpecifier,
+      'landing'
+    );
+
+    expect(skipped).toBeUndefined();
+    expect(code).toContain(
+      `import { awaitDynamicEntry as __intlayerAwaitDynamicEntry } from ${JSON.stringify(runtimeSpecifier)};`
+    );
+    expect(code).toContain(generatedEntry);
+    expect(
+      code
+        ?.trimEnd()
+        .endsWith(
+          `await __intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, "landing");`
+        )
+    ).toBe(true);
+  });
+
+  it('leaves qualified entry points alone', () => {
+    const qualifiedEntry = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = { '${QUALIFIER_DYNAMIC_TYPES_KEY}': {} };`;
+
+    expect(
+      addDynamicEntryAwait(qualifiedEntry, runtimeSpecifier, 'landing')
+    ).toEqual({ skipped: 'qualified' });
+  });
+
+  it('leaves an unrecognized shape alone', () => {
+    expect(
+      addDynamicEntryAwait('export default {};', runtimeSpecifier, 'landing')
+    ).toEqual({ skipped: 'unrecognized-shape' });
+  });
+});
 
 describe('buildDictionaryPreloadRuntime', () => {
   afterEach(() => vi.unstubAllGlobals());

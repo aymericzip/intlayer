@@ -9,3 +9,10 @@ const chunkCache = createChunkSuspenseCache();
  */
 export const useLoadDynamic = <T>(key: string, promise: Promise<T>): T =>
   chunkCache.read(key, promise);
+
+/**
+ * The resolved value of `key`, without loading nor suspending — `undefined`
+ * while the entry is absent or pending.
+ */
+export const peekDynamic = <T>(key: string): T | undefined =>
+  chunkCache.peek<T>(key);

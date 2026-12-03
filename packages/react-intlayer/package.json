@@ -66,6 +66,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "dynamic-entry": [
+        "./dist/types/client/dynamicEntry.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -111,6 +114,11 @@
       "types": "./dist/types/analytics/index.d.ts",
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
+    },
+    "./dynamic-entry": {
+      "types": "./dist/types/client/dynamicEntry.d.ts",
+      "require": "./dist/cjs/client/dynamicEntry.cjs",
+      "import": "./dist/esm/client/dynamicEntry.mjs"
     },
     "./package.json": "./package.json"
   },

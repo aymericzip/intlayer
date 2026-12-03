@@ -64,6 +64,9 @@
       "extractor-loader": [
         "./dist/types/extractorLoader.d.ts"
       ],
+      "dynamic-entry-loader": [
+        "./dist/types/dynamicEntryLoader.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -120,6 +123,11 @@
       "types": "./dist/types/extractorLoader.d.ts",
       "require": "./dist/cjs/extractorLoader.cjs",
       "import": "./dist/esm/extractorLoader.mjs"
+    },
+    "./dynamic-entry-loader": {
+      "types": "./dist/types/dynamicEntryLoader.d.ts",
+      "require": "./dist/cjs/dynamicEntryLoader.cjs",
+      "import": "./dist/esm/dynamicEntryLoader.mjs"
     },
     "./package.json": "./package.json"
   },

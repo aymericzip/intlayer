@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import {
   type CallerDescriptor,
@@ -6,6 +8,10 @@ import {
 } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { COMPILER_ENABLED, IMPORT_MODE } from '@intlayer/config/defaultValues';
+import {
+  createDynamicEntryFilter,
+  resolvePackageEsmEntry,
+} from '@intlayer/config/dictionaryPreload';
 import {
   formatDictionarySelectorEnvVar,
   formatNodeTypeToEnvVar,
@@ -26,6 +32,10 @@ import {
   normalizePath,
 } from '@intlayer/config/utils';
 import { getNestedDictionaryGraph } from '@intlayer/core/dictionaryManipulator';
+import {
+  formatProxyEnabledMessage,
+  resolveProxyMode,
+} from '@intlayer/core/localization';
 import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
@@ -217,6 +227,48 @@ const getExtractorLoader = (
   }
 };
 
+/** What the dynamic entry loader needs, for both bundlers. */
+type DynamicEntryLoader = {
+  loaderPath: string;
+  /** Absolute path of the `react-intlayer/dynamic-entry` ESM build. */
+  runtimePath: string;
+  /** Matches the generated `<key>.mjs` entry points, not their JSON chunks. */
+  entryFilter: RegExp;
+};
+
+/**
+ * Describes the loader making the generated dynamic entry points wait for
+ * their locale chunk in the browser bundle (see `dynamicEntryLoader`), or
+ * `null` when the installed packages predate it.
+ *
+ * The runtime is resolved from this package, which depends on
+ * `react-intlayer`: the application may not, and must share its chunk cache.
+ */
+const getDynamicEntryLoader = (
+  intlayerConfig: IntlayerConfig,
+  isTurbopackEnabled: boolean
+): DynamicEntryLoader | null => {
+  try {
+    return {
+      loaderPath: resolvePluginPath(
+        'next-intlayer/dynamic-entry-loader',
+        intlayerConfig,
+        isTurbopackEnabled
+      ),
+      runtimePath: resolvePackageEsmEntry(
+        createRequire(import.meta.url),
+        'react-intlayer',
+        './dynamic-entry'
+      ),
+      entryFilter: createDynamicEntryFilter(
+        intlayerConfig.system.dynamicDictionariesDir
+      ),
+    };
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Reports the compiler state once per command: enabled when `@intlayer/babel`
  * can run the extraction, or a recommendation to install it otherwise.
@@ -260,6 +312,62 @@ const logCompilerStatus = (
     },
     {
       cacheTimeoutMs: 1000 * 30, // 30 seconds
+    }
+  );
+};
+
+/** Entry files Next.js loads as the request proxy (`middleware` before 16). */
+const PROXY_FILE_NAMES = ['proxy', 'middleware'];
+
+const PROXY_FILE_EXTENSIONS = ['ts', 'tsx', 'mts', 'js', 'jsx', 'mjs'];
+
+/**
+ * Whether the application registers the Intlayer proxy: a `proxy` or
+ * `middleware` file, at the project root or in `src/`, importing next-intlayer.
+ */
+const getIsIntlayerProxyRegistered = (baseDir: string): boolean =>
+  [baseDir, join(baseDir, 'src')].some((directory) =>
+    PROXY_FILE_NAMES.some((fileName) =>
+      PROXY_FILE_EXTENSIONS.some((extension) => {
+        const proxyFilePath = join(directory, `${fileName}.${extension}`);
+
+        return (
+          existsSync(proxyFilePath) &&
+          readFileSync(proxyFilePath, 'utf-8').includes('next-intlayer')
+        );
+      })
+    )
+  );
+
+/**
+ * Announces the locale-routing proxy when `next start` boots.
+ *
+ * The middleware module announces itself on `next dev` only: in production it
+ * is re-evaluated on every edge cold start. The production server reads the
+ * Next config once, so the line is emitted here instead.
+ */
+const logProxyStatus = (intlayerConfig: IntlayerConfig): void => {
+  if (resolveProxyMode(intlayerConfig.routing.enableProxy) === 'disabled') {
+    return;
+  }
+
+  if (!getIsIntlayerProxyRegistered(intlayerConfig.system.baseDir)) return;
+
+  runOnce(
+    join(
+      intlayerConfig.system.baseDir,
+      '.intlayer',
+      'cache',
+      'intlayer-proxy-enabled.lock'
+    ),
+    () => {
+      // Production never suppresses the stored locale
+      getAppLogger(intlayerConfig)(formatProxyEnabledMessage(false), {
+        level: 'info',
+      });
+    },
+    {
+      cacheTimeoutMs: 1000 * 5, // dedupes the config evaluations of one boot
     }
   );
 };
@@ -611,7 +719,18 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
 
   const intlayerConfig = getConfiguration(resolvedConfigOptions);
 
-  logConfigDetails(resolvedConfigOptions);
+  const { isBuildCommand, isDevCommand, isStartCommand } = getCommandsEvent(
+    configOptions?.command
+  );
+
+  // `next start` serves the existing build: the configuration details and
+  // compiler state were reported when it was built
+  if (isStartCommand) {
+    logProxyStatus(intlayerConfig);
+  } else {
+    logConfigDetails(resolvedConfigOptions);
+    logCompilerStatus(intlayerConfig, isDevCommand);
+  }
 
   const appLogger = getAppLogger(intlayerConfig);
 
@@ -639,17 +758,11 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     );
   }
 
-  const { isBuildCommand, isDevCommand } = getCommandsEvent(
-    configOptions?.command
-  );
-
   const extractorLoader = getExtractorLoader(
     intlayerConfig,
     isTurbopackEnabled ?? false,
     isDevCommand
   );
-
-  logCompilerStatus(intlayerConfig, isDevCommand);
 
   // Watches on both bundlers: Turbopack cannot run a webpack plugin, and on
   // webpack this replaces `IntlayerPlugin`, whose watcher took no ownership
@@ -660,6 +773,12 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       getShouldSkip: getIsNextHelperProcess,
     });
   }
+
+  // Turbopack before Next.js 16 cannot restrict the loader to the browser
+  const dynamicEntryLoader =
+    isTurbopackEnabled && !isGteNext16
+      ? null
+      : getDynamicEntryLoader(intlayerConfig, isTurbopackEnabled ?? false);
 
   // Only provide turbo-specific config if user explicitly sets it
   const turboConfig = {
@@ -701,6 +820,27 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
               },
             ])
           )
+        : {}),
+
+      // Browser bundle only: earlier releases cannot condition a rule on it,
+      // and the server bundles must keep the entry points synchronous.
+      ...(dynamicEntryLoader
+        ? {
+            '*.mjs': {
+              loaders: [
+                {
+                  loader: dynamicEntryLoader.loaderPath,
+                  options: { runtimePath: dynamicEntryLoader.runtimePath },
+                },
+              ],
+              condition: {
+                all: [
+                  'browser' as const,
+                  { path: dynamicEntryLoader.entryFilter },
+                ],
+              },
+            },
+          }
         : {}),
     },
   };
@@ -764,6 +904,12 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       // Tree shacking based on config
       ...getConfigEnvVars(intlayerConfig),
     };
+  }
+
+  // The browser reads the dynamic chunks the server streams through the async
+  // entry points only: without them, streaming the chunks is wasted bytes
+  if (dynamicEntryLoader) {
+    env = { ...env, INTLAYER_DYNAMIC_TRANSFER: 'true' };
   }
 
   const getNewConfig = (): Partial<NextConfig> => {
@@ -870,6 +1016,21 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
                 {
                   loader: extractorLoader.loaderPath,
                   options: { mode: extractorLoader.mode },
+                },
+              ],
+            });
+          }
+
+          // Browser bundle only: the server bundles must keep the entry
+          // points synchronous.
+          if (dynamicEntryLoader && !options.isServer) {
+            config.module.rules.push({
+              test: dynamicEntryLoader.entryFilter,
+              include: intlayerConfig.system.dynamicDictionariesDir,
+              use: [
+                {
+                  loader: dynamicEntryLoader.loaderPath,
+                  options: { runtimePath: dynamicEntryLoader.runtimePath },
                 },
               ],
             });

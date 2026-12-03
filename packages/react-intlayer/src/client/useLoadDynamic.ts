@@ -3,11 +3,33 @@ import { createChunkSuspenseCache } from '@intlayer/core/dictionaryManipulator';
 /** Chunk cache read by every dynamic dictionary of the page. */
 const chunkCache = createChunkSuspenseCache();
 
+/** Returns a chunk obtained outside a loader, by chunk cache key. */
+export type DynamicChunkSource = (cacheKey: string) => unknown;
+
+/** Consulted on a cache miss; set by a framework integration only. */
+let dynamicChunkSource: DynamicChunkSource | undefined;
+
+/**
+ * Lets a framework integration serve a chunk the cache misses — Next.js hands
+ * over the chunks its server streamed with the HTML. Without one, a miss loads.
+ */
+export const setDynamicChunkSource = (source: DynamicChunkSource): void => {
+  dynamicChunkSource = source;
+};
+
 /**
  * Whether {@link useLoadDynamic} already holds an entry for `key` (pending or
  * settled). A missing entry means the next read will start a load and suspend.
  */
 export const hasDynamicEntry = (key: string): boolean => chunkCache.has(key);
+
+/**
+ * The resolved value of `key`, without loading nor suspending: from the cache,
+ * else from the {@link setDynamicChunkSource} source. `undefined` while the
+ * entry is absent or pending.
+ */
+export const peekDynamic = <T>(key: string): T | undefined =>
+  chunkCache.peek<T>(key) ?? (dynamicChunkSource?.(key) as T | undefined);
 
 /**
  * Reads a chunk the Suspense way: throws while `promise` is pending, then

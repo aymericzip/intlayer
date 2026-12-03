@@ -230,31 +230,43 @@ export const loadDynamicDictionary = async <T extends Dictionary>(
  * Resolves a dynamic read synchronously, loading only the chunk(s) it targets
  * through `loadChunk` — a suspender cache that throws while a chunk is pending.
  *
- * Every pending loader is started before the first chunk is read, so sibling
- * chunks load in parallel rather than waterfalling. Preloaded chunks are read
- * directly, never through `loadChunk`, which would suspend for one microtask.
+ * Each chunk is read from the first source that holds it: the entry point's
+ * preload, then `peekChunk` (settled or transferred content), then its loader.
+ * A chunk available synchronously never calls its loader, so it costs no
+ * request and never suspends — `loadChunk` would suspend for one microtask
+ * even on a resolved promise.
+ *
+ * Every remaining loader is started before the first chunk is read, so sibling
+ * chunks load in parallel rather than waterfalling.
  *
  * @param params.loadChunk - Reads a started chunk, suspending until it resolves.
+ * @param params.peekChunk - Returns a chunk already available, without loading.
  */
 export const resolveDynamicContent = <Content>(
   params: DynamicReadParams<Content> & {
     loadChunk: (cacheKey: string, promise: Promise<Dictionary>) => Dictionary;
+    peekChunk?: (cacheKey: string) => Dictionary | undefined;
   }
 ): DynamicContent<Content> => {
-  const { loaderMap, key, locale, selector, loadChunk } = params;
+  const { loaderMap, key, locale, selector, loadChunk, peekChunk } = params;
 
   const collected = collectDynamicChunks(loaderMap, key, locale, selector);
 
   if (collected.missed) return getMissedContent<Content>(collected);
 
-  const startedChunks = collected.chunks.map((chunk) => ({
-    chunk,
-    promise: chunk.preloaded ? undefined : chunk.loader(),
-  }));
+  const startedChunks = collected.chunks.map((chunk) => {
+    const available = chunk.preloaded ?? peekChunk?.(chunk.cacheKey);
+
+    return {
+      chunk,
+      available,
+      promise: available ? undefined : chunk.loader(),
+    };
+  });
 
   const dictionaries = startedChunks.map(
-    ({ chunk, promise }) =>
-      chunk.preloaded ?? loadChunk(chunk.cacheKey, promise!)
+    ({ chunk, available, promise }) =>
+      available ?? loadChunk(chunk.cacheKey, promise!)
   );
 
   return readLoadedChunks(params, collected, dictionaries);
@@ -488,6 +500,8 @@ type SuspenseEntry = {
   /** Settles — never rejects — once the entry has left `pending`. */
   settled: Promise<void>;
   read: () => unknown;
+  /** The value once the entry resolved, else `undefined`. */
+  peek: () => unknown;
 };
 
 const createSuspenseEntry = (promise: Promise<unknown>): SuspenseEntry => {
@@ -513,6 +527,7 @@ const createSuspenseEntry = (promise: Promise<unknown>): SuspenseEntry => {
 
       return result;
     },
+    peek: () => (status === 'success' ? result : undefined),
   };
 };
 
@@ -530,6 +545,8 @@ export type ChunkSuspenseCache = {
    * rejects — once a `read` no longer suspends.
    */
   preload: (cacheKey: string, loader: () => Promise<unknown>) => Promise<void>;
+  /** The resolved value of `cacheKey`, or `undefined` while absent or pending. */
+  peek: <T>(cacheKey: string) => T | undefined;
 };
 
 /**
@@ -558,5 +575,7 @@ export const createChunkSuspenseCache = (): ChunkSuspenseCache => {
     read: <T>(cacheKey: string, promise: Promise<T>) =>
       getEntry(cacheKey, () => promise).read() as T,
     preload: (cacheKey, loader) => getEntry(cacheKey, loader).settled,
+    peek: <T>(cacheKey: string) =>
+      entries.get(cacheKey)?.peek() as T | undefined,
   };
 };
