@@ -99,6 +99,13 @@ export type ExtractResult = {
   locale: Locale;
 };
 
+/** Whether the string `value` of `attributeName` on `elementName` is copy. */
+export type TranslatableAttributePredicate = (
+  elementName: string | undefined,
+  attributeName: string,
+  value: string
+) => boolean;
+
 export type ExtractPluginOptions = {
   defaultLocale?: Locale;
   packageName?: string;
@@ -107,6 +114,8 @@ export type ExtractPluginOptions = {
   onExtract?: (result: ExtractResult) => void;
   dictionaryKey?: string;
   attributesToExtract?: readonly string[];
+  /** Decides which attribute values are copy, in place of `attributesToExtract`. */
+  isTranslatableAttribute?: TranslatableAttributePredicate;
   extractDictionaryKeyFromPath?: (path: string) => string;
   generateKey?: (text: string, existingKeys: Set<string>) => string;
 };
@@ -150,12 +159,23 @@ export const intlayerSvelteExtract = (
     onExtract,
     dictionaryKey: dictionaryKeyOption,
     attributesToExtract = [],
+    isTranslatableAttribute,
     extractDictionaryKeyFromPath,
     generateKey,
   } = options;
 
   if (!shouldProcessFile(filename, filesList)) return null;
   if (!filename.endsWith('.svelte')) return null;
+
+  /** Whether the `value` of `attributeName` on `elementName` is copy to extract. */
+  const isExtractedAttribute = (
+    elementName: string | undefined,
+    attributeName: string,
+    value: string
+  ): boolean =>
+    isTranslatableAttribute
+      ? isTranslatableAttribute(elementName, attributeName, value)
+      : (attributesToExtract as readonly string[]).includes(attributeName);
 
   const ignoreDirectives = getExtractionIgnoreDirectives(code);
 
@@ -212,7 +232,11 @@ export const intlayerSvelteExtract = (
    * Walks the markup; `isParentIgnored` is true when an ignore directive
    * covers the opening tag of the enclosing element.
    */
-  const walkSvelte = (node: any, isParentIgnored = false) => {
+  const walkSvelte = (
+    node: any,
+    isParentIgnored = false,
+    elementName?: string
+  ) => {
     const isNodeIgnored = ignoreDirectives.isOffsetIgnored(node.start);
     // Only elements pass their ignored state down, not the root fragment or
     // logic blocks, which may start on an ignored line.
@@ -241,10 +265,7 @@ export const intlayerSvelteExtract = (
           value: text.replace(/\s+/g, ' ').trim(),
         });
       }
-    } else if (
-      isAttributeNode(node) &&
-      (attributesToExtract as readonly string[]).includes(node.name)
-    ) {
+    } else if (isAttributeNode(node)) {
       if (
         !isParentIgnored &&
         !isNodeIgnored &&
@@ -253,7 +274,11 @@ export const intlayerSvelteExtract = (
         isTextNode(node.value[0])
       ) {
         const text = node.value[0].data ?? node.value[0].content ?? '';
-        if (shouldExtract?.(text) && generateKey) {
+        if (
+          isExtractedAttribute(elementName, node.name, text) &&
+          shouldExtract?.(text) &&
+          generateKey
+        ) {
           const key = generateKey(text, existingKeys);
           existingKeys.add(key);
           const ref = isDestructured ? key : `$${varName}.${key}`;
@@ -340,7 +365,7 @@ export const intlayerSvelteExtract = (
 
           // Don't recurse into these children
           node.attributes?.forEach((attribute: any) =>
-            walkSvelte(attribute, isNodeIgnored)
+            walkSvelte(attribute, isNodeIgnored, node.name)
           );
           return;
         }
@@ -349,7 +374,7 @@ export const intlayerSvelteExtract = (
 
     children?.forEach((child: any) => walkSvelte(child, isChildIgnored));
     node.attributes?.forEach((attribute: any) =>
-      walkSvelte(attribute, isNodeIgnored)
+      walkSvelte(attribute, isNodeIgnored, node.name)
     );
   };
 
@@ -532,6 +557,7 @@ type Tools = {
   shouldExtract: (text: string) => boolean;
   extractDictionaryKeyFromPath: (path: string) => string;
   attributesToExtract: readonly string[];
+  isTranslatableAttribute?: TranslatableAttributePredicate;
   extractTsContent: any;
 };
 
@@ -557,6 +583,7 @@ export const processSvelteFile = (
     generateKey: tools.generateKey,
     extractDictionaryKeyFromPath: tools.extractDictionaryKeyFromPath,
     attributesToExtract: tools.attributesToExtract,
+    isTranslatableAttribute: tools.isTranslatableAttribute,
     onExtract: (extractResult) => {
       extractedContent = extractResult.content;
     },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer Compiler | Zautomatyzowane wydobywanie treści dla i18n
 description: "Automatycznie wyodrębniaj treść z komponentów za pomocą kompilatora Intlayer, aby szybciej wdrażać i18n w Vite, Next.js i innych."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * Prefiks klucza słownika
      */
     dictionaryKeyPrefix: "", // Dodaj opcjonalny prefiks dla wyekstrahowanych kluczy słownika
+
+    /**
+     * Atrybuty wyodrębniane z każdego elementu, oprócz wbudowanych
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Wyodrębnia także tekstowe propsy komponentów przypominające prozę
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 ````
@@ -339,6 +354,50 @@ Następujące właściwości można skonfigurować w bloku `compiler` pliku `int
   - _Typ_: `boolean`
   - _Domyślny_: `false`
   - _Opis_: Wskazuje, czy komponenty powinny być zapisywane po transformacji.
+
+- **extractAttributes**:
+  - _Typ_: `string[]`
+  - _Domyślny_: `undefined`
+  - _Opis_: Atrybuty wyodrębniane z każdego elementu, oprócz wbudowanych `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`. Dotyczy komponentów React, Vue i Svelte.
+  - _Przykład_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Typ_: `boolean`
+  - _Domyślny_: `false`
+  - _Opis_: Wyodrębnia także tekstowe propsy komponentów przypominające prozę, takie jak `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Uwaga_: Dotyczy tylko elementów zaczynających się wielką literą (`SettingsRow`, `Menu.Item`) oraz wartości składających się z co najmniej dwóch słów. Propsy identyfikatorów i stylów nigdy nie są wyodrębniane: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Wyodrębniane atrybuty
+
+W szablonach JSX, Vue i Svelte kompilator wyodrębnia wartość tekstową tych atrybutów z każdego elementu: `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Dodaj kolejne atrybuty za pomocą `compiler.extractAttributes` lub pozwól kompilatorowi wybrać propsy Twoich komponentów przypominające prozę za pomocą `compiler.extractComponentProps`. Aby wykluczyć pojedynczą wartość ze słownika, oznacz ją dyrektywą `intlayer-ignore-next-line` (patrz niżej).
+
+### Teksty zadeklarowane na poziomie modułu
+
+Teksty zadeklarowane poza komponentem (stała, tablica konfiguracyjna) są odczytywane podczas ładowania modułu. Kompilator zamiast tego odczytuje ich słownik przy każdym dostępie, dzięki czemu podążają za zmianą języka:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Skompilowane do:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Właściwości obiektów stają się getterami, a funkcje odczytują słownik w momencie wywołania. Wartość obliczona jednorazowo na poziomie modułu, taka jak `const LABEL = "Theme"` lub tekst wewnątrz tablicy, zachowuje język z tamtej chwili. Build wypisuje te teksty w ostrzeżeniu. Przenieś je do komponentu, funkcji lub właściwości obiektu, aby podążały za zmianą języka.
 
 ### Wykluczanie tekstów z ekstrakcji
 

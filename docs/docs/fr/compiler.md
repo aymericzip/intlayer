@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Compilateur Intlayer | Extraction automatique de contenu pour l'i18n
 description: "Extrayez automatiquement le contenu de vos composants avec le compilateur Intlayer, pour une i18n plus rapide dans Vite, Next.js et plus."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -280,6 +283,18 @@ const config: IntlayerConfig = {
      * Préfixe de clé de dictionnaire
      */
     dictionaryKeyPrefix: "", // Ajouter un préfixe optionnel pour les clés de dictionnaire extraites
+
+    /**
+     * Attributs extraits sur chaque élément, en plus des attributs intégrés
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Extraire aussi les props de type chaîne des composants qui contiennent du texte rédigé
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -346,6 +361,50 @@ Les propriétés suivantes peuvent être configurées dans le bloc `compiler` de
   - _Description_: Indique si les composants doivent être enregistrés après avoir été transformés.
     - Si `true`, le compilateur réécrira le fichier du composant sur le disque. La transformation sera permanente et le compilateur pourra ensuite être supprimé.
     - Si `false`, le compilateur injectera l'appel de fonction `useIntlayer()` dans le code du build uniquement et gardera la base de code intacte. La transformation sera effectuée uniquement en mémoire.
+
+- **extractAttributes**:
+  - _Type_: `string[]`
+  - _Par défaut_: `undefined`
+  - _Description_: Attributs extraits sur chaque élément, en plus des attributs intégrés `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`. S'applique aux composants React, Vue et Svelte.
+  - _Exemple_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Type_: `boolean`
+  - _Par défaut_: `false`
+  - _Description_: Extrait aussi les props de type chaîne des composants qui contiennent du texte rédigé, comme `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Note_: S'applique uniquement aux éléments dont le nom commence par une majuscule (`SettingsRow`, `Menu.Item`) et aux valeurs de deux mots ou plus. Les props d'identifiant et de style ne sont jamais extraites : `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Attributs extraits
+
+Dans les templates JSX, Vue et Svelte, le compilateur extrait la valeur texte de ces attributs sur chaque élément : `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Ajoutez d'autres attributs avec `compiler.extractAttributes`, ou laissez le compilateur choisir les props textuelles de vos composants avec `compiler.extractComponentProps`. Pour garder une valeur hors du dictionnaire, marquez-la avec `intlayer-ignore-next-line` (voir ci-dessous).
+
+### Chaînes déclarées au niveau du module
+
+Les chaînes déclarées en dehors d'un composant (une constante, un tableau de configuration) sont lues au chargement du module. Le compilateur lit plutôt leur dictionnaire à chaque accès, pour qu'elles suivent un changement de locale :
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compilé en :
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Les propriétés d'objet deviennent des getters, et les fonctions lisent le dictionnaire lorsqu'elles sont appelées. Une valeur calculée une seule fois au niveau du module, comme `const LABEL = "Theme"` ou une chaîne dans un tableau, conserve la locale de ce moment-là. Le build liste ces chaînes dans un avertissement. Déplacez-les dans un composant, une fonction ou une propriété d'objet pour qu'elles suivent la locale.
 
 ### Exclure des chaînes de l'extraction
 

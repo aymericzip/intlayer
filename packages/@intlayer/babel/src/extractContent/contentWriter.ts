@@ -7,6 +7,7 @@ import { insertContentInDictionary } from '@intlayer/core/plugins';
 import {
   buildDictionary,
   ensureIntlayerBundle,
+  formatLocalDictionaries,
   loadContentDeclaration,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
@@ -249,6 +250,129 @@ export const mergeWithExistingPerLocaleDictionary = (
   return finalContent;
 };
 
+/**
+ * Loads the content declaration at `absolutePath`, or `null` when there is
+ * none or it cannot be loaded.
+ */
+const loadExistingDeclaration = async (
+  absolutePath: string,
+  configuration: IntlayerConfig
+): Promise<Dictionary | null> => {
+  if (!existsSync(absolutePath)) return null;
+
+  cachedBundleFilePath ??= await ensureIntlayerBundle(configuration);
+
+  try {
+    const dictionary = await loadContentDeclaration(
+      absolutePath,
+      configuration,
+      cachedBundleFilePath
+    );
+
+    return dictionary ?? null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+};
+
+/** Inputs of {@link moveTranslationsToKey}. */
+type MoveTranslationsToKeyParams = {
+  dictionaryKey: DictionaryKey;
+  filePath: string;
+  componentFilePath: string;
+  configuration: IntlayerConfig;
+  skipFormat: boolean;
+  unmergedDictionaries?: Record<string, Dictionary[]>;
+};
+
+/**
+ * Moves the other locales' per-locale declarations of a component to
+ * `dictionaryKey` when they still declare another key, so a key change of the
+ * default-locale file does not orphan their translations.
+ *
+ * @returns The moved declarations, to build with the default-locale one.
+ */
+const moveTranslationsToKey = async ({
+  dictionaryKey,
+  filePath,
+  componentFilePath,
+  configuration,
+  skipFormat,
+  unmergedDictionaries,
+}: MoveTranslationsToKeyParams): Promise<Dictionary[]> => {
+  const { locales, defaultLocale } = configuration.internationalization;
+  const { baseDir } = configuration.system;
+
+  const movedDictionaries = await Promise.all(
+    locales
+      .filter((locale) => locale !== defaultLocale)
+      .map(async (locale): Promise<Dictionary | undefined> => {
+        let localeFilePath: string;
+
+        try {
+          ({ absolutePath: localeFilePath } = await resolveContentFilePaths(
+            filePath,
+            dictionaryKey,
+            configuration,
+            locale,
+            undefined,
+            unmergedDictionaries
+          ));
+        } catch {
+          // Output disabled for this locale
+          return undefined;
+        }
+
+        const localeDictionary = await loadExistingDeclaration(
+          localeFilePath,
+          configuration
+        );
+
+        const isOrphaned =
+          localeDictionary !== null &&
+          localeDictionary.key !== dictionaryKey &&
+          (localeDictionary.componentFilePath ?? componentFilePath) ===
+            componentFilePath;
+
+        if (!isOrphaned) return undefined;
+
+        const relativeFilePath = normalizePath(
+          relative(baseDir, localeFilePath)
+        );
+        const [movedDictionary] = formatLocalDictionaries(
+          { [relativeFilePath]: { ...localeDictionary, key: dictionaryKey } },
+          configuration
+        );
+
+        if (!movedDictionary) return undefined;
+
+        // `localId` and `filePath` are not persisted, `location` would be
+        await writeContentDeclaration(
+          {
+            ...localeDictionary,
+            key: dictionaryKey,
+            localId: movedDictionary.localId,
+            filePath: relativeFilePath,
+          },
+          configuration,
+          {
+            newDictionariesPath: relative(baseDir, dirname(localeFilePath)),
+            localeList: [locale],
+            skipFormat,
+            unmergedDictionaries,
+          }
+        );
+
+        return movedDictionary;
+      })
+  );
+
+  return movedDictionaries.filter(
+    (dictionary): dictionary is Dictionary => dictionary !== undefined
+  );
+};
+
 /** Options of {@link writeExtractedContent}. */
 export type WriteExtractedContentOptions = {
   /**
@@ -275,6 +399,11 @@ export type WriteExtractedContentResult = {
    * on disk already holds this content and its build output exists.
    */
   dictionaryToBuild: Dictionary | null;
+  /**
+   * Other locales' declarations moved to `dictionaryKey` along with it, to
+   * build in the same call.
+   */
+  movedDictionaries: Dictionary[];
 };
 
 /**
@@ -330,25 +459,10 @@ export const writeExtractedContent = async (
 
   const outputDir = dirname(absolutePath);
 
-  let existingDictionary: Dictionary | null = null;
-
-  if (existsSync(absolutePath)) {
-    if (!cachedBundleFilePath) {
-      cachedBundleFilePath = await ensureIntlayerBundle(configuration);
-    }
-
-    try {
-      const dictionary = await loadContentDeclaration(
-        absolutePath,
-        configuration,
-        cachedBundleFilePath
-      );
-
-      existingDictionary = dictionary ?? null;
-    } catch (error) {
-      console.error(error);
-    }
-  }
+  const existingDictionary = await loadExistingDeclaration(
+    absolutePath,
+    configuration
+  );
 
   // Fields the component still reads through its hook survive the prune
   const readFields = prune
@@ -405,7 +519,7 @@ export const writeExtractedContent = async (
   if (
     isDeclarationUpToDate(existingDictionary, mergedDictionary, configuration)
   ) {
-    return { absolutePath, dictionaryToBuild: null };
+    return { absolutePath, dictionaryToBuild: null, movedDictionaries: [] };
   }
 
   await mkdir(outputDir, { recursive: true });
@@ -423,14 +537,32 @@ export const writeExtractedContent = async (
     }
   );
 
+  const writtenFilePath = normalizePath(
+    relative(baseDir, writeResult?.path ?? absolutePath)
+  );
+
+  // Same `localId` as the loader gives this file, so the build replaces its
+  // stored entry instead of appending a duplicate next to it
+  const [dictionaryToBuild] = formatLocalDictionaries(
+    { [writtenFilePath]: mergedDictionary },
+    configuration
+  );
+
+  const movedDictionaries = isPerLocale
+    ? await moveTranslationsToKey({
+        dictionaryKey,
+        filePath,
+        componentFilePath: getComponentFilePath(filePath, configuration),
+        configuration,
+        skipFormat,
+        unmergedDictionaries,
+      })
+    : [];
+
   return {
     absolutePath,
-    dictionaryToBuild: {
-      ...mergedDictionary,
-      filePath: normalizePath(
-        relative(baseDir, writeResult?.path ?? absolutePath)
-      ),
-    },
+    dictionaryToBuild: dictionaryToBuild ?? null,
+    movedDictionaries,
   };
 };
 
@@ -449,16 +581,20 @@ export const writeContentHelper = async (
   configuration: IntlayerConfig,
   prune = true
 ): Promise<string> => {
-  const { absolutePath, dictionaryToBuild } = await writeExtractedContent(
-    extractedContent,
-    dictionaryKey,
-    filePath,
-    configuration,
-    { prune }
-  );
+  const { absolutePath, dictionaryToBuild, movedDictionaries } =
+    await writeExtractedContent(
+      extractedContent,
+      dictionaryKey,
+      filePath,
+      configuration,
+      { prune }
+    );
 
   if (dictionaryToBuild) {
-    await buildDictionary([dictionaryToBuild], configuration);
+    await buildDictionary(
+      [dictionaryToBuild, ...movedDictionaries],
+      configuration
+    );
   }
 
   return absolutePath;

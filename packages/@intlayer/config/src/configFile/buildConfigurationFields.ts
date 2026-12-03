@@ -617,6 +617,20 @@ const buildCompilerFields = (
    */
   saveComponents:
     customConfiguration?.saveComponents ?? COMPILER_SAVE_COMPONENTS,
+
+  /**
+   * Attributes extracted on every element, on top of the built-in ones.
+   */
+  ...(customConfiguration?.extractAttributes && {
+    extractAttributes: customConfiguration.extractAttributes,
+  }),
+
+  /**
+   * Also extract the prose-like string props of components.
+   */
+  ...(customConfiguration?.extractComponentProps !== undefined && {
+    extractComponentProps: customConfiguration.extractComponentProps,
+  }),
 });
 
 /**

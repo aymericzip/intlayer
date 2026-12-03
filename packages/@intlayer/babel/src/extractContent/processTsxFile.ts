@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { extname } from 'node:path';
 import { parse } from '@babel/parser';
 import _traverse, { type NodePath, type Scope } from '@babel/traverse';
 import * as t from '@babel/types';
+import { colorizePath, getAppLogger } from '@intlayer/config/logger';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SourceMap } from 'magic-string';
@@ -280,6 +282,67 @@ export const processTsxFile = (
     generatedVarNames.set(componentPath, varName);
   }
 
+  // An Astro frontmatter runs on each render, a module once per import
+  const isModuleEvaluatedOnce = extname(filePath) !== '.astro';
+
+  /**
+   * Whether `providerPath` is the module, read through a generated accessor
+   * (`const content = () => getIntlayer('key')`): a dictionary read once at
+   * import would keep the locale of that moment after a locale switch.
+   */
+  const isModuleAccessorProvider = (
+    providerPath: NodePath | undefined
+  ): boolean =>
+    isModuleEvaluatedOnce &&
+    providerPath !== undefined &&
+    providerPath.isProgram() &&
+    (existingInfoCache.get(providerPath.node)?.isAccessor ?? true);
+
+  /** Texts read once at import, which a locale switch does not update. */
+  const frozenModuleTexts: string[] = [];
+
+  /**
+   * Turns `label: <access>` of an object evaluated at import into
+   * `get label() { return <access>; }`, so each read follows the locale.
+   *
+   * @returns Whether the property could be turned into a getter.
+   */
+  const makeGetterOfProperty = (path: NodePath): boolean => {
+    const propertyPath = path.parentPath;
+
+    if (
+      !propertyPath?.isObjectProperty() ||
+      propertyPath.node.value !== path.node ||
+      propertyPath.node.shorthand
+    )
+      return false;
+
+    const { key, computed } = propertyPath.node;
+
+    if (
+      propertyPath.node.start == null ||
+      key.end == null ||
+      path.node.start == null ||
+      path.node.end == null
+    )
+      return false;
+
+    // `[name]: …` keeps its brackets: the edit starts after them
+    const keyEnd = computed ? fileCode.indexOf(']', key.end) + 1 : key.end;
+
+    textEdits.push(
+      {
+        start: propertyPath.node.start,
+        end: propertyPath.node.start,
+        replacement: 'get ',
+      },
+      { start: keyEnd, end: path.node.start, replacement: '() { return ' },
+      { start: path.node.end, end: path.node.end, replacement: '; }' }
+    );
+
+    return true;
+  };
+
   const getProvidingVarName = (path: NodePath): string => {
     const providerPath = getProviderPath(path);
 
@@ -307,11 +370,28 @@ export const processTsxFile = (
     // When the existing call is destructured (e.g. `const { a } = getIntlayer(...)`),
     // new keys are added directly to that destructuring, so access them by name alone.
     const varName = existingInfo?.variableName ?? getProvidingVarName(path);
+    const isReadThroughAccessor = isModuleAccessorProvider(
+      getProviderPath(path)
+    );
     const contentAccessCode = existingInfo?.isDestructured
       ? key
-      : usesSignalAccessor
+      : usesSignalAccessor || isReadThroughAccessor || existingInfo?.isAccessor
         ? `${varName}().${key}`
         : `${varName}.${key}`;
+
+    // Evaluated at import, outside any function: only a getter stays live
+    if (
+      isReadThroughAccessor &&
+      !path.getFunctionParent() &&
+      !path.findParent((parentPath) => parentPath.isClassBody()) &&
+      !makeGetterOfProperty(path) &&
+      path.node.start != null &&
+      path.node.end != null
+    ) {
+      frozenModuleTexts.push(
+        fileCode.slice(path.node.start, path.node.end).replace(/\s+/g, ' ')
+      );
+    }
     const hookType = getProvidingHookType(path);
     const valueSuffix = hookType === 'getIntlayer' ? '' : '.value';
 
@@ -513,7 +593,11 @@ export const processTsxFile = (
       if (hook === 'getIntlayer') needsGetIntlayer = true;
 
       const hookVarName = generatedVarNames.get(componentPath) || 'content';
-      const hookStatementStr = `\n  const ${hookVarName} = ${hook}('${finalKey}');\n`;
+      // The module reads its dictionary on each access (see `isModuleAccessorProvider`)
+      const hookCallCode = isModuleAccessorProvider(componentPath)
+        ? `() => ${hook}('${finalKey}')`
+        : `${hook}('${finalKey}')`;
+      const hookStatementStr = `\n  const ${hookVarName} = ${hookCallCode};\n`;
 
       if (componentPath.isProgram()) {
         // Find the last import or directive to inject the getIntlayer call
@@ -719,6 +803,18 @@ export const processTsxFile = (
       formattedCode.slice(0, edit.start) +
       edit.replacement +
       formattedCode.slice(edit.end);
+  }
+
+  if (frozenModuleTexts.length > 0) {
+    getAppLogger(configuration)(
+      [
+        `${colorizePath(filePath)}: ${frozenModuleTexts.length} text(s) evaluated at import keep the locale of that moment after a locale switch. Move them into a function, a component, or an object property:`,
+        ...frozenModuleTexts.map(
+          (text) => `  - ${text.length > 60 ? `${text.slice(0, 57)}...` : text}`
+        ),
+      ].join('\n'),
+      { level: 'warn' }
+    );
   }
 
   if (save) {

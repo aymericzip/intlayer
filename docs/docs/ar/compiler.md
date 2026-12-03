@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "استخراج `description` افتراضيًا، وإضافة `extractAttributes` و`extractComponentProps`، وتوثيق النصوص المعرّفة على مستوى الوحدة بعد تغيير اللغة"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * بادئة مفتاح القاموس
      */
     dictionaryKeyPrefix: "", // إضافة بادئة اختيارية لمفاتيح القواميس المستخرجة
+
+    /**
+     * السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة
+     * `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * استخراج خصائص (props) المكونات النصية الشبيهة بالنثر أيضًا
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -341,6 +356,50 @@ export default config;
   - _النوع_: `boolean`
   - _الافتراضي_: `false`
   - _الوصف_: يشير إلى ما إذا كان يجب حفظ المكونات بعد تحويلها.
+
+- **extractAttributes**:
+  - _النوع_: `string[]`
+  - _الافتراضي_: `undefined`
+  - _الوصف_: السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`. ينطبق على مكونات React وVue وSvelte.
+  - _مثال_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _النوع_: `boolean`
+  - _الافتراضي_: `false`
+  - _الوصف_: يستخرج أيضًا خصائص (props) المكونات النصية الشبيهة بالنثر، مثل `<SettingsRow hint="Shown in the sidebar" />`.
+  - _ملاحظة_: ينطبق فقط على العناصر التي تبدأ بحرف كبير (`SettingsRow`، `Menu.Item`) وعلى القيم المكوّنة من كلمتين أو أكثر. لا تُستخرج أبدًا خصائص المعرّفات والأنماط: `className`، `variant`، `href`، `type`، `size`، `*Id`، `data-*`، `on*`…
+
+### السمات المستخرجة
+
+في قوالب JSX وVue وSvelte، يستخرج المُصرِّف القيمة النصية لهذه السمات في كل عنصر: `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+أضف سمات أخرى باستخدام `compiler.extractAttributes`، أو دع المُصرِّف يختار خصائص مكوناتك الشبيهة بالنثر باستخدام `compiler.extractComponentProps`. لإبقاء قيمة واحدة خارج القاموس، ضع عليها `intlayer-ignore-next-line` (انظر أدناه).
+
+### النصوص المعرّفة على مستوى الوحدة
+
+النصوص المعرّفة خارج المكوّن (ثابت، مصفوفة إعدادات) تُقرأ عند تحميل الوحدة. بدلًا من ذلك، يقرأ المُصرِّف قاموسها عند كل وصول، فتتبع تغيير اللغة:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// بعد التصريف:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+تصبح خصائص الكائنات دوال getter، وتقرأ الدوال القاموس عند استدعائها. أما القيمة المحسوبة مرة واحدة على مستوى الوحدة، مثل `const LABEL = "Theme"` أو نص داخل مصفوفة، فتحتفظ بلغة تلك اللحظة. يسرد البناء هذه النصوص في تحذير. انقلها إلى مكوّن أو دالة أو خاصية كائن لتتبع اللغة.
 
 ### استبعاد النصوص من الاستخراج
 

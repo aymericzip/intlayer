@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "`description` varsayılan olarak çıkarılır, `extractAttributes` ve `extractComponentProps` eklendi, dil değişiminden sonra modül düzeyindeki dizeler belgelendi"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * Sözlük anahtar öneki
      */
     dictionaryKeyPrefix: "", // Ayıklanan sözlük anahtarları için isteğe bağlı bir önek ekleyin
+
+    /**
+     * Yerleşik `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label`
+     * özniteliklerine ek olarak her öğede çıkarılan öznitelikler.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Bileşenlerin düzyazı benzeri dize prop'larını da çıkarır
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 ````
@@ -339,6 +354,50 @@ Aşağıdaki özellikler `intlayer.config.ts` dosyanızın `compiler` bloğunda 
   - _Tip_: `boolean`
   - _Varsayılan_: `false`
   - _Açıklama_: Bileşenlerin dönüştürüldükten sonra kaydedilip kaydedilmeyeceğini belirtir.
+
+- **extractAttributes**:
+  - _Tip_: `string[]`
+  - _Varsayılan_: `undefined`
+  - _Açıklama_: Yerleşik `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label` özniteliklerine ek olarak her öğede çıkarılan öznitelikler. React, Vue ve Svelte bileşenleri için geçerlidir.
+  - _Örnek_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Tip_: `boolean`
+  - _Varsayılan_: `false`
+  - _Açıklama_: Bileşenlerin düzyazı benzeri dize prop'larını da çıkarır; örneğin `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Not_: Yalnızca büyük harfle başlayan öğelere (`SettingsRow`, `Menu.Item`) ve iki veya daha fazla kelimeden oluşan değerlere uygulanır. Tanımlayıcı ve stil prop'ları asla çıkarılmaz: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Çıkarılan öznitelikler
+
+JSX, Vue ve Svelte şablonlarında derleyici, her öğedeki şu özniteliklerin dize değerini çıkarır: `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Daha fazla öznitelik eklemek için `compiler.extractAttributes` kullanın veya derleyicinin bileşenlerinizin düzyazı benzeri prop'larını seçmesi için `compiler.extractComponentProps` seçeneğini kullanın. Tek bir değeri sözlüğün dışında tutmak için onu `intlayer-ignore-next-line` ile işaretleyin (aşağıya bakın).
+
+### Modül düzeyinde tanımlanan dizeler
+
+Bir bileşenin dışında tanımlanan dizeler (bir sabit, bir yapılandırma dizisi) modül yüklendiğinde okunur. Derleyici bunun yerine sözlüklerini her erişimde okur, böylece dil değişimini takip ederler:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Derlenmiş hali:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Nesne özellikleri getter'a dönüşür ve fonksiyonlar sözlüğü çağrıldıklarında okur. `const LABEL = "Theme"` veya bir dizi içindeki bir dize gibi modül düzeyinde bir kez hesaplanan bir değer, o anki dili korur. Build bu dizeleri bir uyarıda listeler. Dili takip etmeleri için onları bir bileşene, bir fonksiyona veya bir nesne özelliğine taşıyın.
 
 ### Metinleri çıkarma işleminden hariç tutma
 

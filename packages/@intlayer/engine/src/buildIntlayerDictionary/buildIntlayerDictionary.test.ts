@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildConfigurationFields } from '@intlayer/config/node';
@@ -74,5 +74,62 @@ describe('buildDictionary', () => {
     expect(
       existsSync(join(dynamicDictionariesDir, 'json/home-metadata/fr.json'))
     ).toBe(true);
+  });
+
+  describe('per-locale declarations rebuilt by the compiler in prod', () => {
+    const buildLocaleDeclaration = (locale: 'en' | 'fr', title: string) =>
+      ({
+        key: 'home',
+        locale,
+        localId: `home::local::locales/${locale}/home.content.json`,
+        location: 'local',
+        filePath: `locales/${locale}/home.content.json`,
+        content: { title },
+      }) as Dictionary;
+
+    const readMergedContent = async (): Promise<unknown> => {
+      const mergedDictionary = JSON.parse(
+        await readFile(
+          join(configuration.system.dictionariesDir, 'home.json'),
+          'utf-8'
+        )
+      );
+
+      return mergedDictionary.content;
+    };
+
+    it('keeps the other locales when only the default locale is rebuilt', async () => {
+      configuration = buildConfigurationFields(
+        {
+          internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+          dictionary: { importMode: 'static' },
+          compiler: { enabled: true },
+          log: { mode: 'disabled' },
+        },
+        baseDir
+      );
+
+      // `prepareIntlayer` builds every declaration once
+      await buildDictionary(
+        [
+          buildLocaleDeclaration('en', 'Title'),
+          buildLocaleDeclaration('fr', 'Titre'),
+        ],
+        configuration,
+        { formats: ['esm'], env: 'prod' }
+      );
+
+      // The compiler then rewrites and rebuilds the default locale only
+      await buildDictionary(
+        [buildLocaleDeclaration('en', 'New title')],
+        configuration,
+        { formats: ['esm'], env: 'prod' }
+      );
+
+      expect(await readMergedContent()).toEqual({
+        nodeType: 'translation',
+        translation: { en: { title: 'New title' }, fr: { title: 'Titre' } },
+      });
+    });
   });
 });

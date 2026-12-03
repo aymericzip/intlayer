@@ -18,6 +18,10 @@ export {
   IGNORE_NEXT_LINE_DIRECTIVE,
 } from './ignoreDirectives';
 export { isCssClassList } from './isCssClassList';
+export {
+  isTranslatableAttribute,
+  type TranslatableAttributeOptions,
+} from './isTranslatableAttribute';
 export { shouldExtract } from './shouldExtract';
 export {
   findIntlayerNodeStringUsage,

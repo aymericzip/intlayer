@@ -588,3 +588,33 @@ const title = 'Welcome home';
     expect(result?.code).toContain('welcomeHome');
   });
 });
+
+describe('intlayerVueExtract – attribute predicate', () => {
+  it('passes components under their PascalCase name', () => {
+    const seenElements: Array<string | undefined> = [];
+
+    const result = intlayerVueExtract(
+      `
+<template>
+  <settings-row hint="Applies to every window" />
+  <div hint="Not a component prop" />
+</template>
+`,
+      '/src/HelloWorld.vue',
+      {
+        packageName: 'vue-intlayer',
+        dictionaryKey: 'hello-world',
+        shouldExtract,
+        generateKey,
+        isTranslatableAttribute: (elementName, attributeName) => {
+          seenElements.push(elementName);
+          return attributeName === 'hint' && elementName === 'SettingsRow';
+        },
+      }
+    );
+
+    expect(seenElements).toEqual(['SettingsRow', 'div']);
+    expect(result?.code).toContain(':hint="content.appliesToEveryWindow"');
+    expect(result?.code).toContain('<div hint="Not a component prop" />');
+  });
+});

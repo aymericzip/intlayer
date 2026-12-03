@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "默认提取 `description`，新增 `extractAttributes` 和 `extractComponentProps`，说明切换语言后模块级字符串的行为"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -280,6 +283,18 @@ const config: IntlayerConfig = {
      * 字典键前缀
      */
     dictionaryKeyPrefix: "", // 为提取的字典键添加可选前缀
+
+    /**
+     * 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，
+     * 在每个元素上额外提取的属性。
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * 同时提取组件中类似文案的字符串 props
+     * （`<SettingsRow hint="Shown in the sidebar" />`）。
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -346,6 +361,50 @@ export default config;
   - _描述_: 指示在转换后是否应保存组件。
     - 如果为 `true`，编译器将重写磁盘中的组件文件。转换将是永久性的，编译器随后可以被移除。
     - 如果为 `false`，编译器仅在构建输出中将 `useIntlayer()` 函数调用注入代码中，并保持基础代码库不变。转换将仅在内存中进行。
+
+- **extractAttributes**:
+  - _类型_: `string[]`
+  - _默认值_: `undefined`
+  - _描述_: 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。适用于 React、Vue 和 Svelte 组件。
+  - _示例_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _类型_: `boolean`
+  - _默认值_: `false`
+  - _描述_: 同时提取组件中类似文案的字符串 props，例如 `<SettingsRow hint="Shown in the sidebar" />`。
+  - _注意_: 仅适用于首字母大写的元素（`SettingsRow`、`Menu.Item`）以及包含两个或更多单词的值。标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`type`、`size`、`*Id`、`data-*`、`on*`…
+
+### 提取的属性
+
+在 JSX、Vue 和 Svelte 模板中，编译器会提取每个元素上以下属性的字符串值：`title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label`。
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+使用 `compiler.extractAttributes` 添加更多属性，或通过 `compiler.extractComponentProps` 让编译器挑选组件中类似文案的 props。要将某个值排除在字典之外，请用 `intlayer-ignore-next-line` 标记它（见下文）。
+
+### 在模块级别声明的字符串
+
+在组件外部声明的字符串（常量、配置数组）会在模块加载时被读取。编译器改为在每次访问时读取其字典，因此这些字符串会跟随语言切换：
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// 编译为：
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+对象属性会变为 getter，函数会在被调用时读取字典。在模块级别只计算一次的值，例如 `const LABEL = "Theme"` 或数组中的字符串，会保留当时的语言。构建时会在警告中列出这些字符串。将它们移入组件、函数或对象属性中，即可让它们跟随语言切换。
 
 ### 从提取中排除字符串
 

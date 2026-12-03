@@ -367,17 +367,18 @@ export const intlayerCompiler = (
     const { dictionaryKey, content, filePath: sourceFilePath } = result;
 
     try {
-      const { dictionaryToBuild } = await writeExtractedContent(
-        content,
-        dictionaryKey,
-        sourceFilePath!,
-        config,
-        {
-          // Spawning the formatter per file dominates a bulk build
-          skipFormat: compilerMode === 'build',
-          unmergedDictionaries: getBuildUnmergedDictionaries(),
-        }
-      );
+      const { dictionaryToBuild, movedDictionaries } =
+        await writeExtractedContent(
+          content,
+          dictionaryKey,
+          sourceFilePath!,
+          config,
+          {
+            // Spawning the formatter per file dominates a bulk build
+            skipFormat: compilerMode === 'build',
+            unmergedDictionaries: getBuildUnmergedDictionaries(),
+          }
+        );
 
       if (!dictionaryToBuild) {
         logger(
@@ -390,7 +391,11 @@ export const intlayerCompiler = (
         return;
       }
 
-      await dictionaryBuildBatcher.add(dictionaryToBuild);
+      await Promise.all(
+        [dictionaryToBuild, ...movedDictionaries].map((dictionary) =>
+          dictionaryBuildBatcher.add(dictionary)
+        )
+      );
     } catch (error) {
       logger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Failed to write/build dictionary for ${colorizeKey(dictionaryKey)}: ${error}`,

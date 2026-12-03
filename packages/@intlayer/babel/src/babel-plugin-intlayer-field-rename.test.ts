@@ -626,6 +626,18 @@ describe('makeFieldRenameBabelPlugin', () => {
       expect(output).not.toMatch(/content\(\)\.description\b/);
     });
 
+    it('renames fields read through a module-scope accessor', () => {
+      const ctx = makeContext(buildSimpleRenameMap());
+      const code = `
+        import { getIntlayer } from 'intlayer';
+        const content = () => getIntlayer('homepage');
+        const LABELS = { get title() { return content().title; } };
+      `;
+      const output = rename(code, ctx);
+      expect(output).toContain('content().b');
+      expect(output).not.toMatch(/content\(\)\.title\b/);
+    });
+
     it('renames fields accessed via new proxy API: content.title → content.b', () => {
       const ctx = makeContext(buildSimpleRenameMap());
       const code = `

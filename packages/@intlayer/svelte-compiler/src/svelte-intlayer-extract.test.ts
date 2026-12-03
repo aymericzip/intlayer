@@ -549,3 +549,31 @@ describe('intlayerSvelteExtract – ignore directives', () => {
     expect(result?.code).toContain('welcomeHome');
   });
 });
+
+describe('intlayerSvelteExtract – attribute predicate', () => {
+  it('passes the element name of each attribute', () => {
+    const seenElements: Array<string | undefined> = [];
+
+    const result = intlayerSvelteExtract(
+      `
+<SettingsRow hint="Applies to every window" />
+<div hint="Not a component prop"></div>
+`,
+      '/src/App.svelte',
+      {
+        packageName: 'svelte-intlayer',
+        dictionaryKey: 'app',
+        shouldExtract,
+        generateKey,
+        isTranslatableAttribute: (elementName, attributeName) => {
+          seenElements.push(elementName);
+          return attributeName === 'hint' && elementName === 'SettingsRow';
+        },
+      }
+    );
+
+    expect(seenElements).toEqual(['SettingsRow', 'div']);
+    expect(result?.code).toContain('hint={$content.appliesToEveryWindow}');
+    expect(result?.code).toContain('<div hint="Not a component prop"></div>');
+  });
+});

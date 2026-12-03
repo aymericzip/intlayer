@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer Compiler | Automatisierte Inhaltsextraktion für i18n
 description: "Extrahieren Sie Inhalte automatisch aus Ihren Komponenten mit dem Intlayer-Compiler, für schnellere i18n in Vite, Next.js und mehr."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -280,6 +283,18 @@ const config: IntlayerConfig = {
      * Wörterbuch-Schlüssel-Präfix
      */
     dictionaryKeyPrefix: "", // Optionales Präfix für extrahierte Wörterbuchschlüssel hinzufügen
+
+    /**
+     * Attribute, die auf jedem Element extrahiert werden, zusätzlich zu den integrierten
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` und `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Auch String-Props von Komponenten extrahieren, die Fließtext enthalten
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -346,6 +361,50 @@ Die folgenden Eigenschaften können im Block `compiler` Ihrer Datei `intlayer.co
   - _Beschreibung_: Gibt an, ob die Komponenten nach der Transformation gespeichert werden sollen.
     - Wenn `true`, schreibt der Compiler die Komponentendatei auf die Festplatte um. Die Transformation ist dauerhaft und der Compiler kann anschließend entfernt werden.
     - Wenn `false`, fügt der Compiler den `useIntlayer()` Funktionsaufruf nur in den Code der Build-Ausgabe ein und lässt die Basis-Code-Basis intakt. Die Transformation erfolgt nur im Speicher.
+
+- **extractAttributes**:
+  - _Typ_: `string[]`
+  - _Standard_: `undefined`
+  - _Beschreibung_: Attribute, die auf jedem Element extrahiert werden, zusätzlich zu den integrierten `title`, `description`, `placeholder`, `alt`, `aria-label` und `label`. Gilt für React-, Vue- und Svelte-Komponenten.
+  - _Beispiel_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Typ_: `boolean`
+  - _Standard_: `false`
+  - _Beschreibung_: Extrahiert zusätzlich String-Props von Komponenten, die Fließtext enthalten, wie `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Hinweis_: Gilt nur für großgeschriebene Elemente (`SettingsRow`, `Menu.Item`) und für Werte aus zwei oder mehr Wörtern. Bezeichner- und Style-Props werden nie extrahiert: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Extrahierte Attribute
+
+In JSX-, Vue- und Svelte-Templates extrahiert der Compiler den String-Wert dieser Attribute auf jedem Element: `title`, `description`, `placeholder`, `alt`, `aria-label` und `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Fügen Sie weitere Attribute mit `compiler.extractAttributes` hinzu, oder lassen Sie den Compiler mit `compiler.extractComponentProps` die Fließtext-Props Ihrer Komponenten auswählen. Um einen Wert aus dem Wörterbuch herauszuhalten, markieren Sie ihn mit `intlayer-ignore-next-line` (siehe unten).
+
+### Auf Modulebene deklarierte Strings
+
+Strings, die außerhalb einer Komponente deklariert werden (eine Konstante, ein Konfigurations-Array), werden beim Laden des Moduls gelesen. Der Compiler liest ihr Wörterbuch stattdessen bei jedem Zugriff, sodass sie einem Locale-Wechsel folgen:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Kompiliert zu:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Objekteigenschaften werden zu Gettern, und Funktionen lesen das Wörterbuch, wenn sie aufgerufen werden. Ein Wert, der einmalig auf Modulebene berechnet wird, wie `const LABEL = "Theme"` oder ein String in einem Array, behält die Locale dieses Moments. Der Build listet diese Strings in einer Warnung auf. Verschieben Sie sie in eine Komponente, eine Funktion oder eine Objekteigenschaft, damit sie der Locale folgen.
 
 ### Strings von der Extraktion ausschließen
 

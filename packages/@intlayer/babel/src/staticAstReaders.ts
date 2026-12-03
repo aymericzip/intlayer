@@ -310,6 +310,30 @@ export const resolveContentRoot = (
     return { kind: 'binding', rootPath, bindingTarget: parentNode.id };
   }
 
+  // const content = () => getIntlayer('key'), read as `content().field` like
+  // a signal accessor (module-scope dictionaries the compiler injects)
+  const accessorPath = rootPath.parentPath;
+  if (
+    accessorPath?.isArrowFunctionExpression() &&
+    accessorPath.node.body === rootPath.node &&
+    accessorPath.node.params.length === 0
+  ) {
+    const accessorRootPath = skipWrappersAndAwait(babelTypes, accessorPath);
+    const accessorParentNode = accessorRootPath.parent;
+
+    if (
+      babelTypes.isVariableDeclarator(accessorParentNode) &&
+      accessorParentNode.init === accessorRootPath.node &&
+      babelTypes.isIdentifier(accessorParentNode.id)
+    ) {
+      return {
+        kind: 'binding',
+        rootPath: accessorRootPath,
+        bindingTarget: accessorParentNode.id,
+      };
+    }
+  }
+
   // const [a, b] = await Promise.all([getIntlayerAsync('a'), …])
   const promiseAllPath = rootPath.parentPath?.parentPath;
   if (

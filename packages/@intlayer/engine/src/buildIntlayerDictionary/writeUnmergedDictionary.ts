@@ -23,6 +23,20 @@ export const groupDictionariesByKey = (
     {} as Record<string, Dictionary[]>
   );
 
+/**
+ * Whether the unmerged store must be persisted on disk. The visual editor
+ * reads it on the server, the VS Code extension in dev, and the compiler in
+ * every mode: it merges a rewritten declaration with its siblings (the other
+ * locales of a per-locale output) and resolves key ownership from that store.
+ */
+export const shouldPersistUnmergedDictionaries = (
+  configuration: IntlayerConfig,
+  env: 'prod' | 'dev'
+): boolean =>
+  env === 'dev' ||
+  configuration.editor?.enabled === true ||
+  Boolean(configuration.compiler?.enabled);
+
 export type UnmergedDictionaryResult = {
   dictionaryPath: string;
   dictionaries: Dictionary[];
@@ -60,6 +74,7 @@ export const writeUnmergedDictionaries = async (
   failOnSchemaError = env === 'prod'
 ): Promise<UnmergedDictionaryOutput> => {
   const { unmergedDictionariesDir } = configuration.system;
+  const isPersisted = shouldPersistUnmergedDictionaries(configuration, env);
 
   // Create the dictionaries folder if it doesn't exist
   await mkdir(resolve(unmergedDictionariesDir), { recursive: true });
@@ -90,11 +105,7 @@ export const writeUnmergedDictionaries = async (
 
       assertPathWithin(unmergedFilePath, unmergedDictionariesDir);
 
-      // Write the grouped dictionaries in disk if the editor is enabled
-      // To make work the visual editor on the server
-      // No need them if the editor is disabled
-      // But in local env (env: 'dev') we write them for the vscode extension
-      if (configuration.editor.enabled || env === 'dev') {
+      if (isPersisted) {
         await writeJsonIfChanged(unmergedFilePath, orderedDictionaries).catch(
           (err) => {
             console.error(

@@ -30,7 +30,7 @@ import {
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks } from './extractScriptBlocks';
 import {
-  BABEL_PARSER_OPTIONS,
+  getBabelParserOptions,
   getUsageCheckRegex,
   SOURCE_FILE_REGEX,
 } from './transformers';
@@ -442,7 +442,7 @@ const analyzeCodeBlockSync = (
     transformSync(code, {
       filename: sourceFilePath,
       plugins: [makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers })],
-      parserOpts: BABEL_PARSER_OPTIONS,
+      parserOpts: getBabelParserOptions(sourceFilePath),
       babelrc: false,
       configFile: false,
       ast: false,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -26,6 +26,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "חילוץ `description` כברירת מחדל, הוספת `extractAttributes` ו-`extractComponentProps`, תיעוד מחרוזות ברמת המודול לאחר החלפת שפה"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -282,6 +285,18 @@ const config: IntlayerConfig = {
      * קידומת מפתח מילון
      */
     dictionaryKeyPrefix: "", // הוספת קידומת אופציונלית עבור מפתחות המילון שחולצו
+
+    /**
+     * מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * חילוץ גם של props מחרוזת דמויי טקסט חופשי של רכיבים
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -348,6 +363,50 @@ export default config;
   - _תיאור_: מציין אם יש לשמור את הרכיבים לאחר הטרנספורמציה.
     - אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. השינוי יהיה קבוע, ולאחר מכן ניתן יהיה להסיר את המהדר.
     - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לתוך הקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא שינוי. השינוי יתבצע בזיכרון בלבד.
+
+- **extractAttributes**:
+  - _סוג_: `string[]`
+  - _ברירת מחדל_: `undefined`
+  - _תיאור_: מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`. חל על רכיבי React, Vue ו-Svelte.
+  - _דוגמה_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _סוג_: `boolean`
+  - _ברירת מחדל_: `false`
+  - _תיאור_: מחלץ גם props מחרוזת דמויי טקסט חופשי של רכיבים, כמו `<SettingsRow hint="Shown in the sidebar" />`.
+  - _הערה_: חל רק על רכיבים ששמם מתחיל באות גדולה (`SettingsRow`, `Menu.Item`) ועל ערכים בני שתי מילים ומעלה. props של מזהים ושל עיצוב לעולם אינם מחולצים: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### מאפיינים שמחולצים
+
+בתבניות JSX, Vue ו-Svelte, המהדר מחלץ את ערך המחרוזת של המאפיינים הבאים בכל רכיב: `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+הוסיפו מאפיינים נוספים באמצעות `compiler.extractAttributes`, או אפשרו למהדר לבחור את ה-props דמויי הטקסט החופשי של הרכיבים שלכם באמצעות `compiler.extractComponentProps`. כדי להשאיר ערך מסוים מחוץ למילון, סמנו אותו ב-`intlayer-ignore-next-line` (ראו בהמשך).
+
+### מחרוזות שמוצהרות ברמת המודול
+
+מחרוזות שמוצהרות מחוץ לרכיב (קבוע, מערך תצורה) נקראות בעת טעינת המודול. במקום זאת, המהדר קורא את המילון שלהן בכל גישה, כך שהן עוקבות אחר החלפת השפה:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// לאחר הקומפילציה:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+מאפייני אובייקט הופכים ל-getters, ופונקציות קוראות את המילון כשהן נקראות. ערך שמחושב פעם אחת ברמת המודול, כמו `const LABEL = "Theme"` או מחרוזת בתוך מערך, שומר על השפה של אותו רגע. הבנייה מציגה את המחרוזות האלה באזהרה. העבירו אותן לרכיב, לפונקציה או למאפיין של אובייקט כדי שיעקבו אחר השפה.
 
 ### החרגת מחרוזות מהחילוץ
 

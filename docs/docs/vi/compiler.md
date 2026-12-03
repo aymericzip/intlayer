@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Trích xuất `description` theo mặc định, thêm `extractAttributes` và `extractComponentProps`, ghi chú về các chuỗi ở cấp module sau khi chuyển đổi ngôn ngữ"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * Tiền tố khóa từ điển
      */
     dictionaryKeyPrefix: "", // Thêm một tiền tố tùy chọn cho các khóa từ điển được trích xuất
+
+    /**
+     * Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Trích xuất thêm các props dạng chuỗi văn bản của component
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -341,6 +356,50 @@ Các thuộc tính sau có thể được cấu hình trong khối `compiler` c�
   - _Loại_: `boolean`
   - _Mặc định_: `false`
   - _Mô tả_: Cho biết liệu các component có nên được lưu sau khi được chuyển đổi hay không.
+
+- **extractAttributes**:
+  - _Loại_: `string[]`
+  - _Mặc định_: `undefined`
+  - _Mô tả_: Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`. Áp dụng cho các component React, Vue và Svelte.
+  - _Ví dụ_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Loại_: `boolean`
+  - _Mặc định_: `false`
+  - _Mô tả_: Trích xuất thêm các props dạng chuỗi văn bản của component, chẳng hạn `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Ghi chú_: Chỉ áp dụng cho các phần tử viết hoa chữ cái đầu (`SettingsRow`, `Menu.Item`) và cho các giá trị có từ hai từ trở lên. Các props định danh và style không bao giờ được trích xuất: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Các thuộc tính được trích xuất
+
+Trong các template JSX, Vue và Svelte, compiler trích xuất giá trị chuỗi của các thuộc tính sau trên mọi phần tử: `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Thêm các thuộc tính khác bằng `compiler.extractAttributes`, hoặc để compiler tự chọn các props dạng văn bản của component bằng `compiler.extractComponentProps`. Để giữ một giá trị nằm ngoài từ điển, hãy đánh dấu nó bằng `intlayer-ignore-next-line` (xem bên dưới).
+
+### Các chuỗi được khai báo ở cấp module
+
+Các chuỗi được khai báo bên ngoài component (một hằng số, một mảng cấu hình) được đọc khi module được tải. Thay vào đó, compiler đọc từ điển của chúng ở mỗi lần truy cập, nhờ vậy chúng cập nhật theo việc chuyển đổi ngôn ngữ:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Các thuộc tính của object trở thành getter, và các hàm đọc từ điển khi được gọi. Một giá trị được tính một lần ở cấp module, chẳng hạn `const LABEL = "Theme"` hoặc một chuỗi bên trong mảng, sẽ giữ ngôn ngữ của thời điểm đó. Quá trình build liệt kê các chuỗi này trong một cảnh báo. Hãy chuyển chúng vào một component, một hàm hoặc một thuộc tính object để chúng theo ngôn ngữ hiện tại.
 
 ### Loại trừ chuỗi khỏi quá trình trích xuất
 

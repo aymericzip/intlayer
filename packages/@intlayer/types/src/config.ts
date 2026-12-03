@@ -1009,6 +1009,24 @@ export type CompilerConfig = {
    * Default: false
    */
   saveComponents: boolean;
+
+  /**
+   * Attributes extracted on every element, on top of the built-in
+   * `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
+   *
+   * Example: `['subtitle', 'tooltip']`
+   */
+  extractAttributes?: string[];
+
+  /**
+   * Also extract the prose-like string props of components
+   * (`<SettingsRow description="Shown in the sidebar" />`): two words or
+   * more, on a capitalized element, outside identifier and style props
+   * (`className`, `variant`, `href`, `*Id`, `data-*`, `on*`…).
+   *
+   * Default: false
+   */
+  extractComponentProps?: boolean;
 };
 
 /**

@@ -732,6 +732,19 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       expect((usage as Set<string>).size).toBe(2);
     });
 
+    it('records fields read through a module-scope accessor', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        const content = () => getIntlayer('homepage');
+        const LABELS = { get title() { return content().title; } };
+        const SUFFIX = content().description + ' ';
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toEqual(
+        new Set(['title', 'description'])
+      );
+    });
+
     it('records fields accessed via content()?.field (optional chaining)', () => {
       const ctx = analyze(`
         import { useIntlayer } from 'solid-intlayer';

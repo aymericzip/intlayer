@@ -75,12 +75,15 @@ export const GeneralSettingsPanel = () => (
       },
     });
     expect(code).toContain(
-      "const content = getIntlayer('general-settings-panel-module');"
+      "const content = () => getIntlayer('general-settings-panel-module');"
     );
     expect(code).toContain(
       "const content = useIntlayer('general-settings-panel');"
     );
-    expect(code).toContain('turn: content.waitForTheFullResponse');
+    // A getter reads the dictionary of the current locale on each access
+    expect(code).toContain(
+      'get turn() { return content().waitForTheFullResponse; }'
+    );
     expect(code).toContain('<h2>{content.notifications}</h2>');
   });
 
@@ -137,6 +140,41 @@ export const PROJECT_ICON_COLORS = [
       'legacy-panel-module',
     ]);
     expect(content['legacy-panel']).toEqual({ notifications: 'Notifications' });
+  });
+
+  it('turns the properties of objects in an array into getters', () => {
+    const { code } = transform(
+      `
+export const PROJECT_ICON_COLORS = [
+  { value: 'gray', label: 'Gray color' },
+  { value: 'red', ['aria-label']: 'Red color' },
+];
+`,
+      { fileName: 'projectIconColors.ts', dictionaryKey: 'project-icon-colors' }
+    );
+
+    expect(code).toContain(
+      "{ value: 'gray', get label() { return content().grayColor; } }"
+    );
+    expect(code).toContain(
+      "get ['aria-label']() { return content().redColor; }"
+    );
+  });
+
+  it('reads the dictionary of a helper on each call', () => {
+    const { code } = transform(
+      `
+const formatStatus = (count: number) => count > 0 ? 'Some items left' : 'Nothing left';
+
+export const Status = ({ count }: { count: number }) => <p>{formatStatus(count)}</p>;
+`,
+      { dictionaryKey: 'status' }
+    );
+
+    // Read at call time, in the locale of that moment
+    expect(code).toContain(
+      "const formatStatus = (count: number) => {\n  const content = getIntlayer('status');"
+    );
   });
 
   it('keeps a field in both dictionaries when both scopes read it', () => {
@@ -220,7 +258,7 @@ export const Preview = () => <textarea aria-label="Prompt preview" defaultValue=
     expect(content['prompt-preview-module']?.useFrontendDesignToFix).toBe(
       'Use $frontend-design to fix the flaky test in'
     );
-    expect(code).toContain('(content.useFrontendDesignToFix + " ") +');
+    expect(code).toContain('(content().useFrontendDesignToFix + " ") +');
   });
 
   it('keeps the whitespace of a string literal rendered as a JSX child', () => {
@@ -419,8 +457,12 @@ const LABELS = { first: 'First option label' };
 export const Picker = () => <p aria-label={content.name}>Pick one option</p>;
 `);
 
-    expect(code).toContain("const content1 = getIntlayer('component-module');");
-    expect(code).toContain('first: content1.firstOptionLabel');
+    expect(code).toContain(
+      "const content1 = () => getIntlayer('component-module');"
+    );
+    expect(code).toContain(
+      'get first() { return content1().firstOptionLabel; }'
+    );
     expect(code).toContain("const content1 = useIntlayer('component');");
     expect(code).toContain('aria-label={content.name}');
   });
@@ -431,5 +473,110 @@ export const Title = () => <h1>Hello world</h1>;
 `);
 
     expect(code).toContain("const content = useIntlayer('component');");
+  });
+});
+
+describe('processTsxFile – component props', () => {
+  const settingsRow = `
+export const AppearanceSettings = () => (
+  <SettingsRow
+    title="Theme"
+    description="Choose how the app looks"
+    hint="Applies to every window"
+    variant="compact layout"
+    className="flex items-center"
+  />
+);
+`;
+
+  /** Extracted texts of `code` under the given compiler options. */
+  const getExtractedTexts = (
+    compilerOptions: Partial<IntlayerConfig['compiler']>
+  ): string[] => {
+    const result = processTsxFile(
+      `${BASE_DIR}/src/AppearanceSettings.tsx`,
+      'appearance-settings',
+      'react-intlayer',
+      {
+        ...configuration,
+        compiler: { ...configuration.compiler, ...compilerOptions },
+      } as IntlayerConfig,
+      false,
+      {},
+      settingsRow
+    );
+
+    return Object.values(result?.extractedContent ?? {}).flatMap((content) =>
+      Object.values(content)
+    );
+  };
+
+  it('extracts title and description by default', () => {
+    expect(getExtractedTexts({})).toEqual([
+      'Theme',
+      'Choose how the app looks',
+    ]);
+  });
+
+  it('extracts the configured attributes', () => {
+    expect(getExtractedTexts({ extractAttributes: ['hint'] })).toEqual([
+      'Theme',
+      'Choose how the app looks',
+      'Applies to every window',
+    ]);
+  });
+
+  it('extracts prose props of components, not style props', () => {
+    expect(getExtractedTexts({ extractComponentProps: true })).toEqual([
+      'Theme',
+      'Choose how the app looks',
+      'Applies to every window',
+    ]);
+  });
+
+  it('skips a description marked intlayer-ignore-next-line', () => {
+    const result = processTsxFile(
+      `${BASE_DIR}/src/AppearanceSettings.tsx`,
+      'appearance-settings',
+      'react-intlayer',
+      configuration,
+      false,
+      {},
+      `
+export const AppearanceSettings = () => (
+  <SettingsRow
+    title="Theme"
+    // intlayer-ignore-next-line
+    description="Internal debug panel"
+  />
+);
+`
+    );
+
+    expect(
+      Object.values(result?.extractedContent ?? {}).flatMap((content) =>
+        Object.values(content)
+      )
+    ).toEqual(['Theme']);
+  });
+});
+
+describe('processTsxFile – module accessor already written', () => {
+  it('reuses the accessor on a second pass', () => {
+    const { code } = transform(
+      `
+import { getIntlayer } from 'intlayer';
+
+const content = () => getIntlayer('labels');
+const LABELS = {
+  get first() { return content().firstLabel; },
+  second: 'Second label',
+};
+`,
+      { fileName: 'labels.ts', dictionaryKey: 'labels' }
+    );
+
+    expect(code.match(/getIntlayer\('labels'\)/g)).toHaveLength(1);
+    expect(code).toContain('get second() { return content().secondLabel; }');
   });
 });

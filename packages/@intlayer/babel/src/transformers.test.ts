@@ -88,6 +88,27 @@ describe('analyzeFieldUsageInFile', () => {
       pruneContext.dictionaryKeyToFieldUsageMap.get('locale-metadata')
     ).toEqual(new Set(['title', 'keywords']));
   });
+
+  it('parses a .ts file holding a generic arrow function', async () => {
+    const pruneContext = createPruneContext();
+
+    await analyzeFieldUsageInFile(
+      '/app/src/browser/browserViewportActions.ts',
+      `
+        import { getIntlayer } from 'intlayer';
+
+        const identity = <Value,>(value: Value): Value => value;
+        const pick = <Value>(value: Value) => value;
+
+        export const label = () => identity(getIntlayer('viewport').reset);
+      `,
+      pruneContext
+    );
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('viewport')).toEqual(
+      new Set(['reset'])
+    );
+  });
 });
 
 describe('optimizeSourceFile with field renaming', () => {

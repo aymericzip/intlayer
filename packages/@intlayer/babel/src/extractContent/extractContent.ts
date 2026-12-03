@@ -5,6 +5,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import {
   ATTRIBUTES_TO_EXTRACT,
   getExtractionIgnoreDirectives,
+  isTranslatableAttribute,
   shouldExtract,
 } from '@intlayer/config/extract';
 import { colorize, colorizePath, getAppLogger } from '@intlayer/config/logger';
@@ -51,7 +52,12 @@ type ExternalCompilerResult = {
 type ExternalCompilerOptions = {
   generateKey: typeof generateKey;
   shouldExtract: typeof shouldExtract;
-  attributesToExtract: typeof ATTRIBUTES_TO_EXTRACT;
+  attributesToExtract: readonly string[];
+  isTranslatableAttribute: (
+    elementName: string | undefined,
+    attributeName: string,
+    value: string
+  ) => boolean;
   extractDictionaryKeyFromPath: typeof extractDictionaryKeyFromPath;
   extractTsContent: (
     ast: unknown,
@@ -132,7 +138,15 @@ const processFileInternal = (
   const compilerCommonOptions: ExternalCompilerOptions = {
     generateKey,
     shouldExtract,
-    attributesToExtract: ATTRIBUTES_TO_EXTRACT,
+    attributesToExtract: [
+      ...ATTRIBUTES_TO_EXTRACT,
+      ...(configuration.compiler?.extractAttributes ?? []),
+    ],
+    isTranslatableAttribute: (elementName, attributeName, value) =>
+      isTranslatableAttribute(elementName, attributeName, value, {
+        attributes: configuration.compiler?.extractAttributes,
+        componentProps: configuration.compiler?.extractComponentProps,
+      }),
     extractDictionaryKeyFromPath,
     extractTsContent: (ast, code, keys, config, path) =>
       extractTsContent(

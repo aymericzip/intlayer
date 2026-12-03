@@ -179,4 +179,52 @@ describe('resolveDictionaryKey', () => {
       )
     ).toBe('renamed-panel-module');
   });
+
+  describe('two components deriving the same key', () => {
+    const localizedConfiguration = {
+      ...configuration,
+      internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+    } as unknown as IntlayerConfig;
+
+    const createLocaleDictionary = (
+      key: string,
+      locale: string,
+      componentFilePath: string
+    ): Dictionary => ({
+      ...createDictionary(key, componentFilePath),
+      locale: locale as Dictionary['locale'],
+    });
+
+    // `fr` of src/Sidebar.tsx left under the old key by an earlier rename
+    const unmergedDictionaries = {
+      sidebar: [
+        createLocaleDictionary('sidebar', 'en', 'src/ui/sidebar.tsx'),
+        createLocaleDictionary('sidebar', 'fr', 'src/ui/sidebar.tsx'),
+        createLocaleDictionary('sidebar', 'fr', 'src/Sidebar.tsx'),
+      ],
+      sidebar1: [createLocaleDictionary('sidebar1', 'en', 'src/Sidebar.tsx')],
+    };
+
+    it('keeps the key of the component owning its default locale', () => {
+      expect(
+        resolveDictionaryKey(
+          'sidebar',
+          `${BASE_DIR}/src/ui/sidebar.tsx`,
+          localizedConfiguration,
+          unmergedDictionaries
+        )
+      ).toBe('sidebar');
+    });
+
+    it('keeps the incremented key of the other component', () => {
+      expect(
+        resolveDictionaryKey(
+          'sidebar',
+          `${BASE_DIR}/src/Sidebar.tsx`,
+          localizedConfiguration,
+          unmergedDictionaries
+        )
+      ).toBe('sidebar1');
+    });
+  });
 });

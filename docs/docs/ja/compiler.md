@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer コンパイラー | i18n のための自動コンテンツ抽出
 description: "Intlayer コンパイラでコンポーネントからコンテンツを自動抽出し、Vite や Next.js などでの i18n をより速く。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "デフォルトで `description` を抽出、`extractAttributes` と `extractComponentProps` を追加、ロケール切り替え後のモジュールスコープの文字列について記載"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * 辞書キーのプレフィックス
      */
     dictionaryKeyPrefix: "", // 抽出された辞書キーにオプションのプレフィックスを追加
+
+    /**
+     * 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、
+     * すべての要素で抽出する属性。
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * コンポーネントの文章のような文字列 props も抽出します
+     * (`<SettingsRow hint="Shown in the sidebar" />`)。
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -341,6 +356,50 @@ export default config;
   - _タイプ_: `boolean`
   - _デフォルト_: `false`
   - _説明_: 変換後にコンポーネントを保存するかどうかを示します。
+
+- **extractAttributes**:
+  - _タイプ_: `string[]`
+  - _デフォルト_: `undefined`
+  - _説明_: 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、すべての要素で抽出する属性。React、Vue、Svelte のコンポーネントに適用されます。
+  - _例_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _タイプ_: `boolean`
+  - _デフォルト_: `false`
+  - _説明_: `<SettingsRow hint="Shown in the sidebar" />` のような、コンポーネントの文章のような文字列 props も抽出します。
+  - _注_: 大文字で始まる要素 (`SettingsRow`、`Menu.Item`) と、2 語以上の値にのみ適用されます。識別子やスタイルの props は抽出されません: `className`、`variant`、`href`、`type`、`size`、`*Id`、`data-*`、`on*`…
+
+### 抽出される属性
+
+JSX、Vue、Svelte のテンプレートでは、コンパイラーはすべての要素で次の属性の文字列値を抽出します: `title`、`description`、`placeholder`、`alt`、`aria-label`、`label`。
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+`compiler.extractAttributes` で属性を追加するか、`compiler.extractComponentProps` でコンポーネントの文章のような props をコンパイラーに選ばせることができます。特定の値を辞書に含めないようにするには、`intlayer-ignore-next-line` を付けてください (下記参照)。
+
+### モジュールレベルで宣言された文字列
+
+コンポーネントの外で宣言された文字列 (定数や設定用の配列) は、モジュールの読み込み時に読み取られます。コンパイラーは代わりにアクセスのたびに辞書を読み取るため、これらの文字列はロケールの切り替えに追従します:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// コンパイル後:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+オブジェクトのプロパティはゲッターになり、関数は呼び出された時点で辞書を読み取ります。`const LABEL = "Theme"` や配列内の文字列のように、モジュールレベルで一度だけ計算される値は、その時点のロケールのままになります。ビルドはこれらの文字列を警告として一覧表示します。ロケールに追従させるには、コンポーネント、関数、またはオブジェクトのプロパティに移動してください。
 
 ### 抽出から文字列を除外する
 

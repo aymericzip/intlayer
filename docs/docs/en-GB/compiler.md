@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer Compiler | Automated Content Extraction for i18n
 description: "Extract content from your components automatically with the Intlayer Compiler, for faster i18n in Vite, Next.js and more."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes` and `extractComponentProps`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -280,6 +283,18 @@ const config: IntlayerConfig = {
      * Dictionary key prefix
      */
     dictionaryKeyPrefix: "", // Add an optional prefix for the extracted dictionary keys
+
+    /**
+     * Attributes extracted on every element, on top of the built-in
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Also extract the prose-like string props of components
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 ````
@@ -342,6 +357,50 @@ The following properties can be configured in the `compiler` block of your `intl
   - _Type_: `boolean`
   - _Default_: `false`
   - _Description_: Indicates if the components should be saved after being transformed.
+
+- **extractAttributes**:
+  - _Type_: `string[]`
+  - _Default_: `undefined`
+  - _Description_: Attributes extracted on every element, on top of the built-in `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`. Applies to React, Vue and Svelte components.
+  - _Example_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Type_: `boolean`
+  - _Default_: `false`
+  - _Description_: Also extracts the prose-like string props of components, such as `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Note_: Only applies to capitalised elements (`SettingsRow`, `Menu.Item`) and to values of two words or more. Identifier and style props are never extracted: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Extracted attributes
+
+In JSX, Vue and Svelte templates, the compiler extracts the string value of these attributes on every element: `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Add more attributes with `compiler.extractAttributes`, or let the compiler pick the prose-like props of your components with `compiler.extractComponentProps`. To keep one value out of the dictionary, mark it with `intlayer-ignore-next-line` (see below).
+
+### Strings declared at module level
+
+Strings declared outside a component (a constant, a config array) are read when the module loads. The compiler reads their dictionary on each access instead, so they follow a locale switch:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Object properties become getters, and functions read the dictionary when they are called. A value computed once at module level, such as `const LABEL = "Theme"` or a string inside an array, keeps the locale of that moment. The build lists these strings in a warning. Move them into a component, a function or an object property to make them follow the locale.
 
 ### Exclude strings from extraction
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "기본적으로 `description` 추출, `extractAttributes` 및 `extractComponentProps` 추가, 로케일 전환 후 모듈 스코프 문자열 문서화"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * 사전 키 접두사
      */
     dictionaryKeyPrefix: "", // 추출된 사전 키에 선택적 접두사 추가
+
+    /**
+     * 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에
+     * 모든 요소에서 추출할 속성.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * 컴포넌트의 문장형 문자열 props도 추출합니다
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 
@@ -341,6 +356,50 @@ export default config;
   - _형식_: `boolean`
   - _기본값_: `false`
   - _설명_: 변환된 후 컴포넌트를 저장할지 여부를 나타냅니다.
+
+- **extractAttributes**:
+  - _형식_: `string[]`
+  - _기본값_: `undefined`
+  - _설명_: 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에 모든 요소에서 추출할 속성입니다. React, Vue, Svelte 컴포넌트에 적용됩니다.
+  - _예시_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _형식_: `boolean`
+  - _기본값_: `false`
+  - _설명_: `<SettingsRow hint="Shown in the sidebar" />`처럼 컴포넌트의 문장형 문자열 props도 추출합니다.
+  - _참고_: 대문자로 시작하는 요소(`SettingsRow`, `Menu.Item`)와 두 단어 이상의 값에만 적용됩니다. 식별자 및 스타일 props는 절대 추출되지 않습니다: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### 추출되는 속성
+
+JSX, Vue, Svelte 템플릿에서 컴파일러는 모든 요소에서 다음 속성의 문자열 값을 추출합니다: `title`, `description`, `placeholder`, `alt`, `aria-label`, `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+`compiler.extractAttributes`로 속성을 더 추가하거나, `compiler.extractComponentProps`로 컴파일러가 컴포넌트의 문장형 props를 선택하도록 할 수 있습니다. 특정 값을 사전에서 제외하려면 `intlayer-ignore-next-line`으로 표시하세요(아래 참조).
+
+### 모듈 수준에서 선언된 문자열
+
+컴포넌트 외부에서 선언된 문자열(상수, 설정 배열)은 모듈이 로드될 때 읽힙니다. 컴파일러는 대신 접근할 때마다 사전을 읽으므로, 이러한 문자열은 로케일 전환을 따릅니다:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// 컴파일 결과:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+객체 속성은 getter가 되고, 함수는 호출될 때 사전을 읽습니다. `const LABEL = "Theme"`나 배열 안의 문자열처럼 모듈 수준에서 한 번만 계산되는 값은 그 시점의 로케일을 유지합니다. 빌드는 이러한 문자열을 경고로 나열합니다. 로케일을 따르게 하려면 컴포넌트, 함수 또는 객체 속성으로 옮기세요.
 
 ### 추출에서 문자열 제외하기
 

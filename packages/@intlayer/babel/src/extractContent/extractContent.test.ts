@@ -27,6 +27,11 @@ vi.mock('@intlayer/engine/build', () => ({
     .mockResolvedValue({ status: 'created', path: '/temp/path.json' }),
   buildDictionary: vi.fn().mockResolvedValue({}),
   ensureIntlayerBundle: vi.fn().mockResolvedValue('/temp/path.cjs'),
+  formatLocalDictionaries: (dictionariesRecord: Record<string, object>) =>
+    Object.entries(dictionariesRecord).map(([relativePath, dictionary]) => ({
+      ...dictionary,
+      filePath: relativePath,
+    })),
   loadContentDeclaration: vi.fn().mockResolvedValue(null),
 }));
 
@@ -519,16 +524,17 @@ const tiers = [
     const updatedCode = readFileSync(componentPath, 'utf-8');
 
     expect(updatedCode).toContain("import { getIntlayer } from 'intlayer';");
+    // Read on each access, so a locale switch updates the module values
     expect(updatedCode).toMatch(
-      /const content = getIntlayer\(['"]top-level-array-test['"]\);/
+      /const content = \(\) => getIntlayer\(['"]top-level-array-test['"]\);/
     );
     // Single capitalized words (tier names) are labels and are extracted
-    expect(updatedCode).toContain('content.starter');
-    expect(updatedCode).toContain('content.pro');
+    expect(updatedCode).toContain('content().starter');
+    expect(updatedCode).toContain('content().pro');
     // Multi-word feature labels are still extracted
-    expect(updatedCode).toContain('content.communitySupport');
-    expect(updatedCode).toContain('content.publicResults');
-    expect(updatedCode).toContain('content.prioritySupport');
+    expect(updatedCode).toContain('content().communitySupport');
+    expect(updatedCode).toContain('content().publicResults');
+    expect(updatedCode).toContain('content().prioritySupport');
   });
 
   it('should inject useIntlayer inside custom hooks (React)', async () => {
@@ -1079,6 +1085,79 @@ export function IgnoreFileTest() {
 
     const matches = updatedCode.match(/content\.identicalString/g);
     expect(matches?.length).toBe(3); // 1 for str1, 1 for str2, 1 for title
+  });
+
+  describe('attributes in templates', () => {
+    const row =
+      '<SettingsRow title="Theme" description="Choose how the app looks" hint="Applies to every window" variant="compact layout" />';
+
+    const templates: Record<string, string> = {
+      vue: ['<template>', `  ${row}`, '</template>', ''].join('\n'),
+      svelte: [row, ''].join('\n'),
+      astro: ['---', 'const unused = 1;', '---', row, ''].join('\n'),
+    };
+    const packageNames = {
+      vue: 'vue-intlayer',
+      svelte: 'svelte-intlayer',
+      astro: 'react-intlayer',
+    } as const;
+
+    /** Texts extracted from the template under the given compiler options. */
+    const getExtractedTexts = async (
+      format: keyof typeof templates,
+      compilerOptions: Record<string, unknown> = {}
+    ): Promise<string[]> => {
+      const baseConfiguration = vi.mocked(getConfiguration)();
+      vi.mocked(getConfiguration).mockReturnValue({
+        ...baseConfiguration,
+        compiler: { ...baseConfiguration.compiler, ...compilerOptions },
+      } as any);
+
+      const componentPath = join(tmpDir, `SettingsRow.${format}`);
+      writeFileSync(componentPath, templates[format]!);
+
+      const result = await extractContent(
+        componentPath,
+        packageNames[format as keyof typeof packageNames],
+        { codeOnly: true }
+      );
+
+      // Sorted: the processors do not list the attributes in source order
+      return Object.values(result?.extractedContentMap ?? {})
+        .flatMap((content) => Object.values(content as Record<string, string>))
+        .sort();
+    };
+
+    for (const format of Object.keys(templates)) {
+      describe(format, () => {
+        it('extracts title and description by default', async () => {
+          expect(await getExtractedTexts(format)).toEqual([
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+
+        it('extracts the configured attributes', async () => {
+          expect(
+            await getExtractedTexts(format, { extractAttributes: ['hint'] })
+          ).toEqual([
+            'Applies to every window',
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+
+        it('extracts prose props of components', async () => {
+          expect(
+            await getExtractedTexts(format, { extractComponentProps: true })
+          ).toEqual([
+            'Applies to every window',
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+      });
+    }
   });
 
   describe('Astro frontmatter', () => {

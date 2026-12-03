@@ -1,9 +1,10 @@
 import _traverse, { type NodePath } from '@babel/traverse';
 import * as t from '@babel/types';
 import {
-  ATTRIBUTES_TO_EXTRACT,
   getExtractionIgnoreDirectives,
+  isTranslatableAttribute,
   shouldExtract,
+  type TranslatableAttributeOptions,
 } from '@intlayer/config/extract';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
@@ -284,13 +285,55 @@ const NON_TRANSLATABLE_CALL_METHODS = new Set<string>([
   'setProperty',
 ]);
 
+/** Element name as written (`input`, `Setting`, `Menu.Item`, `svg:rect`). */
+const getJsxElementName = (
+  name: t.JSXOpeningElement['name']
+): string | undefined => {
+  if (t.isJSXIdentifier(name)) return name.name;
+  if (t.isJSXNamespacedName(name))
+    return `${name.namespace.name}:${name.name.name}`;
+
+  const objectName = t.isJSXMemberExpression(name.object)
+    ? getJsxElementName(name.object)
+    : name.object.name;
+
+  return objectName ? `${objectName}.${name.property.name}` : undefined;
+};
+
+/**
+ * Whether the string `value` of a JSX attribute is copy to extract
+ * (see `isTranslatableAttribute`).
+ */
+const isTranslatableJsxAttribute = (
+  attributePath: NodePath<t.JSXAttribute>,
+  value: string,
+  attributeOptions: TranslatableAttributeOptions
+): boolean => {
+  const attributeName = attributePath.node.name.name;
+
+  if (typeof attributeName !== 'string') return false;
+
+  const openingElement = attributePath.parentPath;
+  const elementName = openingElement?.isJSXOpeningElement()
+    ? getJsxElementName(openingElement.node.name)
+    : undefined;
+
+  return isTranslatableAttribute(
+    elementName,
+    attributeName,
+    value,
+    attributeOptions
+  );
+};
+
 /**
  * Whether `path` is a braced JSX attribute value (`viewBox={`0 0 ${width}`}`,
- * `title={"Hello"}`) of an attribute outside `ATTRIBUTES_TO_EXTRACT`, the
- * allowlist the plain `title="Hello"` form follows.
+ * `title={"Hello"}`) of an attribute that is not copy, the rule the plain
+ * `title="Hello"` form follows.
  */
 const isNonTranslatableJsxAttributeValue = (
-  path: NodePath<t.StringLiteral | t.TemplateLiteral>
+  path: NodePath<t.StringLiteral | t.TemplateLiteral>,
+  attributeOptions: TranslatableAttributeOptions
 ): boolean => {
   const parent = path.parentPath;
 
@@ -300,14 +343,13 @@ const isNonTranslatableJsxAttributeValue = (
 
   if (!attributePath?.isJSXAttribute()) return false;
 
-  const attributeName = attributePath.node.name.name;
+  const value = path.isStringLiteral()
+    ? path.node.value
+    : (path.node as t.TemplateLiteral).quasis
+        .map((quasi) => quasi.value.cooked ?? quasi.value.raw)
+        .join(' ');
 
-  return (
-    typeof attributeName !== 'string' ||
-    !ATTRIBUTES_TO_EXTRACT.includes(
-      attributeName as (typeof ATTRIBUTES_TO_EXTRACT)[number]
-    )
-  );
+  return !isTranslatableJsxAttribute(attributePath, value, attributeOptions);
 };
 
 /**
@@ -759,6 +801,10 @@ export const extractBabelContentForComponents = (
   let extractedContent: Record<string, Record<string, string>> = {};
   const replacements: BabelReplacement[] = [];
   const handledNodes = new Set<t.Node>();
+  const attributeOptions: TranslatableAttributeOptions = {
+    attributes: configuration.compiler?.extractAttributes,
+    componentProps: configuration.compiler?.extractComponentProps,
+  };
   const componentKeyMap = new Map<t.Node, string>();
   const hookMap = new Map<t.Node, 'useIntlayer' | 'getIntlayer'>();
   const usedKeysInFile = new Set<string>();
@@ -1036,17 +1082,11 @@ export const extractBabelContentForComponents = (
       if (handledNodes.has(path.node)) return;
       if (isIgnoredPath(path)) return;
 
-      const name = path.node.name.name;
-
-      if (
-        typeof name !== 'string' ||
-        !ATTRIBUTES_TO_EXTRACT.includes(name as any)
-      )
-        return;
       const value = path.node.value;
 
       if (
         t.isStringLiteral(value) &&
+        isTranslatableJsxAttribute(path, value.value, attributeOptions) &&
         !hasLiteralPlaceholder(value.value) &&
         shouldExtract(value.value)
       ) {
@@ -1085,7 +1125,7 @@ export const extractBabelContentForComponents = (
 
       if (parent.isJSXAttribute()) return;
 
-      if (isNonTranslatableJsxAttributeValue(path)) return;
+      if (isNonTranslatableJsxAttributeValue(path, attributeOptions)) return;
 
       if (isInsideClassNameBuilderCall(path)) return;
 
@@ -1136,7 +1176,7 @@ export const extractBabelContentForComponents = (
       if (handledNodes.has(path.node)) return;
       if (isIgnoredPath(path)) return;
 
-      if (isNonTranslatableJsxAttributeValue(path)) return;
+      if (isNonTranslatableJsxAttributeValue(path, attributeOptions)) return;
 
       if (isInsideClassNameBuilderCall(path)) return;
 

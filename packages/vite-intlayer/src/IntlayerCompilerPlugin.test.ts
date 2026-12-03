@@ -129,6 +129,7 @@ const writeEveryDictionary = (): void => {
         content: {},
         filePath: `${key}.content.json`,
       } satisfies Dictionary,
+      movedDictionaries: [],
     })
   );
 };
@@ -226,6 +227,7 @@ describe('intlayerCompiler dictionary persistence', () => {
     writeExtractedContentMock.mockResolvedValue({
       absolutePath: '/app/home.content.json',
       dictionaryToBuild: null,
+      movedDictionaries: [],
     });
     const { transform } = await setupCompiler({ isDev: false });
 

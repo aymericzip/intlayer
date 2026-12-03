@@ -222,10 +222,7 @@ export const resolveContentFilePaths = async (
     );
   }
 
-  const outputContext = await separateModuleScopeFile(pattern, {
-    ...context,
-    locale: defaultLocale,
-  });
+  const outputContext = await separateModuleScopeFile(pattern, context);
 
   const rawAbsolutePath = await pattern(outputContext);
 

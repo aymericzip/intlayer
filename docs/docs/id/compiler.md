@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-02
 priority: 8
 title: Intlayer Compiler | Ekstraksi Konten Otomatis untuk i18n
 description: "Ekstrak konten dari komponen secara otomatis dengan compiler Intlayer untuk i18n yang lebih cepat di Vite, Next.js, dan lainnya."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Ekstrak `description` secara default, tambah `extractAttributes` dan `extractComponentProps`, dokumentasikan string tingkat modul setelah pergantian bahasa"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -277,6 +280,18 @@ const config: IntlayerConfig = {
      * Awalan kunci kamus
      */
     dictionaryKeyPrefix: "", // Tambahkan awalan opsional untuk kunci kamus yang diekstrak
+
+    /**
+     * Atribut yang diekstrak pada setiap elemen, selain atribut bawaan
+     * `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Ekstrak juga props string komponen yang berupa teks
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
   },
 };
 ````
@@ -339,6 +354,50 @@ Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.c
   - _Tipe_: `boolean`
   - _Default_: `false`
   - _Deskripsi_: Menunjukkan apakah komponen harus disimpan setelah ditransformasi.
+
+- **extractAttributes**:
+  - _Tipe_: `string[]`
+  - _Default_: `undefined`
+  - _Deskripsi_: Atribut yang diekstrak pada setiap elemen, selain atribut bawaan `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`. Berlaku untuk komponen React, Vue, dan Svelte.
+  - _Contoh_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Tipe_: `boolean`
+  - _Default_: `false`
+  - _Deskripsi_: Juga mengekstrak props string komponen yang berupa teks, seperti `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Catatan_: Hanya berlaku untuk elemen berhuruf kapital (`SettingsRow`, `Menu.Item`) dan untuk nilai yang terdiri dari dua kata atau lebih. Props identifier dan gaya tidak pernah diekstrak: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+### Atribut yang diekstrak
+
+Di template JSX, Vue, dan Svelte, compiler mengekstrak nilai string dari atribut berikut pada setiap elemen: `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Tambahkan atribut lain dengan `compiler.extractAttributes`, atau biarkan compiler memilih props komponen Anda yang berupa teks dengan `compiler.extractComponentProps`. Untuk mengecualikan satu nilai dari kamus, tandai dengan `intlayer-ignore-next-line` (lihat di bawah).
+
+### String yang dideklarasikan di tingkat modul
+
+String yang dideklarasikan di luar komponen (konstanta, array konfigurasi) dibaca saat modul dimuat. Sebagai gantinya, compiler membaca kamusnya setiap kali diakses, sehingga string tersebut mengikuti pergantian bahasa:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Properti objek menjadi getter, dan fungsi membaca kamus saat dipanggil. Nilai yang dihitung sekali di tingkat modul, seperti `const LABEL = "Theme"` atau string di dalam array, tetap memakai bahasa saat itu. Build mencantumkan string-string ini dalam sebuah peringatan. Pindahkan string tersebut ke dalam komponen, fungsi, atau properti objek agar mengikuti bahasa yang aktif.
 
 ### Mengecualikan string dari ekstraksi
 

@@ -182,6 +182,8 @@ export const compilerSchema = z.object({
   output: z.optional(z.unknown()),
   noMetadata: z.optional(z.boolean()),
   saveComponents: z.optional(z.boolean()),
+  extractAttributes: z.optional(z.array(z.string())),
+  extractComponentProps: z.optional(z.boolean()),
 });
 
 export const dictionarySchema = z.object({

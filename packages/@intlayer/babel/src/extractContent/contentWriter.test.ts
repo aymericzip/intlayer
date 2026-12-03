@@ -24,6 +24,13 @@ vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
 vi.mock('@intlayer/engine/build', () => ({
   buildDictionary: buildDictionaryMock,
   ensureIntlayerBundle: vi.fn(async () => '/bundle.cjs'),
+  formatLocalDictionaries: (dictionariesRecord: Record<string, Dictionary>) =>
+    Object.entries(dictionariesRecord).map(([relativePath, dictionary]) => ({
+      ...dictionary,
+      location: dictionary.location ?? 'local',
+      localId: `${dictionary.key}::local::${relativePath}`,
+      filePath: relativePath,
+    })),
   loadContentDeclaration: loadContentDeclarationMock,
   writeContentDeclaration: writeContentDeclarationMock,
 }));
@@ -154,6 +161,121 @@ describe('writeExtractedContent', () => {
     );
     // The provided dictionaries replace the full read from disk
     expect(getUnmergedDictionariesMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('identifies the built dictionary by its file, like the loader does', async () => {
+    const { dictionaryToBuild } = await writeExtractedContent(
+      { title: 'Hello' },
+      'home',
+      componentPath,
+      configuration
+    );
+
+    // Without it, a rebuild appends a copy next to the stored entry
+    expect(dictionaryToBuild?.localId).toBe(
+      'home::local::src/home.content.json'
+    );
+    expect(dictionaryToBuild?.filePath).toBe('src/home.content.json');
+  });
+});
+
+describe('writeExtractedContent with a per-locale output', () => {
+  const perLocaleConfiguration = {
+    ...configuration,
+    compiler: {
+      output: ({ fileName, locale }: { fileName: string; locale: string }) =>
+        `/locales/${locale}/${fileName}.content.json`,
+    },
+  } as unknown as IntlayerConfig;
+
+  const englishPath = join(baseDir, 'locales', 'en', 'home.content.json');
+  const frenchPath = join(baseDir, 'locales', 'fr', 'home.content.json');
+
+  const declarationsByPath: Record<string, Dictionary> = {
+    [englishPath]: {
+      key: 'home',
+      locale: 'en',
+      componentFilePath: 'src/Home.tsx',
+      content: { title: 'Hello' },
+    },
+    [frenchPath]: {
+      key: 'home',
+      locale: 'fr',
+      componentFilePath: 'src/Home.tsx',
+      content: { title: 'Bonjour' },
+    },
+  };
+
+  beforeEach(() => {
+    mkdirSync(join(baseDir, 'src'), { recursive: true });
+    mkdirSync(dictionariesDir, { recursive: true });
+    writeFileSync(componentPath, 'export const Home = () => null;');
+
+    for (const path of [englishPath, frenchPath]) {
+      mkdirSync(join(path, '..'), { recursive: true });
+      writeFileSync(path, '{}');
+    }
+
+    getUnmergedDictionariesMock.mockReturnValue({});
+    loadContentDeclarationMock.mockImplementation(
+      async (path: string) => declarationsByPath[path]
+    );
+    writeContentDeclarationMock.mockClear();
+    writeContentDeclarationMock.mockImplementation(
+      async (dictionary: Dictionary) => ({
+        status: 'updated',
+        path: join(baseDir, dictionary.filePath ?? ''),
+      })
+    );
+  });
+
+  afterEach(() => {
+    loadContentDeclarationMock.mockReset();
+    rmSync(baseDir, { recursive: true, force: true });
+  });
+
+  it('moves the other locales to the new key of the component', async () => {
+    const { dictionaryToBuild, movedDictionaries } =
+      await writeExtractedContent(
+        { title: 'Hello' },
+        'home1',
+        componentPath,
+        perLocaleConfiguration
+      );
+
+    expect(dictionaryToBuild?.key).toBe('home1');
+    expect(movedDictionaries).toEqual([
+      expect.objectContaining({
+        key: 'home1',
+        locale: 'fr',
+        localId: 'home1::local::locales/fr/home.content.json',
+        content: { title: 'Bonjour' },
+      }),
+    ]);
+    expect(writeContentDeclarationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        key: 'home1',
+        filePath: 'locales/fr/home.content.json',
+      }),
+      perLocaleConfiguration,
+      expect.objectContaining({ localeList: ['fr'] })
+    );
+  });
+
+  it('leaves a locale file extracted from another component', async () => {
+    declarationsByPath[frenchPath] = {
+      ...declarationsByPath[frenchPath]!,
+      componentFilePath: 'src/ui/home.tsx',
+    };
+
+    const { movedDictionaries } = await writeExtractedContent(
+      { title: 'Hello' },
+      'home1',
+      componentPath,
+      perLocaleConfiguration
+    );
+
+    expect(movedDictionaries).toEqual([]);
   });
 });
 

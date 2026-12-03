@@ -117,4 +117,15 @@ describe('resolveContentFilePaths', () => {
       'src/i18n/en/general-settings-panel-module.content.json'
     );
   });
+
+  it('resolves the file of the requested locale for a new dictionary', async () => {
+    const { relativePath } = await resolveContentFilePaths(
+      '/project/src/routes/admin.tsx',
+      'admin',
+      configuration,
+      'fr'
+    );
+
+    expect(relativePath).toBe('src/i18n/fr/admin.content.json');
+  });
 });

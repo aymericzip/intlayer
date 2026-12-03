@@ -18,18 +18,31 @@ export const getComponentFilePath = (
 /**
  * Whether the dictionaries already declared under a key were extracted from
  * this component. Dictionaries without `componentFilePath` (hand-written,
- * remote, or translations added afterwards) do not claim the key.
+ * remote, or translations added afterwards) do not claim the key. When the
+ * owners disagree, the default-locale (or multilingual) declarations decide:
+ * a translation file left behind under an old key must not take the key from
+ * the component that extracted it.
  */
 const isOwnedByComponent = (
   dictionaries: Dictionary[],
-  componentFilePath: string
+  componentFilePath: string,
+  defaultLocale: string | undefined
 ): boolean => {
-  const owners = dictionaries
-    .map((dictionary) => dictionary.componentFilePath)
-    .filter((owner): owner is string => Boolean(owner));
+  const ownedDictionaries = dictionaries.filter((dictionary) =>
+    Boolean(dictionary.componentFilePath)
+  );
+  const sourceDictionaries = ownedDictionaries.filter(
+    (dictionary) =>
+      dictionary.locale === undefined || dictionary.locale === defaultLocale
+  );
+  const deciders =
+    sourceDictionaries.length > 0 ? sourceDictionaries : ownedDictionaries;
 
   return (
-    owners.length > 0 && owners.every((owner) => owner === componentFilePath)
+    deciders.length > 0 &&
+    deciders.every(
+      (dictionary) => dictionary.componentFilePath === componentFilePath
+    )
   );
 };
 
@@ -40,6 +53,7 @@ const isOwnedByComponent = (
 const findKeyOwnedByComponent = (
   dictionariesByKey: Record<string, unknown>,
   componentFilePath: string,
+  defaultLocale: string | undefined,
   usedKeys: Set<string>,
   isCandidateKey: (key: string) => boolean
 ): string | undefined =>
@@ -50,7 +64,7 @@ const findKeyOwnedByComponent = (
       !usedKeys.has(key) &&
       isCandidateKey(key) &&
       Array.isArray(dictionaries) &&
-      isOwnedByComponent(dictionaries, componentFilePath)
+      isOwnedByComponent(dictionaries, componentFilePath, defaultLocale)
     );
   });
 
@@ -76,10 +90,12 @@ export const resolveDictionaryKey = (
 
   const { fileExtensions } = configuration.content;
   const componentFilePath = getComponentFilePath(filePath, configuration);
+  const defaultLocale = configuration.internationalization?.defaultLocale;
 
   const ownedKey = findKeyOwnedByComponent(
     dicts,
     componentFilePath,
+    defaultLocale,
     usedKeys,
     isCandidateKey
   );
@@ -107,7 +123,7 @@ export const resolveDictionaryKey = (
     if (
       !isKeyUsed &&
       hasDictionaries &&
-      isOwnedByComponent(dictionaries, componentFilePath)
+      isOwnedByComponent(dictionaries, componentFilePath, defaultLocale)
     ) {
       return keyToTest;
     }
