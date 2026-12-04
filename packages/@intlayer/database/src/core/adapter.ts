@@ -8,6 +8,10 @@ export abstract class adapter {
     data: z.infer<T>,
     language: Locale,
     languages?: Locale[]
-  ): void;
-  abstract get<T extends z.ZodType>(table: T, language?: Locale): z.infer<T>[];
+  ): string;
+  abstract get<T extends z.ZodType>(
+    table: T,
+    id: string,
+    language?: Locale
+  ): z.infer<T>[];
 }

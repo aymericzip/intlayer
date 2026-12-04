@@ -11,7 +11,7 @@ const fiche_resto = z.object({
 
 push(fiche_resto);
 
-insert(
+const id = insert(
   fiche_resto,
   {
     title: 'Crous 1',
@@ -22,4 +22,4 @@ insert(
   ['en', 'fr', 'es']
 );
 
-get(fiche_resto, 'en');
+const fiche = get(fiche_resto, id, 'fr');
