@@ -1,4 +1,5 @@
 import type { FastifyRequest } from 'fastify';
+import { getRequestClientIp } from './getRequestClientIp';
 import { type IpLocation, lookupIpLocation } from './ipGeolocation';
 
 /** Visitor location derived from CDN / proxy geo headers. No IP is read. */
@@ -142,13 +143,6 @@ export const mergeIpLocation = (
   };
 };
 
-/** Client address: the CDN's connecting IP, else Fastify's (trust proxy). */
-const getClientIp = (
-  readHeader: HeaderReader,
-  requestIp: string
-): string | undefined =>
-  firstHeader(readHeader, ['cf-connecting-ip', 'true-client-ip']) ?? requestIp;
-
 /**
  * {@link resolveGeoFromHeaders} for a Fastify request, completed by an IP →
  * city lookup when the CDN sent no coordinates. The IP is not kept.
@@ -164,6 +158,6 @@ export const resolveRequestGeo = (request: FastifyRequest): RequestGeo => {
 
   return mergeIpLocation(
     headerGeo,
-    lookupIpLocation(getClientIp(readHeader, request.ip))
+    lookupIpLocation(getRequestClientIp(request))
   );
 };

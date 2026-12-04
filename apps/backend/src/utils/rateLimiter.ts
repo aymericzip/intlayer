@@ -1,16 +1,10 @@
-import type { RateLimitOptions } from '@fastify/rate-limit';
+import type {
+  RateLimitOptions,
+  RateLimitPluginOptions,
+} from '@fastify/rate-limit';
 import type { FastifyRequest } from 'fastify';
 import { ErrorHandler } from './errors';
-
-// Helper function to normalize IP addresses (similar to express-rate-limit's ipKeyGenerator)
-const normalizeIP = (ip: string | undefined): string => {
-  if (!ip) return 'unknown';
-  // Normalize IPv6 mapped IPv4 addresses
-  if (ip.startsWith('::ffff:')) {
-    return ip.substring(7);
-  }
-  return ip;
-};
+import { getRequestRateLimitKey } from './getRequestClientIp';
 
 // -------------------------------------------------------------
 // Create the rate-limiter instances once at module load-time so
@@ -21,15 +15,8 @@ export const ipLimiter: RateLimitOptions = {
   max: 500, // 500 requests
   timeWindow: 60 * 1000, // 1-minute window
   enableDraftSpec: true,
-  // Use a custom key generator that handles proxy headers securely
-  keyGenerator: (request: FastifyRequest) => {
-    const ip =
-      request.ip ??
-      request.socket?.remoteAddress ??
-      request.headers['x-forwarded-for'] ??
-      'unknown';
-    return normalizeIP(typeof ip === 'string' ? ip : ip[0]);
-  },
+  // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
+  keyGenerator: getRequestRateLimitKey,
   errorResponseBuilder: (_request: FastifyRequest, context) => {
     // context.ttl is already the remaining time in milliseconds
     const retryAfter = Math.ceil(context.ttl / 1000);
@@ -47,30 +34,32 @@ export const ipLimiter: RateLimitOptions = {
   },
 };
 
-export const unauthenticatedChatBotLimiter: RateLimitOptions = {
-  max: 3, // 3 requests
-  timeWindow: 60 * 60 * 1000, // 1-hour window
+/**
+ * Doc chatbot quota for signed-out visitors: 5 questions per client address
+ * per day. Keyed on the address rather than on anything the browser holds,
+ * so a new private window does not reset it.
+ */
+export const unauthenticatedChatBotLimiter: RateLimitPluginOptions = {
+  max: 5, // 5 requests
+  timeWindow: 24 * 60 * 60 * 1000, // 1-day window
   enableDraftSpec: true,
+  // Distinct prefix: counters may live in the Redis shared with other limiters
+  nameSpace: 'rate-limit-chatbot-unauthenticated-',
+  // A store outage (Redis down) must not take the chatbot down with it
+  skipOnError: true,
   // Skip rate limiting if user is authenticated (allowList returns true to skip)
   allowList: (request: FastifyRequest) => {
     return Boolean(request.session?.user);
   },
-  // Use a custom key generator that handles proxy headers securely
-  keyGenerator: (request: FastifyRequest) => {
-    const ip =
-      request.ip ??
-      request.socket?.remoteAddress ??
-      request.headers['x-forwarded-for'] ??
-      'unknown';
-    return normalizeIP(typeof ip === 'string' ? ip : ip[0]);
-  },
+  // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
+  keyGenerator: getRequestRateLimitKey,
   errorResponseBuilder: (_request: FastifyRequest, context) => {
     // context.ttl is already the remaining time in milliseconds
     const retryAfter = Math.ceil(context.ttl / 1000);
     const errorResponse = ErrorHandler.formatGenericErrorResponse(
       'RATE_LIMIT_EXCEEDED_UNAUTHENTICATED',
       {
-        limit: `${context.max} per hour`,
+        limit: `${context.max} per day`,
         retryAfter,
       }
     );
@@ -91,15 +80,8 @@ export const analyticsIngestLimiter: RateLimitOptions = {
   max: 60, // 60 requests
   timeWindow: 60 * 1000, // 1-minute window
   enableDraftSpec: true,
-  // Use a custom key generator that handles proxy headers securely
-  keyGenerator: (request: FastifyRequest) => {
-    const ip =
-      request.ip ??
-      request.socket?.remoteAddress ??
-      request.headers['x-forwarded-for'] ??
-      'unknown';
-    return normalizeIP(typeof ip === 'string' ? ip : ip[0]);
-  },
+  // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
+  keyGenerator: getRequestRateLimitKey,
   errorResponseBuilder: (_request: FastifyRequest, context) => {
     // context.ttl is already the remaining time in milliseconds
     const retryAfter = Math.ceil(context.ttl / 1000);

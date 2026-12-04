@@ -59,3 +59,24 @@ export const getRedisClient = (): Redis => {
   }
   return redisClientInstance;
 };
+
+let rateLimitRedisClientInstance: Redis | null = null;
+
+/**
+ * Redis connection for rate-limit counters, or `undefined` without Redis
+ * (counters then stay in memory). Unlike the main client, commands fail at
+ * once while Redis is unreachable instead of queueing, so a limiter with
+ * `skipOnError` lets requests through rather than hanging them.
+ */
+export const getRateLimitRedisClient = (): Redis | undefined => {
+  if (!redisClientInstance) return undefined;
+
+  rateLimitRedisClientInstance ??= redisClientInstance.duplicate({
+    lazyConnect: false,
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
+    connectTimeout: 500,
+  });
+
+  return rateLimitRedisClientInstance;
+};

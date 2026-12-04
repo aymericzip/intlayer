@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -47,6 +48,7 @@ export const DiscussionsAdminPageContent: FC = () => {
   });
 
   const { setSearch, search } = useSearch({});
+  const formatDate = useDate();
   const [discussionId, setDiscussionId] = useState<string | undefined>(
     undefined
   );
@@ -115,6 +117,7 @@ export const DiscussionsAdminPageContent: FC = () => {
     (discussion) => String(discussion.id) === discussionId
   );
   const isDiscussionInPage = currentDiscussionIndex !== -1;
+  const currentDiscussion = discussions[currentDiscussionIndex];
   const hasPreviousDiscussion =
     isDiscussionInPage && (currentDiscussionIndex > 0 || currentPage > 1);
   const hasNextDiscussion =
@@ -334,7 +337,7 @@ export const DiscussionsAdminPageContent: FC = () => {
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
             {discussion.createdAt
-              ? new Date(discussion.createdAt).toLocaleDateString()
+              ? formatDate(discussion.createdAt, 'short')
               : noData.value}
           </div>
         );
@@ -365,7 +368,7 @@ export const DiscussionsAdminPageContent: FC = () => {
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
             {discussion.updatedAt
-              ? new Date(discussion.updatedAt).toLocaleDateString()
+              ? formatDate(discussion.updatedAt, 'short')
               : noData.value}
           </div>
         );
@@ -564,9 +567,19 @@ export const DiscussionsAdminPageContent: FC = () => {
               disabled={!hasNextDiscussion || !!pendingNavigation}
               onClick={() => navigateDiscussion('next')}
             />
-            <span>
-              {modalTitle({ discussionId: discussionId ?? '' }).value}
-            </span>
+            <div className="flex flex-col">
+              <span>
+                {modalTitle({ discussionId: discussionId ?? '' }).value}
+              </span>
+              {currentDiscussion?.createdAt && (
+                <time
+                  dateTime={currentDiscussion.createdAt}
+                  className="text-sm font-normal text-neutral"
+                >
+                  {formatDate(currentDiscussion.createdAt, 'long')}
+                </time>
+              )}
+            </div>
           </div>
         }
         size="xl"

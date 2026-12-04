@@ -21,6 +21,7 @@ import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import { ErrorHandler } from '@utils/errors';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import { unauthenticatedChatBotLimiter } from '@utils/rateLimiter';
+import { getRateLimitRedisClient } from '@utils/redis/connectRedis';
 import type { FastifyInstance } from 'fastify';
 
 export const aiRoute = aiContract.prefix;
@@ -64,10 +65,13 @@ export const aiRouter = async (fastify: FastifyInstance) => {
   });
 
   /**
-   * This route number of requests is limited for unauthenticated users
+   * This route number of requests is limited for unauthenticated users.
+   * Counters live in Redis when available so the daily quota survives
+   * restarts and is shared between instances.
    */
   await fastify.register(fastifyRateLimit, {
     ...unauthenticatedChatBotLimiter,
+    redis: getRateLimitRedisClient(),
   });
 
   registerContractRoutes(fastify, aiContract, {
