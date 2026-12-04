@@ -54,12 +54,18 @@ export const renderIntlayerNode = <
     );
   }
 
-  Object.assign(children, additionalProps, { value });
+  // The renderer becomes the node itself; a frozen one cannot take the node's
+  // members, so it is wrapped instead
+  const renderer: (...args: unknown[]) => unknown = Object.isFrozen(children)
+    ? (...args) => children(...args)
+    : children;
+
+  Object.assign(renderer, additionalProps, { value });
 
   // Serves the value's members, after the assignments above so they never
   // walk a Proxy in the prototype chain
   return Object.setPrototypeOf(
-    children,
+    renderer,
     getIntlayerNodePrototype(value, Function.prototype)
   );
 };

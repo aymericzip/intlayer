@@ -1,4 +1,4 @@
-import { Fragment, h } from 'preact';
+import { Fragment, h, options, render, type VNode } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
@@ -107,6 +107,59 @@ describe('renderIntlayerNode', () => {
       additionalProps: { 'data-custom': 'bar' },
     });
     expect((node as any)['data-custom']).toBe('bar');
+  });
+
+  describe('vnode reuse', () => {
+    const previousVNodeHook = options.vnode;
+
+    afterEach(() => {
+      options.vnode = previousVNodeHook;
+    });
+
+    it('makes its own fragment the node instead of copying it', () => {
+      const createdVNodes: VNode[] = [];
+      options.vnode = (vnode) => {
+        createdVNodes.push(vnode);
+      };
+
+      const node = renderIntlayerNode({ children: 'Hello', value: 'Hello' });
+
+      expect(node).toBe(createdVNodes.at(-1));
+      expect(`${node}`).toBe('Hello');
+    });
+
+    it('copies a frozen fragment', () => {
+      let frozenVNode: VNode | undefined;
+      options.vnode = (vnode) => {
+        frozenVNode = Object.freeze(vnode);
+      };
+
+      const node = renderIntlayerNode({ children: 'Hello', value: 'Hello' });
+
+      expect(node).not.toBe(frozenVNode);
+      expect((node as unknown as VNode).type).toBe(Fragment);
+      expect(node.value).toBe('Hello');
+      expect(`${node}`).toBe('Hello');
+    });
+
+    it('copies a vnode it was given, leaving it untouched', () => {
+      const element = h('b', {}, 'Bold');
+
+      const node = renderIntlayerNode({ children: element, value: 'Bold' });
+
+      expect(node).not.toBe(element);
+      expect('value' in element).toBe(false);
+      expect(Object.getPrototypeOf(element)).toBe(Object.prototype);
+    });
+
+    it('renders the same node twice', () => {
+      const container = document.createElement('div');
+      const node = renderIntlayerNode({ children: 'Hello', value: 'Hello' });
+
+      render(h('p', {}, node, ' ', node), container);
+
+      expect(container.textContent).toBe('Hello Hello');
+    });
   });
 });
 

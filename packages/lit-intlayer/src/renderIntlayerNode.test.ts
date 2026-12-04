@@ -1,6 +1,39 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderIntlayerNode } from './renderIntlayerNode';
+
+// Records the directive results the html plugin builds; can freeze the next one
+const unsafeHTMLResults = vi.hoisted(() => ({
+  created: [] as object[],
+  isFreezingNext: false,
+}));
+
+vi.mock('lit/directives/unsafe-html.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('lit/directives/unsafe-html.js')>();
+
+  return {
+    ...actual,
+    unsafeHTML: (content: string) => {
+      const result = actual.unsafeHTML(content);
+
+      if (unsafeHTMLResults.isFreezingNext) Object.freeze(result);
+      unsafeHTMLResults.created.push(result);
+
+      return result;
+    },
+  };
+});
+
+const transformHTML = async (html: string) => {
+  const { htmlPlugin } = await import('./plugins');
+
+  return htmlPlugin.transform(
+    { nodeType: 'html', html },
+    { dictionaryKey: 'test', keyPath: [], plugins: [] },
+    (value: unknown) => value
+  );
+};
 
 describe('renderIntlayerNode', () => {
   it('behaves like its value', () => {
@@ -37,5 +70,27 @@ describe('html node', () => {
     expect(node.value).toBe('<b>Hi</b>');
     expect(node.includes('Hi')).toBe(true);
     expect(typeof node.use).toBe('function');
+  });
+
+  it('makes its own directive result the node', async () => {
+    const node = await transformHTML('<i>Own</i>');
+
+    expect(node).toBe(unsafeHTMLResults.created.at(-1));
+    expect(`${node}`).toBe('<i>Own</i>');
+  });
+
+  it('copies a frozen directive result', async () => {
+    unsafeHTMLResults.isFreezingNext = true;
+
+    try {
+      const node = await transformHTML('<i>Frozen</i>');
+
+      expect(node).not.toBe(unsafeHTMLResults.created.at(-1));
+      expect(node._$litDirective$).toBeDefined();
+      expect(node.value).toBe('<i>Frozen</i>');
+      expect(`${node}`).toBe('<i>Frozen</i>');
+    } finally {
+      unsafeHTMLResults.isFreezingNext = false;
+    }
   });
 });

@@ -58,10 +58,10 @@ const compileMarkdown = (markdown = '', options: CompileOptions = {}): string =>
 /**
  * Creates a Lit-renderable node for raw HTML/compiled markdown.
  *
- * The returned object is a copy of an `unsafeHTML` DirectiveResult or TemplateResult
- * so that Lit's template engine renders it as HTML, while string
- * coercion (`.toString()`, `String(node)`) still returns the raw source string
- * for editor tooling and serialization.
+ * The returned object is an `unsafeHTML` DirectiveResult, or a copy of a
+ * TemplateResult, so that Lit's template engine renders it as HTML, while
+ * string coercion (`.toString()`, `String(node)`) still returns the raw source
+ * string for editor tooling and serialization.
  */
 const createLitHTMLNode = (
   content: string | TemplateResult | any[],
@@ -75,9 +75,12 @@ const createLitHTMLNode = (
         ? content
         : content;
 
+  // The directive result built here becomes the node itself. A caller's
+  // template or array, or a frozen result, is copied instead
+  const isOwnResult = typeof content === 'string' && !Object.isFrozen(result);
   const isArrayResult = Array.isArray(result);
   const node = Object.assign(
-    isArrayResult ? [...result] : { ...result },
+    isOwnResult ? result : isArrayResult ? [...result] : { ...result },
     additionalProps,
     {
       value: rawStr,
