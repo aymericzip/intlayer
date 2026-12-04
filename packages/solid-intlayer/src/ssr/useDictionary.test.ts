@@ -1,6 +1,7 @@
+import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { StrictModeLocaleMap } from '@intlayer/types/module_augmentation';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   // Disable the fire-and-forget renderer imports at the top of plugins.tsx so
@@ -15,6 +16,9 @@ const mockSolid = vi.hoisted(() => ({
 }));
 
 const mockCompat = vi.hoisted(() => ({
+  addServerHeadModulePreloads: vi.fn(
+    (getUrls: (render: object) => readonly string[]) => getUrls({})
+  ),
   createAsyncValue: vi.fn(() => () => undefined),
   trackAsyncValue: vi.fn(),
 }));
@@ -101,5 +105,40 @@ describe('server useDictionary', () => {
     expect(serverAsyncCalls).toBe(1);
     expect(dynamicAsyncCalls).toBe(serverAsyncCalls);
     expect(dynamicTrackCalls).toBe(serverTrackCalls);
+  });
+
+  describe('chunk announcement', () => {
+    type Scope = typeof globalThis & { [key: string]: unknown };
+
+    afterEach(() => {
+      Reflect.deleteProperty(globalThis, CLIENT_DICTIONARY_CHUNKS_GLOBAL);
+      mockSolid.useContext.mockReturnValue(undefined);
+    });
+
+    it('announces the browser chunks of the context locale', async () => {
+      const { useDictionary } = await import('./useDictionary');
+      (globalThis as Scope)[CLIENT_DICTIONARY_CHUNKS_GLOBAL] = {
+        landing: { en: ['/a-en.js'], fr: ['/a-fr.js', '/runtime.js'] },
+      };
+      mockSolid.useContext.mockReturnValue({ locale: () => 'fr' } as never);
+      mockCompat.addServerHeadModulePreloads.mockClear();
+
+      useDictionary(dictionary);
+
+      expect(
+        mockCompat.addServerHeadModulePreloads.mock.results[0]?.value
+      ).toEqual(['/a-fr.js', '/runtime.js']);
+    });
+
+    it('announces nothing when no chunk is registered', async () => {
+      const { useDictionary } = await import('./useDictionary');
+      mockCompat.addServerHeadModulePreloads.mockClear();
+
+      useDictionary(dictionary, 'en');
+
+      expect(
+        mockCompat.addServerHeadModulePreloads.mock.results[0]?.value
+      ).toEqual([]);
+    });
   });
 });

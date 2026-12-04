@@ -36,6 +36,7 @@ import {
   intlayerProxy,
 } from './intlayerProxyPlugin';
 import { intlayerPrune } from './intlayerPrunePlugin';
+import { intlayerSsrChunkPreload } from './intlayerSsrChunkPreloadPlugin';
 
 /**
  * Packages that must go through Vite's transform pipeline instead of being
@@ -307,6 +308,10 @@ export const intlayerPlugin = (
   // HTML preload: starts the startup dictionary chunks from index.html, in
   // parallel with the entry JS, instead of once that JS has evaluated.
   plugins.push(intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys));
+
+  // SSR chunk preload: lets the server render announce the browser chunks of
+  // the dynamic dictionaries a page reads, so hydration does not wait on them.
+  plugins.push(intlayerSsrChunkPreload(intlayerConfig));
 
   // Dictionary HMR: a content edit hot-updates only the modules reading the
   // changed dictionary, instead of every module importing an Intlayer package.

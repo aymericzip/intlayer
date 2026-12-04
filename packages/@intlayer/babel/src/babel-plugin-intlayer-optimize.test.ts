@@ -161,11 +161,33 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
       );
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "react-intlayer";'
+        'import { useDictionary as useIntlayer } from "react-intlayer/ssr";'
       );
       expect(output).not.toContain('_dicHash_dyn');
       expect(output).not.toContain('useDictionaryDynamic');
       expect(output).toContain('const t = useIntlayer(_dicHash);');
+    });
+
+    it('should announce chunks from the server helpers of React and Vue', () => {
+      const cases = [
+        ['react-intlayer/client', 'react-intlayer/ssr'],
+        ['vue-intlayer', 'vue-intlayer/ssr'],
+      ] as const;
+
+      for (const [source, serverSource] of cases) {
+        const output = transform(
+          `import { useIntlayer, useLocale } from "${source}";
+          const t = useIntlayer("locale-switcher");`,
+          { importMode: 'dynamic', isServer: true },
+          '/app/src/page.tsx'
+        );
+
+        expect(output).toContain(
+          `import { useDictionary as useIntlayer } from "${serverSource}";`
+        );
+        expect(output).toContain(`import { useLocale } from "${source}";`);
+        expect(output).toContain('const t = useIntlayer(_dicHash);');
+      }
     });
 
     it('should use a static dictionary during React SSR dictionary-level dynamic overrides', () => {
@@ -186,7 +208,7 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
       );
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "react-intlayer";'
+        'import { useDictionary as useIntlayer } from "react-intlayer/ssr";'
       );
       expect(output).not.toContain('_dicHash_dyn');
       expect(output).not.toContain('useDictionaryDynamic');
@@ -791,7 +813,7 @@ describe('babel-plugin-intlayer-optimize', () => {
       expect(output).toContain(
         'const u = useIntlayer(_dicHash2_fetch, "app");'
       );
-      expect(output).not.toContain('solid-intlayer/server');
+      expect(output).not.toContain('solid-intlayer/ssr');
       expect(output).not.toContain(
         'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
       );
@@ -814,7 +836,7 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
       );
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "solid-intlayer/server";'
+        'import { useDictionary as useIntlayer } from "solid-intlayer/ssr";'
       );
       expect(output).not.toContain(
         'import _dicHash_dyn from "../.intlayer/dynamic_dictionaries/locale-switcher.mjs";'
@@ -843,7 +865,7 @@ describe('babel-plugin-intlayer-optimize', () => {
 
       expect(output).toContain('import { useLocale } from "solid-intlayer";');
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "solid-intlayer/server";'
+        'import { useDictionary as useIntlayer } from "solid-intlayer/ssr";'
       );
       expect(output).toContain('const t = useIntlayer(_dicHash);');
       expect(output).toContain('useLocale()');
@@ -869,7 +891,7 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
       );
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "solid-intlayer/server";'
+        'import { useDictionary as useIntlayer } from "solid-intlayer/ssr";'
       );
       expect(output).not.toContain(
         'import _dicHash_dyn from "../.intlayer/dynamic_dictionaries/locale-switcher.mjs";'
@@ -894,7 +916,7 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
       expect(output).toContain('import { useLocale } from "solid-intlayer";');
       expect(output).toContain(
-        'import { useDictionary as useIntlayer } from "solid-intlayer/server";'
+        'import { useDictionary as useIntlayer } from "solid-intlayer/ssr";'
       );
       expect(output).toContain('const t = useIntlayer(_dicHash);');
     });

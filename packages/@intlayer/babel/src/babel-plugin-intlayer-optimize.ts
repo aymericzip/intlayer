@@ -82,14 +82,21 @@ const DYNAMIC_HELPER_MAP: Record<string, string> = {
 };
 
 /**
- * Packages whose SSR-static `useDictionary` lives in a `/server` subpath
- * because it differs from the root one. Solid's reserves one hydration
- * resource slot so hydration ids stay aligned with the client's
- * `useDictionaryDynamic`; for other frameworks the root `useDictionary` is
- * already the correct SSR-static implementation.
+ * Packages whose SSR-static `useDictionary` lives in a server-only subpath
+ * because it differs from the root one:
+ * - Solid's reserves one hydration resource slot so hydration ids stay
+ *   aligned with the client's `useDictionaryDynamic`;
+ * - React's and Vue's announce the browser chunks of the rendered locale
+ *   (`<link rel="modulepreload">`).
+ *
+ * For other frameworks the root `useDictionary` is already the correct
+ * SSR-static implementation.
  */
 const SSR_STATIC_IMPORT_SOURCE: Partial<Record<string, string>> = {
-  'solid-intlayer': 'solid-intlayer/server',
+  'solid-intlayer': 'solid-intlayer/ssr',
+  'react-intlayer': 'react-intlayer/ssr',
+  'react-intlayer/client': 'react-intlayer/ssr',
+  'vue-intlayer': 'vue-intlayer/ssr',
 };
 
 type CallerName = (typeof CALLER_LIST)[number];
@@ -810,7 +817,7 @@ const optimizeBabelPlugin = (babel: {
           for (const importNode of nativeImportNodes) {
             // Per-import swap, mirrored across bundles — Solid hydration ids
             // rely on the SSR and client helpers consuming one resource slot
-            // per call alike (see solid-intlayer/server).
+            // per call alike (see solid-intlayer/ssr).
             const helperPlan = getHelperPlan(importNode.source.value);
             const serverSource =
               helperPlan === 'ssrStatic'

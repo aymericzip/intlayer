@@ -1,3 +1,4 @@
+import { getClientDictionaryChunkUrls } from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -7,8 +8,14 @@ import type {
   DeclaredLocales,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
+import { useContext } from 'solid-js';
+import { IntlayerClientContext } from '../client/IntlayerProvider';
 import { useDictionary as useDictionaryClient } from '../client/useDictionary';
-import { createAsyncValue, trackAsyncValue } from '../solidCompat';
+import {
+  addServerHeadModulePreloads,
+  createAsyncValue,
+  trackAsyncValue,
+} from '../solidCompat';
 
 /**
  * Server-rendering counterpart of `useDictionaryDynamic`, emitted by the
@@ -26,6 +33,10 @@ import { createAsyncValue, trackAsyncValue } from '../solidCompat';
  * hydration key shifts and event bindings are silently lost.
  * `ssrLoadFrom: 'initial'` keeps the dictionary out of the Solid 1 SSR
  * serialization payload, so it is not shipped twice in the HTML.
+ *
+ * It also announces the browser chunks of the dictionary in the rendered
+ * locale (`<link rel="modulepreload">`), so the browser downloads them
+ * alongside the page's JavaScript instead of once hydration asks for them.
  */
 export const useDictionary = <
   const T extends Dictionary | QualifiedDictionaryGroup,
@@ -42,6 +53,15 @@ export const useDictionary = <
   );
 
   trackAsyncValue(serverValue);
+
+  addServerHeadModulePreloads((render) =>
+    getClientDictionaryChunkUrls({
+      dictionaryKey: dictionary.key,
+      localeOrSelector,
+      contextLocale: useContext(IntlayerClientContext)?.locale?.(),
+      render,
+    })
+  );
 
   return useDictionaryClient(dictionary, localeOrSelector);
 };

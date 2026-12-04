@@ -79,6 +79,46 @@ export const getPreloadedKeysInChunk = (
     return preloadedKeys.has(key) ? [key] : [];
   });
 
+/** A plain dictionary's per-locale JSON module, with the chunk holding it. */
+type PlainDictionaryJson = { key: string; locale: string; chunk: BundleChunk };
+
+/**
+ * Lists the plain `<key>/<locale>.json` modules of the dynamic dictionaries
+ * in a bundle. Qualified ones (`<key>/<dimension>/…`) are left out: their
+ * entries load one at a time, so nothing fetches them up front. A facade
+ * holds no module: `intlayerChunk` points its imports at the chunk holding
+ * the dictionary, which is listed through its own modules.
+ *
+ * @param chunks - Output chunks keyed by file name.
+ * @param dynamicDictionariesDir - Dictionaries root (any separator).
+ */
+const findPlainDictionaryJsonModules = (
+  chunks: Readonly<Record<string, unknown>>,
+  dynamicDictionariesDir: string
+): PlainDictionaryJson[] => {
+  const jsonRoot = `${normalizePath(dynamicDictionariesDir)}/${DYNAMIC_DICTIONARIES_JSON_SUBDIR}/`;
+  const modules: PlainDictionaryJson[] = [];
+
+  for (const chunk of Object.values(chunks)) {
+    if (!isBundleChunk(chunk)) continue;
+
+    for (const moduleId of chunk.moduleIds) {
+      const posixId = toPosixModuleId(moduleId);
+      if (!posixId.startsWith(jsonRoot) || !posixId.endsWith('.json')) {
+        continue;
+      }
+
+      const segments = posixId.slice(jsonRoot.length).split('/');
+      if (segments.length !== 2) continue;
+
+      const [key, fileName] = segments as [string, string];
+      modules.push({ key, locale: fileName.slice(0, -'.json'.length), chunk });
+    }
+  }
+
+  return modules;
+};
+
 /**
  * Lists, per locale, the chunks a preloaded dictionary entry point evaluated
  * within `closure` will request: the chunk holding the JSON, and its imports.
@@ -103,7 +143,6 @@ export const collectDictionaryChunksByLocale = (params: {
 }): DictionaryChunksByLocale => {
   const { closure, chunks, preloadedKeys, loadedFileNames } = params;
   const dictionariesRoot = `${normalizePath(params.dynamicDictionariesDir)}/`;
-  const jsonRoot = `${dictionariesRoot}${DYNAMIC_DICTIONARIES_JSON_SUBDIR}/`;
 
   // Keys whose entry point evaluates within the closure.
   const evaluatedKeys = new Set<string>();
@@ -124,39 +163,61 @@ export const collectDictionaryChunksByLocale = (params: {
 
   const chunksByLocale: DictionaryChunksByLocale = {};
 
-  const addChunk = (locale: string, output: BundleChunk): void => {
-    const files = chunksByLocale[locale] ?? [];
+  for (const { key, locale, chunk } of findPlainDictionaryJsonModules(
+    chunks,
+    params.dynamicDictionariesDir
+  )) {
+    if (!evaluatedKeys.has(key)) continue;
 
-    for (const file of [output.fileName, ...output.imports]) {
+    const files = (chunksByLocale[locale] ??= []);
+    for (const file of [chunk.fileName, ...chunk.imports]) {
       if (!loadedFileNames.has(file) && !files.includes(file)) {
         files.push(file);
       }
-    }
-    chunksByLocale[locale] = files;
-  };
-
-  for (const output of Object.values(chunks)) {
-    // A facade holds no module: `intlayerChunk` points its imports at the
-    // chunk holding the dictionary, which is listed through its own modules.
-    if (!isBundleChunk(output)) continue;
-
-    for (const moduleId of output.moduleIds) {
-      const posixId = toPosixModuleId(moduleId);
-      if (!posixId.startsWith(jsonRoot) || !posixId.endsWith('.json')) {
-        continue;
-      }
-
-      const segments = posixId.slice(jsonRoot.length).split('/');
-      if (segments.length !== 2) continue;
-
-      const [key, fileName] = segments as [string, string];
-      if (!evaluatedKeys.has(key)) continue;
-
-      addChunk(fileName.slice(0, -'.json'.length), output);
     }
   }
 
   for (const files of Object.values(chunksByLocale)) files.sort();
 
   return chunksByLocale;
+};
+
+/** Browser URLs of the dynamic dictionary chunks, by key then locale. */
+export type DictionaryChunksByKey = Record<string, DictionaryChunksByLocale>;
+
+/**
+ * Lists, for every plain dynamic dictionary of a client bundle, the chunks the
+ * browser loads to read it in each locale: the chunk holding the JSON, then
+ * its static imports. Qualified dictionaries (`<key>/<dimension>/…`) are left
+ * out: their entries load one at a time.
+ *
+ * @param chunks - Output chunks keyed by file name.
+ * @param dynamicDictionariesDir - Dictionaries root (any separator).
+ * @param base - Public base the file names are prefixed with.
+ * @returns Sorted URLs per key and locale.
+ */
+export const collectDictionaryChunksByKey = (
+  chunks: Readonly<Record<string, unknown>>,
+  dynamicDictionariesDir: string,
+  base: string
+): DictionaryChunksByKey => {
+  const chunksByKey: DictionaryChunksByKey = {};
+
+  for (const { key, locale, chunk } of findPlainDictionaryJsonModules(
+    chunks,
+    dynamicDictionariesDir
+  )) {
+    const urls = ((chunksByKey[key] ??= {})[locale] ??= []);
+
+    for (const file of [chunk.fileName, ...chunk.imports]) {
+      const url = `${base}${file}`;
+      if (!urls.includes(url)) urls.push(url);
+    }
+  }
+
+  for (const chunksByLocale of Object.values(chunksByKey)) {
+    for (const urls of Object.values(chunksByLocale)) urls.sort();
+  }
+
+  return chunksByKey;
 };

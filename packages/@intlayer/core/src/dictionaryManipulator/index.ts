@@ -1,3 +1,4 @@
+export * from './clientDictionaryChunks';
 export * from './dynamicDictionary';
 export * from './editDictionaryByKeyPath';
 export * from './getContentNodeByKeyPath';

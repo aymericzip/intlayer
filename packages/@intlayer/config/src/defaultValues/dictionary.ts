@@ -53,3 +53,15 @@ export const PRELOADED_DYNAMIC_KEY = '__intlayerPreloaded';
  * name — hence the shared constant rather than a literal repeated in both.
  */
 export const DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER = 'content';
+
+/**
+ * Global a server bundle assigns, at startup, the browser file names of every
+ * `importMode: 'dynamic'` chunk to (`key → locale → URLs`).
+ *
+ * Written by a build-tool plugin once the client build has emitted its chunks,
+ * read by the bindings' server renderers to announce the chunks a page reads
+ * (`<link rel="modulepreload">`), so the browser downloads them alongside the
+ * page's JavaScript instead of after it evaluates.
+ */
+export const CLIENT_DICTIONARY_CHUNKS_GLOBAL =
+  '__INTLAYER_CLIENT_DICTIONARY_CHUNKS__';

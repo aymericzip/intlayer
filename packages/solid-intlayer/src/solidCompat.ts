@@ -256,3 +256,31 @@ export const getContextProvider = <T>(
 ): ContextProvider<T> =>
   ((context as Partial<Context<T>>).Provider ??
     context) as unknown as ContextProvider<T>;
+
+/** The part of a Solid 1 server render context the asset queue reads. */
+type ServerAssetContext = { assets?: Array<() => string> };
+
+/**
+ * Adds `<link rel="modulepreload">` tags to the `<head>` of the current server
+ * render.
+ *
+ * Fills the queue `useAssets` fills in Solid 1, without importing
+ * `solid-js/web` (which Solid 2 renamed). A no-op outside a server render and
+ * on runtimes without that queue.
+ *
+ * @param getUrls - Receives the queue, which identifies the render: Solid
+ *                  copies the render context at every boundary but shares the
+ *                  queue, so per-render deduplication keys on it.
+ */
+export const addServerHeadModulePreloads = (
+  getUrls: (render: object) => readonly string[]
+): void => {
+  const assets = (Solid as { sharedConfig?: { context?: ServerAssetContext } })
+    .sharedConfig?.context?.assets;
+  if (!Array.isArray(assets)) return;
+
+  for (const url of getUrls(assets)) {
+    const markup = `<link rel="modulepreload" href="${encodeURI(url)}">`;
+    assets.push(() => markup);
+  }
+};

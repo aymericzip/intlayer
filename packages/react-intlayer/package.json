@@ -60,6 +60,9 @@
       "server/format": [
         "./dist/types/server/format/index.d.ts"
       ],
+      "ssr": [
+        "./dist/types/ssr/index.d.ts"
+      ],
       "editor": [
         "./dist/types/editor/index.d.ts"
       ],
@@ -104,6 +107,11 @@
       "types": "./dist/types/server/format/index.d.ts",
       "require": "./dist/cjs/server/format/index.cjs",
       "import": "./dist/esm/server/format/index.mjs"
+    },
+    "./ssr": {
+      "types": "./dist/types/ssr/index.d.ts",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
     },
     "./editor": {
       "types": "./dist/types/editor/index.d.ts",

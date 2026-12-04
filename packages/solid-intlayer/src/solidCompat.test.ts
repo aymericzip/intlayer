@@ -1,7 +1,8 @@
 import * as Solid from 'solid-js';
 import { createRoot, createSignal } from 'solid-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  addServerHeadModulePreloads,
   createChangeEffect,
   createWatchEffect,
   createWritableMemo,
@@ -148,5 +149,50 @@ describe('solidCompat', () => {
     const context = Solid.createContext('default');
 
     expect(typeof getContextProvider(context)).toBe('function');
+  });
+
+  describe('addServerHeadModulePreloads', () => {
+    type SharedConfig = { context?: { assets?: Array<() => string> } };
+    const sharedConfig = (Solid as { sharedConfig?: SharedConfig })
+      .sharedConfig;
+
+    it('does nothing outside a server render', () => {
+      const getUrls = vi.fn(() => ['/a.js']);
+
+      addServerHeadModulePreloads(getUrls);
+
+      expect(getUrls).not.toHaveBeenCalled();
+    });
+
+    it.runIf(sharedConfig)(
+      'queues the tags, keyed on the queue shared by copied contexts',
+      () => {
+        const assets: Array<() => string> = [];
+        const previousContext = sharedConfig!.context;
+        const renders: object[] = [];
+
+        try {
+          sharedConfig!.context = { assets };
+          addServerHeadModulePreloads((render) => {
+            renders.push(render);
+            return ['/a.js'];
+          });
+          // Solid copies the context at a boundary but keeps its queue
+          sharedConfig!.context = { assets };
+          addServerHeadModulePreloads((render) => {
+            renders.push(render);
+            return ['/b.js'];
+          });
+        } finally {
+          sharedConfig!.context = previousContext;
+        }
+
+        expect(renders).toEqual([assets, assets]);
+        expect(assets.map((render) => render())).toEqual([
+          '<link rel="modulepreload" href="/a.js">',
+          '<link rel="modulepreload" href="/b.js">',
+        ]);
+      }
+    );
   });
 });

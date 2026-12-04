@@ -56,6 +56,9 @@
       "html": [
         "./dist/types/html/index.d.ts"
       ],
+      "ssr": [
+        "./dist/types/ssr/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -81,6 +84,11 @@
       "types": "./dist/types/html/index.d.ts",
       "require": "./dist/cjs/html/index.cjs",
       "import": "./dist/esm/html/index.mjs"
+    },
+    "./ssr": {
+      "types": "./dist/types/ssr/index.d.ts",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
     },
     "./package.json": "./package.json"
   },

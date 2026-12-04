@@ -55,7 +55,10 @@
         "./dist/types/format/index.d.ts"
       ],
       "server": [
-        "./dist/types/server/index.d.ts"
+        "./dist/types/ssr/index.d.ts"
+      ],
+      "ssr": [
+        "./dist/types/ssr/index.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -88,10 +91,16 @@
       "import": "./dist/esm/format/index.mjs"
     },
     "./server": {
-      "types": "./dist/types/server/index.d.ts",
-      "solid": "./dist/solid/server/index.js",
-      "require": "./dist/cjs/server/index.cjs",
-      "import": "./dist/esm/server/index.mjs"
+      "types": "./dist/types/ssr/index.d.ts",
+      "solid": "./dist/solid/ssr/index.js",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
+    },
+    "./ssr": {
+      "types": "./dist/types/ssr/index.d.ts",
+      "solid": "./dist/solid/ssr/index.js",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
     },
     "./package.json": "./package.json"
   },
