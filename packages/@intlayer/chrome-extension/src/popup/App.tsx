@@ -15,6 +15,7 @@ import { useEffect } from 'preact/hooks';
 import { getMigrationDocLinks } from '../migration/getMigrationDocLinks';
 import { useSitemapPages } from '../navigation/useSitemapPages';
 import { reportHostDetection } from '../scan/scanClient';
+import { AccountMenu } from './components/AccountMenu';
 import { AuditSection } from './components/AuditSection';
 import { I18nTagsSection } from './components/I18nTagsSection';
 import { LocalesSection } from './components/LocalesSection';
@@ -152,6 +153,7 @@ export const App: FunctionComponent = () => {
             v{chrome.runtime.getManifest().version}
           </span>
         </div>
+        <AccountMenu />
         <details className="relative">
           <summary
             aria-label={settings.value}

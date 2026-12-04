@@ -32,6 +32,11 @@ i18n/SEO audit through the backend.
   `<all_urls>` host permission, requested from the sidebar on demand.
 - The full audit calls `https://back.intlayer.org/api/scan?url=…`
   (`host_permissions` covers CORS).
+- The account menu reads the existing Intlayer browser session from the backend.
+  Sign-in and account management open the dashboard, and the sidebar refreshes
+  the account when it regains focus and while it is visible. The extension does
+  not store the session token. Browser cookie settings can prevent the shared
+  session from being sent to the backend.
 
 ## Development
 
