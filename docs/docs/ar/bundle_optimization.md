@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: تحسين حجم وأداء حزمة i18n
 description: قم بتقليل حجم حزمة تطبيقك عن طريق تحسين محتوى التدويل (i18n). تعلم كيفية الاستفادة من "tree shaking" والتحميل الكسول (lazy loading) للقواميس مع Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "إضافة رابط إلى مستند تحسين التحميل في قسم الوضع الديناميكي"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` و`minify` تعمل الآن على Next.js عبر `@intlayer/swc`، لا حاجة إلى `babel.config.js`"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> في إصدارات الإنتاج، يبدأ Intlayer هذه التنزيلات مبكرًا وينتظر اكتمالها قبل عرض الصفحة. وهكذا يعرض الوضع الديناميكي النص دون واجهة تحميل بديلة. راجع [تحسين التحميل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/load_optimization.md).
 
 > عند استخدام `importMode: 'dynamic'`، إذا كان لديك 100 مكون تستخدم `useIntlayer` على صفحة واحدة، سيحاول المتصفح القيام بـ 100 عملية جلب (fetch) منفصلة. لتجنب "شلال" الطلبات هذا، قم بتجميع المحتوى في ملفات `.content` أقل (على سبيل المثال، قاموس واحد لكل قسم في الصفحة) بدلاً من واحد لكل مكون دقيق (atom component). يمكنك أيضًا استخدام ملفات `.content` متعددة تستخدم نفس المفتاح. وسيقوم Intlayer بدمجها في قاموس واحد.
 

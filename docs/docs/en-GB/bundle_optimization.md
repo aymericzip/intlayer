@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: i18n Bundle Size & Performance Optimisation
 description: Reduce your application bundle size by optimising internationalisation (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link to the Load Optimisation doc from the dynamic mode section"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> In production builds, Intlayer starts these downloads early and waits for them before showing a page, so dynamic mode renders without a loading fallback. See [Load Optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/load_optimization.md).
 
 > When using `importMode: 'dynamic'`, if you have 100 components using `useIntlayer` on a single page, the browser will attempt 100 separate fetches. To avoid this "waterfall" of requests, group content into fewer `.content` files (e.g. one dictionary per page section) instead of one per atom component. You can also use multiple `.content` files that use the same key. Intlayer will merge them into a single dictionary.
 

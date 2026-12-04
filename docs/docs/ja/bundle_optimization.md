@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "動的モードの節に読み込み最適化ドキュメントへのリンクを追加"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` と `minify` が `@intlayer/swc` を通じて Next.js で動作するようになりました。`babel.config.js` は不要です"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> 本番ビルドでは、Intlayer がダウンロードを先行開始し、完了を待ってからページを表示します。そのため動的モードでもローディング用のフォールバックは表示されません。[読み込みの最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/load_optimization.md)を参照してください。
 
 > `importMode: 'dynamic'` を使用する場合、1つのページに `useIntlayer` を使用するコンポーネントが100個あると、ブラウザは100回の個別のフェッチを試みます。このリクエストの「ウォーターフォール」を避けるために、アトムコンポーネントごとに1つではなく、より少ない数の `.content` ファイル（例：ページのセクションごとに1つの辞書）にコンテンツをグループ化してください。同じキーを使用する複数の `.content` ファイルを使用することもできます。Intlayerはそれらを1つの辞書に統合します。
 

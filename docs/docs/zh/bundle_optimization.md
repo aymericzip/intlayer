@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "在动态模式一节添加加载优化文档链接"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` 和 `minify` 现在可通过 `@intlayer/swc` 在 Next.js 上工作，无需 `babel.config.js`"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> 在生产构建中，Intlayer 会提前开始这些下载，并在下载完成后再显示页面，因此动态模式无需显示加载占位内容。参见[加载优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/load_optimization.md)。
 
 > 使用了 `importMode: 'dynamic'` 这个方案之时，如果某一页刚好凑齐了 100 个包含了 `useIntlayer` 内容的部件时，浏览器就有极大的概率朝着服务器丢过去多达 100 种不重样的 fetch 请求。如果意在免于这样的连环「瀑布效应」，尝试尽可能去少写单个的独立 `.content` （尝试着每几块凑一起合并起来比如每一个大的分块区共享其内容字典，而非是切得那么碎，比如连每一个单小按钮都设单独请求。）如果把多个带有单独名字 `.content` 内容给附加上相同的 Key 名称，程序依然能够很轻易将这些零散碎落的数据融合成单独庞大且统一的一本完整的字典对象里去。
 

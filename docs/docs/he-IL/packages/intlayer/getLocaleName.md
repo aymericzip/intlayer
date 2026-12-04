@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "השם תמיד מתחיל באות רישית כדי שהשרת והדפדפן ירנדרו את אותו הטקסט"
   - version: 7.5.0

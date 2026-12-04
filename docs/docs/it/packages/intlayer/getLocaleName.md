@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "Il nome inizia sempre con una lettera maiuscola, così server e browser mostrano lo stesso testo"
   - version: 7.5.0

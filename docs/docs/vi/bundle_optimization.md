@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: Tối ưu hóa dung lượng Bundle & Hiệu suất i18n
 description: Giảm dung lượng bundle của ứng dụng bằng cách tối ưu hóa nội dung quốc tế hóa (i18n). Tìm hiểu cách tận dụng tree shaking và tải 지연 (lazy loading) cho các từ điển với Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Thêm liên kết đến tài liệu tối ưu tải trong phần chế độ động"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` và `minify` giờ đã hoạt động trên Next.js thông qua `@intlayer/swc`, không cần `babel.config.js`"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> Trong bản build production, Intlayer bắt đầu tải sớm và chờ hoàn tất trước khi hiển thị trang. Vì vậy chế độ động render mà không hiện fallback tải. Xem [Tối ưu tải](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/load_optimization.md).
 
 > Hễ mà mở quyền thông số `importMode: 'dynamic'`, giả như trong tay bạn ném tới cả 100 đoạn UI con con xài lệnh từ cục `useIntlayer` tại ngay trong cấu thành page đó, trình duyệt vã mồ hôi và phải cắm đầu phóng lên bầu trời đủ số lượng yêu cầu là 100 truy vấn lấy json tách biệt. Để tháo bỏ gông cùm lỗi kẹt truy vấn theo "băng chuyền waterfall" độc hại này, cố nhồi thông tin cho ít tệp chia nhỏ `.content` nhất (vd như lập một bảng dịch khổng lồ ứng từng mảng hiển thị). Việc cấp mã khai báo cùng một Tên Gọi key trên nhiều mục `.content` phân nhánh hoàn toàn vẫn khả thi. Hệ Intlayer tự khôn mà gộp chúng và hợp nhất trọn vẹn tại thành duy nhất một cái danh sách bảng dictionary để tiết giảm request.
 

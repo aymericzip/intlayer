@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "Nama selalu diawali huruf kapital agar server dan browser menampilkan teks yang sama"
   - version: 7.5.0

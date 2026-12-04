@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: Ottimizzazione delle dimensioni e delle prestazioni del bundle i18n
 description: Riduci le dimensioni del bundle della tua applicazione ottimizzando i contenuti di internazionalizzazione (i18n). Scopri come sfruttare il tree shaking e il lazy loading per i dizionari con Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link all'ottimizzazione del caricamento dalla sezione sulla modalità dinamica"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` e `minify` ora funzionano su Next.js tramite `@intlayer/swc`, nessun `babel.config.js` richiesto"
@@ -496,6 +499,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> Nei build di produzione, Intlayer avvia questi download in anticipo e ne attende il completamento prima di mostrare la pagina. La modalità dinamica rende così senza fallback di caricamento. Vedi [Ottimizzazione del caricamento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/load_optimization.md).
 
 > Applicando l'uso in `importMode: 'dynamic'`, non frammentare a vuoto con costanza ma procedi aggregando un insieme in pochi file `.content` dedicati, cosicché ad impiego congiunto si limitino e si aggreghino prelievi limitrofi ad unica natura. Intlayer fondono se aventi pari identità o parametri limitrofi per le chiavi impiegate con regolarità per medesime identità.
 

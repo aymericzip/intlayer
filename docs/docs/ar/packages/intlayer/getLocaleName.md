@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "يبدأ الاسم دائمًا بحرف كبير حتى يعرض الخادم والمتصفح النص نفسه"
   - version: 7.5.0

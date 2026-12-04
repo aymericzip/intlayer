@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "名称始终以大写字母开头，使服务端和浏览器渲染相同的文本"
   - version: 7.5.0

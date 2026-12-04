@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "नाम हमेशा बड़े अक्षर से शुरू होता है ताकि सर्वर और ब्राउज़र एक जैसा टेक्स्ट रेंडर करें"
   - version: 7.5.0

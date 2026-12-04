@@ -1,0 +1,334 @@
+---
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+priority: 8
+title: "Optimasi Pemuatan - Render Terjemahan Dinamis Tanpa Menunggu"
+description: "Pelajari cara Intlayer memuat kamus dinamis lebih awal agar teks langsung tampil saat pemuatan pertama, navigasi klien, dan pergantian locale, tanpa fallback pemuatan."
+keywords:
+  - Optimasi Pemuatan
+  - Kamus Dinamis
+  - Suspense
+  - Hidrasi
+  - Preload
+  - Intlayer
+  - Next.js
+  - Vite
+  - React
+slugs:
+  - doc
+  - concept
+  - load-optimization
+history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Dokumen awal: pengelompokan chunk, preload awal, penantian navigasi, dan transfer server ke klien Next.js"
+author: aymericzip
+---
+
+# Optimasi Pemuatan: Render Terjemahan Dinamis Tanpa Menunggu
+
+[Optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menentukan **apa** yang diunduh pengguna: hanya konten halaman saat ini dalam locale saat ini. Optimasi pemuatan menentukan **kapan** konten tiba agar halaman tidak perlu menunggu.
+
+- [Optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
+
+**Tidak perlu konfigurasi.** Semua yang dijelaskan berlaku otomatis pada build produksi. Tetap gunakan pemanggilan `useIntlayer` dari import yang sama, tanpa mendaftar kamus yang dibutuhkan halaman.
+
+## Daftar Isi
+
+<TOC />
+
+## Mengapa pemuatan penting dalam mode dinamis
+
+Dengan `importMode: 'static'` (default), konten komponen disisipkan dalam chunk JavaScript-nya. Teks sudah tersedia saat render.
+
+Dengan `importMode: 'dynamic'`, setiap kamus dipecah menjadi chunk JSON kecil per locale. Pengunjung berbahasa Inggris tidak mengunduh konten Prancis. Sebagai gantinya, chunk harus diunduh sebelum komponen menampilkan teks.
+
+Tanpa optimasi, unduhan baru dimulai saat komponen dirender. Halaman melewati langkah berikut:
+
+<Steps spacing="sm">
+<Step number={1}>
+
+JavaScript rute diunduh dan dijalankan.
+
+</Step>
+<Step number={2}>
+
+Komponen dirender dan meminta kamusnya.
+
+</Step>
+<Step number={3}>
+
+Kamus belum tersedia: komponen ditangguhkan dan fallback pemuatan (atau tidak ada apa pun) ditampilkan.
+
+</Step>
+<Step number={4}>
+
+Kamus tiba, lalu komponen dirender lagi dengan teksnya.
+
+</Step>
+</Steps>
+
+Langkah 3 terlihat oleh pengguna. Pada React 19, biayanya minimal **300 ms**: setelah fallback Suspense muncul, React menunda penampilan konten selama 300 ms agar tidak berkedip, meskipun kamus tiba 10 ms kemudian.
+
+Penantian ini dapat terjadi pada tiga momen:
+
+| Momen                                | Tanpa optimasi pemuatan                                                                                                        |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| **Pemuatan pertama (SSR + hidrasi)** | Server sudah merender teks dalam HTML, tetapi browser mengunduh ulang kamus sebelum hidrasi, sehingga interaktivitas tertunda. |
+| **Navigasi klien**                   | Klik tautan merender halaman baru sebelum kamus tiba, sehingga fallback muncul.                                                |
+| **Pergantian locale**                | Kamus locale baru harus diunduh sebelum teks berubah.                                                                          |
+
+Optimasi menghilangkan dua penantian pertama dan mempersingkat yang ketiga semaksimal mungkin.
+
+## Yang dilakukan Intlayer
+
+Pada framework apa pun, Intlayer menerapkan tiga prinsip:
+
+1. **Mulai unduhan lebih awal**, saat kode yang membutuhkan kamus dimuat, bukan saat komponen dirender.
+2. **Tunggu konten sebelum menampilkan halaman**, agar halaman selalu dirender dengan teks.
+3. **Gunakan kembali kiriman server**, tanpa mengunduh ulang.
+
+Dasarnya adalah file yang dihasilkan per kamus dinamis: satu JSON per locale dan file entri yang memetakan setiap locale ke loader-nya.
+
+```js fileName=".intlayer/dynamic_dictionary/about-page.mjs (generated, simplified)"
+const content = {
+  en: () =>
+    import("./json/about-page/en.json").then((module) => module.default),
+  fr: () =>
+    import("./json/about-page/fr.json").then((module) => module.default),
+};
+
+export default content;
+```
+
+Saat build, pemanggilan `useIntlayer` ditulis ulang untuk membaca entri tersebut:
+
+```tsx
+// Your code
+const content = useIntlayer("about-page");
+
+// After the build (simplified)
+import aboutPage from ".intlayer/dynamic_dictionary/about-page.mjs";
+
+const content = useDictionaryDynamic(aboutPage, "about-page");
+```
+
+Framework menentukan kapan loader dipanggil dan halaman dirender. Di sinilah pendekatannya berbeda.
+
+<Tabs>
+ <Tab label="Vite" value="vite">
+
+### Vite (aplikasi satu halaman)
+
+Berlaku untuk aplikasi React, Vue, Svelte, Solid, Preact, Lit, dan vanilla berbasis Vite.
+
+**1. Satu permintaan per bagian halaman.** Saat build, kamus tiap halaman yang dimuat secara lazy dikelompokkan menjadi satu chunk per locale. Kamus bersama masuk ke chunk utama atau chunk khusus halaman yang menggunakannya. Tidak ada halaman yang mengunduh konten halaman lain.
+
+```bash
+# Without grouping: one request per dictionary
+assets/about-page.en-a1b2.js
+assets/about-hero.en-c3d4.js
+assets/about-team.en-e5f6.js
+
+# With grouping: one request for the whole page
+assets/about.en-g7h8.js
+```
+
+**2. Unduhan dimulai bersama kode halaman.** Setiap entri kamus memuat locale pengunjung segera setelah dievaluasi:
+
+```js fileName="about-page.mjs (after the Intlayer build, simplified)"
+const content = { en: /* ... */, fr: /* ... */ };
+
+// Starts loading the current locale now, without blocking the module
+registerDictionaryPreload(import.meta.url, content);
+
+export default content;
+```
+
+**3. Router menunggu konten.** Intlayer membungkus `import()` aplikasi: memuat halaman juga memuat kamus dan baru menyelesaikan Promise setelah kamus berada di memori:
+
+```tsx
+// Your code
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+
+// After the build (simplified)
+const AboutPage = lazy(() =>
+  awaitDictionaryPreloads(
+    import("./pages/AboutPage"), // the page code
+    aboutPageDictionaryChunks // its dictionary chunks, per locale
+  )
+);
+```
+
+Chunk kamus diminta bersamaan dengan kode halaman. Halaman dirender saat keduanya siap, tanpa fallback. Jika router melakukan prefetch saat hover, kamus juga ikut diambil.
+
+**4. Halaman pertama di-preload dari HTML.** Intlayer menambahkan script kecil pada `index.html` yang mendeteksi locale dan memuat kamus awal secara paralel dengan JavaScript utama:
+
+```html fileName="dist/index.html (simplified)"
+<script>
+  // Resolves the locale (URL, cookie, browser language), then:
+  // <link rel="modulepreload" href="/assets/home.fr-k9l0.js">
+</script>
+<script type="module" src="/assets/index-m1n2.js"></script>
+```
+
+ </Tab>
+ <Tab label="TanStack Start" value="tanstack-start">
+
+### TanStack Start
+
+TanStack Start berbasis Vite dan mendapat optimasi yang sama dengan tab **Vite**: pengelompokan, unduhan bersama kode, dan `import()` yang menunggu kamus.
+
+TanStack Router memisahkan rute menjadi chunk tersendiri dan memuatnya lewat `import()`. Intlayer membungkus panggilan ini agar rute baru selesai dimuat setelah kamus siap:
+
+```tsx fileName="src/routes/{-$locale}/about.tsx"
+export const Route = createFileRoute("/{-$locale}/about")({
+  component: AboutPage,
+});
+
+const AboutPage = () => {
+  const content = useIntlayer("about-page"); // read synchronously, no Suspense
+  return <h1>{content.title}</h1>;
+};
+```
+
+```tsx fileName="Generated by the router, after the Intlayer build (simplified)"
+const AboutPage = lazyRouteComponent(() =>
+  awaitDictionaryPreloads(
+    import("./about.tsx?tsr-split=component"),
+    aboutRouteDictionaryChunks
+  )
+);
+```
+
+**Navigasi klien.** Dengan `defaultPreload: "intent"`, hover pada tautan memuat kode rute dan kamus lebih awal. Klik langsung menampilkan halaman.
+
+```tsx fileName="src/router.tsx"
+export const getRouter = () =>
+  createRouter({
+    routeTree,
+    defaultPreload: "intent", // preloads code and dictionaries on hover
+  });
+```
+
+**Pemuatan pertama.** Server merender halaman dengan teksnya. Router browser memuat chunk rute yang cocok sebelum hidrasi, dan chunk menunggu kamus. Hidrasi tidak menampilkan fallback. Browser tetap mengunduh kamus secara paralel dengan kode: konten hasil render server belum ditransfer ke klien.
+
+ </Tab>
+ <Tab label="Next.js" value="nextjs">
+
+### Next.js
+
+`withIntlayer` menyiapkan semuanya. Tidak perlu menambahkan apa pun pada komponen atau layout.
+
+```ts fileName="next.config.ts"
+import { withIntlayer } from "next-intlayer/server";
+
+export default withIntlayer({/* your config */});
+```
+
+**1. Navigasi klien.** Hanya pada bundle browser, Intlayer membuat setiap entri kamus menunggu locale saat ini sebelum selesai dimuat:
+
+```js fileName="about-page.mjs (browser bundle, simplified)"
+const content = { en: /* ... */, fr: /* ... */ };
+
+// The module finishes loading once the current locale is in memory
+await awaitDynamicEntry(content, "about-page");
+
+export default content;
+```
+
+Next.js menunggu modul halaman berikutnya sebelum menampilkannya, termasuk prefetch. Halaman dirender dengan teks, tanpa fallback. Prefetch `<Link>` mengunduh kamus sebelum klik.
+
+**2. Pemuatan pertama (transfer server ke klien).** Server membaca kamus komponen klien untuk menghasilkan HTML. Intlayer mengirimkannya dalam aliran HTML agar browser tidak mengunduh ulang:
+
+1. Saat render server, Intlayer mencatat kamus dinamis yang dibaca komponen klien untuk locale saat ini.
+2. Menuliskannya dalam script inline kecil sebelum markup yang menggunakannya.
+3. Di browser, komponen membaca konten dari script. Hidrasi dimulai tanpa permintaan kamus.
+
+```html fileName="HTML sent by the server (simplified)"
+<script>
+  (self.__INTLAYER_DICTIONARIES__ ||= []).push({
+    "about-page.fr": { title: "À propos", description: "..." },
+  });
+</script>
+<h1>À propos</h1>
+```
+
+Script hanya berisi konten yang benar-benar dibaca halaman pada locale saat ini. Kamus komponen server tidak disertakan karena teksnya sudah ada di HTML. Yang dihemat adalah permintaan, bukan byte.
+
+> Pada Next.js 14 dan 15, optimasi ini memerlukan webpack. Turbopack mendukung aturan khusus browser yang digunakan Intlayer mulai Next.js 16.
+
+ </Tab>
+</Tabs>
+
+## Dukungan framework
+
+| Framework                                                  | Pengelompokan | Unduhan awal | Navigasi tanpa fallback | Transfer server ke klien |
+| :--------------------------------------------------------- | :-----------: | :----------: | :---------------------: | :----------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |      ✅       |      ✅      |           ✅            |            ➖            |
+| **TanStack Start**                                         |      ✅       |      ✅      |           ✅            |            ❌            |
+| **Next.js 16** (Turbopack dan webpack)                     |      ➖       |      ✅      |           ✅            |            ✅            |
+| **Next.js 14 dan 15** (webpack)                            |      ➖       |      ✅      |           ✅            |            ✅            |
+| **Next.js 14 dan 15** (Turbopack)                          |      ➖       |      ❌      |           ❌            |            ❌            |
+
+- ➖: tidak berlaku. SPA Vite tidak memiliki render server, sedangkan Next.js mengelompokkan chunk sendiri.
+- Framework server Vite lainnya (Nuxt, SvelteKit, SolidStart) mendapat optimasi navigasi klien yang sama. Seperti TanStack Start, hidrasinya masih mengunduh kamus yang sudah digunakan server.
+
+## Hasil pengukuran
+
+Diukur pada build produksi dengan latensi jaringan 50 ms:
+
+| Skenario                        | Sebelum                          | Sesudah                   |
+| :------------------------------ | :------------------------------- | :------------------------ |
+| Next.js 16, navigasi klien      | 307 ms, dengan fallback          | 4–10 ms, tanpa fallback   |
+| Next.js 16, hidrasi halaman SSR | ~345 ms, dengan permintaan kamus | ~262 ms, tanpa permintaan |
+| SPA Vite, navigasi klien        | 361 ms, dengan fallback          | 58 ms, tanpa fallback     |
+
+Biaya runtime sekitar **100 hingga 170 byte** JavaScript per halaman dalam mode dinamis dan **nol** dalam mode statis.
+
+## Pergantian locale
+
+Saat pengunjung mengganti locale, Intlayer mengunduh kamus locale baru untuk halaman saat ini, satu permintaan per bagian, lalu memperbarui teks.
+
+Locale lain tidak di-preload. Kebanyakan pengunjung tidak pernah mengganti bahasa. Memuat semuanya akan menghapus manfaat utama mode dinamis: hanya mengunduh locale pengunjung.
+
+Pada Next.js, konten locale sebelumnya tetap ada di HTML, tetapi tidak ditampilkan setelah pergantian. Kamus disimpan menurut key **dan** locale (`about-page.fr`, `about-page.es`), sehingga komponen berbahasa Spanyol hanya membaca konten Spanyol.
+
+## Praktik terbaik
+
+- **Kelompokkan per bagian halaman, bukan komponen kecil.** Satu kamus per bagian (header, tabel harga, FAQ) mengurangi permintaan dan menghasilkan chunk yang bermakna. File `.content` dengan key sama digabungkan.
+- **Pertahankan konten kecil yang umum dalam mode statis.** Navigasi dan footer bersama tidak banyak mendapat manfaat dari mode dinamis. Gunakan `importMode: 'static'` untuk itu dan `'dynamic'` untuk konten panjang atau banyak locale.
+- **Izinkan router melakukan prefetch.** Prefetch saat hover atau saat terlihat juga mengunduh kamus, sehingga klik langsung merender.
+- **Periksa tab jaringan.** Pada produksi, chunk kamus harus diunduh bersama JavaScript saat navigasi. Halaman Next.js hasil render server harus terhidrasi tanpa permintaan kamus.
+
+## FAQ
+
+<FAQ>
+
+<Question title="Perlukah mengubah kode atau konfigurasi?">
+
+Tidak. Tetap panggil `useIntlayer` dari package yang sama. Pada Next.js cukup bungkus konfigurasi dengan `withIntlayer` untuk memasang semua yang dijelaskan.
+
+</Question>
+<Question title="Apakah berlaku saat pengembangan?">
+
+Tidak. Optimasi berlaku pada build produksi. Dalam pengembangan, kamus dimuat sesuai permintaan agar rebuild tetap cepat.
+
+</Question>
+<Question title="Apakah transfer server ke klien memperbesar HTML?">
+
+Sedikit, sebesar konten yang tetap harus diunduh browser. Hanya kamus dinamis locale saat ini yang dibaca komponen klien saat render server yang disertakan. Kamus komponen server Next.js tidak disertakan karena teksnya sudah di HTML.
+
+</Question>
+<Question title="Apakah sama dengan `getStaticProps`?">
+
+Prinsipnya sama: server menyerahkan data yang digunakan ke browser agar tidak diambil ulang. Namun Anda tidak perlu menulis kode. Intlayer mendeteksi kamus yang dibaca saat render dan hanya mengirimkannya.
+
+</Question>
+<Question title="Apakah membantu mode statis?">
+
+Mode statis tidak membutuhkannya: konten sudah berada di JavaScript komponen, tanpa penantian. Optimasi membuat mode dinamis tampil seperti mode statis sambil mempertahankan unduhan yang lebih kecil.
+
+</Question>
+
+</FAQ>

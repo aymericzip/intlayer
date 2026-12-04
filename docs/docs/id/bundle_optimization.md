@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Menambahkan tautan optimasi pemuatan pada bagian mode dinamis"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` dan `minify` kini bekerja di Next.js melalui `@intlayer/swc`, tidak perlu `babel.config.js`"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> Pada build produksi, Intlayer memulai unduhan lebih awal dan menunggunya selesai sebelum menampilkan halaman. Jadi, mode dinamis dirender tanpa fallback pemuatan. Lihat [Optimasi Pemuatan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/load_optimization.md).
 
 > Catatan: Apabila `importMode: 'dynamic'` diaplikasikan pada 100 tempat penggunaan `useIntlayer` di sebuah halamannya secara terpisah, hal itu dapat menimbulkan "waterfall" di mana browser memicu 100 pendistribusian network secara parsial. Solusinya, Anda dapat mengelompokkan panggilan dictionary itu di bawah satu nama (dengan me-mergenya jadi satu kelompok besar) ketimbang membaginya menjadi objek komponen terkecil demi keseimbangan loading time Anda.
 

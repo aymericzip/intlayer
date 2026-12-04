@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "Tên luôn bắt đầu bằng chữ hoa để máy chủ và trình duyệt hiển thị cùng một văn bản"
   - version: 7.5.0

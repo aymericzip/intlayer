@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "サーバーとブラウザーで同じテキストを表示するため、名前の先頭を常に大文字にする"
   - version: 7.5.0

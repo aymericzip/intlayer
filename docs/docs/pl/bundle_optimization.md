@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-03
 priority: 8
 title: Optymalizacja Rozmiaru Paczki i Wydajności i18n
 description: Zmniejsz rozmiar paczki swojej aplikacji, optymalizując treści umiędzynarodowienia (i18n). Dowiedz się, jak wykorzystać tree shaking i leniwe ładowanie (lazy loading) dla słowników dzięki Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link do optymalizacji ładowania w sekcji trybu dynamicznego"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` i `minify` działają teraz w Next.js poprzez `@intlayer/swc`, plik `babel.config.js` nie jest wymagany"
@@ -497,6 +500,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> W buildach produkcyjnych Intlayer rozpoczyna pobieranie wcześniej i czeka na jego zakończenie przed pokazaniem strony. Dzięki temu tryb dynamiczny renderuje bez fallbacku ładowania. Zobacz [Optymalizacja ładowania](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/load_optimization.md).
 
 > Mając na karku włączone systemowe rozwiązanie ukierunkowane opcją pod `importMode: 'dynamic'`, pamiętaj, że na jednej powiązanej karcie strony mającej np. ok 100 powiązanych żądań typu odniesieniowego i wzywających formułę `useIntlayer` strona posiłkująca się wybranym standardem wyleje żale w liczbie dokładnie tych samych 100 wywołań. Reaguj zawczasu. Postaraj się sprytnie redukować poszczególne tablice plikami np. ograniczając je w jedną, spójniejszą formułę typu podzbioru dla np. mniejszych wycinków danej strony. Istnieje opcja dodania atutów w postać nadpisywanych wycinków operujących nad tym samym imieniem, które w późniejszym etapie łączą wywołania w postać i strukturę połączonego spoiwa.
 

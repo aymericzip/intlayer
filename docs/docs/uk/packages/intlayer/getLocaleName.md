@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "Назва завжди починається з великої літери, щоб сервер і браузер відображали однаковий текст"
   - version: 7.5.0

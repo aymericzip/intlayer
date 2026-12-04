@@ -20,7 +20,7 @@ slugs:
   - intlayer
   - getLocaleName
 history:
-  - version: 9.9.6
+  - version: 9.10.0
     date: 2026-12-01
     changes: "서버와 브라우저가 같은 텍스트를 렌더링하도록 이름이 항상 대문자로 시작"
   - version: 7.5.0

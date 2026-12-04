@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-03
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "הוספת קישור למסמך אופטימיזציית הטעינה בסעיף המצב הדינמי"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` ו-`minify` פועלים כעת ב-Next.js דרך `@intlayer/swc`, ללא צורך ב-`babel.config.js`"
@@ -498,6 +501,8 @@ const content = useDictionaryAsync({
     ),
 });
 ```
+
+> ב-builds של production, Intlayer מתחיל את ההורדות מוקדם וממתין לסיומן לפני הצגת הדף. כך המצב הדינמי מרונדר ללא fallback של טעינה. ראו [אופטימיזציית טעינה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/load_optimization.md).
 
 > בעת שימוש ב-`importMode: 'dynamic'`, אם יש לכם 100 רכיבים המשתמשים ב-`useIntlayer` בדף בודד, הדפדפן ינסה לבצע 100 שליפות נפרדות. כדי להימנע מ"מפל" (waterfall) בקשות זה, קבצו תוכן לפחות קובצי `.content` (למשל מילון אחד לכל סקשן בדף) במקום מילון לכל רכיב אטומי. ניתן גם להשתמש במספר קובצי `.content` המשתמשים באותו המפתח. Intlayer ימזג אותם למילון בודד.
 
