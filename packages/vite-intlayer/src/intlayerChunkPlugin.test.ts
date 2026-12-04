@@ -494,6 +494,95 @@ describe('boundary dominance', () => {
     ).toBe('shared');
   });
 
+  it('keeps the dominators of a route chunk that import()s itself', () => {
+    // TanStack Router's `?tsr-split=component` chunk lazily imports itself.
+    const SPLIT_ROUTE = '/app/src/routes/index.tsx?tsr-split=component';
+    const NESTED_PANEL = '/app/src/routes/index/panel.tsx';
+    const selfImportContext = createContext({
+      [BOOTSTRAP]: { isEntry: true },
+      [MAIN]: { dynamicImporters: [BOOTSTRAP] },
+      [ROUTER]: { importers: [MAIN] },
+      [SPLIT_ROUTE]: { dynamicImporters: [ROUTER, SPLIT_ROUTE] },
+      [NESTED_PANEL]: { dynamicImporters: [SPLIT_ROUTE] },
+    });
+    const dominatorCache = new Map();
+
+    expect(
+      [
+        ...resolveBoundaryDominators(
+          NESTED_PANEL,
+          selfImportContext,
+          dominatorCache
+        ),
+      ].sort()
+    ).toEqual([BOOTSTRAP, MAIN, SPLIT_ROUTE].sort());
+    expect(
+      [
+        ...resolveBoundaryDominators(
+          SPLIT_ROUTE,
+          selfImportContext,
+          dominatorCache
+        ),
+      ].sort()
+    ).toEqual([BOOTSTRAP, MAIN]);
+    expect(
+      resolveDictionaryGroupScope(
+        [MAIN, SPLIT_ROUTE],
+        selfImportContext,
+        dominatorCache
+      )
+    ).toEqual({ kind: 'boundary', scope: toBoundaryName(MAIN) });
+  });
+
+  it('only ever groups a dictionary with a boundary that reaches it', () => {
+    // Zero leakage: a page downloads a dictionary only with code that reads it.
+    let seed = 7;
+    const random = () =>
+      (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
+    const boundaryIds = Array.from(
+      { length: 60 },
+      (_, index) => `/app/src/b${index}.tsx`
+    );
+    const graph: Record<string, Partial<ModuleGraphNode>> = {
+      [boundaryIds[0]!]: { isEntry: true },
+    };
+
+    for (const [index, boundaryId] of boundaryIds.entries()) {
+      if (index === 0) continue;
+      const parentIds = new Set([boundaryIds[Math.floor(random() * index)]!]);
+      // Back edges and self-imports make cycles.
+      if (random() < 0.2)
+        parentIds.add(boundaryIds[Math.floor(random() * 60)]!);
+      if (random() < 0.1) parentIds.add(boundaryId);
+      graph[boundaryId] = { dynamicImporters: [...parentIds] };
+    }
+
+    const randomContext = createContext(graph);
+    const dominatorCache = new Map();
+
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const reachingBoundaries = [
+        ...new Set(
+          Array.from(
+            { length: 1 + Math.floor(random() * 5) },
+            () => boundaryIds[Math.floor(random() * 60)]!
+          )
+        ),
+      ].sort();
+      const groupScope = resolveDictionaryGroupScope(
+        reachingBoundaries,
+        randomContext,
+        dominatorCache
+      );
+
+      if (groupScope?.kind !== 'shared') {
+        expect(reachingBoundaries.map(toBoundaryName)).toContain(
+          groupScope?.scope
+        );
+      }
+    }
+  });
+
   it('terminates on an import() cycle between boundaries', () => {
     const cyclicContext = createContext({
       '/app/src/a.tsx': { dynamicImporters: ['/app/src/b.tsx'] },

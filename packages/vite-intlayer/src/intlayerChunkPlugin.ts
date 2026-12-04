@@ -235,17 +235,46 @@ const climbToBoundaries = (
 /** Memoized boundary dominators, shared across one build's chunking calls. */
 export type BoundaryDominatorCache = Map<string, ReadonlySet<string>>;
 
+/** Per-build facts kept beside a {@link BoundaryDominatorCache}. */
+type BoundaryGraphMemo = {
+  /** Parent boundaries: `climbToBoundaries` must run once per boundary. */
+  parentsByBoundary: Map<string, string[]>;
+  /** Cached boundaries no graph root reaches (cached with no dominator). */
+  unreachableBoundaries: Set<string>;
+};
+
+const boundaryGraphMemos = new WeakMap<
+  BoundaryDominatorCache,
+  BoundaryGraphMemo
+>();
+
+const getBoundaryGraphMemo = (
+  cache: BoundaryDominatorCache
+): BoundaryGraphMemo => {
+  let memo = boundaryGraphMemos.get(cache);
+
+  if (!memo) {
+    memo = { parentsByBoundary: new Map(), unreachableBoundaries: new Set() };
+    boundaryGraphMemos.set(cache, memo);
+  }
+
+  return memo;
+};
+
 /**
  * Boundaries that are always loaded before the given boundary: every chain of
  * `import()` leading to it passes through each of them.
  *
- * Computed as the intersection, over the boundaries whose closure `import()`s
- * it, of that parent plus the parent's own dominators. A cycle resolves to no
- * dominator, which only means fewer groups are merged.
+ * Solved as the classic iterative dominator fixpoint over the boundary's
+ * uncached ancestors, cached ones being fixed inputs, so `import()` cycles,
+ * including a chunk importing itself as TanStack Router's split routes do,
+ * leave the result exact. A boundary no graph root reaches gets no dominator,
+ * which only means fewer groups are merged. Every ancestor solved on the way
+ * is cached.
  *
  * @param boundaryId - Boundary module id.
  * @param context - Module graph accessor.
- * @param cache - Per-build memo; also marks boundaries being computed.
+ * @param cache - Per-build memo.
  */
 export const resolveBoundaryDominators = (
   boundaryId: string,
@@ -255,36 +284,106 @@ export const resolveBoundaryDominators = (
   const cachedDominators = cache.get(boundaryId);
   if (cachedDominators) return cachedDominators;
 
-  // Placeholder while computing, so a cycle terminates with no dominator.
-  const noDominators: ReadonlySet<string> = new Set();
-  cache.set(boundaryId, noDominators);
+  const memo = getBoundaryGraphMemo(cache);
 
-  const node = context.getModuleInfo(boundaryId);
-  if (!node || node.isEntry || node.dynamicImporters.length === 0) {
-    return noDominators;
+  const getParents = (currentId: string): string[] => {
+    const knownParents = memo.parentsByBoundary.get(currentId);
+    if (knownParents) return knownParents;
+
+    const node = context.getModuleInfo(currentId);
+    // An entry, or a module never `import()`ed, is a graph root.
+    const parentIds =
+      !node || node.isEntry || node.dynamicImporters.length === 0
+        ? []
+        : climbToBoundaries(node.dynamicImporters, context);
+    memo.parentsByBoundary.set(currentId, parentIds);
+
+    return parentIds;
+  };
+
+  // Uncached ancestors to solve; the walk stops at cached ones.
+  const unsolvedIds: string[] = [];
+  const visitedIds = new Set<string>([boundaryId]);
+  const pendingIds = [boundaryId];
+
+  while (pendingIds.length > 0) {
+    const currentId = pendingIds.pop() as string;
+    unsolvedIds.push(currentId);
+
+    for (const parentId of getParents(currentId)) {
+      if (visitedIds.has(parentId) || cache.has(parentId)) continue;
+      visitedIds.add(parentId);
+      pendingIds.push(parentId);
+    }
   }
 
-  const parentBoundaries = climbToBoundaries(node.dynamicImporters, context);
-  const parentChains = parentBoundaries.map(
-    (parentId) =>
-      new Set<string>([
-        parentId,
-        ...resolveBoundaryDominators(parentId, context, cache),
-      ])
-  );
-  const [firstChain, ...otherChains] = parentChains;
-  const dominators = new Set<string>(
-    [...(firstChain ?? [])].filter((dominatorId) =>
-      otherChains.every((parentChain) => parentChain.has(dominatorId))
-    )
-  );
+  // Dominators including the boundary itself; `null` is the universal set,
+  // the value of a boundary no root has reached yet.
+  const dominatorsByBoundary = new Map<string, Set<string> | null>();
 
-  // A cycle back to itself must not make a boundary its own dominator.
-  dominators.delete(boundaryId);
-  const resolvedDominators: ReadonlySet<string> = dominators;
-  cache.set(boundaryId, resolvedDominators);
+  const getDominators = (ancestorId: string): Set<string> | null => {
+    if (dominatorsByBoundary.has(ancestorId)) {
+      return dominatorsByBoundary.get(ancestorId) ?? null;
+    }
+    if (memo.unreachableBoundaries.has(ancestorId)) return null;
 
-  return resolvedDominators;
+    return new Set([ancestorId, ...(cache.get(ancestorId) ?? [])]);
+  };
+
+  for (const ancestorId of unsolvedIds) {
+    dominatorsByBoundary.set(
+      ancestorId,
+      getParents(ancestorId).length === 0 ? new Set([ancestorId]) : null
+    );
+  }
+
+  let hasChanged = true;
+
+  while (hasChanged) {
+    hasChanged = false;
+
+    for (const ancestorId of unsolvedIds) {
+      const parentIds = getParents(ancestorId);
+      if (parentIds.length === 0) continue;
+
+      // Intersection over the reached parents; unreached ones are universal.
+      const [firstReached, ...otherReached] = parentIds
+        .map(getDominators)
+        .filter((dominators): dominators is Set<string> => dominators !== null);
+
+      if (!firstReached) continue;
+
+      const commonDominators = new Set<string>([ancestorId]);
+
+      for (const dominatorId of firstReached) {
+        if (otherReached.every((dominators) => dominators.has(dominatorId))) {
+          commonDominators.add(dominatorId);
+        }
+      }
+
+      const previousDominators = dominatorsByBoundary.get(ancestorId);
+
+      // Values only shrink once set, so a size change is a change.
+      if (
+        !previousDominators ||
+        previousDominators.size !== commonDominators.size
+      ) {
+        dominatorsByBoundary.set(ancestorId, commonDominators);
+        hasChanged = true;
+      }
+    }
+  }
+
+  for (const ancestorId of unsolvedIds) {
+    const dominators = dominatorsByBoundary.get(ancestorId);
+    const strictDominators = new Set(dominators ?? []);
+    strictDominators.delete(ancestorId);
+
+    if (!dominators) memo.unreachableBoundaries.add(ancestorId);
+    cache.set(ancestorId, strictDominators);
+  }
+
+  return cache.get(boundaryId) ?? new Set();
 };
 
 /** How a dictionary's group was chosen, for the build summary. */
