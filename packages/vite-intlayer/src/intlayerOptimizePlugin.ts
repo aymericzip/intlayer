@@ -42,7 +42,10 @@ import {
   registerCompilerDictionaryOwners,
   resolveFieldRenameMap,
 } from './intlayerCompiledUsagePlugin';
-import { intlayerVueAsyncPlugin } from './intlayerVueAsyncPlugin';
+import {
+  getAwaitedVueDictionaryKeys,
+  intlayerVueAsyncPlugin,
+} from './intlayerVueAsyncPlugin';
 
 // Plugin
 
@@ -81,6 +84,9 @@ export const intlayerOptimize = async (
 
     const importMode =
       intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+    // Mirrors the condition under which `intlayerVueAsyncPlugin` awaits calls
+    const isVueAwaitInjected =
+      importMode === 'dynamic' || importMode === 'fetch';
 
     const {
       dictionariesDir,
@@ -205,6 +211,16 @@ export const intlayerOptimize = async (
               // For Vue/Svelte SFCs, the usage analyzer expects the raw script
               // content. `analyzeFieldUsageInFile` handles block extraction
               // internally via `extractScriptBlocks`.
+              if (isVueAwaitInjected && sourceFilePath.endsWith('.vue')) {
+                for (const dictionaryKey of getAwaitedVueDictionaryKeys(
+                  sourceCode
+                )) {
+                  pruneContext.dictionariesSkippingFieldRename.add(
+                    dictionaryKey
+                  );
+                }
+              }
+
               try {
                 await analyzeFieldUsageInFile(
                   sourceFilePath,

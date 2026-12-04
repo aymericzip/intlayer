@@ -45,11 +45,13 @@ const transform = (
   moduleId: string,
   options?: { ssr?: boolean }
 ): Promise<{ code: string } | null> => {
-  const handler = plugin.transform as unknown as (
-    code: string,
-    id: string,
-    options?: { ssr?: boolean }
-  ) => Promise<{ code: string } | null>;
+  const { handler } = plugin.transform as unknown as {
+    handler: (
+      code: string,
+      id: string,
+      options?: { ssr?: boolean }
+    ) => Promise<{ code: string } | null>;
+  };
 
   return handler.call(
     {
@@ -224,6 +226,14 @@ describe('intlayerAwaitPreloads', () => {
         )
       )?.code
     ).toContain(`${AWAIT_PRELOADS_IDENTIFIER}(import('./Page'), "`);
+  });
+
+  it('transforms after framework compilers, whatever the plugin order', () => {
+    const plugin = intlayerAwaitPreloads(createConfig('dynamic'));
+
+    // A `.svelte` / `.vue` source only holds parsable `import()`s once its
+    // compiler, declared after `intlayer()` in most apps, has run.
+    expect((plugin.transform as { order?: string }).order).toBe('post');
   });
 
   it('leaves the server build alone', async () => {

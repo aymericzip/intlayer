@@ -299,6 +299,35 @@ fn package_without_dynamic_helper_stays_static_in_dynamic_mode() {
 }
 
 #[test]
+fn package_without_dynamic_helper_ignores_a_dynamic_dictionary_override() {
+    // The build maps every dictionary to the global mode, so a dynamic project
+    // overrides each key to `dynamic`: a package whose `useDictionary` cannot
+    // read a loader map must still import the bundled dictionary.
+    let mut cfg = get_config("dynamic");
+    cfg.dictionary_mode_map = Some(
+        [("about".to_string(), "dynamic".to_string())]
+            .into_iter()
+            .collect(),
+    );
+
+    assert_transform(
+        |_| TestFolder {
+            cfg: cfg.clone(),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "intlayer";
+        const c = useIntlayer("about");
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { useDictionary as useIntlayer } from "intlayer";
+        const c = useIntlayer(_5sczV2UpZbQ);
+        "#,
+    );
+}
+
+#[test]
 fn import_declared_after_the_call_still_drives_the_helper_choice() {
     // The helper family is resolved by the pre-pass, so a call preceding its
     // own import declaration is rewritten exactly like one following it.

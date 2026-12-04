@@ -390,51 +390,55 @@ export const intlayerAwaitPreloads = (
         ? buildDictionaryPreloadRuntime(getPreloadModuleId())
         : null,
 
-    // Normal order: TypeScript and JSX are already stripped, and route
-    // splitting plugins (TanStack Router) have already emitted their imports.
-    async transform(code, moduleId, options) {
-      if (options?.ssr || moduleId.startsWith('\0')) return null;
-      if (!DYNAMIC_IMPORT_HINT.test(code)) return null;
+    // Post order: framework compilers (Svelte, Vue, Solid) and route splitting
+    // plugins (TanStack Router) have emitted plain JavaScript by now, whatever
+    // the plugin order the application declares.
+    transform: {
+      order: 'post',
+      async handler(code, moduleId, options) {
+        if (options?.ssr || moduleId.startsWith('\0')) return null;
+        if (!DYNAMIC_IMPORT_HINT.test(code)) return null;
 
-      const posixId = toPosixModuleId(moduleId);
-      if (posixId.includes('/node_modules/')) return null;
-      if (
-        intlayerDirectories.some((directory) => posixId.startsWith(directory))
-      ) {
-        return null;
-      }
-
-      if (!getHasDynamicDictionaries()) return null;
-
-      let program: unknown;
-      try {
-        program = this.parse(code);
-      } catch {
-        return null;
-      }
-
-      const markersByStart = new Map<number, string>();
-
-      for (const importExpression of collectImportExpressions(program)) {
-        const specifier = getStaticImportSpecifier(importExpression);
-        if (!specifier) continue;
-
-        const resolved = await this.resolve(specifier, moduleId);
-        if (!resolved || resolved.external) continue;
-
-        let targetIndex = targetIndexById.get(resolved.id);
-        if (targetIndex === undefined) {
-          targetIndex = targetIds.push(resolved.id) - 1;
-          targetIndexById.set(resolved.id, targetIndex);
+        const posixId = toPosixModuleId(moduleId);
+        if (posixId.includes('/node_modules/')) return null;
+        if (
+          intlayerDirectories.some((directory) => posixId.startsWith(directory))
+        ) {
+          return null;
         }
 
-        markersByStart.set(
-          importExpression.start,
-          `${DICTIONARY_CHUNKS_MARKER_PREFIX}${targetIndex}`
-        );
-      }
+        if (!getHasDynamicDictionaries()) return null;
 
-      return wrapDynamicImports(code, program, moduleId, markersByStart);
+        let program: unknown;
+        try {
+          program = this.parse(code);
+        } catch {
+          return null;
+        }
+
+        const markersByStart = new Map<number, string>();
+
+        for (const importExpression of collectImportExpressions(program)) {
+          const specifier = getStaticImportSpecifier(importExpression);
+          if (!specifier) continue;
+
+          const resolved = await this.resolve(specifier, moduleId);
+          if (!resolved || resolved.external) continue;
+
+          let targetIndex = targetIndexById.get(resolved.id);
+          if (targetIndex === undefined) {
+            targetIndex = targetIds.push(resolved.id) - 1;
+            targetIndexById.set(resolved.id, targetIndex);
+          }
+
+          markersByStart.set(
+            importExpression.start,
+            `${DICTIONARY_CHUNKS_MARKER_PREFIX}${targetIndex}`
+          );
+        }
+
+        return wrapDynamicImports(code, program, moduleId, markersByStart);
+      },
     },
 
     /**

@@ -600,6 +600,23 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
     });
 
+    it('should keep the bundled dictionary for a package without a dynamic helper', () => {
+      const code = `
+        import { useIntlayer } from "astro-intlayer";
+        const content = useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic', dictionaryModeMap: { app: 'dynamic' } },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import _dicHash2 from "../.intlayer/dictionaries/app.json" with { type: "json" };'
+      );
+      expect(output).toContain('const content = useIntlayer(_dicHash2);');
+      expect(output).not.toContain('dynamic_dictionaries');
+    });
+
     it('should leave a non-static key untouched', () => {
       const code = `
         import { getIntlayerAsync } from "intlayer";

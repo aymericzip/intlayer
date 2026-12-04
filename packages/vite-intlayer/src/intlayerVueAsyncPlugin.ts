@@ -2,6 +2,18 @@ import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { PluginOption } from 'vite';
 
+/** The `useIntlayer('key')` calls the plugin prefixes with `await`. */
+const AWAITED_CALL_REGEX = /(?:\s+|=\s*)useIntlayer\s*\(\s*(['"`])([^'"`]+)\1/g;
+
+/**
+ * Dictionary keys a `.vue` source reads through a `useIntlayer` call this
+ * plugin awaits. Vue compiles that `await` into `withAsyncContext(...)`, which
+ * hides the destructuring from the field-rename pass: these dictionaries must
+ * keep their field names, or the minified chunk no longer matches the reads.
+ */
+export const getAwaitedVueDictionaryKeys = (code: string): string[] =>
+  Array.from(code.matchAll(AWAITED_CALL_REGEX), (match) => match[2]!);
+
 export const intlayerVueAsyncPlugin = (
   configuration: IntlayerConfig,
   filesList: string[]

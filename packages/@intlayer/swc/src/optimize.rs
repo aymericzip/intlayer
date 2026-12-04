@@ -126,11 +126,10 @@ impl<'a> TransformVisitor<'a> {
         } else if uses_dynamic_helpers {
             dictionary_override.unwrap_or(self.import_mode)
         } else {
-            // A per-dictionary override still wins when the caller's package
-            // stayed on the static helper.
-            dictionary_override
-                .filter(|kind| kind.is_dynamic_helper())
-                .unwrap_or(ImportKind::Static)
+            // A dynamic override already makes a dynamic package use the
+            // dynamic helpers, so only a package without `useDictionaryDynamic`
+            // gets here: its `useDictionary` cannot read a loader map.
+            ImportKind::Static
         };
 
         let ident = self

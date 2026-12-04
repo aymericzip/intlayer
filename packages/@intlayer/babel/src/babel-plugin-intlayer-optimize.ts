@@ -910,16 +910,12 @@ const optimizeBabelPlugin = (babel: {
               } else if (importMode === 'dynamic' || importMode === 'fetch') {
                 perCallMode = importMode;
               }
-            } else if (isUseIntlayer && helperPlan === 'static') {
-              // The global mode is static, but a per-dictionary override can
-              // still force dynamic/fetch for this specific call.
-              if (
-                dictionaryOverrideMode === 'dynamic' ||
-                dictionaryOverrideMode === 'fetch'
-              ) {
-                perCallMode = dictionaryOverrideMode;
-              }
             }
+            // A `static` plan keeps the bundled dictionary even when the
+            // dictionary is dynamic: a dynamic override would already have made
+            // a dynamic package's plan `dynamic`, so only packages without a
+            // `useDictionaryDynamic` (astro-intlayer, remix-intlayer) get here,
+            // and their `useDictionary` cannot read a loader map.
 
             const ident = imports.identFor(key, perCallMode);
 
