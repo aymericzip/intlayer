@@ -206,6 +206,10 @@ const TECHNICAL_KEYS = new Set<string>([
   'toolName',
   'toolDescription',
   'toolParamDescription',
+  // Discriminants of tagged unions (`{ _tag: 'Success' }`)
+  '_tag',
+  '__typename',
+  'kind',
   // SVG props, reached through compiled `jsx('svg', { … })` calls
   'viewBox',
   'd',
@@ -407,6 +411,23 @@ const isTechnicalPropertyValue = (path: NodePath): boolean => {
     )
   );
 };
+
+/**
+ * Whether `path` is part of a TypeScript type or enum (`{ _tag: 'Success' }`
+ * as a type, `enum Outcome { Done = 'done' }`): rewriting it with a content
+ * read is not valid code, and its value is a type-level constant.
+ */
+const isInsideTypeScriptDeclaration = (path: NodePath): boolean =>
+  Boolean(
+    path.findParent(
+      (ancestor) =>
+        ancestor.isTSLiteralType() ||
+        ancestor.isTSEnumMember() ||
+        ancestor.isTSModuleDeclaration() ||
+        ancestor.isTSImportType() ||
+        ancestor.isTSExternalModuleReference()
+    )
+  );
 
 /** Class-name builders whose string arguments are CSS classes, at any depth. */
 const CLASS_NAME_BUILDER_FUNCTIONS = new Set<string>([
@@ -1125,6 +1146,8 @@ export const extractBabelContentForComponents = (
 
       if (parent.isJSXAttribute()) return;
 
+      if (isInsideTypeScriptDeclaration(path)) return;
+
       if (isNonTranslatableJsxAttributeValue(path, attributeOptions)) return;
 
       if (isInsideClassNameBuilderCall(path)) return;
@@ -1175,6 +1198,8 @@ export const extractBabelContentForComponents = (
     TemplateLiteral(path) {
       if (handledNodes.has(path.node)) return;
       if (isIgnoredPath(path)) return;
+
+      if (isInsideTypeScriptDeclaration(path)) return;
 
       if (isNonTranslatableJsxAttributeValue(path, attributeOptions)) return;
 

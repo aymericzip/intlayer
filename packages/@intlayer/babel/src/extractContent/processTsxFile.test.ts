@@ -580,3 +580,50 @@ const LABELS = {
     expect(code).toContain('get second() { return content().secondLabel; }');
   });
 });
+
+describe('processTsxFile – TypeScript types', () => {
+  const toastLogic = `
+export type ToastDecision =
+  | { readonly _tag: "Success" }
+  | { readonly _tag: "Invalid configuration"; readonly message: string };
+
+export enum Outcome {
+  Done = "Finished successfully",
+}
+
+export const getToastTitle = (decision: ToastDecision): string =>
+  decision._tag === "Success" ? "Keybindings updated" : "Invalid keybindings";
+`;
+
+  it('leaves string literals in type positions and enum members untouched', () => {
+    const { code, content } = transform(toastLogic, {
+      fileName: 'toast.logic.ts',
+    });
+
+    expect(code).toContain('readonly _tag: "Success" }');
+    expect(code).toContain('readonly _tag: "Invalid configuration";');
+    expect(code).toContain('Done = "Finished successfully"');
+    expect(Object.values(content).flatMap(Object.values)).toEqual([
+      'Keybindings updated',
+      'Invalid keybindings',
+    ]);
+  });
+
+  it('keeps discriminant `_tag` values of object literals', () => {
+    const { code } = transform(
+      `
+export const readResult = () => {
+  try {
+    return { _tag: "Success", title: "Ready to go" };
+  } catch (cause) {
+    return { _tag: "Failure", cause };
+  }
+};
+`,
+      { fileName: 'result.ts' }
+    );
+
+    expect(code).toContain('_tag: "Success"');
+    expect(code).toContain('_tag: "Failure"');
+  });
+});
