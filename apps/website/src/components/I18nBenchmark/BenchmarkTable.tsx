@@ -29,7 +29,7 @@ export const BenchmarkTable: FC<BenchmarkTableProps> = ({
       </thead>
       <tbody>
         {data.map((item) => (
-          <tr key={item.libId}>
+          <tr key={`${item.libId}-${item.label}`}>
             <td className="flex items-center gap-2 px-4 py-2">
               <LibLogo id={item.libId} className="h-4 w-auto max-w-15" />
               <span className="font-medium text-neutral-800 dark:text-neutral-200">

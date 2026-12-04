@@ -1,3 +1,4 @@
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
 import { CodeBlock } from '@intlayer/design-system/ide';
@@ -21,11 +22,19 @@ import { AdaptiveSwitchSelector } from './AdaptiveSwitchSelector';
 import {
   BENCHMARK_CATEGORIES,
   fetchBenchmarkData,
+  fetchBenchmarkHistoryIndex,
+  fetchLibraryTimeline,
+  getBenchmarkHistoryUrl,
   getBenchmarkReportUrl,
 } from './benchmarkData';
 import { BENCHMARK_METRICS, type MetricId } from './benchmarkMetrics';
 import { BenchmarkTable } from './BenchmarkTable';
-import { buildChartData, buildLibraries } from './benchmarkUtils';
+import {
+  buildChartData,
+  buildLibraries,
+  buildVersionChartData,
+  buildVersionedLibraries,
+} from './benchmarkUtils';
 import { ChartComponent } from './ChartComponent';
 import type { BenchmarkCategory, FrameworkKey } from './constants';
 import { FrameworkSelector } from './FrameworkSelector';
@@ -34,6 +43,9 @@ import { LibCard } from './LibCard';
 export type { FrameworkKey };
 
 type RenderMode = 'graph' | 'table' | 'json';
+
+/** Libraries side by side, or the releases of one library. */
+type CompareMode = 'libraries' | 'versions';
 
 const BENCHMARK_STALE_TIME_MS = 60 * 60 * 1000;
 
@@ -89,6 +101,35 @@ type I18nBenchmarkProps = {
   packages?: readonly string[];
 };
 
+const LibGrid: FC<{ children: ReactNode }> = ({ children }) => (
+  <div className="max-h-60 overflow-y-auto rounded-lg border">
+    <div className="flex flex-wrap">
+      {children}
+      {LIB_GRID_FILLER_KEYS.map((fillerKey) => (
+        <div
+          key={fillerKey}
+          className="m-0 h-0 flex-[1_1_10rem] border-0 p-0"
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  </div>
+);
+
+const LibGridCell: FC<{ children: ReactNode; isWide?: boolean }> = ({
+  children,
+  isWide = false,
+}) => (
+  <div
+    className={cn(
+      'min-w-max border-e border-b border-dashed border-border p-2',
+      isWide ? 'flex-[2_2_16rem]' : 'flex-[1_1_10rem]'
+    )}
+  >
+    {children}
+  </div>
+);
+
 export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
   initialFramework,
   vertical = true,
@@ -126,6 +167,11 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     vite_vue,
     vite_solid,
     vite_svelte,
+    compareBy,
+    compareLibraries,
+    compareVersions,
+    allVersions,
+    latestVersionsOnly,
   } = useIntlayer('i18n-benchmark');
 
   const frameworkLabels = {
@@ -149,17 +195,31 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
   const [isDynamicEnabled, setIsDynamicEnabled] = useState(false);
   const [isScopedEnabled, setIsScopedEnabled] = useState(false);
   const [renderMode, setRenderMode] = useState<RenderMode>('graph');
+  const [compareMode, setCompareMode] = useState<CompareMode>('libraries');
+  const [versionLibId, setVersionLibId] = useState<string | null>(null);
+  // Only explicit toggles are stored; a release missing here is active.
+  const [showAllVersions, setShowAllVersions] = useState(false);
+  const [activeVersions, setActiveVersions] = useState<Record<string, boolean>>(
+    {}
+  );
 
   const category = getCategory(isDynamicEnabled, isScopedEnabled);
 
-  const {
-    data: summary,
-    isLoading,
-    isError,
-  } = useQuery({
+  const summaryQuery = useQuery({
     queryKey: ['benchmarkData', framework, category],
     queryFn: () => fetchBenchmarkData(framework, category),
     staleTime: BENCHMARK_STALE_TIME_MS,
+  });
+  const summary = summaryQuery.data;
+
+  // Small file; read up front so the version switch only shows when a
+  // library of this framework has measured releases.
+  const historyIndexQuery = useQuery({
+    queryKey: ['benchmarkHistoryIndex'],
+    queryFn: fetchBenchmarkHistoryIndex,
+    staleTime: BENCHMARK_STALE_TIME_MS,
+    enabled: !hideControls,
+    retry: false,
   });
 
   const selectedMetric =
@@ -182,24 +242,97 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     [summary, baseAppLabel, packagesKey]
   );
 
+  const versionedLibraries = useMemo(
+    () =>
+      buildVersionedLibraries(
+        historyIndexQuery.data,
+        framework,
+        baseAppLabel,
+        packagesKey.split(',').filter(Boolean)
+      ),
+    [historyIndexQuery.data, framework, baseAppLabel, packagesKey]
+  );
+
+  const canCompareVersions = versionedLibraries.length > 0;
+  const isVersionMode = compareMode === 'versions' && canCompareVersions;
+
+  // Keep the picked library while it has releases on this framework.
+  const selectedVersionLibId =
+    versionedLibraries.find((libraryInfo) => libraryInfo.id === versionLibId)
+      ?.id ??
+    versionedLibraries[0]?.id ??
+    null;
+
+  // One request per library and framework: the latest releases by default,
+  // every release only on demand.
+  const timelineRef = selectedVersionLibId
+    ? historyIndexQuery.data?.libs[selectedVersionLibId]?.timelines?.[framework]
+    : undefined;
+  const timelinePath = showAllVersions ? timelineRef?.all : timelineRef?.latest;
+
+  const timelineQuery = useQuery({
+    queryKey: ['benchmarkTimeline', timelinePath],
+    queryFn: () => fetchLibraryTimeline(timelinePath ?? ''),
+    staleTime: BENCHMARK_STALE_TIME_MS,
+    enabled: isVersionMode && Boolean(timelinePath),
+  });
+  const timeline = timelineQuery.data;
+  const hasOlderVersions =
+    (timelineRef?.versions ?? 0) > (timeline?.versions.length ?? 0);
+
   const chartData = useMemo(
     () =>
-      buildChartData({
-        metric: selectedMetric,
-        summary,
-        libraries,
-        activeLibs,
-        category,
-        isDarkMode,
-      }),
-    [selectedMetric, summary, libraries, activeLibs, category, isDarkMode]
+      isVersionMode
+        ? buildVersionChartData({
+            metric: selectedMetric,
+            timeline,
+            activeVersions,
+            category,
+            isDarkMode,
+          })
+        : buildChartData({
+            metric: selectedMetric,
+            summary,
+            libraries,
+            activeLibs,
+            category,
+            isDarkMode,
+          }),
+    [
+      isVersionMode,
+      selectedMetric,
+      timeline,
+      activeVersions,
+      summary,
+      libraries,
+      activeLibs,
+      category,
+      isDarkMode,
+    ]
   );
+
+  const isLoading = isVersionMode
+    ? timelineQuery.isLoading
+    : summaryQuery.isLoading;
+  const isError = isVersionMode ? timelineQuery.isError : summaryQuery.isError;
 
   const toggleLib = (libId: string) =>
     setActiveLibs((previousActiveLibs) => ({
       ...previousActiveLibs,
       [libId]: !(previousActiveLibs[libId] ?? true),
     }));
+
+  const toggleVersion = (version: string) =>
+    setActiveVersions((previousActiveVersions) => ({
+      ...previousActiveVersions,
+      [version]: !(previousActiveVersions[version] ?? true),
+    }));
+
+  const selectVersionLib = (libId: string) => {
+    setVersionLibId(libId);
+    setActiveVersions({});
+    setShowAllVersions(false);
+  };
 
   const renderChartContent = () => {
     if (isLoading) return <Loader className="h-full min-h-40" />;
@@ -256,11 +389,18 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
           description: description.value,
           keywords: ['i18n', 'benchmark', 'bundle size', 'performance'],
           isBasedOn: [External_Github_i18n_benchmark],
-          distribution: BENCHMARK_CATEGORIES.map((benchmarkCategory) => ({
-            name: benchmarkCategory,
-            contentUrl: getBenchmarkReportUrl(framework, benchmarkCategory),
-            encodingFormat: 'application/json',
-          })),
+          distribution: [
+            ...BENCHMARK_CATEGORIES.map((benchmarkCategory) => ({
+              name: benchmarkCategory,
+              contentUrl: getBenchmarkReportUrl(framework, benchmarkCategory),
+              encodingFormat: 'application/json',
+            })),
+            {
+              name: 'version-history',
+              contentUrl: getBenchmarkHistoryUrl(),
+              encodingFormat: 'application/json',
+            },
+          ],
           variableMeasured: BENCHMARK_METRICS.map((metric) => ({
             name: metricsContent[metric.id].label.value,
             description: metricsContent[metric.id].whatIsIt.value,
@@ -303,6 +443,25 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
                 onChange={setSelectedMetricId}
               />
             </div>
+
+            {!hideControls && canCompareVersions && (
+              <div>
+                <p className="mb-4 text-base font-bold text-muted-foreground">
+                  {compareBy}
+                </p>
+                <SwitchSelector<CompareMode>
+                  size="sm"
+                  choices={[
+                    { content: compareLibraries.value, value: 'libraries' },
+                    { content: compareVersions.value, value: 'versions' },
+                  ]}
+                  value={compareMode}
+                  onChange={setCompareMode}
+                  className="w-full"
+                  color="text"
+                />
+              </div>
+            )}
 
             {!hideControls && (
               <div className="space-y-4">
@@ -372,7 +531,7 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
             <div className="min-w-0 flex-1">
               <AnimatePresence mode="wait">
                 <m.div
-                  key={`${framework}-${selectedMetric.id}-${category}`}
+                  key={`${framework}-${selectedMetric.id}-${category}-${compareMode}-${selectedVersionLibId}`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -442,33 +601,68 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
         </div>
       </div>
 
-      {/* Library selector */}
-      <div className="max-h-60 overflow-y-auto rounded-lg border">
-        <div className="flex flex-wrap">
-          {libraries.map((libraryInfo, index) => (
-            <div
-              key={libraryInfo.id}
-              className={cn(
-                'min-w-max border-e border-b border-dashed border-border p-2',
-                index < 2 ? 'flex-[2_2_16rem]' : 'flex-[1_1_10rem]'
-              )}
-            >
+      {/* Library selector: toggles libraries, or picks the one whose releases are compared */}
+      <LibGrid>
+        {(isVersionMode ? versionedLibraries : libraries).map(
+          (libraryInfo, index) => (
+            <LibGridCell key={libraryInfo.id} isWide={index < 2}>
               <LibCard
                 lib={libraryInfo}
-                isActive={activeLibs[libraryInfo.id] ?? true}
-                onToggle={() => toggleLib(libraryInfo.id)}
+                isActive={
+                  isVersionMode
+                    ? libraryInfo.id === selectedVersionLibId
+                    : (activeLibs[libraryInfo.id] ?? true)
+                }
+                onToggle={() =>
+                  isVersionMode
+                    ? selectVersionLib(libraryInfo.id)
+                    : toggleLib(libraryInfo.id)
+                }
               />
-            </div>
+            </LibGridCell>
+          )
+        )}
+      </LibGrid>
+
+      {/* Release selector of the picked library */}
+      {isVersionMode && selectedVersionLibId && (
+        <LibGrid>
+          {timeline?.versions.map((release) => (
+            <LibGridCell key={release.version}>
+              <LibCard
+                lib={{
+                  id: selectedVersionLibId,
+                  name: `v${release.version}`,
+                  version: null,
+                }}
+                isActive={activeVersions[release.version] ?? true}
+                onToggle={() => toggleVersion(release.version)}
+              />
+            </LibGridCell>
           ))}
-          {LIB_GRID_FILLER_KEYS.map((fillerKey) => (
-            <div
-              key={fillerKey}
-              className="m-0 h-0 flex-[1_1_10rem] border-0 p-0"
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-      </div>
+          {(hasOlderVersions || showAllVersions) && (
+            <LibGridCell>
+              <Button
+                label={
+                  showAllVersions
+                    ? latestVersionsOnly.value
+                    : allVersions({ count: timelineRef?.versions ?? 0 }).value
+                }
+                type="button"
+                color="text"
+                size="sm"
+                variant="hoverable"
+                onClick={() => setShowAllVersions(!showAllVersions)}
+                className="min-h-12 w-full"
+              >
+                {showAllVersions
+                  ? latestVersionsOnly
+                  : allVersions({ count: timelineRef?.versions ?? 0 })}
+              </Button>
+            </LibGridCell>
+          )}
+        </LibGrid>
+      )}
     </>
   );
 };

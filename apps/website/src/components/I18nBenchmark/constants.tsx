@@ -62,6 +62,64 @@ export type BenchmarkSummary = {
   libs: Record<string, LibraryBenchmark>;
 };
 
+/** One measured release of a library, as listed in `report/history/index.json`. */
+export type LibraryVersionEntry = {
+  version: string;
+  /** Path of the version report, relative to `report/history/`. */
+  path: string;
+  updatedAt: string;
+  /** Categories measured with this release, per framework. */
+  frameworks: Partial<Record<FrameworkKey, BenchmarkCategory[]>>;
+};
+
+/** Paths of the compact release timelines of one library on one framework. */
+export type LibraryTimelineRef = {
+  /** Newest releases only (10 at most). */
+  latest: string;
+  /** Every measured release. */
+  all: string;
+  /** Number of releases in `all`. */
+  versions: number;
+};
+
+/** Shape of `report/history/index.json` from benchmark-i18n. */
+export type BenchmarkHistoryIndex = {
+  libs: Record<
+    string,
+    {
+      package: string;
+      versions: LibraryVersionEntry[];
+      timelines?: Partial<Record<FrameworkKey, LibraryTimelineRef>>;
+    }
+  >;
+};
+
+/**
+ * One release in a timeline. Shaped like a {@link LibraryBenchmark}, so the
+ * metric extractors read it unchanged.
+ */
+export type LibraryRelease = LibraryBenchmark & {
+  version: string;
+  updatedAt: string;
+  /** Version inferred from a lockfile after the fact, not recorded at measurement. */
+  inferred?: boolean;
+};
+
+/**
+ * Shape of `report/history/<lib>/timeline/<framework>[.latest].json`: the
+ * releases of a library on one framework, without per-page details.
+ */
+export type LibraryTimeline = {
+  library: string;
+  /** npm package the version belongs to (e.g. `next-i18next`, not `i18next`). */
+  package: string;
+  framework: FrameworkKey;
+  /** Releases measured on the framework, including those not in this file. */
+  totalVersions: number;
+  /** Newest first. */
+  versions: LibraryRelease[];
+};
+
 export type ChartItem = {
   label: string;
   libId: string;
