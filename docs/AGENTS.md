@@ -7,6 +7,7 @@ For blogs:
 
 - Should looks human written, keep everything concise as possible
 - Should avoid commercial positioning
+- No backlinks to competitor websites. Name them in plain text or use github project url
 - For blogs, list it in `apps/website/src/components/BlogPage/blogData.content.ts`
 - Write the English first, run the humanizer skills available, and get it validated before translating
 
