@@ -12,6 +12,10 @@ keywords:
   - Preload
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Menambahkan preload chunk yang diumumkan server untuk TanStack Start, React Router, Nuxt, dan SolidStart"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Dokumen awal: pengelompokan chunk, preload awal, penantian navigasi, dan transfer server ke klien Next.js"
@@ -72,11 +79,11 @@ Langkah 3 terlihat oleh pengguna. Pada React 19, biayanya minimal **300 ms**: se
 
 Penantian ini dapat terjadi pada tiga momen:
 
-| Momen                                | Tanpa optimasi pemuatan                                                                                                        |
-| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| **Pemuatan pertama (SSR + hidrasi)** | Server sudah merender teks dalam HTML, tetapi browser mengunduh ulang kamus sebelum hidrasi, sehingga interaktivitas tertunda. |
-| **Navigasi klien**                   | Klik tautan merender halaman baru sebelum kamus tiba, sehingga fallback muncul.                                                |
-| **Pergantian locale**                | Kamus locale baru harus diunduh sebelum teks berubah.                                                                          |
+| Momen                                | Tanpa optimasi pemuatan                                                                                                                       |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pemuatan pertama (SSR + hidrasi)** | Server sudah merender teks dalam HTML, tetapi browser baru menemukan kamus setelah JavaScript-nya berjalan, lalu menunggunya sebelum hidrasi. |
+| **Navigasi klien**                   | Klik tautan merender halaman baru sebelum kamus tiba, sehingga fallback muncul.                                                               |
+| **Pergantian locale**                | Kamus locale baru harus diunduh sebelum teks berubah.                                                                                         |
 
 Optimasi menghilangkan dua penantian pertama dan mempersingkat yang ketiga semaksimal mungkin.
 
@@ -86,7 +93,7 @@ Pada framework apa pun, Intlayer menerapkan tiga prinsip:
 
 1. **Mulai unduhan lebih awal**, saat kode yang membutuhkan kamus dimuat, bukan saat komponen dirender.
 2. **Tunggu konten sebelum menampilkan halaman**, agar halaman selalu dirender dengan teks.
-3. **Gunakan kembali kiriman server**, tanpa mengunduh ulang.
+3. **Manfaatkan yang diketahui server**: server merender halaman, sehingga dapat mengirim kamus yang dibacanya (Next.js) atau memberi tahu browser kamus mana yang harus segera diunduh (framework server Vite).
 
 Dasarnya adalah file yang dihasilkan per kamus dinamis: satu JSON per locale dan file entri yang memetakan setiap locale ke loader-nya.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**Pemuatan pertama.** Server merender halaman dengan teksnya. Router browser memuat chunk rute yang cocok sebelum hidrasi, dan chunk menunggu kamus. Hidrasi tidak menampilkan fallback. Browser tetap mengunduh kamus secara paralel dengan kode: konten hasil render server belum ditransfer ke klien.
+**Pemuatan pertama.** Server merender halaman dengan teksnya, dan mengumumkan chunk kamus yang dibaca halaman, dalam locale pengunjung, di `<head>`:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+Browser mengunduhnya secara paralel dengan kode rute, alih-alih baru menemukannya setelah kode tersebut berjalan. Saat hidrasi membaca kamus, kamus sudah tersedia: tanpa round trip tambahan, tanpa fallback. Tidak ada JavaScript yang ditambahkan ke bundle browser; hanya HTML yang memuat satu tag per chunk.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Framework ini berbasis Vite, sehingga mendapat optimasi build yang sama dengan tab **Vite**: pengelompokan, dan unduhan yang dimulai segera setelah kode halaman dimuat.
+
+**Pemuatan pertama.** Seperti TanStack Start, server mengumumkan chunk kamus yang dibaca halaman, dalam locale pengunjung, melalui head milik framework:
+
+| Framework        | Saluran                                                      |
+| :--------------- | :----------------------------------------------------------- |
+| **React Router** | `preloadModule` React 19, dipindahkan ke `<head>`            |
+| **Nuxt**         | Pengelola head Nuxt, dengan `cdnURL` atau `app.baseURL` Anda |
+| **SolidStart**   | Aset server Solid, disisipkan di `<head>`                    |
+
+Browser mengunduh chunk bersama JavaScript halaman, sehingga hidrasi tidak perlu menunggunya.
+
+**Navigasi klien.** Nuxt dan SolidStart memuat setiap halaman dengan `import()` yang dibungkus Intlayer, sehingga halaman dirender setelah kamusnya tersedia. React Router memuat modul rute dari runtime-nya sendiri: kamus diminta setelah modul rute berjalan, yang menambah satu round trip pada navigasi. Selama itu React Router tetap menampilkan halaman sebelumnya, sehingga tidak ada fallback.
+
+> Astro mem-build server sebelum klien, sehingga server tidak dapat mengetahui nama chunk klien, dan SvelteKit belum memiliki pengumuman dari sisi server: halamannya terhidrasi seperti sebelumnya, mengunduh kamus setelah kode island atau halaman berjalan.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,16 +307,21 @@ Script hanya berisi konten yang benar-benar dibaca halaman pada locale saat ini.
 
 ## Dukungan framework
 
-| Framework                                                  | Pengelompokan | Unduhan awal | Navigasi tanpa fallback | Transfer server ke klien |
-| :--------------------------------------------------------- | :-----------: | :----------: | :---------------------: | :----------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |      ✅       |      ✅      |           ✅            |            ➖            |
-| **TanStack Start**                                         |      ✅       |      ✅      |           ✅            |            ❌            |
-| **Next.js 16** (Turbopack dan webpack)                     |      ➖       |      ✅      |           ✅            |            ✅            |
-| **Next.js 14 dan 15** (webpack)                            |      ➖       |      ✅      |           ✅            |            ✅            |
-| **Next.js 14 dan 15** (Turbopack)                          |      ➖       |      ❌      |           ❌            |            ❌            |
+| Framework                                                  | Pengelompokan | Unduhan awal | Navigasi tanpa fallback | Pemuatan pertama tanpa menunggu |
+| :--------------------------------------------------------- | :-----------: | :----------: | :---------------------: | :-----------------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |      ✅       |      ✅      |           ✅            |               ➖                |
+| **TanStack Start**                                         |      ✅       |      ✅      |           ✅            |       ✅ (preload chunk)        |
+| **React Router**                                           |      ✅       |      ✅      |   ✅ (+1 round trip)    |       ✅ (preload chunk)        |
+| **Nuxt**                                                   |      ✅       |      ✅      |           ✅            |       ✅ (preload chunk)        |
+| **SolidStart**                                             |      ✅       |      ✅      |           ✅            |       ✅ (preload chunk)        |
+| **Astro**                                                  |      ✅       |      ✅      |           ➖            |               ❌                |
+| **Next.js 16** (Turbopack dan webpack)                     |      ➖       |      ✅      |           ✅            |     ✅ (konten dalam HTML)      |
+| **Next.js 14 dan 15** (webpack)                            |      ➖       |      ✅      |           ✅            |     ✅ (konten dalam HTML)      |
+| **Next.js 14 dan 15** (Turbopack)                          |      ➖       |      ❌      |           ❌            |               ❌                |
 
-- ➖: tidak berlaku. SPA Vite tidak memiliki render server, sedangkan Next.js mengelompokkan chunk sendiri.
-- Framework server Vite lainnya (Nuxt, SvelteKit, SolidStart) mendapat optimasi navigasi klien yang sama. Seperti TanStack Start, hidrasinya masih mengunduh kamus yang sudah digunakan server.
+- ➖: tidak berlaku. SPA Vite tidak memiliki render server, situs Astro bernavigasi antarhalaman penuh, sedangkan Next.js mengelompokkan chunk sendiri.
+- SvelteKit mendapat optimasi build dari tab **Vite**, tetapi navigasi dan hidrasinya belum diukur.
+- **Preload chunk**: server mengumumkan chunk kamus halaman, yang diunduh browser bersama JavaScript halaman. **Konten dalam HTML**: server mengirim kontennya langsung, sehingga browser tidak membuat permintaan sama sekali.
 
 ## Hasil pengukuran
 
@@ -283,8 +332,12 @@ Diukur pada build produksi dengan latensi jaringan 50 ms:
 | Next.js 16, navigasi klien      | 307 ms, dengan fallback          | 4–10 ms, tanpa fallback   |
 | Next.js 16, hidrasi halaman SSR | ~345 ms, dengan permintaan kamus | ~262 ms, tanpa permintaan |
 | SPA Vite, navigasi klien        | 361 ms, dengan fallback          | 58 ms, tanpa fallback     |
+| TanStack Start, hidrasi         | 210 ms                           | 168 ms (statis: 170 ms)   |
+| React Router, hidrasi           | 181 ms                           | 137 ms (statis: 135 ms)   |
+| Nuxt, hidrasi                   | 241 ms                           | 185 ms (statis: 184 ms)   |
+| SolidStart, hidrasi             | 192 ms                           | 133 ms (statis: 128 ms)   |
 
-Biaya runtime sekitar **100 hingga 170 byte** JavaScript per halaman dalam mode dinamis dan **nol** dalam mode statis.
+Hidrasi framework server Vite diukur melalui HTTP/2. Biaya runtime sekitar **100 hingga 170 byte** JavaScript per halaman dalam mode dinamis dan **nol** dalam mode statis. Preload chunk pada framework server Vite tidak menambah JavaScript sama sekali, hanya satu tag `<link>` per chunk di HTML.
 
 ## Pergantian locale
 
@@ -299,7 +352,8 @@ Pada Next.js, konten locale sebelumnya tetap ada di HTML, tetapi tidak ditampilk
 - **Kelompokkan per bagian halaman, bukan komponen kecil.** Satu kamus per bagian (header, tabel harga, FAQ) mengurangi permintaan dan menghasilkan chunk yang bermakna. File `.content` dengan key sama digabungkan.
 - **Pertahankan konten kecil yang umum dalam mode statis.** Navigasi dan footer bersama tidak banyak mendapat manfaat dari mode dinamis. Gunakan `importMode: 'static'` untuk itu dan `'dynamic'` untuk konten panjang atau banyak locale.
 - **Izinkan router melakukan prefetch.** Prefetch saat hover atau saat terlihat juga mengunduh kamus, sehingga klik langsung merender.
-- **Periksa tab jaringan.** Pada produksi, chunk kamus harus diunduh bersama JavaScript saat navigasi. Halaman Next.js hasil render server harus terhidrasi tanpa permintaan kamus.
+- **Periksa tab jaringan.** Pada produksi, chunk kamus harus diunduh bersama JavaScript saat navigasi. Halaman Next.js hasil render server harus terhidrasi tanpa permintaan kamus, dan halaman TanStack Start, React Router, Nuxt, atau SolidStart harus mencantumkan chunk kamusnya sebagai `<link rel="modulepreload">` di HTML.
+- **Sajikan melalui HTTP/2.** Pada HTTP/1.1, browser membuka enam koneksi per host. Halaman yang sudah me-preload enam script (seperti yang sering terjadi pada Nuxt) menunda permintaan ketujuh, apa pun itu, sebanyak satu round trip.
 
 ## FAQ
 
@@ -318,6 +372,11 @@ Tidak. Optimasi berlaku pada build produksi. Dalam pengembangan, kamus dimuat se
 <Question title="Apakah transfer server ke klien memperbesar HTML?">
 
 Sedikit, sebesar konten yang tetap harus diunduh browser. Hanya kamus dinamis locale saat ini yang dibaca komponen klien saat render server yang disertakan. Kamus komponen server Next.js tidak disertakan karena teksnya sudah di HTML.
+
+</Question>
+<Question title="Mengapa halaman Nuxt atau TanStack Start saya masih meminta kamusnya saat pemuatan pertama?">
+
+Karena server mengumumkannya alih-alih mengirim kontennya: browser tetap mengunduhnya, tetapi bersamaan dengan JavaScript halaman, sehingga hidrasi tidak menunggunya. Mengirim konten dalam HTML (seperti pada Next.js) mengharuskan server memegang chunk yang persis dibaca browser, sedangkan build server Vite membaca kamus lengkap.
 
 </Question>
 <Question title="Apakah sama dengan `getStaticProps`?">

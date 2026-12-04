@@ -12,6 +12,10 @@ keywords:
   - Wstępne ładowanie
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Dodano wstępne ładowanie chunków ogłaszanych przez serwer dla TanStack Start, React Router, Nuxt i SolidStart"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Nowy dokument: grupowanie chunków, wstępne ładowanie, oczekiwanie przy nawigacji i przesyłanie z serwera do klienta w Next.js"
@@ -72,11 +79,11 @@ Krok 3 jest widoczny. W React 19 kosztuje co najmniej **300 ms**: po pokazaniu f
 
 Oczekiwanie może wystąpić w trzech momentach:
 
-| Moment                                  | Bez optymalizacji ładowania                                                                                                       |
-| :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **Pierwsze wejście (SSR + hydratacja)** | Serwer wyrenderował tekst w HTML, ale przeglądarka ponownie pobiera te same słowniki przed hydratacją, opóźniając interaktywność. |
-| **Nawigacja po stronie klienta**        | Kliknięcie renderuje nową stronę przed dotarciem słowników, więc pojawia się fallback.                                            |
-| **Zmiana locale**                       | Przed zmianą tekstu trzeba pobrać słowniki nowego locale.                                                                         |
+| Moment                                  | Bez optymalizacji ładowania                                                                                                                            |
+| :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pierwsze wejście (SSR + hydratacja)** | Serwer wyrenderował tekst w HTML, ale przeglądarka odkrywa słowniki dopiero po uruchomieniu swojego JavaScript, a potem czeka na nie przed hydratacją. |
+| **Nawigacja po stronie klienta**        | Kliknięcie renderuje nową stronę przed dotarciem słowników, więc pojawia się fallback.                                                                 |
+| **Zmiana locale**                       | Przed zmianą tekstu trzeba pobrać słowniki nowego locale.                                                                                              |
 
 Optymalizacja usuwa dwa pierwsze oczekiwania i maksymalnie skraca trzecie.
 
@@ -86,7 +93,7 @@ Niezależnie od frameworka stosuje trzy zasady:
 
 1. **Rozpocząć pobieranie wcześniej**, wraz z załadowaniem kodu używającego słownika, zamiast czekać na renderowanie.
 2. **Poczekać na treść przed pokazaniem strony**, aby zawsze miała tekst.
-3. **Wykorzystać dane już wysłane przez serwer**, bez ponownego pobierania.
+3. **Wykorzystać wiedzę serwera**: to on wyrenderował stronę, więc może wysłać odczytane słowniki (Next.js) lub wskazać przeglądarce, które pobrać od razu (frameworki serwerowe na Vite).
 
 Punktem wyjścia są pliki generowane dla słownika dynamicznego: JSON na locale i plik wejściowy mapujący locale na loadery.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**Pierwsze wejście.** Serwer renderuje stronę z tekstem. Router przeglądarki ładuje pasujące chunki tras przed hydratacją, a te czekają na słowniki. Hydratacja nie pokazuje fallbacku. Przeglądarka nadal pobiera słowniki równolegle z kodem: treść wyrenderowana przez serwer nie jest jeszcze przekazywana klientowi.
+**Pierwsze wejście.** Serwer renderuje stronę z tekstem i ogłasza w `<head>` chunki słowników odczytane przez stronę, w locale odwiedzającego:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+Przeglądarka pobiera je równolegle z kodem trasy, zamiast odkrywać je dopiero po jego uruchomieniu. Gdy hydratacja odczytuje słowniki, są już na miejscu: bez dodatkowego round tripu i bez fallbacku. Bundle przeglądarki nie dostaje żadnego dodatkowego JavaScript; tylko HTML zawiera jeden tag na chunk.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Te frameworki bazują na Vite, więc otrzymują te same optymalizacje builda co karta **Vite**: grupowanie i pobieranie rozpoczynane, gdy tylko załaduje się kod strony.
+
+**Pierwsze wejście.** Podobnie jak w TanStack Start serwer ogłasza chunki słowników odczytane przez stronę, w locale odwiedzającego, przez mechanizm head danego frameworka:
+
+| Framework        | Kanał                                                           |
+| :--------------- | :-------------------------------------------------------------- |
+| **React Router** | `preloadModule` z React 19, przeniesione do `<head>`            |
+| **Nuxt**         | Menedżer head Nuxt, z uwzględnieniem `cdnURL` lub `app.baseURL` |
+| **SolidStart**   | Zasoby serwerowe Solid, wstrzykiwane do `<head>`                |
+
+Przeglądarka pobiera chunki razem z JavaScript strony, więc hydratacja na nie nie czeka.
+
+**Nawigacja klienta.** Nuxt i SolidStart ładują każdą stronę przez `import()` opakowany przez Intlayer, więc strona renderuje się, gdy jej słowniki są gotowe. React Router ładuje moduły tras własnym runtime'em: słowniki są żądane dopiero po uruchomieniu modułu trasy, co dodaje do nawigacji jeden round trip. W tym czasie React Router pozostawia na ekranie poprzednią stronę, więc fallback się nie pojawia.
+
+> Astro buduje serwer przed klientem, więc serwer nie zna nazw chunków klienta, a SvelteKit nie ma jeszcze ogłaszania po stronie serwera: ich strony hydratują jak dotąd, pobierając słowniki po uruchomieniu kodu wyspy lub strony.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,28 +307,37 @@ Skrypt zawiera tylko rzeczywiście odczytaną treść bieżącego locale. Słown
 
 ## Wsparcie frameworków
 
-| Framework                                                  | Grupowanie | Wczesne pobieranie | Nawigacja bez fallbacku | Przesyłanie serwer-klient |
-| :--------------------------------------------------------- | :--------: | :----------------: | :---------------------: | :-----------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |     ✅     |         ✅         |           ✅            |            ➖             |
-| **TanStack Start**                                         |     ✅     |         ✅         |           ✅            |            ❌             |
-| **Next.js 16** (Turbopack i webpack)                       |     ➖     |         ✅         |           ✅            |            ✅             |
-| **Next.js 14 i 15** (webpack)                              |     ➖     |         ✅         |           ✅            |            ✅             |
-| **Next.js 14 i 15** (Turbopack)                            |     ➖     |         ❌         |           ❌            |            ❌             |
+| Framework                                                  | Grupowanie | Wczesne pobieranie | Nawigacja bez fallbacku | Pierwsze wejście bez czekania  |
+| :--------------------------------------------------------- | :--------: | :----------------: | :---------------------: | :----------------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |     ✅     |         ✅         |           ✅            |               ➖               |
+| **TanStack Start**                                         |     ✅     |         ✅         |           ✅            | ✅ (wstępne ładowanie chunków) |
+| **React Router**                                           |     ✅     |         ✅         |   ✅ (+1 round trip)    | ✅ (wstępne ładowanie chunków) |
+| **Nuxt**                                                   |     ✅     |         ✅         |           ✅            | ✅ (wstępne ładowanie chunków) |
+| **SolidStart**                                             |     ✅     |         ✅         |           ✅            | ✅ (wstępne ładowanie chunków) |
+| **Astro**                                                  |     ✅     |         ✅         |           ➖            |               ❌               |
+| **Next.js 16** (Turbopack i webpack)                       |     ➖     |         ✅         |           ✅            |       ✅ (treść w HTML)        |
+| **Next.js 14 i 15** (webpack)                              |     ➖     |         ✅         |           ✅            |       ✅ (treść w HTML)        |
+| **Next.js 14 i 15** (Turbopack)                            |     ➖     |         ❌         |           ❌            |               ❌               |
 
-- ➖: nie dotyczy. SPA Vite nie mają renderowania serwerowego, a Next.js sam grupuje chunki.
-- Inne frameworki serwerowe na Vite (Nuxt, SvelteKit, SolidStart) dostają te same optymalizacje nawigacji klienta. Jak TanStack Start, przy hydratacji nadal pobierają słowniki wykorzystane wcześniej przez serwer.
+- ➖: nie dotyczy. SPA Vite nie mają renderowania serwerowego, strony Astro nawigują między pełnymi stronami, a Next.js sam grupuje chunki.
+- SvelteKit otrzymuje optymalizacje builda z karty **Vite**, ale jego nawigacja i hydratacja nie zostały jeszcze zmierzone.
+- **Wstępne ładowanie chunków**: serwer ogłasza chunki słowników strony, które przeglądarka pobiera razem z JavaScript strony. **Treść w HTML**: serwer wysyła samą treść, więc przeglądarka nie wykonuje żadnego żądania.
 
 ## Wyniki pomiarów
 
 Pomiar buildów produkcyjnych przy opóźnieniu sieci 50 ms:
 
-| Scenariusz                        | Przed                          | Po                     |
-| :-------------------------------- | :----------------------------- | :--------------------- |
-| Next.js 16, nawigacja klienta     | 307 ms, z fallbackiem          | 4–10 ms, bez fallbacku |
-| Next.js 16, hydratacja strony SSR | ~345 ms, z żądaniami słowników | ~262 ms, bez żądań     |
-| SPA Vite, nawigacja klienta       | 361 ms, z fallbackiem          | 58 ms, bez fallbacku   |
+| Scenariusz                        | Przed                          | Po                          |
+| :-------------------------------- | :----------------------------- | :-------------------------- |
+| Next.js 16, nawigacja klienta     | 307 ms, z fallbackiem          | 4–10 ms, bez fallbacku      |
+| Next.js 16, hydratacja strony SSR | ~345 ms, z żądaniami słowników | ~262 ms, bez żądań          |
+| SPA Vite, nawigacja klienta       | 361 ms, z fallbackiem          | 58 ms, bez fallbacku        |
+| TanStack Start, hydratacja        | 210 ms                         | 168 ms (statycznie: 170 ms) |
+| React Router, hydratacja          | 181 ms                         | 137 ms (statycznie: 135 ms) |
+| Nuxt, hydratacja                  | 241 ms                         | 185 ms (statycznie: 184 ms) |
+| SolidStart, hydratacja            | 192 ms                         | 133 ms (statycznie: 128 ms) |
 
-Koszt wykonania to około **100–170 bajtów** JavaScript na stronę w trybie dynamicznym i **zero** w statycznym.
+Hydratację frameworków serwerowych na Vite mierzono przez HTTP/2. Koszt wykonania to około **100–170 bajtów** JavaScript na stronę w trybie dynamicznym i **zero** w statycznym. Wstępne ładowanie chunków we frameworkach serwerowych na Vite nie dodaje żadnego JavaScript, tylko jeden tag `<link>` na chunk w HTML.
 
 ## Zmiana locale
 
@@ -299,7 +352,8 @@ W Next.js treść przesłana dla poprzedniego locale pozostaje w HTML, ale nie j
 - **Grupuj według sekcji, nie małych komponentów.** Słownik na sekcję (header, cennik, FAQ) ogranicza żądania i tworzy sensowne chunki. Intlayer łączy pliki `.content` o wspólnym kluczu.
 - **Małe wspólne treści pozostaw statyczne.** Nawigacja i footer niewiele zyskują na trybie dynamicznym. Użyj `importMode: 'static'` dla nich, a `'dynamic'` dla długich treści i wielu locale.
 - **Pozwól routerowi na prefetching.** Pobieranie przy najechaniu lub pojawieniu się strony w widoku obejmuje też słowniki, więc kliknięcie renderuje natychmiast.
-- **Sprawdź kartę sieci.** W produkcji chunki słowników powinny pobierać się z JavaScript strony podczas nawigacji. Serwerowo renderowana strona Next.js powinna hydratować bez żądań słowników.
+- **Sprawdź kartę sieci.** W produkcji chunki słowników powinny pobierać się z JavaScript strony podczas nawigacji. Serwerowo renderowana strona Next.js powinna hydratować bez żądań słowników, a strona TanStack Start, React Router, Nuxt lub SolidStart powinna wymieniać swoje chunki słowników jako `<link rel="modulepreload">` w HTML.
+- **Serwuj przez HTTP/2.** W HTTP/1.1 przeglądarki otwierają sześć połączeń na host. Strona, która już wstępnie ładuje sześć skryptów (jak często Nuxt), opóźnia siódme żądanie, jakiekolwiek by było, o jeden round trip.
 
 ## FAQ
 
@@ -318,6 +372,11 @@ Nie. Optymalizacje działają w buildach produkcyjnych. Przy rozwoju słowniki �
 <Question title="Czy przesyłanie z serwera do klienta zwiększa HTML?">
 
 Nieznacznie, o treść, którą przeglądarka i tak by pobrała. Dołączane są tylko dynamiczne słowniki bieżącego locale odczytane przez komponenty klienckie podczas renderowania na serwerze. Słowniki komponentów serwerowych Next.js są pomijane: tekst jest już w HTML.
+
+</Question>
+<Question title="Dlaczego moja strona Nuxt lub TanStack Start nadal żąda słowników przy pierwszym wejściu?">
+
+Ponieważ serwer je ogłasza zamiast wysyłać ich treść: przeglądarka je pobiera, ale równocześnie z JavaScript strony, więc hydratacja na nie nie czeka. Wysłanie treści w HTML (jak w Next.js) wymagałoby, by serwer miał dokładnie ten chunk, który czyta przeglądarka, a buildy serwerowe Vite odczytują zamiast tego pełny słownik.
 
 </Question>
 <Question title="Czy to to samo co `getStaticProps`?">

@@ -12,6 +12,10 @@ keywords:
   - Precarga
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Añadida la precarga de chunks anunciada por el servidor para TanStack Start, React Router, Nuxt y SolidStart"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Documento inicial: agrupación de chunks, precarga anticipada, espera en navegación y transferencia del servidor al cliente en Next.js"
@@ -72,11 +79,11 @@ El paso 3 es visible para los usuarios. Con React 19 cuesta al menos **300 ms**:
 
 Esta espera puede aparecer en tres momentos:
 
-| Momento                               | Sin optimización de carga                                                                                                                                   |
-| :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Carga inicial (SSR + hidratación)** | El servidor ya renderizó el texto en el HTML, pero el navegador vuelve a descargar los mismos diccionarios antes de hidratar, retrasando la interactividad. |
-| **Navegación del cliente**            | Al pulsar un enlace, la nueva página se renderiza antes de que lleguen sus diccionarios y muestra un fallback.                                              |
-| **Cambio de locale**                  | Los diccionarios de la nueva locale deben descargarse antes de cambiar el texto.                                                                            |
+| Momento                               | Sin optimización de carga                                                                                                                                                   |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Carga inicial (SSR + hidratación)** | El servidor ya renderizó el texto en el HTML, pero el navegador solo descubre los diccionarios cuando se ejecuta su JavaScript, y luego los espera antes de poder hidratar. |
+| **Navegación del cliente**            | Al pulsar un enlace, la nueva página se renderiza antes de que lleguen sus diccionarios y muestra un fallback.                                                              |
+| **Cambio de locale**                  | Los diccionarios de la nueva locale deben descargarse antes de cambiar el texto.                                                                                            |
 
 La optimización de carga elimina las dos primeras esperas y reduce la tercera al mínimo.
 
@@ -86,7 +93,7 @@ En cualquier framework, Intlayer aplica tres ideas:
 
 1. **Iniciar la descarga pronto**, en cuanto carga el código que necesita un diccionario, sin esperar al renderizado.
 2. **Esperar al contenido antes de mostrar una página**, para que siempre se renderice con su texto.
-3. **Reutilizar lo que ya envió el servidor**, sin volver a descargarlo.
+3. **Aprovechar lo que sabe el servidor**: renderizó la página, así que puede enviar los diccionarios que leyó (Next.js) o indicar al navegador cuáles descargar de inmediato (frameworks de servidor de Vite).
 
 Todo parte de los archivos que Intlayer genera por diccionario dinámico: un JSON por locale y un archivo de entrada que asigna cada locale a su loader.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**Carga inicial.** El servidor renderiza la página con su texto. En el navegador, el router carga los chunks de las rutas coincidentes antes de hidratar, y esos chunks esperan a sus diccionarios. La hidratación nunca muestra un fallback. El navegador sigue descargando los diccionarios en paralelo con el código de la ruta: el contenido renderizado por el servidor aún no se transfiere al cliente.
+**Carga inicial.** El servidor renderiza la página con su texto y anuncia en el `<head>` los chunks de diccionario que leyó la página, en la locale del visitante:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+El navegador los descarga en paralelo con el código de la ruta en lugar de descubrirlos cuando ese código se ejecuta. Cuando la hidratación lee los diccionarios, ya están ahí: sin ida y vuelta adicional, sin fallback. Esto no añade JavaScript al bundle del navegador; solo el HTML incluye una etiqueta por chunk.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Estos frameworks se basan en Vite, así que reciben las mismas optimizaciones de build que la pestaña **Vite**: agrupación y una descarga que empieza en cuanto carga el código de la página.
+
+**Carga inicial.** Como en TanStack Start, el servidor anuncia los chunks de diccionario que leyó la página, en la locale del visitante, a través del head propio del framework:
+
+| Framework        | Canal                                                      |
+| :--------------- | :--------------------------------------------------------- |
+| **React Router** | `preloadModule` de React 19, elevado al `<head>`           |
+| **Nuxt**         | El gestor de head de Nuxt, con tu `cdnURL` o `app.baseURL` |
+| **SolidStart**   | Los assets de servidor de Solid, inyectados en el `<head>` |
+
+El navegador descarga los chunks junto con el JavaScript de la página, así que la hidratación no los espera.
+
+**Navegación del cliente.** Nuxt y SolidStart cargan cada página con un `import()` que Intlayer envuelve, así que la página se renderiza cuando sus diccionarios ya están disponibles. React Router carga los módulos de ruta desde su propio runtime: los diccionarios se solicitan cuando se ejecuta el módulo de ruta, lo que añade una ida y vuelta a la navegación. Mientras tanto, React Router mantiene la página anterior en pantalla, así que no se muestra ningún fallback.
+
+> Astro compila el servidor antes que el cliente, así que el servidor no puede conocer los nombres de los chunks del cliente, y SvelteKit aún no tiene anuncio del lado del servidor: sus páginas se hidratan como antes, descargando los diccionarios cuando se ejecuta el código de la isla o de la página.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,28 +307,37 @@ El script solo contiene lo que la página realmente leyó, en la locale actual. 
 
 ## Compatibilidad por framework
 
-| Framework                                                  | Agrupación | Descarga anticipada | Navegación sin fallback | Transferencia del servidor al cliente |
-| :--------------------------------------------------------- | :--------: | :-----------------: | :---------------------: | :-----------------------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |     ✅     |         ✅          |           ✅            |                  ➖                   |
-| **TanStack Start**                                         |     ✅     |         ✅          |           ✅            |                  ❌                   |
-| **Next.js 16** (Turbopack y webpack)                       |     ➖     |         ✅          |           ✅            |                  ✅                   |
-| **Next.js 14 y 15** (webpack)                              |     ➖     |         ✅          |           ✅            |                  ✅                   |
-| **Next.js 14 y 15** (Turbopack)                            |     ➖     |         ❌          |           ❌            |                  ❌                   |
+| Framework                                                  | Agrupación | Descarga anticipada | Navegación sin fallback | Carga inicial sin espera  |
+| :--------------------------------------------------------- | :--------: | :-----------------: | :---------------------: | :-----------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |     ✅     |         ✅          |           ✅            |            ➖             |
+| **TanStack Start**                                         |     ✅     |         ✅          |           ✅            |  ✅ (precarga de chunks)  |
+| **React Router**                                           |     ✅     |         ✅          |  ✅ (+1 ida y vuelta)   |  ✅ (precarga de chunks)  |
+| **Nuxt**                                                   |     ✅     |         ✅          |           ✅            |  ✅ (precarga de chunks)  |
+| **SolidStart**                                             |     ✅     |         ✅          |           ✅            |  ✅ (precarga de chunks)  |
+| **Astro**                                                  |     ✅     |         ✅          |           ➖            |            ❌             |
+| **Next.js 16** (Turbopack y webpack)                       |     ➖     |         ✅          |           ✅            | ✅ (contenido en el HTML) |
+| **Next.js 14 y 15** (webpack)                              |     ➖     |         ✅          |           ✅            | ✅ (contenido en el HTML) |
+| **Next.js 14 y 15** (Turbopack)                            |     ➖     |         ❌          |           ❌            |            ❌             |
 
-- ➖: no aplicable. Las SPA de Vite no tienen renderizado del servidor y Next.js agrupa sus propios chunks.
-- Otros frameworks de servidor basados en Vite (Nuxt, SvelteKit, SolidStart) reciben las mismas optimizaciones de navegación del cliente. Como TanStack Start, durante la hidratación aún descargan los diccionarios que el servidor ya utilizó.
+- ➖: no aplicable. Las SPA de Vite no tienen renderizado del servidor, los sitios Astro navegan entre páginas completas y Next.js agrupa sus propios chunks.
+- SvelteKit recibe las optimizaciones de build de la pestaña **Vite**, pero su navegación e hidratación aún no se han medido.
+- **Precarga de chunks**: el servidor anuncia los chunks de diccionario de la página, que el navegador descarga con el JavaScript de la página. **Contenido en el HTML**: el servidor envía el propio contenido, así que el navegador no hace ninguna petición.
 
 ## Resultados medidos
 
 Mediciones en builds de producción con 50 ms de latencia de red:
 
-| Escenario                             | Antes                                   | Después                 |
-| :------------------------------------ | :-------------------------------------- | :---------------------- |
-| Next.js 16, navegación del cliente    | 307 ms, con fallback                    | 4 a 10 ms, sin fallback |
-| Next.js 16, hidratación de página SSR | ~345 ms, con peticiones de diccionarios | ~262 ms, sin peticiones |
-| SPA de Vite, navegación del cliente   | 361 ms, con fallback                    | 58 ms, sin fallback     |
+| Escenario                             | Antes                                   | Después                   |
+| :------------------------------------ | :-------------------------------------- | :------------------------ |
+| Next.js 16, navegación del cliente    | 307 ms, con fallback                    | 4 a 10 ms, sin fallback   |
+| Next.js 16, hidratación de página SSR | ~345 ms, con peticiones de diccionarios | ~262 ms, sin peticiones   |
+| SPA de Vite, navegación del cliente   | 361 ms, con fallback                    | 58 ms, sin fallback       |
+| TanStack Start, hidratación           | 210 ms                                  | 168 ms (estático: 170 ms) |
+| React Router, hidratación             | 181 ms                                  | 137 ms (estático: 135 ms) |
+| Nuxt, hidratación                     | 241 ms                                  | 185 ms (estático: 184 ms) |
+| SolidStart, hidratación               | 192 ms                                  | 133 ms (estático: 128 ms) |
 
-El coste en ejecución es de unos **100 a 170 bytes** de JavaScript por página en modo dinámico y **ninguno** en modo estático.
+La hidratación de los frameworks de servidor de Vite se midió sobre HTTP/2. El coste en ejecución es de unos **100 a 170 bytes** de JavaScript por página en modo dinámico y **ninguno** en modo estático. Las precargas de chunks de los frameworks de servidor de Vite no añaden nada de JavaScript, solo una etiqueta `<link>` por chunk en el HTML.
 
 ## Cambio de locale
 
@@ -299,7 +352,8 @@ En Next.js, el contenido transferido por el servidor para la locale anterior per
 - **Agrupa el contenido por sección, no por componente pequeño.** Un diccionario por sección (header, tabla de precios, FAQ) reduce peticiones y crea chunks útiles. Varios archivos `.content` pueden compartir clave: Intlayer los fusiona.
 - **Mantén estático el contenido pequeño y omnipresente.** Una barra de navegación o un footer común gana poco con el modo dinámico. Usa `importMode: 'static'` para ellos y `'dynamic'` para contenido largo y aplicaciones con muchas locales.
 - **Deja que el router precargue.** Precargar al pasar el cursor o al hacerse visible una página también descarga sus diccionarios y permite mostrarla al hacer clic.
-- **Revisa la pestaña de red.** En producción, los chunks de diccionario deben descargarse junto con el JavaScript durante la navegación. Una página Next.js renderizada por el servidor debe hidratarse sin solicitar diccionarios.
+- **Revisa la pestaña de red.** En producción, los chunks de diccionario deben descargarse junto con el JavaScript durante la navegación. Una página Next.js renderizada por el servidor debe hidratarse sin solicitar diccionarios, y una página TanStack Start, React Router, Nuxt o SolidStart debe listar sus chunks de diccionario como `<link rel="modulepreload">` en su HTML.
+- **Sirve sobre HTTP/2.** Con HTTP/1.1, los navegadores abren seis conexiones por host. Una página que ya precarga seis scripts (algo frecuente en Nuxt) retrasa la séptima petición, sea cual sea, una ida y vuelta.
 
 ## FAQ
 
@@ -318,6 +372,11 @@ No. Estas optimizaciones se ejecutan en builds de producción. En desarrollo, lo
 <Question title="¿La transferencia del servidor al cliente aumenta el tamaño del HTML?">
 
 Un poco, pero equivale al contenido que el navegador habría descargado igualmente. Solo se incluyen los diccionarios dinámicos leídos por componentes cliente durante el renderizado del servidor, en la locale actual. Los de componentes del servidor de Next.js se excluyen: su texto ya está en el HTML.
+
+</Question>
+<Question title="¿Por qué mi página Nuxt o TanStack Start sigue solicitando sus diccionarios en la carga inicial?">
+
+Porque el servidor los anuncia en lugar de enviar su contenido: el navegador los descarga, pero al mismo tiempo que el JavaScript de la página, así que la hidratación no los espera. Enviar el contenido en el HTML (como en Next.js) requeriría que el servidor tuviera exactamente el chunk que lee el navegador, mientras que los builds de servidor de Vite leen el diccionario completo.
 
 </Question>
 <Question title="¿Es lo mismo que `getStaticProps`?">

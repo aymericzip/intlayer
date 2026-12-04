@@ -12,6 +12,10 @@ keywords:
   - Preload
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Vom Server angekündigtes Chunk-Preloading für TanStack Start, React Router, Nuxt und SolidStart hinzugefügt"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Neues Dokument: Chunk-Gruppierung, frühes Preloading, Warten bei Navigation und Server-Client-Übertragung in Next.js"
@@ -72,11 +79,11 @@ Schritt 3 ist sichtbar. Mit React 19 kostet er mindestens **300 ms**: Sobald ein
 
 Diese Wartezeit kann in drei Situationen auftreten:
 
-| Zeitpunkt                          | Ohne Ladeoptimierung                                                                                                                            |
-| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Erstes Laden (SSR + Hydration)** | Der Text steht bereits im Server-HTML, aber der Browser lädt dieselben Wörterbücher vor der Hydration erneut. Die Seite wird später interaktiv. |
-| **Client-Navigation**              | Nach einem Klick rendert die neue Seite vor dem Eintreffen ihrer Wörterbücher und zeigt einen Fallback.                                         |
-| **Locale-Wechsel**                 | Vor dem Textwechsel müssen die Wörterbücher des neuen Locale geladen werden.                                                                    |
+| Zeitpunkt                          | Ohne Ladeoptimierung                                                                                                                                           |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Erstes Laden (SSR + Hydration)** | Der Text steht bereits im Server-HTML, aber der Browser entdeckt die Wörterbücher erst, wenn sein JavaScript läuft, und wartet dann vor der Hydration auf sie. |
+| **Client-Navigation**              | Nach einem Klick rendert die neue Seite vor dem Eintreffen ihrer Wörterbücher und zeigt einen Fallback.                                                        |
+| **Locale-Wechsel**                 | Vor dem Textwechsel müssen die Wörterbücher des neuen Locale geladen werden.                                                                                   |
 
 Die Ladeoptimierung beseitigt die ersten beiden Wartezeiten und hält die dritte möglichst kurz.
 
@@ -86,7 +93,7 @@ Unabhängig vom Framework gelten drei Prinzipien:
 
 1. **Früh herunterladen**, sobald der Code geladen wird, der ein Wörterbuch braucht, statt erst beim Rendern.
 2. **Vor der Seitenanzeige auf Inhalte warten**, damit die Seite immer mit Text rendert.
-3. **Bereits vom Server Gesendetes wiederverwenden**, statt es erneut herunterzuladen.
+3. **Nutzen, was der Server weiß**: Er hat die Seite gerendert und kann daher die gelesenen Wörterbücher mitsenden (Next.js) oder dem Browser mitteilen, welche er sofort herunterladen soll (Vite-Server-Frameworks).
 
 Ausgangspunkt sind die generierten Dateien jedes dynamischen Wörterbuchs: eine JSON-Datei pro Locale und eine Einstiegsdatei mit den zugehörigen Loadern.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**Erstes Laden.** Der Server rendert die Seite mit Text. Vor der Hydration lädt der Browser-Router die passenden Routen-Chunks, die auf ihre Wörterbücher warten. Die Hydration zeigt daher nie einen Fallback. Der Browser lädt die Wörterbücher weiterhin parallel zum Routencode herunter: Die vom Server gerenderten Inhalte werden noch nicht an den Client übertragen.
+**Erstes Laden.** Der Server rendert die Seite mit Text und kündigt im `<head>` die von der Seite gelesenen Wörterbuch-Chunks im Locale des Besuchers an:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+Der Browser lädt sie parallel zum Routencode herunter, statt sie erst beim Ausführen dieses Codes zu entdecken. Wenn die Hydration die Wörterbücher liest, sind sie bereits da: kein zusätzlicher Roundtrip, kein Fallback. Das Browser-Bundle erhält dadurch kein zusätzliches JavaScript, nur das HTML enthält ein Tag pro Chunk.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Diese Frameworks basieren auf Vite und erhalten daher dieselben Build-Optimierungen wie im Tab **Vite**: Gruppierung und einen Download, der startet, sobald der Seitencode lädt.
+
+**Erstes Laden.** Wie bei TanStack Start kündigt der Server die von der Seite gelesenen Wörterbuch-Chunks im Locale des Besuchers an, über den Head-Mechanismus des jeweiligen Frameworks:
+
+| Framework        | Kanal                                                         |
+| :--------------- | :------------------------------------------------------------ |
+| **React Router** | `preloadModule` von React 19, in den `<head>` gehoben         |
+| **Nuxt**         | Head-Manager von Nuxt, mit deiner `cdnURL` oder `app.baseURL` |
+| **SolidStart**   | Server-Assets von Solid, in den `<head>` eingefügt            |
+
+Der Browser lädt die Chunks zusammen mit dem JavaScript der Seite, sodass die Hydration nicht auf sie wartet.
+
+**Client-Navigation.** Nuxt und SolidStart laden jede Seite mit einem `import()`, das Intlayer umschließt: Die Seite rendert, sobald ihre Wörterbücher da sind. React Router lädt Routenmodule über seine eigene Runtime: Die Wörterbücher werden erst angefragt, wenn das Routenmodul ausgeführt wird, was der Navigation einen Roundtrip hinzufügt. React Router zeigt währenddessen weiter die vorherige Seite an, daher erscheint kein Fallback.
+
+> Astro baut den Server vor dem Client, daher kennt der Server die Namen der Client-Chunks nicht, und SvelteKit hat noch keine serverseitige Ankündigung: Ihre Seiten hydrieren wie bisher und laden die Wörterbücher, sobald der Code der Island oder Seite läuft.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,16 +307,21 @@ Das Script enthält nur tatsächlich gelesene Inhalte im aktuellen Locale. Wört
 
 ## Unterstützung nach Framework
 
-| Framework                                                  | Gruppierung | Früher Download | Navigation ohne Fallback | Server-Client-Übertragung |
-| :--------------------------------------------------------- | :---------: | :-------------: | :----------------------: | :-----------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, Vanilla) |     ✅      |       ✅        |            ✅            |            ➖             |
-| **TanStack Start**                                         |     ✅      |       ✅        |            ✅            |            ❌             |
-| **Next.js 16** (Turbopack und webpack)                     |     ➖      |       ✅        |            ✅            |            ✅             |
-| **Next.js 14 und 15** (webpack)                            |     ➖      |       ✅        |            ✅            |            ✅             |
-| **Next.js 14 und 15** (Turbopack)                          |     ➖      |       ❌        |            ❌            |            ❌             |
+| Framework                                                  | Gruppierung | Früher Download | Navigation ohne Fallback | Erstes Laden ohne Warten |
+| :--------------------------------------------------------- | :---------: | :-------------: | :----------------------: | :----------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, Vanilla) |     ✅      |       ✅        |            ✅            |            ➖            |
+| **TanStack Start**                                         |     ✅      |       ✅        |            ✅            |    ✅ (Chunk-Preload)    |
+| **React Router**                                           |     ✅      |       ✅        |    ✅ (+1 Roundtrip)     |    ✅ (Chunk-Preload)    |
+| **Nuxt**                                                   |     ✅      |       ✅        |            ✅            |    ✅ (Chunk-Preload)    |
+| **SolidStart**                                             |     ✅      |       ✅        |            ✅            |    ✅ (Chunk-Preload)    |
+| **Astro**                                                  |     ✅      |       ✅        |            ➖            |            ❌            |
+| **Next.js 16** (Turbopack und webpack)                     |     ➖      |       ✅        |            ✅            |   ✅ (Inhalt im HTML)    |
+| **Next.js 14 und 15** (webpack)                            |     ➖      |       ✅        |            ✅            |   ✅ (Inhalt im HTML)    |
+| **Next.js 14 und 15** (Turbopack)                          |     ➖      |       ❌        |            ❌            |            ❌            |
 
-- ➖: nicht anwendbar. Vite-SPAs haben kein Server-Rendering, und Next.js gruppiert Chunks selbst.
-- Andere Vite-basierte Server-Frameworks (Nuxt, SvelteKit, SolidStart) erhalten dieselben Optimierungen für die Client-Navigation. Wie bei TanStack Start lädt ihre Hydration die bereits vom Server verwendeten Wörterbücher erneut.
+- ➖: nicht anwendbar. Vite-SPAs haben kein Server-Rendering, Astro-Sites navigieren zwischen vollständigen Seiten, und Next.js gruppiert Chunks selbst.
+- SvelteKit erhält die Build-Optimierungen aus dem Tab **Vite**, seine Navigation und Hydration wurden aber noch nicht gemessen.
+- **Chunk-Preload**: Der Server kündigt die Wörterbuch-Chunks der Seite an, die der Browser mit dem JavaScript der Seite herunterlädt. **Inhalt im HTML**: Der Server sendet den Inhalt selbst, der Browser stellt also gar keine Anfrage.
 
 ## Messergebnisse
 
@@ -283,8 +332,12 @@ Gemessen in Produktionsbuilds mit 50 ms Netzwerklatenz:
 | Next.js 16, Client-Navigation         | 307 ms, mit Fallback            | 4 bis 10 ms, ohne Fallback |
 | Next.js 16, Hydration einer SSR-Seite | ~345 ms, mit Wörterbuchanfragen | ~262 ms, ohne Anfrage      |
 | Vite-SPA, Client-Navigation           | 361 ms, mit Fallback            | 58 ms, ohne Fallback       |
+| TanStack Start, Hydration             | 210 ms                          | 168 ms (statisch: 170 ms)  |
+| React Router, Hydration               | 181 ms                          | 137 ms (statisch: 135 ms)  |
+| Nuxt, Hydration                       | 241 ms                          | 185 ms (statisch: 184 ms)  |
+| SolidStart, Hydration                 | 192 ms                          | 133 ms (statisch: 128 ms)  |
 
-Der Laufzeitaufwand beträgt im dynamischen Modus etwa **100 bis 170 Bytes** JavaScript pro Seite und im statischen Modus **null**.
+Die Hydration der Vite-Server-Frameworks wurde über HTTP/2 gemessen. Der Laufzeitaufwand beträgt im dynamischen Modus etwa **100 bis 170 Bytes** JavaScript pro Seite und im statischen Modus **null**. Das Chunk-Preloading der Vite-Server-Frameworks fügt kein JavaScript hinzu, nur ein `<link>`-Tag pro Chunk im HTML.
 
 ## Locale-Wechsel
 
@@ -299,7 +352,8 @@ Bei Next.js bleibt der für das vorherige Locale übertragene Inhalt im HTML, wi
 - **Inhalte nach Seitenabschnitt statt nach Kleinstkomponente gruppieren.** Ein Wörterbuch pro Abschnitt (Header, Preistabelle, FAQ) hält Anfragen gering und Chunks sinnvoll. Mehrere `.content`-Dateien mit gleichem Schlüssel werden zusammengeführt.
 - **Kleine, überall sichtbare Inhalte statisch halten.** Navigation und Footer profitieren wenig vom dynamischen Modus. Nutze dort `importMode: 'static'` und `'dynamic'` für lange Seiten und Apps mit vielen Locales.
 - **Den Router vorladen lassen.** Prefetching bei Hover oder Sichtbarkeit lädt auch die Wörterbücher, damit der Klick sofort rendert.
-- **Den Netzwerk-Tab prüfen.** In Produktion sollten Wörterbuch-Chunks bei Navigation zusammen mit dem Seitencode laden. Eine serverseitig gerenderte Next.js-Seite sollte ohne Wörterbuchanfrage hydrieren.
+- **Den Netzwerk-Tab prüfen.** In Produktion sollten Wörterbuch-Chunks bei Navigation zusammen mit dem Seitencode laden. Eine serverseitig gerenderte Next.js-Seite sollte ohne Wörterbuchanfrage hydrieren, und eine TanStack-Start-, React-Router-, Nuxt- oder SolidStart-Seite sollte ihre Wörterbuch-Chunks als `<link rel="modulepreload">` in ihrem HTML auflisten.
+- **Über HTTP/2 ausliefern.** Über HTTP/1.1 öffnen Browser sechs Verbindungen pro Host. Eine Seite, die bereits sechs Scripts vorlädt (bei Nuxt häufig), verzögert die siebte Anfrage, egal welche, um einen Roundtrip.
 
 ## FAQ
 
@@ -318,6 +372,11 @@ Nein. Diese Optimierungen gelten für Produktionsbuilds. In der Entwicklung werd
 <Question title="Vergrößert die Server-Client-Übertragung mein HTML?">
 
 Etwas, aber nur um Inhalte, die der Browser ohnehin laden würde. Enthalten sind ausschließlich dynamische Wörterbücher, die Client-Komponenten beim Server-Rendering im aktuellen Locale lesen. Wörterbücher von Next.js-Server-Komponenten fehlen: Ihr Text steht bereits im HTML.
+
+</Question>
+<Question title="Warum fragt meine Nuxt- oder TanStack-Start-Seite beim ersten Laden noch ihre Wörterbücher an?">
+
+Weil der Server sie ankündigt, statt ihren Inhalt zu senden: Der Browser lädt sie herunter, aber gleichzeitig mit dem JavaScript der Seite, sodass die Hydration nicht auf sie wartet. Den Inhalt im HTML zu senden (wie bei Next.js) würde voraussetzen, dass der Server genau den Chunk vorliegen hat, den der Browser liest, während Vite-Server-Builds stattdessen das vollständige Wörterbuch lesen.
 
 </Question>
 <Question title="Ist das dasselbe wie `getStaticProps`?">

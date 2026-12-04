@@ -12,6 +12,10 @@ keywords:
   - 预加载
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "为 TanStack Start、React Router、Nuxt 和 SolidStart 添加由服务端声明的 chunk 预加载"
   - version: 9.10.0
     date: 2026-12-03
     changes: "初始文档：chunk 分组、提前预加载、导航等待及 Next.js 服务端到客户端传输"
@@ -72,11 +79,11 @@ author: aymericzip
 
 这种等待可能出现在三个时刻：
 
-| 时刻                       | 未优化加载时的行为                                                          |
-| :------------------------- | :-------------------------------------------------------------------------- |
-| **首次加载（SSR + 水合）** | 服务端已将文本渲染到 HTML，但浏览器在水合前再次下载相同字典，延迟交互就绪。 |
-| **客户端导航**             | 点击链接后，新页面在字典到达前渲染，显示占位内容。                          |
-| **切换 locale**            | 必须下载新 locale 的字典，才能更新文本。                                    |
+| 时刻                       | 未优化加载时的行为                                                                                      |
+| :------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **首次加载（SSR + 水合）** | 服务端已将文本渲染到 HTML，但浏览器要等 JavaScript 运行后才发现所需字典，并需等待字典下载完成才能水合。 |
+| **客户端导航**             | 点击链接后，新页面在字典到达前渲染，显示占位内容。                                                      |
+| **切换 locale**            | 必须下载新 locale 的字典，才能更新文本。                                                                |
 
 加载优化消除前两种等待，并尽可能缩短第三种。
 
@@ -86,7 +93,7 @@ author: aymericzip
 
 1. **提前开始下载**，在需要字典的代码加载时启动，而非等到组件渲染。
 2. **等待内容就绪再显示页面**，避免页面缺少文本。
-3. **复用服务端已发送的内容**，避免重复下载。
+3. **利用服务端已知的信息**：服务端渲染了页面，因此可以直接发送其读取的字典（Next.js），或告诉浏览器立即下载哪些字典（Vite 服务端框架）。
 
 这些优化都基于 Intlayer 为动态字典生成的文件：每个 locale 一个 JSON 文件，以及将 locale 映射到加载函数的入口文件。
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**首次加载。** 服务端渲染带文本的页面。浏览器中的路由器在水合前加载匹配的路由 chunk，这些 chunk 会等待字典。因此水合不会显示 fallback。浏览器仍会与路由代码并行下载字典：服务端渲染的内容目前尚未传输给客户端。
+**首次加载。** 服务端渲染带文本的页面，并在 `<head>` 中声明页面读取的、访客 locale 对应的字典 chunk：
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+浏览器与路由代码并行下载这些 chunk，而不是等路由代码运行后才发现它们。水合读取字典时，字典已经就绪：没有额外的往返，也没有 fallback。这不会给浏览器 bundle 增加任何 JavaScript；只在 HTML 中为每个 chunk 添加一个标签。
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router、Nuxt、SolidStart
+
+这些框架基于 Vite，因而拥有 **Vite** 选项卡中相同的构建优化：分组，以及页面代码一加载就开始下载。
+
+**首次加载。** 与 TanStack Start 一样，服务端通过框架自身的 head 机制，声明页面读取的、访客 locale 对应的字典 chunk：
+
+| 框架             | 渠道                                                    |
+| :--------------- | :------------------------------------------------------ |
+| **React Router** | React 19 `preloadModule`，提升到 `<head>`               |
+| **Nuxt**         | Nuxt 的 head 管理器，使用你的 `cdnURL` 或 `app.baseURL` |
+| **SolidStart**   | Solid 的服务端 assets，注入到 `<head>`                  |
+
+浏览器与页面 JavaScript 一起下载这些 chunk，因此水合无需等待。
+
+**客户端导航。** Nuxt 和 SolidStart 通过 `import()` 加载每个页面，Intlayer 会包装该调用，因此页面在字典就绪后才渲染。React Router 由自身运行时加载路由模块：字典在路由模块运行时才被请求，导航因此多一次往返。在此期间，React Router 会保留上一页面的显示，因此不会出现 fallback。
+
+> Astro 先构建服务端再构建客户端，服务端无法得知客户端 chunk 的名称；SvelteKit 目前还没有服务端声明机制。它们的页面仍按原方式水合，在 island 或页面代码运行后才下载字典。
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,16 +307,21 @@ Next.js 会等待下一页的模块就绪再显示页面，预取时也一样。
 
 ## 各框架支持情况
 
-| 框架                                                     | 分组 | 提前下载 | 无 fallback 导航 | 服务端到客户端传输 |
-| :------------------------------------------------------- | :--: | :------: | :--------------: | :----------------: |
-| **Vite**（React、Vue、Svelte、Solid、Preact、Lit、原生） |  ✅  |    ✅    |        ✅        |         ➖         |
-| **TanStack Start**                                       |  ✅  |    ✅    |        ✅        |         ❌         |
-| **Next.js 16**（Turbopack 和 webpack）                   |  ➖  |    ✅    |        ✅        |         ✅         |
-| **Next.js 14 和 15**（webpack）                          |  ➖  |    ✅    |        ✅        |         ✅         |
-| **Next.js 14 和 15**（Turbopack）                        |  ➖  |    ❌    |        ❌        |         ❌         |
+| 框架                                                     | 分组 | 提前下载 | 无 fallback 导航 |   首次加载无需等待   |
+| :------------------------------------------------------- | :--: | :------: | :--------------: | :------------------: |
+| **Vite**（React、Vue、Svelte、Solid、Preact、Lit、原生） |  ✅  |    ✅    |        ✅        |          ➖          |
+| **TanStack Start**                                       |  ✅  |    ✅    |        ✅        |  ✅（chunk 预加载）  |
+| **React Router**                                         |  ✅  |    ✅    | ✅（+1 次往返）  |  ✅（chunk 预加载）  |
+| **Nuxt**                                                 |  ✅  |    ✅    |        ✅        |  ✅（chunk 预加载）  |
+| **SolidStart**                                           |  ✅  |    ✅    |        ✅        |  ✅（chunk 预加载）  |
+| **Astro**                                                |  ✅  |    ✅    |        ➖        |          ❌          |
+| **Next.js 16**（Turbopack 和 webpack）                   |  ➖  |    ✅    |        ✅        | ✅（内容在 HTML 中） |
+| **Next.js 14 和 15**（webpack）                          |  ➖  |    ✅    |        ✅        | ✅（内容在 HTML 中） |
+| **Next.js 14 和 15**（Turbopack）                        |  ➖  |    ❌    |        ❌        |          ❌          |
 
-- ➖：不适用。Vite 单页应用没有服务端渲染，Next.js 自行分组 chunk。
-- 其他基于 Vite 的服务端框架（Nuxt、SvelteKit、SolidStart）拥有相同的客户端导航优化。与 TanStack Start 一样，它们在水合时仍会下载服务端已使用的字典。
+- ➖：不适用。Vite 单页应用没有服务端渲染，Astro 站点在完整页面之间跳转，Next.js 自行分组 chunk。
+- SvelteKit 拥有 **Vite** 选项卡中的构建优化，但其导航和水合尚未经过测量。
+- **chunk 预加载**：服务端声明页面的字典 chunk，浏览器与页面 JavaScript 一起下载。**内容在 HTML 中**：服务端直接发送内容本身，浏览器完全不发请求。
 
 ## 实测结果
 
@@ -283,8 +332,12 @@ Next.js 会等待下一页的模块就绪再显示页面，预取时也一样。
 | Next.js 16，客户端导航    | 307 ms，有 fallback | 4 至 10 ms，无 fallback |
 | Next.js 16，SSR 页面水合  | ~345 ms，有字典请求 | ~262 ms，无请求         |
 | Vite 单页应用，客户端导航 | 361 ms，有 fallback | 58 ms，无 fallback      |
+| TanStack Start，水合      | 210 ms              | 168 ms（静态：170 ms）  |
+| React Router，水合        | 181 ms              | 137 ms（静态：135 ms）  |
+| Nuxt，水合                | 241 ms              | 185 ms（静态：184 ms）  |
+| SolidStart，水合          | 192 ms              | 133 ms（静态：128 ms）  |
 
-动态模式的运行时开销约为每页 **100 至 170 字节** JavaScript，静态模式则**没有开销**。
+Vite 服务端框架的水合在 HTTP/2 下测量。动态模式的运行时开销约为每页 **100 至 170 字节** JavaScript，静态模式则**没有开销**。Vite 服务端框架的 chunk 预加载完全不增加 JavaScript，只在 HTML 中为每个 chunk 添加一个 `<link>` 标签。
 
 ## 切换 locale
 
@@ -299,7 +352,8 @@ Intlayer 不会提前加载其他 locale。大多数访客从不切换语言。�
 - **按页面区块分组，而非按小组件。** 每个区块（页头、价格表、FAQ）一个字典，可减少请求并形成合理的 chunk。多个 `.content` 文件可以共用键，Intlayer 会合并它们。
 - **让小型通用内容保持静态。** 每页都有的导航栏和页脚从动态模式获益有限。对此使用 `importMode: 'static'`，长页面内容和多 locale 应用则使用 `'dynamic'`。
 - **允许路由器预取。** 悬停或进入可见区域时预取页面，也会下载字典，点击即可显示。
-- **检查网络面板。** 生产构建中，客户端导航时字典 chunk 应与页面 JavaScript 一起下载。服务端渲染的 Next.js 页面应能在没有字典请求的情况下水合。
+- **检查网络面板。** 生产构建中，客户端导航时字典 chunk 应与页面 JavaScript 一起下载。服务端渲染的 Next.js 页面应能在没有字典请求的情况下水合，TanStack Start、React Router、Nuxt 或 SolidStart 页面则应在 HTML 中以 `<link rel="modulepreload">` 列出其字典 chunk。
+- **通过 HTTP/2 提供服务。** 在 HTTP/1.1 下，浏览器对每个主机只开启六个连接。已预加载六个脚本的页面（Nuxt 中很常见）会让第七个请求（无论是什么）延迟一次往返。
 
 ## 常见问题
 
@@ -318,6 +372,11 @@ Intlayer 不会提前加载其他 locale。大多数访客从不切换语言。�
 <Question title="服务端到客户端传输会增大 HTML 吗？">
 
 会略微增加，但这部分内容浏览器原本也需要下载。仅包含服务端渲染期间客户端组件读取的当前 locale 动态字典。Next.js 服务端组件的字典不包含在内，因为文本已在 HTML 中。
+
+</Question>
+<Question title="为什么我的 Nuxt 或 TanStack Start 页面在首次加载时仍会请求字典？">
+
+因为服务端只声明字典，而不发送其内容：浏览器仍会下载它们，但与页面 JavaScript 同时进行，因此水合无需等待。若要像 Next.js 那样在 HTML 中发送内容，服务端需要持有浏览器读取的那个确切 chunk，而 Vite 服务端构建读取的是完整字典。
 
 </Question>
 <Question title="这与 `getStaticProps` 一样吗？">

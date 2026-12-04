@@ -12,6 +12,10 @@ keywords:
   - Tải trước
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Thêm preload chunk do server thông báo cho TanStack Start, React Router, Nuxt và SolidStart"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Tạo tài liệu: gom chunk, tải trước sớm, chờ khi điều hướng và truyền từ server sang client trong Next.js"
@@ -72,11 +79,11 @@ Người dùng nhìn thấy bước 3. Trong React 19, bước này tốn ít nh
 
 Có thể phải chờ ở ba thời điểm:
 
-| Thời điểm                         | Khi chưa tối ưu tải                                                                                                                 |
-| :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| **Tải lần đầu (SSR + hydration)** | Server đã render văn bản trong HTML, nhưng trình duyệt tải lại cùng từ điển trước hydration, khiến khả năng tương tác đến muộn hơn. |
-| **Điều hướng phía client**        | Nhấp liên kết render trang mới trước khi từ điển đến, nên hiện fallback.                                                            |
-| **Đổi locale**                    | Phải tải từ điển locale mới trước khi đổi văn bản.                                                                                  |
+| Thời điểm                         | Khi chưa tối ưu tải                                                                                                                       |
+| :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tải lần đầu (SSR + hydration)** | Server đã render văn bản trong HTML, nhưng trình duyệt chỉ phát hiện từ điển khi JavaScript chạy, rồi phải chờ chúng trước khi hydration. |
+| **Điều hướng phía client**        | Nhấp liên kết render trang mới trước khi từ điển đến, nên hiện fallback.                                                                  |
+| **Đổi locale**                    | Phải tải từ điển locale mới trước khi đổi văn bản.                                                                                        |
 
 Tối ưu tải loại bỏ hai lần chờ đầu và rút ngắn tối đa lần thứ ba.
 
@@ -86,7 +93,7 @@ Với mọi framework, Intlayer áp dụng ba ý tưởng:
 
 1. **Bắt đầu tải sớm**, ngay khi code cần từ điển được tải, không đợi component render.
 2. **Chờ nội dung trước khi hiện trang**, để trang luôn có văn bản.
-3. **Tái sử dụng dữ liệu server đã gửi**, không tải lại.
+3. **Tận dụng những gì server biết**: server đã render trang, nên có thể gửi các từ điển nó đã đọc (Next.js) hoặc báo cho trình duyệt cần tải ngay những từ điển nào (framework server dựa trên Vite).
 
 Nền tảng là các file tạo ra cho mỗi từ điển động: một JSON cho mỗi locale và file đầu vào ánh xạ locale tới loader.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**Tải lần đầu.** Server render trang có văn bản. Router trình duyệt tải chunk route khớp trước hydration, các chunk này chờ từ điển. Vì thế hydration không hiện fallback. Trình duyệt vẫn tải từ điển song song với code route: nội dung render ở server chưa được truyền sang client.
+**Tải lần đầu.** Server render trang có văn bản, và thông báo trong `<head>` các chunk từ điển mà trang đã đọc, theo locale của khách:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+Trình duyệt tải chúng song song với code route thay vì chỉ phát hiện ra khi code đó chạy. Khi hydration đọc từ điển, chúng đã có sẵn: không thêm round trip, không fallback. Cách này không thêm JavaScript nào vào bundle trình duyệt; chỉ HTML chứa một thẻ cho mỗi chunk.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Các framework này dựa trên Vite nên có cùng tối ưu build của tab **Vite**: gom chunk và bắt đầu tải ngay khi code trang được tải.
+
+**Tải lần đầu.** Như TanStack Start, server thông báo các chunk từ điển mà trang đã đọc, theo locale của khách, qua cơ chế head riêng của framework:
+
+| Framework        | Kênh                                                         |
+| :--------------- | :----------------------------------------------------------- |
+| **React Router** | `preloadModule` của React 19, được đưa lên `<head>`          |
+| **Nuxt**         | Trình quản lý head của Nuxt, với `cdnURL` hoặc `app.baseURL` |
+| **SolidStart**   | Asset server của Solid, được chèn vào `<head>`               |
+
+Trình duyệt tải các chunk cùng với JavaScript của trang, nên hydration không phải chờ chúng.
+
+**Điều hướng phía client.** Nuxt và SolidStart tải mỗi trang bằng một `import()` được Intlayer bọc lại, nên trang render khi từ điển đã có. React Router tải module route từ runtime riêng: từ điển được yêu cầu khi module route chạy, thêm một round trip cho lần điều hướng. Trong lúc đó React Router giữ trang trước trên màn hình, nên không hiện fallback.
+
+> Astro build server trước client nên server không biết tên chunk phía client, còn SvelteKit chưa có cơ chế thông báo từ server: trang của chúng vẫn hydrate như trước, tải từ điển khi code của island hoặc trang chạy.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,16 +307,21 @@ Script chỉ chứa nội dung trang thực sự đọc, theo locale hiện tạ
 
 ## Hỗ trợ theo framework
 
-| Framework                                                  | Gom nhóm | Tải sớm | Điều hướng không fallback | Truyền server sang client |
-| :--------------------------------------------------------- | :------: | :-----: | :-----------------------: | :-----------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |    ✅    |   ✅    |            ✅             |            ➖             |
-| **TanStack Start**                                         |    ✅    |   ✅    |            ✅             |            ❌             |
-| **Next.js 16** (Turbopack và webpack)                      |    ➖    |   ✅    |            ✅             |            ✅             |
-| **Next.js 14 và 15** (webpack)                             |    ➖    |   ✅    |            ✅             |            ✅             |
-| **Next.js 14 và 15** (Turbopack)                           |    ➖    |   ❌    |            ❌             |            ❌             |
+| Framework                                                  | Gom nhóm | Tải sớm | Điều hướng không fallback | Tải lần đầu không phải chờ |
+| :--------------------------------------------------------- | :------: | :-----: | :-----------------------: | :------------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |    ✅    |   ✅    |            ✅             |             ➖             |
+| **TanStack Start**                                         |    ✅    |   ✅    |            ✅             |     ✅ (preload chunk)     |
+| **React Router**                                           |    ✅    |   ✅    |    ✅ (+1 round trip)     |     ✅ (preload chunk)     |
+| **Nuxt**                                                   |    ✅    |   ✅    |            ✅             |     ✅ (preload chunk)     |
+| **SolidStart**                                             |    ✅    |   ✅    |            ✅             |     ✅ (preload chunk)     |
+| **Astro**                                                  |    ✅    |   ✅    |            ➖             |             ❌             |
+| **Next.js 16** (Turbopack và webpack)                      |    ➖    |   ✅    |            ✅             |  ✅ (nội dung trong HTML)  |
+| **Next.js 14 và 15** (webpack)                             |    ➖    |   ✅    |            ✅             |  ✅ (nội dung trong HTML)  |
+| **Next.js 14 và 15** (Turbopack)                           |    ➖    |   ❌    |            ❌             |             ❌             |
 
-- ➖: không áp dụng. SPA Vite không có render server, còn Next.js tự gom chunk.
-- Các framework server khác dựa trên Vite (Nuxt, SvelteKit, SolidStart) có cùng tối ưu điều hướng phía client. Như TanStack Start, hydration của chúng vẫn tải từ điển server đã dùng.
+- ➖: không áp dụng. SPA Vite không có render server, site Astro điều hướng giữa các trang đầy đủ, còn Next.js tự gom chunk.
+- SvelteKit có các tối ưu build của tab **Vite**, nhưng điều hướng và hydration của nó chưa được đo.
+- **Preload chunk**: server thông báo các chunk từ điển của trang, trình duyệt tải chúng cùng JavaScript của trang. **Nội dung trong HTML**: server gửi chính nội dung, nên trình duyệt không cần request nào.
 
 ## Kết quả đo
 
@@ -283,8 +332,12 @@ Script chỉ chứa nội dung trang thực sự đọc, theo locale hiện tạ
 | Next.js 16, điều hướng client   | 307 ms, có fallback         | 4–10 ms, không fallback |
 | Next.js 16, hydration trang SSR | ~345 ms, có request từ điển | ~262 ms, không request  |
 | SPA Vite, điều hướng client     | 361 ms, có fallback         | 58 ms, không fallback   |
+| TanStack Start, hydration       | 210 ms                      | 168 ms (tĩnh: 170 ms)   |
+| React Router, hydration         | 181 ms                      | 137 ms (tĩnh: 135 ms)   |
+| Nuxt, hydration                 | 241 ms                      | 185 ms (tĩnh: 184 ms)   |
+| SolidStart, hydration           | 192 ms                      | 133 ms (tĩnh: 128 ms)   |
 
-Chi phí runtime khoảng **100 đến 170 byte** JavaScript mỗi trang ở chế độ động và **bằng không** ở chế độ tĩnh.
+Hydration của các framework server dựa trên Vite được đo qua HTTP/2. Chi phí runtime khoảng **100 đến 170 byte** JavaScript mỗi trang ở chế độ động và **bằng không** ở chế độ tĩnh. Preload chunk của các framework server dựa trên Vite không thêm chút JavaScript nào, chỉ một thẻ `<link>` cho mỗi chunk trong HTML.
 
 ## Đổi locale
 
@@ -299,7 +352,8 @@ Trên Next.js, nội dung locale cũ được truyền từ server vẫn ở tro
 - **Gom theo phần trang, không theo component nhỏ.** Một từ điển cho mỗi phần (header, bảng giá, FAQ) giảm request và tạo chunk hợp lý. Các file `.content` cùng key được Intlayer gộp lại.
 - **Giữ nội dung nhỏ, dùng khắp nơi ở chế độ tĩnh.** Thanh điều hướng và footer chung ít hưởng lợi từ chế độ động. Dùng `importMode: 'static'` cho chúng và `'dynamic'` cho nội dung dài, ứng dụng nhiều locale.
 - **Để router prefetch.** Tải trước khi hover hoặc khi trang xuất hiện trong vùng nhìn cũng tải từ điển, nên nhấp là render ngay.
-- **Kiểm tra tab mạng.** Ở production, chunk từ điển phải tải cùng JavaScript khi điều hướng. Trang Next.js render ở server phải hydrate mà không request từ điển.
+- **Kiểm tra tab mạng.** Ở production, chunk từ điển phải tải cùng JavaScript khi điều hướng. Trang Next.js render ở server phải hydrate mà không request từ điển, còn trang TanStack Start, React Router, Nuxt hoặc SolidStart phải liệt kê các chunk từ điển dưới dạng `<link rel="modulepreload">` trong HTML.
+- **Phục vụ qua HTTP/2.** Với HTTP/1.1, trình duyệt mở sáu kết nối mỗi host. Trang đã tải trước sáu script (như Nuxt thường làm) sẽ làm request thứ bảy, dù là gì, chậm thêm một round trip.
 
 ## Câu hỏi thường gặp
 
@@ -318,6 +372,11 @@ Không. Các tối ưu chạy trong build production. Khi phát triển, từ đ
 <Question title="Truyền từ server sang client có làm HTML lớn hơn không?">
 
 Tăng nhẹ, bằng phần nội dung trình duyệt dù sao cũng phải tải. Chỉ gồm từ điển động locale hiện tại được client component đọc khi render server. Từ điển của server component Next.js không được đưa vào vì văn bản đã có trong HTML.
+
+</Question>
+<Question title="Vì sao trang Nuxt hoặc TanStack Start của tôi vẫn request từ điển khi tải lần đầu?">
+
+Vì server thông báo chúng thay vì gửi nội dung: trình duyệt vẫn tải chúng, nhưng cùng lúc với JavaScript của trang, nên hydration không phải chờ. Gửi nội dung trong HTML (như trên Next.js) đòi hỏi server giữ đúng chunk mà trình duyệt đọc, trong khi build server của Vite lại đọc toàn bộ từ điển.
 
 </Question>
 <Question title="Có giống `getStaticProps` không?">

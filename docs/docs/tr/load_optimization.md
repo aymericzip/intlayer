@@ -12,6 +12,10 @@ keywords:
   - Ön Yükleme
   - Intlayer
   - Next.js
+  - TanStack Start
+  - React Router
+  - Nuxt
+  - SolidStart
   - Vite
   - React
 slugs:
@@ -19,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "TanStack Start, React Router, Nuxt ve SolidStart için sunucu tarafından bildirilen chunk ön yüklemeleri eklendi"
   - version: 9.10.0
     date: 2026-12-03
     changes: "İlk belge: chunk gruplama, erken ön yükleme, gezinmede bekleme ve Next.js sunucudan istemciye aktarımı"
@@ -72,11 +79,11 @@ Sözlük gelir ve bileşen bu kez metniyle yeniden render edilir.
 
 Bu bekleme üç anda ortaya çıkabilir:
 
-| An                                | Yükleme optimizasyonu olmadan                                                                                                   |
-| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| **İlk yükleme (SSR + hidrasyon)** | Sunucu metni HTML'de render etmiştir, ancak tarayıcı hidrasyondan önce aynı sözlükleri yeniden indirerek etkileşimi geciktirir. |
-| **İstemci gezinmesi**             | Bağlantıya tıklanınca sayfa sözlüklerinden önce render edilir ve fallback gösterir.                                             |
-| **Yerel ayar değişimi**           | Metni değiştirmeden önce yeni yerel ayarın sözlükleri indirilmelidir.                                                           |
+| An                                | Yükleme optimizasyonu olmadan                                                                                                                              |
+| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **İlk yükleme (SSR + hidrasyon)** | Sunucu metni HTML'de render etmiştir, ancak tarayıcı sözlükleri yalnızca kendi JavaScript'i çalışınca fark eder, ardından hidrasyondan önce onları bekler. |
+| **İstemci gezinmesi**             | Bağlantıya tıklanınca sayfa sözlüklerinden önce render edilir ve fallback gösterir.                                                                        |
+| **Yerel ayar değişimi**           | Metni değiştirmeden önce yeni yerel ayarın sözlükleri indirilmelidir.                                                                                      |
 
 Yükleme optimizasyonu ilk iki beklemeyi kaldırır, üçüncüyü olabildiğince kısaltır.
 
@@ -86,7 +93,7 @@ Framework ne olursa olsun üç ilke uygulanır:
 
 1. **İndirmeyi erken başlatmak:** Render anını beklemeden, sözlüğü kullanan kod yüklenir yüklenmez.
 2. **Sayfayı göstermeden içeriği beklemek:** Sayfanın metinsiz render edilmesini önlemek için.
-3. **Sunucunun gönderdiğini yeniden kullanmak:** Tekrar indirmemek için.
+3. **Sunucunun bildiğini kullanmak:** Sayfayı sunucu render ettiği için okuduğu sözlükleri gönderebilir (Next.js) veya tarayıcıya hangilerini hemen indireceğini söyleyebilir (Vite sunucu framework'leri).
 
 Temel, her dinamik sözlük için üretilen dosyalardır: yerel ayar başına bir JSON ve yerel ayarları loader'larına eşleyen giriş dosyası.
 
@@ -211,7 +218,44 @@ export const getRouter = () =>
   });
 ```
 
-**İlk yükleme.** Sunucu sayfayı metniyle render eder. Tarayıcı router'ı hidrasyondan önce eşleşen rota chunk'larını yükler, onlar da sözlüklerini bekler. Böylece hidrasyon fallback göstermez. Tarayıcı sözlükleri hâlâ rota koduyla paralel indirir: sunucuda render edilen içerik henüz istemciye aktarılmaz.
+**İlk yükleme.** Sunucu sayfayı metniyle render eder ve sayfanın okuduğu sözlük chunk'larını ziyaretçinin yerel ayarında `<head>` içinde bildirir:
+
+```html fileName="HTML sent by the server (simplified)"
+<head>
+  <link
+    rel="modulepreload"
+    href="/assets/intlayer-about-194f8g-fr-Cm4jlUiY.js"
+  />
+  <link
+    rel="modulepreload"
+    href="/assets/index-ntXB9wJr.js"
+    fetchpriority="low"
+  />
+</head>
+```
+
+Tarayıcı bunları rota kodu çalışınca fark etmek yerine rota koduyla paralel indirir. Hidrasyon sözlükleri okuduğunda hazırdırlar: ek round trip yok, fallback yok. Tarayıcı bundle'ına JavaScript eklenmez; yalnızca HTML chunk başına bir etiket taşır.
+
+ </Tab>
+ <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
+
+### React Router, Nuxt, SolidStart
+
+Bu framework'ler Vite tabanlıdır; bu yüzden **Vite** sekmesindeki build optimizasyonlarını alırlar: gruplama ve sayfa kodu yüklenir yüklenmez başlayan indirme.
+
+**İlk yükleme.** TanStack Start'ta olduğu gibi sunucu, sayfanın okuduğu sözlük chunk'larını ziyaretçinin yerel ayarında framework'ün kendi head mekanizmasıyla bildirir:
+
+| Framework        | Kanal                                                    |
+| :--------------- | :------------------------------------------------------- |
+| **React Router** | React 19 `preloadModule`, `<head>` içine taşınır         |
+| **Nuxt**         | Nuxt'ın head yöneticisi, `cdnURL` veya `app.baseURL` ile |
+| **SolidStart**   | Solid'in sunucu asset'leri, `<head>` içine eklenir       |
+
+Tarayıcı chunk'ları sayfanın JavaScript'iyle birlikte indirir, bu yüzden hidrasyon onları beklemez.
+
+**İstemci gezinmesi.** Nuxt ve SolidStart her sayfayı Intlayer'ın sardığı bir `import()` ile yükler; sayfa, sözlükleri hazır olduğunda render edilir. React Router rota modüllerini kendi çalışma zamanıyla yükler: sözlükler rota modülü çalışınca istenir ve bu, gezinmeye bir round trip ekler. React Router bu sırada önceki sayfayı ekranda tuttuğu için fallback gösterilmez.
+
+> Astro sunucuyu istemciden önce build eder, bu yüzden sunucu istemci chunk adlarını bilemez; SvelteKit'te ise henüz sunucu tarafı bildirim yoktur: bu framework'lerin sayfaları eskisi gibi hidrate olur ve sözlükleri island veya sayfa kodu çalışınca indirir.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -263,28 +307,37 @@ Script yalnızca sayfanın gerçekten okuduğu mevcut yerel ayar içeriğini ta�
 
 ## Framework desteği
 
-| Framework                                                  | Gruplama | Erken indirme | Fallback olmadan gezinme | Sunucudan istemciye aktarım |
-| :--------------------------------------------------------- | :------: | :-----------: | :----------------------: | :-------------------------: |
-| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |    ✅    |      ✅       |            ✅            |             ➖              |
-| **TanStack Start**                                         |    ✅    |      ✅       |            ✅            |             ❌              |
-| **Next.js 16** (Turbopack ve webpack)                      |    ➖    |      ✅       |            ✅            |             ✅              |
-| **Next.js 14 ve 15** (webpack)                             |    ➖    |      ✅       |            ✅            |             ✅              |
-| **Next.js 14 ve 15** (Turbopack)                           |    ➖    |      ❌       |            ❌            |             ❌              |
+| Framework                                                  | Gruplama | Erken indirme | Fallback olmadan gezinme | Beklemeden ilk yükleme |
+| :--------------------------------------------------------- | :------: | :-----------: | :----------------------: | :--------------------: |
+| **Vite** (React, Vue, Svelte, Solid, Preact, Lit, vanilla) |    ✅    |      ✅       |            ✅            |           ➖           |
+| **TanStack Start**                                         |    ✅    |      ✅       |            ✅            | ✅ (chunk ön yükleme)  |
+| **React Router**                                           |    ✅    |      ✅       |    ✅ (+1 round trip)    | ✅ (chunk ön yükleme)  |
+| **Nuxt**                                                   |    ✅    |      ✅       |            ✅            | ✅ (chunk ön yükleme)  |
+| **SolidStart**                                             |    ✅    |      ✅       |            ✅            | ✅ (chunk ön yükleme)  |
+| **Astro**                                                  |    ✅    |      ✅       |            ➖            |           ❌           |
+| **Next.js 16** (Turbopack ve webpack)                      |    ➖    |      ✅       |            ✅            |  ✅ (içerik HTML'de)   |
+| **Next.js 14 ve 15** (webpack)                             |    ➖    |      ✅       |            ✅            |  ✅ (içerik HTML'de)   |
+| **Next.js 14 ve 15** (Turbopack)                           |    ➖    |      ❌       |            ❌            |           ❌           |
 
-- ➖: uygulanamaz. Vite SPA'larında sunucu render'ı yoktur, Next.js chunk'ları kendisi gruplar.
-- Vite tabanlı diğer sunucu framework'leri (Nuxt, SvelteKit, SolidStart) aynı istemci gezinmesi optimizasyonlarını alır. TanStack Start gibi, hidrasyonda sunucunun kullandığı sözlükleri hâlâ indirirler.
+- ➖: uygulanamaz. Vite SPA'larında sunucu render'ı yoktur, Astro siteleri tam sayfalar arasında gezinir, Next.js chunk'ları kendisi gruplar.
+- SvelteKit, **Vite** sekmesindeki build optimizasyonlarını alır, ancak gezinmesi ve hidrasyonu henüz ölçülmedi.
+- **Chunk ön yükleme**: sunucu sayfanın sözlük chunk'larını bildirir, tarayıcı da bunları sayfanın JavaScript'iyle birlikte indirir. **İçerik HTML'de**: sunucu içeriğin kendisini gönderir, tarayıcı hiç istek yapmaz.
 
 ## Ölçülen sonuçlar
 
 50 ms ağ gecikmesiyle üretim build'lerinde ölçüldü:
 
-| Senaryo                            | Önce                          | Sonra                 |
-| :--------------------------------- | :---------------------------- | :-------------------- |
-| Next.js 16, istemci gezinmesi      | 307 ms, fallback var          | 4–10 ms, fallback yok |
-| Next.js 16, SSR sayfası hidrasyonu | ~345 ms, sözlük istekleri var | ~262 ms, istek yok    |
-| Vite SPA, istemci gezinmesi        | 361 ms, fallback var          | 58 ms, fallback yok   |
+| Senaryo                            | Önce                          | Sonra                   |
+| :--------------------------------- | :---------------------------- | :---------------------- |
+| Next.js 16, istemci gezinmesi      | 307 ms, fallback var          | 4–10 ms, fallback yok   |
+| Next.js 16, SSR sayfası hidrasyonu | ~345 ms, sözlük istekleri var | ~262 ms, istek yok      |
+| Vite SPA, istemci gezinmesi        | 361 ms, fallback var          | 58 ms, fallback yok     |
+| TanStack Start, hidrasyon          | 210 ms                        | 168 ms (statik: 170 ms) |
+| React Router, hidrasyon            | 181 ms                        | 137 ms (statik: 135 ms) |
+| Nuxt, hidrasyon                    | 241 ms                        | 185 ms (statik: 184 ms) |
+| SolidStart, hidrasyon              | 192 ms                        | 133 ms (statik: 128 ms) |
 
-Çalışma zamanı maliyeti dinamik modda sayfa başına yaklaşık **100–170 bayt** JavaScript, statik modda **sıfırdır**.
+Vite sunucu framework'lerinin hidrasyonu HTTP/2 üzerinden ölçüldü. Çalışma zamanı maliyeti dinamik modda sayfa başına yaklaşık **100–170 bayt** JavaScript, statik modda **sıfırdır**. Vite sunucu framework'lerindeki chunk ön yüklemeleri hiç JavaScript eklemez, yalnızca HTML'de chunk başına bir `<link>` etiketi ekler.
 
 ## Yerel ayar değişimi
 
@@ -299,7 +352,8 @@ Next.js'te önceki yerel ayar için aktarılan içerik HTML'de kalır ancak değ
 - **Küçük bileşen yerine sayfa bölümüne göre gruplayın.** Header, fiyat tablosu, FAQ başına bir sözlük az istek ve anlamlı chunk'lar sağlar. Aynı anahtarlı `.content` dosyaları birleştirilir.
 - **Küçük ortak içeriği statik tutun.** Her sayfadaki gezinme ve footer dinamik moddan az fayda görür. Onlarda `importMode: 'static'`, uzun içerikte ve çok yerel ayarlı uygulamalarda `'dynamic'` kullanın.
 - **Router'ın prefetch yapmasına izin verin.** Hover veya görünürlükte prefetch sözlükleri de indirir, tıklama anında render edilir.
-- **Ağ sekmesini kontrol edin.** Üretimde gezinme sırasında sözlük chunk'ları sayfanın JavaScript'iyle birlikte indirilmeli. Sunucuda render edilen Next.js sayfası sözlük isteği olmadan hidrate olmalı.
+- **Ağ sekmesini kontrol edin.** Üretimde gezinme sırasında sözlük chunk'ları sayfanın JavaScript'iyle birlikte indirilmeli. Sunucuda render edilen Next.js sayfası sözlük isteği olmadan hidrate olmalı; TanStack Start, React Router, Nuxt veya SolidStart sayfası ise sözlük chunk'larını HTML'inde `<link rel="modulepreload">` olarak listelemeli.
+- **HTTP/2 ile sunun.** HTTP/1.1'de tarayıcılar host başına altı bağlantı açar. Zaten altı script ön yükleyen bir sayfa (Nuxt'ta sık görülür) yedinci isteği, ne olursa olsun, bir round trip geciktirir.
 
 ## SSS
 
@@ -318,6 +372,11 @@ Hayır. Optimizasyonlar üretim build'lerinde çalışır. Geliştirmede hızlı
 <Question title="Sunucudan istemciye aktarım HTML boyutunu artırır mı?">
 
 Biraz, ancak tarayıcının zaten indireceği içerik kadar. Yalnızca sunucu render'ında istemci bileşenlerinin okuduğu mevcut yerel ayarın dinamik sözlükleri eklenir. Next.js sunucu bileşenlerinin sözlükleri dahil değildir; metinleri zaten HTML'dedir.
+
+</Question>
+<Question title="Nuxt veya TanStack Start sayfam ilk yüklemede neden hâlâ sözlüklerini istiyor?">
+
+Çünkü sunucu içeriklerini göndermek yerine onları bildirir: tarayıcı sözlükleri indirir, ancak sayfanın JavaScript'iyle aynı anda, bu yüzden hidrasyon onları beklemez. İçeriği HTML'de göndermek (Next.js'teki gibi) sunucunun tarayıcının okuduğu chunk'ın tam aynısına sahip olmasını gerektirirdi; oysa Vite sunucu build'leri sözlüğün tamamını okur.
 
 </Question>
 <Question title="Bu, `getStaticProps` ile aynı mı?">
