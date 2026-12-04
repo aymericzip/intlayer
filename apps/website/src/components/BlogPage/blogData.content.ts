@@ -464,6 +464,33 @@ const blogDataContent: Dictionary = {
           ),
           frameworks: ['react', 'nextjs', 'svelte'],
         },
+        'migrate-from-paraglide-to-intlayer': {
+          title: t({
+            en: 'Migrate from Paraglide to Intlayer',
+            'en-GB': 'Migrate from Paraglide to Intlayer',
+            fr: 'Paraglide racheté par GT : faut-il migrer en 2027 ?',
+            es: 'Migrar de Paraglide a Intlayer',
+            de: 'Von Paraglide zu Intlayer migrieren',
+            ja: 'Paraglide から Intlayer への移行',
+            ko: 'Paraglide에서 Intlayer로 마이그레이션',
+            zh: '从 Paraglide 迁移到 Intlayer',
+            it: 'Migrare da Paraglide a Intlayer',
+            pt: 'Migrar do Paraglide para o Intlayer',
+            hi: 'Paraglide से Intlayer पर माइग्रेट करें',
+            ar: 'الانتقال من Paraglide إلى Intlayer',
+            'he-IL': 'מעבר מ-Paraglide ל-Intlayer',
+            ru: 'Миграция с Paraglide на Intlayer',
+            tr: "Paraglide'dan Intlayer'a geçiş",
+            pl: 'Migracja z Paraglide do Intlayer',
+            id: 'Migrasi dari Paraglide ke Intlayer',
+            vi: 'Chuyển từ Paraglide sang Intlayer',
+            uk: 'Міграція з Paraglide на Intlayer',
+          }),
+          default: getBlogMetadata(
+            './blog/en/migrate_from_paraglide_to_intlayer.md'
+          ),
+          frameworks: ['react', 'nextjs', 'svelte'],
+        },
         'is-i18next-outdated': {
           title: t({
             en: 'Is i18next outdated?',
