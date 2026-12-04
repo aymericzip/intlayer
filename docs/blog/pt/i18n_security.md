@@ -59,6 +59,18 @@ Arquivos locais também têm seu ponto cego. Com dez idiomas ou mais, uma pull r
 
 Nos dois casos, a defesa é um diff revisado por alguém e uma verificação do conteúdo que você realmente publica.
 
+## Matriz de risco
+
+Sete vetores de ataque se repetem nas bibliotecas i18n. Eu os posicionei por probabilidade e impacto. É um julgamento baseado nos alertas publicados e na leitura do código de cada biblioteca.
+
+![Matriz de risco de sete vetores de ataque i18n, posicionados por probabilidade e impacto](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+
+O vetor mais provável é um que nenhuma biblioteca consegue corrigir: uma locale que ninguém da equipe lê. Os maiores impactos vêm de uma locale tirada da requisição que chega a um caminho de arquivo ou a uma URL, e do código que roda durante o build.
+
+![Exposição de dez bibliotecas i18n aos sete vetores de ataque](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+
+"Mechanism" significa que a biblioteca tem a etapa arriscada, como renderizar uma mensagem em HTML, sem falha conhecida. O Intlayer não está exposto ao V1. Sua exposição vem do código que roda no build, do CMS opcional, da renderização de HTML e Markdown e do seu middleware de roteamento.
+
 ## Alertas, biblioteca por biblioteca
 
 Dados do OSV.dev, que espelha a GitHub Advisory Database, para cada biblioteca e seus packages oficiais, consultados em 4 de dezembro de 2026:
@@ -69,6 +81,10 @@ Dados do OSV.dev, que espelha a GitHub Advisory Database, para cada biblioteca e
 | vue-i18n                                                                                      | 6       | 2                | 0 / 2            | 6 / 6                          |
 | next-intl                                                                                     | 2       | 2                | 0 / 0            | 2 / 2                          |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0       | 0                | -                | -                              |
+
+![Alertas publicados por biblioteca e gravidade, de outubro de 2024 a dezembro de 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+
+A maioria saiu em 2026, incluindo seis alertas do i18next em um único dia, 22 de abril.
 
 A contagem do i18next inclui seus backends de arquivos e HTTP, o middleware HTTP e o SDK Locize. Todos os fixes estavam no npm antes da publicação dos alertas, então os mantenedores conduziram bem a divulgação. Os projetos expostos são os que nunca atualizam.
 
@@ -90,6 +106,8 @@ Zero alertas não prova que uma biblioteca é segura. O i18next tem cerca de 37 
 ## Manutenção e tempo de resposta
 
 Uma falha é corrigida por alguém que ainda está presente. Nos últimos doze meses, contando apenas commits humanos (sem bots nem merges) nos repositórios de cada projeto, versões do package principal publicadas no npm (incluindo pré-lançamentos) e issues abertas nos últimos 180 dias:
+
+![Commits humanos por semana nas últimas 52 semanas, por biblioteca](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
 
 | Biblioteca        | Commits | Dias com commit | Releases npm | Issues fechadas em até 7 dias | Mediana de dias até fechar | Último commit |
 | ----------------- | ------- | --------------- | ------------ | ----------------------------- | -------------------------- | ------------- |
@@ -128,6 +146,14 @@ Packages instalados pelo conjunto habitual de cada biblioteca (sem peer dependen
 `npm audit` não aponta nada nessas árvores, exceto dois problemas moderados nas dependências do svelte-i18n.
 
 O Intlayer instala a maior árvore porque inclui compilador, CLI e plugins de build. A maior parte desse código roda no build em vez do navegador, mas sua CI ainda o executa. Bibliotecas de runtime como i18next ou FormatJS instalam quase nada e transferem o trabalho para o navegador.
+
+## Matriz de decisão
+
+Os mesmos dados, com nota de 0 a 10 por fator e depois ponderados: reatividade 25%, superfície de ataque 20%, alertas dos últimos 12 meses 15%, cadeia de suprimentos 15%, uso 15%, bus factor 10%. Os pesos foram escolha minha, e outros pesos dão outra ordem.
+
+![Matriz de decisão de segurança de dez bibliotecas i18n: seis fatores de 0 a 10 e uma nota geral ponderada](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+
+O FormatJS fica em primeiro: nenhum alerta, seis packages instalados e issues tratadas rápido. O Intlayer lidera em reatividade e perde pontos em superfície de ataque, uso e bus factor. O i18next fica em último por causa dos 13 alertas nos últimos 12 meses, embora cada um tenha sido corrigido antes da divulgação.
 
 ## Como a abordagem do Intlayer se compara
 

@@ -59,6 +59,18 @@ author: aymericzip
 
 בשני המקרים ההגנה היא diff שמישהו בודק, לצד בדיקה של התוכן שנשלח בפועל למשתמשים.
 
+## מטריצת סיכונים
+
+שבעה וקטורי תקיפה חוזרים בספריות i18n. מיקמתי אותם לפי סבירות והשפעה. זו הערכה שמבוססת על ההתראות שפורסמו ועל קריאת הקוד של כל ספרייה.
+
+![מטריצת סיכונים של שבעה וקטורי תקיפה ב-i18n לפי סבירות והשפעה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+
+הווקטור הסביר ביותר הוא כזה שאף ספרייה לא יכולה לתקן: locale שאיש בצוות אינו קורא. ההשפעה הגבוהה ביותר מגיעה מ-locale שנלקח מהבקשה ומגיע לנתיב קובץ או ל-URL, ומקוד שרץ בזמן build.
+
+![החשיפה של עשר ספריות i18n לשבעת וקטורי התקיפה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+
+"Mechanism" פירושו שבספרייה יש את השלב המסוכן, למשל רינדור הודעה כ-HTML, בלי פרצה ידועה. Intlayer אינה חשופה ל-V1. החשיפה שלה נובעת מקוד שרץ בזמן build, מה-CMS האופציונלי, מרינדור HTML ו-Markdown ומה-middleware לניתוב.
+
 ## התראות לפי ספרייה
 
 נתונים מ-OSV.dev, המשקף את GitHub Advisory Database, לכל ספרייה וה-packages הרשמיים שלה, כפי שנבדקו ב-4 בדצמבר 2026:
@@ -69,6 +81,10 @@ author: aymericzip
 | vue-i18n                                                                                      | 6      | 2                   | 0 / 2            | 6 / 6             |
 | next-intl                                                                                     | 2      | 2                   | 0 / 0            | 2 / 2             |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0      | 0                   | -                | -                 |
+
+![התראות שפורסמו לפי ספרייה וחומרה, מאוקטובר 2024 עד דצמבר 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+
+רובן פורסמו ב-2026, כולל שש התראות של i18next ביום אחד, 22 באפריל.
 
 הספירה של i18next כוללת את ה-backends לקבצים ול-HTTP, את ה-HTTP middleware ואת Locize SDK. כל תיקון היה ב-npm לפני פרסום ההתראה, כך שהמתחזקים ניהלו היטב את החשיפה. הפרויקטים החשופים הם אלה שאינם מתעדכנים לעולם.
 
@@ -90,6 +106,8 @@ author: aymericzip
 ## תחזוקה וזמן תגובה
 
 חולשה מתוקנת בידי מי שעדיין נמצא שם. נספרו ב-12 החודשים האחרונים רק commits אנושיים (ללא bots או merges) ב-repositories של כל פרויקט, גרסאות ה-package הראשי ב-npm (כולל prereleases) ו-issues שנפתחו ב-180 הימים האחרונים:
+
+![commits אנושיים בשבוע ב-52 השבועות האחרונים, לפי ספרייה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
 
 | ספרייה            | Commits | ימים עם commit | גרסאות npm | Issues שנסגרו תוך 7 ימים | חציון ימים לסגירה | Commit אחרון |
 | ----------------- | ------- | -------------- | ---------- | ------------------------ | ----------------- | ------------ |
@@ -128,6 +146,14 @@ Packages שמותקנים במערך המקובל של כל ספרייה (ללא
 `npm audit` אינו מדווח דבר בעצים האלה, מלבד שתי בעיות בחומרה בינונית בתלויות של svelte-i18n.
 
 Intlayer מתקין את העץ הגדול ביותר כי הוא כולל קומפיילר, CLI ו-build plugins. רוב הקוד רץ ב-build במקום בדפדפן, אבל ה-CI עדיין מריץ אותו. ספריות runtime כמו i18next או FormatJS כמעט אינן מתקינות דבר ומעבירות את העבודה לדפדפן.
+
+## מטריצת החלטה
+
+אותם נתונים, בציון 0 עד 10 לכל גורם ואחר כך בשקלול: מהירות תגובה 25%, משטח תקיפה 20%, התראות ב-12 החודשים האחרונים 15%, שרשרת אספקה 15%, היקף שימוש 15% ו-bus factor בשקלול 10%. את המשקלות בחרתי אני, ומשקלות אחרים נותנים סדר אחר.
+
+![מטריצת החלטה אבטחתית לעשר ספריות i18n: שישה גורמים בציון 0 עד 10 וציון כולל משוקלל](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+
+FormatJS במקום הראשון: אפס התראות, שש חבילות מותקנות וטיפול מהיר ב-issues. Intlayer מובילה במהירות התגובה ומפסידה נקודות במשטח התקיפה, בהיקף השימוש וב-bus factor. i18next במקום האחרון בגלל 13 התראות ב-12 החודשים האחרונים, אף שכל אחת תוקנה לפני הפרסום.
 
 ## איך הגישה של Intlayer משתווה
 

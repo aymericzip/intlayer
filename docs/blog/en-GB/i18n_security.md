@@ -59,6 +59,18 @@ Local files have their own blind spot. With ten or more languages, a pull reques
 
 In both cases the defense is a diff someone reviews, plus a check on the content you actually ship.
 
+## Risk matrix
+
+Seven attack vectors come back across i18n libraries. I placed them by likelihood and impact. The placement is a judgement based on the published advisories and on reading each library's code.
+
+![Risk matrix of seven i18n attack vectors, placed by likelihood and impact](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+
+The likeliest vector is one no library can fix: a locale nobody on the team reads. The highest impacts come from a locale taken from the request that reaches a file path or a URL, and from code that runs during the build.
+
+![Exposure of ten i18n libraries to the seven attack vectors](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+
+"Mechanism" means the library has the risky step, such as rendering a message as HTML, without a known flaw. Intlayer is not exposed to V1. Its exposure comes from build-time code, the opt-in CMS, HTML and Markdown rendering, and its routing middleware.
+
 ## Advisories, library by library
 
 From OSV.dev, which mirrors the GitHub Advisory Database, for each library and its official packages, read on 4 December 2026:
@@ -69,6 +81,10 @@ From OSV.dev, which mirrors the GitHub Advisory Database, for each library and i
 | vue-i18n                                                                                      | 6          | 2              | 0 / 2           | 6 / 6                   |
 | next-intl                                                                                     | 2          | 2              | 0 / 0           | 2 / 2                   |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0          | 0              | -               | -                       |
+
+![Published advisories by library and severity, October 2024 to December 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+
+Most came out in 2026, including six i18next advisories on a single day, April 22.
 
 The i18next count includes its file and HTTP backends, its HTTP middleware and the Locize SDK. Every fix was on npm before its advisory went public, so the maintainers handled disclosure well. The exposed projects are the ones that never update.
 
@@ -90,6 +106,8 @@ Zero advisories does not prove a library is safe. i18next is downloaded about 37
 ## Maintenance and response time
 
 A flaw gets fixed by someone who is still around. Over the last 12 months, counting human commits only (no bots, no merges) on each project's repositories, versions of the main package published on npm (pre-releases included), and issues opened in the last 180 days:
+
+![Human commits per week over the last 52 weeks, by library](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
 
 | Library           | Commits | Days with a commit | npm releases | Issues closed within 7 days | Median days to close | Last commit |
 | ----------------- | ------- | ------------------ | ------------ | --------------------------- | -------------------- | ----------- |
@@ -128,6 +146,14 @@ Packages installed by the usual set of each library (peer dependencies excluded)
 `npm audit` on these trees reports nothing, except two moderate issues in svelte-i18n's dependencies.
 
 Intlayer installs the largest tree, because the compiler, the CLI and the build plugins come with it. Most of that code runs in your build rather than in the browser, but your CI still executes it. Runtime libraries such as i18next or FormatJS install almost nothing, and move the work to the browser instead.
+
+## Decision matrix
+
+The same data, scored from 0 to 10 per factor, then weighted: reactivity 25%, attack surface 20%, advisories in the last 12 months 15%, supply chain 15%, usage 15%, bus factor 10%. I picked the weights, and other weights give another order.
+
+![Security decision matrix of ten i18n libraries: six factors scored from 0 to 10 and a weighted overall score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+
+FormatJS comes first, with no advisories, six installed packages and fast issue handling. Intlayer leads on reactivity and loses points on attack surface, usage and bus factor. i18next ranks last because of its 13 advisories in the last 12 months, although each was fixed before disclosure.
 
 ## How Intlayer's approach compares
 

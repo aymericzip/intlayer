@@ -59,6 +59,18 @@ author: aymericzip
 
 どちらの場合も、誰かが確認する差分と、実際に配信するコンテンツの検査が防御になります。
 
+## リスクマトリクス
+
+i18nライブラリでは7つの攻撃ベクトルが繰り返し現れます。発生可能性と影響度で配置しました。公開された勧告と各ライブラリのコードを読んだうえでの判断です。
+
+![発生可能性と影響度で配置した7つのi18n攻撃ベクトルのリスクマトリクス](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+
+最も起こりやすいベクトルは、どのライブラリにも修正できないもの、つまりチームの誰も読めないロケールです。影響が最も大きいのは、リクエスト由来のロケールがファイルパスやURLに到達するケースと、ビルド中に実行されるコードです。
+
+![7つの攻撃ベクトルに対する10のi18nライブラリの露出度](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+
+「Mechanism」は、メッセージをHTMLとして描画するなどの危険な処理がライブラリにあり、既知の脆弱性はない状態を指します。IntlayerはV1の対象外です。露出しているのは、ビルド時に実行されるコード、オプションのCMS、HTMLとMarkdownのレンダリング、ルーティングミドルウェアです。
+
 ## ライブラリ別のセキュリティ勧告
 
 GitHub Advisory DatabaseをミラーするOSV.devで、各ライブラリと公式パッケージを2026年12月4日に確認した結果です。
@@ -69,6 +81,10 @@ GitHub Advisory DatabaseをミラーするOSV.devで、各ライブラリと公�
 | vue-i18n                                                                                      | 6      | 2          | 0 / 2     | 6 / 6            |
 | next-intl                                                                                     | 2      | 2          | 0 / 0     | 2 / 2            |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0      | 0          | -         | -                |
+
+![ライブラリ別・深刻度別の公開済み勧告（2024年10月〜2026年12月）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+
+大半は2026年に公開され、4月22日の1日だけでi18nextの勧告が6件出ています。
 
 i18nextの件数には、ファイル・HTTPバックエンド、HTTPミドルウェア、Locize SDKを含みます。すべての修正が勧告公開前にnpmへ公開されており、メンテナーは適切に開示を進めています。危険にさらされるのは更新しないプロジェクトです。
 
@@ -90,6 +106,8 @@ i18nextの件数には、ファイル・HTTPバックエンド、HTTPミドル�
 ## メンテナンスと対応時間
 
 脆弱性を直すには、活動を続けている人が必要です。過去12か月の各プロジェクトのリポジトリにおける人間のコミット（bot・マージを除く）、npm上のメインパッケージのリリース（プレリリースを含む）、過去180日間に作成されたissueを集計しました。
+
+![直近52週間の週ごとの人間によるコミット数（ライブラリ別）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
 
 | ライブラリ           | コミット数 | コミットのあった日数 | npmリリース数 | 7日以内に閉じたissue | クローズまでの日数中央値 | 最終コミット |
 | -------------------- | ---------- | -------------------- | ------------- | -------------------- | ------------------------ | ------------ |
@@ -128,6 +146,14 @@ Intlayerは過去365日のうち324日にコミットがありました。安定
 これらの依存ツリーの`npm audit`は、svelte-i18nの依存関係にある中程度の問題2件を除き、何も報告しません。
 
 Intlayerのツリーが最大なのは、コンパイラー、CLI、ビルドプラグインを含むためです。多くはブラウザーではなくビルドで動きますが、CIはそのコードを実行します。i18nextやFormatJSなどのランタイムライブラリはほぼ追加のパッケージを必要とせず、処理をブラウザーへ移します。
+
+## 意思決定マトリクス
+
+同じデータを要素ごとに0〜10で採点し、重み付けしました。対応の速さ25%、攻撃対象領域20%、直近12か月の勧告15%、サプライチェーン15%、利用規模15%、バスファクター10%です。重みは私が選んだもので、別の重みなら順位も変わります。
+
+![10のi18nライブラリのセキュリティ意思決定マトリクス：0〜10で採点した6要素と加重総合スコア](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+
+首位はFormatJSで、勧告ゼロ、インストールされるパッケージは6つ、issueの対応も迅速です。Intlayerは対応の速さで首位ですが、攻撃対象領域、利用規模、バスファクターで点を落としています。i18nextは直近12か月の勧告13件が響いて最下位ですが、どれも公開前に修正済みでした。
 
 ## Intlayerの方式との比較
 

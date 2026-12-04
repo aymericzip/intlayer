@@ -59,6 +59,18 @@ Los archivos locales también tienen un punto ciego. Con diez idiomas o más, un
 
 En ambos casos, la defensa es un diff revisado por alguien y una comprobación del contenido que realmente publicas.
 
+## Matriz de riesgo
+
+Siete vectores de ataque se repiten en las librerías i18n. Los situé por probabilidad e impacto. Es un juicio basado en los avisos publicados y en la lectura del código de cada librería.
+
+![Matriz de riesgo de siete vectores de ataque i18n según probabilidad e impacto](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+
+El vector más probable es uno que ninguna librería puede corregir: una locale que nadie del equipo lee. Los mayores impactos vienen de una locale tomada de la petición que llega a una ruta de archivo o a una URL, y del código que se ejecuta durante el build.
+
+![Exposición de diez librerías i18n a los siete vectores de ataque](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+
+"Mechanism" significa que la librería tiene el paso arriesgado, como renderizar un mensaje como HTML, sin una vulnerabilidad conocida. Intlayer no está expuesto a V1. Su exposición viene del código que se ejecuta en el build, del CMS opcional, del renderizado de HTML y Markdown y de su middleware de enrutamiento.
+
 ## Avisos de seguridad, librería por librería
 
 Datos de OSV.dev, que replica la GitHub Advisory Database, para cada librería y sus packages oficiales, consultados el 4 de diciembre de 2026:
@@ -69,6 +81,10 @@ Datos de OSV.dev, que replica la GitHub Advisory Database, para cada librería y
 | vue-i18n                                                                                      | 6      | 2                | 0 / 2            | 6 / 6                              |
 | next-intl                                                                                     | 2      | 2                | 0 / 0            | 2 / 2                              |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0      | 0                | -                | -                                  |
+
+![Avisos publicados por librería y severidad, de octubre de 2024 a diciembre de 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+
+La mayoría salió en 2026, incluidos seis avisos de i18next en un solo día, el 22 de abril.
 
 El recuento de i18next incluye sus backends de archivos y HTTP, su middleware HTTP y el SDK de Locize. Todos los fixes estaban en npm antes de publicarse el aviso, así que los mantenedores gestionaron bien la divulgación. Los proyectos expuestos son los que nunca actualizan.
 
@@ -90,6 +106,8 @@ Cero avisos no demuestra que una librería sea segura. i18next se descarga unos 
 ## Mantenimiento y tiempo de respuesta
 
 Una vulnerabilidad la corrige alguien que sigue presente. Durante los últimos doce meses, contando solo commits humanos (sin bots ni merges) en los repositorios de cada proyecto, versiones del package principal publicadas en npm (incluidas preliminares) e issues abiertas en los últimos 180 días:
+
+![Commits humanos por semana en las últimas 52 semanas, por librería](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
 
 | Librería          | Commits | Días con commit | Versiones npm | Issues cerradas en 7 días | Mediana de días hasta el cierre | Último commit |
 | ----------------- | ------- | --------------- | ------------- | ------------------------- | ------------------------------- | ------------- |
@@ -128,6 +146,14 @@ Packages instalados por el conjunto habitual de cada librería (sin peer depende
 `npm audit` no detecta nada en estos árboles salvo dos problemas moderados en dependencias de svelte-i18n.
 
 Intlayer instala el árbol más grande porque incluye el compilador, la CLI y los plugins de build. La mayoría de ese código se ejecuta durante el build en vez de en el navegador, pero tu CI sigue ejecutándolo. Las librerías de runtime como i18next o FormatJS apenas instalan dependencias y trasladan el trabajo al navegador.
+
+## Matriz de decisión
+
+Los mismos datos, puntuados de 0 a 10 por factor y luego ponderados: reactividad 25%, superficie de ataque 20%, avisos de los últimos 12 meses 15%, cadena de suministro 15%, uso 15%, bus factor 10%. Los pesos los elegí yo, y otros pesos dan otro orden.
+
+![Matriz de decisión de seguridad de diez librerías i18n: seis factores de 0 a 10 y una nota global ponderada](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+
+FormatJS queda primero: ningún aviso, seis packages instalados e issues resueltas rápido. Intlayer lidera en reactividad y pierde puntos en superficie de ataque, uso y bus factor. i18next queda último por sus 13 avisos en los últimos 12 meses, aunque cada uno se corrigió antes de su divulgación.
 
 ## Cómo se compara el enfoque de Intlayer
 
