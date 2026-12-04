@@ -14,6 +14,7 @@ import {
   getModuleScopeDictionaryKey,
   getOrGenerateKey,
   getReadFieldsOfComponent,
+  isComponentFunction,
   isModuleScopeDictionaryKey,
   resolveDictionaryKey,
 } from './utils';
@@ -933,7 +934,10 @@ export const extractBabelContentForComponents = (
         componentKeyMap.set(path.node, inheritedKey);
 
         const compName = getComponentName(path);
-        const isComponent = compName ? /^[A-Z]/.test(compName) : false;
+        const isComponent =
+          compName !== undefined &&
+          /^[A-Z]/.test(compName) &&
+          isComponentFunction(path, compName);
         const isHook = compName ? /^use[A-Z]/.test(compName) : false;
         hookMap.set(
           path.node,

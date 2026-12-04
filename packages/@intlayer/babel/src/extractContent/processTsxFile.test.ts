@@ -177,6 +177,74 @@ export const Status = ({ count }: { count: number }) => <p>{formatStatus(count)}
     );
   });
 
+  it('gives a capitalized function that renders nothing no hook', () => {
+    // A memoizing caller (the React Compiler) runs `COLUMN_TITLES()` on the
+    // first render only: a hook inside it vanished on the next render (#300)
+    const { code } = transform(
+      `
+const COLUMN_TITLES = (): Record<string, string> => ({
+  client: 'This device',
+  targets: 'Targets',
+});
+
+export const FleetScene = () => {
+  const titles = COLUMN_TITLES();
+  return <p>{titles.client}</p>;
+};
+`,
+      { dictionaryKey: 'fleet' }
+    );
+
+    expect(code).toContain(
+      "const COLUMN_TITLES = (): Record<string, string> => {\n  const content = getIntlayer('fleet');"
+    );
+    expect(code).not.toContain('useIntlayer');
+  });
+
+  it('gives a component called as a plain function no hook', () => {
+    const { code } = transform(
+      `
+const Hint = () => <span>Press enter to send</span>;
+
+export const Composer = ({ showHint }: { showHint: boolean }) => (
+  <div>{showHint ? Hint() : null}</div>
+);
+`,
+      { dictionaryKey: 'composer' }
+    );
+
+    expect(code).toContain("getIntlayer('composer')");
+    expect(code).not.toContain('useIntlayer');
+  });
+
+  it('keeps the hook of a component whose JSX is in a callback', () => {
+    const { code } = transform(
+      `
+export const List = ({ items }: { items: string[] }) => {
+  const label = 'Remove item';
+  return items.map((item) => <button key={item} aria-label={label}>{item}</button>);
+};
+`,
+      { dictionaryKey: 'list' }
+    );
+
+    expect(code).toContain("useIntlayer('list')");
+  });
+
+  it('keeps the hook of a component rendered as an element', () => {
+    const { code } = transform(
+      `
+const Hint = () => <span>Press enter to send</span>;
+
+export const Composer = () => <div><Hint /></div>;
+`,
+      { dictionaryKey: 'composer' }
+    );
+
+    expect(code).toContain("useIntlayer('composer')");
+    expect(code).not.toContain('getIntlayer');
+  });
+
   it('keeps a field in both dictionaries when both scopes read it', () => {
     const { content } = transform(
       `
