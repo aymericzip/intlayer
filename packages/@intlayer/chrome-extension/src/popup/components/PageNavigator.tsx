@@ -57,8 +57,8 @@ export const PageNavigator: FunctionComponent<{
   const sitemapState = renderSitemapState();
 
   return (
-    <div className="flex flex-col gap-3">
-      <div>
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="min-w-0">
         <h3 className="mt-0 mb-1.5 text-xs font-semibold text-neutral">
           {localizedPagesTitle}
         </h3>

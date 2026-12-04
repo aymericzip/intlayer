@@ -2,6 +2,6 @@
 
 @layer base {
   body {
-    @apply m-0 min-w-[320px] bg-background text-[13px] text-text antialiased;
+    @apply m-0 overflow-x-clip bg-background text-[13px] text-text antialiased;
   }
 }

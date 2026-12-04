@@ -8,6 +8,7 @@ import { LocaleSwitcher } from '@intlayer/design-system/locale-switcher-drop-dow
 import { Logo } from '@intlayer/design-system/logo';
 import { Website_Scanner } from '@intlayer/design-system/routes';
 import { getHTMLTextDir } from 'intlayer';
+import { Settings } from 'lucide-react';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import { useEffect } from 'preact/hooks';
@@ -45,7 +46,7 @@ const Section: FunctionComponent<{
   title: ComponentChildren;
   children: ComponentChildren;
 }> = ({ title, children }) => (
-  <section className="rounded-xl border border-text/10 bg-card px-3 py-2.5">
+  <section className="min-w-0 rounded-xl border border-text/10 bg-card px-3 py-2.5">
     <h2 className="mt-0 mb-2 text-[11px] font-semibold tracking-wider text-neutral uppercase">
       {title}
     </h2>
@@ -69,6 +70,7 @@ export const App: FunctionComponent = () => {
   const { locale, availableLocales, setLocale } = useLocale();
   const {
     title,
+    settings,
     analyzing,
     sectionTitles,
     errors,
@@ -136,25 +138,38 @@ export const App: FunctionComponent = () => {
     : [];
 
   return (
-    <main className="flex min-h-screen flex-col gap-3 p-3.5">
+    <main className="flex min-h-screen min-w-0 flex-col gap-3 p-3.5">
       <header className="flex items-center gap-2.5">
         <Logo className="size-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-sm font-semibold">{title}</h1>
+          <h1 className="sr-only">{title}</h1>
           {hostname && (
-            <span className="block truncate text-xs text-neutral">
+            <span className="block truncate text-sm font-semibold" dir="ltr">
               {hostname}
             </span>
           )}
+          <span className="block text-xs text-neutral" dir="ltr">
+            v{chrome.runtime.getManifest().version}
+          </span>
         </div>
-        <SwitchThemeSwitcher />
-        <LocaleSwitcher
-          locale={locale}
-          localeList={availableLocales}
-          setLocale={setLocale}
-          fullLocaleName={false}
-          size="sm"
-        />
+        <details className="relative">
+          <summary
+            aria-label={settings.value}
+            className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg text-neutral hover:bg-card hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <Settings size={18} aria-hidden="true" />
+          </summary>
+          <div className="absolute end-0 z-10 mt-2 flex items-center gap-3 rounded-xl border border-text/10 bg-card p-3 shadow-lg">
+            <SwitchThemeSwitcher />
+            <LocaleSwitcher
+              locale={locale}
+              localeList={availableLocales}
+              setLocale={setLocale}
+              fullLocaleName={false}
+              size="sm"
+            />
+          </div>
+        </details>
       </header>
 
       {isLoading && <p className="m-0 text-neutral">{analyzing}</p>}
@@ -190,7 +205,6 @@ export const App: FunctionComponent = () => {
 
       {detection && (
         <>
-          {isIntlayerDetected && <ShowcaseSuggestion detection={detection} />}
           {migrationDocLinks.length > 0 && (
             <MigrationSuggestion links={migrationDocLinks} />
           )}
@@ -199,16 +213,21 @@ export const App: FunctionComponent = () => {
             <TechnologyList technologies={detection.technologies} />
           </Section>
 
-          <Section title={sectionTitles.locales}>
-            <LocalesSection detection={detection} />
-          </Section>
-
-          <Section title={sectionTitles.navigation}>
-            <PageNavigator
-              detection={detection}
-              sitemap={sitemap}
-              onNavigate={navigateTab}
-            />
+          <Section
+            title={
+              <>
+                {sectionTitles.locales} &amp; {sectionTitles.navigation}
+              </>
+            }
+          >
+            <div className="flex min-w-0 flex-col gap-3">
+              <LocalesSection detection={detection} />
+              <PageNavigator
+                detection={detection}
+                sitemap={sitemap}
+                onNavigate={navigateTab}
+              />
+            </div>
           </Section>
 
           <Section title={sectionTitles.seoTags}>
@@ -217,22 +236,23 @@ export const App: FunctionComponent = () => {
 
           <Section title={sectionTitles.audit}>
             <AuditSection scan={scan} tabUrl={tabUrl} />
+            <div className="mt-3 text-center">
+              <Link
+                href={getScannerPageUrl(tabUrl)}
+                label={fullReport.value}
+                isExternalLink
+                color="neutral"
+                underlined={false}
+                className="text-xs hover:text-text"
+              >
+                {fullReport}
+              </Link>
+            </div>
           </Section>
+
+          {isIntlayerDetected && <ShowcaseSuggestion detection={detection} />}
         </>
       )}
-
-      <footer className="mt-auto pb-0.5 text-center">
-        <Link
-          href={getScannerPageUrl(tabUrl)}
-          label={fullReport.value}
-          isExternalLink
-          color="neutral"
-          underlined={false}
-          className="text-xs hover:text-text"
-        >
-          {fullReport}
-        </Link>
-      </footer>
     </main>
   );
 };
