@@ -7,14 +7,12 @@ import type {
   LocalesValues,
   ProviderVariant,
 } from '@intlayer/types/module_augmentation';
-import {
+import react, {
   createContext,
   type FC,
   type PropsWithChildren,
-  startTransition,
   useCallback,
   useContext,
-  useDeferredValue,
   useEffect,
   useMemo,
   useState,
@@ -22,6 +20,17 @@ import {
 import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { EditorProvider } from '../editor/EditorProvider';
 import { getLocaleInStorage, setLocaleInStorage } from './useLocaleStorage';
+
+// Resolved once at load, so React 18+ calls its own functions with no added
+// cost. React 16/17 lack both: the locale then switches without deferring.
+
+/** React's `useDeferredValue`, or the value as is before React 18. */
+const useDeferredValue: <T>(value: T) => T =
+  react.useDeferredValue ?? ((value) => value);
+
+/** React's `startTransition`, or a direct call before React 18. */
+const startTransition: (callback: () => void) => void =
+  react.startTransition ?? ((callback) => callback());
 
 type IntlayerValue = {
   locale: LocalesValues;

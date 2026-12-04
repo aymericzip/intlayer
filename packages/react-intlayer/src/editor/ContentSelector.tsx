@@ -13,7 +13,8 @@ export const ContentSelector: FC<ContentSelectorProps> = ({
   keyPath,
 }) => {
   if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) {
-    return children;
+    // React < 18 rejects an `undefined` return
+    return children ?? null;
   }
 
   return createElement(
