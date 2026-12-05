@@ -361,11 +361,12 @@ export const markdownStringPlugin: Plugins =
               typeof metadataNode === 'number' ||
               typeof metadataNode === 'boolean' ||
               !metadataNode,
+            // Renders its own value, not the markdown it comes from
             transform: (metadataNode, props) =>
               renderIntlayerNode({
                 ...props,
                 value: metadataNode,
-                children: node,
+                children: metadataNode,
               }),
           };
 

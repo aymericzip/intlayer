@@ -253,12 +253,9 @@ export const markdownStringPlugin: Plugins =
               typeof metadataNode === 'number' ||
               typeof metadataNode === 'boolean' ||
               !metadataNode,
-            transform: (metadataNode, subProps) =>
-              renderIntlayerNode({
-                ...subProps,
-                value: metadataNode,
-                children: node,
-              }),
+            // Displays its own value, not the markdown it comes from
+            transform: (metadataNode) =>
+              renderIntlayerNode({ value: metadataNode }),
           };
 
           // The front matter is parsed on the first read of `.metadata`

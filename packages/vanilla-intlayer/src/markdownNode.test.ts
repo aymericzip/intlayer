@@ -83,6 +83,13 @@ describe('vanilla markdown node', () => {
     expect(callCounts).toEqual({ compile: 0, frontMatter: 1 });
   });
 
+  it('displays a metadata value, not the markdown it comes from', () => {
+    const node = getMarkdownNode('markdown-metadata-display');
+
+    expect(`${node.metadata.title}`).toBe('Hello');
+    expect(String(node.metadata.title)).toBe('Hello');
+  });
+
   it('compiles with the given components through use()', () => {
     const node = getMarkdownNode('markdown-use');
 

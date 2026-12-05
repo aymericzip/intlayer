@@ -1,4 +1,5 @@
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
@@ -64,6 +65,14 @@ describe('markdown node metadata', () => {
     expect(node.metadata.title.value).toBe('Hello');
     expect(node.metadata.title.value).toBe('Hello');
     expect(frontMatterReads.count).toBe(1);
+  });
+
+  it('renders a metadata value, not the markdown it comes from', () => {
+    const node = getMarkdownNode('markdown-render');
+
+    expect(renderToStaticMarkup(<p>{node.metadata.title}</p>)).toBe(
+      '<p>Hello</p>'
+    );
   });
 
   it('shares the metadata with the nodes use() returns', () => {
