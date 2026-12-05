@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/ai",
-  "version": "9.9.6",
+  "version": "9.10.0",
   "private": false,
   "description": "SDK that provides AI capabilities for Intlayer applications",
   "keywords": [
