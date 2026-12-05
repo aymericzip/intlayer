@@ -6,7 +6,7 @@ import type { CustomIntlayerConfig } from '@intlayer/types/config';
  * optimize.
  */
 const config: CustomIntlayerConfig = {
-  preset: './intlayer.preset.ts',
+  preset: '@utils/intlayer-config',
 
   routing: {
     enableProxy: false,

@@ -570,6 +570,7 @@
     "@types/node": "^26",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@utils/intlayer-config": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "fast-glob": "3.3.3",

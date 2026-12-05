@@ -1,7 +1,7 @@
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 
 const config: CustomIntlayerConfig = {
-  preset: '@intlayer/design-system/intlayer-config',
+  preset: '@utils/intlayer-config',
 
   // routing: {
   //   domains: {

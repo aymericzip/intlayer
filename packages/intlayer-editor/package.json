@@ -116,6 +116,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-query": "5.108.4",
     "@types/node": "^26",
+    "@utils/intlayer-config": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "autoprefixer": "10.7.1",
     "framer-motion": "15.0.1",

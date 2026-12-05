@@ -78,9 +78,6 @@ COPY docs/docs/en/                 docs/docs/en/
 COPY docs/blog/en/                 docs/blog/en/
 COPY docs/frequent_questions/en/   docs/frequent_questions/en/
 COPY docs/legal/en/                docs/legal/en/
-# Read at runtime: the intlayer configuration inherits the design system's preset
-COPY packages/@intlayer/design-system/intlayer.preset.ts \
-     packages/@intlayer/design-system/intlayer.preset.ts
 
 RUN bun install --ignore-scripts --filter=./apps/backend
 

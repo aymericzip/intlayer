@@ -75,6 +75,7 @@
     "@node-oauth/oauth2-server": "5.3.1",
     "@octokit/rest": "22.0.1",
     "@react-email/components": "1.0.12",
+    "@utils/intlayer-config": "workspace:*",
     "better-auth": "1.7.29",
     "bullmq": "6.7.12",
     "cheerio": "1.2.0",

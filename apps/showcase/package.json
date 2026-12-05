@@ -64,6 +64,7 @@
     "@types/node": "^26",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@utils/intlayer-config": "workspace:*",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.0.1",
     "oxc-transform-react": "0.158.0",

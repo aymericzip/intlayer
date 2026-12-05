@@ -93,6 +93,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/rss": "0.0.32",
+    "@utils/intlayer-config": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",

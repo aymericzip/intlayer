@@ -1,7 +1,7 @@
 import type { IntlayerConfig } from 'intlayer';
 
 const config: IntlayerConfig = {
-  preset: '../design-system/intlayer.preset.ts',
+  preset: '@utils/intlayer-config',
 
   routing: {
     // The popup has no URL to carry the locale: persist the choice only.

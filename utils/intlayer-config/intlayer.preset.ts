@@ -3,7 +3,7 @@
 // `@intlayer/types` (e.g. the chrome extension).
 import { type IntlayerConfig, type Locale, Locales } from 'intlayer';
 
-export const locales: Locale[] = [
+const locales: Locale[] = [
   Locales.ENGLISH,
   Locales.RUSSIAN,
   Locales.JAPANESE,
@@ -27,9 +27,9 @@ export const locales: Locale[] = [
 
 /**
  * Configuration shared by the apps built on the design system, inherited with
- * `preset: '../../packages/@intlayer/design-system/intlayer.preset.ts'`.
+ * `preset: '@utils/intlayer-config'`.
  *
- * Relative paths are resolved from the inheriting app's directory: they
+ * Relative paths are resolved from the inheriting project's directory: they
  * assume an app of `apps/*`.
  */
 const preset: IntlayerConfig = {

@@ -35,7 +35,7 @@ export const locales: Locale[] = isChina
 export const defaultLocale = isChina ? Locales.CHINESE : Locales.ENGLISH;
 
 const config: CustomIntlayerConfig = {
-  preset: '@intlayer/design-system/intlayer-config',
+  preset: '@utils/intlayer-config',
 
   internationalization: {
     locales,

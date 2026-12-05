@@ -18,7 +18,7 @@ const locales = [
 ];
 
 const config: IntlayerConfig = {
-  preset: '../@intlayer/design-system/intlayer.preset.ts',
+  preset: '@utils/intlayer-config',
 
   internationalization: {
     locales,

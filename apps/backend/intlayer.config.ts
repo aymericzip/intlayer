@@ -1,9 +1,7 @@
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 
 const config: CustomIntlayerConfig = {
-  // A path, not the package: the backend does not depend on the design system,
-  // and its Docker image only copies this file
-  preset: '../../packages/@intlayer/design-system/intlayer.preset.ts',
+  preset: '@utils/intlayer-config',
 
   internationalization: {
     // Empty requires every locale: each error message is translated in all

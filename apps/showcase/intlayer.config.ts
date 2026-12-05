@@ -1,7 +1,7 @@
 import type { IntlayerConfig } from 'intlayer';
 
 const config: IntlayerConfig = {
-  preset: '@intlayer/design-system/intlayer-config',
+  preset: '@utils/intlayer-config',
 
   editor: {
     applicationURL: process.env.VITE_SITE_URL,

@@ -97,6 +97,7 @@
     "@types/node": "^26",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@utils/intlayer-config": "workspace:*",
     "@vitejs/plugin-react": "6.3.1",
     "esbuild": "0.28.2",
     "jsdom": "31.0.1",
