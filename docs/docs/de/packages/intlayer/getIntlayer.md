@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayer-Funktionsdokumentation | intlayer"
-description: "Nutzen Sie getIntlayer, um Wörterbuchinhalte für eine Locale überall zu lesen, das frameworkunabhängige Gegenstück zum useIntlayer-Hook."
+description: "Nutzen Sie getIntlayer, um Wörterbuchinhalte für eine Locale überall zu lesen, synchron oder mit await, um nur eine einzelne Locale bei Bedarf zu laden."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Das Ergebnis kann mit await abgewartet werden, um eine einzelne Locale bei Bedarf zu laden, und ersetzt getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Ohne Locale wird die Locale der Anfrage oder die gespeicherte Locale vor der Standard-Locale aufgelöst"
@@ -43,6 +46,7 @@ Sie liest die von Intlayer in `.intlayer/` generierten Wörterbücher, sodass da
 - Typisierte Wörterbuch-Schlüssel und typisierter zurückgegebener Inhalt
 - Interpretiert jeden Content-Knoten (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - Akzeptiert ein Gebietsschema oder ein Selector-Objekt (Collections, Varianten)
+- Synchron lesbar, oder mit await, um eine einzelne Locale bei Bedarf zu laden
 - Ergebnisse werden pro `key + locale + selector` im Speicher gespeichert
 - Fällt in der Entwicklung auf einen sicheren Proxy zurück, wenn ein Wörterbuch fehlt, anstatt zu crashen
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // Erforderlich
   localeOrSelector?: LocalesValues | DictionarySelector, // Optional
   plugins?: Plugins[]                         // Optional
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Parameter
@@ -81,7 +85,7 @@ getIntlayer(
 ### Rückgabewert
 
 - **Typ**: Der interpretierte Inhalt des Wörterbuchs, typisiert aus Ihrer Deklaration.
-- **Beschreibung**: Ein einfaches Objekt, das das `content`-Feld Ihres Wörterbuchs widerspiegelt, wobei jeder Intlayer-Knoten auf seinen Endwert für das angeforderte Locale aufgelöst wurde.
+- **Beschreibung**: Ein Objekt, das das `content`-Feld Ihres Wörterbuchs widerspiegelt, wobei jeder Intlayer-Knoten auf seinen Endwert für das angeforderte Locale aufgelöst wurde. Es kann auch mit `await` abgewartet werden und liefert dann das einfache Inhaltsobjekt, siehe [Inhalt mit await laden](#inhalt-mit-await-laden).
 
 ## Beispielverwendung
 
@@ -132,6 +136,46 @@ Dieselbe Auflösung gilt für `getDictionary`, für die von den [Build-Plugins](
 
 > `getIntlayer` ist nicht reaktiv: Rufe sie nach einem Locale-Wechsel erneut auf, um die neue Locale zu lesen. Auf einer serverseitig gerenderten Seite rendert ein Aufruf außerhalb jedes Providers auf dem Server die Standard-Locale und im Browser die gespeicherte Locale, was zu einem Hydration-Mismatch führen kann. Binde in diesem Fall den Provider deines Frameworks ein oder übergib die Locale.
 
+### Inhalt mit await laden
+
+Das Ergebnis von `getIntlayer` kann mit `await` abgewartet werden.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // Liest den Inhalt auf Französisch, mit allen Locales im von der Seite geladenen Chunk
+
+const content = await getIntlayer("my-key", "fr"); // Liest den Inhalt auf Französisch per dynamischem Import, sodass im Chunk nur die benötigte Locale geladen wird
+```
+
+- **Nur die angeforderte Locale wird geladen.** Die [Build-Plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) schreiben `await getIntlayer(...)`, `getIntlayer(...).then(...)` und `Promise.all([getIntlayer(...), ...])` so um, dass der Chunk des Wörterbuchs für diese Locale geladen wird, statt alle Locales zu bundeln. Andere Aufrufe lesen weiterhin das gebündelte Wörterbuch.
+
+- [Build-Plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
+
+> Verwenden Sie es dort, wo Inhalte außerhalb des Renderings gelesen werden: Metadaten-Builder, `head` von Routen, Loaders, Server-Funktionen.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+Lesen Sie mehrere Wörterbücher parallel mit `Promise.all`, statt jedes einzeln nacheinander abzuwarten:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` liefert ein einfaches Inhaltsobjekt. Der ohne `await` zurückgegebene Wert bleibt synchron lesbar, bestehender Code bleibt also unverändert.
+>
+> Um das Ergebnis zu casten, casten Sie den abgewarteten Wert (`(await getIntlayer('doc-data', locale)) as Section`) oder innerhalb von `Promise.all` zu `PromiseLike<Section>`.
+
 ### Innerhalb eines Server-Handlers
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ Beim Anfordern eines Schlüssels, der kein generiertes Wörterbuch hat, protokol
 
 ### Bundle-Größe
 
-`getIntlayer` liest das zusammengeführte Wörterbuch, das **jedes** Locale enthält. In Client-Bundles schreiben die [Build-Plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) den Aufruf um, sodass nur der erforderliche Inhalt ausgeliefert wird. Wenn Sie Inhalte außerhalb des Rendering lesen (Metadaten, Loaders, Server-Funktionen) und ein einzelnes Locale bei Bedarf laden möchten, verwenden Sie stattdessen [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayerAsync.md).
+Synchron gelesen, liest `getIntlayer` das zusammengeführte Wörterbuch, das **jedes** Locale enthält. In Client-Bundles schreiben die [Build-Plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) den Aufruf um, sodass nur der erforderliche Inhalt ausgeliefert wird. Um ein einzelnes Locale bei Bedarf zu laden, [warten Sie den Aufruf mit await ab](#inhalt-mit-await-laden).
 
 - [Build-Plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayerAsync.md)
 
 ## Verwandte Funktionen
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Synchron lesbar und mit await zum selben Inhalt auflösbar */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

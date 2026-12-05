@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-05
 priority: 5
 title: "תיעוד הפונקציה getIntlayer | intlayer"
-description: "השתמש ב-getIntlayer כדי לקרוא תוכן של מילון עבור שפה בכל מקום, המקבילה נטולת הפריימוורק של ה-hook useIntlayer."
+description: "השתמש ב-getIntlayer כדי לקרוא תוכן של מילון עבור שפה בכל מקום, באופן סינכרוני או עם await כדי לטעון רק שפה אחת לפי דרישה."
 keywords:
   - getIntlayer
   - מילון
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "ניתן להמתין לתוצאה עם await כדי לטעון שפה בודדת לפי דרישה, במקום getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "שפה שהושמטה מתפענחת לפי שפת הבקשה או השפה השמורה לפני שפת ברירת המחדל"
@@ -43,6 +46,7 @@ author: aymericzip
 - מפתחות מילון בעלי טיפוסיות ותוכן מוחזר בעל טיפוסיות מלאה
 - מפענחת כל צומת תוכן (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - מקבלת שפה או אובייקט בורר (אוספים, גרסאות)
+- קריאה סינכרונית, או עם await כדי לטעון שפה בודדת לפי דרישה
 - התוצאות נשמרות בזיכרון (memoized) לכל שלשת `key + locale + selector`
 - חוזרת לפרוקסי בטוח בפיתוח כאשר מילון חסר, במקום לקרוס
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // חובה
   localeOrSelector?: LocalesValues | DictionarySelector, // אופציונלי
   plugins?: Plugins[]                         // אופציונלי
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## פרמטרים
@@ -81,7 +85,7 @@ getIntlayer(
 ### ערך מוחזר
 
 - **סוג**: התוכן המפוענח של המילון, עם טיפוסים הנגזרים מההצהרה שלך.
-- **תיאור**: אובייקט רגיל המשקף את שדה ה-`content` של המילון שלך, כאשר כל צומת של Intlayer פוענח לערכו הסופי עבור השפה המבוקשת.
+- **תיאור**: אובייקט המשקף את שדה ה-`content` של המילון שלך, כאשר כל צומת של Intlayer פוענח לערכו הסופי עבור השפה המבוקשת. ניתן גם להמתין לו עם `await`, ואז הוא מחזיר את אובייקט התוכן הרגיל, ראה [המתנה לתוכן עם await](#המתנה-לתוכן-עם-await).
 
 ## דוגמאות שימוש
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // שפת הבקשה, אחרת השפה ה
 
 > `getIntlayer` אינה ריאקטיבית: לאחר החלפת שפה, קרא לה שוב כדי לקרוא את השפה החדשה. בדף המרונדר בשרת, קריאה המתבצעת מחוץ לכל ספק מרנדרת את שפת ברירת המחדל בשרת ואת השפה השמורה בדפדפן, מה שעלול לגרום לאי-התאמה בהידרציה (hydration mismatch). עטוף בספק של הפריימוורק שלך, או העבר את השפה ישירות במקרה זה.
 
+### המתנה לתוכן עם await
+
+ניתן להמתין לתוצאה של `getIntlayer` עם `await`.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // מחזיר את התוכן בצרפתית, כאשר ה-chunk שהדף טוען כולל את כל השפות
+
+const content = await getIntlayer("my-key", "fr"); // מחזיר את התוכן בצרפתית באמצעות import דינמי, כך שב-chunk נטענת רק השפה הנדרשת
+```
+
+- **רק השפה המבוקשת נטענת.** [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים את `await getIntlayer(...)`, `getIntlayer(...).then(...)` ו-`Promise.all([getIntlayer(...), ...])` כך שייטען ה-chunk של המילון עבור השפה הזו, במקום לכלול את כל השפות בבאנדל. קריאות אחרות ממשיכות לקרוא את המילון שבבאנדל.
+
+- [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
+
+> השתמש בזה במקומות שבהם התוכן נקרא מחוץ לרינדור: בוני metadata, ה-`head` של routes, טוענים, פונקציות שרת.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+קרא כמה מילונים במקביל עם `Promise.all`, במקום להמתין לכל אחד בתורו:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` מחזיר אובייקט תוכן רגיל. הערך המוחזר ללא `await` נשאר קריא באופן סינכרוני, כך שהקוד הקיים אינו משתנה.
+>
+> כדי לבצע cast לתוצאה, בצע cast לערך שהתקבל אחרי ה-await (`(await getIntlayer('doc-data', locale)) as Section`), או בצע cast ל-`PromiseLike<Section>` בתוך `Promise.all`.
+
 ### בתוך מטפל שרת (Server Handler)
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### גודל הבאנדל
 
-`getIntlayer` קוראת את המילון הממוזג, המכיל את **כל** השפות. בבאנדלים של צד הלקוח, [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים את הקריאה כך שרק התוכן הנדרש יישלח. כאשר אתה קורא תוכן מחוץ לרינדור (metadata, טוענים, פונקציות שרת) וברצונך לטעון שפה בודדת לפי דרישה, השתמש ב-[`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md) במקום זאת.
+בקריאה סינכרונית, `getIntlayer` קוראת את המילון הממוזג, המכיל את **כל** השפות. בבאנדלים של צד הלקוח, [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים את הקריאה כך שרק התוכן הנדרש יישלח. כדי לטעון שפה בודדת לפי דרישה, [המתן לקריאה עם await](#המתנה-לתוכן-עם-await).
 
 - [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)
 
 ## פונקציות קשורות
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** קריא באופן סינכרוני, ומחזיר את אותו תוכן כשממתינים לו */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

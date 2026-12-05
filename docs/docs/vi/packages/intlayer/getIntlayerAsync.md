@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "Tài liệu hàm getIntlayerAsync | intlayer"
 description: "Dùng getIntlayerAsync để tải và đọc nội dung từ điển chỉ cho một locale, không đóng gói các ngôn ngữ khác."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Deprecated: hãy dùng await getIntlayer thay thế"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Khi không có locale, chờ locale của request (headers và cookies của Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Tài liệu: Hàm `getIntlayerAsync` trong `intlayer`
+
+> **Deprecated từ v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md#await-noi-dung) giờ có thể được await và tải một locale duy nhất theo cùng cách. Thay `await getIntlayerAsync("app", locale)` bằng `await getIntlayer("app", locale)`. `getIntlayerAsync` vẫn tiếp tục hoạt động.
 
 ## Mô tả
 

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayer 関数ドキュメント | intlayer"
-description: "getIntlayer で、どこからでもロケールに応じた辞書のコンテンツを取得。useIntlayer フックのフレームワーク非依存版です。"
+description: "getIntlayer で、どこからでもロケールに応じた辞書のコンテンツを取得。同期的に読むことも、await して単一のロケールだけをオンデマンドで読み込むこともできます。"
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "結果を await して単一のロケールをオンデマンドで読み込めるようになり、getIntlayerAsync を置き換え"
   - version: 9.5.12
     date: 2026-09-28
     changes: "ロケール省略時、デフォルトロケールより先にリクエストのロケールまたは保存済みロケールを解決"
@@ -43,6 +46,7 @@ Intlayer によって `.intlayer/` に生成された辞書を読み込むため
 - 型付けされた辞書キーと型付けされた返されたコンテンツ
 - すべてのコンテンツノードを解釈（`t()`、`enu()`、`cond()`、`insert()`、`nest()`、`md()`、`html()`、`file()`、`gender()`）
 - ロケールまたはセレクタオブジェクト（collections、variants）を受け入れる
+- 同期的に読み取るか、await して単一のロケールをオンデマンドで読み込む
 - 結果は `key + locale + selector` ごとにメモ化される
 - 開発時に辞書が見つからない場合、クラッシュする代わりに安全なプロキシにフォールバックする
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // 必須
   localeOrSelector?: LocalesValues | DictionarySelector, // オプション
   plugins?: Plugins[]                         // オプション
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## パラメータ
@@ -81,7 +85,7 @@ getIntlayer(
 ### 戻り値
 
 - **型**: 宣言から型付けされた、辞書の解釈されたコンテンツ。
-- **説明**: 辞書の `content` フィールドをミラーリングしたプレーンオブジェクト。すべての Intlayer ノードが要求されたロケールの最終値に解決されます。
+- **説明**: 辞書の `content` フィールドをミラーリングしたオブジェクト。すべての Intlayer ノードが要求されたロケールの最終値に解決されます。`await` することもでき、その場合はプレーンなコンテンツオブジェクトに解決されます。[コンテンツを await する](#コンテンツを-await-する)を参照してください。
 
 ## 使用例
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // リクエストのロケール、なけ
 
 > `getIntlayer` はリアクティブではありません。ロケールを切り替えた後は、新しいロケールを読むためにもう一度呼び出してください。サーバーでレンダリングされるページでは、どの provider の外で呼び出してもサーバーではデフォルトロケール、ブラウザでは保存済みロケールがレンダリングされ、hydration mismatch の原因になることがあります。その場合はフレームワークの provider をマウントするか、ロケールを渡してください。
 
+### コンテンツを await する
+
+`getIntlayer` の結果は `await` できます。
+
+```ts
+const content = getIntlayer("my-key", "fr"); // フランス語のコンテンツを取得（ページが読み込むチャンクにすべてのロケールが含まれる）
+
+const content = await getIntlayer("my-key", "fr"); // 動的インポートでフランス語のコンテンツを取得（チャンクには必要なロケールだけが読み込まれる）
+```
+
+- **要求されたロケールだけが読み込まれます。** [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)は `await getIntlayer(...)`、`getIntlayer(...).then(...)`、`Promise.all([getIntlayer(...), ...])` を書き換え、すべてのロケールをバンドルする代わりに、そのロケール用の辞書チャンクを読み込みます。その他の呼び出しは、バンドルされた辞書を引き続き読み込みます。
+
+- [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
+
+> レンダリング外でコンテンツを読み込む場所で使用してください: メタデータビルダー、ルートの `head`、ローダー、サーバー関数。
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+複数の辞書は、1つずつ順番に await するのではなく、`Promise.all` で並列に読み込みます:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` するとプレーンなコンテンツオブジェクトに解決されます。`await` せずに返された値は同期的に読み取れるため、既存のコードは変わりません。
+>
+> 結果をキャストするには、await した値をキャストする（`(await getIntlayer('doc-data', locale)) as Section`）か、`Promise.all` 内で `PromiseLike<Section>` にキャストします。
+
 ### サーバーハンドラー内
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### バンドルサイズ
 
-`getIntlayer` は、**すべての**ロケールを保持するマージされた辞書を読み込みます。クライアントバンドルでは、[ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)が呼び出しを書き換え、必要なコンテンツのみがシップされます。レンダリング外でコンテンツを読み込む場合（メタデータ、ローダー、サーバー関数）で、単一のロケールをオンデマンドで読み込みたい場合は、代わりに[`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)を使用してください。
+同期的に読み込む場合、`getIntlayer` は**すべての**ロケールを保持するマージされた辞書を読み込みます。クライアントバンドルでは、[ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)が呼び出しを書き換え、必要なコンテンツのみがシップされます。単一のロケールをオンデマンドで読み込むには、[呼び出しを await してください](#コンテンツを-await-する)。
 
 - [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)
 
 ## 関連関数
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** 同期的に読み取れ、await すると同じコンテンツに解決される */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-05
 priority: 5
 title: "תיעוד הפונקציה getIntlayerAsync | intlayer"
 description: "השתמש ב-getIntlayerAsync כדי לטעון ולקרוא תוכן של מילון עבור שפה בודדת, ללא הכללת שאר השפות בבאנדל."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "הוצא משימוש: השתמש ב-await getIntlayer במקום"
   - version: 9.5.12
     date: 2026-09-28
     changes: "שפה שהושמטה ממתינה לשפת הבקשה (כותרות ועוגיות של Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # תיעוד: הפונקציה `getIntlayerAsync` ב-`intlayer`
+
+> **הוצא משימוש מאז v9.11.** כעת ניתן להמתין ל-[`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#המתנה-לתוכן-עם-await) עם `await`, והוא טוען שפה בודדת באותו אופן. החלף את `await getIntlayerAsync("app", locale)` ב-`await getIntlayer("app", locale)`. `getIntlayerAsync` ממשיך לעבוד.
 
 ## תיאור
 

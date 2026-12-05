@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayer फंक्शन डॉक्यूमेंटेशन | intlayer
-description: "getIntlayer से किसी लोकेल के लिए डिक्शनरी कंटेंट कहीं भी पढ़ें, यह useIntlayer हुक का फ़्रेमवर्क-स्वतंत्र रूप है।"
+description: "getIntlayer से किसी लोकेल के लिए डिक्शनरी कंटेंट कहीं भी पढ़ें, synchronously या await करके केवल एक locale को on demand load करें।"
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Result को await करके एक locale को on demand load किया जा सकता है, यह getIntlayerAsync की जगह लेता है"
   - version: 9.5.12
     date: 2026-09-28
     changes: "locale न देने पर, default locale से पहले request का locale या संग्रहीत locale resolve होता है"
@@ -43,6 +46,7 @@ author: aymericzip
 - Typed dictionary keys और typed returned content
 - प्रत्येक content node को interpret करता है (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - locale या selector object (collections, variants) स्वीकार करता है
+- Synchronously पढ़ें, या await करके एक locale को on demand load करें
 - Results `key + locale + selector` के अनुसार memoized हैं
 - Development में एक safe proxy में fallback करता है जब dictionary missing हो, crash करने के बजाय
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // आवश्यक
   localeOrSelector?: LocalesValues | DictionarySelector, // वैकल्पिक
   plugins?: Plugins[]                         // वैकल्पिक
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## पैरामीटर
@@ -81,7 +85,7 @@ getIntlayer(
 ### रिटर्न्स
 
 - **प्रकार**: शब्दकोश की व्याख्या की गई सामग्री, आपकी घोषणा से टाइप की गई।
-- **विवरण**: आपके शब्दकोश के `content` फील्ड को दर्शाने वाली एक सादी object, जहां प्रत्येक Intlayer नोड को अनुरोधित locale के लिए अंतिम मान में resolve किया गया है।
+- **विवरण**: आपके शब्दकोश के `content` फील्ड को दर्शाने वाला एक object, जहां प्रत्येक Intlayer नोड को अनुरोधित locale के लिए अंतिम मान में resolve किया गया है। इसे `await` भी किया जा सकता है, जो plain content object में resolve होता है, देखें [कंटेंट को await करना](#कंटेंट-को-await-करना)।
 
 ## उदाहरण उपयोग
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // request का locale, वरना स
 
 > `getIntlayer` reactive नहीं है: locale बदलने के बाद, नया locale पढ़ने के लिए इसे फिर से call करें। server-rendered page पर, किसी भी provider के बाहर किया गया call server पर default locale और browser में संग्रहीत locale render करता है, जिससे hydration mismatch हो सकता है। ऐसी स्थिति में अपने framework का provider mount करें या locale पास करें।
 
+### कंटेंट को await करना
+
+`getIntlayer` के result को `await` किया जा सकता है।
+
+```ts
+const content = getIntlayer("my-key", "fr"); // French में content प्राप्त करें, page द्वारा load किए गए chunk में सभी locales शामिल हैं
+
+const content = await getIntlayer("my-key", "fr"); // Dynamic import से French में content प्राप्त करें, chunk में केवल ज़रूरी locale load होता है
+```
+
+- **केवल requested locale load होता है।** [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) `await getIntlayer(...)`, `getIntlayer(...).then(...)` और `Promise.all([getIntlayer(...), ...])` को rewrite करते हैं ताकि हर locale को bundle करने के बजाय dictionary का per-locale chunk load हो। बाकी calls bundled dictionary को ही पढ़ते रहते हैं।
+
+- [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
+
+> इसका उपयोग वहाँ करें जहाँ content rendering के बाहर पढ़ा जाता है: metadata builders, route `head`, loaders, server functions।
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+कई dictionaries को एक-एक करके await करने के बजाय `Promise.all` के साथ parallel में पढ़ें:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` करने पर plain content object मिलता है। `await` के बिना लौटाई गई value synchronously पढ़ने योग्य रहती है, इसलिए मौजूदा code नहीं बदलता।
+>
+> Result को cast करने के लिए awaited value को cast करें (`(await getIntlayer('doc-data', locale)) as Section`), या `Promise.all` के अंदर `PromiseLike<Section>` में cast करें।
+
 ### एक सर्वर हैंडलर के अंदर
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### Bundle size
 
-`getIntlayer` merged dictionary को पढ़ता है, जो **हर** locale को hold करता है। Client bundles में, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) call को rewrite करते हैं ताकि केवल required content ship हो। जब आप rendering के बाहर content को पढ़ते हैं (metadata, loaders, server functions) और single locale को on demand load करना चाहते हैं, तो इसके बजाय [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md) का उपयोग करें।
+Synchronously पढ़ने पर, `getIntlayer` merged dictionary को पढ़ता है, जो **हर** locale को hold करता है। Client bundles में, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) call को rewrite करते हैं ताकि केवल required content ship हो। एक locale को on demand load करने के लिए, [call को await करें](#कंटेंट-को-await-करना)।
 
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md)
 
 ## संबंधित फ़ंक्शन
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Synchronously पढ़ने योग्य, और await करने पर वही content */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayer 함수 문서 | intlayer
-description: "getIntlayer로 어디서든 로케일에 맞는 사전 콘텐츠를 읽습니다. useIntlayer 훅의 프레임워크 독립적인 버전입니다."
+description: "getIntlayer로 어디서든 로케일에 맞는 사전 콘텐츠를 읽습니다. 동기적으로 읽거나, await하여 단일 로케일만 필요할 때 로드할 수 있습니다."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "결과를 await하여 단일 로케일을 필요할 때 로드할 수 있으며, getIntlayerAsync를 대체함"
   - version: 9.5.12
     date: 2026-09-28
     changes: "로케일을 생략하면 기본 로케일보다 먼저 요청의 로케일 또는 저장된 로케일을 해석"
@@ -43,6 +46,7 @@ author: aymericzip
 - 타입이 지정된 딕셔너리 키와 타입이 지정된 반환 콘텐츠
 - 모든 콘텐츠 노드 해석(`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - 로케일 또는 선택자 객체(컬렉션, 변형) 수용
+- 동기적으로 읽거나, await하여 단일 로케일을 필요할 때 로드
 - 결과는 `key + locale + selector`당 메모이제이션됨
 - 개발 중 딕셔너리가 누락된 경우 충돌하는 대신 안전한 프록시로 폴백
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // 필수
   localeOrSelector?: LocalesValues | DictionarySelector, // 선택사항
   plugins?: Plugins[]                         // 선택사항
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Parameters
@@ -81,7 +85,7 @@ getIntlayer(
 ### Returns
 
 - **타입**: 선언된 타입으로 입력된 사전의 해석된 콘텐츠.
-- **설명**: 사전의 `content` 필드를 반영하는 일반 객체로, 모든 Intlayer 노드가 요청된 로케일에 대한 최종 값으로 해석됩니다.
+- **설명**: 사전의 `content` 필드를 반영하는 객체로, 모든 Intlayer 노드가 요청된 로케일에 대한 최종 값으로 해석됩니다. `await`할 수도 있으며, 이 경우 일반 콘텐츠 객체로 해석됩니다. [콘텐츠 await하기](#콘텐츠-await하기)를 참조하세요.
 
 ## 사용 예시
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // 요청의 로케일, 없으면 저장�
 
 > `getIntlayer`는 반응형이 아닙니다. 로케일을 바꾼 뒤에는 새 로케일을 읽기 위해 다시 호출하세요. 서버에서 렌더링되는 페이지에서 어떤 provider 밖에서든 호출하면 서버에서는 기본 로케일, 브라우저에서는 저장된 로케일이 렌더링되어 hydration mismatch가 발생할 수 있습니다. 이 경우 프레임워크의 provider를 마운트하거나 로케일을 전달하세요.
 
+### 콘텐츠 await하기
+
+`getIntlayer`의 결과는 `await`할 수 있습니다.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // 프랑스어 콘텐츠를 가져옴 (페이지가 로드하는 chunk에 모든 locale이 포함됨)
+
+const content = await getIntlayer("my-key", "fr"); // 동적 import로 프랑스어 콘텐츠를 가져옴 (chunk에는 필요한 locale만 로드됨)
+```
+
+- **요청된 locale만 로드됩니다.** [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)는 `await getIntlayer(...)`, `getIntlayer(...).then(...)`, `Promise.all([getIntlayer(...), ...])`를 다시 작성하여, 모든 locale을 번들에 포함하는 대신 해당 locale의 사전 chunk를 로드합니다. 다른 호출은 계속 번들에 포함된 사전을 읽습니다.
+
+- [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
+
+> 렌더링 외부에서 콘텐츠를 읽는 곳에서 사용하세요: metadata 빌더, route `head`, loaders, server functions.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+여러 사전은 하나씩 차례로 await하지 말고 `Promise.all`로 병렬로 읽으세요:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await`하면 일반 콘텐츠 객체로 해석됩니다. `await` 없이 반환된 값은 동기적으로 계속 읽을 수 있으므로 기존 코드는 바뀌지 않습니다.
+>
+> 결과를 캐스팅하려면 await한 값을 캐스팅하거나(`(await getIntlayer('doc-data', locale)) as Section`), `Promise.all` 안에서 `PromiseLike<Section>`으로 캐스팅하세요.
+
 ### 서버 핸들러 내부
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### Bundle size
 
-`getIntlayer`는 **모든** locale을 포함하는 병합된 사전을 읽습니다. 클라이언트 번들에서 [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)는 필요한 콘텐츠만 배송되도록 호출을 다시 작성합니다. 렌더링 외부에서 콘텐츠를 읽을 때(metadata, loaders, server functions) 단일 locale을 요청 시 로드하려면 [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)를 대신 사용하세요.
+동기적으로 읽을 때 `getIntlayer`는 **모든** locale을 포함하는 병합된 사전을 읽습니다. 클라이언트 번들에서 [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)는 필요한 콘텐츠만 배송되도록 호출을 다시 작성합니다. 단일 locale을 필요할 때 로드하려면 [호출을 await하세요](#콘텐츠-await하기).
 
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)
 
 ## 관련 함수
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** 동기적으로 읽을 수 있고, await하면 같은 콘텐츠로 해석됨 */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

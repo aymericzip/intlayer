@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayerAsync Function Documentation | intlayer
 description: "Use getIntlayerAsync to load and read a dictionary's content for a single locale, without bundling the other languages."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Deprecated: await getIntlayer instead"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Omitted locale awaits the request locale (Next.js headers and cookies)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Documentation: `getIntlayerAsync` Function in `intlayer`
+
+> **Deprecated since v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getIntlayer.md#awaiting-the-content) can now be awaited and loads a single locale the same way. Replace `await getIntlayerAsync("app", locale)` with `await getIntlayer("app", locale)`. `getIntlayerAsync` keeps working.
 
 ## Description
 

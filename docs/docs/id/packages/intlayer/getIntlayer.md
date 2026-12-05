@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: Dokumentasi Fungsi getIntlayer | intlayer
-description: "Gunakan getIntlayer untuk membaca konten kamus untuk suatu locale di mana saja, padanan hook useIntlayer yang tidak bergantung framework."
+description: "Gunakan getIntlayer untuk membaca konten kamus untuk suatu locale di mana saja, secara sinkron atau dengan await untuk memuat satu locale saja sesuai permintaan."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Hasilnya dapat di-await untuk memuat satu locale sesuai permintaan, menggantikan getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Tanpa locale, me-resolve locale request atau locale tersimpan sebelum locale default"
@@ -43,6 +46,7 @@ Ini membaca kamus yang dihasilkan oleh Intlayer di `.intlayer/`, jadi argumen `k
 - Kunci kamus yang diketik dan konten yang dikembalikan diketik
 - Menginterpretasikan setiap node konten (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - Menerima lokal atau objek pemilih (koleksi, varian)
+- Dibaca secara sinkron, atau di-await untuk memuat satu locale sesuai permintaan
 - Hasil di-cache per `key + locale + selector`
 - Kembali ke proksi yang aman dalam pengembangan ketika kamus hilang, alih-alih mengalami kegagalan
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // Wajib
   localeOrSelector?: LocalesValues | DictionarySelector, // Opsional
   plugins?: Plugins[]                         // Opsional
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Parameter
@@ -81,7 +85,7 @@ getIntlayer(
 ### Returns
 
 - **Tipe**: Konten dictionary yang diinterpretasi, diketik dari deklarasi Anda.
-- **Deskripsi**: Objek biasa yang mencerminkan bidang `content` dari dictionary Anda, di mana setiap node Intlayer telah diselesaikan ke nilai akhirnya untuk locale yang diminta.
+- **Deskripsi**: Objek yang mencerminkan bidang `content` dari dictionary Anda, di mana setiap node Intlayer telah diselesaikan ke nilai akhirnya untuk locale yang diminta. Objek ini juga dapat di-`await`, yang menghasilkan objek konten biasa, lihat [Melakukan await pada konten](#melakukan-await-pada-konten).
 
 ## Contoh Penggunaan
 
@@ -132,6 +136,46 @@ Resolusi yang sama berlaku untuk `getDictionary`, untuk pemanggilan yang ditulis
 
 > `getIntlayer` tidak reaktif: setelah locale berubah, panggil lagi untuk membaca locale baru. Pada halaman yang di-render di server, pemanggilan di luar provider mana pun me-render locale default di server dan locale tersimpan di browser, yang dapat menyebabkan hydration mismatch. Dalam kasus itu, pasang provider framework Anda atau berikan locale-nya.
 
+### Melakukan await pada konten
+
+Hasil `getIntlayer` dapat di-`await`.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // Mengambil konten dalam bahasa Prancis, dengan semua locale disertakan dalam chunk yang dimuat oleh halaman
+
+const content = await getIntlayer("my-key", "fr"); // Mengambil konten dalam bahasa Prancis menggunakan dynamic import untuk memuat hanya locale yang dibutuhkan dalam chunk
+```
+
+- **Hanya locale yang diminta yang dimuat.** [Build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang `await getIntlayer(...)`, `getIntlayer(...).then(...)`, dan `Promise.all([getIntlayer(...), ...])` untuk memuat chunk dictionary per locale alih-alih membundel setiap locale. Panggilan lain tetap membaca dictionary yang dibundel.
+
+- [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
+
+> Gunakan di tempat konten dibaca di luar rendering: pembuat metadata, `head` route, loaders, server functions.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+Baca beberapa dictionary secara paralel dengan `Promise.all`, alih-alih melakukan await satu per satu:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> Await menghasilkan objek konten biasa. Nilai yang dikembalikan tanpa `await` tetap dapat dibaca secara sinkron, sehingga kode yang ada tidak berubah.
+>
+> Untuk melakukan cast pada hasil, cast nilai yang sudah di-await (`(await getIntlayer('doc-data', locale)) as Section`), atau cast ke `PromiseLike<Section>` di dalam `Promise.all`.
+
 ### Di dalam server handler
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ Dalam pengembangan, meminta kunci yang tidak memiliki kamus yang dihasilkan menc
 
 ### Ukuran Bundle
 
-`getIntlayer` membaca dictionary yang digabungkan, yang menyimpan **setiap** locale. Dalam client bundles, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang panggilan sehingga hanya konten yang diperlukan yang dikirim. Ketika Anda membaca konten di luar rendering (metadata, loaders, server functions) dan ingin satu locale dimuat sesuai permintaan, gunakan [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md) sebagai gantinya.
+Saat dibaca secara sinkron, `getIntlayer` membaca dictionary yang digabungkan, yang menyimpan **setiap** locale. Dalam client bundles, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang panggilan sehingga hanya konten yang diperlukan yang dikirim. Untuk memuat satu locale sesuai permintaan, [lakukan await pada panggilan](#melakukan-await-pada-konten).
 
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md)
 
 ## Fungsi Terkait
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Dapat dibaca secara sinkron, dan di-await menjadi konten yang sama */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

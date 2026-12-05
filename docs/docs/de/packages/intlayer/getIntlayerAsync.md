@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayerAsync-Funktionsdokumentation | intlayer"
 description: "Nutzen Sie getIntlayerAsync, um Wörterbuchinhalte für eine einzelne Locale zu laden und zu lesen, ohne die anderen Sprachen zu bündeln."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Veraltet: stattdessen await getIntlayer verwenden"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Ohne Locale wird auf die Locale der Anfrage gewartet (Next.js-Header und -Cookies)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Dokumentation: `getIntlayerAsync` Funktion in `intlayer`
+
+> **Veraltet seit v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayer.md#inhalt-mit-await-laden) kann jetzt mit `await` abgewartet werden und lädt eine einzelne Locale auf dieselbe Weise. Ersetzen Sie `await getIntlayerAsync("app", locale)` durch `await getIntlayer("app", locale)`. `getIntlayerAsync` funktioniert weiterhin.
 
 ## Beschreibung
 

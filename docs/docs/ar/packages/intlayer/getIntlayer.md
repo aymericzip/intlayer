@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: توثيق دالة getIntlayer | intlayer
-description: "استخدم getIntlayer لقراءة محتوى قاموس للغة معيّنة في أي مكان، النسخة المستقلة عن إطار العمل من الخطاف useIntlayer."
+description: "استخدم getIntlayer لقراءة محتوى قاموس للغة معيّنة في أي مكان، بشكل متزامن أو باستخدام await لتحميل لغة واحدة فقط عند الطلب."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "يمكن انتظار النتيجة باستخدام await لتحميل لغة واحدة عند الطلب، بديلاً عن getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "عند غياب locale، تُحل locale الطلب أو locale المخزنة قبل locale الافتراضية"
@@ -43,6 +46,7 @@ author: aymericzip
 - مفاتيح قاموس مكتوبة ومحتوى مُعاد مكتوب
 - تفسير كل عقدة محتوى (`t()`، `enu()`، `cond()`، `insert()`، `nest()`، `md()`، `html()`، `file()`، `gender()`)
 - قبول لغة أو كائن محدد (مجموعات، متغيرات)
+- قراءة متزامنة، أو باستخدام await لتحميل لغة واحدة عند الطلب
 - يتم حفظ النتائج في الذاكرة لكل `key + locale + selector`
 - الرجوع إلى وكيل آمن في وضع التطوير عندما يكون القاموس مفقوداً، بدلاً من توقف البرنامج
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // مطلوب
   localeOrSelector?: LocalesValues | DictionarySelector, // اختياري
   plugins?: Plugins[]                         // اختياري
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## المعاملات
@@ -81,7 +85,7 @@ getIntlayer(
 ### العودة
 
 - **النوع**: محتوى القاموس المُفسَّر، مُكتَّب من تصريحك.
-- **الوصف**: كائن عادي يعكس حقل `content` من قاموسك، حيث تم حل كل عقدة Intlayer إلى قيمتها النهائية للغة المطلوبة.
+- **الوصف**: كائن يعكس حقل `content` من قاموسك، حيث تم حل كل عقدة Intlayer إلى قيمتها النهائية للغة المطلوبة. يمكن أيضًا انتظاره باستخدام `await`، فيُرجع كائن المحتوى العادي، راجع [انتظار المحتوى باستخدام await](#انتظار-المحتوى-باستخدام-await).
 
 ## مثال على الاستخدام
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // locale الطلب، وإلا المخز
 
 > `getIntlayer` ليست تفاعلية: بعد تغيير الـ locale، استدعها من جديد لقراءة الـ locale الجديدة. في صفحة معروضة على الخادم، يعرض الاستدعاء خارج أي provider الـ locale الافتراضية على الخادم والـ locale المخزنة في المتصفح، مما قد يسبب hydration mismatch. في هذه الحالة، أضف provider الخاص بإطار عملك أو مرّر الـ locale.
 
+### انتظار المحتوى باستخدام await
+
+يمكن انتظار نتيجة `getIntlayer` باستخدام `await`.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // جلب المحتوى بالفرنسية، مع تضمين كل اللغات في الـ chunk الذي تحمّله الصفحة
+
+const content = await getIntlayer("my-key", "fr"); // جلب المحتوى بالفرنسية عبر استيراد ديناميكي لتحميل اللغة المطلوبة فقط في الـ chunk
+```
+
+- **تُحمّل اللغة المطلوبة فقط.** تعيد [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة `await getIntlayer(...)` و`getIntlayer(...).then(...)` و`Promise.all([getIntlayer(...), ...])` لتحميل الـ chunk الخاص بتلك اللغة من القاموس بدلاً من تضمين كل اللغات في الحزمة. أما الاستدعاءات الأخرى فتواصل قراءة القاموس المضمّن في الحزمة.
+
+- [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
+
+> استخدمه حيث يُقرأ المحتوى خارج التصيير: مولّدات البيانات الوصفية، و`head` الخاص بالمسارات، والمحمّلات، ووظائف الخادم.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+اقرأ عدة قواميس بالتوازي باستخدام `Promise.all`، بدلاً من انتظار كل واحد على حدة:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> يُرجع `await` كائن محتوى عاديًا. تبقى القيمة المُرجعة بدون `await` قابلة للقراءة بشكل متزامن، لذا لا يتغير الكود الحالي.
+>
+> لتحويل نوع النتيجة (cast)، حوّل القيمة بعد انتظارها (`(await getIntlayer('doc-data', locale)) as Section`)، أو حوّلها إلى `PromiseLike<Section>` داخل `Promise.all`.
+
 ### داخل معالج الخادم
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### حجم الحزمة
 
-يقرأ `getIntlayer` القاموس المدمج الذي يحتوي على **كل** لغة. في حزم العميل، تعيد [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة الاستدعاء بحيث يتم شحن المحتوى المطلوب فقط. عندما تقرأ المحتوى خارج التصيير (البيانات الوصفية، المحملات، وظائف الخادم) وتريد تحميل لغة واحدة حسب الطلب، استخدم [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md) بدلاً من ذلك.
+عند القراءة المتزامنة، يقرأ `getIntlayer` القاموس المدمج الذي يحتوي على **كل** لغة. في حزم العميل، تعيد [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة الاستدعاء بحيث يتم شحن المحتوى المطلوب فقط. لتحميل لغة واحدة عند الطلب، [انتظر الاستدعاء باستخدام await](#انتظار-المحتوى-باستخدام-await).
 
 - [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)
 
 ## الدوال ذات الصلة
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** قابل للقراءة بشكل متزامن، ويُرجع المحتوى نفسه عند انتظاره */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

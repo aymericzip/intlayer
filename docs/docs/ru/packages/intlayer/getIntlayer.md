@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: Документация функции getIntlayer | intlayer
-description: "Используйте getIntlayer, чтобы читать контент словаря для локали где угодно: это независимый от фреймворка аналог хука useIntlayer."
+description: "Используйте getIntlayer, чтобы читать контент словаря для локали где угодно: синхронно или через await, чтобы загрузить только одну локаль по требованию."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Результат можно получить через await, чтобы загрузить одну локаль по требованию; заменяет getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Без локали используется локаль запроса или сохранённая локаль, прежде чем локаль по умолчанию"
@@ -43,6 +46,7 @@ author: aymericzip
 - Типизированные ключи словарей и типизированное возвращаемое содержимое
 - Интерпретирует каждый узел содержимого (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - Принимает локаль или объект селектора (коллекции, варианты)
+- Синхронное чтение или await для загрузки одной локали по требованию
 - Результаты кэшируются для каждой комбинации `key + locale + selector`
 - В режиме разработки откатывается на безопасный прокси при отсутствии словаря вместо краша
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // Обязательно
   localeOrSelector?: LocalesValues | DictionarySelector, // Опционально
   plugins?: Plugins[]                         // Опционально
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Параметры
@@ -81,7 +85,7 @@ getIntlayer(
 ### Возвращаемое значение
 
 - **Тип**: Интерпретированное содержимое словаря, типизированное из вашего объявления.
-- **Описание**: Простой объект, отражающий поле `content` вашего словаря, где каждый узел Intlayer разрешен на его финальное значение для запрошенной локали.
+- **Описание**: Объект, отражающий поле `content` вашего словаря, где каждый узел Intlayer разрешен на его финальное значение для запрошенной локали. Его также можно получить через `await`, что возвращает простой объект контента, см. [Ожидание контента через await](#ожидание-контента-через-await).
 
 ## Пример использования
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // Локаль запроса, иначе
 
 > `getIntlayer` не реактивна: после смены локали вызовите её снова, чтобы прочитать новую локаль. На странице с серверным рендерингом вызов вне любого провайдера рендерит локаль по умолчанию на сервере и сохранённую локаль в браузере, что может вызвать hydration mismatch. В этом случае подключите провайдер вашего фреймворка или передайте локаль.
 
+### Ожидание контента через await
+
+Результат `getIntlayer` можно получить через `await`.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // Получает контент на французском, со всеми локалями в чанке, загружаемом страницей
+
+const content = await getIntlayer("my-key", "fr"); // Получает контент на французском через динамический импорт, загружая в чанке только нужную локаль
+```
+
+- **Загружается только запрошенная локаль.** [Плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) переписывают `await getIntlayer(...)`, `getIntlayer(...).then(...)` и `Promise.all([getIntlayer(...), ...])` так, чтобы загружался чанк словаря для этой локали, а не все локали в бандле. Остальные вызовы по-прежнему читают словарь из бандла.
+
+- [плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
+
+> Используйте это там, где контент читается вне рендеринга: генераторы метаданных, `head` маршрутов, загрузчики, серверные функции.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+Читайте несколько словарей параллельно через `Promise.all`, а не ожидайте каждый по очереди:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` возвращает простой объект контента. Значение, возвращённое без `await`, остаётся доступным для синхронного чтения, поэтому существующий код не меняется.
+>
+> Чтобы привести тип результата, приводите полученное через await значение (`(await getIntlayer('doc-data', locale)) as Section`) или приводите к `PromiseLike<Section>` внутри `Promise.all`.
+
 ### Внутри обработчика сервера
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### Размер бандла
 
-`getIntlayer` читает объединённый словарь, который содержит **все** локали. В клиентских бандлах [плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) переписывают вызов так, чтобы отправлялось только необходимое содержимое. Когда вы читаете содержимое вне рендеринга (метаданные, загрузчики, серверные функции) и хотите загрузить одну локаль по требованию, используйте [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md).
+При синхронном чтении `getIntlayer` читает объединённый словарь, который содержит **все** локали. В клиентских бандлах [плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) переписывают вызов так, чтобы отправлялось только необходимое содержимое. Чтобы загрузить одну локаль по требованию, [используйте await для вызова](#ожидание-контента-через-await).
 
 - [плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md)
 
 ## Связанные функции
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Читается синхронно, а через await возвращает тот же контент */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

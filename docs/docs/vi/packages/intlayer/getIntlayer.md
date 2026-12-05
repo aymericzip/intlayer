@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: Tài liệu Hàm getIntlayer | intlayer
-description: "Dùng getIntlayer để đọc nội dung từ điển cho một locale ở bất kỳ đâu, phiên bản độc lập framework của hook useIntlayer."
+description: "Dùng getIntlayer để đọc nội dung từ điển cho một locale ở bất kỳ đâu, đọc đồng bộ hoặc dùng await để chỉ tải một locale khi cần."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Kết quả có thể được await để chỉ tải một locale khi cần, thay thế getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Khi không có locale, resolve locale của request hoặc locale đã lưu trước locale mặc định"
@@ -43,6 +46,7 @@ Nó đọc các từ điển được tạo bởi Intlayer trong `.intlayer/`, v
 - Các khóa từ điển được gõ và nội dung được trả về được gõ
 - Diễn giải mọi nút nội dung (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - Chấp nhận một locale hoặc một đối tượng selector (collections, variants)
+- Đọc đồng bộ, hoặc await để chỉ tải một locale khi cần
 - Kết quả được ghi nhớ mỗi `key + locale + selector`
 - Quay lại một proxy an toàn trong quá trình phát triển khi một từ điển bị thiếu, thay vì gặp lỗi
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // Bắt buộc
   localeOrSelector?: LocalesValues | DictionarySelector, // Tùy chọn
   plugins?: Plugins[]                         // Tùy chọn
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Tham số
@@ -81,7 +85,7 @@ getIntlayer(
 ### Returns
 
 - **Kiểu**: Nội dung được diễn giải của từ điển, được gõ từ khai báo của bạn.
-- **Mô tả**: Một plain object phản ánh trường `content` của từ điển của bạn, trong đó mỗi nút Intlayer đã được giải quyết thành giá trị cuối cùng cho ngôn ngữ được yêu cầu.
+- **Mô tả**: Một object phản ánh trường `content` của từ điển của bạn, trong đó mỗi nút Intlayer đã được giải quyết thành giá trị cuối cùng cho ngôn ngữ được yêu cầu. Nó cũng có thể được `await`, khi đó trả về plain object chứa nội dung, xem [Await nội dung](#await-noi-dung).
 
 ## Ví dụ sử dụng
 
@@ -132,6 +136,46 @@ Cách resolve tương tự áp dụng cho `getDictionary`, cho các lời gọi 
 
 > `getIntlayer` không reactive: sau khi đổi locale, hãy gọi lại để đọc locale mới. Trên một trang được render ở server, lời gọi bên ngoài mọi provider sẽ render locale mặc định trên server và locale đã lưu trong trình duyệt, điều này có thể gây ra hydration mismatch. Khi đó, hãy mount provider của framework hoặc truyền locale.
 
+### Await nội dung
+
+Kết quả của `getIntlayer` có thể được `await`.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // Lấy nội dung bằng tiếng Pháp, chunk do trang tải chứa tất cả các locale
+
+const content = await getIntlayer("my-key", "fr"); // Lấy nội dung bằng tiếng Pháp qua dynamic import, chỉ tải locale cần thiết trong chunk
+```
+
+- **Chỉ locale được yêu cầu mới được tải.** Các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại `await getIntlayer(...)`, `getIntlayer(...).then(...)` và `Promise.all([getIntlayer(...), ...])` để tải chunk của từ điển theo từng locale thay vì bundle mọi locale. Các lời gọi khác vẫn đọc từ điển đã được bundle.
+
+- [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
+
+> Dùng ở những nơi nội dung được đọc bên ngoài rendering: trình tạo metadata, `head` của route, loaders, server functions.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+Đọc nhiều từ điển song song với `Promise.all`, thay vì await từng cái một:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> Await trả về một plain object chứa nội dung. Giá trị trả về khi không có `await` vẫn đọc được một cách đồng bộ, nên code hiện có không thay đổi.
+>
+> Để ép kiểu kết quả, hãy ép kiểu giá trị đã await (`(await getIntlayer('doc-data', locale)) as Section`), hoặc ép kiểu thành `PromiseLike<Section>` bên trong `Promise.all`.
+
 ### Bên trong một server handler
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ Trong quá trình phát triển, yêu cầu một khóa không có từ điển 
 
 ### Kích thước Bundle
 
-`getIntlayer` đọc từ từ điển hợp nhất, chứa **mọi** locale. Trong client bundles, các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại cuộc gọi để chỉ nội dung cần thiết được gửi đi. Khi bạn đọc nội dung bên ngoài rendering (metadata, loaders, server functions) và muốn một locale duy nhất được tải theo yêu cầu, hãy sử dụng [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md) thay thế.
+Khi đọc đồng bộ, `getIntlayer` đọc từ từ điển hợp nhất, chứa **mọi** locale. Trong client bundles, các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại cuộc gọi để chỉ nội dung cần thiết được gửi đi. Để chỉ tải một locale khi cần, hãy [await lời gọi](#await-noi-dung).
 
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)
 
 ## Các Hàm Liên Quan
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Đọc được đồng bộ, và await sẽ trả về cùng nội dung */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

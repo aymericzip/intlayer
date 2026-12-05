@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayer 函数文档 | intlayer
-description: "使用 getIntlayer 在任何地方读取某个语言的字典内容，是 useIntlayer hook 的框架无关版本。"
+description: "使用 getIntlayer 在任何地方读取某个语言的字典内容，既可同步读取，也可通过 await 按需只加载单个语言环境。"
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "结果可通过 await 按需加载单个语言环境，取代 getIntlayerAsync"
   - version: 9.5.12
     date: 2026-09-28
     changes: "省略语言环境时，先解析请求的语言环境或已保存的语言环境，再回退到默认语言环境"
@@ -43,6 +46,7 @@ author: aymericzip
 - 类型化的字典键和类型化的返回内容
 - 解释每个内容节点（`t()`、`enu()`、`cond()`、`insert()`、`nest()`、`md()`、`html()`、`file()`、`gender()`）
 - 接受区域设置或选择器对象（集合、变体）
+- 可同步读取，也可通过 await 按需加载单个语言环境
 - 结果根据 `key + locale + selector` 进行记忆化
 - 在开发中当字典缺失时回退到安全代理，而不是崩溃
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // 必需
   localeOrSelector?: LocalesValues | DictionarySelector, // 可选
   plugins?: Plugins[]                         // 可选
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## 参数
@@ -81,7 +85,7 @@ getIntlayer(
 ### 返回值
 
 - **类型**: 字典的解释内容，根据您的声明进行类型化。
-- **描述**: 一个纯对象，镜像您字典的 `content` 字段，其中每个 Intlayer 节点都已解析为请求的语言环境的最终值。
+- **描述**: 一个对象，镜像您字典的 `content` 字段，其中每个 Intlayer 节点都已解析为请求的语言环境的最终值。它也可以被 `await`，此时解析为纯内容对象，参见[使用 await 读取内容](#使用-await-读取内容)。
 
 ## 示例用法
 
@@ -132,6 +136,46 @@ const { title } = getIntlayer("app"); // 请求的语言环境，否则为已保
 
 > `getIntlayer` 不是响应式的：切换语言环境后，需要再次调用它才能读取新的语言环境。在服务端渲染的页面上，在任何 provider 之外的调用会在服务器上渲染默认语言环境，在浏览器中渲染已保存的语言环境，可能导致 hydration mismatch。这种情况下，请挂载你所用框架的 provider，或传入语言环境。
 
+### 使用 await 读取内容
+
+`getIntlayer` 的结果可以被 `await`。
+
+```ts
+const content = getIntlayer("my-key", "fr"); // 获取法语内容，页面加载的 chunk 中包含所有语言环境
+
+const content = await getIntlayer("my-key", "fr"); // 通过动态导入获取法语内容，chunk 中只加载所需的语言环境
+```
+
+- **只加载请求的语言环境。** [构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)会重写 `await getIntlayer(...)`、`getIntlayer(...).then(...)` 和 `Promise.all([getIntlayer(...), ...])`，加载该语言环境对应的字典 chunk，而不是把所有语言环境打包进 bundle。其他调用仍读取打包进 bundle 的字典。
+
+- [构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
+
+> 在渲染之外读取内容的地方使用它：元数据构建函数、路由 `head`、加载器、服务器函数。
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+使用 `Promise.all` 并行读取多个字典，而不是逐个依次 await：
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` 会解析为纯内容对象。不使用 `await` 返回的值仍可同步读取，因此现有代码无需修改。
+>
+> 如需对结果进行类型断言，请对 await 后的值进行断言（`(await getIntlayer('doc-data', locale)) as Section`），或在 `Promise.all` 中断言为 `PromiseLike<Section>`。
+
 ### 在服务器处理程序内
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ const banner = getIntlayer("banner", { variant: "black-friday", locale: "fr" });
 
 ### Bundle size
 
-`getIntlayer` 读取合并的字典，其中包含**每个**语言环境。在客户端 bundles 中，[构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)重写调用，以便只传输所需的内容。当你在渲染之外读取内容（元数据、加载器、服务器函数）并希望按需加载单个语言环境时，请使用 [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)。
+同步读取时，`getIntlayer` 读取合并的字典，其中包含**每个**语言环境。在客户端 bundles 中，[构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)重写调用，以便只传输所需的内容。如需按需加载单个语言环境，请[对调用使用 await](#使用-await-读取内容)。
 
 - [构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)
 
 ## 相关函数
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** 可同步读取，await 后解析为相同的内容 */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

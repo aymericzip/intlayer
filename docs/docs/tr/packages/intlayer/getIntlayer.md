@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayer Fonksiyonu Dokümantasyonu | intlayer
-description: "getIntlayer ile bir sözlüğün bir locale için içeriğini her yerde okuyun; useIntlayer hook'unun framework'ten bağımsız karşılığı."
+description: "getIntlayer ile bir sözlüğün bir locale için içeriğini her yerde okuyun; senkron olarak ya da talep üzerine tek bir locale yüklemek için await ile."
 keywords:
   - getIntlayer
   - dictionary
@@ -21,6 +21,9 @@ slugs:
   - intlayer
   - getIntlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Sonuç, talep üzerine tek bir locale yüklemek için await ile beklenebilir; getIntlayerAsync'in yerini alır"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Locale verilmediğinde varsayılan locale'den önce isteğin locale'i veya saklanan locale çözümlenir"
@@ -43,6 +46,7 @@ Intlayer tarafından `.intlayer/` içinde oluşturulan sözlükleri okur, bu ned
 - Türü belirlenmiş sözlük anahtarları ve türü belirlenmiş döndürülen içerik
 - Her içerik düğümünü yorumlar (`t()`, `enu()`, `cond()`, `insert()`, `nest()`, `md()`, `html()`, `file()`, `gender()`)
 - Yerel ayarı veya seçici nesnesini kabul eder (koleksiyonlar, varyantlar)
+- Senkron okunur ya da talep üzerine tek bir locale yüklemek için await ile beklenir
 - Sonuçlar `key + locale + selector` başına bellekte tutulur
 - Geliştirme sırasında sözlük eksik olduğunda, kilitlenmek yerine güvenli bir proxy'ye geri döner
 
@@ -53,7 +57,7 @@ getIntlayer(
   key: DictionaryKeys,                        // Gerekli
   localeOrSelector?: LocalesValues | DictionarySelector, // İsteğe bağlı
   plugins?: Plugins[]                         // İsteğe bağlı
-): DeepTransformContent<...>
+): AwaitableContent<DeepTransformContent<...>>
 ```
 
 ## Parametreler
@@ -81,7 +85,7 @@ getIntlayer(
 ### Döndürülen Değerler
 
 - **Tür**: Sözlüğünüzün deklarasyonundan yazılan, yorumlanan içerik.
-- **Açıklama**: Sözlüğünüzün `content` alanını yansıtan düz bir nesne; burada her Intlayer düğümü, istenen locale için nihai değerine çözülmüştür.
+- **Açıklama**: Sözlüğünüzün `content` alanını yansıtan bir nesne; burada her Intlayer düğümü, istenen locale için nihai değerine çözülmüştür. Ayrıca `await` ile beklenebilir; bu durumda düz içerik nesnesini döndürür, bkz. [await ile içerik okuma](#await-ile-icerik-okuma).
 
 ## Örnek Kullanım
 
@@ -132,6 +136,46 @@ Aynı çözümleme `getDictionary` için, [build eklentilerinin](https://github.
 
 > `getIntlayer` reaktif değildir: bir locale değişikliğinden sonra yeni locale'i okumak için onu tekrar çağırın. Sunucuda render edilen bir sayfada, herhangi bir provider dışında yapılan bir çağrı sunucuda varsayılan locale'i, tarayıcıda ise saklanan locale'i render eder ve bu bir hydration mismatch'e yol açabilir. Bu durumda framework'ünüzün provider'ını ekleyin veya locale'i verin.
 
+### await ile içerik okuma
+
+`getIntlayer` sonucu `await` ile beklenebilir.
+
+```ts
+const content = getIntlayer("my-key", "fr"); // İçeriği Fransızca olarak alır; sayfanın yüklediği chunk tüm locale'leri içerir
+
+const content = await getIntlayer("my-key", "fr"); // İçeriği Fransızca olarak dinamik import ile alır; chunk'ta yalnızca gereken locale yüklenir
+```
+
+- **Yalnızca istenen locale yüklenir.** [Build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md), `await getIntlayer(...)`, `getIntlayer(...).then(...)` ve `Promise.all([getIntlayer(...), ...])` çağrılarını, tüm locale'leri bundle'a eklemek yerine sözlüğün o locale'e ait chunk'ını yükleyecek şekilde yeniden yazar. Diğer çağrılar bundle'daki sözlüğü okumaya devam eder.
+
+- [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
+
+> İçeriğin rendering dışında okunduğu yerlerde kullanın: metadata oluşturucular, route `head`, loader'lar, server function'lar.
+
+```typescript
+import { getIntlayer } from "intlayer";
+
+export const generateMetadata = async ({ params }) => {
+  const { locale } = await params;
+  const { title, description } = await getIntlayer("page-metadata", locale);
+
+  return { title, description };
+};
+```
+
+Birden fazla sözlüğü sırayla beklemek yerine `Promise.all` ile paralel okuyun:
+
+```typescript
+const [metadata, navigation] = await Promise.all([
+  getIntlayer("page-metadata", locale),
+  getIntlayer("navigation", locale),
+]);
+```
+
+> `await` düz bir içerik nesnesi döndürür. `await` olmadan döndürülen değer senkron olarak okunabilir kalır, bu yüzden mevcut kod değişmez.
+>
+> Sonucu cast etmek için beklenen değeri cast edin (`(await getIntlayer('doc-data', locale)) as Section`) ya da `Promise.all` içinde `PromiseLike<Section>` türüne cast edin.
+
 ### Bir sunucu işleyicisinin içinde
 
 ```typescript fileName="src/routes/greeting.ts" codeFormat="typescript"
@@ -175,14 +219,13 @@ Geliştirme sırasında, oluşturulmuş bir sözlüğü olmayan bir anahtarı is
 
 ### Bundle boyutu
 
-`getIntlayer` birleştirilmiş sözlüğü okur; bu sözlük **her** locale'i içerir. İstemci bundle'larında, [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) çağrıyı yeniden yazarak yalnızca gerekli içeriğin gönderilmesini sağlar. Rendering dışında içerik okuyorsanız (metadata, loaders, server functions) ve talep üzerine tek bir locale yüklenmesini istiyorsanız, bunun yerine [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md) kullanın.
+Senkron okunduğunda `getIntlayer` birleştirilmiş sözlüğü okur; bu sözlük **her** locale'i içerir. İstemci bundle'larında, [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) çağrıyı yeniden yazarak yalnızca gerekli içeriğin gönderilmesini sağlar. Talep üzerine tek bir locale yüklemek için [çağrıyı await ile bekleyin](#await-ile-icerik-okuma).
 
 - [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)
 
 ## İlgili Fonksiyonlar
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)
+- [`getDictionaryAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionaryAsync.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionary.md)
 - [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/react-intlayer/useIntlayer.md)
 
@@ -196,9 +239,16 @@ function getIntlayer<
   key: T,
   localeOrSelector?: A,
   plugins?: Plugins[]
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  IInterpreterPluginState,
-  ExtractSelectorLocale<A>
+): AwaitableContent<
+  DeepTransformContent<
+    DictionaryRegistryResult<T, A>,
+    IInterpreterPluginState,
+    ExtractSelectorLocale<A>
+  >
 >;
+
+/** Senkron okunabilir ve await ile aynı içeriğe çözülür */
+type AwaitableContent<Content> = Content extends object
+  ? Content & PromiseLike<Content>
+  : Content;
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-05
 priority: 5
 title: getIntlayerAsync 函数文档 | intlayer
 description: "使用 getIntlayerAsync 只加载并读取某一个语言的字典内容，不打包其他语言。"
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "已弃用：请改用 await getIntlayer"
   - version: 9.5.12
     date: 2026-09-28
     changes: "省略语言环境时，等待请求的语言环境（Next.js 的 headers 和 cookies）"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # 文档：`intlayer` 中的 `getIntlayerAsync` 函数
+
+> **自 v9.11 起已弃用。** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md#使用-await-读取内容) 现在可以被 `await`，并以相同方式只加载单个语言环境。请将 `await getIntlayerAsync("app", locale)` 替换为 `await getIntlayer("app", locale)`。`getIntlayerAsync` 仍可继续使用。
 
 ## 描述
 
