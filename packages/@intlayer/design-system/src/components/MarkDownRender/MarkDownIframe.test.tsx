@@ -1,0 +1,52 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { MarkDownIframe } from './MarkDownIframe';
+
+vi.mock('@intlayer/core/localization', () => ({
+  getLocalizedUrl: (url: string) => url,
+}));
+vi.mock('@components/Modal', () => ({ Modal: () => null }));
+
+describe('MarkDownIframe', () => {
+  it('loads YouTube on play and keeps the linked chapter and player permissions', () => {
+    const title = 'L’i18n de T3 Code';
+    const { container, rerender } = render(
+      <MarkDownIframe
+        title={title}
+        src="https://www.youtube.com/embed/F47ebkFwBKE?autoplay=0&amp;start=864"
+      />
+    );
+
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(screen.getByRole('link').getAttribute('href')).toBe(
+      'https://www.youtube.com/watch?v=F47ebkFwBKE&t=864s'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: title }));
+
+    const player = screen.getByTitle<HTMLIFrameElement>(title);
+    expect(player.src).toBe(
+      'https://www.youtube.com/embed/F47ebkFwBKE?start=864&autoplay=1'
+    );
+    expect(player.getAttribute('referrerpolicy')).toBe(
+      'strict-origin-when-cross-origin'
+    );
+    expect(player.getAttribute('allow')).toContain('autoplay');
+    expect(player.hasAttribute('allowfullscreen')).toBe(true);
+
+    rerender(
+      <MarkDownIframe title={title} src="https://youtu.be/e_PPG7PTqGU" />
+    );
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(screen.getByRole('button', { name: title })).toBeDefined();
+  });
+
+  it('loads other embeds without requiring a play action', () => {
+    const src = 'https://example.com/demo';
+    render(<MarkDownIframe title="Demo" src={src} />);
+
+    const frame = screen.getByTitle<HTMLIFrameElement>('Demo');
+    expect(frame.src).toBe(src);
+    expect(frame.getAttribute('loading')).toBe('lazy');
+  });
+});

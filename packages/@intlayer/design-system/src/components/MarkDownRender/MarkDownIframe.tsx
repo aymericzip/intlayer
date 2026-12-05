@@ -5,7 +5,7 @@ import { Container } from '@components/Container';
 import { Link } from '@components/Link';
 import { Modal } from '@components/Modal';
 import { cn } from '@utils/cn';
-import { MoveDiagonal } from 'lucide-react';
+import { MoveDiagonal, Play } from 'lucide-react';
 import {
   type ComponentProps,
   type FC,
@@ -31,7 +31,7 @@ const YOUTUBE_PLAYER_ALLOW =
 type ResolvedFrame = {
   src: string | undefined;
   frameProps: FrameProps;
-  isYoutubeVideo: boolean;
+  youtubeVideoId: string | null;
 };
 
 /**
@@ -54,10 +54,10 @@ const resolveFrame = (
 ): ResolvedFrame => {
   const youtubeVideoId = getYoutubeVideoId(src);
 
-  if (!youtubeVideoId) return { src, frameProps, isYoutubeVideo: false };
+  if (!youtubeVideoId) return { src, frameProps, youtubeVideoId };
 
   return {
-    isYoutubeVideo: true,
+    youtubeVideoId,
     src: getYoutubeEmbedUrl(youtubeVideoId, getYoutubeStartTime(src)),
     frameProps: {
       ...frameProps,
@@ -137,24 +137,62 @@ const useHasBecomeVisible = <ElementType extends HTMLElement>() => {
   return { elementRef, hasBecomeVisible };
 };
 
-type EmbeddedFrameProps = Pick<ResolvedFrame, 'src' | 'frameProps'> & {
+type EmbeddedFrameProps = ResolvedFrame & {
   title: string | undefined;
   className: string;
 };
 
 /**
- * The embed itself, mounted once it comes close to the viewport.
+ * Loads YouTube's player and fonts on play, and other embeds near the viewport.
  */
 const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
   src,
   title,
   className,
   frameProps,
+  youtubeVideoId,
 }) => {
+  const [playbackSrc, setPlaybackSrc] = useState<string>();
   const { elementRef, hasBecomeVisible } =
     useHasBecomeVisible<HTMLDivElement>();
 
-  if (!hasBecomeVisible) {
+  if (youtubeVideoId && src && !playbackSrc) {
+    const playVideo = () => {
+      const playbackUrl = new URL(src);
+      playbackUrl.searchParams.set('autoplay', '1');
+      setPlaybackSrc(playbackUrl.href);
+    };
+
+    return (
+      <button
+        type="button"
+        aria-label={title || 'Play YouTube video'}
+        onClick={playVideo}
+        className={cn(
+          'relative cursor-pointer overflow-hidden bg-black p-0',
+          className
+        )}
+        style={frameProps.style}
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+          alt=""
+          width={480}
+          height={360}
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover"
+        />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <Play
+            aria-hidden
+            className="size-14 rounded-full bg-black/80 fill-white p-4 text-white"
+          />
+        </span>
+      </button>
+    );
+  }
+
+  if (!playbackSrc && !hasBecomeVisible) {
     // Same box as the frame it stands in for, so nothing shifts once it loads.
     return <div ref={elementRef} aria-hidden className={className} />;
   }
@@ -162,7 +200,7 @@ const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
   return (
     <iframe
       {...frameProps}
-      src={src}
+      src={playbackSrc ?? src}
       title={title}
       loading="lazy"
       className={className}
@@ -173,7 +211,7 @@ const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
 export const MarkDownIframe: FC<ComponentProps<'iframe'>> = (props) => {
   const { src: rawSrc, className, title, ...rest } = props;
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { src, frameProps, isYoutubeVideo } = resolveFrame(rawSrc, rest);
+  const { src, frameProps, youtubeVideoId } = resolveFrame(rawSrc, rest);
   const { href, label } = getEmbedLinkMeta(rawSrc);
 
   return (
@@ -185,12 +223,14 @@ export const MarkDownIframe: FC<ComponentProps<'iframe'>> = (props) => {
       gap="none"
     >
       <EmbeddedFrame
+        key={youtubeVideoId ? src : undefined}
         src={src}
         title={title}
         frameProps={frameProps}
+        youtubeVideoId={youtubeVideoId}
         className={cn(
           'block max-h-[80vh] min-h-[12rem] w-full border-0',
-          isYoutubeVideo && 'aspect-video',
+          youtubeVideoId && 'aspect-video',
           className
         )}
       />
