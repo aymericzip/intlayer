@@ -1,6 +1,7 @@
 import {
   createDynamicContentStore,
   type DynamicLoaderMap,
+  type DynamicReader,
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
@@ -21,6 +22,36 @@ import { attachOnChange, type WithOnChange } from './useDictionary';
 const dynamicContentStore = createDynamicContentStore<unknown>(
   (dictionary, argument) => getDictionary(dictionary, argument)
 );
+
+/**
+ * The loading placeholder with a working `.onChange()`: a subscription made
+ * before the chunk lands receives the content once it does, instead of being
+ * dropped by the placeholder's catch-all `get`.
+ */
+const createLoadingContent = <Content>(
+  readForLocale: (
+    locale: LocalesValues,
+    callback: (content: unknown) => void
+  ) => void
+): WithOnChange<Content> => {
+  const loadingContent: WithOnChange<Content> = new Proxy(
+    loadingContentPlaceholder,
+    {
+      get: (target, property, receiver) =>
+        property === 'onChange'
+          ? (callback: (content: unknown) => void) => {
+              getIntlayerClient().subscribe((locale) =>
+                readForLocale(locale, callback)
+              );
+
+              return loadingContent;
+            }
+          : Reflect.get(target, property, receiver),
+    }
+  );
+
+  return loadingContent;
+};
 
 /**
  * Dynamically load and transform a dictionary (plain or qualified).
@@ -60,13 +91,42 @@ export const useDictionaryDynamic = <
     contextVariant: client.variant,
   });
 
-  const settled = readContent(getContext(client.locale), () => client.notify());
+  // A reader only delivers its latest read, so each subscription gets its
+  // own: sharing `readContent` would drop the initial load's `notify()` and
+  // the other subscriptions' pending loads.
+  const subscriptionReaders = new WeakMap<
+    (content: unknown) => void,
+    DynamicReader<unknown>
+  >();
 
-  if (!settled) return loadingContentPlaceholder;
+  const readForLocale = (
+    locale: LocalesValues,
+    callback: (content: unknown) => void
+  ): void => {
+    let readSubscribedContent = subscriptionReaders.get(callback);
 
-  return attachOnChange(settled.content, (locale, callback) => {
-    const nextSettled = readContent(getContext(locale), callback);
+    if (!readSubscribedContent) {
+      readSubscribedContent = dynamicContentStore.createReader(
+        dictionaryLoaders as DynamicLoaderMap,
+        String(key)
+      );
+      subscriptionReaders.set(callback, readSubscribedContent);
+    }
+
+    const nextSettled = readSubscribedContent(getContext(locale), callback);
 
     if (nextSettled) callback(nextSettled.content);
-  }) as WithOnChange<DeepTransformContent<T['content']>>;
+  };
+
+  const settled = readContent(getContext(client.locale), () => client.notify());
+
+  if (!settled) {
+    return createLoadingContent<DeepTransformContent<T['content']>>(
+      readForLocale
+    );
+  }
+
+  return attachOnChange(settled.content, readForLocale) as WithOnChange<
+    DeepTransformContent<T['content']>
+  >;
 };

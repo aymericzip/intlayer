@@ -29,12 +29,13 @@ export const NATIVE_CALLER_NAME_SET: ReadonlySet<string> = new Set(
  *
  * `vanilla-intlayer`'s `useIntlayer` / `useDictionary` assign `onChange` onto
  * the content they return, so `useIntlayer('app').onChange(cb)` is a
- * subscription — not a read of a field named `onChange`. Without this list the
- * analyser records `onChange` as the only consumed field and the purge pass
- * strips every real field from the compiled dictionary.
+ * subscription — not a read of a field named `onChange`. Likewise
+ * `lit-intlayer`'s `useIntlayer('app').observe(host)` binds a host element.
+ * Without this list the analyser records the method as the only consumed field
+ * and the purge pass strips every real field from the compiled dictionary.
  *
  * The analyser looks *through* these calls: the callback parameter is analysed
  * as a fresh content root, and the call result is analysed again because the
  * helpers return the content object for chaining.
  */
-export const CHAINABLE_RUNTIME_METHOD_NAMES = new Set(['onChange']);
+export const CHAINABLE_RUNTIME_METHOD_NAMES = new Set(['onChange', 'observe']);

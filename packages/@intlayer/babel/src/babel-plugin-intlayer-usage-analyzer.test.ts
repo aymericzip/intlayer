@@ -661,6 +661,48 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
     });
   });
 
+  describe('lit chainable .observe(host) binding', () => {
+    it('keeps every field when the bound content lands on a class field', () => {
+      const ctx = analyze(
+        `
+        import { LitElement, html } from 'lit';
+        import { useIntlayer } from 'lit-intlayer';
+        class MyElement extends LitElement {
+          content = useIntlayer('homepage').observe(this);
+          render() {
+            const { content } = this;
+            return html\`<h1>\${content.title}</h1>\`;
+          }
+        }
+        `,
+        '/app/src/my-element.ts'
+      );
+
+      const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
+      expect(usage).not.toEqual(new Set(['observe']));
+      expect(ctx.dictionaryKeysWithUntrackedBindings.has('homepage')).toBe(
+        true
+      );
+    });
+
+    it('follows the content returned by .observe() into a local binding', () => {
+      const ctx = analyze(
+        `
+        import { useIntlayer } from 'lit-intlayer';
+        const render = (host) => {
+          const content = useIntlayer('homepage').observe(host);
+          return content.title;
+        };
+        `,
+        '/app/src/render.ts'
+      );
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toEqual(
+        new Set(['title'])
+      );
+    });
+  });
+
   describe('SFC deferral', () => {
     it('registers Vue files in pendingFrameworkAnalysis for plain variable bindings', () => {
       const ctx = analyze(

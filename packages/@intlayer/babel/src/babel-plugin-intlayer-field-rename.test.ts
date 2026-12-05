@@ -271,6 +271,23 @@ describe('makeFieldRenameBabelPlugin', () => {
     });
   });
 
+  describe('lit chainable .observe(host) binding', () => {
+    it('keeps .observe() and renames the content it returns', () => {
+      const ctx = makeContext(buildSimpleRenameMap());
+      const code = `
+        import { useIntlayer } from 'lit-intlayer';
+        const render = (host) => {
+          const content = useIntlayer('homepage').observe(host);
+          return content.title;
+        };
+      `;
+      const output = rename(code, ctx, '/app/src/render.ts');
+      expect(output).toContain('.observe(host)');
+      expect(output).toContain('content.b');
+      expect(output).not.toContain('content.title');
+    });
+  });
+
   describe('destructuring pattern', () => {
     it('renames shorthand destructuring { title } → { b: title }', () => {
       const ctx = makeContext(buildSimpleRenameMap());

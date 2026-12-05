@@ -41,12 +41,73 @@ const readLoaded = async (
     loaders as never,
     'message' as never,
     locale as never
-  ).onChange((nextContent) => received.push(nextContent));
+  ).onChange((nextContent: unknown) => received.push(nextContent));
 
   return { content, received };
 };
 
 describe('useDictionaryDynamic', () => {
+  it('delivers the content to an onChange registered while loading', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+
+    const received: unknown[] = [];
+    const content = useDictionaryDynamic(
+      createLoaders() as never,
+      'message' as never
+    ).onChange((nextContent: unknown) => received.push(nextContent));
+
+    // Still loading: the placeholder renders as an empty string.
+    expect(String(content)).toBe('');
+
+    await flushPromises();
+
+    expect(received.at(-1)).toMatchObject({ title: 'Hello' });
+
+    client.setLocale('fr');
+    await flushPromises();
+
+    expect(received.at(-1)).toMatchObject({ title: 'Bonjour' });
+  });
+
+  it('still notifies the client when a subscription reads before the load lands', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+
+    useDictionaryDynamic(createLoaders() as never, 'message' as never).onChange(
+      () => {}
+    );
+
+    // Another dictionary landing re-runs every subscription mid-load.
+    client.notify();
+
+    const notifiedLocales: string[] = [];
+    const unsubscribe = client.subscribe((locale) =>
+      notifiedLocales.push(String(locale))
+    );
+    await flushPromises();
+    unsubscribe();
+
+    expect(notifiedLocales).toContain('en');
+  });
+
+  it('hands a locale change to every onChange subscription', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+
+    const { content, received } = await readLoaded(createLoaders());
+    const secondReceived: unknown[] = [];
+    content.onChange((nextContent: unknown) =>
+      secondReceived.push(nextContent)
+    );
+
+    client.setLocale('fr');
+    await flushPromises();
+
+    expect(received.at(-1)).toMatchObject({ title: 'Bonjour' });
+    expect(secondReceived.at(-1)).toMatchObject({ title: 'Bonjour' });
+  });
+
   it('follows setLocale once the first locale has loaded', async () => {
     const client = getIntlayerClient();
     client.setLocale('en');
