@@ -205,6 +205,7 @@ export const dictionarySchema = z.object({
 });
 
 export const intlayerConfigSchema = z.object({
+  preset: z.optional(z.union([z.string(), z.array(z.string())])),
   internationalization: z.optional(internationalizationSchema),
   routing: z.optional(routingSchema),
   content: z.optional(contentSchema),

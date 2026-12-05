@@ -34,6 +34,8 @@ export type GetConfigurationAndFilePathResult = {
   customConfiguration: CustomIntlayerConfig | undefined;
   numCustomConfiguration: number;
   configurationFilePath: string | undefined;
+  /** Absolute paths of the preset files merged into the configuration. */
+  presetFilePaths: string[];
 };
 
 /**
@@ -72,6 +74,7 @@ export const getConfigurationAndFilePath = (
       customConfiguration: undefined,
       numCustomConfiguration: 0,
       configurationFilePath: undefined,
+      presetFilePaths: [],
     };
   }
 
@@ -86,22 +89,24 @@ export const getConfigurationAndFilePath = (
 
   let storedConfiguration: IntlayerConfig;
   let customConfiguration: CustomIntlayerConfig | undefined;
+  let presetFilePaths: string[] = [];
 
   if (configurationFilePath) {
-    // Load the custom configuration
-    customConfiguration = loadConfigurationFile(configurationFilePath, {
-      projectRequire: options?.require,
-      // Dotenv options
-      envVarOptions: {
-        env: options?.env,
-        envFile: options?.envFile,
-      },
-      // Sandbox context additional variables
-      additionalEnvVars: options?.additionalEnvVars,
-      aliases: options?.aliases,
-      // Build options for TypeScript transpilation (e.g. custom esbuild instance)
-      buildOptions: options?.buildOptions,
-    });
+    // Load the custom configuration, merged over its presets
+    ({ configuration: customConfiguration, presetFilePaths } =
+      loadConfigurationFile(configurationFilePath, {
+        projectRequire: options?.require,
+        // Dotenv options
+        envVarOptions: {
+          env: options?.env,
+          envFile: options?.envFile,
+        },
+        // Sandbox context additional variables
+        additionalEnvVars: options?.additionalEnvVars,
+        aliases: options?.aliases,
+        // Build options for TypeScript transpilation (e.g. custom esbuild instance)
+        buildOptions: options?.buildOptions,
+      }));
 
     // Save the configuration to avoid reading the file again
     storedConfiguration = buildConfigurationFields(
@@ -143,6 +148,7 @@ export const getConfigurationAndFilePath = (
     customConfiguration,
     numCustomConfiguration,
     configurationFilePath,
+    presetFilePaths,
   });
 
   return withEditorServerOverride({
@@ -150,6 +156,7 @@ export const getConfigurationAndFilePath = (
     customConfiguration,
     numCustomConfiguration,
     configurationFilePath,
+    presetFilePaths,
   });
 };
 

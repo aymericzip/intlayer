@@ -1048,6 +1048,19 @@ export type CompilerConfig = {
  */
 export type CustomIntlayerConfig = {
   /**
+   * Configuration file(s) this one inherits from, merged under it.
+   *
+   * - Paths are resolved from this file's directory.
+   * - With several presets, later ones override earlier ones.
+   * - Objects are deep merged; arrays are replaced, not concatenated.
+   * - Paths inside a preset (e.g. `content.contentDir`) are resolved from the
+   *   inheriting project's `baseDir`.
+   *
+   * Example: `preset: '../../shared/intlayer.config.ts'`
+   */
+  preset?: string | string[];
+
+  /**
    * Custom internationalization configuration
    */
   internationalization?: Partial<InternationalizationConfig>;

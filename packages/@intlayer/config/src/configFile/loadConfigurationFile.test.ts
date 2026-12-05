@@ -1,0 +1,168 @@
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { getConfigurationAndFilePath } from './getConfiguration';
+import { loadConfigurationFile } from './loadConfigurationFile';
+
+const fixtureDirectory = realpathSync(
+  mkdtempSync(join(tmpdir(), 'intlayer-config-preset-'))
+);
+
+/** Writes a fixture file (creating its directory) and returns its absolute path. */
+const writeFixture = (relativePath: string, content: string): string => {
+  const filePath = join(fixtureDirectory, relativePath);
+  mkdirSync(dirname(filePath), { recursive: true });
+  writeFileSync(filePath, content);
+  return filePath;
+};
+
+/** Writes a TypeScript configuration exporting the given object. */
+const writeTypeScriptConfig = (
+  relativePath: string,
+  configuration: Record<string, unknown>
+): string =>
+  writeFixture(
+    relativePath,
+    `export default ${JSON.stringify(configuration, null, 2)};\n`
+  );
+
+describe('loadConfigurationFile presets', () => {
+  afterAll(() => {
+    rmSync(fixtureDirectory, { recursive: true, force: true });
+  });
+
+  it('deep merges the preset under the configuration, replacing arrays', () => {
+    writeFixture(
+      'basic/shared/locales.ts',
+      "export const sharedLocales = ['en', 'fr', 'es'];\n"
+    );
+    const presetPath = writeFixture(
+      'basic/shared/intlayer.config.ts',
+      [
+        "import { sharedLocales } from './locales';",
+        'export default {',
+        "  internationalization: { locales: sharedLocales, defaultLocale: 'en' },",
+        "  editor: { enabled: true, applicationURL: 'https://shared.example' },",
+        "  log: { mode: 'verbose' },",
+        '};',
+      ].join('\n')
+    );
+    const configPath = writeTypeScriptConfig('basic/app/intlayer.config.ts', {
+      preset: '../shared/intlayer.config.ts',
+      internationalization: { locales: ['en', 'de'] },
+      editor: { applicationURL: 'https://app.example' },
+    });
+
+    const { configuration, presetFilePaths } =
+      loadConfigurationFile(configPath);
+
+    expect(configuration).toEqual({
+      internationalization: { locales: ['en', 'de'], defaultLocale: 'en' },
+      editor: { enabled: true, applicationURL: 'https://app.example' },
+      log: { mode: 'verbose' },
+    });
+    expect(presetFilePaths).toEqual([presetPath]);
+  });
+
+  it('loads JSON presets and absolute paths', () => {
+    const jsonPresetPath = writeFixture(
+      'formats/base.json',
+      JSON.stringify({ log: { mode: 'disabled' } })
+    );
+    const absolutePresetPath = writeTypeScriptConfig(
+      'formats/other-app/intlayer.config.ts',
+      { editor: { enabled: true } }
+    );
+    const configPath = writeTypeScriptConfig('formats/app/intlayer.config.ts', {
+      preset: ['../base.json', absolutePresetPath],
+    });
+
+    const { configuration, presetFilePaths } =
+      loadConfigurationFile(configPath);
+
+    expect(configuration).toEqual({
+      log: { mode: 'disabled' },
+      editor: { enabled: true },
+    });
+    expect(presetFilePaths).toEqual([jsonPresetPath, absolutePresetPath]);
+  });
+
+  it('lets later and nested presets override earlier ones', () => {
+    const rootPresetPath = writeTypeScriptConfig('nested/root.ts', {
+      log: { mode: 'disabled', prefix: 'root' },
+      editor: { enabled: false },
+    });
+    const middlePresetPath = writeTypeScriptConfig('nested/middle.ts', {
+      preset: './root.ts',
+      log: { prefix: 'middle' },
+    });
+    const lastPresetPath = writeTypeScriptConfig('nested/last.ts', {
+      editor: { enabled: true },
+    });
+    const configPath = writeTypeScriptConfig('nested/intlayer.config.ts', {
+      preset: ['./middle.ts', './last.ts'],
+    });
+
+    const { configuration, presetFilePaths } =
+      loadConfigurationFile(configPath);
+
+    expect(configuration).toEqual({
+      log: { mode: 'disabled', prefix: 'middle' },
+      editor: { enabled: true },
+    });
+    expect(presetFilePaths).toEqual([
+      middlePresetPath,
+      rootPresetPath,
+      lastPresetPath,
+    ]);
+  });
+
+  it('skips circular and unresolvable presets', () => {
+    writeTypeScriptConfig('circular/a.ts', {
+      preset: './intlayer.config.ts',
+      log: { prefix: 'a' },
+    });
+    const configPath = writeTypeScriptConfig('circular/intlayer.config.ts', {
+      preset: ['./a.ts', './missing.ts'],
+      editor: { enabled: true },
+    });
+
+    const { configuration } = loadConfigurationFile(configPath);
+
+    expect(configuration).toEqual({
+      log: { prefix: 'a' },
+      editor: { enabled: true },
+    });
+  });
+
+  it('exposes the preset files through getConfigurationAndFilePath', () => {
+    const presetPath = writeTypeScriptConfig(
+      'project/shared/intlayer.config.ts',
+      {
+        internationalization: { locales: ['en', 'ja'], defaultLocale: 'ja' },
+      }
+    );
+    writeFixture(
+      'project/app/package.json',
+      JSON.stringify({ name: 'preset-app', private: true })
+    );
+    writeTypeScriptConfig('project/app/intlayer.config.ts', {
+      preset: '../shared/intlayer.config.ts',
+    });
+
+    const { configuration, presetFilePaths } = getConfigurationAndFilePath({
+      baseDir: join(fixtureDirectory, 'project/app'),
+    });
+
+    expect(configuration.internationalization.locales).toEqual(['en', 'ja']);
+    expect(configuration.internationalization.defaultLocale).toBe('ja');
+    expect(presetFilePaths).toEqual([presetPath]);
+  });
+});
