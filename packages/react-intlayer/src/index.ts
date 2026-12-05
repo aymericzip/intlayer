@@ -54,6 +54,7 @@ export {
 export { usePathname } from './client/usePathname';
 export { useRewriteURL } from './client/useRewriteURL';
 export { getDictionary } from './getDictionary';
+export { getDictionaryAsync } from './getDictionaryAsync';
 export { getIntlayer } from './getIntlayer';
 export type { IntlayerNode } from './IntlayerNode';
 

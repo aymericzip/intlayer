@@ -39,3 +39,10 @@ export const NATIVE_CALLER_NAME_SET: ReadonlySet<string> = new Set(
  * helpers return the content object for chaining.
  */
 export const CHAINABLE_RUNTIME_METHOD_NAMES = new Set(['onChange', 'observe']);
+
+/**
+ * Read on a content root, `then` is the awaitable `getIntlayer(…)` result
+ * handing its content to a callback (`getIntlayer('app').then(cb)`), not a
+ * field. The callback is not followed, so the whole dictionary is kept.
+ */
+export const PROMISE_THEN_PROPERTY_NAME = 'then';

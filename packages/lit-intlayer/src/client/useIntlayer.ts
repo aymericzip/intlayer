@@ -7,8 +7,8 @@ import type {
   ExtractSelectorLocale,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
 import { createContentProxy, type IntlayerLitProxy } from './IntlayerBinding';
 
 /**
@@ -42,7 +42,7 @@ export const useIntlayer = <
   createContentProxy(({ contextLocale, contextVariant }) => ({
     content:
       process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-        ? getIntlayer(
+        ? readIntlayer(
             key,
             resolveDictionaryArgument({
               localeOrSelector,
@@ -51,5 +51,5 @@ export const useIntlayer = <
               dictionaryKey: key as string,
             }) as A
           )
-        : getIntlayer(key, (localeOrSelector ?? contextLocale) as A),
+        : readIntlayer(key, (localeOrSelector ?? contextLocale) as A),
   }));

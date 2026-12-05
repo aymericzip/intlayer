@@ -299,6 +299,44 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
     });
   });
 
+  describe('awaited getIntlayer support', () => {
+    it('records fields destructured from the awaited result', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = async (locale) => {
+          const { title } = await getIntlayer('homepage', locale);
+          return title;
+        };
+      `);
+
+      const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
+      expect(usage).toBeInstanceOf(Set);
+      expect(usage as Set<string>).toEqual(new Set(['title']));
+    });
+
+    it('keeps every field when the content is read through .then', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = (locale) =>
+          getIntlayer('homepage', locale).then((content) => content.title);
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
+    });
+
+    it('keeps every field when a bound content is read through .then', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = (locale) => {
+          const content = getIntlayer('homepage', locale);
+          return content.then(({ title }) => title);
+        };
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
+    });
+  });
+
   describe('Promise.all destructuring', () => {
     it('tracks each element of the destructured array pattern', () => {
       const ctx = analyze(`

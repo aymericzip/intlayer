@@ -1,6 +1,9 @@
 import type { NodePath } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
-import { CHAINABLE_RUNTIME_METHOD_NAMES } from './nativeCallers';
+import {
+  CHAINABLE_RUNTIME_METHOD_NAMES,
+  PROMISE_THEN_PROPERTY_NAME,
+} from './nativeCallers';
 import {
   type OpaqueFieldOccurrence,
   type PruneContext,
@@ -541,6 +544,9 @@ export const analyzeCallExpressionUsage = (
           fieldName = memberExpressionNode.property.value;
         }
 
+        // content.then(cb) — the content escapes into the callback.
+        if (fieldName === PROMISE_THEN_PROPERTY_NAME) return true;
+
         if (fieldName) {
           const memberExprPath = variableReferencePath.parentPath;
 
@@ -748,6 +754,12 @@ export const analyzeCallExpressionUsage = (
         babelTypes.isStringLiteral(parentNode.property)
       ) {
         fieldName = parentNode.property.value;
+      }
+
+      // getIntlayer('key').then(cb) — the content escapes into the callback.
+      if (fieldName === PROMISE_THEN_PROPERTY_NAME) {
+        markUntrackedBinding();
+        return;
       }
 
       if (fieldName) {

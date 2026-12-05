@@ -5,7 +5,10 @@
 //! so a dictionary read through `useIntlayer("about")` and through
 //! `useTranslation("about")` in the same file shares a single import.
 
-use crate::ast::make_hashed_ident;
+use crate::{
+    ast::{make_hashed_ident, make_ident},
+    packages::ASYNC_READ_HELPER,
+};
 use std::collections::BTreeMap;
 use swc_core::ecma::ast::Ident;
 
@@ -55,6 +58,9 @@ pub struct InjectedImports {
     pub static_imports: BTreeMap<String, Ident>,
     /// Dictionary key → identifier of the dynamic / fetch loader import.
     pub dynamic_imports: BTreeMap<String, Ident>,
+    /// Package → local identifier of the `getDictionaryAsync` import serving
+    /// that package's awaited `getIntlayer` calls.
+    pub async_read_helpers: BTreeMap<String, Ident>,
 }
 
 impl InjectedImports {
@@ -74,6 +80,28 @@ impl InjectedImports {
 
         let ident = make_hashed_ident(key, import_kind.ident_suffix());
         map.insert(key.to_string(), ident.clone());
+        ident
+    }
+
+    /// Returns the local identifier of `package`'s `getDictionaryAsync`
+    /// import, registering it on first use: `_getDictionaryAsync`, then
+    /// `_getDictionaryAsync2`… in the order packages are met, like Babel's
+    /// generated identifiers.
+    pub fn async_read_helper_for(&mut self, package: &str) -> Ident {
+        if let Some(ident) = self.async_read_helpers.get(package) {
+            return ident.clone();
+        }
+
+        let index = self.async_read_helpers.len();
+        let name = if index == 0 {
+            format!("_{ASYNC_READ_HELPER}")
+        } else {
+            format!("_{ASYNC_READ_HELPER}{}", index + 1)
+        };
+
+        let ident = make_ident(&name);
+        self.async_read_helpers
+            .insert(package.to_string(), ident.clone());
         ident
     }
 }

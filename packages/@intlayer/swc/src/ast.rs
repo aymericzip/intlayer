@@ -147,6 +147,17 @@ pub fn unwrap_expr(expr: &Expr) -> &Expr {
     }
 }
 
+/// Mutable twin of [`unwrap_expr`].
+pub fn unwrap_expr_mut(expr: &mut Expr) -> &mut Expr {
+    match expr {
+        Expr::Paren(paren) => unwrap_expr_mut(&mut paren.expr),
+        Expr::TsAs(ts_as) => unwrap_expr_mut(&mut ts_as.expr),
+        Expr::TsNonNull(ts_non_null) => unwrap_expr_mut(&mut ts_non_null.expr),
+        Expr::TsSatisfies(ts_satisfies) => unwrap_expr_mut(&mut ts_satisfies.expr),
+        other => other,
+    }
+}
+
 /// Builds a string literal node with no span or raw representation.
 pub fn make_str(value: &str) -> Str {
     Str {

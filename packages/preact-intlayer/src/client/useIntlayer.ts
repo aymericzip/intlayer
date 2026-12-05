@@ -9,7 +9,7 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { useContext, useMemo } from 'preact/hooks';
-import { getIntlayer } from '../getIntlayer';
+import { readIntlayer } from '../readIntlayer';
 import { IntlayerClientContext } from './IntlayerProvider';
 
 /**
@@ -70,7 +70,7 @@ export const useIntlayer = <
       : argument;
 
   return useMemo(
-    () => getIntlayer<T, A>(key, argument as A),
+    () => readIntlayer<T, A>(key, argument as A),
     [key, argumentIdentity]
   );
 };

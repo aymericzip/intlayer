@@ -5,8 +5,8 @@ import type {
   DictionaryRegistryContent,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
 import { IntlayerServerContext } from './IntlayerServerProvider';
 import { getServerContext } from './serverContext';
 
@@ -33,7 +33,7 @@ export const useI18n = <T extends DictionaryKeys>(
     locale ?? getServerContext<LocalesValues>(IntlayerServerContext);
 
   // Get the dictionary content for the namespace
-  const dictionaryContent = getIntlayer(namespace, localeTarget);
+  const dictionaryContent = readIntlayer(namespace, localeTarget);
 
   // Return the translation function
   // @ts-ignore Type instantiation is excessively deep and possibly infinite

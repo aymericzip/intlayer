@@ -503,6 +503,123 @@ describe('babel-plugin-intlayer-optimize', () => {
     });
   });
 
+  describe('awaited getIntlayer', () => {
+    it('should load the per-locale chunk of an awaited call in dynamic mode', () => {
+      const code = `
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer("app", locale);
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import _dicHash2_dyn from "../.intlayer/dynamic_dictionaries/app.mjs";'
+      );
+      expect(output).toContain(
+        'import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";'
+      );
+      expect(output).toContain(
+        'await _getDictionaryAsync(_dicHash2_dyn, "app", locale)'
+      );
+      expect(output).not.toContain('dictionaries/app.json');
+    });
+
+    it('should pass the bundled dictionary to an awaited call in static mode', () => {
+      const code = `
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer("app", locale);
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static' },
+        '/app/src/page.tsx'
+      );
+      expect(output).not.toContain('dynamic_dictionaries');
+      expect(output).toContain(
+        'await _getDictionaryAsync(_dicHash2, "app", locale)'
+      );
+    });
+
+    it('should keep a synchronous read on the bundled dictionary', () => {
+      const code = `
+        import { getIntlayer } from "intlayer";
+        const sync = getIntlayer("app", locale);
+        const awaited = await getIntlayer("app", locale);
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import { getDictionary as getIntlayer } from "intlayer";'
+      );
+      expect(output).toContain('const sync = getIntlayer(_dicHash2, locale);');
+      expect(output).toContain(
+        'const awaited = await _getDictionaryAsync(_dicHash2_dyn, "app", locale);'
+      );
+    });
+
+    it('should treat .then and Promise combinators as awaited reads', () => {
+      const code = `
+        import { getIntlayer } from "react-intlayer";
+        const [a, b] = await Promise.all([getIntlayer("app"), (getIntlayer("app"))]);
+        getIntlayer("app").then((content) => content);
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import { getDictionaryAsync as _getDictionaryAsync } from "react-intlayer";'
+      );
+      expect(output).toContain(
+        'Promise.all([_getDictionaryAsync(_dicHash2_dyn, "app"), _getDictionaryAsync(_dicHash2_dyn, "app")])'
+      );
+      expect(output).toContain(
+        '_getDictionaryAsync(_dicHash2_dyn, "app").then(content => content)'
+      );
+    });
+
+    it('should import one async helper per package', () => {
+      const code = `
+        import { getIntlayer } from "intlayer";
+        import { getIntlayer as getReactIntlayer } from "react-intlayer";
+        const a = await getIntlayer("app");
+        const b = await getReactIntlayer("app");
+        const c = await getIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      ) as string;
+      expect(output).toContain(
+        'import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";'
+      );
+      expect(output).toContain(
+        'import { getDictionaryAsync as _getDictionaryAsync2 } from "react-intlayer";'
+      );
+      expect(output.match(/getDictionaryAsync as/g)).toHaveLength(2);
+    });
+
+    it('should leave useIntlayer untouched by await detection', () => {
+      const code = `
+        import { useIntlayer } from "react-intlayer";
+        const t = await useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static' },
+        '/app/src/page.tsx'
+      );
+      expect(output).not.toContain('getDictionaryAsync');
+    });
+  });
+
   describe('getIntlayerAsync', () => {
     it('should pass the bundled dictionary in static mode', () => {
       const code = `

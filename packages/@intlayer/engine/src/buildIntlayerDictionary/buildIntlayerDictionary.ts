@@ -110,7 +110,7 @@ export const buildDictionary = async (
   const keysToBuildFetch = new Set<string>();
 
   // Static dictionaries get no per-locale chunks: every read of them —
-  // `getIntlayerAsync` included — goes through the merged JSON.
+  // `await getIntlayer` included — goes through the merged JSON.
   for (const [key, mergedResult] of Object.entries(mergedDictionaries)) {
     const dictionary = mergedResult.dictionary;
 

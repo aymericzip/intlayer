@@ -486,3 +486,90 @@ fn get_intlayer_async_leaves_a_sibling_get_intlayer_call_static() {
         "#,
     );
 }
+
+#[test]
+fn awaited_get_intlayer_reads_the_per_locale_loader_in_dynamic_mode() {
+    // `await getIntlayer(…)` loads one locale chunk, like `getIntlayerAsync`,
+    // while the `getIntlayer` import keeps serving the synchronous calls.
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "intlayer";
+        const c = getIntlayer("locale-switcher");
+        export const load = async (locale) => await getIntlayer("about", locale);
+        "#,
+        r#"
+        import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";
+        import { getDictionary as getIntlayer } from "intlayer";
+        const c = getIntlayer(_FsHhNfuhm85);
+        export const load = async (locale) => await _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about", locale);
+        "#,
+    );
+}
+
+#[test]
+fn awaited_get_intlayer_passes_the_bundled_dictionary_in_static_mode() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "react-intlayer";
+        export const load = async (locale) => await (getIntlayer("about", locale));
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { getDictionaryAsync as _getDictionaryAsync } from "react-intlayer";
+        import { getDictionary as getIntlayer } from "react-intlayer";
+        export const load = async (locale) => await _getDictionaryAsync(_5sczV2UpZbQ, "about", locale);
+        "#,
+    );
+}
+
+#[test]
+fn get_intlayer_consumed_by_then_or_promise_all_is_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "intlayer";
+        export const load = () => Promise.all([getIntlayer("about"), getIntlayer("locale-switcher")]);
+        export const title = () => getIntlayer("about").then((content) => content.title);
+        "#,
+        r#"
+        import _FsHhNfuhm85_dyn from "../.intlayer/dynamic_dictionaries/locale-switcher.mjs";
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";
+        import { getDictionary as getIntlayer } from "intlayer";
+        export const load = () => Promise.all([_getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"), _getDictionaryAsync(_FsHhNfuhm85_dyn, "locale-switcher")]);
+        export const title = () => _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about").then((content) => content.title);
+        "#,
+    );
+}
+
+#[test]
+fn awaited_use_intlayer_is_not_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const t = await useIntlayer("locale-switcher");
+        "#,
+        r#"
+        import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
+        import { useDictionary as useIntlayer } from "react-intlayer";
+        const t = await useIntlayer(_FsHhNfuhm85);
+        "#,
+    );
+}

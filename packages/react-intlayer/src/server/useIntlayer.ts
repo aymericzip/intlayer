@@ -6,7 +6,7 @@ import type {
   LocalesValues,
   ProviderVariant,
 } from '@intlayer/types/module_augmentation';
-import { getIntlayer } from '../getIntlayer';
+import { readIntlayer } from '../readIntlayer';
 import {
   IntlayerServerContext,
   IntlayerServerVariantContext,
@@ -37,7 +37,7 @@ export const useIntlayer = <
       IntlayerServerVariantContext
     );
 
-    return getIntlayer<T, A>(
+    return readIntlayer<T, A>(
       key,
       resolveDictionaryArgument({
         localeOrSelector,
@@ -50,5 +50,5 @@ export const useIntlayer = <
 
   const localeTarget = (localeOrSelector ?? contextLocale) as A;
 
-  return getIntlayer<T, A>(key, localeTarget);
+  return readIntlayer<T, A>(key, localeTarget);
 };

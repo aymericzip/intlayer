@@ -8,8 +8,8 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { type MaybeRefOrGetter, toValue } from 'vue';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
 import { useResolvedContent } from './useDictionary';
 
 /**
@@ -50,7 +50,7 @@ export const useIntlayer = <
     getSource: () => toValue(key) as T,
     getDictionaryKey: (currentKey) => currentKey as string,
     readContent: (currentKey, argument) =>
-      getIntlayer(currentKey, argument as A),
+      readIntlayer(currentKey, argument as A),
     localeOrSelector: localeOrSelector as MaybeRefOrGetter<
       LocalesValues | DictionarySelector | null | undefined
     >,

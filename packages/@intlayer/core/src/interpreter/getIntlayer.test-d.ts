@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, it } from 'vitest';
+import type { AwaitableContent } from './awaitableContent';
 import { getIntlayer } from './getIntlayer';
 
 /**
@@ -25,5 +26,29 @@ describe('getIntlayer — locale argument', () => {
     expectTypeOf(
       getIntlayer('lesson', { locale: routerLocale, item: 1 })
     ).not.toBeNever();
+  });
+});
+
+/**
+ * `getIntlayer` is read synchronously or awaited: objects carry a `then`, and
+ * awaiting resolves to the plain content.
+ */
+describe('AwaitableContent', () => {
+  type Content = { title: string; items: string[] };
+
+  it('should read like the content', () => {
+    expectTypeOf<AwaitableContent<Content>>().toExtend<Content>();
+  });
+
+  it('should await to the plain content', () => {
+    expectTypeOf<Awaited<AwaitableContent<Content>>>().toEqualTypeOf<Content>();
+  });
+
+  it('should be thenable, so `await` changes the type', () => {
+    expectTypeOf<AwaitableContent<Content>>().toExtend<PromiseLike<Content>>();
+  });
+
+  it('should leave primitives as they are', () => {
+    expectTypeOf<AwaitableContent<string>>().toEqualTypeOf<string>();
   });
 });

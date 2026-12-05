@@ -8,7 +8,7 @@ import { IntlayerClientProvider } from '../client/IntlayerClientProvider';
 import { registerRequestLocaleResolver } from './ambientLocale';
 
 // The provider sits in the root layout, so every route under it can await the
-// request locale from `getIntlayerAsync` / `getDictionaryAsync`.
+// request locale from `await getIntlayer` / `getDictionaryAsync`.
 registerRequestLocaleResolver();
 
 export type IntlayerProviderProps = IntlayerClientProviderProps &

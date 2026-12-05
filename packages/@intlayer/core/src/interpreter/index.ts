@@ -1,3 +1,4 @@
+export * from './awaitableContent';
 export * from './dictionaryTransformCache';
 export * from './getCondition';
 export * from './getContent/index';

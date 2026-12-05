@@ -7,8 +7,8 @@ import type {
   ExtractSelectorLocale,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
 import { getIntlayerClient } from './installIntlayer';
 import { attachOnChange, type WithOnChange } from './useDictionary';
 
@@ -23,7 +23,7 @@ import { attachOnChange, type WithOnChange } from './useDictionary';
  * - `locale` composes with any selector and overrides the current locale
  *
  * The function returns the current content **directly** (same shape as
- * `getIntlayer(key)`), plus the `.onChange()` helper.
+ * `readIntlayer(key)`), plus the `.onChange()` helper.
  *
  * @param key - Dictionary key registered in your intlayer content files.
  * @param localeOrSelector - Optional locale or selector.
@@ -54,7 +54,7 @@ export const useIntlayer = <
   // argument. Resolved per read so a `setLocale` / `setVariant` is picked up.
   const read = (contextLocale: LocalesValues) =>
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-      ? getIntlayer(
+      ? readIntlayer(
           key,
           resolveDictionaryArgument({
             localeOrSelector,
@@ -63,7 +63,7 @@ export const useIntlayer = <
             dictionaryKey: key as string,
           }) as A
         )
-      : getIntlayer(key, (localeOrSelector ?? contextLocale) as A);
+      : readIntlayer(key, (localeOrSelector ?? contextLocale) as A);
 
   return attachOnChange(read(client.locale), (locale, callback) =>
     callback(read(locale))

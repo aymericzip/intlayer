@@ -51,3 +51,14 @@ pub const NATIVE_CALLER_NAMES: &[&str] = &["useIntlayer", "getIntlayer", "getInt
 /// Caller reading a single locale chunk whatever the file's import mode is —
 /// loading one locale instead of the merged dictionary is what it exists for.
 pub const GET_INTLAYER_ASYNC: &str = "getIntlayerAsync";
+
+/// Caller whose result is read synchronously or awaited: an awaited call
+/// (`await getIntlayer(…)`) is rewritten like [`GET_INTLAYER_ASYNC`].
+pub const GET_INTLAYER: &str = "getIntlayer";
+
+/// Helper an awaited [`GET_INTLAYER`] call resolves to, imported from the
+/// caller's package next to its `getDictionary`.
+pub const ASYNC_READ_HELPER: &str = "getDictionaryAsync";
+
+/// `Promise` combinators awaiting each element of their array argument.
+pub const PROMISE_COMBINATOR_NAMES: &[&str] = &["all", "allSettled", "any", "race"];

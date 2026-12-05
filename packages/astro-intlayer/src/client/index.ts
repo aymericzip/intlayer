@@ -18,6 +18,7 @@ export type {
 } from 'vanilla-intlayer';
 export {
   getDictionary,
+  getDictionaryAsync,
   getIntlayer,
   installIntlayer,
   localeCookie,

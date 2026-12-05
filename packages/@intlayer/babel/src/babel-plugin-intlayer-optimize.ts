@@ -13,7 +13,7 @@ import {
   type ImportMode,
 } from './dictionaryImports';
 import { getNormalizedFilesListSet } from './normalizedFilesList';
-import { readStaticString } from './staticAstReaders';
+import { isPromiseConsumedCall, readStaticString } from './staticAstReaders';
 
 const PACKAGE_LIST = [
   'intlayer',
@@ -62,6 +62,12 @@ const PACKAGE_LIST_DYNAMIC = [
 ] as const;
 
 const DYNAMIC_PACKAGE_SET: ReadonlySet<string> = new Set(PACKAGE_LIST_DYNAMIC);
+
+/**
+ * Helper an awaited `getIntlayer` call resolves to, imported next to the
+ * package's `getDictionary` (see `isPromiseConsumedCall`).
+ */
+const ASYNC_READ_HELPER = 'getDictionaryAsync';
 
 const STATIC_IMPORT_FUNCTION = {
   getIntlayer: 'getDictionary',
@@ -667,6 +673,12 @@ const optimizeBabelPlugin = (babel: {
           //    that either half of the rewrite can act on. Everything after
           //    this point works on the collected arrays.
           const nativeCallNodes: BabelTypes.CallExpression[] = [];
+          /**
+           * `getIntlayer` calls consumed as a promise (`await getIntlayer(…)`):
+           * they load one locale chunk through `getDictionaryAsync`, like
+           * `getIntlayerAsync`, instead of reading the bundled dictionary.
+           */
+          const promiseConsumedCallNodes = new Set<BabelTypes.CallExpression>();
           const compatCallNodes: BabelTypes.CallExpression[] = [];
           /**
            * Compat JSX elements bound by their id attribute (`<Trans id>`),
@@ -693,6 +705,13 @@ const optimizeBabelPlugin = (babel: {
 
                 if (callerMap.has(callee.name)) {
                   nativeCallNodes.push(path.node);
+
+                  if (
+                    callerMap.get(callee.name) === 'getIntlayer' &&
+                    isPromiseConsumedCall(t, path)
+                  ) {
+                    promiseConsumedCallNodes.add(path.node);
+                  }
                 } else if (compat?.ownsLocalName(callee.name)) {
                   compatCallNodes.push(path.node);
 
@@ -877,6 +896,29 @@ const optimizeBabelPlugin = (babel: {
             }
           }
 
+          /**
+           * Local identifier of the `getDictionaryAsync` import injected per
+           * package, for the promise-consumed `getIntlayer` calls.
+           */
+          const asyncReadHelperIdentifiers = new Map<
+            string,
+            BabelTypes.Identifier
+          >();
+
+          const getAsyncReadHelperIdentifier = (
+            packageName: string
+          ): BabelTypes.Identifier => {
+            let identifier = asyncReadHelperIdentifiers.get(packageName);
+
+            if (!identifier) {
+              identifier =
+                programPath.scope.generateUidIdentifier(ASYNC_READ_HELPER);
+              asyncReadHelperIdentifiers.set(packageName, identifier);
+            }
+
+            return identifier;
+          };
+
           // ── Step 5 — rewrite the call sites and bound JSX elements.
           for (const callNode of compatCallNodes) {
             compat?.rewriteCall(callNode);
@@ -898,6 +940,12 @@ const optimizeBabelPlugin = (babel: {
             const isUseIntlayer = originalImportedName === 'useIntlayer';
             const isGetIntlayerAsync =
               originalImportedName === 'getIntlayerAsync';
+            const isPromiseConsumedGetIntlayer =
+              callerPackage !== undefined &&
+              promiseConsumedCallNodes.has(callNode);
+            // Both load the requested locale's chunk alone.
+            const isAsyncRead =
+              isGetIntlayerAsync || isPromiseConsumedGetIntlayer;
             const dictionaryOverrideMode = state.opts.dictionaryModeMap?.[key];
             const helperPlan =
               callerPackage === undefined
@@ -907,7 +955,7 @@ const optimizeBabelPlugin = (babel: {
             // Decide per-call mode: 'static' | 'dynamic' | 'fetch'.
             let perCallMode: ImportMode = 'static';
 
-            if (isGetIntlayerAsync) {
+            if (isAsyncRead) {
               // Follows the dictionary's import mode: static dictionaries have
               // no per-locale chunks, so the bundled one is passed instead.
               perCallMode = dictionaryOverrideMode ?? importMode ?? 'static';
@@ -926,7 +974,15 @@ const optimizeBabelPlugin = (babel: {
 
             const ident = imports.identFor(key, perCallMode);
 
-            if (perCallMode === 'static' && !isGetIntlayerAsync) {
+            if (isPromiseConsumedGetIntlayer) {
+              // `await getIntlayer('key')` → `await _getDictionaryAsync(…)`:
+              // the `getIntlayer` specifier keeps serving the sync calls.
+              callNode.callee = t.identifier(
+                getAsyncReadHelperIdentifier(callerPackage).name
+              );
+            }
+
+            if (perCallMode === 'static' && !isAsyncRead) {
               // Static helper (useDictionary / getDictionary): replace the key
               // argument with the imported dictionary object.
               callNode.arguments[0] = t.identifier(ident.name);
@@ -945,6 +1001,20 @@ const optimizeBabelPlugin = (babel: {
           const dictionaryImports = hasValidImport
             ? buildDictionaryImportDeclarations(t, state, imports)
             : [];
+
+          for (const [packageName, identifier] of asyncReadHelperIdentifiers) {
+            dictionaryImports.push(
+              t.importDeclaration(
+                [
+                  t.importSpecifier(
+                    t.identifier(identifier.name),
+                    t.identifier(ASYNC_READ_HELPER)
+                  ),
+                ],
+                t.stringLiteral(packageName)
+              )
+            );
+          }
 
           const hasImportMoves =
             serverImportsByAnchor.size > 0 || emptiedImportNodes.size > 0;

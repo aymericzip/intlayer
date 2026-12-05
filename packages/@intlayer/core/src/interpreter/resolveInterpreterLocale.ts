@@ -61,7 +61,7 @@ export const registerAmbientLocaleResolver = (
 
 /**
  * Registers an {@link AsyncAmbientLocaleResolver}, consulted only by the
- * asynchronous reads (`getIntlayerAsync` / `getDictionaryAsync`), after the
+ * asynchronous reads (`await getIntlayer` / `getDictionaryAsync`), after the
  * synchronous resolvers.
  *
  * Unlike synchronous resolvers, its errors propagate: frameworks rely on them

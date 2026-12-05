@@ -122,6 +122,7 @@ export {
   units,
 } from '@intlayer/core/formatters';
 export {
+  type AwaitableContent,
   getCondition,
   getDictionary,
   getDictionaryAsync,
@@ -131,6 +132,9 @@ export {
    */
   getEnumeration as getEnumerationContent,
   getIntlayer,
+  /**
+   * @deprecated `getIntlayer` is awaitable: use `await getIntlayer(key, locale)`.
+   */
   getIntlayerAsync,
   getNesting,
   getTranslation,

@@ -270,6 +270,91 @@ const isPromiseAllCall = (
   babelTypes.isIdentifier(node.callee.object, { name: 'Promise' }) &&
   babelTypes.isIdentifier(node.callee.property, { name: 'all' });
 
+/**
+ * `Promise` combinators whose array argument is resolved element by element:
+ * each element is awaited exactly as `await element` would.
+ */
+const PROMISE_COMBINATOR_NAMES: ReadonlySet<string> = new Set([
+  'all',
+  'allSettled',
+  'any',
+  'race',
+]);
+
+/**
+ * Returns `true` when `node` is a `Promise.<combinator>(…)` call whose first
+ * argument is `argumentNode`.
+ */
+const isPromiseCombinatorArgument = (
+  babelTypes: typeof BabelTypes,
+  node: BabelTypes.Node,
+  argumentNode: BabelTypes.Node
+): boolean =>
+  babelTypes.isCallExpression(node) &&
+  node.arguments[0] === argumentNode &&
+  babelTypes.isMemberExpression(node.callee) &&
+  !node.callee.computed &&
+  babelTypes.isIdentifier(node.callee.object, { name: 'Promise' }) &&
+  babelTypes.isIdentifier(node.callee.property) &&
+  PROMISE_COMBINATOR_NAMES.has(node.callee.property.name);
+
+/**
+ * Returns `true` when the value of `callPath` is consumed as a promise rather
+ * than read synchronously:
+ *
+ * - `await getIntlayer('key')`
+ * - `getIntlayer('key').then(…)`
+ * - `Promise.all([getIntlayer('a'), getIntlayer('b')])`, and the other
+ *   combinators (`allSettled`, `any`, `race`)
+ *
+ * TypeScript casts and parentheses around the call are looked through. Any
+ * other position (an argument, a `return`, a variable awaited later) counts as
+ * a synchronous read.
+ */
+export const isPromiseConsumedCall = (
+  babelTypes: typeof BabelTypes,
+  callPath: NodePath<BabelTypes.Node>
+): boolean => {
+  const valuePath = skipTransparentWrappers(babelTypes, callPath);
+  const parentPath = valuePath.parentPath;
+  if (!parentPath) return false;
+
+  const parentNode = parentPath.node;
+
+  if (babelTypes.isAwaitExpression(parentNode)) return true;
+
+  if (
+    (babelTypes.isMemberExpression(parentNode) ||
+      babelTypes.isOptionalMemberExpression(parentNode)) &&
+    parentNode.object === valuePath.node
+  ) {
+    const isThenProperty = parentNode.computed
+      ? babelTypes.isStringLiteral(parentNode.property, { value: 'then' })
+      : babelTypes.isIdentifier(parentNode.property, { name: 'then' });
+    const consumerNode = parentPath.parent;
+
+    return (
+      isThenProperty &&
+      (babelTypes.isCallExpression(consumerNode) ||
+        babelTypes.isOptionalCallExpression(consumerNode)) &&
+      consumerNode.callee === parentNode
+    );
+  }
+
+  if (babelTypes.isArrayExpression(parentNode)) {
+    const arrayPath = skipTransparentWrappers(babelTypes, parentPath);
+    const consumerNode = arrayPath.parent;
+
+    return (
+      consumerNode !== null &&
+      consumerNode !== undefined &&
+      isPromiseCombinatorArgument(babelTypes, consumerNode, arrayPath.node)
+    );
+  }
+
+  return false;
+};
+
 /** How the value of a content-producing expression is consumed. */
 export type ContentRootResolution =
   /** Consumed inline — inspect `rootPath.parent` (member access, argument…). */

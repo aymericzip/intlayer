@@ -42,5 +42,6 @@ export {
   useRewriteURL,
 } from './client/index';
 export { getDictionary } from './getDictionary';
+export { getDictionaryAsync } from './getDictionaryAsync';
 export { getIntlayer } from './getIntlayer';
 export type { IntlayerNode } from './IntlayerNode';

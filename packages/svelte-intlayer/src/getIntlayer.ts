@@ -1,4 +1,7 @@
-import { getIntlayer as getIntlayerCore } from '@intlayer/core/interpreter';
+import {
+  type AwaitableContent,
+  getIntlayerWithPlugins,
+} from '@intlayer/core/interpreter';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -15,6 +18,10 @@ import { type DeepTransformContent, getPlugins } from './plugins';
  * The second argument is either a locale or a selector object (`{ item }`,
  * `{ variant }`, optionally combined with `locale`).
  *
+ * The result is read synchronously, or awaited: `await getIntlayer(…)` also
+ * resolves request-bound locales, and the build plugins point it at the
+ * requested locale's chunk alone.
+ *
  * @param key The dictionary key to retrieve
  * @param localeOrSelector The target locale or selector (optional)
  * @returns Transformed dictionary content optimized for Svelte
@@ -25,15 +32,6 @@ export const getIntlayer = <
 >(
   key: T,
   localeOrSelector?: A
-): DeepTransformContent<
-  DictionaryRegistryResult<T, A>,
-  ExtractSelectorLocale<A>
-> => {
-  const locale = (
-    typeof localeOrSelector === 'object' && localeOrSelector !== null
-      ? localeOrSelector.locale
-      : localeOrSelector
-  ) as LocalesValues | undefined;
-
-  return getIntlayerCore(key, localeOrSelector, getPlugins(locale)) as any;
-};
+): AwaitableContent<
+  DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
+> => getIntlayerWithPlugins(key, localeOrSelector, getPlugins) as any;
