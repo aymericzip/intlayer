@@ -400,24 +400,27 @@ export const htmlPlugin: Plugins =
             });
 
             const result = getHTML(htmlStr, wrappedComponents as any);
-            return Array.isArray(result) ? result.join('') : result;
+            return (Array.isArray(result) ? result.join('') : result) as string;
           };
 
-          const value = use();
+          // The node displays its source: the HTML is rendered on the first
+          // read of `.value`. The editor wrapper displays the HTML itself
+          let getValue = () => use();
           let children = htmlStr;
 
           if (
             process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
             editor.enabled
           ) {
+            const value = use();
             const keyPathJson = JSON.stringify(props.keyPath ?? []);
             const dictKey = String(props.dictionaryKey ?? '');
+            getValue = () => value;
             children = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(keyPathJson)}" dictionary-key="${escapeHtmlAttr(dictKey)}">${escapeHtmlText(value)}</intlayer-content-selector-wrapper>`;
           }
 
-          return renderIntlayerNode({
-            ...props,
-            value,
+          return renderLazyIntlayerNode({
+            getValue,
             children,
             additionalProps: {
               use: (components?: any) => use(components),
