@@ -71,6 +71,31 @@ describe('getTranslation', () => {
     expect(french.header).toEqual({ title: 'Titre' });
   });
 
+  it('returns the content of a locale that is its own fallback as-is', () => {
+    const english = { title: 'Title' };
+    const list = ['a', 'b'];
+
+    expect(
+      getTranslation(
+        localeMap<typeof english>({ en: english, fr: { title: 'Titre' } }),
+        asLocale('en'),
+        asLocale('en')
+      )
+    ).toBe(english);
+    expect(getTranslation(localeMap({ en: list }), asLocale('en'))).toBe(list);
+  });
+
+  it('still merges the generic locale into a regional one', () => {
+    const content = localeMap<{ title?: string; subtitle: string }>({
+      en: { title: 'Title', subtitle: 'Subtitle' },
+      'en-GB': { subtitle: 'Subtitle (GB)' },
+    });
+
+    expect(
+      getTranslation(content, asLocale('en-GB'), asLocale('en-GB'))
+    ).toEqual({ title: 'Title', subtitle: 'Subtitle (GB)' });
+  });
+
   it('returns undefined when no candidate exists', () => {
     expect(
       getTranslation(localeMap({ en: 'Hello' }), asLocale('fr'))

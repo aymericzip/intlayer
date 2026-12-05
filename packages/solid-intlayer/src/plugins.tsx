@@ -24,6 +24,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -344,8 +345,6 @@ export const markdownStringPlugin: Plugins =
             ...rest
           } = props;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -381,40 +380,49 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
           const render = (components?: HTMLComponents) =>
-            renderIntlayerNode({
-              ...props,
-              value: node,
-              children:
-                process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-                editor.enabled ? (
-                  <LoadingBoundary>
-                    <LazyContentSelector {...rest}>
-                      <MarkdownSuspenseRenderer
-                        {...rest}
-                        components={components}
-                      >
-                        {node}
-                      </MarkdownSuspenseRenderer>
-                    </LazyContentSelector>
-                  </LoadingBoundary>
-                ) : (
-                  <MarkdownSuspenseRenderer {...rest} components={components}>
-                    {node}
-                  </MarkdownSuspenseRenderer>
-                ),
-              additionalProps: {
-                metadata: metadataNodes,
-                use: render,
-              },
-            });
+            defineLazyProperty(
+              renderIntlayerNode({
+                ...props,
+                value: node,
+                children:
+                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                  editor.enabled ? (
+                    <LoadingBoundary>
+                      <LazyContentSelector {...rest}>
+                        <MarkdownSuspenseRenderer
+                          {...rest}
+                          components={components}
+                        >
+                          {node}
+                        </MarkdownSuspenseRenderer>
+                      </LazyContentSelector>
+                    </LoadingBoundary>
+                  ) : (
+                    <MarkdownSuspenseRenderer {...rest} components={components}>
+                      {node}
+                    </MarkdownSuspenseRenderer>
+                  ),
+                additionalProps: {
+                  use: render,
+                },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render() as any;
         },

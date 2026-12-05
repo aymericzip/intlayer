@@ -13,11 +13,15 @@ describe('MarkDownIframe', () => {
     const { container, rerender } = render(
       <MarkDownIframe
         title={title}
+        youtubePoster="/assets/t3-code-preview.webp"
         src="https://www.youtube.com/embed/F47ebkFwBKE?autoplay=0&amp;start=864"
       />
     );
 
     expect(container.querySelector('iframe')).toBeNull();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(
+      '/assets/t3-code-preview.webp'
+    );
     expect(screen.getByRole('link').getAttribute('href')).toBe(
       'https://www.youtube.com/watch?v=F47ebkFwBKE&t=864s'
     );
@@ -39,6 +43,9 @@ describe('MarkDownIframe', () => {
     );
     expect(container.querySelector('iframe')).toBeNull();
     expect(screen.getByRole('button', { name: title })).toBeDefined();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(
+      'https://i.ytimg.com/vi/e_PPG7PTqGU/hqdefault.jpg'
+    );
   });
 
   it('loads other embeds without requiring a play action', () => {

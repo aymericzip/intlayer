@@ -28,6 +28,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -39,6 +40,7 @@ import type { HTMLComponents } from './html/types';
 import {
   type IntlayerNode as IntlayerNodeCore,
   renderIntlayerNode,
+  renderLazyIntlayerNode,
 } from './renderIntlayerNode';
 
 /** ---------------------------------------------
@@ -244,8 +246,6 @@ export const markdownStringPlugin: Plugins =
         canHandle: (node) => typeof node === 'string',
         transform: (node: string, props, deepTransformNode) => {
           const { plugins: _plugins, ...rest } = props;
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -261,13 +261,15 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`
+          const getMetadataNodes = () =>
+            deepTransformNode(getMarkdownMetadata(node) ?? {}, {
+              plugins: [metadataPlugins],
+              dictionaryKey: rest.dictionaryKey,
+              keyPath: [],
+            });
 
-          const compile = (components: any = {}) =>
+          const compile = (components: any = {}): string =>
             compileWithOptions(
               node,
               {
@@ -281,29 +283,35 @@ export const markdownStringPlugin: Plugins =
                 },
               },
               {}
-            ) as any;
+            ) as string;
 
-          const value = compile();
+          // The node displays its source: the HTML is compiled on the first
+          // read of `.value`. The editor wrapper displays the HTML itself
+          let getValue = () => compile();
           let children = node;
 
           if (
             process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
             editor.enabled
           ) {
+            const value = compile();
             const keyPathJson = JSON.stringify(props.keyPath ?? []);
             const dictKey = String(props.dictionaryKey ?? '');
+            getValue = () => value;
             children = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(keyPathJson)}" dictionary-key="${escapeHtmlAttr(dictKey)}">${escapeHtmlText(value)}</intlayer-content-selector-wrapper>`;
           }
 
-          return renderIntlayerNode({
-            ...props,
-            value,
-            children,
-            additionalProps: {
-              metadata: metadataNodes,
-              use: (components?: any) => compile(components),
-            },
-          }) as any;
+          return defineLazyProperty(
+            renderLazyIntlayerNode({
+              getValue,
+              children,
+              additionalProps: {
+                use: (components?: any) => compile(components),
+              },
+            }),
+            'metadata',
+            getMetadataNodes
+          ) as any;
         },
       };
 

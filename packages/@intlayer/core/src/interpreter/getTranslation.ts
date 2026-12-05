@@ -102,6 +102,15 @@ export const getTranslation = <const Content = string>(
   const exactMatch = get(locale);
   if (typeof exactMatch === 'string') return exactMatch;
 
+  // A locale with no region that is its own fallback (the default locale) is
+  // the only candidate below: nothing could be merged into its content
+  if (
+    exactMatch !== undefined &&
+    (fallback === undefined || fallback === locale) &&
+    !locale.includes('-')
+  )
+    return exactMatch;
+
   // Priority-ordered locale candidates, most specific first
   const candidates = [
     locale,

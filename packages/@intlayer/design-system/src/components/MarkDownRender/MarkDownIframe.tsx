@@ -137,10 +137,16 @@ const useHasBecomeVisible = <ElementType extends HTMLElement>() => {
   return { elementRef, hasBecomeVisible };
 };
 
-type EmbeddedFrameProps = ResolvedFrame & {
-  title: string | undefined;
-  className: string;
+type YoutubePosterProps = {
+  /** Optional preview image to show before the YouTube player is loaded. */
+  youtubePoster?: string;
 };
+
+type EmbeddedFrameProps = ResolvedFrame &
+  YoutubePosterProps & {
+    title: string | undefined;
+    className: string;
+  };
 
 /**
  * Loads YouTube's player and fonts on play, and other embeds near the viewport.
@@ -151,6 +157,7 @@ const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
   className,
   frameProps,
   youtubeVideoId,
+  youtubePoster,
 }) => {
   const [playbackSrc, setPlaybackSrc] = useState<string>();
   const { elementRef, hasBecomeVisible } =
@@ -175,7 +182,10 @@ const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
         style={frameProps.style}
       >
         <img
-          src={`https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+          src={
+            youtubePoster ??
+            `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`
+          }
           alt=""
           width={480}
           height={360}
@@ -208,8 +218,10 @@ const EmbeddedFrame: FC<EmbeddedFrameProps> = ({
   );
 };
 
-export const MarkDownIframe: FC<ComponentProps<'iframe'>> = (props) => {
-  const { src: rawSrc, className, title, ...rest } = props;
+export const MarkDownIframe: FC<
+  ComponentProps<'iframe'> & YoutubePosterProps
+> = (props) => {
+  const { src: rawSrc, className, title, youtubePoster, ...rest } = props;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { src, frameProps, youtubeVideoId } = resolveFrame(rawSrc, rest);
   const { href, label } = getEmbedLinkMeta(rawSrc);
@@ -228,6 +240,7 @@ export const MarkDownIframe: FC<ComponentProps<'iframe'>> = (props) => {
         title={title}
         frameProps={frameProps}
         youtubeVideoId={youtubeVideoId}
+        youtubePoster={youtubePoster}
         className={cn(
           'block max-h-[80vh] min-h-[12rem] w-full border-0',
           youtubeVideoId && 'aspect-video',

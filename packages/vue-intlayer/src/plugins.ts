@@ -24,6 +24,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -353,8 +354,6 @@ export const markdownStringPlugin: Plugins =
             ...rest
           } = props;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -370,65 +369,74 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
           const render = (components?: any) =>
-            renderIntlayerNode({
-              ...props,
-              value: node,
-              children: () => {
-                const { renderMarkdown, components: contextComponents } =
-                  useMarkdown();
+            defineLazyProperty(
+              renderIntlayerNode({
+                ...props,
+                value: node,
+                children: () => {
+                  const { renderMarkdown, components: contextComponents } =
+                    useMarkdown();
 
-                const renderContent = (source: string) =>
-                  renderMarkdown(source, undefined, {
-                    ...(contextComponents ?? {}),
-                    ...(components ?? {}),
-                  }) as VNodeChild;
+                  const renderContent = (source: string) =>
+                    renderMarkdown(source, undefined, {
+                      ...(contextComponents ?? {}),
+                      ...(components ?? {}),
+                    }) as VNodeChild;
 
-                if (
-                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-                  editor.enabled
-                ) {
-                  return h(
-                    LazyContentSelector,
-                    {
-                      dictionaryKey: rest.dictionaryKey,
-                      keyPath: rest.keyPath,
-                    },
-                    {
-                      // Live preview of the source edited in the visual editor
-                      default: () =>
-                        h(
-                          EditedContentSource,
-                          {
-                            dictionaryKey: rest.dictionaryKey,
-                            keyPath: rest.keyPath,
-                          },
-                          {
-                            default: ({
-                              editedSource,
-                            }: {
-                              editedSource?: string;
-                            }) => renderContent(editedSource ?? node),
-                          }
-                        ),
-                    }
-                  );
-                }
+                  if (
+                    process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                    editor.enabled
+                  ) {
+                    return h(
+                      LazyContentSelector,
+                      {
+                        dictionaryKey: rest.dictionaryKey,
+                        keyPath: rest.keyPath,
+                      },
+                      {
+                        // Live preview of the source edited in the visual editor
+                        default: () =>
+                          h(
+                            EditedContentSource,
+                            {
+                              dictionaryKey: rest.dictionaryKey,
+                              keyPath: rest.keyPath,
+                            },
+                            {
+                              default: ({
+                                editedSource,
+                              }: {
+                                editedSource?: string;
+                              }) => renderContent(editedSource ?? node),
+                            }
+                          ),
+                      }
+                    );
+                  }
 
-                return renderContent(node);
-              },
-              additionalProps: {
-                metadata: metadataNodes,
-                use: (components?: any) => render(components),
-              },
-            });
+                  return renderContent(node);
+                },
+                additionalProps: {
+                  use: (components?: any) => render(components),
+                },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render();
         },

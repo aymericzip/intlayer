@@ -73,3 +73,83 @@ export const renderIntlayerNode = <
 
   return node as unknown as IntlayerNode<T>;
 };
+
+/**
+ * `renderIntlayerNode` for a string value computed on its first read: for a
+ * value costly to build and seldom read, like compiled markdown, which displays
+ * as its source.
+ *
+ * Until the value is replaced, the node displays `children`, either as an
+ * override or because the value displays the same (`renderIntlayerNode` keeps
+ * an override only when they differ), so displaying it computes nothing.
+ *
+ * @param props - The value's factory, the displayed string and extra members.
+ * @returns The node.
+ */
+export const renderLazyIntlayerNode = ({
+  getValue,
+  children,
+  additionalProps = {},
+}: {
+  getValue: () => string;
+  children: string;
+  additionalProps?: Record<string, unknown>;
+}): IntlayerNode<string> => {
+  let hasValue = false;
+  let currentValue: string | undefined;
+  // `undefined` until the value is first replaced
+  let displayOverride: string | null | undefined;
+
+  const readValue = (): string | undefined => {
+    if (!hasValue) {
+      currentValue = getValue();
+      hasValue = true;
+    }
+
+    return currentValue;
+  };
+
+  const replaceValue = (next: string | undefined): void => {
+    // Decided against the value being replaced, as `renderIntlayerNode` does
+    if (displayOverride === undefined) {
+      displayOverride =
+        children !== String(readValue() ?? '') ? children : null;
+    }
+
+    currentValue = next;
+  };
+
+  const node = {
+    __proto__: getIntlayerNodePrototype(children),
+
+    toString: () =>
+      displayOverride === undefined
+        ? children
+        : (displayOverride ?? String(currentValue ?? '')),
+    valueOf: readValue,
+    [Symbol.toPrimitive]: () =>
+      displayOverride === undefined
+        ? children
+        : (displayOverride ?? currentValue),
+    toJSON: readValue,
+
+    get raw() {
+      return readValue();
+    },
+    set raw(value: string | undefined) {
+      replaceValue(value);
+    },
+
+    get value() {
+      return readValue();
+    },
+
+    __update(next: any) {
+      replaceValue(next?.raw ?? next?.value ?? next);
+    },
+
+    ...additionalProps,
+  };
+
+  return node as unknown as IntlayerNode<string>;
+};

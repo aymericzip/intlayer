@@ -29,7 +29,10 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
-import { getIntlayerNodePrototype } from '@intlayer/core/utils';
+import {
+  defineLazyProperty,
+  getIntlayerNodePrototype,
+} from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -258,8 +261,6 @@ export const markdownStringPlugin: Plugins =
           const { plugins: _plugins, ...rest } = props;
           const { keyPath, dictionaryKey } = rest;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -275,11 +276,14 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          const getMetadataNodes = () =>
+            deepTransformNode(getMarkdownMetadata(node) ?? {}, {
+              plugins: [metadataPlugins],
+              dictionaryKey: rest.dictionaryKey,
+              keyPath: [],
+            });
 
           const compiled = compileMarkdown(node);
 
@@ -302,16 +306,18 @@ export const markdownStringPlugin: Plugins =
             editor.enabled
           ) {
             const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${compiled}</intlayer-content-selector-wrapper>`;
-            return createLitHTMLNode(wrappedHTML, node, {
-              metadata: metadataNodes,
-              use,
-            });
+            return defineLazyProperty(
+              createLitHTMLNode(wrappedHTML, node, { use }),
+              'metadata',
+              getMetadataNodes
+            );
           }
 
-          return createLitHTMLNode(compiled, node, {
-            metadata: metadataNodes,
-            use,
-          });
+          return defineLazyProperty(
+            createLitHTMLNode(compiled, node, { use }),
+            'metadata',
+            getMetadataNodes
+          );
         },
       };
 
