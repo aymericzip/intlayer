@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // French में content प्�
 const content = await getIntlayer("my-key", "fr"); // Dynamic import से French में content प्राप्त करें, chunk में केवल ज़रूरी locale load होता है
 ```
 
-- **केवल requested locale load होता है।** [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) `await getIntlayer(...)`, `getIntlayer(...).then(...)` और `Promise.all([getIntlayer(...), ...])` को rewrite करते हैं ताकि हर locale को bundle करने के बजाय dictionary का per-locale chunk load हो। बाकी calls bundled dictionary को ही पढ़ते रहते हैं।
+- **केवल requested locale load होता है।** `dynamic` या `fetch` [import mode](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md#इम्पोर्ट-मोड-(import-mode)>) वाली dictionaries के लिए, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) `await getIntlayer(...)`, `getIntlayer(...).then(...)` और `Promise.all([getIntlayer(...), ...])` को rewrite करते हैं ताकि हर locale को bundle करने के बजाय dictionary का per-locale chunk load हो। बाकी calls और `static` dictionaries bundled dictionary को ही पढ़ते रहते हैं।
 
+- [import mode](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md#इम्पोर्ट-मोड-(import-mode)>)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
 
 > इसका उपयोग वहाँ करें जहाँ content rendering के बाहर पढ़ा जाता है: metadata builders, route `head`, loaders, server functions।

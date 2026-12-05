@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: تحسين حجم وأداء حزمة i18n
 description: قم بتقليل حجم حزمة تطبيقك عن طريق تحسين محتوى التدويل (i18n). تعلم كيفية الاستفادة من "tree shaking" والتحميل الكسول (lazy loading) للقواميس مع Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "استخدام await مع `getIntlayer` لتطبيق وضع الاستيراد على المحتوى المقروء خارج المكونات"
   - version: 9.10.0
     date: 2026-12-03
     changes: "إضافة رابط إلى مستند تحسين التحميل في قسم الوضع الديناميكي"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
 
 > في وضع الجلب (fetch)، لا يتم تطبيق التطهير (purge) والتصغير (minification) لأن ملف JSON يتم تقديمه من API بعيدة باستخدام أسماء الحقول الأصلية.
+
+### قراءة المحتوى خارج المكونات
+
+لتحسين المحتوى الذي تحمّله الدوال في جانب العميل، حوّل `getIntlayer("my-key", locale)` إلى استدعاء async، أي `await getIntlayer("my-key", locale)`. في الوضعين `dynamic` و`fetch`، يُحمَّل عندها المحتوى المطلوب فقط.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md#انتظار-المحتوى-باستخدام-await)
 
 ## ملخص: الثابت مقابل الديناميكي
 

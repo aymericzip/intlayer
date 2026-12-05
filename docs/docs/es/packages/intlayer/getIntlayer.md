@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // Obtiene el contenido en francés
 const content = await getIntlayer("my-key", "fr"); // Obtiene el contenido en francés mediante un import dinámico, para cargar solo la locale necesaria en el chunk
 ```
 
-- **Solo se carga la locale solicitada.** Los [plugins de compilación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) reescriben `await getIntlayer(...)`, `getIntlayer(...).then(...)` y `Promise.all([getIntlayer(...), ...])` para cargar el chunk del diccionario de esa locale en lugar de incluir todas las locales en el bundle. Las demás llamadas siguen leyendo el diccionario incluido en el bundle.
+- **Solo se carga la locale solicitada.** Para los diccionarios en [modo de importación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md#modo-de-importacion) `dynamic` o `fetch`, los [plugins de compilación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) reescriben `await getIntlayer(...)`, `getIntlayer(...).then(...)` y `Promise.all([getIntlayer(...), ...])` para cargar el chunk del diccionario de esa locale en lugar de incluir todas las locales en el bundle. Las demás llamadas, y los diccionarios `static`, siguen leyendo el diccionario incluido en el bundle.
 
+- [modo de importación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md#modo-de-importacion)
 - [plugins de compilación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
 
 > Úsalo donde el contenido se lee fuera del renderizado: generadores de metadatos, `head` de las rutas, loaders, funciones de servidor.

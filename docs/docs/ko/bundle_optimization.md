@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: i18n 번들 크기 및 성능 최적화
 description: 국제화(i18n) 콘텐츠를 최적화하여 애플리케이션 번들 크기를 줄이세요. Intlayer를 통해 사전(dictionary)의 트리 쉐이킹(tree shaking)과 지연 로딩(lazy loading)을 활용하는 방법을 알아봅니다.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "컴포넌트 외부에서 읽는 콘텐츠에도 import 모드가 적용되도록 `getIntlayer`를 await"
   - version: 9.10.0
     date: 2026-12-03
     changes: "동적 모드 섹션에 로딩 최적화 문서 링크 추가"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
 
 > fetch 모드에서는 JSON이 원본 필드 이름을 사용하여 원격 API에서 제공되므로 purge(파지) 및 minify(최소화)가 적용되지 않습니다.
+
+### 컴포넌트 외부에서 콘텐츠 읽기
+
+클라이언트 측 함수가 로드하는 콘텐츠를 최적화하려면 `getIntlayer("my-key", locale)`를 async 호출인 `await getIntlayer("my-key", locale)`로 바꾸세요. `dynamic` 및 `fetch` 모드에서는 필요한 콘텐츠만 로드됩니다.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md#콘텐츠-await하기)
 
 ## 요약: Static vs Dynamic
 

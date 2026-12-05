@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // Отримує контент ф
 const content = await getIntlayer("my-key", "fr"); // Отримує контент французькою через динамічний імпорт, завантажуючи в чанку лише потрібну локаль
 ```
 
-- **Завантажується лише запитана локаль.** [Плагіни збірки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) переписують `await getIntlayer(...)`, `getIntlayer(...).then(...)` і `Promise.all([getIntlayer(...), ...])` так, щоб завантажувався чанк словника для цієї локалі, а не всі локалі в bundle. Інші виклики й надалі читають словник із bundle.
+- **Завантажується лише запитана локаль.** Для словників у [режимі імпорту](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md#режим-імпорту-(import-mode)>) `dynamic` або `fetch` [плагіни збірки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) переписують `await getIntlayer(...)`, `getIntlayer(...).then(...)` і `Promise.all([getIntlayer(...), ...])` так, щоб завантажувався чанк словника для цієї локалі, а не всі локалі в bundle. Інші виклики та словники `static` й надалі читають словник із bundle.
 
+- [режим імпорту](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md#режим-імпорту-(import-mode)>)
 - [плагіни збірки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
 
 > Використовуйте це там, де контент читається поза рендерингом: генератори метаданих, `head` маршрутів, loader'и, серверні функції.

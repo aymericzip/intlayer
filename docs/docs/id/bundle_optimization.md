@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Lakukan await pada `getIntlayer` agar mode import juga berlaku untuk konten yang dibaca di luar komponen"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Menambahkan tautan optimasi pemuatan pada bagian mode dinamis"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
 
 > Di dalam mode fetch, purge dan minify tak bisa dilaksanakan disebabkan file JSON Anda dipanggil menggunakan API cloud dengan spesifikasi original names (namanya tetap dipertahankan murni).
+
+### Membaca konten di luar komponen
+
+Untuk mengoptimalkan konten yang dimuat oleh fungsi sisi klien, ubah `getIntlayer("my-key", locale)` menjadi panggilan async, `await getIntlayer("my-key", locale)`. Dalam mode `dynamic` dan `fetch`, hanya konten yang dibutuhkan yang kemudian dimuat.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md#melakukan-await-pada-konten)
 
 ## Kesimpulan: Static vs Dinamis (Dynamic)
 

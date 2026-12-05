@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // מחזיר את התוכן בצ�
 const content = await getIntlayer("my-key", "fr"); // מחזיר את התוכן בצרפתית באמצעות import דינמי, כך שב-chunk נטענת רק השפה הנדרשת
 ```
 
-- **רק השפה המבוקשת נטענת.** [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים את `await getIntlayer(...)`, `getIntlayer(...).then(...)` ו-`Promise.all([getIntlayer(...), ...])` כך שייטען ה-chunk של המילון עבור השפה הזו, במקום לכלול את כל השפות בבאנדל. קריאות אחרות ממשיכות לקרוא את המילון שבבאנדל.
+- **רק השפה המבוקשת נטענת.** עבור מילונים ב[מצב ייבוא](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md#מצב-ייבוא-(import-mode)>) `dynamic` או `fetch`, [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים את `await getIntlayer(...)`, `getIntlayer(...).then(...)` ו-`Promise.all([getIntlayer(...), ...])` כך שייטען ה-chunk של המילון עבור השפה הזו, במקום לכלול את כל השפות בבאנדל. קריאות אחרות ומילוני `static` ממשיכים לקרוא את המילון שבבאנדל.
 
+- [מצב ייבוא](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md#מצב-ייבוא-(import-mode)>)
 - [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 
 > השתמש בזה במקומות שבהם התוכן נקרא מחוץ לרינדור: בוני metadata, ה-`head` של routes, טוענים, פונקציות שרת.

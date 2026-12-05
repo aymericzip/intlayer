@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "שימוש ב-await עם `getIntlayer` כדי שמצב הייבוא יחול גם על תוכן שנקרא מחוץ לקומפוננטות"
   - version: 9.10.0
     date: 2026-12-03
     changes: "הוספת קישור למסמך אופטימיזציית הטעינה בסעיף המצב הדינמי"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
 
 > במצב fetch, ניקוי (purge) ומזעור (minify) אינם מוחלים כיוון שה-JSON מוגש מ-API מרוחק באמצעות שמות השדות המקוריים.
+
+### קריאת תוכן מחוץ לקומפוננטות
+
+כדי לבצע אופטימיזציה לתוכן שנטען על ידי פונקציות בצד הלקוח, הפוך את `getIntlayer("my-key", locale)` לקריאת async, `await getIntlayer("my-key", locale)`. במצבי `dynamic` ו-`fetch`, נטען אז רק התוכן הנדרש.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#המתנה-לתוכן-עם-await)
 
 ## סיכום: סטטי מול דינמי
 

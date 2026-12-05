@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "对 `getIntlayer` 使用 await，使导入模式也适用于在组件之外读取的内容"
   - version: 9.10.0
     date: 2026-12-03
     changes: "在动态模式一节添加加载优化文档链接"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS 说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
 
 > 此模式同样会一如既往地因为 JSON 内容会直接借由后端直接输送而不遭受 purge 跟 minify 等等这几类数据剔除方案的干扰。
+
+### 在组件之外读取内容
+
+要优化客户端函数加载的内容，请将 `getIntlayer("my-key", locale)` 改为异步调用 `await getIntlayer("my-key", locale)`。在 `dynamic` 和 `fetch` 模式下，只会加载所需的内容。
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md#使用-await-读取内容)
 
 ## 概要: 静态 和 动态
 

@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // 프랑스어 콘텐츠를 가져
 const content = await getIntlayer("my-key", "fr"); // 동적 import로 프랑스어 콘텐츠를 가져옴 (chunk에는 필요한 locale만 로드됨)
 ```
 
-- **요청된 locale만 로드됩니다.** [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)는 `await getIntlayer(...)`, `getIntlayer(...).then(...)`, `Promise.all([getIntlayer(...), ...])`를 다시 작성하여, 모든 locale을 번들에 포함하는 대신 해당 locale의 사전 chunk를 로드합니다. 다른 호출은 계속 번들에 포함된 사전을 읽습니다.
+- **요청된 locale만 로드됩니다.** [import 모드](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md#가져오기-모드-(import-mode)>)가 `dynamic` 또는 `fetch`인 사전의 경우, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)는 `await getIntlayer(...)`, `getIntlayer(...).then(...)`, `Promise.all([getIntlayer(...), ...])`를 다시 작성하여, 모든 locale을 번들에 포함하는 대신 해당 locale의 사전 chunk를 로드합니다. 다른 호출과 `static` 사전은 계속 번들에 포함된 사전을 읽습니다.
 
+- [import 모드](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md#가져오기-모드-(import-mode)>)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 
 > 렌더링 외부에서 콘텐츠를 읽는 곳에서 사용하세요: metadata 빌더, route `head`, loaders, server functions.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Optymalizacja Rozmiaru Paczki i Wydajności i18n
 description: Zmniejsz rozmiar paczki swojej aplikacji, optymalizując treści umiędzynarodowienia (i18n). Dowiedz się, jak wykorzystać tree shaking i leniwe ładowanie (lazy loading) dla słowników dzięki Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Użycie await z `getIntlayer`, aby tryb importu obejmował też treść odczytywaną poza komponentami"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Link do optymalizacji ładowania w sekcji trybu dynamicznego"
@@ -533,6 +536,12 @@ const content = useDictionaryAsync({
 - [Rozwiązania Typu CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
 
 > W środowisku opartym modelem o formy z API o parametrze fetch całkowicie ominięte obłożone procesy z grupy eliminowania (purge) i ukrywania z modyfikacjami optycznymi (minify) kluczy tablicy ulegają trwałemu przeistoczeniu, z powodem opartym m.in. użyciu zapytania przez wektor o relacje klucza zachowującego swoje parametry oryginału.
+
+### Odczyt treści poza komponentami
+
+Aby zoptymalizować treść ładowaną przez funkcje po stronie klienta, zamień `getIntlayer("my-key", locale)` na wywołanie async, `await getIntlayer("my-key", locale)`. W trybach `dynamic` i `fetch` ładowana jest wtedy tylko potrzebna treść.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md#oczekiwanie-na-tresc-przez-await)
 
 ## Tabelaryczne Oświadczenie - Statyczny oraz Formuła Dynamiki
 

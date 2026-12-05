@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // Lấy nội dung bằng tiếng 
 const content = await getIntlayer("my-key", "fr"); // Lấy nội dung bằng tiếng Pháp qua dynamic import, chỉ tải locale cần thiết trong chunk
 ```
 
-- **Chỉ locale được yêu cầu mới được tải.** Các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại `await getIntlayer(...)`, `getIntlayer(...).then(...)` và `Promise.all([getIntlayer(...), ...])` để tải chunk của từ điển theo từng locale thay vì bundle mọi locale. Các lời gọi khác vẫn đọc từ điển đã được bundle.
+- **Chỉ locale được yêu cầu mới được tải.** Với các từ điển ở [chế độ import](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md#thiet-lap-nap-(import-mode)>) `dynamic` hoặc `fetch`, các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại `await getIntlayer(...)`, `getIntlayer(...).then(...)` và `Promise.all([getIntlayer(...), ...])` để tải chunk của từ điển theo từng locale thay vì bundle mọi locale. Các lời gọi khác, và các từ điển `static`, vẫn đọc từ điển đã được bundle.
 
+- [chế độ import](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md#thiet-lap-nap-(import-mode)>)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 
 > Dùng ở những nơi nội dung được đọc bên ngoài rendering: trình tạo metadata, `head` của route, loaders, server functions.

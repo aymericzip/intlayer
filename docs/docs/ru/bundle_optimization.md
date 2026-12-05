@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Оптимизация размера сборки (bundle) i18n и производительности
 description: Уменьшите размер сборки вашего приложения за счет оптимизации контента интернационализации (i18n). Узнайте, как использовать tree shaking и ленивую загрузку (lazy loading) для словарей с помощью Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Вызов `getIntlayer` через await, чтобы режим импорта применялся и к контенту вне компонентов"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Ссылка на оптимизацию загрузки в разделе динамического режима"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
 
 > В режиме fetch ни purge (очистка), ни minify (минификация) не применяются, поскольку исходный JSON отдается удаленным API с оригинальными названиями полей.
+
+### Чтение контента вне компонентов
+
+Чтобы оптимизировать контент, загружаемый клиентскими функциями, замените `getIntlayer("my-key", locale)` на async-вызов `await getIntlayer("my-key", locale)`. В режимах `dynamic` и `fetch` тогда загружается только нужный контент.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md#ожидание-контента-через-await)
 
 ## Итог: Статический vs Динамический
 

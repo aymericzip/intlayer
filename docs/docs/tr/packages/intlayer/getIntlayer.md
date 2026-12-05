@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // İçeriği Fransızca olarak al�
 const content = await getIntlayer("my-key", "fr"); // İçeriği Fransızca olarak dinamik import ile alır; chunk'ta yalnızca gereken locale yüklenir
 ```
 
-- **Yalnızca istenen locale yüklenir.** [Build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md), `await getIntlayer(...)`, `getIntlayer(...).then(...)` ve `Promise.all([getIntlayer(...), ...])` çağrılarını, tüm locale'leri bundle'a eklemek yerine sözlüğün o locale'e ait chunk'ını yükleyecek şekilde yeniden yazar. Diğer çağrılar bundle'daki sözlüğü okumaya devam eder.
+- **Yalnızca istenen locale yüklenir.** `dynamic` veya `fetch` [import modundaki](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md#ice-aktarım-modu-(import-mode)>) sözlükler için [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md), `await getIntlayer(...)`, `getIntlayer(...).then(...)` ve `Promise.all([getIntlayer(...), ...])` çağrılarını, tüm locale'leri bundle'a eklemek yerine sözlüğün o locale'e ait chunk'ını yükleyecek şekilde yeniden yazar. Diğer çağrılar ve `static` sözlükler bundle'daki sözlüğü okumaya devam eder.
 
+- [import modu](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md#ice-aktarım-modu-(import-mode)>)
 - [build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 
 > İçeriğin rendering dışında okunduğu yerlerde kullanın: metadata oluşturucular, route `head`, loader'lar, server function'lar.

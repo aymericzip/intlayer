@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // 获取法语内容，页面加�
 const content = await getIntlayer("my-key", "fr"); // 通过动态导入获取法语内容，chunk 中只加载所需的语言环境
 ```
 
-- **只加载请求的语言环境。** [构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)会重写 `await getIntlayer(...)`、`getIntlayer(...).then(...)` 和 `Promise.all([getIntlayer(...), ...])`，加载该语言环境对应的字典 chunk，而不是把所有语言环境打包进 bundle。其他调用仍读取打包进 bundle 的字典。
+- **只加载请求的语言环境。** 对于[导入模式](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md#导入模式（import-mode）)为 `dynamic` 或 `fetch` 的字典，[构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)会重写 `await getIntlayer(...)`、`getIntlayer(...).then(...)` 和 `Promise.all([getIntlayer(...), ...])`，加载该语言环境对应的字典 chunk，而不是把所有语言环境打包进 bundle。其他调用以及 `static` 字典仍读取打包进 bundle 的字典。
 
+- [导入模式](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md#导入模式（import-mode）)
 - [构建插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 
 > 在渲染之外读取内容的地方使用它：元数据构建函数、路由 `head`、加载器、服务器函数。

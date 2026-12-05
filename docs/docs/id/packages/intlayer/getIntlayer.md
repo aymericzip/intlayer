@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // Mengambil konten dalam bahasa Pr
 const content = await getIntlayer("my-key", "fr"); // Mengambil konten dalam bahasa Prancis menggunakan dynamic import untuk memuat hanya locale yang dibutuhkan dalam chunk
 ```
 
-- **Hanya locale yang diminta yang dimuat.** [Build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang `await getIntlayer(...)`, `getIntlayer(...).then(...)`, dan `Promise.all([getIntlayer(...), ...])` untuk memuat chunk dictionary per locale alih-alih membundel setiap locale. Panggilan lain tetap membaca dictionary yang dibundel.
+- **Hanya locale yang diminta yang dimuat.** Untuk dictionary dalam [mode import](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md#mode-import) `dynamic` atau `fetch`, [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang `await getIntlayer(...)`, `getIntlayer(...).then(...)`, dan `Promise.all([getIntlayer(...), ...])` untuk memuat chunk dictionary per locale alih-alih membundel setiap locale. Panggilan lain, dan dictionary `static`, tetap membaca dictionary yang dibundel.
 
+- [mode import](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md#mode-import)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 
 > Gunakan di tempat konten dibaca di luar rendering: pembuat metadata, `head` route, loaders, server functions.

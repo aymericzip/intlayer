@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: i18n Paket Boyutu ve Performans Optimizasyonu
 description: Uluslararasılaştırma (i18n) içeriğini optimize ederek uygulama paket boyutunuzu küçültün. Intlayer ile sözlükler için tree shaking ve lazy loading'i nasıl kullanacağınızı öğrenin.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Import modunu bileşenler dışında okunan içeriğe de uygulamak için `getIntlayer` await ile çağrılır"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Dinamik mod bölümüne Yükleme Optimizasyonu belgesi bağlantısı eklendi"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
 
 > API tarafında verilerin tamamen orijinal alan (key) bilgisi barındırması gerektiği için uzak (fetch) çalışma alanlarında (minify) küçültme ve (purge) tamamen temizleme sistemleri uygulanmaz.
+
+### Bileşenler dışında içerik okuma
+
+İstemci tarafı fonksiyonların yüklediği içeriği optimize etmek için `getIntlayer("my-key", locale)` çağrısını async bir çağrıya, `await getIntlayer("my-key", locale)` biçimine dönüştürün. `dynamic` ve `fetch` modlarında yalnızca gereken içerik yüklenir.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md#await-ile-icerik-okuma)
 
 ## Özet: Static (Statik) vs Dynamic (Dinamik)
 

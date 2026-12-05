@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // フランス語のコンテン�
 const content = await getIntlayer("my-key", "fr"); // 動的インポートでフランス語のコンテンツを取得（チャンクには必要なロケールだけが読み込まれる）
 ```
 
-- **要求されたロケールだけが読み込まれます。** [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)は `await getIntlayer(...)`、`getIntlayer(...).then(...)`、`Promise.all([getIntlayer(...), ...])` を書き換え、すべてのロケールをバンドルする代わりに、そのロケール用の辞書チャンクを読み込みます。その他の呼び出しは、バンドルされた辞書を引き続き読み込みます。
+- **要求されたロケールだけが読み込まれます。** [インポートモード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md#インポートモード)が `dynamic` または `fetch` の辞書では、[ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)が `await getIntlayer(...)`、`getIntlayer(...).then(...)`、`Promise.all([getIntlayer(...), ...])` を書き換え、すべてのロケールをバンドルする代わりに、そのロケール用の辞書チャンクを読み込みます。その他の呼び出しと `static` の辞書は、バンドルされた辞書を引き続き読み込みます。
 
+- [インポートモード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md#インポートモード)
 - [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
 
 > レンダリング外でコンテンツを読み込む場所で使用してください: メタデータビルダー、ルートの `head`、ローダー、サーバー関数。

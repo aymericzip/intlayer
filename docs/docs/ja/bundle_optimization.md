@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "コンポーネント外で読み込むコンテンツにもインポートモードを適用するため、`getIntlayer` を await する"
   - version: 9.10.0
     date: 2026-12-03
     changes: "動的モードの節に読み込み最適化ドキュメントへのリンクを追加"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
 
 > fetchモードでは、JSONが元のフィールド名を使用してリモートAPIから提供されるため、purgeとminifyは適用されません。
+
+### コンポーネント外でのコンテンツの読み込み
+
+クライアント側の関数で読み込むコンテンツを最適化するには、`getIntlayer("my-key", locale)` を async な呼び出し `await getIntlayer("my-key", locale)` に置き換えます。`dynamic` と `fetch` モードでは、必要なコンテンツだけが読み込まれます。
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md#コンテンツを-await-する)
 
 ## 要約: 静的 vs 動的
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Tối ưu hóa dung lượng Bundle & Hiệu suất i18n
 description: Giảm dung lượng bundle của ứng dụng bằng cách tối ưu hóa nội dung quốc tế hóa (i18n). Tìm hiểu cách tận dụng tree shaking và tải 지연 (lazy loading) cho các từ điển với Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Dùng await với `getIntlayer` để chế độ import cũng áp dụng cho nội dung đọc bên ngoài component"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Thêm liên kết đến tài liệu tối ưu tải trong phần chế độ động"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
 
 > Lên giao thức fetch này thì chuyện gạt rác hay cắt ghép rút gọn (purge & minify) là bị khóa kín chốt vĩnh viễn luôn vì cái bảng JSON được kéo xuống bằng dạng nguyên sơ y nguyên với đống thuộc tính chả đổi tên nào gửi trực tiếp bằng dữ liệu nguồn API Remote xa xôi từ máy chủ nội bộ trên Cloud CMS do user gõ sao nó phản chiếu ngược trở lại đúng như cũ.
+
+### Đọc nội dung bên ngoài component
+
+Để tối ưu nội dung được tải bởi các hàm phía client, hãy chuyển `getIntlayer("my-key", locale)` thành lời gọi async, `await getIntlayer("my-key", locale)`. Ở chế độ `dynamic` và `fetch`, khi đó chỉ nội dung cần thiết được tải.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md#await-noi-dung)
 
 ## Tổng Đoán Nhanh: So Kè Tính Ưu Việt Của Loại Static Cùng Với Dynamic
 

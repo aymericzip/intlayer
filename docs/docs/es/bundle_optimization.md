@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Optimización del tamaño y rendimiento del paquete i18n
 description: Reduce el tamaño del paquete de tu aplicación optimizando el contenido de internacionalización (i18n). Aprende cómo aprovechar el tree shaking y el lazy loading para diccionarios con Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Usar await con `getIntlayer` para aplicar el modo de importación al contenido leído fuera de los componentes"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Enlace a la documentación de optimización de carga desde la sección del modo dinámico"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
 
 > Recordamos que con el modo "Fetch", el código original prevalecerá y sus elementos no se purgarán ni formarán parte de una minificación preestablecida.
+
+### Leer contenido fuera de los componentes
+
+Para optimizar el contenido cargado por funciones del lado del cliente, convierte `getIntlayer("my-key", locale)` en una llamada async, `await getIntlayer("my-key", locale)`. En los modos `dynamic` y `fetch`, solo se carga entonces el contenido necesario.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayer.md#esperar-el-contenido-con-await)
 
 ## Resumen: Estático vs Dinámico
 

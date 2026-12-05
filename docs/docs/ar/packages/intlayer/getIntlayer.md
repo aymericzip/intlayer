@@ -146,8 +146,9 @@ const content = getIntlayer("my-key", "fr"); // جلب المحتوى بالفر
 const content = await getIntlayer("my-key", "fr"); // جلب المحتوى بالفرنسية عبر استيراد ديناميكي لتحميل اللغة المطلوبة فقط في الـ chunk
 ```
 
-- **تُحمّل اللغة المطلوبة فقط.** تعيد [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة `await getIntlayer(...)` و`getIntlayer(...).then(...)` و`Promise.all([getIntlayer(...), ...])` لتحميل الـ chunk الخاص بتلك اللغة من القاموس بدلاً من تضمين كل اللغات في الحزمة. أما الاستدعاءات الأخرى فتواصل قراءة القاموس المضمّن في الحزمة.
+- **تُحمّل اللغة المطلوبة فقط.** بالنسبة إلى القواميس في [وضع الاستيراد](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md#وضع-الاستيراد-(import-mode)>) `dynamic` أو `fetch`، تعيد [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة `await getIntlayer(...)` و`getIntlayer(...).then(...)` و`Promise.all([getIntlayer(...), ...])` لتحميل الـ chunk الخاص بتلك اللغة من القاموس بدلاً من تضمين كل اللغات في الحزمة. أما الاستدعاءات الأخرى والقواميس في وضع `static` فتواصل قراءة القاموس المضمّن في الحزمة.
 
+- [وضع الاستيراد](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md#وضع-الاستيراد-(import-mode)>)
 - [ملحقات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
 
 > استخدمه حيث يُقرأ المحتوى خارج التصيير: مولّدات البيانات الوصفية، و`head` الخاص بالمسارات، والمحمّلات، ووظائف الخادم.

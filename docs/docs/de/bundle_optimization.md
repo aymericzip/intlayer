@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Optimierung der i18n-Bundle-Größe & Leistung
 description: Reduzieren Sie die Bundle-Größe Ihrer Anwendung, indem Sie den Inhalt der Internationalisierung (i18n) optimieren. Erfahren Sie, wie Sie Tree Shaking und Lazy Loading für Wörterbücher mit Intlayer nutzen.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "`getIntlayer` mit await aufrufen, damit der Import-Modus auch für Inhalte außerhalb von Komponenten gilt"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Link zur Ladeoptimierung im Abschnitt zum dynamischen Modus ergänzt"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
 
 > Im Fetch-Modus werden Purge und Minifizierung nicht angewendet, da das JSON von einer Remote-API mit den ursprünglichen Feldnamen bereitgestellt wird.
+
+### Inhalte außerhalb von Komponenten lesen
+
+Um den von clientseitigen Funktionen geladenen Inhalt zu optimieren, machen Sie aus `getIntlayer("my-key", locale)` einen async Aufruf, `await getIntlayer("my-key", locale)`. In den Modi `dynamic` und `fetch` wird dann nur der benötigte Inhalt geladen.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayer.md#inhalt-mit-await-laden)
 
 ## Zusammenfassung: Statisch vs Dynamisch
 

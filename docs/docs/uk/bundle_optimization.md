@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-03
+updatedAt: 2026-12-05
 priority: 8
 title: Оптимізація розміру бандлу та продуктивності i18n
 description: Зменште розмір бандлу вашого застосунку завдяки оптимізації контенту інтернаціоналізації (i18n). Дізнайтеся, як використовувати tree shaking та ліниве завантаження (lazy loading) для словників за допомогою Intlayer.
@@ -17,6 +17,9 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Виклик `getIntlayer` через await, щоб режим імпорту застосовувався і до контенту поза компонентами"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Посилання на оптимізацію завантаження в розділі динамічного режиму"
@@ -534,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
 
 > У режимі `fetch` етапи очищення (`purge`) та мініфікації (`minify`) не застосовуються, адже JSON обслуговується віддаленим API, що використовує оригінальні імена полів.
+
+### Читання контенту поза компонентами
+
+Щоб оптимізувати контент, який завантажують клієнтські функції, замініть `getIntlayer("my-key", locale)` на async-виклик `await getIntlayer("my-key", locale)`. У режимах `dynamic` і `fetch` тоді завантажується лише потрібний контент.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md#очікування-контенту-через-await)
 
 ## Підсумок: Статичний чи Динамічний?
 

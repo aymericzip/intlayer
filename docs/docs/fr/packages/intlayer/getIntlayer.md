@@ -145,8 +145,9 @@ const content = getIntlayer("my-key", "fr"); // Récupère le contenu en frança
 const content = await getIntlayer("my-key", "fr"); // Récupère le contenu en français via un import dynamique, pour ne charger que la locale nécessaire dans le chunk
 ```
 
-- **Seule la locale demandée est chargée.** Les [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) réécrivent `await getIntlayer(...)`, `getIntlayer(...).then(...)` et `Promise.all([getIntlayer(...), ...])` pour charger le chunk du dictionnaire propre à la locale, au lieu d'inclure toutes les locales dans le bundle. Les autres appels continuent de lire le dictionnaire inclus dans le bundle.
+- **Seule la locale demandée est chargée.** Pour les dictionnaires en [mode d'import](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md#mode-d'importation) `dynamic` ou `fetch`, les [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) réécrivent `await getIntlayer(...)`, `getIntlayer(...).then(...)` et `Promise.all([getIntlayer(...), ...])` pour charger le chunk du dictionnaire propre à la locale, au lieu d'inclure toutes les locales dans le bundle. Les autres appels, et les dictionnaires `static`, continuent de lire le dictionnaire inclus dans le bundle.
 
+- [mode d'import](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md#mode-d'importation)
 - [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md)
 
 > Utilisez-le là où le contenu est lu en dehors du rendu : générateurs de métadonnées, `head` des routes, loaders, fonctions serveur.
