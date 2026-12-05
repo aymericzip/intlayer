@@ -19,7 +19,7 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import { WithResizer } from '@intlayer/design-system/with-resizer';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
-import { getIntlayerAsync, getPathWithoutLocale } from 'intlayer';
+import { getIntlayer, getPathWithoutLocale } from 'intlayer';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -59,7 +59,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('dashboard-metadata', locale) };
+    return { content: await getIntlayer('dashboard-metadata', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

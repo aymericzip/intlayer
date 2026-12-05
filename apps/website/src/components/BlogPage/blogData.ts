@@ -71,7 +71,7 @@ export const getPreviousNextBlogData = (
   docKey: BlogKey,
   locale: LocalesValues
 ) => {
-  const blogData = getIntlayer('blog-data', locale) as Record<
+  const blogData = getIntlayer('blog-data', locale) as unknown as Record<
     string,
     CategorizedBlogData
   >;

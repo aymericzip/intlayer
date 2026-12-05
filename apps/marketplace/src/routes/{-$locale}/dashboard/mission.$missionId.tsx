@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { ReviewerMissionPage } from '#components/ReviewerDashboardPage/ReviewerMissionPage';
 import { getOgImageUrl } from '#utils/ogImage';
 
@@ -8,10 +8,7 @@ export const Route = createFileRoute(
 )({
   component: MissionPage,
   head: async ({ params }) => {
-    const content = await getIntlayerAsync(
-      'reviewer-mission-page',
-      params.locale
-    );
+    const content = await getIntlayer('reviewer-mission-page', params.locale);
     const title = `${content?.title ?? 'Mission Details'} | Intlayer`;
     const ogImage = getOgImageUrl({
       title,

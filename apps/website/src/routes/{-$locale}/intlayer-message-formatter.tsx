@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildSoftwareFeaturePageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { MessageFormatterPage } from '~/components/MessageFormatterPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/{-$locale}/intlayer-message-formatter')({
 
     const [metadata, siteStructuredData, softwareStructuredData] =
       await Promise.all([
-        getIntlayerAsync('intlayer-message-formatter-metadata', locale),
+        getIntlayer('intlayer-message-formatter-metadata', locale),
         getSiteStructuredData({ data: locale }),
         getSoftwareStructuredData({ data: locale }),
       ]);

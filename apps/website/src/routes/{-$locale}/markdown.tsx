@@ -5,7 +5,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildSoftwareFeaturePageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { MarkdownLandingPage } from '~/components/MarkdownLandingPage';
 import { MarkdownPreview } from '~/components/MarkdownPreview';
 import { PageLayout } from '~/layouts/PageLayout';
@@ -42,7 +42,7 @@ export const Route = createFileRoute('/{-$locale}/markdown')({
 
     if (url) {
       const [{ title }, result] = await Promise.all([
-        getIntlayerAsync('markdown-preview', locale),
+        getIntlayer('markdown-preview', locale),
         loadRemoteMarkdown({ data: { locale, url } }),
       ]);
 
@@ -55,10 +55,10 @@ export const Route = createFileRoute('/{-$locale}/markdown')({
       softwareStructuredData,
       markdownContent,
     ] = await Promise.all([
-      getIntlayerAsync('markdown-metadata', locale),
+      getIntlayer('markdown-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('markdown-software-structured-data', locale),
+      getIntlayer('markdown-software-structured-data', locale),
     ]);
 
     return {

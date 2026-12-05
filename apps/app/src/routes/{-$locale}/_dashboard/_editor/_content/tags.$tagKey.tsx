@@ -2,7 +2,7 @@ import { App_Dashboard_Tags } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -15,7 +15,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('tag-dashboard-page', locale) };
+    return { content: await getIntlayer('tag-dashboard-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

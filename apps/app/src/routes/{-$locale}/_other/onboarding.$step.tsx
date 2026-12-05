@@ -3,7 +3,7 @@ import { App_Onboarding } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -36,7 +36,7 @@ export const Route = createFileRoute('/{-$locale}/_other/onboarding/$step')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('onboard-page', locale) };
+    return { content: await getIntlayer('onboard-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

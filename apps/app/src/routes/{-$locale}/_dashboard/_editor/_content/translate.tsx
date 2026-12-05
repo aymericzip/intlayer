@@ -2,7 +2,7 @@ import { App_Dashboard_Translate } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -17,7 +17,7 @@ export const Route = createFileRoute(
     const { locale } = params;
 
     return {
-      content: await getIntlayerAsync('translate-dashboard-page', locale),
+      content: await getIntlayer('translate-dashboard-page', locale),
     };
   },
   staleTime: Infinity,

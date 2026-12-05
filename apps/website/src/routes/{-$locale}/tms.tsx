@@ -1,7 +1,7 @@
 import { App_Dashboard, Website_TMS } from '@intlayer/design-system/routes';
 import { buildProductJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { TMSLandingPage } from '~/components/TMSLandingPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
@@ -24,10 +24,10 @@ export const Route = createFileRoute('/{-$locale}/tms')({
       tmsContent,
     ] = await Promise.all([
       getPricing(),
-      getIntlayerAsync('tms-metadata', locale),
+      getIntlayer('tms-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('tms-product-header-structured-data', locale),
+      getIntlayer('tms-product-header-structured-data', locale),
     ]);
 
     return {

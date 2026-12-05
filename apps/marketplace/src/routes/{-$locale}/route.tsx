@@ -1,6 +1,6 @@
 import { Marketplace_Origin } from '@intlayer/design-system/routes';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
-import { getIntlayerAsync, getLocalizedUrl } from 'intlayer';
+import { getIntlayer, getLocalizedUrl } from 'intlayer';
 import type { FC } from 'react';
 import { Footer } from '#components/Footer';
 import { Navbar } from '#components/Navbar';
@@ -24,7 +24,7 @@ const LocaleLayout: FC = () => {
 export const Route = createFileRoute('/{-$locale}')({
   component: LocaleLayout,
   loader: async ({ params }) => ({
-    content: await getIntlayerAsync('locale-metadata', params.locale),
+    content: await getIntlayer('locale-metadata', params.locale),
   }),
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

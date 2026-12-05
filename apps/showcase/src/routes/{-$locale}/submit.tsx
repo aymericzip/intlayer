@@ -1,6 +1,6 @@
 import { Showcase_Submit_Path } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync, type Locale } from 'intlayer';
+import { getIntlayer, type Locale } from 'intlayer';
 import { SubmitProjectForm } from '#/components/SubmitProjectForm/SubmitProjectForm';
 import { getOgImageUrl } from '#/lib/site';
 import { getAbsoluteUrl, getHreflangLinks } from '#/utils/seo';
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/{-$locale}/submit')({
   head: async ({ params }) => {
     const { locale } = params as { locale?: Locale };
     const path = Showcase_Submit_Path;
-    const content = await getIntlayerAsync('showcase-submit', locale);
+    const content = await getIntlayer('showcase-submit', locale);
     const canonicalUrl = getAbsoluteUrl(path, locale);
     const ogImage = getOgImageUrl({ title: content.metadata.title, locale });
 

@@ -15,11 +15,7 @@ import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data'
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
-import {
-  getIntlayerAsync,
-  getLocalizedUrl,
-  getPathWithoutLocale,
-} from 'intlayer';
+import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
 import { Book, Globe, Layers, PenTool, Shapes, Tag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -56,7 +52,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/_editor/_content')(
       const { locale } = params;
 
       return {
-        content: await getIntlayerAsync('content-dashboard-page', locale),
+        content: await getIntlayer('content-dashboard-page', locale),
       };
     },
     staleTime: Infinity,

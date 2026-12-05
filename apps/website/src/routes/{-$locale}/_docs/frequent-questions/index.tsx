@@ -1,7 +1,7 @@
 import { Website_FrequentQuestions } from '@intlayer/design-system/routes';
 import { buildFAQPageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { ChevronRight } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { getFaqEntries } from '~/components/FaqPage/faqData';
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/frequent-questions/')({
     const [frequentQuestions, metadata, siteStructuredData] = await Promise.all(
       [
         loadFaqIndex({ data: { locale } }),
-        getIntlayerAsync('frequent-questions-page', locale),
+        getIntlayer('frequent-questions-page', locale),
         getSiteStructuredData({ data: locale }),
       ]
     );

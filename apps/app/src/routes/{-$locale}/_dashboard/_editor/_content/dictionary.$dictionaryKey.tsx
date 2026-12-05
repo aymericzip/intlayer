@@ -10,7 +10,7 @@ import {
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -25,8 +25,8 @@ export const Route = createFileRoute(
     const { locale } = params;
 
     const [content, creativeWorkContent] = await Promise.all([
-      getIntlayerAsync('dictionary-dashboard-page', locale),
-      getIntlayerAsync('creative-work-structured-data', locale),
+      getIntlayer('dictionary-dashboard-page', locale),
+      getIntlayer('creative-work-structured-data', locale),
     ]);
 
     return { content, creativeWorkContent };

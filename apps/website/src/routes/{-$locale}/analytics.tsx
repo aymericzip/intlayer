@@ -3,7 +3,7 @@ import {
   Website_Analytics_Path,
 } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync, getLocalizedUrl } from 'intlayer';
+import { defaultLocale, getIntlayer, getLocalizedUrl } from 'intlayer';
 import { BarChart3, FlaskConical, Globe2 } from 'lucide-react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AnalyticsPreview } from '~/components/AnalyticsLandingPage/AnalyticsPreview';
@@ -82,8 +82,8 @@ const AnalyticsPage = () => {
 export const Route = createFileRoute('/{-$locale}/analytics')({
   loader: async ({ params }) => {
     const [landing] = await Promise.all([
-      getIntlayerAsync('analytics-landing', params.locale ?? defaultLocale),
-      getIntlayerAsync('analytics-questions', params.locale ?? defaultLocale),
+      getIntlayer('analytics-landing', params.locale ?? defaultLocale),
+      getIntlayer('analytics-questions', params.locale ?? defaultLocale),
     ]);
     return landing;
   },

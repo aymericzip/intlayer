@@ -3,7 +3,7 @@ import {
   App_Home_Path,
 } from '@intlayer/design-system/routes';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AdminTabBar } from '#components/AdminTabBar';
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('admin-metadata', locale) };
+    return { content: await getIntlayer('admin-metadata', locale) };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => {

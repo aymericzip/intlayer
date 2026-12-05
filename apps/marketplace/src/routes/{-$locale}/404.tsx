@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { NotFoundComponent } from '#components/NotFoundComponent';
 
 export const Route = createFileRoute('/{-$locale}/404')({
   component: NotFoundComponent,
   loader: async ({ params }) => {
     const { locale } = params;
-    const content = await getIntlayerAsync('404', locale);
+    const content = await getIntlayer('404', locale);
 
     return {
       title: String(content.metadata.title),

@@ -7,7 +7,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildWebsiteJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync, locales } from 'intlayer';
+import { defaultLocale, getIntlayer, locales } from 'intlayer';
 import { Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getBlogSection } from '~/components/BlogPage/blogData';
@@ -22,8 +22,8 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/')({
     const { locale = defaultLocale } = params;
     const [navData, websiteContent, metadata] = await Promise.all([
       loadBlogNavData({ data: { locale } }),
-      getIntlayerAsync('website-structured-data', locale),
-      getIntlayerAsync('blog-index-metadata', locale),
+      getIntlayer('website-structured-data', locale),
+      getIntlayer('blog-index-metadata', locale),
     ]);
     return { locale, navData, websiteContent, metadata };
   },

@@ -11,7 +11,7 @@ import {
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -34,8 +34,8 @@ export const Route = createFileRoute('/{-$locale}/_other/pricing')({
 
     const [pricingData, content, productContent] = await Promise.all([
       getPricingData(),
-      getIntlayerAsync('pricing-page', locale),
-      getIntlayerAsync('product-header-structured-data', locale),
+      getIntlayer('pricing-page', locale),
+      getIntlayer('product-header-structured-data', locale),
     ]);
 
     return { pricingData, content, productContent };

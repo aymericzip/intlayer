@@ -8,7 +8,7 @@ import {
   buildSoftwareFeaturePageJsonLd,
 } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { AiTranslationLandingCore } from '~/components/TranslationLandingPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
@@ -32,11 +32,11 @@ export const Route = createFileRoute('/{-$locale}/translate')({
       translateProductContent,
     ] = await Promise.all([
       getPricing(),
-      getIntlayerAsync('translate-metadata', locale),
+      getIntlayer('translate-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('translate-software-structured-data', locale),
-      getIntlayerAsync('translate-product-header-structured-data', locale),
+      getIntlayer('translate-software-structured-data', locale),
+      getIntlayer('translate-product-header-structured-data', locale),
     ]);
 
     return {

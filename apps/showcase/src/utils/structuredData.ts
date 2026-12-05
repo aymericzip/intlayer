@@ -9,7 +9,7 @@ import {
   buildWebsiteJsonLd,
   INTLAYER_AGGREGATE_RATING,
 } from '@intlayer/design-system/structured-data';
-import { defaultLocale, getIntlayerAsync, locales } from 'intlayer';
+import { defaultLocale, getIntlayer, locales } from 'intlayer';
 import packageJson from '../../package_mock.json' with { type: 'json' };
 
 const LOGO_URL = `${Website_Home}/assets/logo.png`;
@@ -20,9 +20,9 @@ export type JsonLdScript = { type: string; children: string };
 const buildRootStructuredDataScripts = async (): Promise<JsonLdScript[]> => {
   const [websiteContent, organizationContent, softwareContent] =
     await Promise.all([
-      getIntlayerAsync('website-structured-data', defaultLocale),
-      getIntlayerAsync('organization-structured-data', defaultLocale),
-      getIntlayerAsync('software-application-structured-data', defaultLocale),
+      getIntlayer('website-structured-data', defaultLocale),
+      getIntlayer('organization-structured-data', defaultLocale),
+      getIntlayer('software-application-structured-data', defaultLocale),
     ]);
 
   return [

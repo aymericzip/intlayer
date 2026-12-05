@@ -12,7 +12,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync, getLocalizedUrl } from 'intlayer';
+import { getIntlayer, getLocalizedUrl } from 'intlayer';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FiltersBar } from '#/components/FiltersBar';
@@ -61,7 +61,7 @@ export const Route = createFileRoute('/{-$locale}/')({
   head: async ({ params }) => {
     const { locale } = params;
     const path = Showcase_Root_Path;
-    const content = await getIntlayerAsync('showcase-index', locale);
+    const content = await getIntlayer('showcase-index', locale);
 
     const canonicalUrl = getAbsoluteUrl(path, locale);
     const ogImage = getOgImageUrl({

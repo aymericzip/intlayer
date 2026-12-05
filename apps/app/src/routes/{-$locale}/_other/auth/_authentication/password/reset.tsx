@@ -3,7 +3,7 @@ import { App_Auth_ResetPassword } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -17,7 +17,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('reset-password-page', locale) };
+    return { content: await getIntlayer('reset-password-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

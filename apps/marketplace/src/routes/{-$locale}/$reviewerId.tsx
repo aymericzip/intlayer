@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync, locales } from 'intlayer';
+import { getIntlayer, locales } from 'intlayer';
 import { ReviewerProfilePage } from '#components/ReviewerProfilePage';
 import { getOgImageUrl } from '#utils/ogImage';
 
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/{-$locale}/$reviewerId')({
   component: ReviewerPage,
   loader: async ({ params }) => {
     const { locale } = params;
-    const content = await getIntlayerAsync('reviewer-profile-page', locale);
+    const content = await getIntlayer('reviewer-profile-page', locale);
 
     return {
       title: content.title,

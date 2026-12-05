@@ -7,7 +7,7 @@ import {
   App_Init_Path,
 } from '@intlayer/design-system/routes';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
@@ -77,7 +77,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('dashboard-overview', locale) };
+    return { content: await getIntlayer('dashboard-overview', locale) };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => {

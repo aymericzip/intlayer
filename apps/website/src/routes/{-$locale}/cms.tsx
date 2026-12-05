@@ -1,7 +1,7 @@
 import { App_Dashboard, Website_CMS } from '@intlayer/design-system/routes';
 import { buildProductJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { CMSLandingPage } from '~/components/CMSLandingPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
@@ -24,10 +24,10 @@ export const Route = createFileRoute('/{-$locale}/cms')({
       productContent,
     ] = await Promise.all([
       getPricing(),
-      getIntlayerAsync('cms-metadata', locale),
+      getIntlayer('cms-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('product-header-structured-data', locale),
+      getIntlayer('product-header-structured-data', locale),
     ]);
 
     return {

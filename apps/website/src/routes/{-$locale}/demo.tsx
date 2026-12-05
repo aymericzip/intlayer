@@ -1,6 +1,6 @@
 import { Website_Demo } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { DemoPage } from '~/components/DemoPage';
 import { PageLayout } from '~/layouts/PageLayout';
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/{-$locale}/demo')({
 
     const [metadata, siteStructuredData, softwareStructuredData] =
       await Promise.all([
-        getIntlayerAsync('demo-metadata', locale),
+        getIntlayer('demo-metadata', locale),
         getSiteStructuredData({ data: locale }),
         getSoftwareStructuredData({ data: locale }),
       ]);

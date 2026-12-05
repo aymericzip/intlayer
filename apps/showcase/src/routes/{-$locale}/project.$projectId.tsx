@@ -5,7 +5,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync, getLocalizedUrl } from 'intlayer';
+import { getIntlayer, getLocalizedUrl } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectFocus } from '#/components/ProjectFocus/ProjectFocus';
 import { ShowcaseHeader } from '#/components/ShowcaseHeader';
@@ -46,7 +46,7 @@ export const Route = createFileRoute('/{-$locale}/project/$projectId')({
     const { locale, projectId } = params;
 
     const path = `/project/${projectId}`;
-    const content = await getIntlayerAsync('showcase-project', locale);
+    const content = await getIntlayer('showcase-project', locale);
     const project = loaderData?.project;
 
     const title = content.metadata.title({

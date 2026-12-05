@@ -84,7 +84,7 @@ export const loadBlogNavData = createServerFn()
   .middleware([staticFunctionMiddleware])
   .handler(async ({ data: { locale } }) => {
     const { getAuthor } = await import('@intlayer/docs');
-    const blogData = getIntlayer('blog-data', locale) as Record<
+    const blogData = (await getIntlayer('blog-data', locale)) as Record<
       string,
       CategorizedBlogData
     >;

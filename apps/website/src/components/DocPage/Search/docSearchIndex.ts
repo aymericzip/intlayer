@@ -1,6 +1,6 @@
 import type { BlogMetadata, DocMetadata } from '@intlayer/docs';
 import Fuse, { type IFuseOptions } from 'fuse.js';
-import { getIntlayerAsync, type LocalesValues } from 'intlayer';
+import { getIntlayer, type LocalesValues } from 'intlayer';
 
 /** Fuse.js options shared by the search modal and the WebMCP search tool. */
 export const docSearchFuseOptions: IFuseOptions<DocMetadata> = {
@@ -48,9 +48,9 @@ export const getSearchableDocs = async (
 ): Promise<DocMetadata[]> => {
   const [docMetadata, blogMetadata, frequentQuestionMetadata] =
     await Promise.all([
-      getIntlayerAsync('doc-metadata', locale) as Promise<DocMetadata[]>,
-      getIntlayerAsync('blog-metadata', locale) as Promise<BlogMetadata[]>,
-      getIntlayerAsync('frequent-question-metadata', locale) as Promise<
+      getIntlayer('doc-metadata', locale) as PromiseLike<DocMetadata[]>,
+      getIntlayer('blog-metadata', locale) as PromiseLike<BlogMetadata[]>,
+      getIntlayer('frequent-question-metadata', locale) as PromiseLike<
         DocMetadata[]
       >,
     ]);

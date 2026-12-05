@@ -3,7 +3,7 @@ import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
 import type { DocMetadata } from '@intlayer/docs';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { getIntlayerAsync, type LocalesValues } from 'intlayer';
+import { getIntlayer, type LocalesValues } from 'intlayer';
 import { ChevronRight, Terminal } from 'lucide-react';
 import {
   Children,
@@ -410,16 +410,16 @@ type TechLinkSources = {
 /**
  * Doc/blog metadata and documentation tree of one locale.
  *
- * `getIntlayerAsync` is rewritten to per-locale chunks by the build plugins,
- * whereas `getIntlayer` would ship these dictionaries in every locale.
+ * Awaited in `Promise.all`, `getIntlayer` is rewritten to per-locale chunks by
+ * the build plugins, whereas a synchronous read would ship every locale.
  */
 const getTechLinkSources = async (
   locale: LocalesValues
 ): Promise<TechLinkSources> => {
   const [docMetadata, blogMetadata, docData] = await Promise.all([
-    getIntlayerAsync('doc-metadata', locale) as Promise<DocMetadata[]>,
-    getIntlayerAsync('blog-metadata', locale) as Promise<DocMetadata[]>,
-    getIntlayerAsync('doc-data', locale) as Promise<Section>,
+    getIntlayer('doc-metadata', locale) as PromiseLike<DocMetadata[]>,
+    getIntlayer('blog-metadata', locale) as PromiseLike<DocMetadata[]>,
+    getIntlayer('doc-data', locale) as PromiseLike<Section>,
   ]);
 
   return { allDocs: [...docMetadata, ...blogMetadata], docData };
