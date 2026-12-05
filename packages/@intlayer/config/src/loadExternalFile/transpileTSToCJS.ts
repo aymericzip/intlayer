@@ -71,6 +71,9 @@ const getTransformationOptions = (filePath: string): BuildOptions => ({
   format: 'cjs',
   target: 'node20',
   platform: 'node',
+  // The output is evaluated in memory, never written: keeping non-ASCII text
+  // as is instead of `\uXXXX` escapes makes translated content ~40% smaller
+  charset: 'utf8',
   write: false,
   packages: 'external',
   bundle: true,

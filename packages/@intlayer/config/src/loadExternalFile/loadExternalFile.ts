@@ -23,10 +23,10 @@ export type LoadExternalFileOptions = {
   logError?: boolean;
   /**
    * Key-value pairs to temporarily set on the main Node.js `globalThis` for the
-   * synchronous duration of `parseFileContent` / `runInNewContext`. External modules
+   * synchronous duration of `parseFileContent`. External modules
    * loaded via `require()` inside the VM (e.g. `@intlayer/core`'s `file()` helper)
    * run in the main context and read from the real `globalThis`, not the VM sandbox.
-   * Values are restored (or deleted) after `runInNewContext` returns.
+   * Values are restored (or deleted) after `parseFileContent` returns.
    */
   preloadGlobals?: Record<string, unknown>;
 } & SandBoxContextOptions;
@@ -66,7 +66,7 @@ export const loadExternalFileSync = (
       return undefined;
     }
 
-    // parseFileContent/runInNewContext is synchronous, so withPreloadedGlobals
+    // parseFileContent is synchronous, so withPreloadedGlobals
     // fully restores the globals before returning.
     const fileContent = withPreloadedGlobals(options?.preloadGlobals, () =>
       parseFileContent(moduleResultString, {
@@ -164,7 +164,7 @@ export const loadExternalFile = async (
       return undefined;
     }
 
-    // parseFileContent/runInNewContext is synchronous, so withPreloadedGlobals
+    // parseFileContent is synchronous, so withPreloadedGlobals
     // has no interleaving risk even when multiple files are processed concurrently.
     const fileContent = withPreloadedGlobals(options?.preloadGlobals, () =>
       parseFileContent(moduleResultString, {

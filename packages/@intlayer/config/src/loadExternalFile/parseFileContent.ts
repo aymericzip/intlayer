@@ -1,4 +1,4 @@
-import { type Context, runInNewContext } from 'node:vm';
+import { type Context, compileFunction, createContext } from 'node:vm';
 import * as esbuild from 'esbuild';
 import { type LoadEnvFileOptions, loadEnvFile } from '../loadEnvFile';
 import { getProjectRequire } from '../utils/ESMxCJSHelpers';
@@ -26,7 +26,7 @@ export type SandBoxContextOptions = {
 
 // Inject only Node.js-specific globals that are absent from a plain V8 context.
 // JS built-ins (Object, Array, Promise, Math, Date, JSON, Symbol, etc.) are
-// provided automatically by runInNewContext — no need to copy them.
+// provided automatically by every V8 context — no need to copy them.
 // Copying all of globalThis would retain hundreds of references (including the
 // full module cache via `global`) inside every sandbox, causing a memory leak.
 const NODE_GLOBALS = [
@@ -104,7 +104,7 @@ const getReactGlobal = (baseRequire: NodeJS.Require): { React: unknown } => {
 const processSnapshot = { ...process };
 
 /**
- * Builds the global context handed to `runInNewContext`.
+ * Builds the bindings and globals a file is evaluated with.
  *
  * SECURITY NOTE: this sandbox exists for global-scope hygiene (fresh
  * module/exports, controlled env), NOT for containment. It exposes the real
@@ -183,14 +183,72 @@ export const getSandBoxContext = (options?: SandBoxContextOptions): Context => {
   return sandboxContext;
 };
 
+/**
+ * Per-file bindings, passed to the compiled module function like Node's
+ * CommonJS wrapper does, so closures keep the values of the file that made them.
+ */
+const MODULE_BINDINGS = [
+  'exports',
+  'module',
+  'require',
+  'process',
+  'React',
+] as const;
+
+/**
+ * V8 context shared by every evaluation. A context per file cost ~0.3 ms each
+ * and every dictionary kept its own realm alive. Each file still gets fresh
+ * module bindings, and its top-level declarations stay local to its function.
+ */
+let sharedContext: Context | undefined;
+
+const getSharedContext = (): Context => {
+  sharedContext ??= createContext({ console });
+
+  // Refreshed on each use so stubbed globals (e.g. `fetch` in tests) are seen
+  const contextGlobals = sharedContext as Record<string, unknown>;
+  for (const key of NODE_GLOBALS) {
+    if (key in globalThis) {
+      contextGlobals[key] = globalThis[key as keyof typeof globalThis];
+    }
+  }
+
+  return sharedContext;
+};
+
 export const parseFileContent = <T>(
   fileContentString: string,
   options?: SandBoxContextOptions
 ): T | undefined => {
   const sandboxContext = getSandBoxContext(options);
+  const context = getSharedContext();
+  const contextGlobals = context as Record<string, unknown>;
 
-  // Force strict mode so illegal writes throw instead of silently failing.
-  runInNewContext(`"use strict";\n${fileContentString}`, sandboxContext);
+  // The bindings are also exposed as globals while the file runs (code may read
+  // `globalThis.process`). Previous values are restored afterwards, which keeps
+  // a nested evaluation (e.g. a configuration loaded while a file runs) safe.
+  const previousGlobals = MODULE_BINDINGS.map((name) => contextGlobals[name]);
+  const moduleArguments = MODULE_BINDINGS.map((name) => sandboxContext[name]);
+
+  for (const [index, name] of MODULE_BINDINGS.entries()) {
+    contextGlobals[name] = moduleArguments[index];
+  }
+
+  try {
+    // Force strict mode so illegal writes throw instead of silently failing.
+    const evaluateModule = compileFunction(
+      `"use strict";\n${fileContentString}`,
+      [...MODULE_BINDINGS],
+      { parsingContext: context }
+    );
+
+    // `this` is `module.exports`, as in Node's CommonJS wrapper
+    evaluateModule.apply(sandboxContext.module?.exports, moduleArguments);
+  } finally {
+    for (const [index, name] of MODULE_BINDINGS.entries()) {
+      contextGlobals[name] = previousGlobals[index];
+    }
+  }
 
   const candidates: unknown[] = [
     sandboxContext.exports?.default,
@@ -210,15 +268,6 @@ export const parseFileContent = <T>(
       break;
     }
   }
-
-  // Drop heavy references so the V8 context created by runInNewContext can be
-  // garbage-collected promptly. The extracted `result` is a plain data object
-  // and does not retain the sandbox.
-  (sandboxContext as Record<string, unknown>).require = undefined;
-  (sandboxContext as Record<string, unknown>).process = undefined;
-  (sandboxContext as Record<string, unknown>).React = undefined;
-  (sandboxContext as Record<string, unknown>).module = undefined;
-  (sandboxContext as Record<string, unknown>).exports = undefined;
 
   return result;
 };
