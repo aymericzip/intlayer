@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "הגדרות Intlayer (intlayer.config.ts)"
 description: למדו כיצד להגדיר את Intlayer עבור האפליקציה שלכם. הבינו את ההגדרות והאפשרויות השונות הזמינות להתאמת Intlayer לצרכים שלכם.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "הוספת השדה `preset` לירושת קובצי הגדרות"
   - version: 9.9.7
     date: 2026-12-02
     changes: "חילוץ `description` כברירת מחדל; הוספת האפשרויות `compiler.extractAttributes`, `compiler.extractComponentProps` ו-`compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * קובץ הגדרות לדוגמה של Intlayer המציג את כל האפשרויות הזמינות.
  */
 const config: IntlayerConfig = {
+  /**
+   * מבסס את ההגדרות על קובץ הגדרות אחר של Intlayer.
+   * הנתיבים נפתרים ביחס לקובץ שמצהיר עליהם
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * הגדרות בינאום (Internationalization).
    */
@@ -1119,6 +1127,11 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 <Question title="היכן צריך להימצא הקובץ intlayer.config.ts?">
 
 בשורש הפרויקט שלכם, לצד `package.json`.‏ Intlayer מקבל גם `intlayer.config.js`,‏ `intlayer.config.mjs`,‏ `intlayer.config.cjs` ו-JSON, כך שהקובץ תואם לכל מערכת מודולים שבה הפרויקט שלכם משתמש.
+
+</Question>
+<Question title="האם כמה אפליקציות ב-monorepo יכולות לחלוק הגדרות אחת?">
+
+כן. שימו את ההגדרות המשותפות (שפות, ספק AI…) בקובץ אחד, ואז הפנו אליו את השדה `preset` של כל אפליקציה: `preset: "../../packages/i18n/intlayer.config.ts"`. כל אפליקציה מצהירה רק על מה ששונה, והערכים שלה גוברים.
 
 </Question>
 <Question title="כמה בינאום (i18n) מוסיף לגודל ה-bundle שלי?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "新增 `preset` 字段，用于继承配置文件"
   - version: 9.9.7
     date: 2026-12-02
     changes: "默认提取 `description`；新增 `compiler.extractAttributes`、`compiler.extractComponentProps` 和 `compiler.cache` 选项"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * 包含所有可用选项的 Intlayer 配置文件示例。
  */
 const config: IntlayerConfig = {
+  /**
+   * 基于另一个 Intlayer 配置文件预设配置。
+   * 路径相对于声明它的文件解析
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * 国际化设置配置。
    */
@@ -1114,6 +1122,11 @@ Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持�
 <Question title="intlayer.config.ts 文件应该放在哪里？">
 
 放在项目的根目录下，与 `package.json` 同级。Intlayer 还支持 `intlayer.config.js`、`intlayer.config.mjs`、`intlayer.config.cjs` 以及 JSON 格式，因此您可以根据项目使用的模块系统自由选择。
+
+</Question>
+<Question title="monorepo 中的多个应用可以共享同一份配置吗？">
+
+可以。把共用的设置（语言环境、AI 提供商……）放在一个文件中，然后让每个应用的 `preset` 字段指向它：`preset: "../../packages/i18n/intlayer.config.ts"`。每个应用只声明不同的部分，且其值优先。
 
 </Question>
 <Question title="i18n 会给我的 bundle 体积增加多少？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: ترتیب (Configuration)
 description: سیکھیں کہ اپنی ایپلیکیشن کے لیے Intlayer کو کیسے ترتیب دینا ہے۔ اپنی ضروریات کے مطابق Intlayer کو اپنی مرضی کے مطابق بنانے کے لیے دستیاب مختلف ترتیبات اور اختیارات کو سمجھیں۔
@@ -17,6 +17,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "کنفیگریشن فائلیں وراثت میں لینے کے لیے `preset` فیلڈ شامل کی گئی"
   - version: 9.9.7
     date: 2026-12-02
     changes: "`description` اب بطورِ ڈیفالٹ نکالا جاتا ہے؛ `compiler.extractAttributes`، `compiler.extractComponentProps` اور `compiler.cache` آپشنز شامل کیے گئے"
@@ -157,6 +160,11 @@ import { z } from "zod";
  * تمام دستیاب اختیارات کو ظاہر کرنے والی مثال Intlayer کنفیگریشن فائل۔
  */
 const config: IntlayerConfig = {
+  /**
+   * کسی دوسری Intlayer کنفیگریشن فائل کی بنیاد پر کنفیگریشن preset کرتا ہے۔
+   * پاتھ اس فائل سے resolve ہوتے ہیں جو انہیں ڈکلیئر کرتی ہے
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * بین الاقوامی کاری (internationalization) کی ترتیبات کی کنفیگریشن۔
    */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)"
 description: जानें कि अपने एप्लिकेशन के लिए Intlayer को कैसे कॉन्फ़िगर करें। Intlayer को अपनी आवश्यकताओं के अनुसार अनुकूलित करने के लिए उपलब्ध विभिन्न सेटिंग्स और विकल्पों को समझें।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "कॉन्फ़िगरेशन फ़ाइलें इनहेरिट करने के लिए `preset` फ़ील्ड जोड़ा गया"
   - version: 9.9.7
     date: 2026-12-02
     changes: "डिफ़ॉल्ट रूप से `description` निकाला जाता है; `compiler.extractAttributes`, `compiler.extractComponentProps` और `compiler.cache` विकल्प जोड़े गए"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * सभी उपलब्ध विकल्पों के साथ Intlayer कॉन्फ़िगरेशन फ़ाइल का उदाहरण।
  */
 const config: IntlayerConfig = {
+  /**
+   * किसी अन्य Intlayer कॉन्फ़िगरेशन फ़ाइल के आधार पर कॉन्फ़िगरेशन प्रीसेट करता है।
+   * पाथ उस फ़ाइल से रिज़ॉल्व होते हैं जो उन्हें घोषित करती है
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * अंतर्राष्ट्रीयकरण सेटिंग्स कॉन्फ़िगरेशन।
    */
@@ -1111,6 +1119,11 @@ Intlayer कंपाइलर को नियंत्रित करने �
 <Question title="intlayer.config.ts फ़ाइल कहाँ स्थित होनी चाहिए?">
 
 आपके प्रोजेक्ट रूट में, `package.json` के बगल में। Intlayer `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs`, या `intlayer.config.cjs` के लिए कार्यशील निर्देशिका और मूल निर्देशिकाओं को स्कैन करता है। आप CLI कमांड में `--config` ध्वज के माध्यम से एक कस्टम पथ भी निर्दिष्ट कर सकते हैं।
+
+</Question>
+<Question title="क्या मोनोरेपो के कई ऐप्स एक ही कॉन्फ़िगरेशन साझा कर सकते हैं?">
+
+हाँ। साझा सेटिंग्स (locales, AI प्रोवाइडर…) को एक फ़ाइल में रखें, फिर हर ऐप के `preset` फ़ील्ड को उस फ़ाइल की ओर इंगित करें: `preset: "../../packages/i18n/intlayer.config.ts"`। हर ऐप केवल वही घोषित करता है जो अलग है, और उसके मान प्राथमिकता लेते हैं।
 
 </Question>
 <Question title="i18n मेरे बंडल आकार को कितना बढ़ाता है?">

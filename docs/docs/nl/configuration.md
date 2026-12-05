@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: Configuratie (Configuration)
 description: Leer hoe u Intlayer configureert voor uw applicatie. Begrijp de verschillende instellingen en opties die beschikbaar zijn om Intlayer aan uw behoeften aan te passen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Veld `preset` toevoegen om configuratiebestanden over te erven"
   - version: 9.9.7
     date: 2026-12-02
     changes: "`description` standaard extraheren; opties `compiler.extractAttributes`, `compiler.extractComponentProps` en `compiler.cache` toegevoegd"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Voorbeeld van een Intlayer-configuratiebestand met alle beschikbare opties.
  */
 const config: IntlayerConfig = {
+  /**
+   * Baseert de configuratie op een ander Intlayer-configuratiebestand.
+   * Paden worden opgelost vanaf het bestand dat ze declareert
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Configuratie van instellingen voor internationalisering.
    */

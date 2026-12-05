@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "구성 파일을 상속하는 `preset` 필드 추가"
   - version: 9.9.7
     date: 2026-12-02
     changes: "기본적으로 `description` 추출, `compiler.extractAttributes`, `compiler.extractComponentProps` 및 `compiler.cache` 옵션 추가"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * 사용 가능한 모든 옵션을 보여주는 Intlayer 구성 파일 예시입니다.
  */
 const config: IntlayerConfig = {
+  /**
+   * 다른 Intlayer 구성 파일을 기반으로 구성을 만듭니다.
+   * 경로는 이를 선언한 파일을 기준으로 해석됩니다
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * 국제화 설정 구성.
    */
@@ -1114,6 +1122,11 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 <Question title="intlayer.config.ts 파일은 어디에 위치해야 하나요?">
 
 프로젝트 루트의 `package.json` 바로 옆에 위치해야 합니다. Intlayer는 `intlayer.config.js`, `intlayer.config.mjs`, `intlayer.config.cjs` 및 JSON도 허용하므로 프로젝트에서 사용하는 모듈 시스템에 맞춰 자유롭게 선택할 수 있습니다.
+
+</Question>
+<Question title="모노레포의 여러 앱이 하나의 구성을 공유할 수 있나요?">
+
+네. 공통 설정(로케일, AI 제공자 등)을 하나의 파일에 두고, 각 앱의 `preset` 필드가 그 파일을 가리키게 하세요: `preset: "../../packages/i18n/intlayer.config.ts"`. 각 앱은 다른 부분만 선언하며, 앱의 값이 우선합니다.
 
 </Question>
 <Question title="i18n이 번들 크기에 얼마나 영향을 미치나요?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Configuração do Intlayer (intlayer.config.ts)"
 description: Saiba como configurar o Intlayer para a sua aplicação. Entenda as várias configurações e opções disponíveis para personalizar o Intlayer conforme as suas necessidades.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Adicionar o campo `preset` para herdar arquivos de configuração"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Extrair `description` por predefinição; adicionar as opções `compiler.extractAttributes`, `compiler.extractComponentProps` e `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Exemplo de ficheiro de configuração do Intlayer que mostra todas as opções disponíveis.
  */
 const config: IntlayerConfig = {
+  /**
+   * Predefine a configuração com base noutro ficheiro de configuração Intlayer.
+   * Os caminhos são resolvidos a partir do ficheiro que os declara
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Configuração para as definições de internacionalização.
    */
@@ -1119,6 +1127,11 @@ Configurações que controlam o compilador do Intlayer, que extrai dicionários 
 <Question title="Onde deve ficar o arquivo intlayer.config.ts?">
 
 Na raiz do seu projeto, ao lado do `package.json`. O Intlayer também aceita `intlayer.config.js`, `intlayer.config.mjs`, `intlayer.config.cjs` e JSON, adaptando-se a qualquer sistema de módulos que seu projeto utilize.
+
+</Question>
+<Question title="Vários apps de um monorepo podem compartilhar a mesma configuração?">
+
+Sim. Coloque as configurações comuns (locales, provedor de IA…) em um arquivo e aponte o campo `preset` de cada app para ele: `preset: "../../packages/i18n/intlayer.config.ts"`. Cada app declara apenas o que muda, e seus valores têm prioridade.
 
 </Question>
 <Question title="Quanto a i18n adiciona ao tamanho do bundle?">

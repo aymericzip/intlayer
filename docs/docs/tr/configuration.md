@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Intlayer yapılandırması (intlayer.config.ts)"
 description: Uygulamanız için Intlayer'ı nasıl yapılandıracağınızı öğrenin. Intlayer'ı ihtiyaçlarınıza göre özelleştirmek için çeşitli ayarları ve seçenekleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Yapılandırma dosyalarını devralmak için `preset` alanı eklendi"
   - version: 9.9.7
     date: 2026-12-02
     changes: "`description` varsayılan olarak çıkarılır; `compiler.extractAttributes`, `compiler.extractComponentProps` ve `compiler.cache` seçenekleri eklendi"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Mevcut tüm seçenekleri gösteren Intlayer yapılandırma dosyası örneği.
  */
 const config: IntlayerConfig = {
+  /**
+   * Yapılandırmayı başka bir Intlayer yapılandırma dosyasına dayandırır.
+   * Yollar, onları bildiren dosyaya göre çözümlenir
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Uluslararasılaştırma ayarları için yapılandırma.
    */
@@ -1116,6 +1124,11 @@ Sözlükleri doğrudan bileşenlerinizden çıkaran Intlayer derleyicisini kontr
 <Question title="intlayer.config.ts dosyası nerede bulunmalıdır?">
 
 Projenizin kök dizininde, `package.json` dosyasının yanında. Intlayer çalışma dizinini ve üst dizinleri `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs` veya `intlayer.config.cjs` için tarar. CLI komutlarında `--config` bayrağı ile özel bir yol da belirtebilirsiniz.
+
+</Question>
+<Question title="Bir monorepodaki birden fazla uygulama tek bir yapılandırmayı paylaşabilir mi?">
+
+Evet. Ortak ayarları (locale'ler, AI sağlayıcısı…) tek bir dosyaya koyun, ardından her uygulamanın `preset` alanını bu dosyaya yönlendirin: `preset: "../../packages/i18n/intlayer.config.ts"`. Her uygulama yalnızca farklı olanı bildirir ve kendi değerleri önceliklidir.
 
 </Question>
 <Question title="i18n paket boyutuma ne kadar ekler?">

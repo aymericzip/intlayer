@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Configurazione di Intlayer (intlayer.config.ts)"
 description: Scopri come configurare Intlayer per la tua applicazione. Comprendi le diverse impostazioni e opzioni disponibili per personalizzare Intlayer secondo le tue necessità.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Aggiungere il campo `preset` per ereditare file di configurazione"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Estrarre `description` per impostazione predefinita; aggiungere le opzioni `compiler.extractAttributes`, `compiler.extractComponentProps` e `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Esempio di file di configurazione Intlayer con tutte le opzioni disponibili.
  */
 const config: IntlayerConfig = {
+  /**
+   * Preimposta la configurazione a partire da un altro file di configurazione Intlayer.
+   * I percorsi vengono risolti dal file che li dichiara
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Configurazione delle impostazioni di internazionalizzazione.
    */
@@ -1121,6 +1129,11 @@ Impostazioni che controllano il compilatore Intlayer, che raccoglie i dizionari 
 <Question title="Dove dovrebbe trovarsi il file intlayer.config.ts?">
 
 Alla radice del tuo progetto, accanto a `package.json`. Intlayer accetta anche `intlayer.config.js`, `intlayer.config.mjs`, `intlayer.config.cjs` e JSON, così il file si adatta a qualunque sistema di moduli usi il tuo progetto.
+
+</Question>
+<Question title="Più app di un monorepo possono condividere la stessa configurazione?">
+
+Sì. Metti le impostazioni comuni (locale, provider IA…) in un file, poi fai puntare il campo `preset` di ogni app a quel file: `preset: "../../packages/i18n/intlayer.config.ts"`. Ogni app dichiara solo ciò che cambia, e i suoi valori hanno la precedenza.
 
 </Question>
 <Question title="Quanto aggiunge l'i18n alla dimensione del mio bundle?">

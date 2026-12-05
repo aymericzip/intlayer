@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Thêm trường `preset` để kế thừa các tệp cấu hình"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Trích xuất `description` theo mặc định; thêm các tùy chọn `compiler.extractAttributes`, `compiler.extractComponentProps` và `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Ví dụ về tệp cấu hình Intlayer với tất cả các tùy chọn có sẵn.
  */
 const config: IntlayerConfig = {
+  /**
+   * Tạo cấu hình dựa trên một tệp cấu hình Intlayer khác.
+   * Đường dẫn được phân giải từ tệp khai báo nó
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Cấu hình cài đặt quốc tế hóa.
    */
@@ -1115,6 +1123,11 @@ Trình kiểm soát trình biên dịch Intlayer, thu thập các bộ từ đi�
 <Question title="Tệp intlayer.config.ts nên đặt ở đâu?">
 
 Ở thư mục gốc dự án của bạn, cạnh `package.json`. Intlayer quét thư mục làm việc và các thư mục cha để tìm `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs`, hoặc `intlayer.config.cjs`. Bạn cũng có thể chỉ định đường dẫn tùy chỉnh qua flag `--config` trong các lệnh CLI.
+
+</Question>
+<Question title="Nhiều ứng dụng trong một monorepo có thể dùng chung một cấu hình không?">
+
+Có. Đặt các thiết lập chung (locale, nhà cung cấp AI…) vào một tệp, rồi trỏ trường `preset` của mỗi ứng dụng đến tệp đó: `preset: "../../packages/i18n/intlayer.config.ts"`. Mỗi ứng dụng chỉ khai báo phần khác biệt, và giá trị của nó được ưu tiên.
 
 </Question>
 <Question title="i18n làm tăng kích thước bundle của tôi bao nhiêu?">

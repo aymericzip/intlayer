@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "إعدادات Intlayer (intlayer.config.ts)"
 description: تعرف على كيفية إعداد Intlayer لتطبيقك. افهم الإعدادات والخيارات المختلفة المتاحة لتخصيص Intlayer وفقًا لاحتياجاتك.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "إضافة الحقل `preset` لوراثة ملفات الإعدادات"
   - version: 9.9.7
     date: 2026-12-02
     changes: "استخراج `description` افتراضيًا؛ إضافة الخيارات `compiler.extractAttributes`، `compiler.extractComponentProps` و`compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * مثال لملف إعدادات Intlayer مع جميع الخيارات المتاحة.
  */
 const config: IntlayerConfig = {
+  /**
+   * يبني الإعدادات على ملف إعدادات Intlayer آخر.
+   * تُحَلّ المسارات انطلاقًا من الملف الذي يصرّح بها
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * إعدادات التدويل (Internationalization).
    */
@@ -1108,6 +1116,11 @@ dictionary: {
 <Question title="أين يجب وضع ملف intlayer.config.ts؟">
 
 في جذر مشروعك، بجانب `package.json`. يفحص Intlayer دليل العمل والأدلة الأصلية بحثًا عن `intlayer.config.ts` أو `intlayer.config.js` أو `intlayer.config.mjs` أو `intlayer.config.cjs`. يمكنك أيضًا تحديد مسار مخصص عبر خيار `--config` في أوامر CLI.
+
+</Question>
+<Question title="هل يمكن لعدة تطبيقات في monorepo أن تتشارك إعدادات واحدة؟">
+
+نعم. ضع الإعدادات المشتركة (اللغات، مزوّد الذكاء الاصطناعي…) في ملف واحد، ثم وجّه الحقل `preset` في كل تطبيق إليه: `preset: "../../packages/i18n/intlayer.config.ts"`. يصرّح كل تطبيق بما يختلف فقط، وتكون لقيمه الأولوية.
 
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة (bundle) تطبيقي؟">

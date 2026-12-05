@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Configuration d'Intlayer (intlayer.config.ts)"
 description: Apprenez à configurer Intlayer pour votre application. Comprenez les différents paramètres et options disponibles pour personnaliser Intlayer selon vos besoins.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Ajouter le champ `preset` pour hériter de fichiers de configuration"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Extraire `description` par défaut ; ajouter les options `compiler.extractAttributes`, `compiler.extractComponentProps` et `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Exemple de fichier de configuration Intlayer affichant toutes les options disponibles.
  */
 const config: IntlayerConfig = {
+  /**
+   * Prédéfinit la configuration à partir d'un autre fichier de configuration Intlayer.
+   * Les chemins sont résolus depuis le fichier qui les déclare
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Configuration pour les paramètres d'internationalisation.
    */
@@ -1120,6 +1128,11 @@ Paramètres qui contrôlent le compilateur Intlayer, qui extrait les dictionnair
 <Question title="Où doit se trouver le fichier intlayer.config.ts ?">
 
 À la racine de votre projet, à côté de `package.json`. Intlayer accepte aussi `intlayer.config.js`, `intlayer.config.mjs`, `intlayer.config.cjs` et le JSON, afin que le fichier corresponde au système de modules utilisé par votre projet.
+
+</Question>
+<Question title="Plusieurs apps d'un monorepo peuvent-elles partager une même configuration ?">
+
+Oui. Placez les réglages communs (locales, fournisseur d'IA…) dans un fichier, puis faites pointer le champ `preset` de chaque app vers celui-ci : `preset: "../../packages/i18n/intlayer.config.ts"`. Chaque app ne déclare que ce qui diffère, et ses valeurs priment.
 
 </Question>
 <Question title="Quel poids l'i18n ajoute-t-elle à la taille de mon bundle ?">

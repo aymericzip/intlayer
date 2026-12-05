@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Konfiguracja Intlayer (intlayer.config.ts)"
 description: Dowiedz się, jak skonfigurować Intlayer dla swojej aplikacji. Zrozum różne ustawienia i opcje dostępne do dostosowania Intlayer do Twoich potrzeb.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Dodano pole `preset` do dziedziczenia plików konfiguracyjnych"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Domyślne wyodrębnianie `description`; dodano opcje `compiler.extractAttributes`, `compiler.extractComponentProps` i `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Przykład pliku konfiguracyjnego Intlayer pokazujący wszystkie dostępne opcje.
  */
 const config: IntlayerConfig = {
+  /**
+   * Tworzy konfigurację na bazie innego pliku konfiguracyjnego Intlayer.
+   * Ścieżki są rozwiązywane względem pliku, który je deklaruje
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Konfiguracja ustawień internacjonalizacji.
    */
@@ -1117,6 +1125,11 @@ Kontroluje ustawienia kompilatora Intlayer, który kolekcjonuje słowniki bezpo�
 <Question title="Gdzie powinien znajdować się plik intlayer.config.ts?">
 
 W katalogu głównym projektu, obok `package.json`. Intlayer przeszukuje katalog roboczy i jego katalogi nadrzędne w poszukiwaniu `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs` lub `intlayer.config.cjs`. Możesz również wskazać niestandardową ścieżkę za pomocą flagi `--config` w poleceniach CLI.
+
+</Question>
+<Question title="Czy kilka aplikacji w monorepo może współdzielić jedną konfigurację?">
+
+Tak. Umieść wspólne ustawienia (locale, dostawcę AI…) w jednym pliku, a następnie wskaż go w polu `preset` każdej aplikacji: `preset: "../../packages/i18n/intlayer.config.ts"`. Każda aplikacja deklaruje tylko to, co się różni, a jej wartości mają pierwszeństwo.
 
 </Question>
 <Question title="O ile i18n zwiększa rozmiar mojego bundle'a?">

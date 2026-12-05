@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: Konfigurace (Configuration)
 description: Naučte se, jak nakonfigurovat Intlayer pro vaši aplikaci. Porozumějte různým nastavením a možnostem dostupným pro přizpůsobení Intlayer vašim potřebám.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Přidáno pole `preset` pro dědění konfiguračních souborů"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Výchozí extrakce `description`; přidány volby `compiler.extractAttributes`, `compiler.extractComponentProps` a `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Příklad konfiguračního souboru Intlayer se všemi dostupnými možnostmi.
  */
 const config: IntlayerConfig = {
+  /**
+   * Vytvoří konfiguraci na základě jiného konfiguračního souboru Intlayer.
+   * Cesty se řeší relativně k souboru, který je deklaruje
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Konfigurace internacionalizace.
    */

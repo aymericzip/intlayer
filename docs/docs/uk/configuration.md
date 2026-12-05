@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Конфігурація Intlayer (intlayer.config.ts)"
 description: Дізнайтеся, як налаштувати Intlayer для вашого додатка. Зрозумійте різні налаштування та параметри, доступні для адаптації Intlayer під ваші потреби.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Додано поле `preset` для успадкування конфігураційних файлів"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Витягування `description` за замовчуванням; додано опції `compiler.extractAttributes`, `compiler.extractComponentProps` і `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Приклад конфігураційного файлу Intlayer з усіма доступними параметрами.
  */
 const config: IntlayerConfig = {
+  /**
+   * Задає конфігурацію на основі іншого конфігураційного файлу Intlayer.
+   * Шляхи розв'язуються відносно файлу, у якому їх оголошено
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Конфігурація налаштувань інтернаціоналізації.
    */
@@ -1118,6 +1126,11 @@ Intlayer підтримує широкий спектр провайдерів A
 <Question title="Де повинен знаходитися файл intlayer.config.ts?">
 
 У кореневому каталозі проекту, поруч із `package.json`. Intlayer сканує робочий каталог і батьківські каталоги на наявність `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs` або `intlayer.config.cjs`. Ви також можете передати власний шлях через прапорець `--config` у командах CLI.
+
+</Question>
+<Question title="Чи можуть кілька застосунків у монорепо використовувати одну конфігурацію?">
+
+Так. Винесіть спільні налаштування (локалі, AI-провайдер…) в один файл і вкажіть на нього в полі `preset` кожного застосунку: `preset: "../../packages/i18n/intlayer.config.ts"`. Кожен застосунок оголошує лише те, що відрізняється, і його значення мають пріоритет.
 
 </Question>
 <Question title="Скільки i18n додає до розміру бандла?">

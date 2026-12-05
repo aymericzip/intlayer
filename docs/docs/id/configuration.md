@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Menambahkan field `preset` untuk mewarisi file konfigurasi"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Mengekstrak `description` secara default; menambahkan opsi `compiler.extractAttributes`, `compiler.extractComponentProps` dan `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Contoh file konfigurasi Intlayer yang menunjukkan semua opsi yang tersedia.
  */
 const config: IntlayerConfig = {
+  /**
+   * Membuat konfigurasi berdasarkan file konfigurasi Intlayer lain.
+   * Path di-resolve dari file yang mendeklarasikannya
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Konfigurasi untuk pengaturan internasionalisasi.
    */
@@ -1118,6 +1126,11 @@ Mengontrol pengaturan kompiler Intlayer yang mengumpulkan kamus langsung dari ko
 <Question title="Di mana file intlayer.config.ts harus berada?">
 
 Di root project Anda, di sebelah `package.json`. Intlayer memindai direktori kerja dan direktori induk untuk mencari `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs`, atau `intlayer.config.cjs`. Anda juga dapat menentukan path khusus melalui flag `--config` pada perintah CLI.
+
+</Question>
+<Question title="Bisakah beberapa aplikasi dalam monorepo berbagi satu konfigurasi?">
+
+Bisa. Letakkan pengaturan bersama (locale, penyedia AI…) dalam satu file, lalu arahkan field `preset` setiap aplikasi ke file tersebut: `preset: "../../packages/i18n/intlayer.config.ts"`. Setiap aplikasi hanya mendeklarasikan yang berbeda, dan nilainya diprioritaskan.
 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle saya?">

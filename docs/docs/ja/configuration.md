@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Intlayer の設定（intlayer.config.ts）"
 description: アプリケーションにIntlayerを設定する方法について説明します。ニーズに合わせてIntlayerをカスタマイズするためのさまざまな設定とオプションを理解してください。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "設定ファイルを継承する `preset` フィールドを追加"
   - version: 9.9.7
     date: 2026-12-02
     changes: "デフォルトで `description` を抽出。`compiler.extractAttributes`、`compiler.extractComponentProps` と `compiler.cache` オプションを追加"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * 利用可能なすべてのオプションを示す Intlayer 設定ファイルの例。
  */
 const config: IntlayerConfig = {
+  /**
+   * 別の Intlayer 設定ファイルをベースに設定を作成します。
+   * パスは、それを宣言したファイルから解決されます
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * 国際化設定。
    */
@@ -1113,6 +1121,11 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 <Question title="intlayer.config.ts ファイルはどこに置くべきですか？">
 
 プロジェクトのルート、`package.json` の隣です。Intlayer は `intlayer.config.js`、`intlayer.config.mjs`、`intlayer.config.cjs`、および JSON も受け入れるため、ファイルはプロジェクトが使用するモジュールシステムに一致します。
+
+</Question>
+<Question title="モノレポ内の複数のアプリで 1 つの設定を共有できますか？">
+
+はい。共通の設定（ロケール、AI プロバイダーなど）を 1 つのファイルにまとめ、各アプリの `preset` フィールドでそのファイルを指定します: `preset: "../../packages/i18n/intlayer.config.ts"`。各アプリは異なる部分だけを宣言し、その値が優先されます。
 
 </Question>
 <Question title="i18n は bundle サイズにどのくらい影響しますか？">

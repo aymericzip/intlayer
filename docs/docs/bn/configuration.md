@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: কনফিগারেশন (Configuration)
 description: আপনার অ্যাপ্লিকেশনের জন্য Intlayer কীভাবে কনফিগার করবেন তা শিখুন। আপনার প্রয়োজন অনুযায়ী Intlayer কাস্টমাইজ করতে উপলব্ধ বিভিন্ন সেটিংস এবং বিকল্পগুলি বুঝুন।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "কনফিগারেশন ফাইল ইনহেরিট করতে `preset` ফিল্ড যোগ করা হয়েছে"
   - version: 9.9.7
     date: 2026-12-02
     changes: "ডিফল্টভাবে `description` এক্সট্র্যাক্ট করা হয়; `compiler.extractAttributes`, `compiler.extractComponentProps` এবং `compiler.cache` বিকল্প যোগ করা হয়েছে"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * সকল উপলব্ধ বিকল্প সহ Intlayer কনফিগারেশন ফাইলের উদাহরণ।
  */
 const config: IntlayerConfig = {
+  /**
+   * অন্য একটি Intlayer কনফিগারেশন ফাইলের উপর ভিত্তি করে কনফিগারেশন প্রিসেট করে।
+   * পাথগুলো যে ফাইল সেগুলো ঘোষণা করে সেখান থেকে রিজলভ হয়
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * আন্তর্জাতিকীকরণ সেটিংস কনফিগারেশন।
    */

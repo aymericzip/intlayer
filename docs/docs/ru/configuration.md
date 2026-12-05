@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-02
+updatedAt: 2026-12-04
 priority: 8
 title: "Конфигурация Intlayer (intlayer.config.ts)"
 description: Узнайте, как настроить Intlayer для вашего приложения. Разберитесь в различных параметрах и опциях, доступных для настройки Intlayer в соответствии с вашими потребностями.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Добавлено поле `preset` для наследования конфигурационных файлов"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Извлечение `description` по умолчанию; добавлены опции `compiler.extractAttributes`, `compiler.extractComponentProps` и `compiler.cache`"
@@ -155,6 +158,11 @@ import { z } from "zod";
  * Пример конфигурационного файла Intlayer со всеми доступными опциями.
  */
 const config: IntlayerConfig = {
+  /**
+   * Задаёт конфигурацию на основе другого конфигурационного файла Intlayer.
+   * Пути разрешаются относительно файла, в котором они объявлены
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Конфигурация настроек интернационализации.
    */
@@ -1117,6 +1125,11 @@ Intlayer поддерживает несколько ИИ-провайдеров
 <Question title="Где должен находиться файл intlayer.config.ts?">
 
 В корне вашего проекта, рядом с `package.json`. Intlayer также принимает `intlayer.config.js`, `intlayer.config.mjs`, `intlayer.config.cjs` и JSON, поэтому файл соответствует той модульной системе, которую использует ваш проект.
+
+</Question>
+<Question title="Могут ли несколько приложений в монорепозитории использовать одну конфигурацию?">
+
+Да. Вынесите общие настройки (локали, AI-провайдер…) в один файл и укажите на него в поле `preset` каждого приложения: `preset: "../../packages/i18n/intlayer.config.ts"`. Каждое приложение объявляет только то, что отличается, и его значения имеют приоритет.
 
 </Question>
 <Question title="Насколько i18n увеличивает размер моего бандла?">
