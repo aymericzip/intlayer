@@ -91,6 +91,24 @@ describe('useDictionaryDynamic', () => {
     expect(notifiedLocales).toContain('en');
   });
 
+  it('notifies once when reads of the same load land together', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+
+    const loaders = createLoaders();
+    useDictionaryDynamic(loaders as never, 'message' as never);
+    useDictionaryDynamic(loaders as never, 'message' as never);
+
+    const notifiedLocales: string[] = [];
+    const unsubscribe = client.subscribe((locale) =>
+      notifiedLocales.push(String(locale))
+    );
+    await flushPromises();
+    unsubscribe();
+
+    expect(notifiedLocales).toEqual(['en']);
+  });
+
   it('hands a locale change to every onChange subscription', async () => {
     const client = getIntlayerClient();
     client.setLocale('en');

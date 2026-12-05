@@ -23,6 +23,23 @@ const dynamicContentStore = createDynamicContentStore<unknown>(
   (dictionary, argument) => getDictionary(dictionary, argument)
 );
 
+let isClientNotifyQueued = false;
+
+/**
+ * Notifies the client once for all the reads that land in the same tick: a
+ * dictionary read from many call sites would otherwise re-render the page
+ * once per call.
+ */
+const queueClientNotify = (): void => {
+  if (isClientNotifyQueued) return;
+  isClientNotifyQueued = true;
+
+  queueMicrotask(() => {
+    isClientNotifyQueued = false;
+    getIntlayerClient().notify();
+  });
+};
+
 /**
  * The loading placeholder with a working `.onChange()`: a subscription made
  * before the chunk lands receives the content once it does, instead of being
@@ -118,7 +135,7 @@ export const useDictionaryDynamic = <
     if (nextSettled) callback(nextSettled.content);
   };
 
-  const settled = readContent(getContext(client.locale), () => client.notify());
+  const settled = readContent(getContext(client.locale), queueClientNotify);
 
   if (!settled) {
     return createLoadingContent<DeepTransformContent<T['content']>>(

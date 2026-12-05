@@ -58,12 +58,15 @@ export class LocaleController implements ReactiveController {
     }
 
     const client = getIntlayerClient();
-    client.setLocale(newLocale);
 
+    // Persisted first: renders the change triggers may read the locale back
+    // from storage (e.g. the `intlayer` formatters).
     setLocaleInStorage(
       newLocale,
       this._isCookieEnabled ?? client.isCookieEnabled ?? true
     );
+
+    client.setLocale(newLocale);
 
     this._onLocaleChange?.(newLocale as DeclaredLocales);
   };
