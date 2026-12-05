@@ -40,7 +40,7 @@ COPY \
     --exclude=apps/vscode-extension \    
     --exclude=apps/zed-extension \
     --exclude=compat \
-    --exclude=docs/assets \
+    --exclude=docs/assets/*.gif \
     --exclude=examples \
     --exclude=packages/@intlayer/chrome-extension \
     --exclude=packages/@intlayer/lsp \
@@ -106,7 +106,7 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 # filesystem at runtime via existsSync/readFile, so the package must be present
 # alongside the server bundle for those paths to resolve correctly.
 COPY --from=builder --chown=appuser:appgroup /workspace/apps/website/.output ./.output
-COPY --from=builder --chown=appuser:appgroup /workspace/docs ./.output/server/node_modules/@intlayer/docs
+COPY --from=builder --exclude=assets --chown=appuser:appgroup /workspace/docs ./.output/server/node_modules/@intlayer/docs
 
 USER appuser
 

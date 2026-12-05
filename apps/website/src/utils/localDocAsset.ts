@@ -1,7 +1,6 @@
-/**
- * Path the dev server serves the repository's `docs/assets` folder at.
- * Mapped to the files by the `local-doc-assets` plugin in `vite.config.ts`.
- */
+import type { ComponentProps } from 'react';
+
+/** Path the local-doc-assets Vite plugin serves from disk during development. */
 export const LOCAL_DOC_ASSETS_PATH = '/__docs-assets';
 
 /**
@@ -12,14 +11,47 @@ export const LOCAL_DOC_ASSETS_PATH = '/__docs-assets';
 const GITHUB_DOC_ASSET_PATTERN =
   /^https:\/\/(?:github\.com\/aymericzip\/intlayer\/(?:blob|raw)|raw\.githubusercontent\.com\/aymericzip\/intlayer(?:\/refs\/heads)?)\/main\/docs\/assets\/([^?#]+)/;
 
-/**
- * Points a GitHub-hosted `docs/assets` URL at the local copy of the file, so
- * images not yet pushed to `main` still render. Other URLs are returned as is.
- */
-export const toLocalDocAssetUrl = <Source extends string | undefined>(
-  source: Source
-): Source | string => {
+/** Original dimensions for screenshots with 640w and 1280w WebP variants. */
+const responsiveScreenshots: Readonly<
+  Record<string, { width: number; height: number }>
+> = {
+  't3_code/t3code_agents_md_performance.webp': { width: 2058, height: 808 },
+  't3_code/t3code_agents_md_note_from_theo.webp': { width: 2058, height: 692 },
+};
+
+/** Resolves repository images and their available sizes for the article column. */
+export const getDocImageProps = (
+  source: string | undefined,
+  bundledImages: Readonly<Record<string, string>>
+): Pick<
+  ComponentProps<'img'>,
+  'src' | 'srcSet' | 'sizes' | 'width' | 'height'
+> => {
   const assetPath = source?.match(GITHUB_DOC_ASSET_PATTERN)?.[1];
 
-  return assetPath ? `${LOCAL_DOC_ASSETS_PATH}/${assetPath}` : source;
+  if (!assetPath) return { src: source };
+
+  const original = bundledImages[`./${assetPath}`];
+  if (!original) {
+    return {
+      src: import.meta.env.DEV
+        ? `${LOCAL_DOC_ASSETS_PATH}/${assetPath}`
+        : source,
+    };
+  }
+
+  const dimensions = responsiveScreenshots[assetPath];
+  if (!dimensions) return { src: original };
+
+  const base = `./${assetPath.slice(0, -'.webp'.length)}`;
+  const small = bundledImages[`${base}-640.webp`];
+  const large = bundledImages[`${base}-1280.webp`];
+  if (!small || !large) return { src: original, ...dimensions };
+
+  return {
+    ...dimensions,
+    src: small,
+    srcSet: `${small} 640w, ${large} 1280w, ${original} ${dimensions.width}w`,
+    sizes: 'auto, (max-width: 48rem) calc(100vw - 4rem), 40rem',
+  };
 };

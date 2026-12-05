@@ -1,5 +1,6 @@
 import {
   baseMarkdownComponents,
+  getYoutubeVideoId,
   MarkDownIframe,
   MarkdownRenderer,
   type ParsedMarkdown,
@@ -23,7 +24,7 @@ import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import type { NpmDownloadPeriod } from '~/serverFunctions/repositoryStats';
 import { getNodeText } from '~/utils/getNodeText';
-import { toLocalDocAssetUrl } from '~/utils/localDocAsset';
+import { getDocImageProps } from '~/utils/localDocAsset';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
 import { FAQ, Question } from './FAQ';
@@ -331,18 +332,31 @@ const NpmDownloadsRenderer = (props: {
   />
 );
 
-const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => (
-  <MarkDownIframe {...props} src={toDeploymentOrigin(src)} />
-);
+/** Vite emits content-hashed URLs for documentation images and video posters. */
+const docImages = import.meta.glob<string>('./**/*.webp', {
+  base: '../../../../../docs/assets',
+  eager: true,
+  query: '?url&no-inline',
+  import: 'default',
+});
+
+const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => {
+  const videoId = getYoutubeVideoId(src);
+  return (
+    <MarkDownIframe
+      {...props}
+      src={toDeploymentOrigin(src)}
+      youtubePoster={
+        videoId ? docImages[`./youtube/${videoId}.webp`] : undefined
+      }
+    />
+  );
+};
 
 const BaseImageRenderer = baseMarkdownComponents.img;
 
-/** In dev, serves `docs/assets` images from disk instead of GitHub's `main`. */
 const ImageRenderer = ({ src, ...props }: ComponentProps<'img'>) => (
-  <BaseImageRenderer
-    {...props}
-    src={import.meta.env.DEV ? toLocalDocAssetUrl(src) : src}
-  />
+  <BaseImageRenderer {...props} {...getDocImageProps(src, docImages)} />
 );
 
 const ClickToOpenIframeRenderer = ({

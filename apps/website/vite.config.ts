@@ -262,7 +262,7 @@ const DOC_ASSETS_DIRECTORY = resolve(__dirname, '../../docs/assets');
 /**
  * Dev only: maps `LOCAL_DOC_ASSETS_PATH` onto `docs/assets` through Vite's
  * `/@fs/` route, which keeps its `server.fs` access checks. Lets docs render
- * images that are not pushed to GitHub yet (see `toLocalDocAssetUrl`).
+ * images that are not pushed to GitHub yet (see `getDocImageProps`).
  */
 const localDocAssetsPlugin = {
   name: 'local-doc-assets',
