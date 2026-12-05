@@ -1050,13 +1050,15 @@ export type CustomIntlayerConfig = {
   /**
    * Configuration file(s) this one inherits from, merged under it.
    *
-   * - Paths are resolved from this file's directory.
+   * - A path, resolved from this file's directory, or a package specifier
+   *   resolved from there through the package's `exports`.
    * - With several presets, later ones override earlier ones.
    * - Objects are deep merged; arrays are replaced, not concatenated.
    * - Paths inside a preset (e.g. `content.contentDir`) are resolved from the
    *   inheriting project's `baseDir`.
    *
-   * Example: `preset: '../../shared/intlayer.config.ts'`
+   * Example: `preset: '../../shared/intlayer.config.ts'` or
+   * `preset: '@acme/shared/intlayer-config'`
    */
   preset?: string | string[];
 

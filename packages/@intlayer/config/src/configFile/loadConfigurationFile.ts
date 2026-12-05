@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { createDefu } from 'defu';
 import {
@@ -47,6 +48,28 @@ const mergeConfigurations = createDefu((target, key, value) => {
   return true;
 });
 
+/**
+ * Resolves a preset from the file declaring it: a path, or a package
+ * specifier (e.g. `@scope/package/intlayer-config`) resolved through the
+ * package's `exports`, falling back to a path.
+ */
+const resolvePresetFilePath = (
+  presetPath: string,
+  configFilePath: string
+): string => {
+  const presetFilePath = resolve(dirname(configFilePath), presetPath);
+
+  if (presetPath.startsWith('.') || isAbsolute(presetPath)) {
+    return presetFilePath;
+  }
+
+  try {
+    return createRequire(configFilePath).resolve(presetPath);
+  } catch {
+    return presetFilePath;
+  }
+};
+
 const loadConfigurationWithPresets = (
   configFilePath: string,
   options: LoadConfigurationFileOptions | undefined,
@@ -65,14 +88,14 @@ const loadConfigurationWithPresets = (
   const presetsConfiguration = [preset]
     .flat()
     .reduce<CustomIntlayerConfig>((mergedConfiguration, presetPath) => {
-      const presetFilePath = resolve(dirname(configFilePath), presetPath);
+      const presetFilePath = resolvePresetFilePath(presetPath, configFilePath);
 
       // Each file is merged once, which also ends circular presets
       if (loadedFilePaths.has(presetFilePath)) return mergedConfiguration;
 
       if (!existsSync(presetFilePath)) {
         logger(
-          `Preset ${colorizePath(presetFilePath)} declared in ${colorizePath(configFilePath)} not found`,
+          `Preset ${colorizePath(presetPath)} declared in ${colorizePath(configFilePath)} not found`,
           { level: 'error' }
         );
         return mergedConfiguration;

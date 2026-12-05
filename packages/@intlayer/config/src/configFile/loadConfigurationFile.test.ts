@@ -142,6 +142,39 @@ describe('loadConfigurationFile presets', () => {
     });
   });
 
+  it('resolves package presets through the package exports', () => {
+    writeFixture(
+      'package/node_modules/@acme/shared/package.json',
+      JSON.stringify({
+        name: '@acme/shared',
+        exports: { './intlayer-config': './presets/intlayer.preset.ts' },
+      })
+    );
+    const presetPath = writeTypeScriptConfig(
+      'package/node_modules/@acme/shared/presets/intlayer.preset.ts',
+      { log: { mode: 'verbose' } }
+    );
+    writeTypeScriptConfig('package/app/shared/intlayer.config.ts', {
+      editor: { enabled: true },
+    });
+    const configPath = writeTypeScriptConfig('package/app/intlayer.config.ts', {
+      // A path without `./` that no package matches stays a path
+      preset: ['@acme/shared/intlayer-config', 'shared/intlayer.config.ts'],
+    });
+
+    const { configuration, presetFilePaths } =
+      loadConfigurationFile(configPath);
+
+    expect(configuration).toEqual({
+      log: { mode: 'verbose' },
+      editor: { enabled: true },
+    });
+    expect(presetFilePaths).toEqual([
+      presetPath,
+      join(fixtureDirectory, 'package/app/shared/intlayer.config.ts'),
+    ]);
+  });
+
   it('exposes the preset files through getConfigurationAndFilePath', () => {
     const presetPath = writeTypeScriptConfig(
       'project/shared/intlayer.config.ts',
