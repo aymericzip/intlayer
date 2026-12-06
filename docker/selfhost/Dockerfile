@@ -33,7 +33,7 @@ COPY \
     --exclude=apps/app \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
-    --exclude=apps/vscode-extension \    
+    --exclude=apps/vscode-extension \
     --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
@@ -85,14 +85,29 @@ RUN bun x turbo run build:ci --filter=./apps/backend
 #  - the doc assistant is a cloud-only feature (SELF_HOSTED skips its routes
 #    and indexing), so its ~130 MB of embeddings are dropped as well
 #  - source maps, the turbo cache and the type declarations are build-only
-#  - devDependencies are not needed to run; reinstall with --production
+#  - devDependencies are not needed to run: the stages below reinstall the
+#    production ones
 RUN rm -rf apps/backend/src .turbo apps/backend/dist/esm/utils/AI/askDocQuestion/embeddings \
     && find . -type d -path "*/dist/assets" -not -path "*/node_modules/*" -prune -exec rm -rf {} + \
     && find . -type d -path "*/dist/types" -not -path "*/node_modules/*" -prune -exec rm -rf {} + \
     && find . -path "*/src/*" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.map" \) -not -path "*/node_modules/*" -delete \
-    && find . -path "*/dist/*" -name "*.map" -not -path "*/node_modules/*" -delete
-RUN rm -rf node_modules \
-    && bun install --production --ignore-scripts --filter=./apps/backend \
+    && find . -path "*/dist/*" -name "*.map" -not -path "*/node_modules/*" -delete \
+    && rm -rf node_modules
+
+# ---------------------------------------------------------------------------
+# backend-dependencies-musl / backend-dependencies-glibc — production
+# node_modules, one set per runtime libc
+# ---------------------------------------------------------------------------
+# Native optional dependencies ship one package per libc (sharp:
+# @img/sharp-linuxmusl-* vs @img/sharp-linux-*) and bun installs only the
+# builder's own. The Alpine `backend` image takes the musl set; the Debian
+# `all-in-one` image needs the glibc one, or sharp fails to load at boot.
+FROM backend-builder AS backend-dependencies-musl
+RUN bun install --production --ignore-scripts --filter=./apps/backend \
+    && rm -rf ~/.bun/install/cache
+
+FROM backend-builder AS backend-dependencies-glibc
+RUN bun install --production --ignore-scripts --libc=glibc --filter=./apps/backend \
     && rm -rf ~/.bun/install/cache
 
 # ---------------------------------------------------------------------------
@@ -125,7 +140,7 @@ COPY \
     --exclude=apps/backend \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
-    --exclude=apps/vscode-extension \    
+    --exclude=apps/vscode-extension \
     --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
@@ -159,7 +174,7 @@ COPY \
     . .
 
 
-RUN bun install 
+RUN bun install
 
 RUN bun x turbo run build:ci --filter=./apps/app
 
@@ -200,7 +215,7 @@ RUN addgroup -S app && adduser -S app -G app \
     && mkdir -p /workspace/apps/backend/tmp /home/app/.cache/puppeteer \
     && chown -R app:app /workspace /home/app/.cache
 
-COPY --from=backend-builder --chown=app:app /workspace /workspace
+COPY --from=backend-dependencies-musl --chown=app:app /workspace /workspace
 
 WORKDIR /workspace/apps/backend
 
@@ -329,7 +344,7 @@ ENV NODE_ENV=production \
     TMPDIR=/workspace/apps/backend/tmp
 
 # Built artifacts
-COPY --from=backend-builder /workspace /workspace
+COPY --from=backend-dependencies-glibc /workspace /workspace
 COPY --from=app-builder /workspace/apps/app/.output /app/.output
 
 # s6 service definitions (run scripts, oneshots, init scripts)
