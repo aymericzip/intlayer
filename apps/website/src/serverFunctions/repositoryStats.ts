@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
+import { createKeyedRevalidatedMemo } from '~/utils/createRevalidatedMemo';
 
 /** Upper bound on each upstream call, so a stalled API cannot hang a doc. */
 const REQUEST_TIMEOUT_MS = 5000;
@@ -69,51 +70,18 @@ export type PeriodDownloadCounts = {
   downloadCounts: PackageDownloadCount[];
 };
 
-type MemoizedValue<Value> = {
-  readonly value: Promise<Value | null>;
-  readonly fetchedAt: number;
-};
-
 /**
  * Keys a fetcher by its argument and serves every visitor from the same result
  * for a day, so a popular doc page calls GitHub (60 unauthenticated requests
- * an hour) once a day rather than once per page view. Failures are not
- * memoized, the next caller retries them.
+ * an hour) once a day rather than once per page view.
  */
 const createDailyMemo = <Value>(
   fetchValue: (key: string) => Promise<Value | null>
-): ((key: string) => Promise<Value | null>) => {
-  const memoizedValues = new Map<string, MemoizedValue<Value>>();
-
-  return async (key) => {
-    const now = Date.now();
-    const cached = memoizedValues.get(key);
-
-    if (cached && now - cached.fetchedAt < REVALIDATION_INTERVAL_MS) {
-      return cached.value;
-    }
-
-    const memoized: MemoizedValue<Value> = {
-      value: fetchValue(key),
-      fetchedAt: now,
-    };
-    memoizedValues.delete(key);
-    memoizedValues.set(key, memoized);
-
-    if (memoizedValues.size > MAX_MEMOIZED_ENTRIES) {
-      const oldestKey = memoizedValues.keys().next().value;
-      if (oldestKey !== undefined) memoizedValues.delete(oldestKey);
-    }
-
-    const value = await memoized.value;
-
-    if (value === null && memoizedValues.get(key) === memoized) {
-      memoizedValues.delete(key);
-    }
-
-    return value;
-  };
-};
+): ((key: string) => Promise<Value | null>) =>
+  createKeyedRevalidatedMemo(fetchValue, {
+    revalidationIntervalMs: REVALIDATION_INTERVAL_MS,
+    maxEntries: MAX_MEMOIZED_ENTRIES,
+  });
 
 /**
  * Counts the commits of a repository's default branch. With one commit per

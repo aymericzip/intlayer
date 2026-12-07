@@ -2,10 +2,10 @@ import {
   PAGE_FLOW_ENTRANCE,
   type PageFlow as PageFlowReport,
 } from '@intlayer/backend-contract/analytics';
-import { Select } from '@intlayer/design-system/select';
-import { cn } from '@intlayer/design-system/utils';
+import { cn } from '@utils/cn';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { Select } from '../Select';
 import {
   layoutPageFlow,
   type PageFlowLayoutLink,

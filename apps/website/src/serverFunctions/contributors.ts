@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
 import type { Contributor } from '~/components/Contributors/ContributorsList';
+import { createRevalidatedMemo } from '~/utils/createRevalidatedMemo';
 
 const GITHUB_CONTRIBUTORS_URL =
   'https://api.github.com/repos/aymericzip/intlayer/contributors';
@@ -27,14 +28,20 @@ const toContributor = ({
   contributions,
 });
 
-const fetchContributors = async (): Promise<Contributor[]> => {
+/**
+ * Reads the human contributors of the repository.
+ *
+ * @returns The contributors, or `null` when GitHub is unreachable,
+ * rate-limited, or answers with an unexpected payload.
+ */
+const fetchContributors = async (): Promise<Contributor[] | null> => {
   try {
     const response = await fetch(GITHUB_CONTRIBUTORS_URL, {
       signal: AbortSignal.timeout(5000),
     });
 
     if (!response.ok) {
-      return [];
+      return null;
     }
 
     const contributors: GithubContributor[] = await response.json();
@@ -44,31 +51,25 @@ const fetchContributors = async (): Promise<Contributor[]> => {
       .map(toContributor);
   } catch (error) {
     console.error('Error fetching contributors:', error);
-    return [];
+    return null;
   }
 };
+
+/** How long a fetched contributor list is served from memory. */
+const CONTRIBUTORS_REVALIDATION_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Prerendering renders the contributor cloud once per landing page and per
  * locale, while GitHub caps unauthenticated callers at 60 requests an hour —
- * one shared request per build keeps the quota out of the picture. An empty
- * result is deliberately not memoized, so a rate-limited or timed-out attempt
- * is retried by the next page instead of freezing an empty cloud into the
- * whole build.
+ * one shared request per build keeps the quota out of the picture.
  */
-let pendingContributors: Promise<Contributor[]> | null = null;
+const fetchContributorsCached = createRevalidatedMemo(
+  fetchContributors,
+  CONTRIBUTORS_REVALIDATION_INTERVAL_MS
+);
 
-const fetchContributorsOnce = async (): Promise<Contributor[]> => {
-  pendingContributors ??= fetchContributors();
-
-  const contributors = await pendingContributors;
-
-  if (contributors.length === 0) {
-    pendingContributors = null;
-  }
-
-  return contributors;
-};
+const fetchContributorsOnce = async (): Promise<Contributor[]> =>
+  (await fetchContributorsCached()) ?? [];
 
 /**
  * Resolved at build time: `staticFunctionMiddleware` writes the result to

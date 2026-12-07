@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@intlayer/config/built', () => ({
+  internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+  routing: {
+    mode: 'prefix-no-default',
+    rewrite: { '/about': { en: '/about', fr: '/a-propos' } },
+  },
+}));
+
+import { getLocalizedPath } from './getLocalizedPath';
+import { getLocalizedUrl } from './getLocalizedUrl';
+
+describe('getLocalizedPath cache', () => {
+  it('returns the same path for repeated calls relying on the configuration', () => {
+    expect(getLocalizedPath('/about', 'fr')).toBe('/fr/a-propos');
+    expect(getLocalizedPath('/about', 'fr')).toBe('/fr/a-propos');
+    expect(getLocalizedUrl('/about?tab=1#team', 'fr')).toBe(
+      '/fr/a-propos?tab=1#team'
+    );
+  });
+
+  it('keeps every locale apart', () => {
+    expect(getLocalizedPath('/about', 'fr')).toBe('/fr/a-propos');
+    expect(getLocalizedPath('/about', 'en')).toBe('/about');
+    expect(getLocalizedPath('/about')).toBe('/about');
+  });
+
+  it('never serves a cached path to a call overriding the routing', () => {
+    expect(getLocalizedPath('/about', 'en')).toBe('/about');
+    expect(getLocalizedPath('/about', 'en', { mode: 'prefix-all' })).toBe(
+      '/en/about'
+    );
+    expect(getLocalizedPath('/about', 'fr', { rewrite: {} })).toBe('/fr/about');
+    expect(getLocalizedPath('/about', 'en')).toBe('/about');
+  });
+
+  it('ignores options set to undefined', () => {
+    expect(getLocalizedPath('/about', 'fr', { mode: undefined })).toBe(
+      '/fr/a-propos'
+    );
+  });
+});

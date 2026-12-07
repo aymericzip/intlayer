@@ -68,5 +68,32 @@
     "jsx-a11y/label-has-associated-control": "warn",
     "jsx-a11y/no-noninteractive-element-interactions": "warn",
     "jsx-a11y/no-static-element-interactions": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["packages/@intlayer/design-system/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@intlayer/design-system",
+                  "@intlayer/design-system/*"
+                ],
+                "message": "Import the source module relatively: a self-import makes tsdown emit a second copy of it under dist/esm/dist that the intlayer optimizer does not rewrite."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/@intlayer/design-system/src/**/*.stories.tsx"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { createKeyedRevalidatedMemo } from '~/utils/createRevalidatedMemo';
 import { type LinkPreview, parseLinkPreview } from '~/utils/linkPreview';
 import { assertSafeRemoteMarkdownUrl } from '~/utils/remoteMarkdownUrl';
 
@@ -90,52 +91,14 @@ const fetchLinkPreview = async (url: string): Promise<LinkPreview | null> => {
   }
 };
 
-type MemoizedLinkPreview = {
-  readonly preview: Promise<LinkPreview | null>;
-  readonly fetchedAt: number;
-};
-
 /**
  * Previews shared by every visitor, so a popular doc page calls each linked
- * site once a day rather than once per page view. Failures are not memoized,
- * the next caller retries them.
+ * site once a day rather than once per page view.
  */
-const memoizedLinkPreviews = new Map<string, MemoizedLinkPreview>();
-
-const fetchLinkPreviewCached = async (
-  url: string
-): Promise<LinkPreview | null> => {
-  const now = Date.now();
-  const cached = memoizedLinkPreviews.get(url);
-
-  if (
-    cached &&
-    now - cached.fetchedAt < LINK_PREVIEW_REVALIDATION_INTERVAL_MS
-  ) {
-    return cached.preview;
-  }
-
-  const memoized: MemoizedLinkPreview = {
-    preview: fetchLinkPreview(url),
-    fetchedAt: now,
-  };
-
-  memoizedLinkPreviews.delete(url);
-  memoizedLinkPreviews.set(url, memoized);
-
-  if (memoizedLinkPreviews.size > MAX_MEMOIZED_PREVIEWS) {
-    const oldestUrl = memoizedLinkPreviews.keys().next().value;
-    if (oldestUrl !== undefined) memoizedLinkPreviews.delete(oldestUrl);
-  }
-
-  const preview = await memoized.preview;
-
-  if (preview === null && memoizedLinkPreviews.get(url) === memoized) {
-    memoizedLinkPreviews.delete(url);
-  }
-
-  return preview;
-};
+const fetchLinkPreviewCached = createKeyedRevalidatedMemo(fetchLinkPreview, {
+  revalidationIntervalMs: LINK_PREVIEW_REVALIDATION_INTERVAL_MS,
+  maxEntries: MAX_MEMOIZED_PREVIEWS,
+});
 
 /**
  * Open Graph metadata of an external page, for the doc link preview cards.

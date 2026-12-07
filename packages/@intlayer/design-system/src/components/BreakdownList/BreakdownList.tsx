@@ -1,5 +1,5 @@
-import { ExpandCollapse } from '@intlayer/design-system/expand-collapse';
 import type { FC, ReactNode } from 'react';
+import { ExpandCollapse } from '../ExpandCollapse';
 
 const BREAKDOWN_COLLAPSED_HEIGHT = 400;
 

@@ -333,3 +333,34 @@ describe('Markdown alert blockquote', () => {
     expect(output).toContain('className="markdown-alert-warning"');
   });
 });
+
+describe('Markdown attribute values', () => {
+  const getTitleAttribute = (markdown: string) =>
+    (parseMarkdown(markdown, ctx).ast[0] as { attrs: { title: unknown } }).attrs
+      .title;
+
+  it('should keep a value opening with a bare tag as text', () => {
+    expect(
+      getTitleAttribute(
+        '<Question title="<Trans> コンポーネントは引き続き動作しますか？">\nAnswer\n</Question>'
+      )
+    ).toBe('<Trans> コンポーネントは引き続き動作しますか？');
+  });
+
+  it('should parse a value opening with a complete element as markup', () => {
+    expect(
+      Array.isArray(
+        getTitleAttribute(
+          '<Question title="<b>Bold</b> question">\nAnswer\n</Question>'
+        )
+      )
+    ).toBe(true);
+    expect(
+      Array.isArray(
+        getTitleAttribute(
+          '<Question title="<Icon /> question">\nAnswer\n</Question>'
+        )
+      )
+    ).toBe(true);
+  });
+});

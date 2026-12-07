@@ -59,8 +59,8 @@ import {
   matchCustomComponent,
   matchHtmlBlockElement,
   matchSelfClosingElement,
+  startsWithCompleteElement,
   startsWithCustomComponent,
-  startsWithElement,
   startsWithHtmlBlockElement,
   startsWithSelfClosingElement,
 } from './elementScanner';
@@ -1550,7 +1550,7 @@ const createDocumentRules = (
 
         if (
           typeof map[mappedKey] === 'string' &&
-          startsWithElement(map[mappedKey])
+          startsWithCompleteElement(map[mappedKey])
         ) {
           map[mappedKey] = parseMarkdown(
             map[mappedKey].trim(),
@@ -1651,11 +1651,9 @@ const parseWithRules = (
     inline,
   });
 
-  if (footnotes.length > 0) {
-    // Parse footnotes content as well
-    for (const def of footnotes) {
-      (def as any).parsedAst = parser(def.footnote, { inline: true });
-    }
+  // Parse footnotes content as well
+  for (const def of footnotes) {
+    (def as any).parsedAst = parser(def.footnote, { inline: true });
   }
 
   return { ast, footnotes, references: refs, inline };
