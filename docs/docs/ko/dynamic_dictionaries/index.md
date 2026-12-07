@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "동적 사전: 컬렉션과 변형"
 description: Intlayer의 동적 사전 기능(컬렉션 및 변형) 개요, 유연하고 런타임 기반의 i18n 콘텐츠를 구축하기 위한 것입니다.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "동적 사전 기능 출시"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "빌드 최적화와 로딩 동작 추가"
   - version: 9.1.0
     date: 2026-06-26
     changes: "동적 레코드를 변형으로 통합, 이제 `variant`는 문자열 또는 객체를 허용합니다"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "동적 사전 기능 출시"
 author: aymericzip
 ---
 

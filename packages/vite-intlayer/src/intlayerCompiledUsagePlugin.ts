@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import {
   analyzeFieldUsageInFile,
-  buildNestedRenameMapFromContent,
+  buildNestedRenameMapFromDictionary,
   type CallerDescriptor,
   type CompilerRenameVetoReason,
   createPruneContext,
@@ -16,7 +16,10 @@ import {
   sealDictionaryUsage,
 } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
-import { IMPORT_MODE } from '@intlayer/config/defaultValues';
+import {
+  DYNAMIC_DICTIONARIES_JSON_SUBDIR,
+  IMPORT_MODE,
+} from '@intlayer/config/defaultValues';
 import {
   colorize,
   colorizeKey,
@@ -220,29 +223,32 @@ export type FieldRenameResolution = {
   isPartiallyMinified: boolean;
 };
 
-/** Reads a dictionary's content: static JSON first, then a dynamic locale. */
-const readDictionaryContent = async (
+/** Reads a compiled dictionary: static JSON first, then a dynamic locale. */
+const readCompiledDictionary = async (
   dictionaryKey: string,
   dictionariesDir: string,
   dynamicDictionariesDir: string
 ): Promise<unknown> => {
   try {
-    const raw = await readFile(
-      join(dictionariesDir, `${dictionaryKey}.json`),
-      'utf-8'
+    return JSON.parse(
+      await readFile(join(dictionariesDir, `${dictionaryKey}.json`), 'utf-8')
     );
-    return (JSON.parse(raw) as Record<string, unknown>).content ?? null;
   } catch {
     try {
-      const dynamicDir = join(dynamicDictionariesDir, dictionaryKey);
+      const dynamicDir = join(
+        dynamicDictionariesDir,
+        DYNAMIC_DICTIONARIES_JSON_SUBDIR,
+        dictionaryKey
+      );
       const localeFiles = await readdir(dynamicDir);
       const firstJsonFile = localeFiles.find((fileName) =>
         fileName.endsWith('.json')
       );
       if (!firstJsonFile) return null;
 
-      const raw = await readFile(join(dynamicDir, firstJsonFile), 'utf-8');
-      return (JSON.parse(raw) as Record<string, unknown>).content ?? null;
+      return JSON.parse(
+        await readFile(join(dynamicDir, firstJsonFile), 'utf-8')
+      );
     } catch {
       return null; // not readable – no rename for this key
     }
@@ -279,15 +285,14 @@ export const resolveFieldRenameMap = async (
     return null;
   }
 
-  const dictionaryContent = await readDictionaryContent(
-    dictionaryKey,
-    dictionariesDir,
-    dynamicDictionariesDir
+  const renameMap = buildNestedRenameMapFromDictionary(
+    await readCompiledDictionary(
+      dictionaryKey,
+      dictionariesDir,
+      dynamicDictionariesDir
+    )
   );
-  if (!dictionaryContent) return null;
-
-  const renameMap = buildNestedRenameMapFromContent(dictionaryContent);
-  if (renameMap.size === 0) return null;
+  if (!renameMap || renameMap.size === 0) return null;
 
   // Children of a value passed on as a whole keep their names.
   const opaqueFieldMap =

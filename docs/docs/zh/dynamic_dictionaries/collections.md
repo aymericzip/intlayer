@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "集合：按位置或 ID 选择的本地化列表"
 description: "在 Intlayer 中用每个条目一个内容文件来构建本地化列表：FAQ、博客文章或数据库记录，按位置或 ID 选择，并为列表页提供元数据。"
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "补充集合的服务端渲染加载与字段 purge 说明"
   - version: 9.9.0
     date: 2026-11-24
     changes: "新增条目 `metadata`、`metadataOnly` 选择器和字符串条目 ID"

@@ -285,12 +285,23 @@ describe('addDynamicEntryAwait', () => {
     ).toBe(true);
   });
 
-  it('leaves qualified entry points alone', () => {
+  it('calls the runtime of a qualified entry point without awaiting it', () => {
     const qualifiedEntry = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = { '${QUALIFIER_DYNAMIC_TYPES_KEY}': {} };`;
 
-    expect(
-      addDynamicEntryAwait(qualifiedEntry, runtimeSpecifier, 'landing')
-    ).toEqual({ skipped: 'qualified' });
+    const { code, skipped } = addDynamicEntryAwait(
+      qualifiedEntry,
+      runtimeSpecifier,
+      'faq'
+    );
+
+    expect(skipped).toBeUndefined();
+    expect(code).toContain(qualifiedEntry);
+    expect(code).not.toContain('await __intlayerAwaitDynamicEntry');
+    expect(code?.trimEnd()).toMatch(
+      new RegExp(
+        `\\n__intlayerAwaitDynamicEntry\\(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, "faq"\\);$`
+      )
+    );
   });
 
   it('leaves an unrecognized shape alone', () => {

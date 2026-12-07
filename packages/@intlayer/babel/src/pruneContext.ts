@@ -460,6 +460,61 @@ export const getDictionaryFieldNames = (
 };
 
 /**
+ * Keys of the collections (dictionaries declaring `item`), whose read without
+ * `item` returns an array of entries.
+ *
+ * @param dictionaries - Merged dictionaries, e.g. from `getDictionaries()`.
+ */
+export const getCollectionDictionaryKeys = (
+  dictionaries: readonly { key: string }[]
+): Set<string> =>
+  new Set(
+    dictionaries
+      .filter((dictionary) => {
+        const { qualifierTypes } = dictionary as { qualifierTypes?: unknown };
+
+        return Array.isArray(qualifierTypes) && qualifierTypes.includes('item');
+      })
+      .map((dictionary) => dictionary.key)
+  );
+
+/** Names an array exposes (`map`, `length`…): never the field of an item. */
+const ARRAY_MEMBER_NAMES: ReadonlySet<string> = new Set(
+  Object.getOwnPropertyNames(Array.prototype)
+);
+
+/** Matches an index access (`items[0]`). */
+const ARRAY_INDEX_PATTERN = /^\d+$/;
+
+/**
+ * Stops purging the collections read as a list. A read without `item`
+ * returns an array, so the analysis records its members (`items.map`) rather
+ * than the item fields its callbacks read, and a purge would drop those.
+ *
+ * @param pruneContext - Shared analysis state to update in place.
+ * @param collectionDictionaryKeys - From {@link getCollectionDictionaryKeys}.
+ */
+export const preserveCollectionListReads = (
+  pruneContext: PruneContext,
+  collectionDictionaryKeys: ReadonlySet<string>
+): void => {
+  for (const dictionaryKey of collectionDictionaryKeys) {
+    const fieldUsage =
+      pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+    if (!fieldUsage || fieldUsage === 'all') continue;
+
+    const isReadAsList = [...fieldUsage].some(
+      (fieldName) =>
+        ARRAY_MEMBER_NAMES.has(fieldName) || ARRAY_INDEX_PATTERN.test(fieldName)
+    );
+
+    if (isReadAsList) {
+      pruneContext.dictionaryKeyToFieldUsageMap.set(dictionaryKey, 'all');
+    }
+  }
+};
+
+/**
  * Keeps the fields a compat translation key may reach through another
  * namespace than the one it was called with.
  *

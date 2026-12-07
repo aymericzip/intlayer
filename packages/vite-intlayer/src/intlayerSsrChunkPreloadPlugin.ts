@@ -1,12 +1,23 @@
-import { basename } from 'node:path';
-import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import {
+  CLIENT_DICTIONARY_CHUNKS_GLOBAL,
+  DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
+  QUALIFIER_DYNAMIC_TYPES_KEY,
+} from '@intlayer/config/defaultValues';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
 import {
   collectDictionaryChunksByKey,
   type DictionaryChunksByKey,
+  type QualifiedEntrySpecifiers,
 } from './dictionaryChunks';
+import {
+  collectImportExpressions,
+  getStaticImportSpecifier,
+  isEstreeNode,
+} from './estreeImports';
 
 /** Module the server bundle imports to register the client chunk URLs. */
 export const CLIENT_DICTIONARY_CHUNKS_ID =
@@ -72,6 +83,90 @@ export const readsDynamicDictionary = (
 };
 
 /**
+ * Reads a literal of a generated entry point: strings and arrays as they are,
+ * objects key by key, and a loader as the specifier it imports.
+ */
+const readEntryValue = (node: unknown): unknown => {
+  if (!isEstreeNode(node)) return undefined;
+
+  if (node.type === 'Literal') return node.value;
+
+  if (node.type === 'ArrayExpression' && Array.isArray(node.elements)) {
+    return node.elements.map(readEntryValue);
+  }
+
+  if (node.type === 'ObjectExpression' && Array.isArray(node.properties)) {
+    const value: Record<string, unknown> = {};
+
+    for (const property of node.properties) {
+      if (!isEstreeNode(property) || !isEstreeNode(property.key)) continue;
+
+      const name =
+        property.key.type === 'Identifier'
+          ? property.key.name
+          : property.key.value;
+      if (typeof name !== 'string' && typeof name !== 'number') continue;
+
+      value[String(name)] = readEntryValue(property.value);
+    }
+
+    return value;
+  }
+
+  // A loader: `() => import('./json/<key>/…/<locale>.json')…`
+  const [importExpression] = collectImportExpressions(node);
+  return importExpression
+    ? getStaticImportSpecifier(importExpression)
+    : undefined;
+};
+
+/**
+ * Reads the loader map of a collection's or a variant's generated entry point
+ * (`writeDynamicDictionary`), each loader replaced by the specifier it imports.
+ *
+ * @param program - ESTree `Program` of the entry point.
+ * @returns The specifier map, or `undefined` for a plain entry point.
+ */
+export const readQualifiedEntrySpecifiers = (
+  program: unknown
+): QualifiedEntrySpecifiers | undefined => {
+  const body = isEstreeNode(program) ? program.body : undefined;
+  if (!Array.isArray(body)) return undefined;
+
+  for (const statement of body) {
+    if (
+      !isEstreeNode(statement) ||
+      statement.type !== 'VariableDeclaration' ||
+      !Array.isArray(statement.declarations)
+    ) {
+      continue;
+    }
+
+    for (const declarator of statement.declarations) {
+      if (
+        !isEstreeNode(declarator) ||
+        !isEstreeNode(declarator.id) ||
+        declarator.id.name !== DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER
+      ) {
+        continue;
+      }
+
+      const loaderMap = readEntryValue(declarator.init);
+
+      return typeof loaderMap === 'object' &&
+        loaderMap !== null &&
+        Array.isArray(
+          (loaderMap as Record<string, unknown>)[QUALIFIER_DYNAMIC_TYPES_KEY]
+        )
+        ? (loaderMap as QualifiedEntrySpecifiers)
+        : undefined;
+    }
+  }
+
+  return undefined;
+};
+
+/**
  * Source of the module registering the client chunk URLs on the global the
  * bindings' server renderers read (`getClientDictionaryChunkUrls`).
  */
@@ -85,10 +180,11 @@ export const buildClientDictionaryChunksModule = (
  * a page reads (`<link rel="modulepreload">`), so they download alongside the
  * page's JavaScript instead of once it has evaluated.
  *
- * The client build records the chunk URLs of each dictionary per locale; the
- * server build that follows imports them into every module reading a dynamic
- * dictionary. The bindings' server `useDictionary` then announces the chunks
- * of the rendered locale. When the server builds first (Astro), nothing is
+ * The client build records the chunk URLs of each dictionary per locale (per
+ * entry for a collection or a variant); the server build that follows imports
+ * them into every module reading a dynamic dictionary. The bindings' server
+ * `useDictionary` then announces the chunks of the rendered locale, or of the
+ * entries the read targets. When the server builds first (Astro), nothing is
  * recorded and nothing is announced.
  *
  * @param intlayerConfig - Resolved Intlayer configuration.
@@ -125,10 +221,32 @@ export const intlayerSsrChunkPreload = (
           (isServerBuild ? 'server' : 'client');
         if (consumer !== 'client') return;
 
+        const { dynamicDictionariesDir } = intlayerConfig.system;
+
+        // The entry points name the chunks of a collection's or a variant's
+        // entries, aliases included: the bundle alone cannot tell them apart
+        const readQualifiedEntry = (
+          key: string
+        ): QualifiedEntrySpecifiers | undefined => {
+          const entryPath = join(dynamicDictionariesDir, `${key}.mjs`);
+          if (typeof this.parse !== 'function' || !existsSync(entryPath)) {
+            return undefined;
+          }
+
+          try {
+            return readQualifiedEntrySpecifiers(
+              this.parse(readFileSync(entryPath, 'utf-8'))
+            );
+          } catch {
+            return undefined;
+          }
+        };
+
         const dictionaryChunks = collectDictionaryChunksByKey(
           bundle,
-          intlayerConfig.system.dynamicDictionariesDir,
-          getRecordedBase(base)
+          dynamicDictionariesDir,
+          getRecordedBase(base),
+          readQualifiedEntry
         );
 
         // Static mode: nothing to announce, server modules stay untouched

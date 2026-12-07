@@ -137,6 +137,71 @@ export const buildNestedRenameMapFromContent = (
 };
 
 /**
+ * Merges rename maps into one covering every field they hold, with aliases
+ * reassigned in sorted order as {@link buildNestedRenameMapFromContent} does.
+ */
+const mergeNestedRenameMaps = (
+  renameMaps: readonly NestedRenameMap[]
+): NestedRenameMap => {
+  const childrenByFieldName = new Map<string, NestedRenameMap[]>();
+
+  for (const renameMap of renameMaps) {
+    for (const [fieldName, { children }] of renameMap) {
+      const fieldChildren = childrenByFieldName.get(fieldName) ?? [];
+      fieldChildren.push(children);
+      childrenByFieldName.set(fieldName, fieldChildren);
+    }
+  }
+
+  const mergedRenameMap: NestedRenameMap = new Map();
+
+  [...childrenByFieldName.keys()].sort().forEach((fieldName, index) => {
+    mergedRenameMap.set(fieldName, {
+      shortName: generateShortFieldName(index),
+      children: mergeNestedRenameMaps(childrenByFieldName.get(fieldName)!),
+    });
+  });
+
+  return mergedRenameMap;
+};
+
+/**
+ * Builds the `NestedRenameMap` of a compiled dictionary JSON.
+ *
+ * A variant group keys its content by entry id, while a read returns one
+ * entry: the map covers the fields of every entry. A collection keeps its
+ * field names, since a read without `item` returns an array that consumers
+ * walk with `.map()` callbacks, which the source-code rename cannot enter.
+ *
+ * @param dictionary - Parsed compiled dictionary (static JSON or a chunk).
+ * @returns The rename map, or `null` when the fields must keep their names.
+ */
+export const buildNestedRenameMapFromDictionary = (
+  dictionary: unknown
+): NestedRenameMap | null => {
+  if (!dictionary || typeof dictionary !== 'object') return null;
+
+  const { content, qualifierTypes } = dictionary as {
+    content?: unknown;
+    qualifierTypes?: unknown;
+  };
+
+  if (!content || typeof content !== 'object') return null;
+
+  if (!Array.isArray(qualifierTypes)) {
+    return buildNestedRenameMapFromContent(content);
+  }
+
+  if (qualifierTypes.includes('item')) return null;
+
+  return mergeNestedRenameMaps(
+    Object.values(content as Record<string, unknown>).map(
+      buildNestedRenameMapFromContent
+    )
+  );
+};
+
+/**
  * Walks `fieldPath` through a {@link NestedRenameMap} and returns the entry at
  * the final path segment, or `undefined` when any segment is missing (e.g. the
  * path crosses an array or leaf value whose children are not mapped).

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Kolekcje: zlokalizowane listy według pozycji lub ID"
 description: "Twórz zlokalizowane listy w Intlayer z jednym plikiem zawartości na element: FAQ, wpisy na blogu lub rekordy z bazy danych, wybierane według pozycji lub ID, z metadanymi dla stron list."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Opis ładowania renderowanego na serwerze i purge pól kolekcji"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Dodano `metadata` elementów, selektor `metadataOnly` i tekstowe ID elementów"

@@ -1,4 +1,8 @@
-import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
+import {
+  CLIENT_DICTIONARY_CHUNKS_GLOBAL,
+  QUALIFIER_DYNAMIC_METADATA_KEY,
+  QUALIFIER_DYNAMIC_TYPES_KEY,
+} from '@intlayer/config/defaultValues';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getClientDictionaryChunkUrls } from './clientDictionaryChunks';
 
@@ -104,5 +108,60 @@ describe('getClientDictionaryChunkUrls', () => {
     expect(read('home', render)).toEqual(['/home-en.js']);
     expect(read('home', {})).toEqual(['/home-en.js', '/runtime.js']);
     expect(read('home')).toEqual(['/home-en.js', '/runtime.js']);
+  });
+  it('resolves the entries a collection read targets', () => {
+    registerChunks({
+      faq: {
+        [QUALIFIER_DYNAMIC_TYPES_KEY]: ['item'],
+        [QUALIFIER_DYNAMIC_METADATA_KEY]: { en: ['/faq-index-en.js'] },
+        en: {
+          '2': ['/faq-2-en.js', '/runtime.js'],
+          '1': ['/faq-1-en.js', '/runtime.js'],
+        },
+      },
+    });
+    const read = (localeOrSelector?: object) =>
+      getClientDictionaryChunkUrls({
+        dictionaryKey: 'faq',
+        localeOrSelector,
+        contextLocale: 'en',
+      });
+
+    expect(read()).toEqual(['/faq-1-en.js', '/runtime.js', '/faq-2-en.js']);
+    expect(read({ item: 2 })).toEqual(['/faq-2-en.js', '/runtime.js']);
+    expect(read({ metadataOnly: true })).toEqual(['/faq-index-en.js']);
+    expect(read({ item: 3 })).toEqual([]);
+    expect(read({ locale: 'fr' })).toEqual([]);
+  });
+
+  it('resolves the variant a read targets, from the call or the provider', () => {
+    registerChunks({
+      hero: {
+        [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant'],
+        en: {
+          default: ['/hero-default-en.js'],
+          promo: ['/hero-promo-en.js'],
+        },
+      },
+    });
+    const read = (
+      localeOrSelector?: object,
+      contextVariant?: Record<string, string> | string
+    ) =>
+      getClientDictionaryChunkUrls({
+        dictionaryKey: 'hero',
+        localeOrSelector,
+        contextLocale: 'en',
+        contextVariant,
+      });
+
+    expect(read()).toEqual(['/hero-default-en.js']);
+    expect(read({ variant: 'promo' })).toEqual(['/hero-promo-en.js']);
+    expect(read(undefined, { hero: 'promo' })).toEqual(['/hero-promo-en.js']);
+    expect(read({ variant: 'default' }, 'promo')).toEqual([
+      '/hero-default-en.js',
+    ]);
+    // A variant with no entry of its own falls back to the default entry
+    expect(read({ variant: 'school' })).toEqual(['/hero-default-en.js']);
   });
 });

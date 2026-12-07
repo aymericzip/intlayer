@@ -1,4 +1,4 @@
-import { preloadDynamic } from './useLoadDynamic';
+import { peekDynamic, preloadDynamic } from './useLoadDynamic';
 
 /** Starts the loads one rendered dictionary needs for a given locale. */
 export type DynamicLocaleWarmer = (locale: string) => void;
@@ -39,7 +39,8 @@ export const warmDynamicLocale = (locale: string): void => {
 };
 
 /**
- * Builds a warmer that preloads one chunk per cache key.
+ * Builds a warmer that preloads one chunk per cache key, skipping the chunks
+ * already readable (loaded, or transferred with the HTML).
  *
  * @param getChunks - Lists the chunks (cache key + loader) needed for a locale.
  * @returns A warmer filling the `useLoadDynamic` suspender cache.
@@ -52,6 +53,8 @@ export const createDynamicLocaleWarmer =
   ): DynamicLocaleWarmer =>
   (locale) => {
     for (const { cacheKey, loader } of getChunks(locale)) {
+      if (peekDynamic(cacheKey) !== undefined) continue;
+
       // Rejections stay in the cache; the render that reads it surfaces them.
       void preloadDynamic(cacheKey, loader);
     }

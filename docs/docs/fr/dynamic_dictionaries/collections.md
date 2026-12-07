@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Collections : listes localisées par position ou ID"
 description: "Construisez des listes localisées dans Intlayer avec un fichier de contenu par élément : FAQ, articles de blog ou enregistrements de base de données, sélectionnés par position ou ID, avec des métadonnées pour les pages de liste."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Documente le chargement côté serveur et la purge des champs des collections"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Ajout des `metadata` d'élément, du sélecteur `metadataOnly` et des ID d'élément sous forme de chaîne"

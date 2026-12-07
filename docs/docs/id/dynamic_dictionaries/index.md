@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Kamus dinamis: koleksi dan varian"
 description: Ikhtisar fitur kamus dinamis Intlayer, koleksi dan varian, untuk membangun konten i18n yang fleksibel dan digerakkan saat runtime.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Rilis fitur kamus dinamis"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Menambahkan optimasi build dan perilaku pemuatan"
   - version: 9.1.0
     date: 2026-06-26
     changes: "Menggabungkan record dinamis ke dalam varian, `variant` kini menerima string atau objek"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Rilis fitur kamus dinamis"
 author: aymericzip
 ---
 

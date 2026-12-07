@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-03
+updatedAt: 2026-12-07
 priority: 8
 title: "מילונים דינמיים: קולקציות ו-Variants"
 description: "סקירה של תכונות המילונים הדינמיים של Intlayer, קולקציות ו-variants, לבניית תוכן i18n גמיש המונע בזמן ריצה."
@@ -16,12 +16,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "שחרור תכונת המילונים הדינמיים"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "הוספת אופטימיזציית build והתנהגות טעינה"
   - version: 9.1.0
     date: 2026-06-26
     changes: "מיזוג רשומות דינמיות לתוך variants, כעת `variant` מקבל מחרוזת או אובייקט"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "שחרור תכונת המילונים הדינמיים"
 author: aymericzip
 ---
 

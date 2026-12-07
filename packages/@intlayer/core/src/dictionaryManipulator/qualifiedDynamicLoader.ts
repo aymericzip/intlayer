@@ -35,12 +35,34 @@ const METADATA_INDEX_CACHE_SEGMENT = '#metadata';
 export type DynamicDictionaryLoader = () => Promise<Dictionary>;
 
 /**
+ * Nested tree of per-entry values: one nesting level per declared dimension
+ * (in canonical order), leaves are `Leaf`.
+ */
+export type QualifiedLeafTree<Leaf> = {
+  [segment: string]: QualifiedLeafTree<Leaf> | Leaf;
+};
+
+/**
+ * Shape of a qualified loader map, whatever its leaves hold: loaders in a
+ * generated entry point, chunk URLs in the table a server render announces.
+ */
+export type QualifiedLeafMap<Leaf> = {
+  [QUALIFIER_DYNAMIC_TYPES_KEY]: DictionaryQualifierType[];
+  /** Per-locale metadata index (absent in older builds). */
+  [QUALIFIER_DYNAMIC_METADATA_KEY]?: Record<string, Leaf>;
+  [locale: string]:
+    | QualifiedLeafTree<Leaf>
+    | DictionaryQualifierType[]
+    | Record<string, Leaf>
+    | undefined;
+};
+
+/**
  * Nested tree of chunk loaders: one nesting level per declared dimension (in
  * canonical order), leaves are loaders.
  */
-export type QualifiedDynamicLoaderTree = {
-  [segment: string]: QualifiedDynamicLoaderTree | DynamicDictionaryLoader;
-};
+export type QualifiedDynamicLoaderTree =
+  QualifiedLeafTree<DynamicDictionaryLoader>;
 
 /**
  * Default export shape of a generated dynamic entry point for a qualified key.
@@ -54,16 +76,8 @@ export type QualifiedDynamicLoaderTree = {
  * }
  * ```
  */
-export type QualifiedDynamicLoaderMap = {
-  [QUALIFIER_DYNAMIC_TYPES_KEY]: DictionaryQualifierType[];
-  /** Per-locale loaders of the metadata index (absent in older builds). */
-  [QUALIFIER_DYNAMIC_METADATA_KEY]?: Record<string, DynamicDictionaryLoader>;
-  [locale: string]:
-    | QualifiedDynamicLoaderTree
-    | DictionaryQualifierType[]
-    | Record<string, DynamicDictionaryLoader>
-    | undefined;
-};
+export type QualifiedDynamicLoaderMap =
+  QualifiedLeafMap<DynamicDictionaryLoader>;
 
 /**
  * Type guard discriminating a qualified dynamic loader map (collections /
@@ -96,83 +110,84 @@ export type CollectedChunks = {
   readsMetadataIndex?: boolean;
 };
 
+/** The leaves a read targets in a {@link QualifiedLeafMap}. */
+export type CollectedLeaves<Leaf> = {
+  /** True when the `item` axis is open (collection result → array). */
+  itemAxisOpen: boolean;
+  /** True when a required coordinate is absent (result → [] or null). */
+  missed: boolean;
+  /** Targeted leaves, with their entry segments (in collection order). */
+  leaves: { segments: string[]; leaf: Leaf }[];
+  /** True when the single leaf is the metadata index, not entry leaves. */
+  readsMetadataIndex?: boolean;
+};
+
 /**
- * Walks the loader tree following the selector and collects the chunk loaders
- * it targets.
+ * Walks a qualified map following the selector and collects the leaves it
+ * targets.
  *
  * Walks one dimension at a time (canonical order `variant → item`): `variant`
  * descends by the serialized id, falling back to `default` when the selected
- * variant has no chunk of its own, and `item` either narrows to the selected
- * index or — when no item is given — expands into every sibling chunk (the
+ * variant has no entry of its own, and `item` either narrows to the selected
+ * index or — when no item is given — expands into every sibling entry (the
  * collection axis). Semantics mirror `resolveQualifiedDictionary` so dynamic
  * and static modes behave alike.
  */
-export const collectQualifiedChunks = (
-  loaderMap: QualifiedDynamicLoaderMap,
-  key: string,
+export const collectQualifiedLeaves = <Leaf>(
+  leafMap: QualifiedLeafMap<Leaf>,
   locale: string,
   selector: DictionarySelector | undefined
-): CollectedChunks => {
-  const qualifierTypes = loaderMap[QUALIFIER_DYNAMIC_TYPES_KEY];
-  const localeTree = loaderMap[locale] as
-    | QualifiedDynamicLoaderTree
-    | undefined;
+): CollectedLeaves<Leaf> => {
+  const qualifierTypes = leafMap[QUALIFIER_DYNAMIC_TYPES_KEY];
+  const localeTree = leafMap[locale] as QualifiedLeafTree<Leaf> | undefined;
 
   const itemAxisOpen =
     qualifierTypes.includes('item') && selector?.item === undefined;
 
   // Listing a collection's metadata reads the per-locale index instead of
-  // every entry chunk. A pinned entry keeps loading its own chunk, which
-  // carries its metadata and is usually loaded for its content anyway.
-  const metadataIndexLoader =
+  // every entry. A pinned entry keeps reading its own leaf, which carries its
+  // metadata and is usually loaded for its content anyway.
+  const metadataIndexLeaf =
     selector?.metadataOnly && itemAxisOpen
-      ? loaderMap[QUALIFIER_DYNAMIC_METADATA_KEY]?.[locale]
+      ? leafMap[QUALIFIER_DYNAMIC_METADATA_KEY]?.[locale]
       : undefined;
 
-  if (metadataIndexLoader) {
+  if (metadataIndexLeaf !== undefined) {
     return {
       itemAxisOpen,
       missed: false,
       readsMetadataIndex: true,
-      chunks: [
-        {
-          cacheKey: `${key}.${locale}.${METADATA_INDEX_CACHE_SEGMENT}`,
-          loader: metadataIndexLoader,
-        },
-      ],
+      leaves: [{ segments: [], leaf: metadataIndexLeaf }],
     };
   }
 
-  if (!localeTree) return { itemAxisOpen, missed: true, chunks: [] };
+  if (!localeTree) return { itemAxisOpen, missed: true, leaves: [] };
 
-  const chunks: CollectedChunk[] = [];
+  const leaves: CollectedLeaves<Leaf>['leaves'] = [];
 
   const walk = (
-    node: QualifiedDynamicLoaderTree | DynamicDictionaryLoader,
+    node: QualifiedLeafTree<Leaf> | Leaf,
     dimensions: DictionaryQualifierType[],
     segments: string[]
   ): boolean => {
     if (dimensions.length === 0) {
-      chunks.push({
-        cacheKey: `${key}.${locale}.${segments.join(COMPOSITE_ID_SEPARATOR)}`,
-        loader: node as DynamicDictionaryLoader,
-      });
+      leaves.push({ segments, leaf: node as Leaf });
       return true;
     }
 
     const [dimension, ...rest] = dimensions;
-    const tree = node as QualifiedDynamicLoaderTree;
+    const tree = node as QualifiedLeafTree<Leaf>;
 
     if (dimension === 'item' && selector?.item === undefined) {
-      // Open collection axis: fan out into every sibling chunk, ordered.
+      // Open collection axis: fan out into every sibling entry, ordered.
       for (const segment of Object.keys(tree).sort(compareItemSegments)) {
         walk(tree[segment]!, rest, [...segments, segment]);
       }
       return true;
     }
 
-    // A pinned item descends by its serialized id. A variant with no chunk of
-    // its own falls back to the `default` chunk, so only the entries that
+    // A pinned item descends by its serialized id. A variant with no entry of
+    // its own falls back to the `default` entry, so only the entries that
     // actually differ need to be emitted.
     const segment =
       dimension === 'item' && selector?.item !== undefined
@@ -183,14 +198,41 @@ export const collectQualifiedChunks = (
           );
 
     const child = tree[segment];
-    if (!child) return false;
+    if (child === undefined) return false;
 
     return walk(child, rest, [...segments, segment]);
   };
 
   const found = walk(localeTree, qualifierTypes, []);
 
-  return { itemAxisOpen, missed: !found, chunks };
+  return { itemAxisOpen, missed: !found, leaves };
+};
+
+/**
+ * Walks the loader tree following the selector and collects the chunk loaders
+ * it targets (see {@link collectQualifiedLeaves}).
+ */
+export const collectQualifiedChunks = (
+  loaderMap: QualifiedDynamicLoaderMap,
+  key: string,
+  locale: string,
+  selector: DictionarySelector | undefined
+): CollectedChunks => {
+  const { leaves, ...collected } = collectQualifiedLeaves(
+    loaderMap,
+    locale,
+    selector
+  );
+
+  return {
+    ...collected,
+    chunks: leaves.map(({ segments, leaf }) => ({
+      cacheKey: collected.readsMetadataIndex
+        ? `${key}.${locale}.${METADATA_INDEX_CACHE_SEGMENT}`
+        : `${key}.${locale}.${segments.join(COMPOSITE_ID_SEPARATOR)}`,
+      loader: leaf,
+    })),
+  };
 };
 
 /**

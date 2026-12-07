@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Dinamik sözlükler: koleksiyonlar ve varyantlar"
 description: Intlayer'in dinamik sözlük özelliklerine, koleksiyonlar ve varyantlar, genel bakış; esnek, çalışma zamanında yönlendirilen i18n içeriği oluşturmak için.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Dinamik sözlükler özelliğinin yayımlanması"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Build optimizasyonu ve yükleme davranışı eklendi"
   - version: 9.1.0
     date: 2026-06-26
     changes: "Dinamik kayıtlar varyantlara birleştirildi, `variant` artık bir dize veya nesne kabul ediyor"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Dinamik sözlükler özelliğinin yayımlanması"
 author: aymericzip
 ---
 

@@ -239,6 +239,11 @@ export const addDynamicEntryPreload = (
  * it only to the browser bundle of such a framework, never to a `React.lazy`
  * based router, where a late module strands the boundary (see the preamble).
  *
+ * A qualified entry point (collection, variant) awaits nothing, since its
+ * chunk depends on the call-site selector, but still calls the runtime: it is
+ * what reads the chunks the server streamed with the HTML. A bare import would
+ * be dropped, the runtime's package being free of side effects.
+ *
  * @param code - Source of the generated `<key>.mjs` entry point.
  * @param runtimeSpecifier - Specifier of the runtime, as the importer resolves it.
  * @param key - Dictionary key of the entry point.
@@ -249,20 +254,19 @@ export const addDynamicEntryAwait = (
   runtimeSpecifier: string,
   key: string
 ): PreloadTransformResult => {
-  // Qualified entry points need the call-site selector to pick their chunk.
-  if (code.includes(QUALIFIER_DYNAMIC_TYPES_KEY)) {
-    return { skipped: 'qualified' };
-  }
-
   if (!code.includes(`const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} =`)) {
     return { skipped: 'unrecognized-shape' };
   }
+
+  const awaitKeyword = code.includes(QUALIFIER_DYNAMIC_TYPES_KEY)
+    ? ''
+    : 'await ';
 
   return {
     code: [
       `import { awaitDynamicEntry as __intlayerAwaitDynamicEntry } from ${JSON.stringify(runtimeSpecifier)};`,
       code,
-      `await __intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, ${JSON.stringify(key)});`,
+      `${awaitKeyword}__intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, ${JSON.stringify(key)});`,
       '',
     ].join('\n'),
   };

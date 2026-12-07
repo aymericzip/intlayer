@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Varyantlar: A/B testleri ve alternatif içerik"
 description: "Intlayer varyantlarıyla adlandırılmış içerik alternatifleri tanımlayın; A/B testleri, sezonluk banner'lar, feature flag'ler veya kullanıcıya özel metinler için."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Varyantlar özelliğinin yayımlanması"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` artık bir dize veya bir nesne kabul ediyor, önceki `meta` / dinamik kayıtlar nesne varyantları olarak bildiriliyor"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Bir varyant yalnızca geçersiz kıldığı anahtarları bildirir; bildirilmemiş varyantlar varsayılan girdiye geri döner"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Varyantların chunk paylaşımı ve sunucuda render edilen yüklemesi belgelendi"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Sağlayıcılar ortam düzeyinde bir `variant` prop'u kabul eder; seçiciler sıralı bir tercih zinciri kabul eder"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Bir varyant yalnızca geçersiz kıldığı anahtarları bildirir; bildirilmemiş varyantlar varsayılan girdiye geri döner"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` artık bir dize veya bir nesne kabul ediyor, önceki `meta` / dinamik kayıtlar nesne varyantları olarak bildiriliyor"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Varyantlar özelliğinin yayımlanması"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-`static`, `dynamic` ve `fetch` modlarıyla ilgili ayrıntılar için [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bölümüne bakın.
+`dynamic` modunda her varyant, her yerel ayar için kendi chunk'ında gönderilir; aynı içeriğe sahip varyantlar (örneğin `variant: ["school1", "school2"]`) tek bir chunk paylaşır. Anahtarın tanımlamadığı bir varyant, anahtarın `default` chunk'ını yükler. Sunucuda render edilen bir sayfada, sayfanın okuduğu varyantlar sayfayla birlikte gelir, bkz. [yükleme optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/load_optimization.md).
 
-- [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
+`static`, `dynamic` ve `fetch` modlarıyla ilgili ayrıntılar için [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bölümüne bakın.
 
 ## Tipik kullanım örnekleri
 

@@ -2,6 +2,7 @@ import { transformSync } from '@babel/core';
 import { describe, expect, it } from 'vitest';
 import {
   buildNestedRenameMapFromContent,
+  buildNestedRenameMapFromDictionary,
   generateShortFieldName,
   getNestedRenameEntryAtPath,
   makeFieldRenameBabelPlugin,
@@ -166,6 +167,69 @@ describe('buildNestedRenameMapFromContent', () => {
     expect(map.has('nodeType')).toBe(false);
     expect(map.has('title')).toBe(false);
     expect(map.size).toBe(0);
+  });
+});
+
+// ── buildNestedRenameMapFromDictionary ────────────────────────────────────────
+
+describe('buildNestedRenameMapFromDictionary', () => {
+  const translation = (value: Record<string, unknown>) => ({
+    nodeType: 'translation',
+    translation: { en: value },
+  });
+
+  it('builds the map of a plain dictionary from its content', () => {
+    const renameMap = buildNestedRenameMapFromDictionary({
+      key: 'home',
+      content: translation({ title: 'Title', description: 'Description' }),
+    });
+
+    expect(renameMap?.get('description')?.shortName).toBe('a');
+    expect(renameMap?.get('title')?.shortName).toBe('b');
+  });
+
+  it('covers the fields of every entry of a variant group', () => {
+    const renameMap = buildNestedRenameMapFromDictionary({
+      key: 'hero',
+      qualifierTypes: ['variant'],
+      content: {
+        default: translation({ headline: 'Default', cta: 'Start' }),
+        promo: translation({ headline: 'Promo', badge: { label: 'New' } }),
+      },
+    });
+
+    // Never the entry ids, which a read never exposes
+    expect(renameMap?.has('default')).toBe(false);
+    expect(renameMap?.has('promo')).toBe(false);
+
+    // Sorted union of the entry fields: badge → a, cta → b, headline → c
+    expect(renameMap?.get('badge')?.shortName).toBe('a');
+    expect(renameMap?.get('badge')?.children.get('label')?.shortName).toBe('a');
+    expect(renameMap?.get('cta')?.shortName).toBe('b');
+    expect(renameMap?.get('headline')?.shortName).toBe('c');
+  });
+
+  it('keeps the field names of a collection, read as an array', () => {
+    expect(
+      buildNestedRenameMapFromDictionary({
+        key: 'faq',
+        qualifierTypes: ['item'],
+        content: { '1': translation({ question: 'Q1' }) },
+      })
+    ).toBeNull();
+
+    expect(
+      buildNestedRenameMapFromDictionary({
+        key: 'faq',
+        qualifierTypes: ['variant', 'item'],
+        content: { 'promo~1': translation({ question: 'Q1' }) },
+      })
+    ).toBeNull();
+  });
+
+  it('returns null without content', () => {
+    expect(buildNestedRenameMapFromDictionary(null)).toBeNull();
+    expect(buildNestedRenameMapFromDictionary({ key: 'empty' })).toBeNull();
   });
 });
 
@@ -796,6 +860,33 @@ describe('makeFieldRenameBabelPlugin', () => {
       // Component B: footer → 'a'
       expect(outputB).toContain('content.a');
       expect(outputB).not.toMatch(/content\.footer\b/);
+    });
+  });
+
+  describe('variant reads', () => {
+    it('renames the fields read through a variant selector, not the selector', () => {
+      const renameMap = buildNestedRenameMapFromDictionary({
+        key: 'hero',
+        qualifierTypes: ['variant'],
+        content: {
+          default: { cta: 'Start', headline: 'Default' },
+          promo: { headline: 'Promo' },
+        },
+      });
+      const ctx = makeContext(new Map([['hero', renameMap!]]));
+      const code = `
+        import { useIntlayer } from 'react-intlayer';
+        export const Hero = () => {
+          const hero = useIntlayer('hero', { variant: 'promo' });
+          return [hero.headline, hero.cta];
+        };
+      `;
+      const output = rename(code, ctx);
+
+      // cta → a, headline → b
+      expect(output).toContain('hero.b');
+      expect(output).toContain('hero.a');
+      expect(output).toContain("variant: 'promo'");
     });
   });
 });

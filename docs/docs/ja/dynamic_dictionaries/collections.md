@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "コレクション：位置またはIDで選べるローカライズ済みリスト"
 description: "Intlayerでアイテムごとに1つのコンテンツファイルからローカライズ済みリストを構築します。FAQ、ブログ記事、データベースのレコードを位置またはIDで選択し、一覧ページ用のメタデータも扱えます。"
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "コレクションのサーバーレンダリング時の読み込みとフィールドの purge を記載"
   - version: 9.9.0
     date: 2026-11-24
     changes: "アイテムの `metadata`、`metadataOnly` セレクター、文字列のアイテムIDを追加"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Варіанти: A/B-тести та альтернативний контент"
 description: "Оголошуйте іменовані альтернативи контенту варіантами Intlayer для A/B-тестів, сезонних банерів, feature flags чи текстів під користувача."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Випуск функції варіантів"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` тепер приймає рядок або об'єкт, колишні `meta` / динамічні записи оголошуються як об'єктні варіанти"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Варіант оголошує лише ключі, які він перевизначає; неоголошені варіанти повертаються до запису за замовчуванням"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Описано спільні чанки та завантаження варіантів під час серверного рендерингу"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Провайдери приймають зовнішній проп `variant`; селектори приймають упорядкований ланцюжок переваг"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Варіант оголошує лише ключі, які він перевизначає; неоголошені варіанти повертаються до запису за замовчуванням"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` тепер приймає рядок або об'єкт, колишні `meta` / динамічні записи оголошуються як об'єктні варіанти"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Випуск функції варіантів"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) для деталей про режими `static`, `dynamic` і `fetch`.
+У режимі `dynamic` кожен варіант постачається окремим чанком для кожної локалі, а варіанти з однаковим вмістом (наприклад, `variant: ["school1", "school2"]`) використовують один спільний. Варіант, який ключ не оголошує, завантажує чанк `default` цього ключа. На сторінці, відрендереній на сервері, прочитані нею варіанти надходять разом із нею, див. [оптимізацію завантаження](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/load_optimization.md).
 
-- [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
+Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) для деталей про режими `static`, `dynamic` і `fetch`.
 
 ## Типові сценарії використання
 

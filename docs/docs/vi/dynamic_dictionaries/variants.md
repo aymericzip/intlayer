@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Biến thể: A/B test và nội dung thay thế"
 description: "Khai báo các lựa chọn nội dung có tên bằng biến thể Intlayer cho A/B test, banner theo mùa, feature flag hoặc văn bản theo người dùng."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Phát hành tính năng biến thể"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` hiện chấp nhận một chuỗi hoặc một đối tượng, trước đây `meta` / bản ghi động được khai báo là biến thể đối tượng"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Biến thể chỉ khai báo các khóa mà nó ghi đè; các biến thể không được khai báo sẽ quay lại mục mặc định"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Bổ sung tài liệu về chia sẻ chunk và tải khi render phía server của biến thể"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Provider chấp nhận prop `variant` bao trùm; bộ chọn chấp nhận chuỗi ưu tiên có thứ tự"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Biến thể chỉ khai báo các khóa mà nó ghi đè; các biến thể không được khai báo sẽ quay lại mục mặc định"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` hiện chấp nhận một chuỗi hoặc một đối tượng, trước đây `meta` / bản ghi động được khai báo là biến thể đối tượng"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Phát hành tính năng biến thể"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) để biết chi tiết về các chế độ `static`, `dynamic` và `fetch`.
+Ở chế độ `dynamic`, mỗi biến thể được phân phối thành chunk riêng cho từng locale, và các biến thể có cùng nội dung (như `variant: ["school1", "school2"]`) dùng chung một chunk. Biến thể mà key không khai báo sẽ tải chunk `default` của key đó. Trên trang được render phía server, các biến thể mà trang đã đọc sẽ đến cùng trang, xem [tối ưu tải](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/load_optimization.md).
 
-- [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
+Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) để biết chi tiết về các chế độ `static`, `dynamic` và `fetch`.
 
 ## Các trường hợp sử dụng điển hình
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Variantes: tests A/B y contenido alternativo"
 description: "Declara alternativas de contenido con nombre con las variantes de Intlayer para tests A/B, banners de temporada, feature flags o textos por usuario."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Lanzamiento de la función de variantes"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` ahora acepta una cadena o un objeto, los antiguos `meta` / registros dinámicos se declaran como variantes de objeto"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Una variante declara solo las claves que anula; las variantes no declaradas recurren a la entrada por defecto"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Documentar los chunks compartidos y la carga renderizada en el servidor de las variantes"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Los proveedores aceptan una prop `variant` ambiental; los selectores aceptan una cadena de preferencia ordenada"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Una variante declara solo las claves que anula; las variantes no declaradas recurren a la entrada por defecto"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` ahora acepta una cadena o un objeto, los antiguos `meta` / registros dinámicos se declaran como variantes de objeto"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Lanzamiento de la función de variantes"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Consulte [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) para detalles sobre los modos `static`, `dynamic` y `fetch`.
+En modo `dynamic`, cada variante se distribuye en su propio chunk por locale, y las variantes con el mismo contenido (como `variant: ["school1", "school2"]`) comparten uno. Una variante que la clave no declara carga su chunk `default`. En una página renderizada en el servidor, las variantes que lee la página llegan con ella, consulta [optimización de carga](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/load_optimization.md).
 
-- [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
+Consulte [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) para detalles sobre los modos `static`, `dynamic` y `fetch`.
 
 ## Casos de uso típicos
 

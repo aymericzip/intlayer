@@ -1,27 +1,31 @@
 import { decode } from '@jridgewell/sourcemap-codec';
 import MagicString from 'magic-string';
-import { parseAst } from 'vite';
+import { parseSync } from 'vite';
 import { describe, expect, it } from 'vitest';
 import {
   applyTextEdits,
   collectFacadeRedirectEdits,
   type DictionaryFacadeRedirect,
+  type FacadeCandidateChunk,
   readDictionaryFacade,
   shiftSourceMapMappings,
 } from './dictionaryFacades';
+
+/** Parses a JavaScript module into its ESTree `Program`. */
+const parseProgram = (code: string) => parseSync('module.js', code).program;
 
 const DYNAMIC_DIR = '/app/.intlayer/dynamic_dictionary';
 const isDictionaryModule = (moduleId: string) =>
   moduleId.startsWith(`${DYNAMIC_DIR}/json/`);
 
-const facadeChunk = {
+const facadeChunk: FacadeCandidateChunk = {
   fileName: 'assets/en-a1.js',
   moduleIds: [],
   facadeModuleId: `${DYNAMIC_DIR}/json/header/en.json`,
 };
 
 const read = (code: string, chunk = facadeChunk) =>
-  readDictionaryFacade(chunk, parseAst(code), isDictionaryModule);
+  readDictionaryFacade(chunk, parseProgram(code), isDictionaryModule);
 
 describe('readDictionaryFacade', () => {
   it('reads a direct re-export', () => {
@@ -103,7 +107,7 @@ const redirect = (code: string, importerFileName = 'assets/Page.js') =>
       code,
       importerFileName,
       redirects,
-      parseAst(code)
+      parseProgram(code)
     )
   );
 
@@ -155,7 +159,7 @@ describe('shiftSourceMapMappings', () => {
       code,
       'assets/Page.js',
       redirects,
-      parseAst(code)
+      parseProgram(code)
     );
 
     const editedCode = applyTextEdits(code, edits);

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Koleksiyonlar: konuma veya ID'ye göre yerelleştirilmiş listeler"
 description: "Intlayer'da öğe başına bir içerik dosyasıyla yerelleştirilmiş listeler oluşturun: SSS, blog yazıları veya veritabanı kayıtları, konuma veya ID'ye göre seçilir ve liste sayfaları için meta verilerle gelir."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Koleksiyonların sunucuda render edilen yüklemesi ve alan purge'ü belgelendi"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Öğe `metadata` alanı, `metadataOnly` seçicisi ve string öğe ID'leri eklendi"

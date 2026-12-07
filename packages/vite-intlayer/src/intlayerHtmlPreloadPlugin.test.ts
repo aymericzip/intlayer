@@ -4,7 +4,7 @@ import {
   type HtmlTagDescriptor,
   type IndexHtmlTransformContext,
   type Plugin,
-  parseAst,
+  parseSync,
 } from 'vite';
 import { describe, expect, it } from 'vitest';
 import {
@@ -17,6 +17,9 @@ import {
   type StartupBundle,
   type StartupChunk,
 } from './intlayerHtmlPreloadPlugin';
+
+/** Parses a JavaScript module into its ESTree `Program`. */
+const parseProgram = (code: string) => parseSync('module.js', code).program;
 
 const DYNAMIC_DIR = '/app/.intlayer/dynamic_dictionary';
 
@@ -183,7 +186,7 @@ const CHUNKS = { en: ['assets/en.js'], fr: ['assets/fr.js'], de: [] };
 
 describe('findEagerDynamicImports', () => {
   const find = (code: string): string[] =>
-    findEagerDynamicImports(parseAst(code));
+    findEagerDynamicImports(parseProgram(code));
 
   it('keeps top-level imports evaluated with the module', () => {
     expect(

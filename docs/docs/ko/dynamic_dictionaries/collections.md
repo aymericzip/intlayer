@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "컬렉션: 위치 또는 ID로 선택하는 현지화 목록"
 description: "Intlayer에서 항목마다 하나의 콘텐츠 파일로 현지화된 목록을 만드세요. FAQ, 블로그 글, 데이터베이스 레코드를 위치나 ID로 선택하고, 목록 페이지용 메타데이터도 함께 사용할 수 있습니다."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "컬렉션의 서버 렌더링 로딩과 필드 purge 문서화"
   - version: 9.9.0
     date: 2026-11-24
     changes: "항목 `metadata`, `metadataOnly` 선택자, 문자열 항목 ID 추가"

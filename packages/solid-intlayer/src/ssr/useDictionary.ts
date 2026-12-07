@@ -54,11 +54,14 @@ export const useDictionary = <
 
   trackAsyncValue(serverValue);
 
+  const context = useContext(IntlayerClientContext);
+
   addServerHeadModulePreloads((render) =>
     getClientDictionaryChunkUrls({
       dictionaryKey: dictionary.key,
       localeOrSelector,
-      contextLocale: useContext(IntlayerClientContext)?.locale?.(),
+      contextLocale: context?.locale?.(),
+      contextVariant: context?.variant?.(),
       render,
     })
   );

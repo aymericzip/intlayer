@@ -1,5 +1,13 @@
-import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
+import { posix } from 'node:path';
+import {
+  DYNAMIC_DICTIONARIES_JSON_SUBDIR,
+  QUALIFIER_DYNAMIC_TYPES_KEY,
+} from '@intlayer/config/defaultValues';
 import { normalizePath } from '@intlayer/config/utils';
+import type {
+  QualifiedLeafMap,
+  QualifiedLeafTree,
+} from '@intlayer/core/dictionaryManipulator';
 
 /** Specifier application modules import the preload runtime from. */
 export const DICTIONARY_PRELOAD_RUNTIME_ID = 'virtual:intlayer/await-preloads';
@@ -79,25 +87,32 @@ export const getPreloadedKeysInChunk = (
     return preloadedKeys.has(key) ? [key] : [];
   });
 
-/** A plain dictionary's per-locale JSON module, with the chunk holding it. */
-type PlainDictionaryJson = { key: string; locale: string; chunk: BundleChunk };
+/**
+ * A per-locale JSON module of a dynamic dictionary, with the chunk holding it.
+ * `segments` follow the key: `[locale.json]` for a plain dictionary (and for a
+ * collection's metadata index), `[…entry segments, locale.json]` for an entry
+ * of a collection or a variant.
+ */
+type DictionaryJsonModule = {
+  key: string;
+  segments: string[];
+  chunk: BundleChunk;
+};
 
 /**
- * Lists the plain `<key>/<locale>.json` modules of the dynamic dictionaries
- * in a bundle. Qualified ones (`<key>/<dimension>/…`) are left out: their
- * entries load one at a time, so nothing fetches them up front. A facade
- * holds no module: `intlayerChunk` points its imports at the chunk holding
- * the dictionary, which is listed through its own modules.
+ * Lists the `json/<key>/…/<locale>.json` modules of the dynamic dictionaries
+ * in a bundle. A facade holds no module: `intlayerChunk` points its imports at
+ * the chunk holding the dictionary, which is listed through its own modules.
  *
  * @param chunks - Output chunks keyed by file name.
  * @param dynamicDictionariesDir - Dictionaries root (any separator).
  */
-const findPlainDictionaryJsonModules = (
+const findDictionaryJsonModules = (
   chunks: Readonly<Record<string, unknown>>,
   dynamicDictionariesDir: string
-): PlainDictionaryJson[] => {
+): DictionaryJsonModule[] => {
   const jsonRoot = `${normalizePath(dynamicDictionariesDir)}/${DYNAMIC_DICTIONARIES_JSON_SUBDIR}/`;
-  const modules: PlainDictionaryJson[] = [];
+  const modules: DictionaryJsonModule[] = [];
 
   for (const chunk of Object.values(chunks)) {
     if (!isBundleChunk(chunk)) continue;
@@ -108,16 +123,42 @@ const findPlainDictionaryJsonModules = (
         continue;
       }
 
-      const segments = posixId.slice(jsonRoot.length).split('/');
-      if (segments.length !== 2) continue;
+      const [key, ...segments] = posixId.slice(jsonRoot.length).split('/');
+      if (!key || segments.length === 0) continue;
 
-      const [key, fileName] = segments as [string, string];
-      modules.push({ key, locale: fileName.slice(0, -'.json'.length), chunk });
+      modules.push({ key, segments, chunk });
     }
   }
 
   return modules;
 };
+
+/** A plain dictionary's per-locale JSON module, with the chunk holding it. */
+type PlainDictionaryJson = { key: string; locale: string; chunk: BundleChunk };
+
+/** Keys of the collections and variants (`<key>/<dimension>/…`) listed. */
+const getQualifiedKeys = (modules: DictionaryJsonModule[]): Set<string> =>
+  new Set(
+    modules.filter(({ segments }) => segments.length > 1).map(({ key }) => key)
+  );
+
+/**
+ * Keeps the plain `<key>/<locale>.json` modules. Qualified ones
+ * (`<key>/<dimension>/…`) are left out, so are their metadata indexes, read
+ * only for `metadataOnly` listings.
+ *
+ * @param modules - From {@link findDictionaryJsonModules}.
+ * @param qualifiedKeys - From {@link getQualifiedKeys}.
+ */
+const selectPlainDictionaryJsonModules = (
+  modules: DictionaryJsonModule[],
+  qualifiedKeys: ReadonlySet<string>
+): PlainDictionaryJson[] =>
+  modules.flatMap(({ key, segments, chunk }) =>
+    segments.length === 1 && !qualifiedKeys.has(key)
+      ? [{ key, locale: segments[0]!.slice(0, -'.json'.length), chunk }]
+      : []
+  );
 
 /**
  * Lists, per locale, the chunks a preloaded dictionary entry point evaluated
@@ -163,9 +204,14 @@ export const collectDictionaryChunksByLocale = (params: {
 
   const chunksByLocale: DictionaryChunksByLocale = {};
 
-  for (const { key, locale, chunk } of findPlainDictionaryJsonModules(
+  const modules = findDictionaryJsonModules(
     chunks,
     params.dynamicDictionariesDir
+  );
+
+  for (const { key, locale, chunk } of selectPlainDictionaryJsonModules(
+    modules,
+    getQualifiedKeys(modules)
   )) {
     if (!evaluatedKeys.has(key)) continue;
 
@@ -182,41 +228,116 @@ export const collectDictionaryChunksByLocale = (params: {
   return chunksByLocale;
 };
 
-/** Browser URLs of the dynamic dictionary chunks, by key then locale. */
-export type DictionaryChunksByKey = Record<string, DictionaryChunksByLocale>;
+/**
+ * A collection's or a variant's entry point, each loader replaced by the
+ * specifier it imports (`./json/<key>/…/<locale>.json`).
+ */
+export type QualifiedEntrySpecifiers = QualifiedLeafMap<string>;
 
 /**
- * Lists, for every plain dynamic dictionary of a client bundle, the chunks the
- * browser loads to read it in each locale: the chunk holding the JSON, then
- * its static imports. Qualified dictionaries (`<key>/<dimension>/…`) are left
- * out: their entries load one at a time.
+ * Browser URLs of the dynamic dictionary chunks, by key: by locale for a
+ * plain dictionary, along its entry point's loader tree for a collection or a
+ * variant.
+ */
+export type DictionaryChunksByKey = Record<
+  string,
+  DictionaryChunksByLocale | QualifiedLeafMap<string[]>
+>;
+
+/** The chunk holding a dictionary JSON module, then its imports, as URLs. */
+const getChunkUrls = (chunk: BundleChunk, base: string): string[] =>
+  [...new Set([chunk.fileName, ...chunk.imports])]
+    .map((file) => `${base}${file}`)
+    .sort();
+
+/** Replaces every specifier of a loader tree, dropping the unresolved ones. */
+const mapSpecifierTree = (
+  tree: QualifiedLeafTree<string>,
+  getUrls: (specifier: string) => string[] | undefined
+): QualifiedLeafTree<string[]> => {
+  const mappedTree: QualifiedLeafTree<string[]> = {};
+
+  for (const [segment, child] of Object.entries(tree)) {
+    const mappedChild =
+      typeof child === 'string'
+        ? getUrls(child)
+        : mapSpecifierTree(child, getUrls);
+    if (mappedChild) mappedTree[segment] = mappedChild;
+  }
+
+  return mappedTree;
+};
+
+/**
+ * Lists, for every dynamic dictionary of a client bundle, the chunks the
+ * browser loads to read it: the chunk holding the JSON, then its static
+ * imports. A plain dictionary maps them per locale. A collection or a variant
+ * maps them along its entry point's loader tree (`readQualifiedEntry`), alias
+ * entries included, for the server to walk like the browser walks its
+ * loaders; it is left out when its entry point cannot be read.
  *
  * @param chunks - Output chunks keyed by file name.
  * @param dynamicDictionariesDir - Dictionaries root (any separator).
  * @param base - Public base the file names are prefixed with.
- * @returns Sorted URLs per key and locale.
+ * @param readQualifiedEntry - Reads a collection's or a variant's entry point.
+ * @returns Sorted URLs per key, then locale or entry.
  */
 export const collectDictionaryChunksByKey = (
   chunks: Readonly<Record<string, unknown>>,
   dynamicDictionariesDir: string,
-  base: string
+  base: string,
+  readQualifiedEntry: (
+    key: string
+  ) => QualifiedEntrySpecifiers | undefined = () => undefined
 ): DictionaryChunksByKey => {
   const chunksByKey: DictionaryChunksByKey = {};
+  const modules = findDictionaryJsonModules(chunks, dynamicDictionariesDir);
+  const qualifiedKeys = getQualifiedKeys(modules);
 
-  for (const { key, locale, chunk } of findPlainDictionaryJsonModules(
-    chunks,
-    dynamicDictionariesDir
+  for (const { key, locale, chunk } of selectPlainDictionaryJsonModules(
+    modules,
+    qualifiedKeys
   )) {
-    const urls = ((chunksByKey[key] ??= {})[locale] ??= []);
-
-    for (const file of [chunk.fileName, ...chunk.imports]) {
-      const url = `${base}${file}`;
-      if (!urls.includes(url)) urls.push(url);
-    }
+    const chunksByLocale = (chunksByKey[key] ??=
+      {}) as DictionaryChunksByLocale;
+    chunksByLocale[locale] = [
+      ...new Set([
+        ...(chunksByLocale[locale] ?? []),
+        ...getChunkUrls(chunk, base),
+      ]),
+    ].sort();
   }
 
-  for (const chunksByLocale of Object.values(chunksByKey)) {
-    for (const urls of Object.values(chunksByLocale)) urls.sort();
+  if (qualifiedKeys.size === 0) return chunksByKey;
+
+  const dictionariesRoot = normalizePath(dynamicDictionariesDir);
+  const chunkByModuleId = new Map(
+    modules.map(({ key, segments, chunk }) => [
+      [
+        dictionariesRoot,
+        DYNAMIC_DICTIONARIES_JSON_SUBDIR,
+        key,
+        ...segments,
+      ].join('/'),
+      chunk,
+    ])
+  );
+  const getUrls = (specifier: string): string[] | undefined => {
+    const chunk = chunkByModuleId.get(posix.join(dictionariesRoot, specifier));
+    return chunk ? getChunkUrls(chunk, base) : undefined;
+  };
+
+  for (const key of qualifiedKeys) {
+    const specifiers = readQualifiedEntry(key);
+    if (!specifiers) continue;
+
+    const { [QUALIFIER_DYNAMIC_TYPES_KEY]: qualifierTypes, ...trees } =
+      specifiers;
+
+    chunksByKey[key] = {
+      ...mapSpecifierTree(trees as QualifiedLeafTree<string>, getUrls),
+      [QUALIFIER_DYNAMIC_TYPES_KEY]: qualifierTypes,
+    } as QualifiedLeafMap<string[]>;
   }
 
   return chunksByKey;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Collection: danh sách đã bản địa hóa theo vị trí hoặc ID"
 description: "Xây dựng danh sách đã bản địa hóa trong Intlayer với một tệp nội dung cho mỗi mục: FAQ, bài viết blog hoặc bản ghi cơ sở dữ liệu, chọn theo vị trí hoặc ID, kèm metadata cho trang danh sách."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Bổ sung tài liệu về tải khi render phía server và purge field của bộ sưu tập"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Thêm `metadata` cho mục, bộ chọn `metadataOnly` và ID mục dạng chuỗi"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-10-08
+updatedAt: 2026-12-07
 priority: 8
 title: "变体：A/B 测试与替代内容"
 description: "使用 Intlayer 变体声明具名的替代内容，用于 A/B 测试、季节性横幅、功能开关或按用户定制的文案。"
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "变体功能发布"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` 现在接受字符串或对象，以前的 `meta` / 动态记录现在声明为对象变体"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "变体仅声明它覆盖的键；未声明的变体将回退到默认条目"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "补充变体的 chunk 共享与服务端渲染加载说明"
   - version: 9.1.2
     date: 2026-08-04
     changes: "提供者接受环境级 `variant` 属性；选择器接受有序的优先级链"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "变体仅声明它覆盖的键；未声明的变体将回退到默认条目"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` 现在接受字符串或对象，以前的 `meta` / 动态记录现在声明为对象变体"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "变体功能发布"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-有关 `static`、`dynamic` 和 `fetch` 模式的详细信息，请参阅[包优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+在 `dynamic` 模式下，每个变体在每个 locale 中都打包为独立的 chunk，内容相同的变体（例如 `variant: ["school1", "school2"]`）共用一个 chunk。键未声明的变体会加载该键的 `default` chunk。在服务端渲染的页面上，页面读取的变体会随页面一起到达，详见[加载优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/load_optimization.md)。
 
-- [包优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
+有关 `static`、`dynamic` 和 `fetch` 模式的详细信息，请参阅[包优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
 
 ## 典型用例
 

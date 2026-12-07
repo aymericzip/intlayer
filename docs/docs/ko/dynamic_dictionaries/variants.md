@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "변형: A/B 테스트와 대체 콘텐츠"
 description: "Intlayer 변형으로 이름 있는 대체 콘텐츠를 선언합니다. A/B 테스트, 시즌 배너, 기능 플래그, 사용자별 문구에 활용하세요."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "변형 기능 출시"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant`는 이제 문자열 또는 객체를 허용합니다. 이전의 `meta` / 동적 레코드는 객체 변형으로 선언됩니다"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "변형은 재정의하는 키만 선언합니다. 선언되지 않은 변형은 기본 항목으로 대체됩니다"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "변형의 청크 공유와 서버 렌더링 로딩 문서화"
   - version: 9.1.2
     date: 2026-08-04
     changes: "프로바이더가 앰비언트 `variant` 프로퍼티를 받고, 셀렉터가 순서가 있는 우선순위 체인을 받습니다"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "변형은 재정의하는 키만 선언합니다. 선언되지 않은 변형은 기본 항목으로 대체됩니다"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant`는 이제 문자열 또는 객체를 허용합니다. 이전의 `meta` / 동적 레코드는 객체 변형으로 선언됩니다"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "변형 기능 출시"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-`static`, `dynamic`, `fetch` 모드에 대한 자세한 내용은 [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
+`dynamic` 모드에서 각 변형은 로케일마다 자체 청크로 제공되며, 내용이 같은 변형(예: `variant: ["school1", "school2"]`)은 청크 하나를 공유합니다. 키가 선언하지 않은 변형은 해당 키의 `default` 청크를 로드합니다. 서버에서 렌더링된 페이지에서는 페이지가 읽은 변형이 페이지와 함께 도착합니다. [로딩 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/load_optimization.md)를 참고하세요.
 
-- [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
+`static`, `dynamic`, `fetch` 모드에 대한 자세한 내용은 [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
 
 ## 일반적인 사용 사례
 

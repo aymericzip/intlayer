@@ -36,13 +36,15 @@ export const useDictionary = <
   dictionary: T,
   localeOrSelector?: A
 ) => {
-  const { locale: contextLocale } = useContext(IntlayerClientContext) ?? {};
+  const { locale: contextLocale, variant: contextVariant } =
+    useContext(IntlayerClientContext) ?? {};
 
   if (preloadModule) {
     for (const url of getClientDictionaryChunkUrls({
       dictionaryKey: dictionary.key,
       localeOrSelector,
       contextLocale,
+      contextVariant,
     })) {
       preloadModule(url);
     }

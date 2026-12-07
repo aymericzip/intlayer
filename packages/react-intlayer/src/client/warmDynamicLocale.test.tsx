@@ -34,6 +34,7 @@ vi.mock('../editor/useEditedContentRenderer', () => ({
 }));
 
 import { useDictionaryDynamic } from './useDictionaryDynamic';
+import { setDynamicChunkSource } from './useLoadDynamic';
 
 type LocaleLoaders = Record<'en' | 'fr', () => Promise<Dictionary>>;
 
@@ -92,5 +93,34 @@ describe('warmDynamicLocale', () => {
     view.rerender(<Page locale="fr" />);
     await act(async () => {});
     expect(view.container.textContent).toBe('warm-first-frwarm-second-fr');
+  });
+  it('never reloads a chunk transferred with the HTML', async () => {
+    const transferredLoaders = createLoaders('warm-transferred');
+    const missedLoaders = createLoaders('warm-missed');
+    const TransferredReader = createReader(
+      'warm-transferred',
+      transferredLoaders
+    );
+    const MissedReader = createReader('warm-missed', missedLoaders);
+
+    setDynamicChunkSource((cacheKey) =>
+      cacheKey === 'warm-transferred.en'
+        ? { key: 'warm-transferred', content: { title: 'transferred-en' } }
+        : undefined
+    );
+
+    const view = render(<TransferredReader locale="en" />);
+    expect(view.container.textContent).toBe('transferred-en');
+
+    // The first miss warms every rendered dictionary of the locale
+    render(
+      <Suspense fallback="loading">
+        <MissedReader locale="en" />
+      </Suspense>
+    );
+    await act(async () => {});
+
+    expect(missedLoaders.en).toHaveBeenCalled();
+    expect(transferredLoaders.en).not.toHaveBeenCalled();
   });
 });

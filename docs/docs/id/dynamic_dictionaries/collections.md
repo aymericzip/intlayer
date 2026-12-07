@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Koleksi: daftar terlokalisasi berdasarkan posisi atau ID"
 description: "Bangun daftar terlokalisasi di Intlayer dengan satu file konten per item: FAQ, artikel blog, atau record database, dipilih berdasarkan posisi atau ID, dengan metadata untuk halaman daftar."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Dokumentasi pemuatan yang dirender server dan purge field koleksi"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Menambahkan `metadata` item, selektor `metadataOnly`, dan ID item berupa string"

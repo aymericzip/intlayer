@@ -4,10 +4,12 @@ import {
   analyzeFieldUsageInFile,
   buildUsageCheckRegex,
   type CallerDescriptor,
+  getCollectionDictionaryKeys,
   getDictionaryFieldNames,
   INTLAYER_USAGE_REGEX,
   optimizeSourceFile,
   type PruneContext,
+  preserveCollectionListReads,
   preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
   SOURCE_FILE_REGEX,
@@ -489,6 +491,13 @@ export const intlayerOptimize = async (
           preserveNestedDictionaryFields(
             pruneContext,
             getDictionaryBuildData().nestedDictionaryReferences
+          );
+
+          // A collection read as a list (`items.map(…)`) keeps every field:
+          // the item fields are read in callbacks the analysis does not follow.
+          preserveCollectionListReads(
+            pruneContext,
+            getCollectionDictionaryKeys(getDictionaryBuildData().dictionaries)
           );
 
           // A compat key its namespace lacks may be served by a fallback

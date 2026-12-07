@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Coleções: listas localizadas por posição ou ID"
 description: "Crie listas localizadas no Intlayer com um arquivo de conteúdo por item: FAQs, posts de blog ou registros de banco de dados, selecionados por posição ou ID, com metadados para páginas de listagem."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Documentar o carregamento renderizado no servidor e a purge de campos das coleções"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Adicionados os `metadata` de item, o seletor `metadataOnly` e IDs de item do tipo string"

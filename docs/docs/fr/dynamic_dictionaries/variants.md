@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Variantes : tests A/B et contenus alternatifs"
 description: "Déclarez des alternatives de contenu nommées avec les variantes Intlayer pour tests A/B, bannières saisonnières, feature flags ou textes par utilisateur."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Sortie de la fonctionnalité des variantes"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` accepte désormais une chaîne ou un objet, les anciens `meta` / enregistrements dynamiques se déclarent comme variantes objet"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Une variante déclare uniquement les clés qu'elle remplace ; les variantes non déclarées se rabattent sur l'entrée par défaut"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Documente le partage des chunks et le chargement côté serveur des variantes"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Les fournisseurs acceptent une prop `variant` ambiante ; les sélecteurs acceptent une chaîne de préférence ordonnée"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Une variante déclare uniquement les clés qu'elle remplace ; les variantes non déclarées se rabattent sur l'entrée par défaut"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` accepte désormais une chaîne ou un objet, les anciens `meta` / enregistrements dynamiques se déclarent comme variantes objet"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Sortie de la fonctionnalité des variantes"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Voir [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) pour les détails sur les modes `static`, `dynamic` et `fetch`.
+En mode `dynamic`, chaque variante est livrée dans son propre chunk par locale, et les variantes au contenu identique (comme `variant: ["school1", "school2"]`) en partagent un. Une variante que la clé ne déclare pas charge son chunk `default`. Sur une page rendue par le serveur, les variantes lues par la page arrivent avec elle, voir [optimisation du chargement](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/load_optimization.md).
 
-- [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md)
+Voir [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) pour les détails sur les modes `static`, `dynamic` et `fetch`.
 
 ## Cas d'usage typiques
 

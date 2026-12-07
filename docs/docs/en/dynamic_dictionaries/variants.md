@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Variants: A/B Tests and Alternative Content"
 description: "Declare named content alternatives with Intlayer variants for A/B tests, seasonal banners, feature flags or user-specific copy."
@@ -18,21 +18,24 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Document chunk sharing and server-rendered loading of variants"
   - version: 9.4.0
     date: 2026-08-22
     changes: "Update to Next.js >= 9.4.0 architecture"
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Release of the variants feature"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` now accepts a string or an object, the former `meta` / dynamic records are declared as object variants"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "A variant declares only the keys it overrides; undeclared variants fall back to the default entry"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Providers accept an ambient `variant` prop; selectors accept an ordered preference chain"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "A variant declares only the keys it overrides; undeclared variants fall back to the default entry"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` now accepts a string or an object, the former `meta` / dynamic records are declared as object variants"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Release of the variants feature"
 author: aymericzip
 ---
 
@@ -710,9 +713,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details on `static`, `dynamic`, and `fetch` modes.
+In `dynamic` mode, each variant ships as its own chunk per locale, and variants with equal content (such as `variant: ["school1", "school2"]`) share one. A variant the key does not declare loads its `default` chunk. On a server-rendered page, the variants the page read arrive with it, see [load optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/load_optimization.md).
 
-- [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
+See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details on `static`, `dynamic`, and `fetch` modes.
 
 ## Typical use-cases
 

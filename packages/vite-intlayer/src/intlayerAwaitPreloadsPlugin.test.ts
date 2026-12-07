@@ -1,5 +1,5 @@
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { parseAst, type Plugin } from 'vite';
+import { parseSync, type Plugin } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import type { BundleChunk } from './dictionaryChunks';
 import {
@@ -10,6 +10,9 @@ import {
   intlayerAwaitPreloads,
   wrapDynamicImports,
 } from './intlayerAwaitPreloadsPlugin';
+
+/** Parses a JavaScript module into its ESTree `Program`. */
+const parseProgram = (code: string) => parseSync('module.js', code).program;
 
 const dictionaries = vi.hoisted(() => ({
   current: {} as Record<string, { key: string; importMode?: string }>,
@@ -55,7 +58,7 @@ const transform = (
 
   return handler.call(
     {
-      parse: (source: string) => parseAst(source),
+      parse: (source: string) => parseProgram(source),
       resolve: async (specifier: string) => ({
         id: `/app/src/${specifier.replace('./', '')}.tsx`,
         external: false,
@@ -133,7 +136,7 @@ const createChunks = (): Record<string, BundleChunk> => {
 };
 
 const wrap = (code: string) =>
-  wrapDynamicImports(code, parseAst(code), '/app/src/router.ts')?.code;
+  wrapDynamicImports(code, parseProgram(code), '/app/src/router.ts')?.code;
 
 describe('wrapDynamicImports', () => {
   it('wraps each import() and imports the runtime', () => {

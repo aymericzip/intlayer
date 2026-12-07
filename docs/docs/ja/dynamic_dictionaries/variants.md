@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "バリアント：A/B テストと代替コンテンツ"
 description: "Intlayer のバリアントで名前付きの代替コンテンツを宣言。A/B テスト、季節のバナー、フィーチャーフラグ、ユーザーごとの文言に使えます。"
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "バリアント機能のリリース"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant`は文字列またはオブジェクトを受け付けるようになりました。以前の `meta` / 動的レコードはオブジェクトバリアントとして宣言されます"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "バリアントは上書きするキーのみを宣言します。宣言されていないバリアントはデフォルトのエントリにフォールバックします"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "バリアントのチャンク共有とサーバーレンダリング時の読み込みを記載"
   - version: 9.1.2
     date: 2026-08-04
     changes: "プロバイダーがアンビエントな `variant` プロパティを受け取り、セレクターが順序付きの優先チェーンを受け取れるようになりました"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "バリアントは上書きするキーのみを宣言します。宣言されていないバリアントはデフォルトのエントリにフォールバックします"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant`は文字列またはオブジェクトを受け付けるようになりました。以前の `meta` / 動的レコードはオブジェクトバリアントとして宣言されます"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "バリアント機能のリリース"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-`static`、`dynamic`、`fetch` モードの詳細については[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+`dynamic` モードでは、各バリアントがロケールごとに独自のチャンクとして配信され、内容が同じバリアント（`variant: ["school1", "school2"]` など）は 1 つのチャンクを共有します。キーが宣言していないバリアントは、そのキーの `default` チャンクを読み込みます。サーバーで描画されたページでは、ページが読んだバリアントがページと一緒に届きます。詳しくは[読み込みの最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/load_optimization.md)を参照してください。
 
-- [バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
+`static`、`dynamic`、`fetch` モードの詳細については[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
 
 ## 典型的なユースケース
 

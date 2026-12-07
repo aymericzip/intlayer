@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Collections: Localized Lists by Position or ID"
 description: "Build localized lists in Intlayer from one content file per item: FAQs, blog posts or database records, selected by position or ID, with metadata for list pages."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Document server-rendered loading and field purge of collections"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Add item `metadata`, the `metadataOnly` selector and string item ids"

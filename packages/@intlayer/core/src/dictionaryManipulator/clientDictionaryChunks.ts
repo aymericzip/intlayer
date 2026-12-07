@@ -1,10 +1,34 @@
 import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
+import type {
+  DictionarySelector,
+  ProviderVariantBase,
+} from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import {
+  parseDictionarySelector,
+  resolveDictionaryArgument,
+} from './qualifiedDictionary';
+import {
+  collectQualifiedLeaves,
+  isQualifiedDynamicLoaderMap,
+  type QualifiedLeafMap,
+} from './qualifiedDynamicLoader';
 
-/** Browser URLs of the dynamic dictionary chunks, by key then locale. */
+/** Browser URLs of a plain dynamic dictionary's chunks, by locale. */
+export type PlainClientDictionaryChunks = Record<string, readonly string[]>;
+
+/**
+ * Browser URLs of a collection's or a variant's chunks: its loader map, with
+ * the URLs of each entry's chunk in place of its loader.
+ */
+export type QualifiedClientDictionaryChunks = QualifiedLeafMap<
+  readonly string[]
+>;
+
+/** Browser URLs of the dynamic dictionary chunks, by key. */
 export type ClientDictionaryChunks = Record<
   string,
-  Record<string, readonly string[]>
+  PlainClientDictionaryChunks | QualifiedClientDictionaryChunks
 >;
 
 type ClientDictionaryChunksScope = typeof globalThis & {
@@ -19,6 +43,8 @@ export type ServerDictionaryRead = {
   localeOrSelector?: unknown;
   /** Locale of the provider, used when the call names none. */
   contextLocale?: LocalesValues;
+  /** Variant of the provider, used when the call names none. */
+  contextVariant?: ProviderVariantBase;
   /**
    * Prefix of the file names a client built with a relative base recorded
    * (Nuxt's `cdnURL` or `baseURL`). Defaults to `/`.
@@ -42,14 +68,35 @@ const returnedUrlsByRender = new WeakMap<object, Set<string>>();
 const isRootRelative = (url: string): boolean =>
   !url.startsWith('/') && !/^[a-z][a-z\d+.-]*:/i.test(url);
 
-/** The locale a read resolves to: the call's, else the provider's. */
-const getReadLocale = (
-  localeOrSelector: unknown,
-  contextLocale: LocalesValues | undefined
-): LocalesValues | undefined =>
-  (typeof localeOrSelector === 'object' && localeOrSelector !== null
-    ? (localeOrSelector as { locale?: LocalesValues }).locale
-    : (localeOrSelector as LocalesValues | undefined)) || contextLocale;
+/** Whether recorded chunks belong to a collection or a variant. */
+const isQualifiedClientDictionaryChunks = (
+  recordedChunks: ClientDictionaryChunks[string]
+): recordedChunks is QualifiedClientDictionaryChunks =>
+  isQualifiedDynamicLoaderMap(recordedChunks);
+
+/**
+ * URLs a client build recorded for one read: the locale's chunk of a plain
+ * dictionary, or the chunks of the entries a collection's or a variant's read
+ * targets, walked like the browser walks its loaders.
+ */
+const getRecordedUrls = (
+  recordedChunks: ClientDictionaryChunks[string],
+  locale: LocalesValues,
+  selector: DictionarySelector | undefined
+): readonly string[] => {
+  if (!isQualifiedClientDictionaryChunks(recordedChunks)) {
+    return recordedChunks[locale] ?? NO_URLS;
+  }
+
+  const { missed, leaves } = collectQualifiedLeaves<readonly string[]>(
+    recordedChunks,
+    locale,
+    selector
+  );
+  if (missed) return NO_URLS;
+
+  return [...new Set(leaves.flatMap(({ leaf }) => leaf))];
+};
 
 /**
  * Browser URLs of the chunks the client loads for a dictionary read during a
@@ -66,16 +113,30 @@ export const getClientDictionaryChunkUrls = ({
   dictionaryKey,
   localeOrSelector,
   contextLocale,
+  contextVariant,
   publicRoot = '/',
   render,
 }: ServerDictionaryRead): readonly string[] => {
-  const locale = getReadLocale(localeOrSelector, contextLocale);
+  const recordedChunks = (globalThis as ClientDictionaryChunksScope)[
+    CLIENT_DICTIONARY_CHUNKS_GLOBAL
+  ]?.[dictionaryKey];
+  if (!recordedChunks) return NO_URLS;
+
+  const { locale, selector } = parseDictionarySelector<LocalesValues>(
+    resolveDictionaryArgument({
+      localeOrSelector: localeOrSelector as
+        | LocalesValues
+        | DictionarySelector
+        | undefined,
+      contextLocale,
+      contextVariant,
+      dictionaryKey,
+    })
+  );
   if (!locale) return NO_URLS;
 
-  const recordedUrls = (globalThis as ClientDictionaryChunksScope)[
-    CLIENT_DICTIONARY_CHUNKS_GLOBAL
-  ]?.[dictionaryKey]?.[locale];
-  if (!recordedUrls?.length) return NO_URLS;
+  const recordedUrls = getRecordedUrls(recordedChunks, locale, selector);
+  if (!recordedUrls.length) return NO_URLS;
 
   // One client build records one kind of URL: test the first only
   const urls = isRootRelative(recordedUrls[0]!)

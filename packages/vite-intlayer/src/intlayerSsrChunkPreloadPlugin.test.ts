@@ -1,4 +1,9 @@
+import {
+  QUALIFIER_DYNAMIC_METADATA_KEY,
+  QUALIFIER_DYNAMIC_TYPES_KEY,
+} from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { parseSync } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { collectDictionaryChunksByKey } from './dictionaryChunks';
 import {
@@ -6,8 +11,12 @@ import {
   CLIENT_DICTIONARY_CHUNKS_ID,
   createDictionaryImportRegex,
   intlayerSsrChunkPreload,
+  readQualifiedEntrySpecifiers,
   readsDynamicDictionary,
 } from './intlayerSsrChunkPreloadPlugin';
+
+/** Parses a JavaScript module into its ESTree `Program`. */
+const parseProgram = (code: string) => parseSync('module.js', code).program;
 
 const dynamicDictionariesDir = '/app/.intlayer/dynamic_dictionary';
 const jsonDir = `${dynamicDictionariesDir}/json`;
@@ -66,6 +75,123 @@ describe('collectDictionaryChunksByKey', () => {
         ''
       )
     ).toEqual({ about: { en: ['a.js'] } });
+  });
+});
+
+describe('readQualifiedEntrySpecifiers', () => {
+  it('reads the specifier of every loader, aliases and metadata included', () => {
+    // As `writeDynamicDictionary` generates it; `promo` aliases `default`
+    const entryPoint = `const content = {
+  '${QUALIFIER_DYNAMIC_TYPES_KEY}': ["variant","item"],
+  '${QUALIFIER_DYNAMIC_METADATA_KEY}': {
+    'en': () => import('./json/faq/en.json').then(m => m.default)
+  },
+  'en': {
+    'default': {
+      '1': () => import('./json/faq/default/1/en.json').then(m => m.default)
+    },
+    'promo': {
+      '1': () => import('./json/faq/default/1/en.json').then(m => m.default)
+    }
+  }
+};
+
+export default content;
+`;
+
+    expect(readQualifiedEntrySpecifiers(parseProgram(entryPoint))).toEqual({
+      [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant', 'item'],
+      [QUALIFIER_DYNAMIC_METADATA_KEY]: { en: './json/faq/en.json' },
+      en: {
+        default: { '1': './json/faq/default/1/en.json' },
+        promo: { '1': './json/faq/default/1/en.json' },
+      },
+    });
+  });
+
+  it('ignores a plain entry point', () => {
+    expect(
+      readQualifiedEntrySpecifiers(
+        parseProgram(
+          "const content = { en: () => import('./json/about/en.json') };\nexport default content;"
+        )
+      )
+    ).toBeUndefined();
+  });
+});
+
+describe('collectDictionaryChunksByKey with collections and variants', () => {
+  const qualifiedBundle = {
+    'assets/faq-index-en.js': {
+      type: 'chunk',
+      fileName: 'assets/faq-index-en.js',
+      imports: [],
+      moduleIds: [`${jsonDir}/faq/en.json`],
+    },
+    'assets/faq-1-en.js': {
+      type: 'chunk',
+      fileName: 'assets/faq-1-en.js',
+      imports: ['assets/runtime.js'],
+      moduleIds: [`${jsonDir}/faq/1/en.json`],
+    },
+    'assets/hero-en.js': {
+      type: 'chunk',
+      fileName: 'assets/hero-en.js',
+      imports: [],
+      moduleIds: [
+        `${jsonDir}/hero/default/en.json`,
+        `${jsonDir}/hero/promo/en.json`,
+      ],
+    },
+  };
+
+  const specifiersByKey: Record<string, unknown> = {
+    faq: {
+      [QUALIFIER_DYNAMIC_TYPES_KEY]: ['item'],
+      [QUALIFIER_DYNAMIC_METADATA_KEY]: { en: './json/faq/en.json' },
+      en: { '1': './json/faq/1/en.json', '2': './json/faq/2/en.json' },
+    },
+    hero: {
+      [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant'],
+      en: {
+        default: './json/hero/default/en.json',
+        promo: './json/hero/promo/en.json',
+        // An alias, loading the chunk of the entry it shares content with
+        school: './json/hero/promo/en.json',
+      },
+    },
+  };
+
+  it('maps the chunks along each entry point loader tree', () => {
+    expect(
+      collectDictionaryChunksByKey(
+        qualifiedBundle,
+        dynamicDictionariesDir,
+        '/',
+        (key) => specifiersByKey[key] as never
+      )
+    ).toEqual({
+      faq: {
+        [QUALIFIER_DYNAMIC_TYPES_KEY]: ['item'],
+        [QUALIFIER_DYNAMIC_METADATA_KEY]: { en: ['/assets/faq-index-en.js'] },
+        // Entry 2 is not in the bundle: left out
+        en: { '1': ['/assets/faq-1-en.js', '/assets/runtime.js'] },
+      },
+      hero: {
+        [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant'],
+        en: {
+          default: ['/assets/hero-en.js'],
+          promo: ['/assets/hero-en.js'],
+          school: ['/assets/hero-en.js'],
+        },
+      },
+    });
+  });
+
+  it('leaves out a collection whose entry point cannot be read', () => {
+    expect(
+      collectDictionaryChunksByKey(qualifiedBundle, dynamicDictionariesDir, '/')
+    ).toEqual({});
   });
 });
 

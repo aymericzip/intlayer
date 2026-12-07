@@ -47,10 +47,12 @@ const announceDictionaryChunks = (
   if (!ssrContext || typeof push !== 'function') return;
 
   const { app } = ssrContext.runtimeConfig ?? {};
+  const intlayer = injectIntlayerProvider();
   const urls = getClientDictionaryChunkUrls({
     dictionaryKey,
     localeOrSelector,
-    contextLocale: injectIntlayerProvider()?.locale.value,
+    contextLocale: intlayer?.locale.value,
+    contextVariant: toValue(intlayer?.variant),
     publicRoot: app?.cdnURL || app?.baseURL,
     render: ssrContext,
   });

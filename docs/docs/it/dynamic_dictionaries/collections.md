@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-24
+updatedAt: 2026-12-07
 priority: 8
 title: "Collezioni: liste localizzate per posizione o ID"
 description: "Crea liste localizzate in Intlayer con un file di contenuto per elemento: FAQ, articoli del blog o record di database, selezionati per posizione o ID, con metadati per le pagine elenco."
@@ -16,6 +16,9 @@ slugs:
   - concept
   - collections
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Documentati il caricamento con rendering lato server e la purge dei campi delle collezioni"
   - version: 9.9.0
     date: 2026-11-24
     changes: "Aggiunti i `metadata` degli elementi, il selettore `metadataOnly` e gli ID stringa degli elementi"
