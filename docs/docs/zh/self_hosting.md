@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-06
 priority: 8
 title: "使用 Docker 自托管 Intlayer"
 description: "在自己的基础设施上运行 Intlayer：桌面应用、一体化 Docker 容器或 Docker Compose 部署，无需云端账号。"
@@ -87,7 +87,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**：该应用内置了控制面板的前端服务器，并使用系统本地的 `node` 二进制文件启动它。如果应用无法启动，请从 [nodejs.org](https://nodejs.org) 安装。
 
-> 官方发布的桌面版默认连接 Intlayer Cloud 后端。若要将其指向自行托管的后端，需要使用配置为您自身 API 地址的 `VITE_BACKEND_URL` 重新编译该应用，详情请参阅[限制条件](#limitations)。
+> 官方发布的桌面版默认连接 Intlayer Cloud 后端。若要将其指向自行托管的后端，需要使用配置为您自身 API 地址的 `VITE_BACKEND_URL` 重新编译该应用，详情请参阅[限制条件](#限制条件)。
 
 </Tab>
 <Tab label="多合一 Docker" value="docker">
@@ -108,13 +108,14 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| 服务        | 主机端口                     | 用途                               |
-| ----------- | ---------------------------- | ---------------------------------- |
-| **app**     | `3000`                       | 控制面板（CMS 界面）               |
-| **backend** | `3100`                       | REST API（`/health` 健康检查接口） |
-| **mongo**   | 仅内部访问                   | MongoDB 8 单节点副本集 `rs0`       |
-| **redis**   | 仅内部访问                   | 任务队列（BullMQ）与缓存           |
-| **minio**   | `9000` (S3), `9001` (控制台) | 兼容 S3 的对象存储，用于头像和截图 |
+| 服务        | 主机端口                     | 用途                                                    |
+| ----------- | ---------------------------- | ------------------------------------------------------- |
+| **app**     | `3000`                       | 控制面板（CMS 界面）                                    |
+| **backend** | `3100`                       | REST API（`/health` 健康检查接口）                      |
+| **mongo**   | 仅内部访问                   | MongoDB 8 单节点副本集 `rs0`                            |
+| **redis**   | 仅内部访问                   | 任务队列（BullMQ）与缓存                                |
+| **minio**   | `9000` (S3), `9001` (控制台) | 兼容 S3 的对象存储，用于头像和截图                      |
+| **mailpit** | `8025`                       | 用于试用的邮件捕获工具，仅在 `MAIL_CATCHER=true` 时启用 |
 
 启动顺序由 s6 依赖项严格保证（`mongod` → 副本集初始化，`minio` → 存储桶创建，然后是 `backend`，最后是 `app`），且长期运行的服务在退出时会自动重启，因此初次启动时能够自动恢复。
 
@@ -122,7 +123,7 @@ npx intlayer init infra --mode desktop
 
 - **Docker** ≥ 24：安装程序可自动协助安装（在 Linux 上通过 [get.docker.com](https://get.docker.com)，在 macOS 上通过 Homebrew）。在 Windows 上，请先安装 [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)（启用 WSL 2 后端）。
 - 主机上的 `3000`、`3100`、`9000` 和 `9001` 端口处于可用未占用状态。MinIO 的 `9000` 端口必须对浏览器开放，因为上传的静态资源将直接从 `S3_PUBLIC_URL` 加载。
-- 邮件发送服务：[Resend](https://resend.com) API 密钥或 SMTP 中继服务。
+- 邮件发送服务：[Resend](https://resend.com) API 密钥或 SMTP 中继服务。如果只是试用，可以用[内置邮件捕获工具](#全局邮件服务)代替。
 
 ### 1. 执行安装
 
@@ -158,27 +159,15 @@ npx intlayer init infra --mode docker
 
 安装程序会询问以下内容（按 Enter 接受建议值，所有答案之后都可以在文件中修改）：
 
-- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://cms.example.org`、API 使用 `https://back.example.org`、对象存储使用 `https://s3.example.org/intlayer`，并写入 `DOMAIN`、`APP_URL`、`BACKEND_URL` 和 `S3_PUBLIC_URL`。后续步骤参见[自定义域名](#custom-domain)。
+- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://cms.example.org`、API 使用 `https://back.example.org`、对象存储使用 `https://s3.example.org/intlayer`，并写入 `DOMAIN`、`APP_URL`、`BACKEND_URL` 和 `S3_PUBLIC_URL`。后续步骤参见[自定义域名](#自定义域名)。
 - **邮件服务**：Resend（API 密钥）或 SMTP 中继（主机、端口、凭据），以及发件人地址。此步骤可以跳过，稍后手动配置。
 - 可选的 **OpenAI API 密钥**，用于 AI 功能。
 
-在没有终端的情况下（例如从 CI 中运行脚本），这些问题会被跳过，仅生成密钥。打开 `intlayer.env` 并手动配置 Resend **或** SMTP（详情参见[全局邮件服务](#global-mailer)）：
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+在没有终端的情况下（例如从 CI 中运行脚本），这些问题会被跳过，仅生成密钥。打开 `intlayer.env` 并手动配置 Resend **或** SMTP（详情参见[全局邮件服务](#全局邮件服务)）。
 
 ### 3. 启动容器
 
-这是安装程序输出的启动命令（使用自定义域名时，它之前还会先执行生成 `intlayer/cms-all:custom` 的 `docker build`，参见[自定义域名](#custom-domain)）：
+这是安装程序输出的启动命令（使用自定义域名时，它之前还会先执行生成 `intlayer/cms-all:custom` 的 `docker build`，参见[自定义域名](#自定义域名)）：
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -212,11 +201,13 @@ CLI 会调用安装程序并打印其他标签页中所示的 `docker run …` �
 </Tab>
 </Tabs>
 
-打开 **http://localhost:3000**（或您的控制面板 URL）并按照[首次运行设置](#first-run-setup)进行操作。初次启动需要初始化数据库副本集和存储桶，请稍候约一分钟。
+打开 **http://localhost:3000**（或您的控制面板 URL）并按照[首次运行设置](#首次运行设置)进行操作。初次启动需要初始化数据库副本集和存储桶，请稍候约一分钟。
+
+设置 `MAIL_CATCHER=true` 时，还需添加 `-p 8025:8025` 才能访问[邮件捕获工具](#全局邮件服务)。
 
 ### 备份与升级
 
-所有持久化数据均保存在 `intlayer-data` 数据卷中（`/data/mongo`、`/data/redis`、`/data/minio`）。
+所有持久化数据均保存在 `intlayer-data` 数据卷中（`/data/mongo`、`/data/redis`、`/data/minio`、`/data/mailpit`）。
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. 配置邮件服务
 
-如果您跳过了邮件服务问题，请在 `intlayer/.env` 中填入 Resend **或** SMTP 配置，配置方式与多合一容器完全相同（参见[全局邮件服务](#global-mailer)）。
+如果您跳过了邮件服务问题，请在 `intlayer/.env` 中填入 Resend **或** SMTP 配置，配置方式与多合一容器完全相同（参见[全局邮件服务](#全局邮件服务)）。内置邮件捕获工具仅在多合一镜像中提供。
 
 ### 3. 启动堆栈
 
@@ -323,9 +314,9 @@ npx intlayer init infra --mode compose
 cd intlayer && docker compose up -d
 ```
 
-使用自定义域名时，安装程序还会下载 `docker-compose.build.yml`，启动命令变为 `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`（参见[自定义域名](#custom-domain)）。
+使用自定义域名时，安装程序还会下载 `docker-compose.build.yml`，启动命令变为 `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`（参见[自定义域名](#自定义域名)）。
 
-打开 **http://localhost:3000**（或您的控制面板 URL）并按照[首次运行设置](#first-run-setup)进行操作。
+打开 **http://localhost:3000**（或您的控制面板 URL）并按照[首次运行设置](#首次运行设置)进行操作。
 
 ### 使用外部托管数据库
 
@@ -356,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`，[自定义域名](#custom-domain)正是通过这种方式生效的。
+如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`，[自定义域名](#自定义域名)正是通过这种方式生效的。
 
 ### 备份与升级
 
@@ -402,14 +393,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> 端口变量仅影响宿主机 **host** 端的端口映射。由于官方发布的镜像已将 `http://localhost:3000`、`http://localhost:3100` 和 `http://localhost:9000` 预编译到了前端静态代码中，因此除非您自行重新构建镜像，否则请保持这些默认端口不变，详情请参阅[限制条件](#limitations)。
+> 端口变量仅影响宿主机 **host** 端的端口映射。由于官方发布的镜像已将 `http://localhost:3000`、`http://localhost:3100` 和 `http://localhost:9000` 预编译到了前端静态代码中，因此除非您自行重新构建镜像，否则请保持这些默认端口不变，详情请参阅[限制条件](#限制条件)。
 
 ## 首次运行设置
 
 在一个全新的实例中（数据库尚为空），首次在浏览器中打开控制面板会自动重定向至 **`/init`** 初始化页面：
 
 1. 注册首个管理员账户。由于用户数据集合为空，系统会自动将该账户提升为**超级管理员（super admin）**。
-2. 系统会通过 Resend 或配置的 SMTP 中继向您的邮箱发送验证邮件。邮箱验证是**强制要求**的，这也是为什么在启动容器之前必须配置好邮件服务。
+2. 系统会通过 Resend 或配置的 SMTP 中继向您的邮箱发送验证邮件。邮箱验证是**强制要求**的，这也是为什么在启动容器之前必须配置好邮件服务。验证页面会显示邮件的收件地址。如果没有配置邮件服务，注册会因 “Email delivery not configured” 错误而中止。
 3. 点击邮件中的验证链接，然后登录系统。
 
 一旦超级管理员创建完成，再次访问 `/init` 将自动重定向至标准登录页面。
@@ -420,17 +411,17 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### 必填变量
 
-| Variable               | Example       | Description                                                                                                                                   |
-| ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                            |
-| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                  |
-| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#global-mailer)) |
+| Variable               | Example       | Description                                                                                                                                  |
+| ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                           |
+| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                 |
+| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#全局邮件服务)) |
 
 > all-in-one 镜像也接受空的 `S3_SECRET_ACCESS_KEY`：首次启动时会自动生成一个，并保存在 `/data/.s3-secret-access-key` 中。Docker Compose 仍然要求设置该值。
 
 ### 部署环境固定变量
 
-这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。`DOMAIN`、`APP_URL`、`BACKEND_URL` 和 `S3_PUBLIC_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#custom-domain)）。
+这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。`DOMAIN`、`APP_URL`、`BACKEND_URL` 和 `S3_PUBLIC_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#自定义域名)）。
 
 | Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
 | ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
@@ -491,10 +482,50 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### 全局邮件服务
 
-所有事务性邮件，包括非组织级别的系统邮件（如重置密码、免密登录链接等），均通过以下两种全局传输方式之一发送：
+所有事务性邮件（包括密码重置和 Magic Link）都通过同一个全局配置发送：
 
-- **Resend**：使用 `RESEND_API_KEY`。
-- **SMTP**：使用 `MAIL_SMTP_*` 变量。一旦检测到设置了 `MAIL_SMTP_HOST`，系统将优先启用 SMTP 并忽略 `RESEND_API_KEY`。
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` 必须使用已在您的 Resend 账户中验证的域名，否则 Resend 会拒绝该邮件。
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+一旦设置了 `MAIL_SMTP_HOST`，就会使用 SMTP 并忽略 `RESEND_API_KEY`。使用 `465` 端口时，请设置 `MAIL_SMTP_SECURE=true`。
+
+</Tab>
+<Tab label="邮件捕获工具（多合一）" value="mail-catcher">
+
+多合一镜像内置了 [Mailpit](https://github.com/axllent/mailpit)，默认关闭。它用于在没有邮件服务商的情况下试用 Intlayer 或完成首次运行设置：邮件只会被捕获，永远不会真正投递。
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+在 `docker run` 命令中添加 `-p 8025:8025`，然后打开 **http://localhost:8025**，即可阅读每封邮件（验证、Magic Link、密码重置、邀请）并点击其中的链接。
+
+- 启用期间，它会覆盖 `RESEND_API_KEY` 和 `MAIL_SMTP_*`。邮件保存在 `/data/mailpit` 中。
+- 任何能访问 `8025` 端口的人都能读取密码重置链接：请勿在公网主机上暴露该端口，或设置 `MP_UI_AUTH`。
+- 其他 [Mailpit 选项](https://mailpit.axllent.org/docs/configuration/runtime-options/)（`MP_*`）也从同一个 env 文件读取。
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` 仅在两者皆已配置时用于强制指定发送通道（例如在配置了 SMTP 的情况下设置 `MAIL_PROVIDER=resend` 强制保留 Resend）。
 
@@ -573,8 +604,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 限制条件
 
-- **自定义域名需要重新构建。** 所有面向浏览器的 `VITE_*` 接口地址均在镜像构建阶段静态固化到了前端代码中，且官方镜像（及桌面应用）默认硬编码了 `localhost` / Intlayer Cloud 地址。默认情况下，控制面板必须通过 `http://localhost:3000` 访问，API 为 `:3100`，MinIO 为 `:9000`；重映射宿主机端口也会导致同样的问题。当您提供域名时，安装程序会为从仓库重新构建准备好一切（参见[自定义域名](#custom-domain)），但构建本身需要几分钟。不支持将桌面应用连接至自建后端。
-- **必须配置可用的邮件发送服务。** 系统的首次初始化要求必须通过邮件链接完成身份验证，因此在启动前必须配置好 `RESEND_API_KEY` 或 [SMTP 中继](#global-mailer)（`MAIL_SMTP_*`）。在首个超级管理员成功登录后，各个子组织可以在控制面板中单独配置属于自己的 SMTP 或 Resend 凭证。
+- **自定义域名需要重新构建。** 所有面向浏览器的 `VITE_*` 接口地址均在镜像构建阶段静态固化到了前端代码中，且官方镜像（及桌面应用）默认硬编码了 `localhost` / Intlayer Cloud 地址。默认情况下，控制面板必须通过 `http://localhost:3000` 访问，API 为 `:3100`，MinIO 为 `:9000`；重映射宿主机端口也会导致同样的问题。当您提供域名时，安装程序会为从仓库重新构建准备好一切（参见[自定义域名](#自定义域名)），但构建本身需要几分钟。不支持将桌面应用连接至自建后端。
+- **必须配置可用的邮件发送服务。** 系统的首次初始化要求必须通过邮件链接完成身份验证，因此在启动前必须配置好 `RESEND_API_KEY` 或 [SMTP 中继](#全局邮件服务)（`MAIL_SMTP_*`）。在首个超级管理员成功登录后，各个子组织可以在控制面板中单独配置属于自己的 SMTP 或 Resend 凭证。如果只是试用，多合一镜像可以改用[内置邮件捕获工具](#全局邮件服务)捕获邮件。
 - **桌面版应用需要在宿主机上安装 Node.js** 运行时以启动其内嵌的本地前端服务。
 - **没有文档助手。** intlayer.org 的 AI 文档助手（`/api/ai/ask`、`/api/search/doc`）依赖约 130 MB 预先计算的文档 embeddings，而自托管镜像并未包含这些数据；因此在自托管模式下不会注册这两个路由。控制面板自身的 AI 功能（翻译、审计、自动补全、聊天）不受影响，只需要 `OPENAI_API_KEY`。
 

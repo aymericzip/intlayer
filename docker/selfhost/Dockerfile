@@ -5,7 +5,8 @@
 #   --target backend     API only (Fastify + Bun + Chromium)         -> intlayer/cms-backend
 #   --target app         dashboard only (TanStack Start + Bun)       -> intlayer/cms-frontend
 #   --target all-in-one  app + backend + MongoDB + Redis + MinIO,    -> intlayer/cms-all
-#                        supervised by s6-overlay (default target)
+#                        opt-in Mailpit, supervised by s6-overlay
+#                        (default target)
 #
 # `backend` and `app` are the building blocks of docker/selfhost/docker-compose.yml,
 # where every process (and datastore) runs in its own container and can be scaled
@@ -263,6 +264,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 ARG S6_OVERLAY_VERSION=3.2.1.0
 ARG MINIO_RELEASE=RELEASE.2025-04-22T22-12-26Z
 ARG MC_RELEASE=RELEASE.2025-04-16T18-13-26Z
+# Bumping MAILPIT_VERSION requires updating both archive checksums below.
+ARG MAILPIT_VERSION=v1.34.0
+ARG MAILPIT_SHA256_AMD64=af236b42f171b1c74f0ac5ff444f44d36f2f2ecc0134f5a2f1d4e307e56a0d2c
+ARG MAILPIT_SHA256_ARM64=179f3fe9642edb3a123edc613003e45641869c5b2728c2076c7bef1c3e09dd01
 
 # Base OS deps + headless Chromium (for Puppeteer) + MongoDB + Redis. mongosh is
 # left out (~280 MB): the replica set is initiated with the backend's driver.
@@ -305,6 +310,18 @@ RUN set -eux; \
     curl -fsSL "https://github.com/minio/minio/releases/download/${MINIO_RELEASE}/minio.linux-${MINIO_ARCH}.${MINIO_RELEASE}" -o /usr/local/bin/minio; \
     curl -fsSL "https://github.com/minio/mc/releases/download/${MC_RELEASE}/mc.linux-${MINIO_ARCH}.${MC_RELEASE}" -o /usr/local/bin/mc; \
     chmod +x /usr/local/bin/minio /usr/local/bin/mc
+
+# Mailpit — opt-in mail catcher (MAIL_CATCHER=true), arch-aware, checksum-pinned
+RUN set -eux; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) MAILPIT_ARCH=amd64; MAILPIT_SHA256="${MAILPIT_SHA256_AMD64}" ;; \
+      arm64) MAILPIT_ARCH=arm64; MAILPIT_SHA256="${MAILPIT_SHA256_ARM64}" ;; \
+      *) echo "unsupported arch"; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-${MAILPIT_ARCH}.tar.gz" -o /tmp/mailpit.tar.gz; \
+    echo "${MAILPIT_SHA256}  /tmp/mailpit.tar.gz" | sha256sum -c -; \
+    tar -C /usr/local/bin --no-same-owner -xzf /tmp/mailpit.tar.gz mailpit; \
+    rm -f /tmp/mailpit.tar.gz
 
 # s6-overlay (multi-process supervisor), arch-aware
 RUN set -eux; \
@@ -352,11 +369,12 @@ COPY docker/selfhost/rootfs /
 
 # Data dirs, tmp dirs, mark scripts executable, and wire s6 service graph.
 RUN set -eux; \
-    mkdir -p /data/mongo /data/redis /data/minio /workspace/apps/backend/tmp /root/.cache/puppeteer; \
+    mkdir -p /data/mongo /data/redis /data/minio /data/mailpit /workspace/apps/backend/tmp /root/.cache/puppeteer; \
     chmod +x \
       /etc/s6-overlay/s6-rc.d/mongod/run \
       /etc/s6-overlay/s6-rc.d/redis/run \
       /etc/s6-overlay/s6-rc.d/minio/run \
+      /etc/s6-overlay/s6-rc.d/mailpit/run \
       /etc/s6-overlay/s6-rc.d/backend/run \
       /etc/s6-overlay/s6-rc.d/app/run \
       /etc/s6-overlay/scripts/init-mongo.sh \
@@ -366,11 +384,13 @@ RUN set -eux; \
     touch    /etc/s6-overlay/s6-rc.d/init-mongo/dependencies.d/mongod; \
     mkdir -p /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d/minio; \
-    # backend depends on a ready replica set, redis and the minio bucket
+    # backend depends on a ready replica set, redis, the minio bucket and
+    # mailpit (idle unless MAIL_CATCHER=true)
     mkdir -p /etc/s6-overlay/s6-rc.d/backend/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-mongo \
              /etc/s6-overlay/s6-rc.d/backend/dependencies.d/redis \
-             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-minio; \
+             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-minio \
+             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/mailpit; \
     # app starts after backend
     mkdir -p /etc/s6-overlay/s6-rc.d/app/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/app/dependencies.d/backend; \
@@ -379,6 +399,7 @@ RUN set -eux; \
     touch    /etc/s6-overlay/s6-rc.d/user/contents.d/mongod \
              /etc/s6-overlay/s6-rc.d/user/contents.d/redis \
              /etc/s6-overlay/s6-rc.d/user/contents.d/minio \
+             /etc/s6-overlay/s6-rc.d/user/contents.d/mailpit \
              /etc/s6-overlay/s6-rc.d/user/contents.d/init-mongo \
              /etc/s6-overlay/s6-rc.d/user/contents.d/init-minio \
              /etc/s6-overlay/s6-rc.d/user/contents.d/backend \
@@ -387,8 +408,9 @@ RUN set -eux; \
 # Persist datastores across container recreation
 VOLUME ["/data"]
 
-# app (3000), api (3100), minio S3 (9000), minio console (9001)
-EXPOSE 3000 3100 9000 9001
+# app (3000), api (3100), minio S3 (9000), minio console (9001),
+# mailpit web UI (8025, only with MAIL_CATCHER=true)
+EXPOSE 3000 3100 9000 9001 8025
 
 # Wait longer than a normal service: first boot initiates the replica set,
 # creates the bucket, then boots two bun servers.

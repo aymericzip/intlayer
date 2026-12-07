@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-06
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -115,6 +115,7 @@ Everything runs inside the single `intlayer/cms-all` container, supervised by [s
 | **mongo**   | internal                      | MongoDB 8, single-node replica set `rs0`                 |
 | **redis**   | internal                      | Job queues (BullMQ) and caching                          |
 | **minio**   | `9000` (S3), `9001` (console) | S3-compatible object storage for avatars and screenshots |
+| **mailpit** | `8025`                        | Mail catcher for trials, off unless `MAIL_CATCHER=true`  |
 
 Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own.
 
@@ -122,7 +123,7 @@ Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio
 
 - **Docker** ≥ 24: the installer offers to install it (via [get.docker.com](https://get.docker.com) on Linux, Homebrew on macOS). On Windows, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 backend) first.
 - Ports `3000`, `3100`, `9000` and `9001` free on the host. MinIO `9000` must stay reachable by the browser, which loads assets straight from `S3_PUBLIC_URL`.
-- A mailer: a [Resend](https://resend.com) API key or an SMTP relay.
+- A mailer: a [Resend](https://resend.com) API key or an SMTP relay. For a trial, the [built-in mail catcher](#global-mailer) can replace it.
 
 ### 1. Install
 
@@ -162,19 +163,7 @@ The installer asks for (press Enter to accept a suggestion, every answer can be 
 - **The mailer**: Resend (API key) or an SMTP relay (host, port, credentials), plus the sender address. This can be skipped and done by hand later.
 - An optional **OpenAI API key** for the AI features.
 
-Without a terminal (for instance when the script is run from CI), the questions are skipped and only the secrets are generated. Open `intlayer.env` and fill in Resend **or** SMTP by hand (details in [Global mailer](#global-mailer)):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+Without a terminal (for instance when the script is run from CI), the questions are skipped and only the secrets are generated. Open `intlayer.env` and fill in Resend **or** SMTP by hand (details in [Global mailer](#global-mailer)).
 
 ### 3. Start
 
@@ -214,9 +203,11 @@ The CLI runs the installer, which prints the `docker run …` command shown in t
 
 Open **http://localhost:3000** (or your dashboard URL) and follow [First-run setup](#first-run-setup). The first boot initialises the replica set and the bucket, so give it a minute.
 
+With `MAIL_CATCHER=true`, also add `-p 8025:8025` to reach the [mail catcher](#global-mailer).
+
 ### Backup and upgrade
 
-All state lives in the `intlayer-data` volume (`/data/mongo`, `/data/redis`, `/data/minio`).
+All state lives in the `intlayer-data` volume (`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`).
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. Configure a mailer
 
-If you skipped the mailer question, fill in Resend **or** SMTP in `intlayer/.env`, exactly as for the all-in-one container (see [Global mailer](#global-mailer)).
+If you skipped the mailer question, fill in Resend **or** SMTP in `intlayer/.env`, exactly as for the all-in-one container (see [Global mailer](#global-mailer)). The built-in mail catcher is only available in the all-in-one image.
 
 ### 3. Start
 
@@ -409,7 +400,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 On a fresh instance (empty database), opening the dashboard redirects you to the **`/init`** page:
 
 1. Create the first account. Because the users collection is empty, this account is automatically promoted to **super admin**.
-2. A verification email is sent through Resend or your SMTP relay. Email verification is **mandatory**, this is why a mailer must be configured before you start.
+2. A verification email is sent through Resend or your SMTP relay. Email verification is **mandatory**, this is why a mailer must be configured before you start. The verification screen shows the address the email was sent to. Without a mailer, sign-up stops with an "Email delivery not configured" error.
 3. Click the link in the email, then sign in.
 
 Once an admin exists, `/init` redirects to the standard sign-in page.
@@ -491,10 +482,50 @@ Then put a reverse proxy with TLS in front of the container: `cms.example.org` �
 
 ### Global mailer
 
-Every transactional email, including non-organization emails such as password resets and magic links, goes through one of two global transports:
+Every transactional email, password resets and magic links included, goes through one global setup:
 
-- **Resend**, using `RESEND_API_KEY`.
-- **SMTP**, using the `MAIL_SMTP_*` variables. As soon as `MAIL_SMTP_HOST` is set, SMTP is used and `RESEND_API_KEY` is ignored.
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` must use a domain verified in your Resend account, otherwise Resend refuses the email.
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+As soon as `MAIL_SMTP_HOST` is set, SMTP is used and `RESEND_API_KEY` is ignored. Set `MAIL_SMTP_SECURE=true` for port `465`.
+
+</Tab>
+<Tab label="Mail catcher (all-in-one)" value="mail-catcher">
+
+The all-in-one image bundles [Mailpit](https://github.com/axllent/mailpit), off by default. Use it to try Intlayer or finish first-run setup without a mail provider: emails are captured, never delivered.
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+Add `-p 8025:8025` to the `docker run` command, then open **http://localhost:8025** to read every email (verification, magic links, password resets, invitations) and click its links.
+
+- While it is on, it overrides `RESEND_API_KEY` and `MAIL_SMTP_*`. Messages are kept in `/data/mailpit`.
+- Anyone who can reach port `8025` can read password-reset links: keep it off public hosts, or set `MP_UI_AUTH`.
+- Other [Mailpit options](https://mailpit.axllent.org/docs/configuration/runtime-options/) (`MP_*`) are read from the same env file.
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` is only needed to force one transport when both are configured (for instance `MAIL_PROVIDER=resend` to keep Resend while an SMTP host is present).
 
@@ -574,7 +605,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 ## Limitations
 
 - **A custom domain means a rebuild.** All browser-facing `VITE_*` URLs are inlined into the dashboard at build time, and the published images (and the desktop app) ship with `localhost` / Intlayer Cloud values. Out of the box the dashboard must be accessed at `http://localhost:3000`, the API at `:3100` and MinIO at `:9000`; remapping the host ports has the same effect. The installer wires everything for a rebuild from the repository when you give it a domain (see [Custom domain](#custom-domain)), but the build itself takes several minutes. Pointing the desktop app at a self-hosted backend is not supported.
-- **Email requires a working mailer.** First-run setup enforces email verification, so either `RESEND_API_KEY` or an [SMTP relay](#global-mailer) (`MAIL_SMTP_*`) must be configured. After the first admin signs in, each organization can also configure its own SMTP or Resend mailer from the dashboard.
+- **Email requires a working mailer.** First-run setup enforces email verification, so either `RESEND_API_KEY` or an [SMTP relay](#global-mailer) (`MAIL_SMTP_*`) must be configured. After the first admin signs in, each organization can also configure its own SMTP or Resend mailer from the dashboard. For a trial, the all-in-one image can capture emails with its [built-in mail catcher](#global-mailer) instead.
 - **The desktop app needs Node.js** on the machine to start its embedded server.
 - **No documentation assistant.** The AI doc assistant of intlayer.org (`/api/ai/ask`, `/api/search/doc`) relies on ~130 MB of pre-computed documentation embeddings that the self-host images do not ship; those two routes are not registered in self-hosted mode. The dashboard's own AI features (translation, audit, autocomplete, chat) are unaffected and only need `OPENAI_API_KEY`.
 

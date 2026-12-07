@@ -60,8 +60,8 @@ docker run -d --name intlayer \
 Open **http://localhost:3000**. A fresh instance redirects to `/init` to create the
 first account, which is promoted to super admin.
 
-`/data` holds every datastore (`/data/mongo`, `/data/redis`, `/data/minio`) —
-mount a volume there to persist across container recreation.
+`/data` holds every datastore (`/data/mongo`, `/data/redis`, `/data/minio`,
+`/data/mailpit`) — mount a volume there to persist across container recreation.
 
 Boot order is enforced through s6 dependencies:
 
@@ -73,6 +73,30 @@ minio ──▶ init-minio (bucket) ──────┘
 
 Long-running services auto-restart on exit, so the backend recovers if a
 datastore is briefly unavailable on first boot.
+
+### Built-in mail catcher (Mailpit)
+
+To try the instance without a mail provider, set `MAIL_CATCHER=true` in
+`intlayer.env` and publish the Mailpit web UI:
+
+```sh
+docker run -d --name intlayer \
+  --restart unless-stopped \
+  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 -p 8025:8025 \
+  -v intlayer-data:/data \
+  --env-file ./intlayer.env \
+  intlayer/cms-all
+```
+
+Every email the backend sends (verification, magic links, password resets,
+invitations) lands in **http://localhost:8025** instead of a real inbox. It
+overrides `RESEND_API_KEY` / `MAIL_SMTP_*`. Mailpit's SMTP port stays internal
+(`127.0.0.1:1025`) and its messages persist in `/data/mailpit`.
+
+Whoever can reach port `8025` can read password-reset links, so do not expose it
+on a public host, or protect it with `MP_UI_AUTH=user:password`. Other `MP_*`
+[Mailpit options](https://mailpit.axllent.org/docs/configuration/runtime-options/)
+passed in the env file are honoured. Docker Compose does not bundle it.
 
 ## Run — Docker Compose
 
@@ -104,12 +128,13 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## Ports
 
-| Port | Service           |
-| ---- | ----------------- |
-| 3000 | Dashboard (app)   |
-| 3100 | API (backend)     |
-| 9000 | MinIO S3 endpoint |
-| 9001 | MinIO console     |
+| Port | Service                                               |
+| ---- | ----------------------------------------------------- |
+| 3000 | Dashboard (app)                                       |
+| 3100 | API (backend)                                         |
+| 9000 | MinIO S3 endpoint                                     |
+| 9001 | MinIO console                                         |
+| 8025 | Mailpit web UI (all-in-one, `MAIL_CATCHER=true` only) |
 
 MinIO `9000` must be reachable by the browser — avatars and screenshots are loaded
 straight from `S3_PUBLIC_URL`.
@@ -121,7 +146,9 @@ straight from `S3_PUBLIC_URL`.
   `MAIL_SMTP_HOST` is set) — first-run setup
   enforces email verification. The all-in-one image tolerates an empty
   `S3_SECRET_ACCESS_KEY`: it generates one on first boot and keeps it in
-  `/data/.s3-secret-access-key`.
+  `/data/.s3-secret-access-key`. For a trial, the all-in-one image can capture
+  emails instead of sending them: see
+  [Built-in mail catcher](#built-in-mail-catcher-mailpit).
 - **External datastores:** `MONGODB_URI` (any `mongodb://` or `mongodb+srv://`
   string), `REDIS_URL`, `S3_ENDPOINT` / `S3_PUBLIC_URL` / `S3_ACCESS_KEY_ID`.
 - **Optional features (blank ⇒ disabled):** `OPENAI_API_KEY`, OAuth
@@ -139,4 +166,5 @@ images and disable the cloud-only features (billing, marketplace, analytics).
   `DOMAIN`, `APP_URL`, `BACKEND_URL` and `S3_PUBLIC_URL` in the env file
   override the localhost defaults in both modes, and the installer writes them
   (plus the build wiring) when asked for a domain.
-- **Email delivery must work** before the first admin can sign in.
+- **Email delivery must work** before the first admin can sign in, or the
+  all-in-one mail catcher (`MAIL_CATCHER=true`) must be on.

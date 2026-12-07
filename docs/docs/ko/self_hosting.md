@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-06
 priority: 8
 title: "Docker로 Intlayer 셀프 호스팅"
 description: "데스크톱 앱, 올인원 Docker 컨테이너, Docker Compose 스택으로 클라우드 계정 없이 자체 인프라에서 Intlayer를 운영하세요."
@@ -87,7 +87,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**: 앱은 대시보드 서버를 내장하고 있으며 머신의 `node` 바이너리로 시작합니다. 앱이 시작되지 않으면 [nodejs.org](https://nodejs.org)에서 설치하세요.
 
-> 게시된 데스크톱 빌드는 Intlayer Cloud 백엔드와 통신합니다. 자체 호스팅 백엔드로 지정하려면 API를 가리키는 `VITE_BACKEND_URL`로 앱을 다시 빌드해야 합니다. [제한 사항](#limitations)을 참조하세요.
+> 게시된 데스크톱 빌드는 Intlayer Cloud 백엔드와 통신합니다. 자체 호스팅 백엔드로 지정하려면 API를 가리키는 `VITE_BACKEND_URL`로 앱을 다시 빌드해야 합니다. [제한 사항](#제한-사항)을 참조하세요.
 
 </Tab>
 <Tab label="올인원 Docker" value="docker">
@@ -108,13 +108,14 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| 서비스      | 호스트 포트                | 용도                                       |
-| ----------- | -------------------------- | ------------------------------------------ |
-| **app**     | `3000`                     | 대시보드 (CMS UI)                          |
-| **backend** | `3100`                     | REST API (`/health` 엔드포인트)            |
-| **mongo**   | 내부                       | MongoDB 8, 단일 노드 복제본 세트 `rs0`     |
-| **redis**   | 내부                       | 작업 큐 (BullMQ) 및 캐싱                   |
-| **minio**   | `9000` (S3), `9001` (콘솔) | 아바타 및 스크린샷용 S3 호환 객체 스토리지 |
+| 서비스      | 호스트 포트                | 용도                                                |
+| ----------- | -------------------------- | --------------------------------------------------- |
+| **app**     | `3000`                     | 대시보드 (CMS UI)                                   |
+| **backend** | `3100`                     | REST API (`/health` 엔드포인트)                     |
+| **mongo**   | 내부                       | MongoDB 8, 단일 노드 복제본 세트 `rs0`              |
+| **redis**   | 내부                       | 작업 큐 (BullMQ) 및 캐싱                            |
+| **minio**   | `9000` (S3), `9001` (콘솔) | 아바타 및 스크린샷용 S3 호환 객체 스토리지          |
+| **mailpit** | `8025`                     | 체험용 메일 캐처, `MAIL_CATCHER=true`일 때만 활성화 |
 
 부팅 순서는 s6 종속성(`mongod` → replica-set 초기화, `minio` → 버킷 생성, 그다음 `backend`, 그다음 `app`)에 의해 제어되며, 서비스 종료 시 자동으로 재시작하므로 첫 번째 부팅이 스스로 복구됩니다.
 
@@ -122,7 +123,7 @@ npx intlayer init infra --mode desktop
 
 - **Docker** ≥ 24: 설치 프로그램에서 설치를 제안합니다(Linux는 [get.docker.com](https://get.docker.com), macOS는 Homebrew). Windows에서는 먼저 [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)(WSL 2 백엔드)을 설치하세요.
 - 호스트에서 `3000`, `3100`, `9000`, `9001` 포트 사용 가능. MinIO `9000`은 브라우저가 `S3_PUBLIC_URL`에서 에셋을 직접 로드하므로 브라우저에서 연결 가능해야 합니다.
-- 메일러: [Resend](https://resend.com) API 키 또는 SMTP 릴레이.
+- 메일러: [Resend](https://resend.com) API 키 또는 SMTP 릴레이. 체험용이라면 [내장 메일 캐처](#글로벌-메일러)로 대신할 수 있습니다.
 
 ### 1. 설치
 
@@ -158,27 +159,15 @@ npx intlayer init infra --mode docker
 
 설치 프로그램은 다음을 묻습니다(Enter를 눌러 제안값을 수락할 수 있으며, 모든 답변은 나중에 파일에서 변경할 수 있습니다):
 
-- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://cms.example.org`, API에 `https://back.example.org`, 오브젝트 스토리지에 `https://s3.example.org/intlayer`를 제안하고 `DOMAIN`, `APP_URL`, `BACKEND_URL`, `S3_PUBLIC_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#custom-domain)을 참조하세요.
+- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://cms.example.org`, API에 `https://back.example.org`, 오브젝트 스토리지에 `https://s3.example.org/intlayer`를 제안하고 `DOMAIN`, `APP_URL`, `BACKEND_URL`, `S3_PUBLIC_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#사용자-지정-도메인)을 참조하세요.
 - **메일러**: Resend(API 키) 또는 SMTP 릴레이(호스트, 포트, 자격 증명)와 발신자 주소. 이 단계는 건너뛰고 나중에 직접 설정할 수 있습니다.
 - AI 기능을 위한 선택 사항인 **OpenAI API 키**.
 
-터미널이 없는 경우(예: CI에서 스크립트를 실행하는 경우) 질문은 건너뛰고 비밀만 생성됩니다. `intlayer.env`를 열고 Resend **또는** SMTP를 직접 구성합니다(자세한 내용은 [글로벌 메일러](#global-mailer) 참조):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+터미널이 없는 경우(예: CI에서 스크립트를 실행하는 경우) 질문은 건너뛰고 비밀만 생성됩니다. `intlayer.env`를 열고 Resend **또는** SMTP를 직접 구성합니다(자세한 내용은 [글로벌 메일러](#글로벌-메일러) 참조).
 
 ### 3. 시작
 
-설치 프로그램이 출력하는 명령어입니다(사용자 지정 도메인의 경우 `intlayer/cms-all:custom`을 생성하는 `docker build`가 먼저 실행됩니다. [사용자 지정 도메인](#custom-domain) 참조):
+설치 프로그램이 출력하는 명령어입니다(사용자 지정 도메인의 경우 `intlayer/cms-all:custom`을 생성하는 `docker build`가 먼저 실행됩니다. [사용자 지정 도메인](#사용자-지정-도메인) 참조):
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -212,11 +201,13 @@ CLI가 설치 프로그램을 실행하고 다른 탭에 표시된 `docker run �
 </Tab>
 </Tabs>
 
-**http://localhost:3000**(또는 대시보드 URL)을 열고 [초기 설정](#first-run-setup)을 따릅니다. 첫 번째 부팅 시 복제본 세트와 버킷이 초기화되므로 1분 정도 기다려 주세요.
+**http://localhost:3000**(또는 대시보드 URL)을 열고 [초기 설정](#초기-설정)을 따릅니다. 첫 번째 부팅 시 복제본 세트와 버킷이 초기화되므로 1분 정도 기다려 주세요.
+
+`MAIL_CATCHER=true`인 경우 [메일 캐처](#글로벌-메일러)에 접속하려면 `-p 8025:8025`도 추가합니다.
 
 ### 백업 및 업그레이드
 
-모든 상태는 `intlayer-data` 볼륨(`/data/mongo`, `/data/redis`, `/data/minio`)에 저장됩니다.
+모든 상태는 `intlayer-data` 볼륨(`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`)에 저장됩니다.
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. 메일러 구성
 
-메일러 질문을 건너뛰었다면, 올인원 설정과 마찬가지로 `intlayer/.env`에 Resend **또는** SMTP를 채웁니다([글로벌 메일러](#global-mailer) 참조).
+메일러 질문을 건너뛰었다면, 올인원 설정과 마찬가지로 `intlayer/.env`에 Resend **또는** SMTP를 채웁니다([글로벌 메일러](#글로벌-메일러) 참조). 내장 메일 캐처는 올인원 이미지에서만 사용할 수 있습니다.
 
 ### 3. 시작
 
@@ -323,9 +314,9 @@ npx intlayer init infra --mode compose
 cd intlayer && docker compose up -d
 ```
 
-사용자 지정 도메인을 사용하는 경우 설치 프로그램은 `docker-compose.build.yml`도 다운로드하며, 시작 명령어는 `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`가 됩니다([사용자 지정 도메인](#custom-domain) 참조).
+사용자 지정 도메인을 사용하는 경우 설치 프로그램은 `docker-compose.build.yml`도 다운로드하며, 시작 명령어는 `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`가 됩니다([사용자 지정 도메인](#사용자-지정-도메인) 참조).
 
-**http://localhost:3000**(또는 대시보드 URL)을 열고 [초기 설정](#first-run-setup)을 따릅니다.
+**http://localhost:3000**(또는 대시보드 URL)을 열고 [초기 설정](#초기-설정)을 따릅니다.
 
 ### 관리형 데이터 저장소
 
@@ -356,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-클론이 없다면 `.env`에 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`을 설정하여 빌드 컨텍스트가 저장소 자체를 가리키도록 합니다. 대시보드의 `VITE_*` 빌드 인수는 같은 파일의 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 따르며, 이것이 [사용자 지정 도메인](#custom-domain)을 적용하는 방법입니다.
+클론이 없다면 `.env`에 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`을 설정하여 빌드 컨텍스트가 저장소 자체를 가리키도록 합니다. 대시보드의 `VITE_*` 빌드 인수는 같은 파일의 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 따르며, 이것이 [사용자 지정 도메인](#사용자-지정-도메인)을 적용하는 방법입니다.
 
 ### 백업 및 업그레이드
 
@@ -402,14 +393,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> 포트 변수는 매핑의 **호스트** 측만 변경합니다. 게시된 이미지에는 `http://localhost:3000`, `http://localhost:3100`, `http://localhost:9000`이 대시보드 번들에 컴파일되어 있으므로 자체 이미지를 빌드하지 않는 한 기본값을 유지하세요. [제한 사항](#limitations)을 참조하세요.
+> 포트 변수는 매핑의 **호스트** 측만 변경합니다. 게시된 이미지에는 `http://localhost:3000`, `http://localhost:3100`, `http://localhost:9000`이 대시보드 번들에 컴파일되어 있으므로 자체 이미지를 빌드하지 않는 한 기본값을 유지하세요. [제한 사항](#제한-사항)을 참조하세요.
 
 ## 초기 설정
 
 새 인스턴스(빈 데이터베이스)에서 대시보드를 열면 **`/init`** 페이지로 리디렉션됩니다:
 
 1. 첫 번째 계정을 만듭니다. 사용자 컬렉션이 비어 있으므로 이 계정은 자동으로 **최고 관리자(super admin)** 로 승격됩니다.
-2. Resend 또는 SMTP 릴레이를 통해 인증 이메일이 전송됩니다. 이메일 인증은 **필수**이므로 시작하기 전에 메일러를 구성해야 합니다.
+2. Resend 또는 SMTP 릴레이를 통해 인증 이메일이 전송됩니다. 이메일 인증은 **필수**이므로 시작하기 전에 메일러를 구성해야 합니다. 인증 화면에 이메일이 전송된 주소가 표시됩니다. 메일러가 없으면 가입이 "Email delivery not configured" 오류로 중단됩니다.
 3. 이메일의 링크를 클릭한 다음 로그인합니다.
 
 관리자가 존재하면 `/init`은 표준 로그인 페이지로 리디렉션됩니다.
@@ -424,13 +415,13 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                            |
 | `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                  |
-| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#global-mailer)) |
+| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#글로벌-메일러)) |
 
 > all-in-one 이미지는 `S3_SECRET_ACCESS_KEY`가 비어 있어도 동작합니다. 첫 부팅 시 값을 생성해 `/data/.s3-secret-access-key`에 저장합니다. Docker Compose에서는 여전히 필수입니다.
 
 ### 배포에 의해 고정됨
 
-이 변수들은 이미지(올인원) 또는 compose 파일에서 설정되며, 비표준 토폴로지인 경우에만 재정의하면 됩니다. 단, `DOMAIN`, `APP_URL`, `BACKEND_URL`, `S3_PUBLIC_URL`은 예외로, env 파일에 설정하면 두 모드 모두에서 우선 적용됩니다([사용자 지정 도메인](#custom-domain) 참조).
+이 변수들은 이미지(올인원) 또는 compose 파일에서 설정되며, 비표준 토폴로지인 경우에만 재정의하면 됩니다. 단, `DOMAIN`, `APP_URL`, `BACKEND_URL`, `S3_PUBLIC_URL`은 예외로, env 파일에 설정하면 두 모드 모두에서 우선 적용됩니다([사용자 지정 도메인](#사용자-지정-도메인) 참조).
 
 | Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
 | ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
@@ -491,10 +482,50 @@ Compose `app` 서비스는 추가로 `INTLAYER_BACKEND_INTERNAL_URL=http://backe
 
 ### 글로벌 메일러
 
-비조직 이메일(비밀번호 재설정 및 매직 링크)을 포함한 모든 트랜잭션 이메일은 두 가지 글로벌 전송 방식 중 하나를 거칩니다:
+비밀번호 재설정과 매직 링크를 포함한 모든 트랜잭션 이메일은 하나의 글로벌 설정을 통해 전송됩니다.
 
-- **Resend**: `RESEND_API_KEY` 사용.
-- **SMTP**: `MAIL_SMTP_*` 변수 사용. `MAIL_SMTP_HOST`가 설정되면 즉시 SMTP가 사용되며 `RESEND_API_KEY`는 무시됩니다.
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM`은 Resend 계정에서 인증된 도메인을 사용해야 하며, 그렇지 않으면 Resend가 이메일을 거부합니다.
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_SMTP_HOST`를 설정하는 즉시 SMTP가 사용되고 `RESEND_API_KEY`는 무시됩니다. 포트 `465`에서는 `MAIL_SMTP_SECURE=true`를 설정하세요.
+
+</Tab>
+<Tab label="메일 캐처 (올인원)" value="mail-catcher">
+
+올인원 이미지에는 기본적으로 비활성화된 [Mailpit](https://github.com/axllent/mailpit)이 포함되어 있습니다. 메일 제공업체 없이 Intlayer를 체험하거나 초기 설정을 마치기 위한 것으로, 이메일은 캡처될 뿐 실제로 전달되지 않습니다.
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+`docker run` 명령에 `-p 8025:8025`를 추가한 뒤 **http://localhost:8025**를 열면 모든 이메일(인증, 매직 링크, 비밀번호 재설정, 초대)을 읽고 링크를 클릭할 수 있습니다.
+
+- 활성화되어 있는 동안에는 `RESEND_API_KEY`와 `MAIL_SMTP_*`보다 우선합니다. 메시지는 `/data/mailpit`에 보관됩니다.
+- `8025` 포트에 접근할 수 있는 사람은 누구나 비밀번호 재설정 링크를 읽을 수 있습니다. 공개 호스트에서는 노출하지 말거나 `MP_UI_AUTH`를 설정하세요.
+- 그 밖의 [Mailpit 옵션](https://mailpit.axllent.org/docs/configuration/runtime-options/)(`MP_*`)도 같은 env 파일에서 읽습니다.
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER`는 둘 다 구성된 경우 하나의 전송 방식을 강제하는 데만 필요합니다(예: SMTP 호스트가 있는 상태에서 Resend를 유지하기 위해 `MAIL_PROVIDER=resend`).
 
@@ -573,8 +604,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 제한 사항
 
-- **사용자 지정 도메인은 리빌드가 필요합니다.** 브라우저용 모든 `VITE_*` URL은 빌드 시 대시보드에 번들링되며 게시된 이미지(및 데스크톱 앱)는 `localhost` / Intlayer Cloud 값과 함께 제공됩니다. 기본적으로 대시보드는 `http://localhost:3000`, API는 `:3100`, MinIO는 `:9000`에서 액세스해야 하며, 호스트 포트를 재매핑해도 같은 결과가 됩니다. 도메인을 입력하면 설치 프로그램이 저장소에서 리빌드하는 데 필요한 모든 것을 준비하지만([사용자 지정 도메인](#custom-domain) 참조), 빌드 자체는 몇 분이 걸립니다. 데스크톱 앱을 자체 호스팅 백엔드로 지정하는 것은 지원되지 않습니다.
-- **이메일 전송을 위해 작동하는 메일러가 필요합니다.** 초기 설정에서는 이메일 인증이 강제되므로 `RESEND_API_KEY` 또는 [SMTP 릴레이](#global-mailer)(`MAIL_SMTP_*`)를 구성해야 합니다. 첫 번째 관리자가 로그인한 후 각 조직은 대시보드에서 자체 SMTP 또는 Resend 메일러를 구성할 수도 있습니다.
+- **사용자 지정 도메인은 리빌드가 필요합니다.** 브라우저용 모든 `VITE_*` URL은 빌드 시 대시보드에 번들링되며 게시된 이미지(및 데스크톱 앱)는 `localhost` / Intlayer Cloud 값과 함께 제공됩니다. 기본적으로 대시보드는 `http://localhost:3000`, API는 `:3100`, MinIO는 `:9000`에서 액세스해야 하며, 호스트 포트를 재매핑해도 같은 결과가 됩니다. 도메인을 입력하면 설치 프로그램이 저장소에서 리빌드하는 데 필요한 모든 것을 준비하지만([사용자 지정 도메인](#사용자-지정-도메인) 참조), 빌드 자체는 몇 분이 걸립니다. 데스크톱 앱을 자체 호스팅 백엔드로 지정하는 것은 지원되지 않습니다.
+- **이메일 전송을 위해 작동하는 메일러가 필요합니다.** 초기 설정에서는 이메일 인증이 강제되므로 `RESEND_API_KEY` 또는 [SMTP 릴레이](#글로벌-메일러)(`MAIL_SMTP_*`)를 구성해야 합니다. 첫 번째 관리자가 로그인한 후 각 조직은 대시보드에서 자체 SMTP 또는 Resend 메일러를 구성할 수도 있습니다. 체험용이라면 올인원 이미지가 [내장 메일 캐처](#글로벌-메일러)로 대신 이메일을 캡처할 수 있습니다.
 - **데스크톱 앱은 임베디드 서버를 시작하기 위해 머신에 Node.js가 필요합니다.**
 - **문서 어시스턴트 없음.** intlayer.org의 AI 문서 어시스턴트(`/api/ai/ask`, `/api/search/doc`)는 자체 호스팅 이미지에 포함되지 않는 약 130MB의 사전 계산된 문서 임베딩에 의존하므로, 자체 호스팅 모드에서는 이 두 경로가 등록되지 않습니다. 대시보드 자체의 AI 기능(번역, 감사, 자동 완성, 채팅)은 영향을 받지 않으며 `OPENAI_API_KEY`만 있으면 됩니다.
 

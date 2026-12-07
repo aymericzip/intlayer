@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-06
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -88,7 +88,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**: Ứng dụng nhúng máy chủ bảng điều khiển và khởi động bằng tệp thực thi `node` của máy. Cài đặt từ [nodejs.org](https://nodejs.org) nếu ứng dụng không mở.
 
-> Bản dựng desktop đã xuất bản giao tiếp với backend Intlayer Cloud. Để trỏ nó đến backend tự lưu trữ, cần phải xây dựng lại ứng dụng với `VITE_BACKEND_URL` được đặt thành API của bạn, xem [Giới hạn](#limitations).
+> Bản dựng desktop đã xuất bản giao tiếp với backend Intlayer Cloud. Để trỏ nó đến backend tự lưu trữ, cần phải xây dựng lại ứng dụng với `VITE_BACKEND_URL` được đặt thành API của bạn, xem [Giới hạn](#gioi-han).
 
 </Tab>
 <Tab label="Docker All-in-One" value="docker">
@@ -116,6 +116,7 @@ Mọi thứ chạy bên trong một container `intlayer/cms-all` duy nhất, đ�
 | **mongo**   | nội bộ                        | MongoDB 8, replica-set nút đơn `rs0`                                   |
 | **redis**   | nội bộ                        | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                 |
 | **minio**   | `9000` (S3), `9001` (console) | Lưu trữ đối tượng tương thích S3 cho ảnh đại diện và ảnh chụp màn hình |
+| **mailpit** | `8025`                        | Mail catcher để dùng thử, chỉ bật với `MAIL_CATCHER=true`              |
 
 Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mongod` → khởi tạo replica-set, `minio` → tạo bucket, sau đó là `backend`, rồi đến `app`), và các dịch vụ sẽ tự khởi động lại khi kết thúc, do đó lần khởi động đầu tiên sẽ tự phục hồi.
 
@@ -123,7 +124,7 @@ Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mo
 
 - **Docker** ≥ 24: Trình cài đặt đề xuất cài đặt nó (qua [get.docker.com](https://get.docker.com) trên Linux, Homebrew trên macOS). Trên Windows, trước tiên hãy cài đặt [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2).
 - Các cổng `3000`, `3100`, `9000`, và `9001` còn trống trên máy chủ. Cổng MinIO `9000` phải duy trì khả năng truy cập từ trình duyệt vì tài nguyên được tải trực tiếp từ `S3_PUBLIC_URL`.
-- Trình gửi thư (mailer): Khóa API [Resend](https://resend.com) hoặc relay SMTP.
+- Trình gửi thư (mailer): Khóa API [Resend](https://resend.com) hoặc relay SMTP. Khi dùng thử, [mail catcher tích hợp](#trinh-gui-thu-toan-cuc-%28mailer%29) có thể thay thế.
 
 ### 1. Cài đặt
 
@@ -159,27 +160,15 @@ npx intlayer init infra --mode docker
 
 Trình cài đặt sẽ hỏi (nhấn Enter để chấp nhận giá trị gợi ý; mọi câu trả lời đều có thể thay đổi trong tệp sau này):
 
-- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://cms.example.org` cho bảng điều khiển, `https://back.example.org` cho API và `https://s3.example.org/intlayer` cho kho lưu trữ đối tượng, rồi ghi `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL`. Xem [Tên miền tùy chỉnh](#custom-domain) cho các bước tiếp theo.
+- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://cms.example.org` cho bảng điều khiển, `https://back.example.org` cho API và `https://s3.example.org/intlayer` cho kho lưu trữ đối tượng, rồi ghi `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
 - **Trình gửi thư**: Resend (khóa API) hoặc SMTP relay (máy chủ, cổng, thông tin xác thực), cùng với địa chỉ người gửi. Bước này có thể bỏ qua và thực hiện thủ công sau.
 - **Khóa API OpenAI** tùy chọn cho các tính năng AI.
 
-Khi không có terminal (ví dụ khi script được chạy từ CI), các câu hỏi được bỏ qua và chỉ các secret được tạo. Mở `intlayer.env` và điền Resend **hoặc** SMTP thủ công (xem chi tiết tại [Trình gửi thư toàn cục](#global-mailer)):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+Khi không có terminal (ví dụ khi script được chạy từ CI), các câu hỏi được bỏ qua và chỉ các secret được tạo. Mở `intlayer.env` và điền Resend **hoặc** SMTP thủ công (xem chi tiết tại [Trình gửi thư toàn cục](#trinh-gui-thu-toan-cuc-%28mailer%29)).
 
 ### 3. Khởi chạy
 
-Đây là lệnh khởi chạy do trình cài đặt in ra (với tên miền tùy chỉnh, trước đó sẽ chạy `docker build` để tạo `intlayer/cms-all:custom`, xem [Tên miền tùy chỉnh](#custom-domain)):
+Đây là lệnh khởi chạy do trình cài đặt in ra (với tên miền tùy chỉnh, trước đó sẽ chạy `docker build` để tạo `intlayer/cms-all:custom`, xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)):
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -213,11 +202,13 @@ CLI chạy trình cài đặt và in lệnh `docker run …` như hiển thị �
 </Tab>
 </Tabs>
 
-Mở **http://localhost:3000** (hoặc URL bảng điều khiển của bạn) và làm theo hướng dẫn [Thiết lập lần đầu](#first-run-setup). Lần khởi động đầu tiên sẽ khởi tạo replica-set và bucket, vui lòng đợi trong giây lát.
+Mở **http://localhost:3000** (hoặc URL bảng điều khiển của bạn) và làm theo hướng dẫn [Thiết lập lần đầu](#thiet-lap-lan-đau). Lần khởi động đầu tiên sẽ khởi tạo replica-set và bucket, vui lòng đợi trong giây lát.
+
+Với `MAIL_CATCHER=true`, hãy thêm `-p 8025:8025` để mở [mail catcher](#trinh-gui-thu-toan-cuc-%28mailer%29).
 
 ### Sao lưu và Nâng cấp
 
-Toàn bộ trạng thái được lưu trong volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`).
+Toàn bộ trạng thái được lưu trong volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`).
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -316,7 +307,7 @@ npx intlayer init infra --mode compose
 
 ### 2. Cấu hình Mailer
 
-Nếu bạn đã bỏ qua câu hỏi về trình gửi thư, hãy điền Resend **hoặc** SMTP vào `intlayer/.env`, tương tự như container all-in-one (xem [Trình gửi thư toàn cục](#global-mailer)).
+Nếu bạn đã bỏ qua câu hỏi về trình gửi thư, hãy điền Resend **hoặc** SMTP vào `intlayer/.env`, tương tự như container all-in-one (xem [Trình gửi thư toàn cục](#trinh-gui-thu-toan-cuc-%28mailer%29)). Mail catcher tích hợp chỉ có trong image all-in-one.
 
 ### 3. Khởi chạy
 
@@ -324,9 +315,9 @@ Nếu bạn đã bỏ qua câu hỏi về trình gửi thư, hãy điền Resend
 cd intlayer && docker compose up -d
 ```
 
-Với tên miền tùy chỉnh, trình cài đặt cũng tải xuống `docker-compose.build.yml` và lệnh khởi chạy trở thành `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (xem [Tên miền tùy chỉnh](#custom-domain)).
+Với tên miền tùy chỉnh, trình cài đặt cũng tải xuống `docker-compose.build.yml` và lệnh khởi chạy trở thành `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
 
-Mở **http://localhost:3000** (hoặc URL bảng điều khiển của bạn) và làm theo hướng dẫn [Thiết lập lần đầu](#first-run-setup).
+Mở **http://localhost:3000** (hoặc URL bảng điều khiển của bạn) và làm theo hướng dẫn [Thiết lập lần đầu](#thiet-lap-lan-đau).
 
 ### Kho dữ liệu được quản lý
 
@@ -357,7 +348,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`. Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `APP_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#custom-domain).
+Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`. Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `APP_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#ten-mien-tuy-chinh).
 
 ### Sao lưu và Nâng cấp
 
@@ -403,14 +394,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> Các biến cổng chỉ thay đổi phía **máy chủ** của ánh xạ. Các hình ảnh đã xuất bản có `http://localhost:3000`, `http://localhost:3100`, `http://localhost:9000` được biên dịch sẵn vào gói bảng điều khiển, vì vậy hãy giữ nguyên các giá trị mặc định trừ khi bạn tự xây dựng hình ảnh, xem [Giới hạn](#limitations).
+> Các biến cổng chỉ thay đổi phía **máy chủ** của ánh xạ. Các hình ảnh đã xuất bản có `http://localhost:3000`, `http://localhost:3100`, `http://localhost:9000` được biên dịch sẵn vào gói bảng điều khiển, vì vậy hãy giữ nguyên các giá trị mặc định trừ khi bạn tự xây dựng hình ảnh, xem [Giới hạn](#gioi-han).
 
 ## Thiết lập lần đầu
 
 Khi mở bảng điều khiển trên một phiên bản mới (cơ sở dữ liệu trống), bạn sẽ tự động được chuyển hướng đến trang **`/init`**:
 
 1. Tạo tài khoản đầu tiên. Vì bộ sưu tập người dùng đang trống, tài khoản này sẽ tự động được nâng cấp thành **Super Admin**.
-2. Một email xác minh sẽ được gửi qua Resend hoặc relay SMTP của bạn. Xác minh email là **bắt buộc**, đó là lý do tại sao phải cấu hình trình gửi thư trước khi khởi chạy.
+2. Một email xác minh sẽ được gửi qua Resend hoặc relay SMTP của bạn. Xác minh email là **bắt buộc**, đó là lý do tại sao phải cấu hình trình gửi thư trước khi khởi chạy. Màn hình xác minh hiển thị địa chỉ đã nhận email. Nếu chưa có trình gửi thư, việc đăng ký sẽ dừng với lỗi "Email delivery not configured".
 3. Nhấp vào liên kết trong email và đăng nhập.
 
 Sau khi đã có quản trị viên, `/init` sẽ chuyển hướng đến trang đăng nhập thông thường.
@@ -421,17 +412,17 @@ Cả hai chế độ Docker đều đọc cùng một tệp (tệp `intlayer.env
 
 ### Bắt buộc
 
-| Variable               | Example       | Description                                                                                                                                   |
-| ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                            |
-| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                  |
-| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#global-mailer)) |
+| Variable               | Example       | Description                                                                                                                                                         |
+| ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                                                  |
+| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                                        |
+| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#trinh-gui-thu-toan-cuc-%28mailer%29)) |
 
 > Image all-in-one cũng chấp nhận `S3_SECRET_ACCESS_KEY` để trống: nó tự tạo một khóa ở lần khởi động đầu tiên và lưu trong `/data/.s3-secret-access-key`. Docker Compose vẫn bắt buộc biến này.
 
 ### Được cố định bởi việc triển khai
 
-Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#custom-domain)).
+Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
 
 | Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
 | ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
@@ -492,10 +483,50 @@ Sau đó đặt một reverse proxy có TLS phía trước container: `cms.examp
 
 ### Trình gửi thư toàn cục (Mailer)
 
-Tất cả các email giao dịch, bao gồm các email ngoài tổ chức như đặt lại mật khẩu và magic links, đều đi qua một trong hai cổng truyền tải toàn cục:
+Mọi email giao dịch, kể cả đặt lại mật khẩu và magic link, đều đi qua một cấu hình toàn cục:
 
-- **Resend**: Sử dụng `RESEND_API_KEY`.
-- **SMTP**: Sử dụng các biến `MAIL_SMTP_*`. Đặt `MAIL_SMTP_HOST` sẽ lập tức chọn giao thức SMTP và bỏ qua `RESEND_API_KEY`.
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` phải dùng một tên miền đã được xác minh trong tài khoản Resend của bạn, nếu không Resend sẽ từ chối email.
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+Ngay khi đặt `MAIL_SMTP_HOST`, SMTP sẽ được dùng và `RESEND_API_KEY` bị bỏ qua. Đặt `MAIL_SMTP_SECURE=true` cho cổng `465`.
+
+</Tab>
+<Tab label="Mail catcher (all-in-one)" value="mail-catcher">
+
+Image all-in-one có sẵn [Mailpit](https://github.com/axllent/mailpit), tắt theo mặc định. Nó dùng để thử Intlayer hoặc hoàn tất thiết lập lần đầu khi chưa có nhà cung cấp email: email được giữ lại, không bao giờ được gửi đi.
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+Thêm `-p 8025:8025` vào lệnh `docker run`, sau đó mở **http://localhost:8025** để đọc mọi email (xác minh, magic link, đặt lại mật khẩu, lời mời) và nhấp vào các liên kết trong đó.
+
+- Khi đang bật, nó ghi đè `RESEND_API_KEY` và `MAIL_SMTP_*`. Thư được lưu trong `/data/mailpit`.
+- Bất kỳ ai truy cập được cổng `8025` đều có thể đọc liên kết đặt lại mật khẩu: đừng mở cổng này trên máy chủ công khai, hoặc đặt `MP_UI_AUTH`.
+- Các [tùy chọn Mailpit](https://mailpit.axllent.org/docs/configuration/runtime-options/) khác (`MP_*`) được đọc từ cùng file env.
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` chỉ cần thiết khi muốn buộc sử dụng một phương thức truyền tải nếu cả hai đều được cấu hình (ví dụ: `MAIL_PROVIDER=resend` để giữ Resend khi máy chủ SMTP tồn tại).
 
@@ -574,8 +605,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Giới hạn
 
-- **Tên miền tùy chỉnh đồng nghĩa với việc build lại.** Tất cả các URL `VITE_*` hướng đến trình duyệt đều được nhúng sẵn vào bảng điều khiển tại thời điểm xây dựng, và các hình ảnh đã xuất bản (cùng với ứng dụng desktop) có sẵn các giá trị `localhost` / Intlayer Cloud. Mặc định, bảng điều khiển phải được truy cập tại `http://localhost:3000`, API tại `:3100` và MinIO tại `:9000`; ánh xạ lại cổng của máy chủ cũng có tác dụng tương tự. Trình cài đặt chuẩn bị mọi thứ để build lại từ kho lưu trữ khi bạn cung cấp tên miền (xem [Tên miền tùy chỉnh](#custom-domain)), nhưng bản thân quá trình build mất vài phút. Việc trỏ ứng dụng desktop đến backend tự lưu trữ không được hỗ trợ.
-- **Gửi thư yêu cầu một mailer hoạt động.** Thiết lập lần đầu bắt buộc phải xác minh email, vì vậy phải định cấu hình `RESEND_API_KEY` hoặc một [relay SMTP](#global-mailer) (`MAIL_SMTP_*`). Sau khi quản trị viên đầu tiên đăng nhập, các tổ chức cũng có thể cấu hình mailer SMTP hoặc Resend riêng của họ từ bảng điều khiển.
+- **Tên miền tùy chỉnh đồng nghĩa với việc build lại.** Tất cả các URL `VITE_*` hướng đến trình duyệt đều được nhúng sẵn vào bảng điều khiển tại thời điểm xây dựng, và các hình ảnh đã xuất bản (cùng với ứng dụng desktop) có sẵn các giá trị `localhost` / Intlayer Cloud. Mặc định, bảng điều khiển phải được truy cập tại `http://localhost:3000`, API tại `:3100` và MinIO tại `:9000`; ánh xạ lại cổng của máy chủ cũng có tác dụng tương tự. Trình cài đặt chuẩn bị mọi thứ để build lại từ kho lưu trữ khi bạn cung cấp tên miền (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)), nhưng bản thân quá trình build mất vài phút. Việc trỏ ứng dụng desktop đến backend tự lưu trữ không được hỗ trợ.
+- **Gửi thư yêu cầu một mailer hoạt động.** Thiết lập lần đầu bắt buộc phải xác minh email, vì vậy phải định cấu hình `RESEND_API_KEY` hoặc một [relay SMTP](#trinh-gui-thu-toan-cuc-%28mailer%29) (`MAIL_SMTP_*`). Sau khi quản trị viên đầu tiên đăng nhập, các tổ chức cũng có thể cấu hình mailer SMTP hoặc Resend riêng của họ từ bảng điều khiển. Khi dùng thử, image all-in-one có thể bắt email bằng [mail catcher tích hợp](#trinh-gui-thu-toan-cuc-%28mailer%29) thay vào đó.
 - **Ứng dụng desktop yêu cầu Node.js trên máy để khởi động máy chủ nhúng.**
 - **Không có trợ lý tài liệu.** Trợ lý tài liệu AI của intlayer.org (`/api/ai/ask`, `/api/search/doc`) dựa trên khoảng 130 MB embedding tài liệu được tính toán trước mà các hình ảnh tự lưu trữ không đi kèm; hai route này không được đăng ký ở chế độ tự lưu trữ. Các tính năng AI riêng của bảng điều khiển (dịch, kiểm tra, tự động hoàn thành, chat) không bị ảnh hưởng và chỉ cần `OPENAI_API_KEY`.
 

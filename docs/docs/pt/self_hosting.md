@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-06
 priority: 8
 title: "Hospede o Intlayer com Docker"
 description: "Execute o Intlayer na sua própria infraestrutura: app desktop, contêiner Docker tudo em um ou stack Docker Compose, sem conta na nuvem."
@@ -87,7 +87,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**: o aplicativo incorpora o servidor do painel e o inicia com o binário `node` da máquina. Instale-o a partir de [nodejs.org](https://nodejs.org) se o aplicativo não iniciar.
 
-> A versão desktop publicada comunica-se com o backend Intlayer Cloud. Apontá-la para um backend auto-hospedado requer a reconstrução do aplicativo com `VITE_BACKEND_URL` definido para sua API, consulte [Limitações](#limitations).
+> A versão desktop publicada comunica-se com o backend Intlayer Cloud. Apontá-la para um backend auto-hospedado requer a reconstrução do aplicativo com `VITE_BACKEND_URL` definido para sua API, consulte [Limitações](#limitacoes).
 
 </Tab>
 <Tab label="Docker tudo-em-um" value="docker">
@@ -115,6 +115,7 @@ Tudo é executado dentro do contêiner único `intlayer/cms-all`, supervisionado
 | **mongo**   | interno                       | MongoDB 8, conjunto de réplicas de nó único `rs0`                   |
 | **redis**   | interno                       | Filas de tarefas (BullMQ) e cache                                   |
 | **minio**   | `9000` (S3), `9001` (console) | Armazenamento de objetos compatível com S3 para avatares e capturas |
+| **mailpit** | `8025`                        | Mail catcher para testes, ativo só com `MAIL_CATCHER=true`          |
 
 A ordem de inicialização é gerenciada pelas dependências s6 (`mongod` → início do replica-set, `minio` → criação do bucket, depois `backend`, depois `app`), e os serviços são reiniciados ao encerrar, para que a primeira inicialização se recupere sozinha.
 
@@ -122,7 +123,7 @@ A ordem de inicialização é gerenciada pelas dependências s6 (`mongod` → in
 
 - **Docker** ≥ 24: o instalador oferece instalá-lo (via [get.docker.com](https://get.docker.com) no Linux, Homebrew no macOS). No Windows, instale primeiro o [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2).
 - Portas `3000`, `3100`, `9000` e `9001` livres no host. MinIO `9000` deve permanecer acessível pelo navegador, que carrega ativos diretamente de `S3_PUBLIC_URL`.
-- Um serviço de envio de e-mails: uma chave de API do [Resend](https://resend.com) ou um relay SMTP.
+- Um serviço de envio de e-mails: uma chave de API do [Resend](https://resend.com) ou um relay SMTP. Para um teste, o [mail catcher integrado](#mailer-global) pode substituí-lo.
 
 ### 1. Instalação
 
@@ -158,27 +159,15 @@ npx intlayer init infra --mode docker
 
 O instalador pergunta (pressione Enter para aceitar uma sugestão; cada resposta pode ser alterada no arquivo depois):
 
-- **O domínio** em que o Intlayer é servido. Deixe vazio para permanecer em `localhost`. Com um domínio como `example.org`, ele sugere `https://cms.example.org` para o painel, `https://back.example.org` para a API e `https://s3.example.org/intlayer` para o armazenamento de objetos, e grava `DOMAIN`, `APP_URL`, `BACKEND_URL` e `S3_PUBLIC_URL`. Consulte [Domínio personalizado](#custom-domain) para os próximos passos.
+- **O domínio** em que o Intlayer é servido. Deixe vazio para permanecer em `localhost`. Com um domínio como `example.org`, ele sugere `https://cms.example.org` para o painel, `https://back.example.org` para a API e `https://s3.example.org/intlayer` para o armazenamento de objetos, e grava `DOMAIN`, `APP_URL`, `BACKEND_URL` e `S3_PUBLIC_URL`. Consulte [Domínio personalizado](#dominio-personalizado) para os próximos passos.
 - **O serviço de e-mail**: Resend (chave de API) ou um relay SMTP (host, porta, credenciais), além do endereço do remetente. Esta etapa pode ser pulada e feita manualmente depois.
 - Uma **chave de API da OpenAI** opcional para os recursos de IA.
 
-Sem um terminal (por exemplo, quando o script é executado a partir da CI), as perguntas são puladas e apenas os segredos são gerados. Abra `intlayer.env` e preencha Resend **ou** SMTP manualmente (detalhes em [Mailer global](#global-mailer)):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+Sem um terminal (por exemplo, quando o script é executado a partir da CI), as perguntas são puladas e apenas os segredos são gerados. Abra `intlayer.env` e preencha Resend **ou** SMTP manualmente (detalhes em [Mailer global](#mailer-global)).
 
 ### 3. Iniciar
 
-Este é o comando que o instalador imprime (com um domínio personalizado, ele é precedido pelo `docker build` que produz `intlayer/cms-all:custom`, consulte [Domínio personalizado](#custom-domain)):
+Este é o comando que o instalador imprime (com um domínio personalizado, ele é precedido pelo `docker build` que produz `intlayer/cms-all:custom`, consulte [Domínio personalizado](#dominio-personalizado)):
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -212,11 +201,13 @@ A CLI executa o instalador, que imprime o comando `docker run …` mostrado nas 
 </Tab>
 </Tabs>
 
-Abra **http://localhost:3000** (ou a URL do seu painel) e siga a [Configuração inicial](#first-run-setup). A primeira inicialização inicializa o conjunto de réplicas e o bucket, aguarde um minuto.
+Abra **http://localhost:3000** (ou a URL do seu painel) e siga a [Configuração inicial](#configuracao-inicial). A primeira inicialização inicializa o conjunto de réplicas e o bucket, aguarde um minuto.
+
+Com `MAIL_CATCHER=true`, adicione também `-p 8025:8025` para acessar o [mail catcher](#mailer-global).
 
 ### Backup e atualização
 
-Todo o estado reside no volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`).
+Todo o estado reside no volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`).
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. Configurar um serviço de e-mail
 
-Se você pulou a pergunta sobre o serviço de e-mail, preencha Resend **ou** SMTP em `intlayer/.env`, exatamente como para o contêiner tudo-em-um (consulte [Mailer global](#global-mailer)).
+Se você pulou a pergunta sobre o serviço de e-mail, preencha Resend **ou** SMTP em `intlayer/.env`, exatamente como para o contêiner tudo-em-um (consulte [Mailer global](#mailer-global)). O mail catcher integrado só está disponível na imagem tudo-em-um.
 
 ### 3. Iniciar
 
@@ -323,9 +314,9 @@ Se você pulou a pergunta sobre o serviço de e-mail, preencha Resend **ou** SMT
 cd intlayer && docker compose up -d
 ```
 
-Com um domínio personalizado, o instalador também baixa `docker-compose.build.yml` e o comando de inicialização passa a ser `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (consulte [Domínio personalizado](#custom-domain)).
+Com um domínio personalizado, o instalador também baixa `docker-compose.build.yml` e o comando de inicialização passa a ser `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (consulte [Domínio personalizado](#dominio-personalizado)).
 
-Abra **http://localhost:3000** (ou a URL do seu painel) e siga a [Configuração inicial](#first-run-setup).
+Abra **http://localhost:3000** (ou a URL do seu painel) e siga a [Configuração inicial](#configuracao-inicial).
 
 ### Bancos de dados gerenciados
 
@@ -356,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Sem uma cópia, aponte o contexto de build para o próprio repositório definindo `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` em `.env`. Os build args `VITE_*` do painel seguem `DOMAIN`, `APP_URL` e `BACKEND_URL` do mesmo arquivo, e é assim que um [domínio personalizado](#custom-domain) é aplicado.
+Sem uma cópia, aponte o contexto de build para o próprio repositório definindo `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` em `.env`. Os build args `VITE_*` do painel seguem `DOMAIN`, `APP_URL` e `BACKEND_URL` do mesmo arquivo, e é assim que um [domínio personalizado](#dominio-personalizado) é aplicado.
 
 ### Backup e atualização
 
@@ -402,14 +393,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> As variáveis de porta alteram apenas o lado do **host** do mapeamento. As imagens publicadas possuem `http://localhost:3000`, `http://localhost:3100` e `http://localhost:9000` compiladas no pacote do painel, portanto mantenha os padrões a menos que construa suas próprias imagens, consulte [Limitações](#limitations).
+> As variáveis de porta alteram apenas o lado do **host** do mapeamento. As imagens publicadas possuem `http://localhost:3000`, `http://localhost:3100` e `http://localhost:9000` compiladas no pacote do painel, portanto mantenha os padrões a menos que construa suas próprias imagens, consulte [Limitações](#limitacoes).
 
 ## Configuração inicial
 
 Em uma nova instância (banco de dados vazio), a abertura do painel redireciona você para a página **`/init`**:
 
 1. Crie a primeira conta. Como a coleção de usuários está vazia, esta conta é automaticamente promovida a **super admin**.
-2. Um e-mail de verificação é enviado pelo Resend ou relay SMTP. A verificação do e-mail é **obrigatória**, por isso um serviço de e-mail deve ser configurado antes de iniciar.
+2. Um e-mail de verificação é enviado pelo Resend ou relay SMTP. A verificação do e-mail é **obrigatória**, por isso um serviço de e-mail deve ser configurado antes de iniciar. A tela de verificação mostra o endereço para o qual o e-mail foi enviado. Sem serviço de e-mail, o cadastro para com o erro "Email delivery not configured".
 3. Clique no link no e-mail e depois faça login.
 
 Quando um administrador já existir, `/init` redireciona para a página de login padrão.
@@ -424,13 +415,13 @@ Ambos os modos Docker leem o mesmo arquivo (`intlayer.env` para o contêiner, `.
 | ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                            |
 | `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                  |
-| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#global-mailer)) |
+| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#mailer-global)) |
 
 > A imagem all-in-one também aceita um `S3_SECRET_ACCESS_KEY` vazio: gera um no primeiro arranque e guarda-o em `/data/.s3-secret-access-key`. O Docker Compose continua a exigi-lo.
 
 ### Fixadas pela implantação
 
-Estas são definidas pela imagem (tudo-em-um) ou pelo arquivo compose, e só precisam ser sobrescritas para uma topologia fora do padrão. `DOMAIN`, `APP_URL`, `BACKEND_URL` e `S3_PUBLIC_URL` são a exceção: definidas no arquivo env, elas têm precedência em ambos os modos (consulte [Domínio personalizado](#custom-domain)).
+Estas são definidas pela imagem (tudo-em-um) ou pelo arquivo compose, e só precisam ser sobrescritas para uma topologia fora do padrão. `DOMAIN`, `APP_URL`, `BACKEND_URL` e `S3_PUBLIC_URL` são a exceção: definidas no arquivo env, elas têm precedência em ambos os modos (consulte [Domínio personalizado](#dominio-personalizado)).
 
 | Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
 | ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
@@ -491,10 +482,50 @@ Em seguida, coloque um reverse proxy com TLS na frente do contêiner: `cms.examp
 
 ### Mailer global
 
-Cada e-mail transacional, incluindo e-mails fora da organização como redefinições de senha e links mágicos, passa por um dos dois transportes globais:
+Todo e-mail transacional, incluindo redefinições de senha e magic links, passa por uma configuração global:
 
-- **Resend**, usando `RESEND_API_KEY`.
-- **SMTP**, usando as variáveis `MAIL_SMTP_*`. Assim que `MAIL_SMTP_HOST` for definido, o SMTP será usado e `RESEND_API_KEY` será ignorado.
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` precisa usar um domínio verificado na sua conta Resend, caso contrário o Resend recusa o e-mail.
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+Assim que `MAIL_SMTP_HOST` é definido, o SMTP é usado e `RESEND_API_KEY` é ignorado. Defina `MAIL_SMTP_SECURE=true` para a porta `465`.
+
+</Tab>
+<Tab label="Mail catcher (tudo-em-um)" value="mail-catcher">
+
+A imagem tudo-em-um inclui o [Mailpit](https://github.com/axllent/mailpit), desativado por padrão. Ele serve para testar o Intlayer ou concluir a configuração inicial sem um provedor de e-mail: os e-mails são capturados, nunca entregues.
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+Adicione `-p 8025:8025` ao comando `docker run` e abra **http://localhost:8025** para ler cada e-mail (verificação, magic links, redefinições de senha, convites) e clicar nos links.
+
+- Enquanto estiver ativo, ele substitui `RESEND_API_KEY` e `MAIL_SMTP_*`. As mensagens ficam guardadas em `/data/mailpit`.
+- Qualquer pessoa que alcance a porta `8025` pode ler links de redefinição de senha: não a exponha em um host público ou defina `MP_UI_AUTH`.
+- As demais [opções do Mailpit](https://mailpit.axllent.org/docs/configuration/runtime-options/) (`MP_*`) são lidas do mesmo arquivo de ambiente.
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` só é necessário para forçar um transporte quando ambos estiverem configurados (por exemplo, `MAIL_PROVIDER=resend` para manter o Resend enquanto um host SMTP estiver presente).
 
@@ -573,8 +604,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Limitações
 
-- **Um domínio personalizado exige recompilar.** Todas as URLs `VITE_*` voltadas para o navegador são embutidas no painel no momento da compilação, e as imagens publicadas (e o aplicativo desktop) vêm com valores de `localhost` / Intlayer Cloud. Por padrão, o painel deve ser acessado em `http://localhost:3000`, a API em `:3100` e o MinIO em `:9000`; remapear as portas do host tem o mesmo efeito. O instalador prepara tudo para uma recompilação a partir do repositório quando você informa um domínio (consulte [Domínio personalizado](#custom-domain)), mas a compilação em si leva vários minutos. Apontar o aplicativo desktop para um backend auto-hospedado não é suportado.
-- **O e-mail requer um serviço funcional.** A configuração inicial impõe a verificação de e-mail, portanto `RESEND_API_KEY` ou um [relay SMTP](#global-mailer) (`MAIL_SMTP_*`) deve ser configurado. Depois que o primeiro administrador faz login, cada organização também pode configurar seu próprio serviço SMTP ou Resend a partir do painel.
+- **Um domínio personalizado exige recompilar.** Todas as URLs `VITE_*` voltadas para o navegador são embutidas no painel no momento da compilação, e as imagens publicadas (e o aplicativo desktop) vêm com valores de `localhost` / Intlayer Cloud. Por padrão, o painel deve ser acessado em `http://localhost:3000`, a API em `:3100` e o MinIO em `:9000`; remapear as portas do host tem o mesmo efeito. O instalador prepara tudo para uma recompilação a partir do repositório quando você informa um domínio (consulte [Domínio personalizado](#dominio-personalizado)), mas a compilação em si leva vários minutos. Apontar o aplicativo desktop para um backend auto-hospedado não é suportado.
+- **O e-mail requer um serviço funcional.** A configuração inicial impõe a verificação de e-mail, portanto `RESEND_API_KEY` ou um [relay SMTP](#mailer-global) (`MAIL_SMTP_*`) deve ser configurado. Depois que o primeiro administrador faz login, cada organização também pode configurar seu próprio serviço SMTP ou Resend a partir do painel. Para um teste, a imagem tudo-em-um pode capturar os e-mails com o seu [mail catcher integrado](#mailer-global).
 - **O aplicativo desktop precisa de Node.js** na máquina para iniciar seu servidor embutido.
 - **Sem assistente de documentação.** O assistente de documentação com IA do intlayer.org (`/api/ai/ask`, `/api/search/doc`) depende de cerca de 130 MB de embeddings de documentação pré-calculados que as imagens auto-hospedadas não incluem; essas duas rotas não são registradas no modo auto-hospedado. Os recursos de IA próprios do painel (tradução, auditoria, autocompletar, chat) não são afetados e só precisam de `OPENAI_API_KEY`.
 
