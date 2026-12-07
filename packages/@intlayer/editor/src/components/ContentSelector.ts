@@ -26,29 +26,22 @@ const STYLES = `
   }
 
   /*
-   * Text content wraps over several lines: an outline would frame the whole
-   * block, so each line fragment gets its own ring instead. The padding keeps
-   * the ring 4px away from the text, the negative margin cancels its layout.
+   * Text content lays out inline, so the outline follows its line fragments
+   * instead of framing the whole block.
    */
   .wrapper[data-text] {
     display: inline;
-    outline: none;
-    padding: 4px;
-    margin: -4px;
-    box-shadow: 0 0 0 2px transparent;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 
   .wrapper[data-text][data-active] {
-    box-shadow: 0 0 0 2px currentColor;
+    outline: 2px solid currentColor;
   }
 `;
 
 /**
  * Whether the slotted content is only text, so it can be rendered inline and
- * highlighted line by line. Elements (markdown blocks, framework nodes) may
- * not lay out inline, and fall back to the outline.
+ * outlined in its text color. Elements (markdown blocks, framework nodes) may
+ * not lay out inline, and keep the block outline.
  */
 const isTextOnlyContent = (slot: HTMLSlotElement): boolean => {
   const assignedNodes = slot.assignedNodes({ flatten: true });

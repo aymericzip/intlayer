@@ -251,13 +251,13 @@ describe('intlayer-content-selector highlight style', () => {
     );
   };
 
-  it('rings text content line by line', async () => {
+  it('outlines text content inline', async () => {
     const wrapper = await getStyledWrapper('A paragraph over two lines');
 
     expect(wrapper?.hasAttribute('data-text')).toBe(true);
   });
 
-  it('falls back to the outline for element content', async () => {
+  it('keeps the block outline for element content', async () => {
     const wrapper = await getStyledWrapper('<div><p>Markdown</p></div>');
 
     expect(wrapper?.hasAttribute('data-text')).toBe(false);
