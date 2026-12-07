@@ -1,6 +1,6 @@
 {
   "name": "svelte-intlayer",
-  "version": "9.10.0",
+  "version": "9.11.0",
   "description": "Easily internationalize i18n your Svelte applications with type-safe multilingual content management.",
   "keywords": [
     "data",
