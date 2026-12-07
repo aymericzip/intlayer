@@ -1342,7 +1342,8 @@ export const parseMailFrom = (
  * Picks the global mailer provider from the environment.
  *
  * An explicit `MAIL_PROVIDER` wins. Without one, a configured `MAIL_SMTP_HOST`
- * selects SMTP; otherwise there is no global mailer.
+ * selects SMTP, and a `MAIL_FROM` alone selects Resend so its sender is used
+ * instead of the Intlayer default; otherwise there is no global mailer.
  *
  * @returns `'smtp'`, `'resend'`, or `null` when nothing (or an unrecognized
  *   `MAIL_PROVIDER`) is configured.
@@ -1358,7 +1359,11 @@ const resolveGlobalMailerProvider = (): 'smtp' | 'resend' | null => {
     return null;
   }
 
-  return process.env.MAIL_SMTP_HOST?.trim() ? 'smtp' : null;
+  if (process.env.MAIL_SMTP_HOST?.trim()) {
+    return 'smtp';
+  }
+
+  return process.env.MAIL_FROM?.trim() ? 'resend' : null;
 };
 
 /**
@@ -1374,7 +1379,8 @@ const resolveGlobalMailerProvider = (): 'smtp' | 'resend' | null => {
  *   / `MAIL_SMTP_SECURE` / `MAIL_SMTP_USER` / `MAIL_SMTP_PASSWORD`.
  * - `MAIL_PROVIDER=resend` → Resend using `RESEND_API_KEY`.
  * - `MAIL_PROVIDER` unset → `smtp` whenever `MAIL_SMTP_HOST` is set, so an SMTP
- *   relay takes over from `RESEND_API_KEY` without any extra switch.
+ *   relay takes over from `RESEND_API_KEY` without any extra switch; else
+ *   `resend` when `MAIL_FROM` is set.
  *
  * The sender is taken from `MAIL_FROM`. Env-provided secrets are already
  * plaintext, matching what `sendViaSmtp` and the Resend branch expect.
@@ -1418,6 +1424,29 @@ export const resolveGlobalMailer = (): OrganizationMailerConfig | null => {
     resend: { apiKey: process.env.RESEND_API_KEY },
   };
 };
+
+/**
+ * Tells whether a resolved mailer configuration can actually deliver mail.
+ *
+ * @param mailerConfig - The organization or global mailer, or `null` for the
+ *   default Intlayer Resend mailer.
+ * @returns `true` when an SMTP host or a Resend API key is available.
+ */
+const hasMailerTransport = (
+  mailerConfig: OrganizationMailerConfig | null
+): boolean =>
+  mailerConfig?.provider === 'smtp'
+    ? Boolean(mailerConfig.smtp?.host)
+    : Boolean(mailerConfig?.resend?.apiKey ?? process.env.RESEND_API_KEY);
+
+/**
+ * Tells whether the deployment can send emails that are not scoped to an
+ * organization (sign-up verification, magic links, password resets).
+ *
+ * @returns `true` when the global env mailer or `RESEND_API_KEY` is usable.
+ */
+export const isMailerConfigured = (): boolean =>
+  hasMailerTransport(resolveGlobalMailer());
 
 /**
  * Sends the email through an organization's SMTP server via nodemailer.
@@ -1486,6 +1515,13 @@ export const sendEmail = async <T extends EmailType>({
     (organizationId ? await resolveOrganizationMailer(organizationId) : null) ??
     resolveGlobalMailer();
 
+  if (!hasMailerTransport(mailerConfig)) {
+    logger.error(
+      `Failed to send email ${type} to ${to}: no mailer configured. Set RESEND_API_KEY or MAIL_SMTP_HOST.`
+    );
+    return;
+  }
+
   try {
     if (mailerConfig?.provider === 'smtp') {
       await sendViaSmtp(mailerConfig, {
@@ -1498,12 +1534,18 @@ export const sendEmail = async <T extends EmailType>({
       const apiKey = mailerConfig?.resend?.apiKey ?? process.env.RESEND_API_KEY;
       const resend = new Resend(apiKey);
 
-      await resend.emails.send({
+      // Resend resolves (never throws) on a refused send, e.g. an unverified
+      // sender domain: surface it so it is not logged as delivered.
+      const { error } = await resend.emails.send({
         from: buildFromHeader(mailerConfig ?? undefined),
         to,
         subject: resolvedSubject,
         react,
       });
+
+      if (error) {
+        throw new Error(error.message);
+      }
     }
 
     logger.info(`Email sent ${type} to ${to}`);

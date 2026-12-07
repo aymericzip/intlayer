@@ -48,6 +48,7 @@ import type {
 } from '@/types/session.types';
 import type { UserAPI } from '@/types/user.types';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
+import { assertMailerConfiguredForAuthPath } from './mailerGuard';
 
 export type Auth = ReturnType<typeof betterAuth>;
 
@@ -162,6 +163,9 @@ export const getAuth = (dbClient: MongoClient): Auth => {
     },
 
     hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        assertMailerConfiguredForAuthPath(ctx.path);
+      }),
       after: createAuthMiddleware(async (ctx) => {
         const { path, context } = ctx;
 

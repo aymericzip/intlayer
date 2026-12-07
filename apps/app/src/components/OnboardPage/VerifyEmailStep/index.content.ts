@@ -1,9 +1,34 @@
-import { type Dictionary, t } from 'intlayer';
+import { type Dictionary, insert, t } from 'intlayer';
 
 export const verifyEmailStepContent = {
   key: 'verify-email-step',
   content: {
     verifyEmail: {
+      descriptionWithEmail: insert(
+        t({
+          en: 'We sent an email to {{email}}. Please check your inbox and click on the link to verify your email address.',
+          ar: 'لقد أرسلنا بريدًا إلكترونيًا إلى {{email}}. يرجى التحقق من صندوق الوارد الخاص بك والنقر على الرابط للتحقق من عنوان بريدك الإلكتروني.',
+          de: 'Wir haben eine E-Mail an {{email}} gesendet. Bitte überprüfen Sie Ihren Posteingang und klicken Sie auf den Link, um Ihre E-Mail-Adresse zu bestätigen.',
+          'en-GB':
+            'We sent an email to {{email}}. Please check your inbox and click on the link to verify your email address.',
+          es: 'Te hemos enviado un correo electrónico a {{email}}. Por favor, revisa tu bandeja de entrada y haz clic en el enlace para verificar tu dirección de correo electrónico.',
+          fr: 'Nous vous avons envoyé un e-mail à {{email}}. Veuillez vérifier votre boîte de réception et cliquer sur le lien pour vérifier votre adresse e-mail.',
+          'he-IL':
+            'שלחנו אימייל אל {{email}}. אנא בדקו את תיבת הדואר הנכנס ולחצו על הקישור כדי לאמת את כתובת האימייל שלכם.',
+          hi: 'हमने {{email}} पर एक ईमेल भेजा है। कृपया अपने इनबॉक्स की जांच करें और अपने ईमेल पते की पुष्टि करने के लिए लिंक पर क्लिक करें।',
+          id: 'Kami telah mengirimkan email ke {{email}}. Silakan periksa kotak masuk Anda dan klik tautan untuk memverifikasi alamat email Anda.',
+          it: "Ti abbiamo inviato un'email a {{email}}. Controlla la tua casella di posta e fai clic sul link per verificare il tuo indirizzo email.",
+          ja: '{{email}} 宛にメールを送信しました。受信トレイを確認し、リンクをクリックしてメールアドレスを確認してください。',
+          ko: '{{email}}(으)로 이메일을 보냈습니다. 받은 편지함을 확인하고 링크를 클릭하여 이메일 주소를 인증하세요.',
+          pl: 'Wysłaliśmy wiadomość e-mail na adres {{email}}. Sprawdź swoją skrzynkę odbiorczą i kliknij w link, aby potwierdzić adres e-mail.',
+          pt: 'Enviamos um e-mail para {{email}}. Verifique sua caixa de entrada e clique no link para verificar seu endereço de e-mail.',
+          ru: 'Мы отправили письмо на адрес {{email}}. Пожалуйста, проверьте свой почтовый ящик и нажмите на ссылку, чтобы подтвердить адрес электронной почты.',
+          tr: '{{email}} adresine bir e-posta gönderdik. Lütfen gelen kutunuzu kontrol edin ve e-posta adresinizi doğrulamak için bağlantıya tıklayın.',
+          uk: 'Ми надіслали листа на адресу {{email}}. Перевірте поштову скриньку та натисніть посилання в листі, щоб підтвердити адресу.',
+          vi: 'Chúng tôi đã gửi email đến {{email}}. Vui lòng kiểm tra hộp thư đến và nhấp vào liên kết để xác minh địa chỉ email của bạn.',
+          zh: '我们已向 {{email}} 发送了一封电子邮件。请检查您的收件箱并点击链接以验证您的电子邮件地址。',
+        })
+      ),
       description: t({
         en: 'We sent you an email to verify your email address. Please check your inbox and click on the link to verify your email.',
         ar: 'لقد أرسلنا إليك بريدًا إلكترونيًا للتحقق من عنوان بريدك الإلكتروني. يرجى التحقق من صندوق الوارد الخاص بك والنقر على الرابط للتحقق من بريدك الإلكتروني.',

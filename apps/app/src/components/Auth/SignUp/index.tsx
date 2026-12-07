@@ -70,6 +70,7 @@ export const SignUpForm: FC = () => {
       onSubmitSuccess={handleEmailValidated}
       onCancel={handleCancel}
       userId={(user?.id ? String(user.id) : undefined) ?? userId}
+      email={user.email}
     />
   ) : (
     <SignUpFormUI

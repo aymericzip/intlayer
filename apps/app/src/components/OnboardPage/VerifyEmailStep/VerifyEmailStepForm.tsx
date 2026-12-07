@@ -29,6 +29,7 @@ export const VerifyEmailStepForm: FC = () => {
   const { isSubmitting } = useFormState(form);
 
   const targetedUserId = userId ?? registrationState?.user?.id ?? user?.id;
+  const sentToEmail = registrationState?.user?.email ?? user?.email;
 
   const onSubmitSuccess = async (data: VerifyEmail) => {
     setState({
@@ -86,7 +87,17 @@ export const VerifyEmailStepForm: FC = () => {
         disabled={!isEmailVerified}
       >
         <H2>{verifyEmail.title}</H2>
-        <span className="text-sm text-neutral">{verifyEmail.description}</span>
+        <span className="text-sm text-neutral">
+          {sentToEmail
+            ? verifyEmail.descriptionWithEmail({
+                email: (
+                  <strong className="font-semibold text-text" dir="ltr">
+                    {sentToEmail}
+                  </strong>
+                ),
+              })
+            : verifyEmail.description}
+        </span>
         <Loader isLoading={!isEmailVerified}>
           <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
             <Check className="text-success" size={50} />

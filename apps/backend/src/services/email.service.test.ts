@@ -1,5 +1,20 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseMailFrom, resolveGlobalMailer } from './email.service';
+import { logger } from '@logger';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  isMailerConfigured,
+  parseMailFrom,
+  resolveGlobalMailer,
+  sendEmail,
+} from './email.service';
+
+const { sendResendEmail } = vi.hoisted(() => ({ sendResendEmail: vi.fn() }));
+
+// A class rather than `vi.fn`: `mockReset` would wipe a mocked constructor.
+vi.mock('resend', () => ({
+  Resend: class {
+    emails = { send: sendResendEmail };
+  },
+}));
 
 /** Env keys the global mailer reads, snapshotted and restored per test. */
 const MAILER_ENV_KEYS = [
@@ -142,6 +157,19 @@ describe('resolveGlobalMailer', () => {
     expect(resolveGlobalMailer()?.provider).toBe('smtp');
   });
 
+  it('selects Resend from MAIL_FROM alone so its sender is used', () => {
+    process.env.MAIL_FROM = 'Acme <no-reply@acme.com>';
+    process.env.RESEND_API_KEY = 're_live_key';
+
+    expect(resolveGlobalMailer()).toEqual({
+      isActive: true,
+      provider: 'resend',
+      fromName: 'Acme',
+      fromEmail: 'no-reply@acme.com',
+      resend: { apiKey: 're_live_key' },
+    });
+  });
+
   it('builds an active Resend config from env vars', () => {
     process.env.MAIL_PROVIDER = 'resend';
     process.env.MAIL_FROM = 'no-reply@acme.com';
@@ -154,5 +182,91 @@ describe('resolveGlobalMailer', () => {
       fromEmail: 'no-reply@acme.com',
       resend: { apiKey: 're_live_key' },
     });
+  });
+});
+
+describe('isMailerConfigured', () => {
+  it('is false when no mailer env var is set', () => {
+    expect(isMailerConfigured()).toBe(false);
+  });
+
+  it('is true with the default RESEND_API_KEY', () => {
+    process.env.RESEND_API_KEY = 're_default';
+
+    expect(isMailerConfigured()).toBe(true);
+  });
+
+  it('is true with an SMTP host', () => {
+    process.env.MAIL_SMTP_HOST = 'smtp.acme.com';
+
+    expect(isMailerConfigured()).toBe(true);
+  });
+
+  it('is false when MAIL_PROVIDER=smtp has no host', () => {
+    process.env.MAIL_PROVIDER = 'smtp';
+    process.env.RESEND_API_KEY = 're_default';
+
+    expect(isMailerConfigured()).toBe(false);
+  });
+
+  it('is false with a sender but no Resend key', () => {
+    process.env.MAIL_FROM = 'no-reply@acme.com';
+
+    expect(isMailerConfigured()).toBe(false);
+  });
+});
+
+describe('sendEmail', () => {
+  const sendValidationEmail = () =>
+    sendEmail({
+      type: 'validate',
+      to: 'user@acme.com',
+      username: 'user',
+      validationLink: 'https://app.acme.com/verify',
+    });
+
+  it('logs a configuration error and skips Resend when no mailer is set', async () => {
+    const errorSpy = vi.spyOn(logger, 'error').mockReturnValue(logger);
+
+    await sendValidationEmail();
+
+    expect(sendResendEmail).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('no mailer configured')
+    );
+  });
+
+  it('reports a send refused by Resend as a failure', async () => {
+    process.env.RESEND_API_KEY = 're_default';
+    sendResendEmail.mockResolvedValue({
+      data: null,
+      error: { message: 'The intlayer.org domain is not verified' },
+    });
+    const errorSpy = vi.spyOn(logger, 'error').mockReturnValue(logger);
+    const infoSpy = vi.spyOn(logger, 'info').mockReturnValue(logger);
+
+    await sendValidationEmail();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('The intlayer.org domain is not verified')
+    );
+    expect(infoSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('Email sent')
+    );
+  });
+
+  it('logs a delivered email when Resend accepts it', async () => {
+    process.env.RESEND_API_KEY = 're_default';
+    sendResendEmail.mockResolvedValue({ data: { id: 'email_1' }, error: null });
+    const infoSpy = vi.spyOn(logger, 'info').mockReturnValue(logger);
+
+    await sendValidationEmail();
+
+    expect(sendResendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'user@acme.com' })
+    );
+    expect(infoSpy).toHaveBeenCalledWith(
+      'Email sent validate to user@acme.com'
+    );
   });
 });
