@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-10-08
+updatedAt: 2026-12-07
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "新增兼容适配器，按类别整理包，更新依赖关系图，将 @intlayer/editor-react 合并到 @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"
@@ -132,7 +135,58 @@ Babel 和 SWC 插件通过分析应用程序的抽象语法树（AST），将 In
 
 Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色。以下是此包结构的图形表示：
 
-![intlayer 的包](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![intlayer 的包: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![intlayer 的包: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![intlayer 的包: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![intlayer 的包: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![intlayer 的包: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![intlayer 的包: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![intlayer 的包: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![intlayer 的包: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="后端" value="backend">
+
+![intlayer 的包: 后端](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="开发工具" value="dev-tools">
+
+![intlayer 的包: 开发工具](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -238,19 +292,154 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### 兼容适配器
 
-包括用于将 Intlayer 集成到 [Vite 打包器](https://vite.dev/guide/why.html#why-bundle-for-production) 的 Vite 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
+兼容适配器保留现有 i18n 库的 API，并从 Intlayer 字典中提供内容，因此无需重写组件即可完成迁移。
 
-### react-scripts-intlayer
+- [兼容性适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)
 
-包括用于将 Intlayer 集成到基于 Create React App 的应用程序中的 `react-scripts-intlayer` 命令和插件。这些插件基于 [craco](https://craco.js.org/)，并包含针对 [Webpack](https://webpack.js.org/) 打包器的额外配置。
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- `@intlayer/i18next` 包提供 `i18next` 的 API（`init`, `t`, `changeLanguage`）。参见 [i18next 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/i18next.md)。
+- `@intlayer/react-i18next` 包提供 `react-i18next` 的 API（`useTranslation`, `Trans`, `I18nextProvider`）。参见 [react-i18next 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/react-i18next.md)。
+- `@intlayer/next-i18next` 包提供 `next-i18next` 的 API（`appWithTranslation`, `serverSideTranslations`, `useTranslation`）。参见 [next-i18next 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/next-i18next.md)。
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- `@intlayer/next-intl` 包提供 `next-intl` 的 API（`useTranslations`, `getTranslations`, `NextIntlClientProvider`）。参见 [next-intl 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/next-intl.md)。
+- `@intlayer/use-intl` 包提供 `use-intl` 的 API（`useTranslations`, `useFormatter`, `IntlProvider`）。`@intlayer/next-intl` 基于该包构建。
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+`@intlayer/react-intl` 包提供 `react-intl` 的 API（`useIntl`, `FormattedMessage`, `IntlProvider`）。参见 [react-intl 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/react-intl.md)。
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+`@intlayer/vue-i18n` 包提供 `vue-i18n` 的 API（`createI18n`, `useI18n`）。参见 [vue-i18n 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/vue-i18n.md)。
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+`@intlayer/nuxtjs-i18n` 包提供 `@nuxtjs/i18n` 的 API（`useI18n`, `useLocalePath`, `NuxtLinkLocale`）。参见 [@nuxtjs/i18n 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/nuxtjs-i18n.md)。
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+`@intlayer/svelte-i18n` 包提供 `svelte-i18n` 的 API（`_`, `locale`, `format`）。参见 [svelte-i18n 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/svelte-i18n.md)。
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+`@intlayer/lingui` 包提供 `Lingui` 的 API（`useLingui`, `Trans`, `I18nProvider`）。参见 [Lingui 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md)。
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+`@intlayer/ngx-translate` 包提供 `ngx-translate` 的 API（`TranslateService`, `TranslatePipe`, `provideTranslateService`）。参见 [ngx-translate 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/ngx-translate.md)。
+
+  </Tab>
+</Tabs>
+
+### 内部包
+
+这些包驱动其他 Intlayer 包，通常无需自行安装。
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+`@intlayer/core` 包是 Intlayer 的核心包。它包含翻译和字典管理功能。`@intlayer/core` 是跨平台的，并被其他包用来执行字典的解析。
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+`@intlayer/cli` 包是一个 NPM 包，用于声明与 Intlayer 命令行接口相关的脚本。它确保了所有 Intlayer CLI 命令的一致性。此包主要被 [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer-cli/exports.md) 和 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/exports.md) 包所使用。
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+`@intlayer/engine` 包用于监视内容文件，并在每次修改时重新生成被修改的字典。
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+`@intlayer/dictionaries-entry` 包返回 Intlayer 字典的入口路径：来自根目录的合并字典，以及来自 `/unmerged`、`/remote`、`/dynamic` 和 `/fetch` 子路径的未合并、远程、动态和 fetch 字典。由于浏览器无法搜索文件系统，因此无法使用像 Webpack 或 Rollup 这样的打包工具来获取字典的入口路径。该包及其子路径设计为别名，以便在 Vite、Webpack 和 Turbopack 等各种打包工具中进行打包优化。
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+`@intlayer/config` 包用于配置 Intlayer 的设置，例如可用语言、Next.js 中间件参数或集成编辑器的设置。
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+`@intlayer/types` 包包含 Intlayer 各包共享的 TypeScript 类型。
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+`@intlayer/api` 包是一个 API SDK，用于与后端交互。
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+`@intlayer/backend-contract` 包描述了 Intlayer 后端 API 的路由和 schema，由后端、`@intlayer/api` 和 OpenAPI 文档共享。
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+`@intlayer/editor` 包提供与字典编辑器相关的实用工具。它特别包括用于使应用程序与 Intlayer 编辑器接口的 API 以及操作字典的实用工具。该包是跨平台的。
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+`@intlayer/design-system` 包在 CMS 和可视化编辑器之间共享 UI 组件。它还通过 `@intlayer/design-system/editor` 提供将应用连接到可视化编辑器的 React 状态、上下文和 hooks。
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+面向终端、代码编辑器、linter 和 AI 代理的工具。
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+`intlayer-cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+`@intlayer/mcp` 包提供一个 MCP（模型上下文协议）服务器，提供针对 Intlayer 生态系统的 AI 驱动的 IDE 辅助。它会自动加载文档并与 Intlayer CLI 集成。
+`@intlayer/mcp` 包提供一个 MCP（模型上下文协议）服务器，提供针对 Intlayer 生态系统定制的 AI 驱动的 IDE 辅助。它会自动加载文档并与 Intlayer CLI 集成。
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+`@intlayer/lsp` 包提供专门为 Intlayer 定制的语言服务器协议（LSP）服务。它为支持 LSP 的编辑器带来跳转到定义、查找引用、悬停预览、字典键自动补全和诊断警告等 IDE 功能。
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 `eslint-plugin-intlayer` 包提供 ESLint 和 oxlint 规则，用于捕获未翻译的字符串、验证字典定义并在代码库中强制执行 i18n 最佳实践。
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+`prettier-plugin-intlayer` 包用于格式化内容声明文件：对 `t()` 的语言、`plural()` 的类别和 `enu()` 的条件进行排序。参见 [Prettier 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/prettier.md)。
+
+  </Tab>
+</Tabs>
+
+### 扩展包
+
+为 Intlayer 增加功能或优化 bundle 的可选包。
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 `intlayer-editor` 包用于支持可视化编辑器的使用。这个包是可选的，可以安装到应用程序中，并由 `react-intlayer` 包使用。
 它由两部分组成：服务器和客户端。
@@ -259,78 +448,77 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 
 基于 Express 的服务器用于接收可视化编辑器的请求并管理或修改内容文件。
 
-### intlayer-cli
-
-`intlayer-cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
-
-### @intlayer/core
-
-`@intlayer/core` 包是 Intlayer 的核心包。它包含翻译和字典管理功能。`@intlayer/core` 是跨平台的，并被其他包用来执行字典的解析。
-
-### @intlayer/config
-
-`@intlayer/config` 包用于配置 Intlayer 的设置，例如可用语言、Next.js 中间件参数或集成编辑器的设置。
-
-### @intlayer/webpack
-
-`@intlayer/webpack` 包用于提供 Webpack 配置，使基于 Webpack 的应用程序能够与 Intlayer 一起工作。该包还提供了一个插件，可以添加到现有的 Webpack 应用程序中。
-
-### @intlayer/cli
-
-`@intlayer/cli` 包是一个 NPM 包，用于声明与 Intlayer 命令行接口相关的脚本。它确保了所有 Intlayer CLI 命令的一致性。此包主要被 [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer-cli/exports.md) 和 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/exports.md) 包所使用。
-
-### @intlayer/mcp
-
-`@intlayer/mcp` 包提供一个 MCP（模型上下文协议）服务器，提供针对 Intlayer 生态系统的 AI 驱动的 IDE 辅助。它会自动加载文档并与 Intlayer CLI 集成。
-`@intlayer/mcp` 包提供一个 MCP（模型上下文协议）服务器，提供针对 Intlayer 生态系统定制的 AI 驱动的 IDE 辅助。它会自动加载文档并与 Intlayer CLI 集成。
-
-### @intlayer/lsp
-
-`@intlayer/lsp` 包提供专门为 Intlayer 定制的语言服务器协议（LSP）服务。它为支持 LSP 的编辑器带来跳转到定义、查找引用、悬停预览、字典键自动补全和诊断警告等 IDE 功能。
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 `@intlayer/ai` 包为 Intlayer 应用程序提供 SDK 功能，实现自动化翻译和 AI 驱动的内容生成。
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 `@intlayer/analytics` 包提供收集内容展示指标、页面/语言环境和节点级别分析的工具，并支持内容 A/B 测试。
 
-### @intlayer/dictionaries-entry
-
-`@intlayer/dictionaries-entry` 包返回 Intlayer 字典的入口路径：来自根目录的合并字典，以及来自 `/unmerged`、`/remote`、`/dynamic` 和 `/fetch` 子路径的未合并、远程、动态和 fetch 字典。由于浏览器无法搜索文件系统，因此无法使用像 Webpack 或 Rollup 这样的打包工具来获取字典的入口路径。该包及其子路径设计为别名，以便在 Vite、Webpack 和 Turbopack 等各种打包工具中进行打包优化。
-
-### @intlayer/engine
-
-`@intlayer/engine` 包用于监视内容文件，并在每次修改时重新生成被修改的字典。
-
-### @intlayer/editor
-
-`@intlayer/editor` 包提供与字典编辑器相关的实用工具。它特别包括用于使应用程序与 Intlayer 编辑器接口的 API 以及操作字典的实用工具。该包是跨平台的。
-
-### @intlayer/editor-react
-
-`@intlayer/editor-react` 包提供状态、上下文、Hook和组件，以便使 React 应用程序与 Intlayer 编辑器接口。
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 `@intlayer/babel` 包提供工具，用于优化基于 Vite 和 Webpack 的应用程序的字典打包。
 
-### @intlayer/swc (开发中)
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 `@intlayer/swc` 包提供工具，用于优化基于 Next.js 应用程序的字典打包。
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-`@intlayer/api` 包是一个 API SDK，用于与后端交互。
+`@intlayer/vue-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Vue 文件。
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-`@intlayer/design-system` 包用于在 CMS 和可视化编辑器之间共享设计元素。
+`@intlayer/svelte-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Svelte 文件。
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-`@intlayer/backend` 包导出后端类型，并将在未来作为独立包提供后端功能。
+### 框架兼容包
+
+这些包将 Intlayer 集成到您的打包工具中。
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+包括用于将 Intlayer 集成到 [Vite 打包器](https://vite.dev/guide/why.html#why-bundle-for-production) 的 Vite 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+`@intlayer/webpack` 包用于提供 Webpack 配置，使基于 Webpack 的应用程序能够与 Intlayer 一起工作。该包还提供了一个插件，可以添加到现有的 Webpack 应用程序中。
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+包括用于将 Intlayer 集成到基于 Create React App 的应用程序中的 `react-scripts-intlayer` 命令和插件。这些插件基于 [craco](https://craco.js.org/)，并包含针对 [Webpack](https://webpack.js.org/) 打包器的额外配置。
+
+  </Tab>
+</Tabs>
+
+### 插件
+
+插件需要添加到配置文件的 `plugins` 字段中。
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+`@intlayer/sync-json-plugin` 包让 JSON 翻译文件与 Intlayer 字典保持同步。参见 [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)。
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+`@intlayer/sync-po-plugin` 包对 gettext `.po` 文件执行相同的操作。参见 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)。
+
+  </Tab>
+</Tabs>
 
 ## 与我们的智能文档聊天
 

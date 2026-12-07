@@ -1,0 +1,96 @@
+// Intlayer packages dependency graph: React
+// Generated from package.json dependencies. Arrows point from a package to the packages built on it.
+// Packages an app installs sit in the bottom block; packages sharing the same parents meet at one junction.
+// Render: dot -Tsvg packages_dependency_graph_react.dot -o packages_dependency_graph_react.svg
+digraph intlayer_react {
+  graph [rankdir=TB, splines=spline, newrank=true, remincross=true, mclimit=5, nodesep=0.25, ranksep=0.22, pad=0.3, bgcolor="#ffffff", fontname="Helvetica", fontsize=13, labeljust=l, labelloc=t, fontcolor="#111111", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="17">Intlayer packages: React</FONT></B></TD></TR><TR><TD HEIGHT="8"></TD></TR><TR><TD ALIGN="LEFT"><TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD BGCOLOR="#f4f5f7" COLOR="#8a94a6" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#2b3445" POINT-SIZE="10">Core</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#f3eefe" COLOR="#9b7ae6" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#3e2380" POINT-SIZE="10">Build &amp; compilers</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#111111" COLOR="#3a3a3a" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#ffffff" POINT-SIZE="10">Entry points</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#eaf2ff" COLOR="#6b9cf5" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#123a7a" POINT-SIZE="10">Frontend frameworks</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#fff7e6" COLOR="#f0b44c" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#7a4b00" POINT-SIZE="10">Compat adapters</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BORDER="0" WIDTH="10"></TD><TD BORDER="0"><FONT COLOR="#5b6577" POINT-SIZE="10">A → B : B depends on A</FONT></TD></TR></TABLE></TD></TR><TR><TD HEIGHT="14"></TD></TR></TABLE>>];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, height=0.3, margin="0.12,0.05", penwidth=1];
+  edge [color="#8a94a6", arrowsize=0.55, penwidth=0.9];
+  node [shape=point, style=invis, width=0, height=0, label=""]; edge [style=invis];
+  "ruler_0" -> "ruler_1" -> "ruler_2" -> "ruler_3" -> "ruler_4" -> "ruler_5" -> "ruler_6" -> "ruler_7" -> "ruler_8" -> "ruler_9" -> "ruler_10" -> "ruler_11" -> "ruler_12" -> "ruler_13" -> "ruler_14" -> "ruler_15" -> "ruler_16" -> "ruler_17" -> "ruler_18";
+  edge [style=solid]; node [shape=box, style="rounded,filled", width=0.75, height=0.3, label="\N"];
+  "@intlayer/api" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/babel" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "@intlayer/backend-contract" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/cli" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "@intlayer/config" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/core" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/dictionaries-entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/editor" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/engine" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/types" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/webpack" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "@intlayer/i18next" [fillcolor="#fff7e6", color="#f0b44c", fontcolor="#7a4b00"];
+  "@intlayer/lingui" [fillcolor="#fff7e6", color="#f0b44c", fontcolor="#7a4b00"];
+  "@intlayer/react-i18next" [fillcolor="#fff7e6", color="#f0b44c", fontcolor="#7a4b00"];
+  "@intlayer/react-intl" [fillcolor="#fff7e6", color="#f0b44c", fontcolor="#7a4b00"];
+  "@intlayer/use-intl" [fillcolor="#fff7e6", color="#f0b44c", fontcolor="#7a4b00"];
+  "intlayer" [fillcolor="#111111", color="#3a3a3a", fontcolor="#ffffff"];
+  "react-intlayer" [fillcolor="#eaf2ff", color="#6b9cf5", fontcolor="#123a7a"];
+  "react-native-intlayer" [fillcolor="#eaf2ff", color="#6b9cf5", fontcolor="#123a7a"];
+  "react-scripts-intlayer" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "vite-intlayer" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  { rank=same; "ruler_0"; "@intlayer/types" }
+  { rank=same; "ruler_2"; "@intlayer/config"; "@intlayer/backend-contract" }
+  { rank=same; "ruler_4"; "@intlayer/dictionaries-entry"; "@intlayer/api" }
+  { rank=same; "ruler_6"; "@intlayer/core" }
+  { rank=same; "ruler_8"; "@intlayer/engine"; "@intlayer/editor" }
+  { rank=same; "ruler_10"; "@intlayer/babel"; "@intlayer/webpack" }
+  { rank=same; "ruler_12"; "@intlayer/cli" }
+  { rank=same; "ruler_14"; "intlayer"; "react-scripts-intlayer"; "vite-intlayer"; "react-intlayer" }
+  "intlayer" -> "react-scripts-intlayer" -> "vite-intlayer" -> "react-intlayer" [style=invis];
+  { rank=same; "ruler_16"; "@intlayer/i18next"; "@intlayer/react-intl"; "@intlayer/use-intl"; "@intlayer/lingui"; "react-native-intlayer" }
+  "@intlayer/i18next" -> "@intlayer/react-intl" -> "@intlayer/use-intl" -> "@intlayer/lingui" -> "react-native-intlayer" [style=invis];
+  { rank=same; "ruler_18"; "@intlayer/react-i18next" }
+  node [shape=point, style=filled, width=0.06, height=0.06, color="#8a94a6", fillcolor="#8a94a6", label=""];
+  "junction_0"; { rank=same; "ruler_5"; "junction_0" }
+  "@intlayer/api" -> "junction_0" [arrowhead=none];
+  "@intlayer/dictionaries-entry" -> "junction_0" [arrowhead=none];
+  "junction_0" -> "@intlayer/core";
+  "@intlayer/babel" -> "@intlayer/cli";
+  "junction_1"; { rank=same; "ruler_13"; "junction_1" }
+  "@intlayer/babel" -> "junction_1" [arrowhead=none];
+  "@intlayer/core" -> "junction_1" [arrowhead=none];
+  "junction_1" -> "vite-intlayer";
+  "junction_2"; { rank=same; "ruler_3"; "junction_2" }
+  "@intlayer/backend-contract" -> "junction_2" [arrowhead=none];
+  "@intlayer/config" -> "junction_2" [arrowhead=none];
+  "junction_2" -> "@intlayer/api";
+  "junction_2" -> "@intlayer/dictionaries-entry";
+  "junction_3"; { rank=same; "ruler_13"; "junction_3" }
+  "@intlayer/cli" -> "junction_3" [arrowhead=none];
+  "@intlayer/core" -> "junction_3" [arrowhead=none];
+  "junction_3" -> "intlayer";
+  "junction_4"; { rank=same; "ruler_7"; "junction_4" }
+  "@intlayer/core" -> "junction_4" [arrowhead=none];
+  "junction_4" -> "@intlayer/editor";
+  "junction_4" -> "@intlayer/engine";
+  "junction_5"; { rank=same; "ruler_13"; "junction_5" }
+  "@intlayer/core" -> "junction_5" [arrowhead=none];
+  "@intlayer/editor" -> "junction_5" [arrowhead=none];
+  "junction_5" -> "react-intlayer";
+  "junction_6"; { rank=same; "ruler_9"; "junction_6" }
+  "@intlayer/engine" -> "junction_6" [arrowhead=none];
+  "junction_6" -> "@intlayer/babel";
+  "junction_6" -> "@intlayer/webpack";
+  "junction_7"; { rank=same; "ruler_15"; "junction_7" }
+  "@intlayer/engine" -> "junction_7" [arrowhead=none];
+  "react-intlayer" -> "junction_7" [arrowhead=none];
+  "junction_7" -> "react-native-intlayer";
+  "junction_8"; { rank=same; "ruler_17"; "junction_8" }
+  "@intlayer/i18next" -> "junction_8" [arrowhead=none];
+  "react-intlayer" -> "junction_8" [arrowhead=none];
+  "junction_8" -> "@intlayer/react-i18next";
+  "junction_9"; { rank=same; "ruler_1"; "junction_9" }
+  "@intlayer/types" -> "junction_9" [arrowhead=none];
+  "junction_9" -> "@intlayer/backend-contract";
+  "junction_9" -> "@intlayer/config";
+  "@intlayer/webpack" -> "react-scripts-intlayer";
+  "junction_10"; { rank=same; "ruler_15"; "junction_10" }
+  "react-intlayer" -> "junction_10" [arrowhead=none];
+  "vite-intlayer" -> "junction_10" [arrowhead=none];
+  "junction_10" -> "@intlayer/lingui";
+  "junction_10" -> "@intlayer/react-intl";
+  "junction_10" -> "@intlayer/use-intl";
+  "vite-intlayer" -> "@intlayer/i18next";
+}

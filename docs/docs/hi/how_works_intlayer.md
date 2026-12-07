@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-09-28
+updatedAt: 2026-12-07
 priority: 8
 title: "Intlayer कैसे काम करता है: आर्किटेक्चर का अवलोकन"
 description: जानें कि Intlayer आंतरिक रूप से कैसे काम करता है। समझें कि Intlayer को शक्तिशाली बनाने वाली संरचना और घटक क्या हैं।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "संगतता एडेप्टर जोड़े, पैकेजों को श्रेणी के अनुसार समूहित किया, डिपेंडेंसी ग्राफ़ अपडेट किया, @intlayer/editor-react को @intlayer/design-system में मर्ज किया"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
@@ -138,7 +141,58 @@ Babel और SWC plugins आपके एप्लिकेशन के Abstrac
 
 Intlayer कई पैकेजों से बना है, जिनमें से प्रत्येक का अनुवाद प्रक्रिया में एक विशिष्ट भूमिका है। यहां इस पैकेज की संरचना का एक ग्राफिकल प्रतिनिधित्व है:
 
-![intlayer के पैकेज](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![intlayer के पैकेज: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![intlayer के पैकेज: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![intlayer के पैकेज: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![intlayer के पैकेज: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![intlayer के पैकेज: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![intlayer के पैकेज: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![intlayer के पैकेज: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![intlayer के पैकेज: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="बैकएंड" value="backend">
+
+![intlayer के पैकेज: बैकएंड](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="डेवलपर टूल्स" value="dev-tools">
+
+![intlayer के पैकेज: डेवलपर टूल्स](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -244,19 +298,153 @@ Intlayer कई पैकेजों से बना है, जिनमे�
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### संगतता एडेप्टर
 
-Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundle-for-production) के साथ एकीकृत करने के लिए Vite प्लगइन के साथ-साथ उपयोगकर्ता की पसंदीदा लोकेल का पता लगाने, कुकीज़ प्रबंधन, और URL रीडायरेक्शन को संभालने के लिए मिडलवेयर शामिल करता है।
+संगतता एडेप्टर किसी मौजूदा i18n लाइब्रेरी का API बनाए रखते हैं और उसे Intlayer डिक्शनरी से सर्व करते हैं, ताकि आप अपने कंपोनेंट्स को दोबारा लिखे बिना माइग्रेट कर सकें।
 
-### react-scripts-intlayer
+- [संगतता एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md)
 
-`react-scripts-intlayer` कमांड और प्लगइन्स शामिल करता है जो Create React App आधारित एप्लिकेशन के साथ Intlayer को एकीकृत करने के लिए हैं। ये प्लगइन्स [craco](https://craco.js.org/) पर आधारित हैं और [Webpack](https://webpack.js.org/) बंडलर के लिए अतिरिक्त कॉन्फ़िगरेशन शामिल करते हैं।
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- `@intlayer/i18next` पैकेज `i18next` का API (`init`, `t`, `changeLanguage`) उपलब्ध कराता है। [i18next एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/i18next.md) देखें।
+- `@intlayer/react-i18next` पैकेज `react-i18next` का API (`useTranslation`, `Trans`, `I18nextProvider`) उपलब्ध कराता है। [react-i18next एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/react-i18next.md) देखें।
+- `@intlayer/next-i18next` पैकेज `next-i18next` का API (`appWithTranslation`, `serverSideTranslations`, `useTranslation`) उपलब्ध कराता है। [next-i18next एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/next-i18next.md) देखें।
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- `@intlayer/next-intl` पैकेज `next-intl` का API (`useTranslations`, `getTranslations`, `NextIntlClientProvider`) उपलब्ध कराता है। [next-intl एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/next-intl.md) देखें।
+- `@intlayer/use-intl` पैकेज `use-intl` का API (`useTranslations`, `useFormatter`, `IntlProvider`) उपलब्ध कराता है। `@intlayer/next-intl` इसी पर आधारित है।
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+`@intlayer/react-intl` पैकेज `react-intl` का API (`useIntl`, `FormattedMessage`, `IntlProvider`) उपलब्ध कराता है। [react-intl एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/react-intl.md) देखें।
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+`@intlayer/vue-i18n` पैकेज `vue-i18n` का API (`createI18n`, `useI18n`) उपलब्ध कराता है। [vue-i18n एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/vue-i18n.md) देखें।
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+`@intlayer/nuxtjs-i18n` पैकेज `@nuxtjs/i18n` का API (`useI18n`, `useLocalePath`, `NuxtLinkLocale`) उपलब्ध कराता है। [@nuxtjs/i18n एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/nuxtjs-i18n.md) देखें।
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+`@intlayer/svelte-i18n` पैकेज `svelte-i18n` का API (`_`, `locale`, `format`) उपलब्ध कराता है। [svelte-i18n एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/svelte-i18n.md) देखें।
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+`@intlayer/lingui` पैकेज `Lingui` का API (`useLingui`, `Trans`, `I18nProvider`) उपलब्ध कराता है। [Lingui एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md) देखें।
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+`@intlayer/ngx-translate` पैकेज `ngx-translate` का API (`TranslateService`, `TranslatePipe`, `provideTranslateService`) उपलब्ध कराता है। [ngx-translate एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/ngx-translate.md) देखें।
+
+  </Tab>
+</Tabs>
+
+### आंतरिक पैकेज
+
+ये पैकेज दूसरे Intlayer पैकेजों को चलाते हैं। आमतौर पर आपको इन्हें खुद इंस्टॉल करने की ज़रूरत नहीं होती।
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+`@intlayer/core` पैकेज मुख्य Intlayer पैकेज है। इसमें अनुवाद और शब्दकोश प्रबंधन कार्य शामिल हैं। `@intlayer/core` मल्टीप्लेटफॉर्म है और अन्य पैकेजों द्वारा शब्दकोशों की व्याख्या करने के लिए उपयोग किया जाता है।
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+`@intlayer/cli` पैकेज एक NPM पैकेज है जिसका उपयोग Intlayer कमांड लाइन इंटरफेस से संबंधित स्क्रिप्ट्स को घोषित करने के लिए किया जाता है। यह सभी Intlayer CLI कमांड्स की एकरूपता सुनिश्चित करता है। यह पैकेज विशेष रूप से [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer-cli/exports.md) और [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/exports.md) पैकेजों द्वारा उपयोग किया जाता है।
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+`@intlayer/engine` पैकेज सामग्री फ़ाइलों की निगरानी के लिए उपयोग किया जाता है और प्रत्येक संशोधन पर संशोधित शब्दकोश को पुनः उत्पन्न करता है।
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+`@intlayer/dictionaries-entry` पैकेज Intlayer शब्दकोशों का एंट्री पथ लौटाता है: इसके रूट से मर्ज किए गए शब्दकोश, और इसके `/unmerged`, `/remote`, `/dynamic` और `/fetch` सबपाथ से अनमर्ज, रिमोट, डायनामिक और fetch शब्दकोश। चूंकि ब्राउज़र से फ़ाइल सिस्टम की खोज असंभव है, इसलिए Webpack या Rollup जैसे बंडलर्स का उपयोग करके शब्दकोशों का एंट्री पथ प्राप्त करना संभव नहीं है। यह पैकेज और इसके सबपाथ alias किए जाने के लिए डिज़ाइन किए गए हैं, जिससे Vite, Webpack, और Turbopack जैसे विभिन्न बंडलर्स में बंडलिंग अनुकूलन की अनुमति मिलती है।
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+`@intlayer/config` पैकेज का उपयोग Intlayer सेटिंग्स को कॉन्फ़िगर करने के लिए किया जाता है, जैसे उपलब्ध भाषाएं, Next.js मिडलवेयर पैरामीटर, या एकीकृत संपादक सेटिंग्स।
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+`@intlayer/types` पैकेज में Intlayer पैकेजों द्वारा साझा किए जाने वाले TypeScript टाइप्स होते हैं।
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+`@intlayer/api` पैकेज बैकएंड के साथ इंटरैक्ट करने के लिए एक API SDK है।
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+`@intlayer/backend-contract` पैकेज Intlayer बैकएंड API के रूट्स और स्कीमा का वर्णन करता है। इसे बैकएंड, `@intlayer/api` और OpenAPI डॉक्यूमेंटेशन साझा करते हैं।
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+`@intlayer/editor` पैकेज शब्दकोश संपादक से संबंधित उपयोगिताएँ प्रदान करता है। इसमें विशेष रूप से Intlayer संपादक के साथ एक एप्लिकेशन को इंटरफेस करने के लिए API और शब्दकोशों को संचालित करने के लिए उपयोगिताएँ शामिल हैं। यह पैकेज क्रॉस-प्लेटफ़ॉर्म है।
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+`@intlayer/design-system` पैकेज CMS और विज़ुअल एडिटर के बीच UI कंपोनेंट्स साझा करता है। यह `@intlayer/design-system/editor` से React states, contexts और hooks भी प्रदान करता है, जो किसी एप्लिकेशन को विज़ुअल एडिटर से जोड़ते हैं।
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+आपके टर्मिनल, कोड एडिटर, लिंटर और AI एजेंट्स के लिए टूल्स।
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+`intlayer-cli` पैकेज का उपयोग `npx intlayer dictionaries build` कमांड का उपयोग करके शब्दकोश उत्पन्न करने के लिए किया जा सकता है। यदि `intlayer` पहले से इंस्टॉल है, तो CLI स्वचालित रूप से इंस्टॉल हो जाता है और यह पैकेज आवश्यक नहीं है।
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+`@intlayer/mcp` पैकेज एक MCP (मॉडल संदर्भ प्रोटोकॉल) सर्वर प्रदान करता है जो Intlayer इकोसिस्टम के लिए अनुकूलित AI-संचालित IDE सहायता प्रदान करता है। यह स्वचालित रूप से दस्तावेज़ीकरण लोड करता है और Intlayer CLI के साथ एकीकृत होता है।
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+`@intlayer/lsp` पैकेज Intlayer के लिए Language Server Protocol (LSP) सर्वर प्रदान करता है। यह परिभाषा पर जाएं, संदर्भ खोजें, होवर पूर्वावलोकन, शब्दकोश कुंजियों का स्वतः-पूर्ण और निदान चेतावनियों जैसी IDE सुविधाएं लाता है।
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 `eslint-plugin-intlayer` पैकेज अनुवाद न किए गए स्ट्रिंग्स को पकड़ने, शब्दकोश परिभाषाओं को सत्यापित करने और i18n सर्वोत्तम प्रथाओं को लागू करने के लिए ESLint और oxlint नियम प्रदान करता है।
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+`prettier-plugin-intlayer` पैकेज आपकी कंटेंट डिक्लेरेशन फ़ाइलों को फ़ॉर्मेट करता है: यह `t()` के लोकेल, `plural()` की कैटेगरी और `enu()` की शर्तों को क्रम में लगाता है। [Prettier प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/prettier.md) देखें।
+
+  </Tab>
+</Tabs>
+
+### एक्सटेंशन पैकेज
+
+वैकल्पिक पैकेज जो Intlayer में फ़ीचर जोड़ते हैं या आपके बंडल को ऑप्टिमाइज़ करते हैं।
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 `intlayer-editor` पैकेज का उपयोग विज़ुअल एडिटर का उपयोग करने की अनुमति देने के लिए किया जाता है। यह पैकेज, वैकल्पिक, एप्लिकेशनों में इंस्टॉल किया जा सकता है और इसे `react-intlayer` पैकेज द्वारा उपयोग किया जाएगा।  
 यह दो भागों में विभाजित है: सर्वर और क्लाइंट।
@@ -265,77 +453,77 @@ Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundl
 
 सर्वर, जो Express पर आधारित है, विज़ुअल एडिटर अनुरोधों को प्राप्त करने और सामग्री फ़ाइलों को प्रबंधित या संशोधित करने के लिए उपयोग किया जाता है।
 
-### intlayer-cli
-
-`intlayer-cli` पैकेज का उपयोग `npx intlayer dictionaries build` कमांड का उपयोग करके शब्दकोश उत्पन्न करने के लिए किया जा सकता है। यदि `intlayer` पहले से इंस्टॉल है, तो CLI स्वचालित रूप से इंस्टॉल हो जाता है और यह पैकेज आवश्यक नहीं है।
-
-### @intlayer/core
-
-`@intlayer/core` पैकेज मुख्य Intlayer पैकेज है। इसमें अनुवाद और शब्दकोश प्रबंधन कार्य शामिल हैं। `@intlayer/core` मल्टीप्लेटफॉर्म है और अन्य पैकेजों द्वारा शब्दकोशों की व्याख्या करने के लिए उपयोग किया जाता है।
-
-### @intlayer/config
-
-`@intlayer/config` पैकेज का उपयोग Intlayer सेटिंग्स को कॉन्फ़िगर करने के लिए किया जाता है, जैसे उपलब्ध भाषाएं, Next.js मिडलवेयर पैरामीटर, या एकीकृत संपादक सेटिंग्स।
-
-### @intlayer/webpack
-
-`@intlayer/webpack` पैकेज का उपयोग Webpack आधारित एप्लिकेशन को Intlayer के साथ काम करने के लिए Webpack कॉन्फ़िगरेशन प्रदान करने के लिए किया जाता है। यह पैकेज एक मौजूदा Webpack एप्लिकेशन में जोड़ने के लिए एक प्लगइन भी प्रदान करता है।
-
-### @intlayer/cli
-
-`@intlayer/cli` पैकेज एक NPM पैकेज है जिसका उपयोग Intlayer कमांड लाइन इंटरफेस से संबंधित स्क्रिप्ट्स को घोषित करने के लिए किया जाता है। यह सभी Intlayer CLI कमांड्स की एकरूपता सुनिश्चित करता है। यह पैकेज विशेष रूप से [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer-cli/exports.md) और [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/exports.md) पैकेजों द्वारा उपयोग किया जाता है।
-
-### @intlayer/mcp
-
-`@intlayer/mcp` पैकेज एक MCP (मॉडल संदर्भ प्रोटोकॉल) सर्वर प्रदान करता है जो Intlayer इकोसिस्टम के लिए अनुकूलित AI-संचालित IDE सहायता प्रदान करता है। यह स्वचालित रूप से दस्तावेज़ीकरण लोड करता है और Intlayer CLI के साथ एकीकृत होता है।
-
-### @intlayer/lsp
-
-`@intlayer/lsp` पैकेज Intlayer के लिए Language Server Protocol (LSP) सर्वर प्रदान करता है। यह परिभाषा पर जाएं, संदर्भ खोजें, होवर पूर्वावलोकन, शब्दकोश कुंजियों का स्वतः-पूर्ण और निदान चेतावनियों जैसी IDE सुविधाएं लाता है।
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 `@intlayer/ai` पैकेज Intlayer अनुप्रयोगों के लिए SDK क्षमताएं प्रदान करता है, जो स्वचालित अनुवाद और AI-संचालित सामग्री निर्माण को सक्षम बनाता है।
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 `@intlayer/analytics` पैकेज सामग्री इंप्रेशन मेट्रिक्स, पृष्ठ/लोकेल और नोड-स्तरीय विश्लेषण एकत्र करने के लिए उपकरण प्रदान करता है, और सामग्री A/B परीक्षण को सक्षम करता है।
 
-### @intlayer/dictionaries-entry
-
-`@intlayer/dictionaries-entry` पैकेज Intlayer शब्दकोशों का एंट्री पथ लौटाता है: इसके रूट से मर्ज किए गए शब्दकोश, और इसके `/unmerged`, `/remote`, `/dynamic` और `/fetch` सबपाथ से अनमर्ज, रिमोट, डायनामिक और fetch शब्दकोश। चूंकि ब्राउज़र से फ़ाइल सिस्टम की खोज असंभव है, इसलिए Webpack या Rollup जैसे बंडलर्स का उपयोग करके शब्दकोशों का एंट्री पथ प्राप्त करना संभव नहीं है। यह पैकेज और इसके सबपाथ alias किए जाने के लिए डिज़ाइन किए गए हैं, जिससे Vite, Webpack, और Turbopack जैसे विभिन्न बंडलर्स में बंडलिंग अनुकूलन की अनुमति मिलती है।
-
-### @intlayer/engine
-
-`@intlayer/engine` पैकेज सामग्री फ़ाइलों की निगरानी के लिए उपयोग किया जाता है और प्रत्येक संशोधन पर संशोधित शब्दकोश को पुनः उत्पन्न करता है।
-
-### @intlayer/editor
-
-`@intlayer/editor` पैकेज शब्दकोश संपादक से संबंधित उपयोगिताएँ प्रदान करता है। इसमें विशेष रूप से Intlayer संपादक के साथ एक एप्लिकेशन को इंटरफेस करने के लिए API और शब्दकोशों को संचालित करने के लिए उपयोगिताएँ शामिल हैं। यह पैकेज क्रॉस-प्लेटफ़ॉर्म है।
-
-### @intlayer/editor-react
-
-`@intlayer/editor-react` पैकेज React एप्लिकेशन को Intlayer संपादक के साथ इंटरफेस करने के लिए स्टेट्स, कॉन्टेक्स्ट, हुक्स और कॉम्पोनेंट्स प्रदान करता है।
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 `@intlayer/babel` पैकेज Vite और Webpack आधारित एप्लिकेशनों के लिए शब्दकोशों की बंडलिंग को अनुकूलित करने वाले उपकरण प्रदान करता है।
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 `@intlayer/swc` पैकेज Next.js एप्लिकेशनों के लिए शब्दकोशों की बंडलिंग को अनुकूलित करने वाले उपकरण प्रदान करता है।
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-`@intlayer/api` पैकेज बैकएंड के साथ इंटरैक्ट करने के लिए एक API SDK है।
+`@intlayer/vue-compiler` पैकेज Intlayer कंपाइलर और `extract` कमांड को Vue फ़ाइलें प्रोसेस करने देता है।
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-`@intlayer/design-system` पैकेज CMS और विज़ुअल एडिटर के बीच डिज़ाइन तत्वों को साझा करने के लिए उपयोग किया जाता है।
+`@intlayer/svelte-compiler` पैकेज Intlayer कंपाइलर और `extract` कमांड को Svelte फ़ाइलें प्रोसेस करने देता है।
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-`@intlayer/backend` पैकेज बैकएंड प्रकारों को निर्यात करता है और भविष्य में बैकएंड को एक स्टैंडअलोन पैकेज के रूप में पेश करेगा।
+### फ़्रेमवर्क संगतता पैकेज
+
+ये पैकेज Intlayer को आपके बंडलर के साथ इंटीग्रेट करते हैं।
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundle-for-production) के साथ एकीकृत करने के लिए Vite प्लगइन के साथ-साथ उपयोगकर्ता की पसंदीदा लोकेल का पता लगाने, कुकीज़ प्रबंधन, और URL रीडायरेक्शन को संभालने के लिए मिडलवेयर शामिल करता है।
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+`@intlayer/webpack` पैकेज का उपयोग Webpack आधारित एप्लिकेशन को Intlayer के साथ काम करने के लिए Webpack कॉन्फ़िगरेशन प्रदान करने के लिए किया जाता है। यह पैकेज एक मौजूदा Webpack एप्लिकेशन में जोड़ने के लिए एक प्लगइन भी प्रदान करता है।
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+`react-scripts-intlayer` कमांड और प्लगइन्स शामिल करता है जो Create React App आधारित एप्लिकेशन के साथ Intlayer को एकीकृत करने के लिए हैं। ये प्लगइन्स [craco](https://craco.js.org/) पर आधारित हैं और [Webpack](https://webpack.js.org/) बंडलर के लिए अतिरिक्त कॉन्फ़िगरेशन शामिल करते हैं।
+
+  </Tab>
+</Tabs>
+
+### प्लगइन्स
+
+प्लगइन्स आपकी कॉन्फ़िगरेशन फ़ाइल के `plugins` फ़ील्ड में जोड़े जाते हैं।
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+`@intlayer/sync-json-plugin` पैकेज आपकी JSON अनुवाद फ़ाइलों को Intlayer डिक्शनरी के साथ सिंक रखता है। [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) देखें।
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+`@intlayer/sync-po-plugin` पैकेज gettext `.po` फ़ाइलों के लिए यही काम करता है। [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) देखें।
+
+  </Tab>
+</Tabs>
 
 ## हमारी स्मार्ट डाक्यूमेंटेशन के साथ चैट करें
 

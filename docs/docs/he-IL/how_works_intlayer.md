@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-11-03
+updatedAt: 2026-12-07
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "הוספת מתאמי תאימות, קיבוץ החבילות לפי קטגוריה, עדכון גרף התלויות, מיזוג @intlayer/editor-react לתוך @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריית גרסאות ראשונית"
@@ -133,7 +136,58 @@ Intlayer מספק בנוסף עורך ויזואלי המאפשר לכם לער�
 
 Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד מוגדר בתהליך התרגום. להלן ייצוג גרפי של מבנה החבילות:
 
-![חבילות intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![חבילות intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![חבילות intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![חבילות intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![חבילות intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![חבילות intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![חבילות intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![חבילות intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![חבילות intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="בקאנד" value="backend">
+
+![חבילות intlayer: בקאנד](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="כלי פיתוח" value="dev-tools">
+
+![חבילות intlayer: כלי פיתוח](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -239,19 +293,153 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### מתאמי תאימות (Compat Adapters)
 
-כולל את תוסף Vite לשילוב Intlayer עם [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול cookies וטיפול בהפניות URL.
+מתאמי תאימות שומרים על ה-API של ספריית i18n קיימת ומגישים אותו ממילוני Intlayer, כך שאפשר לבצע מיגרציה בלי לכתוב מחדש את הקומפוננטות.
 
-### react-scripts-intlayer
+- [מתאמי תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
 
-כולל פקודות ותוספים של `react-scripts-intlayer` לשילוב Intlayer באפליקציות המבוססות על Create React App. תוספים אלו מבוססים על [craco](https://craco.js.org/) וכוללים הגדרות נוספות עבור ה-bundler של [Webpack](https://webpack.js.org/).
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- חבילת `@intlayer/i18next` חושפת את ה-API של `i18next` (`init`, `t`, `changeLanguage`). ראו את [מתאם i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/i18next.md).
+- חבילת `@intlayer/react-i18next` חושפת את ה-API של `react-i18next` (`useTranslation`, `Trans`, `I18nextProvider`). ראו את [מתאם react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/react-i18next.md).
+- חבילת `@intlayer/next-i18next` חושפת את ה-API של `next-i18next` (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). ראו את [מתאם next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-i18next.md).
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- חבילת `@intlayer/next-intl` חושפת את ה-API של `next-intl` (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). ראו את [מתאם next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-intl.md).
+- חבילת `@intlayer/use-intl` חושפת את ה-API של `use-intl` (`useTranslations`, `useFormatter`, `IntlProvider`). `@intlayer/next-intl` בנויה על גביה.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+חבילת `@intlayer/react-intl` חושפת את ה-API של `react-intl` (`useIntl`, `FormattedMessage`, `IntlProvider`). ראו את [מתאם react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/react-intl.md).
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+חבילת `@intlayer/vue-i18n` חושפת את ה-API של `vue-i18n` (`createI18n`, `useI18n`). ראו את [מתאם vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/vue-i18n.md).
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+חבילת `@intlayer/nuxtjs-i18n` חושפת את ה-API של `@nuxtjs/i18n` (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). ראו את [מתאם @nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/nuxtjs-i18n.md).
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+חבילת `@intlayer/svelte-i18n` חושפת את ה-API של `svelte-i18n` (`_`, `locale`, `format`). ראו את [מתאם svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/svelte-i18n.md).
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+חבילת `@intlayer/lingui` חושפת את ה-API של `Lingui` (`useLingui`, `Trans`, `I18nProvider`). ראו את [מתאם Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/lingui.md).
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+חבילת `@intlayer/ngx-translate` חושפת את ה-API של `ngx-translate` (`TranslateService`, `TranslatePipe`, `provideTranslateService`). ראו את [מתאם ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/ngx-translate.md).
+
+  </Tab>
+</Tabs>
+
+### חבילות פנימיות
+
+חבילות אלה מפעילות את שאר חבילות Intlayer. בדרך כלל אין צורך להתקין אותן בעצמכם.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+חבילת `@intlayer/core` היא חבילת הליבה הראשית של Intlayer. היא מכילה פונקציות תרגום וניהול מילונים. החבילה פועלת בכל הפלטפורמות ומשמשת חבילות אחרות לביצוע פענוח של מילונים.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+חבילת `@intlayer/cli` היא חבילת NPM המשמשת להצהרת הסקריפטים הקשורים לממשק שורת הפקודה של Intlayer. היא מבטיחה אחידות של כל פקודות ה-CLI של Intlayer. חבילה זו נצרכת במיוחד על ידי חבילות [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer-cli/exports.md) ו-[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/exports.md).
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+חבילת `@intlayer/engine` משמשת לניטור קובצי תוכן ובנייה מחדש של המילון שהשתנה בכל שינוי.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+חבילת `@intlayer/dictionaries-entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+חבילת `@intlayer/config` משמשת לקביעת הגדרות Intlayer, כגון שפות זמינות, פרמטרים של Next.js middleware, או הגדרות העורך המשולב.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+חבילת `@intlayer/types` מכילה את טיפוסי ה-TypeScript המשותפים לחבילות Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+חבילת `@intlayer/api` היא SDK של API לביצוע אינטראקציה עם ה-backend.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+חבילת `@intlayer/backend-contract` מתארת את ה-routes וה-schemas של ה-API של ה-backend של Intlayer. היא משותפת ל-backend, ל-`@intlayer/api` ולתיעוד ה-OpenAPI.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+חבילת `@intlayer/editor` מספקת כלי עזר הקשורים לעורך המילונים. היא כוללת במיוחד את ה-API לממשק אפליקציה עם עורך Intlayer, וכלי שירות למניפולציה של מילונים. חבילה זו פועלת בכל הפלטפורמות.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+חבילת `@intlayer/design-system` משתפת את קומפוננטות ה-UI בין ה-CMS לבין העורך הוויזואלי. היא מספקת גם את ה-states, ה-contexts וה-hooks של React שמחברים אפליקציה לעורך הוויזואלי, דרך `@intlayer/design-system/editor`.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+כלים לטרמינל, לעורך הקוד, ל-linter ולסוכני AI.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+ניתן להשתמש בחבילת `intlayer-cli` לבניית מילונים באמצעות הפקודה `npx intlayer dictionaries build`. אם `intlayer` כבר מותקן, ה-CLI מותקן אוטומטית ואין צורך בחבילה נפרדת זו.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+חבילת `@intlayer/mcp` מספקת שרת MCP (Model Context Protocol) המספק סיוע מבוסס AI בסביבת הפיתוח המותאם לאקוסיסטם של Intlayer. היא טוענת אוטומטית תיעוד ומשתלבת עם ה-CLI של Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+חבילת `@intlayer/lsp` מספקת שרת Language Server Protocol (LSP) המותאם אישית עבור Intlayer. היא מביאה תכונות IDE כגון Go to Definition, Find References, תצוגה מקדימה בריחוף, השלמה אוטומטית של מפתחות מילון ואזהרות דיאגנוסטיקה לכל עורך התומך ב-LSP.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 חבילת `eslint-plugin-intlayer` מספקת כללי ESLint ו-oxlint לזיהוי מחרוזות שלא תורגמו, אימות הגדרות מילון, ואכיפת best practices של i18n לאורך כל בסיס הקוד שלכם.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+חבילת `prettier-plugin-intlayer` מעצבת את קבצי הצהרת התוכן שלכם: היא ממיינת את ה-locales של `t()`, את הקטגוריות של `plural()` ואת התנאים של `enu()`. ראו את [תוסף Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/prettier.md).
+
+  </Tab>
+</Tabs>
+
+### חבילות הרחבה
+
+חבילות אופציונליות שמוסיפות יכולות ל-Intlayer או מבצעות אופטימיזציה ל-bundle שלכם.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 חבילת `intlayer-editor` משמשת להפעלת העורך הוויזואלי. חבילה זו, שהיא אופציונלית, ניתנת להתקנה באפליקציות ותשמש את חבילת `react-intlayer`.
 היא מורכבת משני חלקים: השרת והלקוח.
@@ -260,77 +448,77 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 
 השרת, המבוסס על Express, משמש לקבלת בקשות העורך הוויזואלי ולניהול או עדכון קובצי תוכן.
 
-### intlayer-cli
-
-ניתן להשתמש בחבילת `intlayer-cli` לבניית מילונים באמצעות הפקודה `npx intlayer dictionaries build`. אם `intlayer` כבר מותקן, ה-CLI מותקן אוטומטית ואין צורך בחבילה נפרדת זו.
-
-### @intlayer/core
-
-חבילת `@intlayer/core` היא חבילת הליבה הראשית של Intlayer. היא מכילה פונקציות תרגום וניהול מילונים. החבילה פועלת בכל הפלטפורמות ומשמשת חבילות אחרות לביצוע פענוח של מילונים.
-
-### @intlayer/config
-
-חבילת `@intlayer/config` משמשת לקביעת הגדרות Intlayer, כגון שפות זמינות, פרמטרים של Next.js middleware, או הגדרות העורך המשולב.
-
-### @intlayer/webpack
-
-חבילת `@intlayer/webpack` משמשת לאספקת הגדרות Webpack כדי לאפשר לאפליקציה מבוססת Webpack לפעול עם Intlayer. החבילה מספקת בנוסף תוסף להוספה לאפליקציית Webpack קיימת.
-
-### @intlayer/cli
-
-חבילת `@intlayer/cli` היא חבילת NPM המשמשת להצהרת הסקריפטים הקשורים לממשק שורת הפקודה של Intlayer. היא מבטיחה אחידות של כל פקודות ה-CLI של Intlayer. חבילה זו נצרכת במיוחד על ידי חבילות [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer-cli/exports.md) ו-[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/exports.md).
-
-### @intlayer/mcp
-
-חבילת `@intlayer/mcp` מספקת שרת MCP (Model Context Protocol) המספק סיוע מבוסס AI בסביבת הפיתוח המותאם לאקוסיסטם של Intlayer. היא טוענת אוטומטית תיעוד ומשתלבת עם ה-CLI של Intlayer.
-
-### @intlayer/lsp
-
-חבילת `@intlayer/lsp` מספקת שרת Language Server Protocol (LSP) המותאם אישית עבור Intlayer. היא מביאה תכונות IDE כגון Go to Definition, Find References, תצוגה מקדימה בריחוף, השלמה אוטומטית של מפתחות מילון ואזהרות דיאגנוסטיקה לכל עורך התומך ב-LSP.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 חבילת `@intlayer/ai` מספקת יכולות SDK עבור אפליקציות Intlayer, ומאפשרת תרגום אוטומטי ויצירת תוכן מבוססת AI.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 חבילת `@intlayer/analytics` מספקת כלים לאיסוף מדדי חשיפת תוכן, אנליטיקה ברמת הדף, השפה והצומת הבודד, ומפעילה בדיקות A/B של תוכן.
 
-### @intlayer/dictionaries-entry
-
-חבילת `@intlayer/dictionaries-entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
-
-### @intlayer/engine
-
-חבילת `@intlayer/engine` משמשת לניטור קובצי תוכן ובנייה מחדש של המילון שהשתנה בכל שינוי.
-
-### @intlayer/editor
-
-חבילת `@intlayer/editor` מספקת כלי עזר הקשורים לעורך המילונים. היא כוללת במיוחד את ה-API לממשק אפליקציה עם עורך Intlayer, וכלי שירות למניפולציה של מילונים. חבילה זו פועלת בכל הפלטפורמות.
-
-### @intlayer/editor-react
-
-חבילת `@intlayer/editor-react` מספקת מצבים (states), קונטקסטים, hooks ורכיבים לממשוק אפליקציית React עם עורך Intlayer.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 חבילת `@intlayer/babel` מספקת כלים המייעלים את אריזת ה-bundle של מילונים עבור אפליקציות מבוססות Vite ו-Webpack.
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 חבילת `@intlayer/swc` מספקת כלים המייעלים את אריזת ה-bundle של מילונים עבור אפליקציות Next.js.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-חבילת `@intlayer/api` היא SDK של API לביצוע אינטראקציה עם ה-backend.
+חבילת `@intlayer/vue-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Vue.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-חבילת `@intlayer/design-system` משמשת לשיתוף אלמנטים עיצוביים בין ה-CMS לבין העורך הוויזואלי.
+חבילת `@intlayer/svelte-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Svelte.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-חבילת `@intlayer/backend` מייצאת טיפוסי backend ובעתיד תציע את ה-backend כחבילה עצמאית.
+### חבילות תאימות לפריימוורקים
+
+חבילות אלה משלבות את Intlayer עם ה-bundler שלכם.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+כולל את תוסף Vite לשילוב Intlayer עם [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול cookies וטיפול בהפניות URL.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+חבילת `@intlayer/webpack` משמשת לאספקת הגדרות Webpack כדי לאפשר לאפליקציה מבוססת Webpack לפעול עם Intlayer. החבילה מספקת בנוסף תוסף להוספה לאפליקציית Webpack קיימת.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+כולל פקודות ותוספים של `react-scripts-intlayer` לשילוב Intlayer באפליקציות המבוססות על Create React App. תוספים אלו מבוססים על [craco](https://craco.js.org/) וכוללים הגדרות נוספות עבור ה-bundler של [Webpack](https://webpack.js.org/).
+
+  </Tab>
+</Tabs>
+
+### תוספים (Plugins)
+
+תוספים מתווספים לשדה `plugins` בקובץ הקונפיגורציה שלכם.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+חבילת `@intlayer/sync-json-plugin` שומרת על סנכרון בין קבצי התרגום JSON שלכם למילוני Intlayer. ראו את [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+חבילת `@intlayer/sync-po-plugin` עושה את אותו הדבר עבור קבצי gettext `.po`. ראו את [תוסף sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md).
+
+  </Tab>
+</Tabs>
 
 ## שיחה עם התיעוד החכם שלנו
 

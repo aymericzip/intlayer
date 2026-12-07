@@ -29,11 +29,8 @@ import { Checkbox, Input } from '@components/Input';
 import { Loader } from '@components/Loader';
 import { PopoverStatic } from '@components/Popover';
 import { MultiSelect, Select } from '@components/Select';
+import { useDictionariesRecord, useEditedContent } from '@editor/index';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
-import {
-  useDictionariesRecord,
-  useEditedContent,
-} from '@intlayer/editor-react';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { AnimatePresence, m } from 'framer-motion';
 import { WandSparkles } from 'lucide-react';

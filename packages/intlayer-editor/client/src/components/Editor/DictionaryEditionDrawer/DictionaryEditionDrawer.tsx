@@ -5,6 +5,7 @@ import {
   DictionaryFieldEditor,
   SaveForm,
 } from '@intlayer/design-system/dictionary-field-editor';
+import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
 import { Modal } from '@intlayer/design-system/modal';
 import { Popover } from '@intlayer/design-system/popover';
 import {
@@ -12,7 +13,6 @@ import {
   useRightDrawerActions,
 } from '@intlayer/design-system/right-drawer';
 import { Tag } from '@intlayer/design-system/tag';
-import { useFocusUnmergedDictionary } from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { PencilRuler } from 'lucide-react';
 import type { FunctionComponent } from 'preact';

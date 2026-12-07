@@ -58,7 +58,10 @@ const options: UserConfig[] = getOptions({
     // are opted back in explicitly.
     deps: {
       neverBundle: true,
-      alwaysBundle: [/^@(components|utils|libs|hooks|providers|api)\//, /^@\//],
+      alwaysBundle: [
+        /^@(components|utils|libs|hooks|providers|api|editor)\//,
+        /^@\//,
+      ],
     },
     // Provide TS compiler options to stabilize type resolution during d.ts emit
     dts: {

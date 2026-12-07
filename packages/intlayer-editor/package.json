@@ -110,7 +110,6 @@
     "@intlayer/backend-contract": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
-    "@intlayer/editor-react": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@preact/preset-vite": "2.10.6",
     "@tailwindcss/vite": "4.3.5",

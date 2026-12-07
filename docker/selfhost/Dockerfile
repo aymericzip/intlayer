@@ -47,7 +47,6 @@ COPY \
     --exclude=packages/@intlayer/chrome-extension \
     --exclude=packages/@intlayer/design-system \
     --exclude=packages/@intlayer/editor \
-    --exclude=packages/@intlayer/editor-react \
     --exclude=packages/@intlayer/lsp \
     --exclude=packages/@intlayer/swc \
     --exclude=packages/@intlayer/webpack \

@@ -1,5 +1,5 @@
 import { useSession } from '@intlayer/design-system/api';
-import { EditorProvider as EditorProviderComponent } from '@intlayer/editor-react';
+import { EditorProvider as EditorProviderComponent } from '@intlayer/design-system/editor';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import type { FC, PropsWithChildren, RefObject } from 'react';

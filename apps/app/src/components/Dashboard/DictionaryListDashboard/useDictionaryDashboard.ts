@@ -4,8 +4,8 @@ import {
   useGetDictionaries,
   usePushDictionaries,
 } from '@intlayer/design-system/api';
+import { useDictionariesRecord } from '@intlayer/design-system/editor';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { useDictionariesRecord } from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   ColumnVisibilityState,

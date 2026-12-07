@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-09-28
+updatedAt: 2026-12-07
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Thêm các adapter tương thích, nhóm các gói theo danh mục, cập nhật biểu đồ phụ thuộc, gộp @intlayer/editor-react vào @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Lịch sử khởi tạo"
@@ -134,7 +137,58 @@ Bằng cách kích hoạt tùy chọn `importMode = "dynamic"` trong [cấu hìn
 
 Intlayer bao gồm nhiều gói, mỗi gói có một vai trò cụ thể trong quá trình dịch thuật. Dưới đây là biểu đồ thể hiện cấu trúc của các gói này:
 
-![các gói của intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![các gói của intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![các gói của intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![các gói của intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![các gói của intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![các gói của intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![các gói của intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![các gói của intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![các gói của intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="Backend" value="backend">
+
+![các gói của intlayer: Backend](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="Công cụ phát triển" value="dev-tools">
+
+![các gói của intlayer: Công cụ phát triển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -240,19 +294,153 @@ Gói `adonis-intlayer` cung cấp một middleware cho các ứng dụng AdonisJ
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### Adapter tương thích
 
-Bao gồm plugin Vite để tích hợp Intlayer với [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), cũng như middleware để phát hiện ngôn ngữ ưu tiên của người dùng, quản lý cookie và xử lý chuyển hướng URL.
+Các adapter tương thích giữ nguyên API của một thư viện i18n hiện có và phục vụ nó từ các từ điển Intlayer, giúp bạn chuyển đổi mà không cần viết lại các component.
 
-### react-scripts-intlayer
+- [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md)
 
-Bao gồm các lệnh và plugin `react-scripts-intlayer` để tích hợp Intlayer với ứng dụng dựa trên Create React App. Các plugin này dựa trên [craco](https://craco.js.org/) và bao gồm cấu hình bổ sung cho bundler [Webpack](https://webpack.js.org/).
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- Gói `@intlayer/i18next` cung cấp API của `i18next` (`init`, `t`, `changeLanguage`). Xem [adapter i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/i18next.md).
+- Gói `@intlayer/react-i18next` cung cấp API của `react-i18next` (`useTranslation`, `Trans`, `I18nextProvider`). Xem [adapter react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/react-i18next.md).
+- Gói `@intlayer/next-i18next` cung cấp API của `next-i18next` (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). Xem [adapter next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-i18next.md).
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- Gói `@intlayer/next-intl` cung cấp API của `next-intl` (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). Xem [adapter next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md).
+- Gói `@intlayer/use-intl` cung cấp API của `use-intl` (`useTranslations`, `useFormatter`, `IntlProvider`). `@intlayer/next-intl` được xây dựng dựa trên gói này.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+Gói `@intlayer/react-intl` cung cấp API của `react-intl` (`useIntl`, `FormattedMessage`, `IntlProvider`). Xem [adapter react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/react-intl.md).
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+Gói `@intlayer/vue-i18n` cung cấp API của `vue-i18n` (`createI18n`, `useI18n`). Xem [adapter vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md).
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+Gói `@intlayer/nuxtjs-i18n` cung cấp API của `@nuxtjs/i18n` (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). Xem [adapter @nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/nuxtjs-i18n.md).
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+Gói `@intlayer/svelte-i18n` cung cấp API của `svelte-i18n` (`_`, `locale`, `format`). Xem [adapter svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/svelte-i18n.md).
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+Gói `@intlayer/lingui` cung cấp API của `Lingui` (`useLingui`, `Trans`, `I18nProvider`). Xem [adapter Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md).
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+Gói `@intlayer/ngx-translate` cung cấp API của `ngx-translate` (`TranslateService`, `TranslatePipe`, `provideTranslateService`). Xem [adapter ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md).
+
+  </Tab>
+</Tabs>
+
+### Gói nội bộ
+
+Các gói này vận hành các gói Intlayer khác. Thông thường bạn không cần tự cài đặt chúng.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+Gói `@intlayer/core` là gói chính của Intlayer. Nó chứa các chức năng quản lý dịch thuật và từ điển. `@intlayer/core` đa nền tảng và được các gói khác sử dụng để thực hiện việc diễn giải từ điển.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+Gói `@intlayer/cli` là một gói NPM được sử dụng để khai báo các script liên quan đến giao diện dòng lệnh Intlayer. Nó đảm bảo tính đồng nhất của tất cả các lệnh CLI của Intlayer. Gói này đặc biệt được sử dụng bởi các gói [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer-cli/exports.md) và [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/exports.md).
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+Gói `@intlayer/engine` được sử dụng để giám sát các tập tin nội dung và tái tạo lại từ điển đã chỉnh sửa mỗi khi có thay đổi.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+Gói `@intlayer/dictionaries-entry` trả về đường dẫn entry của các từ điển Intlayer: các từ điển đã hợp nhất từ thư mục gốc, và các từ điển chưa hợp nhất, từ xa (remote), động (dynamic) và fetch từ các đường dẫn con `/unmerged`, `/remote`, `/dynamic` và `/fetch`. Vì việc tìm kiếm hệ thống tập tin từ trình duyệt là không thể, nên việc sử dụng các bundler như Webpack hoặc Rollup để lấy đường dẫn entry của các từ điển cũng không khả thi. Gói này và các đường dẫn con của nó được thiết kế để được alias, cho phép tối ưu hóa bundling trên nhiều bundler khác nhau như Vite, Webpack và Turbopack.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+Gói `@intlayer/config` được sử dụng để cấu hình các thiết lập của Intlayer, chẳng hạn như các ngôn ngữ có sẵn, các tham số middleware của Next.js, hoặc các thiết lập của trình soạn thảo tích hợp.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+Gói `@intlayer/types` chứa các kiểu TypeScript được dùng chung bởi các gói Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+Gói `@intlayer/api` là một SDK API để tương tác với backend.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+Gói `@intlayer/backend-contract` mô tả các route và schema của API backend Intlayer. Gói này được dùng chung bởi backend, `@intlayer/api` và tài liệu OpenAPI.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+Gói `@intlayer/editor` cung cấp các tiện ích liên quan đến trình chỉnh sửa từ điển. Nó đặc biệt bao gồm API để kết nối một ứng dụng với trình chỉnh sửa Intlayer, và các tiện ích để thao tác với các từ điển. Gói này hỗ trợ đa nền tảng.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+Gói `@intlayer/design-system` chia sẻ các component UI giữa CMS và trình chỉnh sửa trực quan. Gói này cũng cung cấp các state, context và hook React để kết nối ứng dụng với trình chỉnh sửa trực quan, thông qua `@intlayer/design-system/editor`.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+Công cụ cho terminal, trình soạn thảo code, linter và các AI agent của bạn.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+Gói `intlayer-cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+Gói `@intlayer/mcp` cung cấp một server MCP (Model Context Protocol) mang đến sự hỗ trợ IDE được trang bị AI, được tùy chỉnh cho hệ sinh thái Intlayer. Nó tự động tải tài liệu và tích hợp với CLI của Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+Gói `@intlayer/lsp` cung cấp máy chủ Language Server Protocol (LSP) dành riêng cho Intlayer. Nó mang lại các tính năng IDE như Đi đến định nghĩa, Tìm tham chiếu, xem trước khi di chuột, tự động hoàn thành khóa từ điển và cảnh báo chẩn đoán.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 Gói `eslint-plugin-intlayer` cung cấp các quy tắc ESLint và oxlint để phát hiện chuỗi chưa được dịch, xác thực định nghĩa từ điển và thực thi các phương pháp hay nhất về i18n.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+Gói `prettier-plugin-intlayer` định dạng các file khai báo nội dung của bạn: sắp xếp các locale của `t()`, các category của `plural()` và các điều kiện của `enu()`. Xem [plugin Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/prettier.md).
+
+  </Tab>
+</Tabs>
+
+### Gói mở rộng
+
+Các gói tùy chọn giúp bổ sung tính năng cho Intlayer hoặc tối ưu bundle của bạn.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 Gói `intlayer-editor` được sử dụng để cho phép sử dụng trình soạn thảo trực quan. Gói này là tùy chọn, có thể được cài đặt trong các ứng dụng và sẽ được gói `react-intlayer` sử dụng.
 Nó bao gồm hai phần: server và client.
@@ -261,77 +449,77 @@ Client chứa các thành phần giao diện người dùng sẽ được `react
 
 Server, dựa trên Express, được sử dụng để nhận các yêu cầu từ trình soạn thảo trực quan và quản lý hoặc chỉnh sửa các tệp nội dung.
 
-### intlayer-cli
-
-Gói `intlayer-cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
-
-### @intlayer/core
-
-Gói `@intlayer/core` là gói chính của Intlayer. Nó chứa các chức năng quản lý dịch thuật và từ điển. `@intlayer/core` đa nền tảng và được các gói khác sử dụng để thực hiện việc diễn giải từ điển.
-
-### @intlayer/config
-
-Gói `@intlayer/config` được sử dụng để cấu hình các thiết lập của Intlayer, chẳng hạn như các ngôn ngữ có sẵn, các tham số middleware của Next.js, hoặc các thiết lập của trình soạn thảo tích hợp.
-
-### @intlayer/webpack
-
-Gói `@intlayer/webpack` được sử dụng để cung cấp cấu hình Webpack nhằm giúp một ứng dụng dựa trên Webpack hoạt động với Intlayer. Gói này cũng cung cấp một plugin để thêm vào một ứng dụng Webpack hiện có.
-
-### @intlayer/cli
-
-Gói `@intlayer/cli` là một gói NPM được sử dụng để khai báo các script liên quan đến giao diện dòng lệnh Intlayer. Nó đảm bảo tính đồng nhất của tất cả các lệnh CLI của Intlayer. Gói này đặc biệt được sử dụng bởi các gói [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer-cli/exports.md) và [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/exports.md).
-
-### @intlayer/mcp
-
-Gói `@intlayer/mcp` cung cấp một server MCP (Model Context Protocol) mang đến sự hỗ trợ IDE được trang bị AI, được tùy chỉnh cho hệ sinh thái Intlayer. Nó tự động tải tài liệu và tích hợp với CLI của Intlayer.
-
-### @intlayer/lsp
-
-Gói `@intlayer/lsp` cung cấp máy chủ Language Server Protocol (LSP) dành riêng cho Intlayer. Nó mang lại các tính năng IDE như Đi đến định nghĩa, Tìm tham chiếu, xem trước khi di chuột, tự động hoàn thành khóa từ điển và cảnh báo chẩn đoán.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 Gói `@intlayer/ai` cung cấp các khả năng SDK cho các ứng dụng Intlayer, cho phép dịch tự động và tạo nội dung bằng AI.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 Gói `@intlayer/analytics` cung cấp các công cụ để thu thập số liệu lượt hiển thị nội dung, phân tích cấp độ trang/ngôn ngữ và nút, đồng thời hỗ trợ thử nghiệm A/B nội dung.
 
-### @intlayer/dictionaries-entry
-
-Gói `@intlayer/dictionaries-entry` trả về đường dẫn entry của các từ điển Intlayer: các từ điển đã hợp nhất từ thư mục gốc, và các từ điển chưa hợp nhất, từ xa (remote), động (dynamic) và fetch từ các đường dẫn con `/unmerged`, `/remote`, `/dynamic` và `/fetch`. Vì việc tìm kiếm hệ thống tập tin từ trình duyệt là không thể, nên việc sử dụng các bundler như Webpack hoặc Rollup để lấy đường dẫn entry của các từ điển cũng không khả thi. Gói này và các đường dẫn con của nó được thiết kế để được alias, cho phép tối ưu hóa bundling trên nhiều bundler khác nhau như Vite, Webpack và Turbopack.
-
-### @intlayer/engine
-
-Gói `@intlayer/engine` được sử dụng để giám sát các tập tin nội dung và tái tạo lại từ điển đã chỉnh sửa mỗi khi có thay đổi.
-
-### @intlayer/editor
-
-Gói `@intlayer/editor` cung cấp các tiện ích liên quan đến trình chỉnh sửa từ điển. Nó đặc biệt bao gồm API để kết nối một ứng dụng với trình chỉnh sửa Intlayer, và các tiện ích để thao tác với các từ điển. Gói này hỗ trợ đa nền tảng.
-
-### @intlayer/editor-react
-
-Gói `@intlayer/editor-react` cung cấp các state, context, hook và component để kết nối một ứng dụng React với trình chỉnh sửa Intlayer.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 Gói `@intlayer/babel` cung cấp các công cụ tối ưu hóa việc bundling các từ điển cho các ứng dụng dựa trên Vite và Webpack.
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 Gói `@intlayer/swc` cung cấp các công cụ tối ưu hóa việc bundling các từ điển cho các ứng dụng Next.js.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-Gói `@intlayer/api` là một SDK API để tương tác với backend.
+Gói `@intlayer/vue-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Vue.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-Gói `@intlayer/design-system` được sử dụng để chia sẻ các yếu tố thiết kế giữa CMS và trình chỉnh sửa Visual.
+Gói `@intlayer/svelte-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Svelte.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-Gói `@intlayer/backend` xuất các kiểu backend và sẽ sớm cung cấp backend như một gói độc lập trong tương lai.
+### Gói tương thích framework
+
+Các gói này tích hợp Intlayer với bundler của bạn.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+Bao gồm plugin Vite để tích hợp Intlayer với [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), cũng như middleware để phát hiện ngôn ngữ ưu tiên của người dùng, quản lý cookie và xử lý chuyển hướng URL.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+Gói `@intlayer/webpack` được sử dụng để cung cấp cấu hình Webpack nhằm giúp một ứng dụng dựa trên Webpack hoạt động với Intlayer. Gói này cũng cung cấp một plugin để thêm vào một ứng dụng Webpack hiện có.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+Bao gồm các lệnh và plugin `react-scripts-intlayer` để tích hợp Intlayer với ứng dụng dựa trên Create React App. Các plugin này dựa trên [craco](https://craco.js.org/) và bao gồm cấu hình bổ sung cho bundler [Webpack](https://webpack.js.org/).
+
+  </Tab>
+</Tabs>
+
+### Plugin
+
+Plugin được thêm vào trường `plugins` trong file cấu hình của bạn.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+Gói `@intlayer/sync-json-plugin` giữ các file dịch JSON của bạn đồng bộ với các từ điển Intlayer. Xem [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md).
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+Gói `@intlayer/sync-po-plugin` làm điều tương tự cho các file gettext `.po`. Xem [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
+
+  </Tab>
+</Tabs>
 
 ## Trò chuyện với tài liệu thông minh của chúng tôi
 

@@ -1,5 +1,5 @@
+import { EditorProvider as EditorProviderComponent } from '@intlayer/design-system/editor';
 import { Loader } from '@intlayer/design-system/loader';
-import { EditorProvider as EditorProviderComponent } from '@intlayer/editor-react';
 import type { FunctionComponent, RefObject } from 'preact';
 import { IntlayerProviderContent } from 'preact-intlayer';
 import { useCallback, useMemo } from 'preact/hooks';

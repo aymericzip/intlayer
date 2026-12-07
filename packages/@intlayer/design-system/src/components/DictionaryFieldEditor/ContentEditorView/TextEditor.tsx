@@ -21,6 +21,7 @@ import {
   type SwitchSelectorChoices,
   type SwitchSelectorProps,
 } from '@components/SwitchSelector';
+import { useConfiguration, useEditedContent } from '@editor/index';
 import { camelCaseToSentence } from '@intlayer/config/client';
 import {
   getEmptyNode,
@@ -39,7 +40,6 @@ import type {
   SelectContent,
   TranslationContent,
 } from '@intlayer/core/transpiler';
-import { useConfiguration, useEditedContent } from '@intlayer/editor-react';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';

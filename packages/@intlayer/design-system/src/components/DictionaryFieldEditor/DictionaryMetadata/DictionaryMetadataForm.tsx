@@ -2,7 +2,7 @@
 
 import { Button } from '@components/Button';
 import { Input } from '@components/Input';
-import { useEditedContent } from '@intlayer/editor-react';
+import { useEditedContent } from '@editor/index';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';

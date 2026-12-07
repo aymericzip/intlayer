@@ -1,5 +1,6 @@
 'use client';
 
+import { useConfiguration } from '@editor/index';
 import {
   type FetcherOptions,
   getIntlayerAPI,
@@ -30,7 +31,6 @@ import { getTagAPI } from '@intlayer/api/tag';
 import { getTranslateAPI } from '@intlayer/api/translate';
 import { getUserAPI } from '@intlayer/api/user';
 import { HEADER_NAME } from '@intlayer/config/defaultValues';
-import { useConfiguration } from '@intlayer/editor-react';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useLocale } from 'react-intlayer';
 import { type AuthAPI, getAuthAPI } from '../libs/auth';

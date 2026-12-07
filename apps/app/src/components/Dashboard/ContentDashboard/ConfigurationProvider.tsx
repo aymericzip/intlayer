@@ -1,5 +1,5 @@
 import { useSession } from '@intlayer/design-system/api';
-import { EditorProvider } from '@intlayer/editor-react';
+import { EditorProvider } from '@intlayer/design-system/editor';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { FC, PropsWithChildren } from 'react';
 import { EditedContentPersistence } from '#components/Dashboard/Editor/EditedContentPersistence';

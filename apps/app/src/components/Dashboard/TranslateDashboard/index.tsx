@@ -17,6 +17,12 @@ import {
   KeyPathBreadcrumb,
   TextEditor,
 } from '@intlayer/design-system/dictionary-field-editor';
+import {
+  useConfiguration,
+  useDictionariesRecord,
+  useEditedContent,
+  useFocusUnmergedDictionary,
+} from '@intlayer/design-system/editor';
 import { usePersistedStore, useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
@@ -29,12 +35,6 @@ import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import {
-  useConfiguration,
-  useDictionariesRecord,
-  useEditedContent,
-  useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';

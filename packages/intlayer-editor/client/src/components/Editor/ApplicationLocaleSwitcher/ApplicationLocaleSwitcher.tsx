@@ -1,10 +1,10 @@
-import { LocaleSwitcher } from '@intlayer/design-system/locale-switcher-drop-down';
 import {
   useConfiguration,
   useCrossURLPathState,
   useEditorLocale,
   useEditorStateManager,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { LocaleSwitcher } from '@intlayer/design-system/locale-switcher-drop-down';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { FunctionComponent, RefObject } from 'preact';
 import { getLocalizedApplicationUrl } from './getLocalizedApplicationUrl';

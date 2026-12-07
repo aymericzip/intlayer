@@ -4,13 +4,13 @@ import {
   DictionaryFieldEditor,
   SaveForm,
 } from '@intlayer/design-system/dictionary-field-editor';
-import { Modal } from '@intlayer/design-system/modal';
-import { Popover } from '@intlayer/design-system/popover';
-import { Tag } from '@intlayer/design-system/tag';
 import {
   useDictionariesRecord,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { Modal } from '@intlayer/design-system/modal';
+import { Popover } from '@intlayer/design-system/popover';
+import { Tag } from '@intlayer/design-system/tag';
 import { ChevronLeft, PencilRuler } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

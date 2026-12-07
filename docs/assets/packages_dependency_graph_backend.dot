@@ -1,0 +1,65 @@
+// Intlayer packages dependency graph: Backend
+// Generated from package.json dependencies. Arrows point from a package to the packages built on it.
+// Packages an app installs sit in the bottom block; packages sharing the same parents meet at one junction.
+// Render: dot -Tsvg packages_dependency_graph_backend.dot -o packages_dependency_graph_backend.svg
+digraph intlayer_backend {
+  graph [rankdir=TB, splines=spline, newrank=true, remincross=true, mclimit=5, nodesep=0.25, ranksep=0.22, pad=0.3, bgcolor="#ffffff", fontname="Helvetica", fontsize=13, labeljust=l, labelloc=t, fontcolor="#111111", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="17">Intlayer packages: Backend</FONT></B></TD></TR><TR><TD HEIGHT="8"></TD></TR><TR><TD ALIGN="LEFT"><TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD BGCOLOR="#f4f5f7" COLOR="#8a94a6" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#2b3445" POINT-SIZE="10">Core</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#f3eefe" COLOR="#9b7ae6" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#3e2380" POINT-SIZE="10">Build &amp; compilers</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#111111" COLOR="#3a3a3a" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#ffffff" POINT-SIZE="10">Entry points</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BGCOLOR="#e9f8ef" COLOR="#5cbf86" STYLE="rounded" CELLPADDING="4"><FONT COLOR="#155c34" POINT-SIZE="10">Backend frameworks</FONT></TD><TD BORDER="0" WIDTH="6"></TD><TD BORDER="0" WIDTH="10"></TD><TD BORDER="0"><FONT COLOR="#5b6577" POINT-SIZE="10">A → B : B depends on A</FONT></TD></TR></TABLE></TD></TR><TR><TD HEIGHT="14"></TD></TR></TABLE>>];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, height=0.3, margin="0.12,0.05", penwidth=1];
+  edge [color="#8a94a6", arrowsize=0.55, penwidth=0.9];
+  node [shape=point, style=invis, width=0, height=0, label=""]; edge [style=invis];
+  "ruler_0" -> "ruler_1" -> "ruler_2" -> "ruler_3" -> "ruler_4" -> "ruler_5" -> "ruler_6" -> "ruler_7" -> "ruler_8" -> "ruler_9" -> "ruler_10" -> "ruler_11" -> "ruler_12" -> "ruler_13" -> "ruler_14";
+  edge [style=solid]; node [shape=box, style="rounded,filled", width=0.75, height=0.3, label="\N"];
+  "@intlayer/api" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/babel" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "@intlayer/backend-contract" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/cli" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
+  "@intlayer/config" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/core" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/dictionaries-entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/engine" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/types" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "adonis-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
+  "elysia-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
+  "express-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
+  "fastify-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
+  "hono-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
+  "intlayer" [fillcolor="#111111", color="#3a3a3a", fontcolor="#ffffff"];
+  { rank=same; "ruler_0"; "@intlayer/types" }
+  { rank=same; "ruler_2"; "@intlayer/config"; "@intlayer/backend-contract" }
+  { rank=same; "ruler_4"; "@intlayer/dictionaries-entry"; "@intlayer/api" }
+  { rank=same; "ruler_6"; "@intlayer/core" }
+  { rank=same; "ruler_8"; "@intlayer/engine" }
+  { rank=same; "ruler_10"; "@intlayer/babel" }
+  { rank=same; "ruler_12"; "@intlayer/cli" }
+  { rank=same; "ruler_14"; "intlayer"; "express-intlayer"; "fastify-intlayer"; "hono-intlayer"; "elysia-intlayer"; "adonis-intlayer" }
+  "intlayer" -> "express-intlayer" -> "fastify-intlayer" -> "hono-intlayer" -> "elysia-intlayer" -> "adonis-intlayer" [style=invis];
+  node [shape=point, style=filled, width=0.06, height=0.06, color="#8a94a6", fillcolor="#8a94a6", label=""];
+  "junction_0"; { rank=same; "ruler_5"; "junction_0" }
+  "@intlayer/api" -> "junction_0" [arrowhead=none];
+  "@intlayer/dictionaries-entry" -> "junction_0" [arrowhead=none];
+  "junction_0" -> "@intlayer/core";
+  "@intlayer/babel" -> "@intlayer/cli";
+  "junction_1"; { rank=same; "ruler_3"; "junction_1" }
+  "@intlayer/backend-contract" -> "junction_1" [arrowhead=none];
+  "@intlayer/config" -> "junction_1" [arrowhead=none];
+  "junction_1" -> "@intlayer/api";
+  "junction_1" -> "@intlayer/dictionaries-entry";
+  "junction_2"; { rank=same; "ruler_13"; "junction_2" }
+  "@intlayer/cli" -> "junction_2" [arrowhead=none];
+  "@intlayer/core" -> "junction_2" [arrowhead=none];
+  "junction_2" -> "intlayer";
+  "@intlayer/core" -> "@intlayer/engine";
+  "junction_3"; { rank=same; "ruler_13"; "junction_3" }
+  "@intlayer/core" -> "junction_3" [arrowhead=none];
+  "@intlayer/engine" -> "junction_3" [arrowhead=none];
+  "junction_3" -> "adonis-intlayer";
+  "junction_3" -> "elysia-intlayer";
+  "junction_3" -> "express-intlayer";
+  "junction_3" -> "fastify-intlayer";
+  "junction_3" -> "hono-intlayer";
+  "@intlayer/engine" -> "@intlayer/babel";
+  "junction_4"; { rank=same; "ruler_1"; "junction_4" }
+  "@intlayer/types" -> "junction_4" [arrowhead=none];
+  "junction_4" -> "@intlayer/backend-contract";
+  "junction_4" -> "@intlayer/config";
+}

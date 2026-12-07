@@ -8,8 +8,8 @@ import {
 } from '@api/index';
 import { FormButton } from '@components/Form';
 import { Modal } from '@components/Modal';
+import { useConfiguration, useEditedContent } from '@editor/index';
 import type { DictionaryAPI as DistantDictionary } from '@intlayer/backend-contract/dictionary';
-import { useConfiguration, useEditedContent } from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
 import {

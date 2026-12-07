@@ -1,5 +1,5 @@
 import { useGetDictionaries } from '@intlayer/design-system/api';
-import { useDictionariesRecord } from '@intlayer/editor-react';
+import { useDictionariesRecord } from '@intlayer/design-system/editor';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { type FC, useEffect, useState } from 'react';
 

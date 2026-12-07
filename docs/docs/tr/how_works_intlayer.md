@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-28
+updatedAt: 2026-12-07
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Uyumluluk adaptörleri eklendi, paketler kategorilere göre gruplandı, bağımlılık grafiği güncellendi, @intlayer/editor-react @intlayer/design-system ile birleştirildi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -134,7 +137,58 @@ Uygulamanızın inşasını nasıl yapılandıracağınızı görmek için [konf
 
 Intlayer, çeviri sürecinde belirli bir rolü olan birkaç paketten oluşur. İşte bu paketin yapısının grafiksel bir temsili:
 
-![packages of intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![packages of intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![packages of intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![packages of intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![packages of intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![packages of intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![packages of intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![packages of intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![packages of intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="Backend" value="backend">
+
+![packages of intlayer: Backend](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="Geliştirici araçları" value="dev-tools">
+
+![packages of intlayer: Geliştirici araçları](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -240,19 +294,153 @@ Intlayer, çeviri sürecinde belirli bir rolü olan birkaç paketten oluşur. İ
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### Uyumluluk Adaptörleri
 
-[Vite paketleyici](https://vite.dev/guide/why.html#why-bundle-for-production) ile Intlayer'ı entegre etmek için Vite eklentisini içerir, ayrıca kullanıcının tercih ettiği yerel ayarı algılayan, çerezleri yöneten ve URL yönlendirmesini işleyen ara yazılım içerir.
+Uyumluluk adaptörleri, mevcut bir i18n kütüphanesinin API'sini korur ve onu Intlayer sözlüklerinden sunar; böylece bileşenlerinizi yeniden yazmadan geçiş yapabilirsiniz.
 
-### react-scripts-intlayer
+- [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
 
-Create React App tabanlı uygulama ile Intlayer'ı entegre etmek için `react-scripts-intlayer` komutlarını ve eklentileri içerir. Bu eklentiler [craco](https://craco.js.org/) tabanlıdır ve [Webpack](https://webpack.js.org/) paketleyici için ek konfigürasyon içerir.
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- `@intlayer/i18next` paketi, `i18next` API'sini sunar (`init`, `t`, `changeLanguage`). [i18next adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/i18next.md) bakın.
+- `@intlayer/react-i18next` paketi, `react-i18next` API'sini sunar (`useTranslation`, `Trans`, `I18nextProvider`). [react-i18next adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/react-i18next.md) bakın.
+- `@intlayer/next-i18next` paketi, `next-i18next` API'sini sunar (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). [next-i18next adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/next-i18next.md) bakın.
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- `@intlayer/next-intl` paketi, `next-intl` API'sini sunar (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). [next-intl adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/next-intl.md) bakın.
+- `@intlayer/use-intl` paketi, `use-intl` API'sini sunar (`useTranslations`, `useFormatter`, `IntlProvider`). `@intlayer/next-intl` bunun üzerine kuruludur.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+`@intlayer/react-intl` paketi, `react-intl` API'sini sunar (`useIntl`, `FormattedMessage`, `IntlProvider`). [react-intl adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/react-intl.md) bakın.
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+`@intlayer/vue-i18n` paketi, `vue-i18n` API'sini sunar (`createI18n`, `useI18n`). [vue-i18n adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/vue-i18n.md) bakın.
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+`@intlayer/nuxtjs-i18n` paketi, `@nuxtjs/i18n` API'sini sunar (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). [@nuxtjs/i18n adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/nuxtjs-i18n.md) bakın.
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+`@intlayer/svelte-i18n` paketi, `svelte-i18n` API'sini sunar (`_`, `locale`, `format`). [svelte-i18n adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md) bakın.
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+`@intlayer/lingui` paketi, `Lingui` API'sini sunar (`useLingui`, `Trans`, `I18nProvider`). [Lingui adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md) bakın.
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+`@intlayer/ngx-translate` paketi, `ngx-translate` API'sini sunar (`TranslateService`, `TranslatePipe`, `provideTranslateService`). [ngx-translate adaptörüne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/ngx-translate.md) bakın.
+
+  </Tab>
+</Tabs>
+
+### Dahili Paketler
+
+Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları kendiniz kurmanız gerekmez.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+`@intlayer/core` paketi, ana Intlayer paketidir. Çeviri ve sözlük yönetimi fonksiyonlarını içerir. `@intlayer/core` çok platformludur ve diğer paketler tarafından sözlüklerin yorumlanmasını gerçekleştirmek için kullanılır.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+`@intlayer/cli` paketi, Intlayer komut satırı arayüzleriyle ilgili komut dosyalarını bildirmek için kullanılan bir NPM paketidir. Tüm Intlayer CLI komutlarının tekdüzeliğini sağlar. Bu paket özellikle [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer-cli/exports.md) ve [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/exports.md) paketleri tarafından tüketilir.
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+`@intlayer/engine` paketi, içerik dosyalarını izlemek ve her değişiklikte değiştirilen sözlüğü yeniden oluşturmak için kullanılır.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+`@intlayer/dictionaries-entry` paketi, Intlayer sözlüklerinin giriş yolunu döndürür: kökünden birleştirilmiş sözlükleri ve `/unmerged`, `/remote`, `/dynamic` ve `/fetch` alt yollarından birleştirilmemiş, uzak, dinamik ve fetch sözlüklerini. Tarayıcıdan dosya sistemini aramak imkansız olduğu için, Webpack veya Rollup gibi paketleyicileri kullanarak sözlüklerin giriş yolunu almak mümkün değildir. Paket ve alt yolları, Vite, Webpack ve Turbopack gibi çeşitli paketleyicilerde paketleme optimizasyonuna izin vermek için takma adlandırılmak üzere tasarlanmıştır.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+`@intlayer/config` paketi, kullanılabilir diller, Next.js ara yazılımı parametreleri veya entegre düzenleyici ayarları gibi Intlayer ayarlarını yapılandırmak için kullanılır.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+`@intlayer/types` paketi, Intlayer paketlerinin paylaştığı TypeScript tiplerini içerir.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+`@intlayer/api` paketi, arka uçla etkileşim kurmak için bir API SDK'sıdır.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+`@intlayer/backend-contract` paketi, Intlayer backend API'sinin rotalarını ve şemalarını tanımlar. Backend, `@intlayer/api` ve OpenAPI dokümantasyonu tarafından paylaşılır.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+`@intlayer/editor` paketi, sözlük düzenleyicisiyle ilgili yardımcı programları sağlar. Özellikle bir uygulamayı Intlayer düzenleyicisiyle arayüzlendirmek için API'yi ve sözlükleri manipüle etmek için yardımcı programları içerir. Bu paket çok platformludur.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+`@intlayer/design-system` paketi, CMS ve görsel düzenleyici arasında UI bileşenlerini paylaşır. Ayrıca bir uygulamayı görsel düzenleyiciye bağlayan React state'lerini, context'lerini ve hook'larını `@intlayer/design-system/editor` üzerinden sağlar.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+Terminaliniz, kod düzenleyiciniz, linter'ınız ve yapay zekâ ajanlarınız için araçlar.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+`intlayer-cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+`@intlayer/mcp` paketi, Intlayer ekosistemi için uyarlanmış AI destekli IDE yardımı sağlayan bir MCP (Model Context Protocol) sunucusu sağlar. Dokümantasyonu otomatik olarak yükler ve Intlayer CLI ile entegre olur.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+`@intlayer/lsp` paketi, Intlayer için özel olarak tasarlanmış bir Language Server Protocol (LSP) sunucusu sağlar. Tanıma Git, Tüm Referansları Bul, üzerine gelindiğinde önizleme, sözlük anahtarlarını otomatik tamamlama ve tanılama uyarıları gibi IDE özelliklerini getirir.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 `eslint-plugin-intlayer` paketi, çevrilmemiş dizeleri yakalamak, sözlük tanımlarını doğrulamak ve i18n en iyi uygulamalarını zorunlu kılmak için ESLint ve oxlint kuralları sağlar.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+`prettier-plugin-intlayer` paketi, içerik bildirim dosyalarınızı biçimlendirir: `t()` locale'lerini, `plural()` kategorilerini ve `enu()` koşullarını sıralar. [Prettier eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/prettier.md) bakın.
+
+  </Tab>
+</Tabs>
+
+### Uzantı Paketleri
+
+Intlayer'a özellik ekleyen veya bundle'ınızı optimize eden isteğe bağlı paketler.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 `intlayer-editor` paketi, görsel düzenleyicinin kullanımına izin vermek için kullanılır. Bu paket, isteğe bağlıdır ve uygulamalarda yüklenebilir ve `react-intlayer` paketi tarafından kullanılacaktır.
 İki bölümden oluşur: sunucu ve istemci.
@@ -261,77 +449,77 @@ Create React App tabanlı uygulama ile Intlayer'ı entegre etmek için `react-sc
 
 Sunucu, Express tabanlıdır ve görsel düzenleyici isteklerini almak ve içerik dosyalarını yönetmek veya değiştirmek için kullanılır.
 
-### intlayer-cli
-
-`intlayer-cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
-
-### @intlayer/core
-
-`@intlayer/core` paketi, ana Intlayer paketidir. Çeviri ve sözlük yönetimi fonksiyonlarını içerir. `@intlayer/core` çok platformludur ve diğer paketler tarafından sözlüklerin yorumlanmasını gerçekleştirmek için kullanılır.
-
-### @intlayer/config
-
-`@intlayer/config` paketi, kullanılabilir diller, Next.js ara yazılımı parametreleri veya entegre düzenleyici ayarları gibi Intlayer ayarlarını yapılandırmak için kullanılır.
-
-### @intlayer/webpack
-
-`@intlayer/webpack` paketi, bir Webpack tabanlı uygulamayı Intlayer ile çalışacak şekilde yapmak için bir Webpack konfigürasyonu sağlamak için kullanılır. Paket ayrıca mevcut bir Webpack uygulamasına eklenecek bir eklenti sağlar.
-
-### @intlayer/cli
-
-`@intlayer/cli` paketi, Intlayer komut satırı arayüzleriyle ilgili komut dosyalarını bildirmek için kullanılan bir NPM paketidir. Tüm Intlayer CLI komutlarının tekdüzeliğini sağlar. Bu paket özellikle [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer-cli/exports.md) ve [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/exports.md) paketleri tarafından tüketilir.
-
-### @intlayer/mcp
-
-`@intlayer/mcp` paketi, Intlayer ekosistemi için uyarlanmış AI destekli IDE yardımı sağlayan bir MCP (Model Context Protocol) sunucusu sağlar. Dokümantasyonu otomatik olarak yükler ve Intlayer CLI ile entegre olur.
-
-### @intlayer/lsp
-
-`@intlayer/lsp` paketi, Intlayer için özel olarak tasarlanmış bir Language Server Protocol (LSP) sunucusu sağlar. Tanıma Git, Tüm Referansları Bul, üzerine gelindiğinde önizleme, sözlük anahtarlarını otomatik tamamlama ve tanılama uyarıları gibi IDE özelliklerini getirir.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 `@intlayer/ai` paketi, Intlayer uygulamaları için otomatik çeviri ve yapay zeka destekli içerik üretimini etkinleştiren SDK yetenekleri sağlar.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 `@intlayer/analytics` paketi, içerik gösterim metriklerini, sayfa/yerel ayar ve düğüm düzeyinde analizleri toplamak ve içerik A/B testlerini desteklemek için araçlar sağlar.
 
-### @intlayer/dictionaries-entry
-
-`@intlayer/dictionaries-entry` paketi, Intlayer sözlüklerinin giriş yolunu döndürür: kökünden birleştirilmiş sözlükleri ve `/unmerged`, `/remote`, `/dynamic` ve `/fetch` alt yollarından birleştirilmemiş, uzak, dinamik ve fetch sözlüklerini. Tarayıcıdan dosya sistemini aramak imkansız olduğu için, Webpack veya Rollup gibi paketleyicileri kullanarak sözlüklerin giriş yolunu almak mümkün değildir. Paket ve alt yolları, Vite, Webpack ve Turbopack gibi çeşitli paketleyicilerde paketleme optimizasyonuna izin vermek için takma adlandırılmak üzere tasarlanmıştır.
-
-### @intlayer/engine
-
-`@intlayer/engine` paketi, içerik dosyalarını izlemek ve her değişiklikte değiştirilen sözlüğü yeniden oluşturmak için kullanılır.
-
-### @intlayer/editor
-
-`@intlayer/editor` paketi, sözlük düzenleyicisiyle ilgili yardımcı programları sağlar. Özellikle bir uygulamayı Intlayer düzenleyicisiyle arayüzlendirmek için API'yi ve sözlükleri manipüle etmek için yardımcı programları içerir. Bu paket çok platformludur.
-
-### @intlayer/editor-react
-
-`@intlayer/editor-react` paketi, bir React uygulamasını Intlayer düzenleyicisiyle arayüzlendirmek için durumları, bağlamları, kancaları ve bileşenleri sağlar.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 `@intlayer/babel` paketi, Vite ve Webpack tabanlı uygulamalar için sözlüklerin paketlenmesini optimize eden araçlar sağlar.
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 `@intlayer/swc` paketi, Next.js uygulamaları için sözlüklerin paketlenmesini optimize eden araçlar sağlar.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-`@intlayer/api` paketi, arka uçla etkileşim kurmak için bir API SDK'sıdır.
+`@intlayer/vue-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Vue dosyalarını işlemesini sağlar.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-`@intlayer/design-system` paketi, CMS ve Görsel düzenleyici arasında tasarım öğelerini paylaşmak için kullanılır.
+`@intlayer/svelte-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Svelte dosyalarını işlemesini sağlar.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-`@intlayer/backend` paketi, arka uç türlerini dışa aktarır ve gelecekte arka ucu bağımsız bir paket olarak sunacaktır.
+### Framework Uyumluluk Paketleri
+
+Bu paketler Intlayer'ı bundler'ınıza entegre eder.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+[Vite paketleyici](https://vite.dev/guide/why.html#why-bundle-for-production) ile Intlayer'ı entegre etmek için Vite eklentisini içerir, ayrıca kullanıcının tercih ettiği yerel ayarı algılayan, çerezleri yöneten ve URL yönlendirmesini işleyen ara yazılım içerir.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+`@intlayer/webpack` paketi, bir Webpack tabanlı uygulamayı Intlayer ile çalışacak şekilde yapmak için bir Webpack konfigürasyonu sağlamak için kullanılır. Paket ayrıca mevcut bir Webpack uygulamasına eklenecek bir eklenti sağlar.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+Create React App tabanlı uygulama ile Intlayer'ı entegre etmek için `react-scripts-intlayer` komutlarını ve eklentileri içerir. Bu eklentiler [craco](https://craco.js.org/) tabanlıdır ve [Webpack](https://webpack.js.org/) paketleyici için ek konfigürasyon içerir.
+
+  </Tab>
+</Tabs>
+
+### Eklentiler
+
+Eklentiler, yapılandırma dosyanızın `plugins` alanına eklenir.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+`@intlayer/sync-json-plugin` paketi, JSON çeviri dosyalarınızı Intlayer sözlükleriyle senkronize tutar. [sync JSON eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) bakın.
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+`@intlayer/sync-po-plugin` paketi aynısını gettext `.po` dosyaları için yapar. [sync PO eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) bakın.
+
+  </Tab>
+</Tabs>
 
 ## Akıllı dokümantasyonumuzla sohbet edin
 

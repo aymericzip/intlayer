@@ -7,7 +7,7 @@ import {
   useEditedContentPersistence,
   useEditorEnabled,
   useEditorPingClient,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
 import type { FC, RefObject } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoApplicationURLView } from './NoApplicationURLView/NoApplicationURLView';

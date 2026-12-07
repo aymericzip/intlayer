@@ -20,6 +20,7 @@ bun run typecheck    # tsc --noEmit
 | `@intlayer/design-system/<component>`     | Single component (preferred, tree-shakes better) |
 | `@intlayer/design-system/api`             | TanStack Query hooks (mutations + queries)       |
 | `@intlayer/design-system/hooks`           | Non-API React hooks                              |
+| `@intlayer/design-system/editor`          | Visual editor states, contexts and hooks         |
 | `@intlayer/design-system/providers`       | React context providers, `getQueryClient`        |
 | `@intlayer/design-system/libs`            | Low-level helpers (e.g., `getAuthAPI`)           |
 | `@intlayer/design-system/utils`           | Pure utilities (`cn`, class merging, etc.)       |
@@ -41,6 +42,7 @@ src/
     hooks/      TanStack Query hooks per domain (project.ts, user.ts, …)
     useIntlayerAPI.ts   Hook that instantiates @intlayer/api clients
   hooks/        Reusable React hooks (no API calls)
+  editor/       Visual editor states, contexts and hooks (`@editor/index`)
   providers/    React providers (QueryClient, theme, etc.)
   libs/         Framework helpers (getAuthAPI, etc.)
   utils/        Pure functions (cn, formatters)

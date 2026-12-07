@@ -5,6 +5,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DictionaryFieldEditor } from '@intlayer/design-system/dictionary-field-editor';
+import { useDictionariesRecord } from '@intlayer/design-system/editor';
 import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
@@ -12,7 +13,6 @@ import {
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Variants_Path,
 } from '@intlayer/design-system/routes';
-import { useDictionariesRecord } from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock, Pin, PinOff } from 'lucide-react';

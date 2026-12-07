@@ -1,11 +1,11 @@
 'use client';
 
-import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
 import {
   useEditedContent,
   useEditorLocale,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@editor/index';
+import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import {
   type FC,

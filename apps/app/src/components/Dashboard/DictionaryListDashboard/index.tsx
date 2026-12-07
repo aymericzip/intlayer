@@ -4,6 +4,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
+import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
 import { Checkbox } from '@intlayer/design-system/input';
 import {
   NumberItemsSelector,
@@ -12,7 +13,6 @@ import {
 } from '@intlayer/design-system/pagination';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
-import { useFocusUnmergedDictionary } from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { ArrowRight, Pencil, Trash2 } from 'lucide-react';
 import { type FC, Suspense } from 'react';

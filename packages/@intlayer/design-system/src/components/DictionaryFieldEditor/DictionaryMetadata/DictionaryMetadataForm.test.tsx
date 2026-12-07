@@ -8,7 +8,7 @@ const editorState = vi.hoisted(() => ({
   setEditedDictionary: vi.fn(),
 }));
 
-vi.mock('@intlayer/editor-react', () => ({
+vi.mock('@editor/index', () => ({
   useEditedContent: () => editorState,
 }));
 

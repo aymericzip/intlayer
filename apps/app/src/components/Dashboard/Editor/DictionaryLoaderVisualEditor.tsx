@@ -1,5 +1,8 @@
+import {
+  MessageKey,
+  useEditorStateManager,
+} from '@intlayer/design-system/editor';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
-import { MessageKey, useEditorStateManager } from '@intlayer/editor-react';
 import { useLocation, useParams } from '@tanstack/react-router';
 import { type FC, useEffect } from 'react';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

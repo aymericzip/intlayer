@@ -7,7 +7,7 @@ import { DropDown } from '@components/DropDown';
 import { Checkbox } from '@components/Input/Checkbox';
 import { SearchInput } from '@components/Input/SearchInput';
 import { Tag } from '@components/Tag';
-import { useConfiguration, useEditedContent } from '@intlayer/editor-react';
+import { useConfiguration, useEditedContent } from '@editor/index';
 import type {
   Dictionary,
   DictionaryItemId,

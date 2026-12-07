@@ -4,7 +4,7 @@ import {
   useEditedContent,
   useEditorLocale,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@editor/index';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FC } from 'react';

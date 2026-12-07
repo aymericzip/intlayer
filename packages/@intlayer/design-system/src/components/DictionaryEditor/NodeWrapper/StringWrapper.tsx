@@ -1,6 +1,6 @@
 import { EditableFieldTextArea } from '@components/EditableField';
+import { useEditorLocale } from '@editor/index';
 import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
-import { useEditorLocale } from '@intlayer/editor-react';
 import { cn } from '@utils/cn';
 import type { FC } from 'react';
 import type { NodeWrapperProps } from './index';

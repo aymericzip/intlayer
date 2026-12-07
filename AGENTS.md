@@ -32,7 +32,6 @@ packages/
     types/           Shared TS types (no runtime)
     cli/             CLI implementation
     editor/          Visual editor core (framework-agnostic)
-    editor-react/    React bindings for editor
     lsp/             LSP implementation
     mcp/             MCP server for IDE automation
     babel/swc/webpack/vite/  Build-tool compiler plugins

@@ -1,4 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
+import {
+  useDictionariesRecord,
+  useEditedContent,
+  useFocusUnmergedDictionary,
+} from '@intlayer/design-system/editor';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
 import {
@@ -6,11 +11,6 @@ import {
   useRightDrawerActions,
 } from '@intlayer/design-system/right-drawer';
 import { Tag } from '@intlayer/design-system/tag';
-import {
-  useDictionariesRecord,
-  useEditedContent,
-  useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import Fuse from 'fuse.js';
 import { ChevronRight, Pencil } from 'lucide-react';

@@ -45,7 +45,6 @@
         "@intlayer/dictionaries-entry": "workspace:*",
         "@intlayer/docs": "workspace:*",
         "@intlayer/editor": "workspace:*",
-        "@intlayer/editor-react": "workspace:*",
         "@intlayer/types": "workspace:*",
         "@monaco-editor/react": "4.7.0",
         "@posthog/react": "1.11.3",
@@ -353,7 +352,6 @@
         "@intlayer/design-system": "workspace:*",
         "@intlayer/dictionaries-entry": "workspace:*",
         "@intlayer/docs": "workspace:*",
-        "@intlayer/editor-react": "workspace:*",
         "@intlayer/engine": "workspace:*",
         "@intlayer/types": "workspace:*",
         "@resvg/resvg-wasm": "2.6.2",
@@ -1675,12 +1673,6 @@
         "vue-demi": "0.14.10",
       },
     },
-    "examples/zz-probe-next16": {
-      "name": "zz-probe-next16",
-    },
-    "examples/zz-probe-qualified": {
-      "name": "zz-probe-qualified",
-    },
     "packages/@intlayer/ai": {
       "name": "@intlayer/ai",
       "version": "9.10.0",
@@ -1956,7 +1948,7 @@
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
         "@intlayer/dictionaries-entry": "workspace:*",
-        "@intlayer/editor-react": "workspace:*",
+        "@intlayer/editor": "workspace:*",
         "@intlayer/engine": "workspace:*",
         "@intlayer/types": "workspace:*",
         "@tailwindcss/aspect-ratio": "0.4.2",
@@ -2093,34 +2085,6 @@
         "tsdown": "0.23.8",
         "typescript": "7.0.2",
         "vitest": "5.1.2",
-      },
-    },
-    "packages/@intlayer/editor-react": {
-      "name": "@intlayer/editor-react",
-      "version": "9.10.0",
-      "dependencies": {
-        "@intlayer/config": "workspace:*",
-        "@intlayer/core": "workspace:*",
-        "@intlayer/editor": "workspace:*",
-        "@intlayer/types": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/node": "^26",
-        "@types/react": ">=16.0.0",
-        "@types/react-dom": ">=16.0.0",
-        "@utils/ts-config": "workspace:*",
-        "@utils/ts-config-types": "workspace:*",
-        "@utils/tsdown-config": "workspace:*",
-        "react": ">=16.0.0",
-        "react-dom": ">=16.0.0",
-        "rimraf": "6.1.4",
-        "tsdown": "0.23.8",
-        "typescript": "7.0.2",
-        "vitest": "5.1.2",
-      },
-      "peerDependencies": {
-        "react": ">=16.8.0",
-        "react-dom": ">=16.8.0",
       },
     },
     "packages/@intlayer/engine": {
@@ -2667,7 +2631,6 @@
         "@intlayer/backend-contract": "workspace:*",
         "@intlayer/core": "workspace:*",
         "@intlayer/design-system": "workspace:*",
-        "@intlayer/editor-react": "workspace:*",
         "@intlayer/types": "workspace:*",
         "@preact/preset-vite": "2.10.6",
         "@tailwindcss/vite": "4.3.5",
@@ -4345,8 +4308,6 @@
     "@intlayer/docs": ["@intlayer/docs@workspace:docs"],
 
     "@intlayer/editor": ["@intlayer/editor@workspace:packages/@intlayer/editor"],
-
-    "@intlayer/editor-react": ["@intlayer/editor-react@workspace:packages/@intlayer/editor-react"],
 
     "@intlayer/engine": ["@intlayer/engine@workspace:packages/@intlayer/engine"],
 
@@ -10698,10 +10659,6 @@
 
     "zwitch": ["zwitch@2.0.4", "", {}, "sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A=="],
 
-    "zz-probe-next16": ["zz-probe-next16@workspace:examples/zz-probe-next16"],
-
-    "zz-probe-qualified": ["zz-probe-qualified@workspace:examples/zz-probe-qualified"],
-
     "@adonisjs/application/glob-parent": ["glob-parent@6.0.2", "", { "dependencies": { "is-glob": "^4.0.3" } }, "sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A=="],
 
     "@adonisjs/env/dotenv": ["dotenv@16.6.1", "", {}, "sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow=="],
@@ -11343,8 +11300,6 @@
     "@intlayer/docs/typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 
     "@intlayer/editor/typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
-
-    "@intlayer/editor-react/typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 
     "@intlayer/engine/typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 

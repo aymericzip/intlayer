@@ -2,7 +2,7 @@ import {
   type FileContent,
   useEditedContentActions,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
 import type {
   ContentNode,
   Dictionary,

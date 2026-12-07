@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-09-28
+updatedAt: 2026-12-07
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Menambahkan adapter kompatibilitas, mengelompokkan paket berdasarkan kategori, memperbarui grafik dependensi, menggabungkan @intlayer/editor-react ke @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Riwayat awal"
@@ -134,7 +137,58 @@ Untuk melihat cara mengonfigurasi build aplikasi Anda, Anda dapat membaca [dokum
 
 Intlayer terdiri dari beberapa paket, masing-masing dengan peran spesifik dalam proses terjemahan. Berikut adalah representasi grafis dari struktur paket ini:
 
-![paket-paket intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![paket-paket intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![paket-paket intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![paket-paket intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![paket-paket intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![paket-paket intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![paket-paket intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![paket-paket intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![paket-paket intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="Backend" value="backend">
+
+![paket-paket intlayer: Backend](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="Alat pengembang" value="dev-tools">
+
+![paket-paket intlayer: Alat pengembang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -240,19 +294,153 @@ Paket `adonis-intlayer` menyediakan middleware untuk aplikasi AdonisJS guna mena
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### Adapter Kompatibilitas
 
-Menyertakan plugin Vite untuk mengintegrasikan Intlayer dengan [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
+Adapter kompatibilitas mempertahankan API dari library i18n yang sudah ada dan menyajikannya dari kamus Intlayer, sehingga Anda dapat bermigrasi tanpa menulis ulang komponen Anda.
 
-### react-scripts-intlayer
+- [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
 
-Mencakup perintah dan plugin `react-scripts-intlayer` untuk mengintegrasikan Intlayer dengan aplikasi berbasis Create React App. Plugin ini didasarkan pada [craco](https://craco.js.org/) dan mencakup konfigurasi tambahan untuk bundler [Webpack](https://webpack.js.org/).
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- Paket `@intlayer/i18next` menyediakan API `i18next` (`init`, `t`, `changeLanguage`). Lihat [adapter i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/i18next.md).
+- Paket `@intlayer/react-i18next` menyediakan API `react-i18next` (`useTranslation`, `Trans`, `I18nextProvider`). Lihat [adapter react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-i18next.md).
+- Paket `@intlayer/next-i18next` menyediakan API `next-i18next` (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). Lihat [adapter next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-i18next.md).
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- Paket `@intlayer/next-intl` menyediakan API `next-intl` (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). Lihat [adapter next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md).
+- Paket `@intlayer/use-intl` menyediakan API `use-intl` (`useTranslations`, `useFormatter`, `IntlProvider`). `@intlayer/next-intl` dibangun di atasnya.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+Paket `@intlayer/react-intl` menyediakan API `react-intl` (`useIntl`, `FormattedMessage`, `IntlProvider`). Lihat [adapter react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-intl.md).
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+Paket `@intlayer/vue-i18n` menyediakan API `vue-i18n` (`createI18n`, `useI18n`). Lihat [adapter vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md).
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+Paket `@intlayer/nuxtjs-i18n` menyediakan API `@nuxtjs/i18n` (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). Lihat [adapter @nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/nuxtjs-i18n.md).
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+Paket `@intlayer/svelte-i18n` menyediakan API `svelte-i18n` (`_`, `locale`, `format`). Lihat [adapter svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/svelte-i18n.md).
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+Paket `@intlayer/lingui` menyediakan API `Lingui` (`useLingui`, `Trans`, `I18nProvider`). Lihat [adapter Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md).
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+Paket `@intlayer/ngx-translate` menyediakan API `ngx-translate` (`TranslateService`, `TranslatePipe`, `provideTranslateService`). Lihat [adapter ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md).
+
+  </Tab>
+</Tabs>
+
+### Paket Internal
+
+Paket-paket ini menjalankan paket Intlayer lainnya. Biasanya Anda tidak perlu menginstalnya sendiri.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+Paket `@intlayer/core` adalah paket utama Intlayer. Paket ini berisi fungsi terjemahan dan manajemen kamus. `@intlayer/core` bersifat multiplatform dan digunakan oleh paket lain untuk melakukan interpretasi kamus.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+Paket `@intlayer/cli` adalah paket NPM yang digunakan untuk mendeklarasikan skrip yang terkait dengan antarmuka baris perintah Intlayer. Paket ini memastikan keseragaman semua perintah CLI Intlayer. Paket ini terutama digunakan oleh paket [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer-cli/exports.md), dan [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/exports.md).
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+Paket `@intlayer/engine` digunakan untuk memantau file konten dan menghasilkan ulang kamus yang dimodifikasi setiap kali ada perubahan.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+Paket `@intlayer/dictionaries-entry` mengembalikan jalur entri dari kamus Intlayer: kamus gabungan dari root-nya, dan kamus yang belum digabung, jarak jauh (remote), dinamis, serta fetch dari subpath `/unmerged`, `/remote`, `/dynamic`, dan `/fetch`. Karena pencarian sistem berkas dari browser tidak mungkin dilakukan, menggunakan bundler seperti Webpack atau Rollup untuk mengambil jalur entri kamus juga tidak memungkinkan. Paket dan subpath-nya dirancang untuk di-alias-kan, memungkinkan optimasi bundling di berbagai bundler seperti Vite, Webpack, dan Turbopack.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+Paket `@intlayer/config` digunakan untuk mengonfigurasi pengaturan Intlayer, seperti bahasa yang tersedia, parameter middleware Next.js, atau pengaturan editor terintegrasi.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+Paket `@intlayer/types` berisi tipe TypeScript yang digunakan bersama oleh paket-paket Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+Paket `@intlayer/api` adalah SDK API untuk berinteraksi dengan backend.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+Paket `@intlayer/backend-contract` mendeskripsikan rute dan skema API backend Intlayer. Paket ini digunakan bersama oleh backend, `@intlayer/api`, dan dokumentasi OpenAPI.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+Paket `@intlayer/editor` menyediakan utilitas yang terkait dengan editor kamus. Paket ini secara khusus mencakup API untuk menghubungkan aplikasi dengan editor Intlayer, serta utilitas untuk memanipulasi kamus. Paket ini bersifat lintas platform.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+Paket `@intlayer/design-system` membagikan komponen UI antara CMS dan editor visual. Paket ini juga menyediakan state, context, dan hook React yang menghubungkan aplikasi ke editor visual, melalui `@intlayer/design-system/editor`.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+Alat untuk terminal, editor kode, linter, dan agen AI Anda.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+Paket `intlayer-cli` dapat digunakan untuk menghasilkan kamus menggunakan perintah `npx intlayer dictionaries build`. Jika `intlayer` sudah terpasang, CLI secara otomatis terpasang dan paket ini tidak diperlukan.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+Paket `@intlayer/mcp` menyediakan server MCP (Model Context Protocol) yang memberikan bantuan IDE bertenaga AI yang disesuaikan untuk ekosistem Intlayer. Paket ini secara otomatis memuat dokumentasi dan terintegrasi dengan Intlayer CLI.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+Paket `@intlayer/lsp` menyediakan server Language Server Protocol (LSP) yang disesuaikan untuk Intlayer. Paket ini menghadirkan fitur IDE seperti Buka Definisi, Temukan Referensi, pratinjau hover, pelengkapan otomatis kunci kamus, dan peringatan diagnostik.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 Paket `eslint-plugin-intlayer` menyediakan aturan ESLint dan oxlint untuk mendeteksi string yang belum diterjemahkan, memvalidasi definisi kamus, dan menegakkan praktik terbaik i18n.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+Paket `prettier-plugin-intlayer` memformat file deklarasi konten Anda: mengurutkan locale `t()`, kategori `plural()`, dan kondisi `enu()`. Lihat [plugin Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/prettier.md).
+
+  </Tab>
+</Tabs>
+
+### Paket Ekstensi
+
+Paket opsional yang menambahkan fitur ke Intlayer atau mengoptimalkan bundle Anda.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 Paket `intlayer-editor` digunakan untuk memungkinkan penggunaan editor visual. Paket ini bersifat opsional, dapat diinstal dalam aplikasi, dan akan digunakan oleh paket `react-intlayer`.
 Paket ini terdiri dari dua bagian: server dan klien.
@@ -261,77 +449,77 @@ Klien berisi elemen UI yang akan digunakan oleh `react-intlayer`.
 
 Server, yang berbasis Express, digunakan untuk menerima permintaan editor visual dan mengelola atau memodifikasi file konten.
 
-### intlayer-cli
-
-Paket `intlayer-cli` dapat digunakan untuk menghasilkan kamus menggunakan perintah `npx intlayer dictionaries build`. Jika `intlayer` sudah terpasang, CLI secara otomatis terpasang dan paket ini tidak diperlukan.
-
-### @intlayer/core
-
-Paket `@intlayer/core` adalah paket utama Intlayer. Paket ini berisi fungsi terjemahan dan manajemen kamus. `@intlayer/core` bersifat multiplatform dan digunakan oleh paket lain untuk melakukan interpretasi kamus.
-
-### @intlayer/config
-
-Paket `@intlayer/config` digunakan untuk mengonfigurasi pengaturan Intlayer, seperti bahasa yang tersedia, parameter middleware Next.js, atau pengaturan editor terintegrasi.
-
-### @intlayer/webpack
-
-Paket `@intlayer/webpack` digunakan untuk menyediakan konfigurasi Webpack agar aplikasi berbasis Webpack dapat bekerja dengan Intlayer. Paket ini juga menyediakan plugin untuk ditambahkan ke aplikasi Webpack yang sudah ada.
-
-### @intlayer/cli
-
-Paket `@intlayer/cli` adalah paket NPM yang digunakan untuk mendeklarasikan skrip yang terkait dengan antarmuka baris perintah Intlayer. Paket ini memastikan keseragaman semua perintah CLI Intlayer. Paket ini terutama digunakan oleh paket [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer-cli/exports.md), dan [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/exports.md).
-
-### @intlayer/mcp
-
-Paket `@intlayer/mcp` menyediakan server MCP (Model Context Protocol) yang memberikan bantuan IDE bertenaga AI yang disesuaikan untuk ekosistem Intlayer. Paket ini secara otomatis memuat dokumentasi dan terintegrasi dengan Intlayer CLI.
-
-### @intlayer/lsp
-
-Paket `@intlayer/lsp` menyediakan server Language Server Protocol (LSP) yang disesuaikan untuk Intlayer. Paket ini menghadirkan fitur IDE seperti Buka Definisi, Temukan Referensi, pratinjau hover, pelengkapan otomatis kunci kamus, dan peringatan diagnostik.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 Paket `@intlayer/ai` menyediakan kemampuan SDK untuk aplikasi Intlayer, memungkinkan penerjemahan otomatis dan pembuatan konten bertenaga AI.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 Paket `@intlayer/analytics` menyediakan alat untuk mengumpulkan metrik tayangan konten, analitik tingkat halaman/lokal dan node, serta mendukung pengujian A/B konten.
 
-### @intlayer/dictionaries-entry
-
-Paket `@intlayer/dictionaries-entry` mengembalikan jalur entri dari kamus Intlayer: kamus gabungan dari root-nya, dan kamus yang belum digabung, jarak jauh (remote), dinamis, serta fetch dari subpath `/unmerged`, `/remote`, `/dynamic`, dan `/fetch`. Karena pencarian sistem berkas dari browser tidak mungkin dilakukan, menggunakan bundler seperti Webpack atau Rollup untuk mengambil jalur entri kamus juga tidak memungkinkan. Paket dan subpath-nya dirancang untuk di-alias-kan, memungkinkan optimasi bundling di berbagai bundler seperti Vite, Webpack, dan Turbopack.
-
-### @intlayer/engine
-
-Paket `@intlayer/engine` digunakan untuk memantau file konten dan menghasilkan ulang kamus yang dimodifikasi setiap kali ada perubahan.
-
-### @intlayer/editor
-
-Paket `@intlayer/editor` menyediakan utilitas yang terkait dengan editor kamus. Paket ini secara khusus mencakup API untuk menghubungkan aplikasi dengan editor Intlayer, serta utilitas untuk memanipulasi kamus. Paket ini bersifat lintas platform.
-
-### @intlayer/editor-react
-
-Paket `@intlayer/editor-react` menyediakan states, contexts, hooks, dan komponen untuk menghubungkan aplikasi React dengan editor Intlayer.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 Paket `@intlayer/babel` menyediakan alat yang mengoptimalkan bundling kamus untuk aplikasi berbasis Vite dan Webpack.
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 Paket `@intlayer/swc` menyediakan alat yang mengoptimalkan bundling kamus untuk aplikasi Next.js.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-Paket `@intlayer/api` adalah SDK API untuk berinteraksi dengan backend.
+Paket `@intlayer/vue-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Vue.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-Paket `@intlayer/design-system` digunakan untuk berbagi elemen desain antara CMS dan editor Visual.
+Paket `@intlayer/svelte-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Svelte.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-Paket `@intlayer/backend` mengekspor tipe backend dan pada akhirnya akan menawarkan backend sebagai paket mandiri di masa depan.
+### Paket Kompatibilitas Framework
+
+Paket-paket ini mengintegrasikan Intlayer dengan bundler Anda.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+Menyertakan plugin Vite untuk mengintegrasikan Intlayer dengan [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+Paket `@intlayer/webpack` digunakan untuk menyediakan konfigurasi Webpack agar aplikasi berbasis Webpack dapat bekerja dengan Intlayer. Paket ini juga menyediakan plugin untuk ditambahkan ke aplikasi Webpack yang sudah ada.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+Mencakup perintah dan plugin `react-scripts-intlayer` untuk mengintegrasikan Intlayer dengan aplikasi berbasis Create React App. Plugin ini didasarkan pada [craco](https://craco.js.org/) dan mencakup konfigurasi tambahan untuk bundler [Webpack](https://webpack.js.org/).
+
+  </Tab>
+</Tabs>
+
+### Plugin
+
+Plugin ditambahkan ke field `plugins` pada file konfigurasi Anda.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+Paket `@intlayer/sync-json-plugin` menjaga file terjemahan JSON Anda tetap sinkron dengan kamus Intlayer. Lihat [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md).
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+Paket `@intlayer/sync-po-plugin` melakukan hal yang sama untuk file gettext `.po`. Lihat [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
+
+  </Tab>
+</Tabs>
 
 ## Obrolan dengan dokumentasi pintar kami
 

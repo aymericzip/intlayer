@@ -1,11 +1,11 @@
 import { Container } from '@intlayer/design-system/container';
-import { useDevice } from '@intlayer/design-system/hooks';
-import { cn } from '@intlayer/design-system/utils';
 import {
   type FileContent,
   MessageKey,
   useCrossFrameState,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { useDevice } from '@intlayer/design-system/hooks';
+import { cn } from '@intlayer/design-system/utils';
 import type { ComponentProps, FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 

@@ -1,12 +1,12 @@
 import { Button } from '@intlayer/design-system/button';
-import { useSearch } from '@intlayer/design-system/hooks';
-import { SearchInput } from '@intlayer/design-system/input';
-import { Tag } from '@intlayer/design-system/tag';
 import {
   useDictionariesRecord,
   useEditedContent,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { useSearch } from '@intlayer/design-system/hooks';
+import { SearchInput } from '@intlayer/design-system/input';
+import { Tag } from '@intlayer/design-system/tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import Fuse from 'fuse.js';
 import { ChevronRight, Pencil } from 'lucide-react';

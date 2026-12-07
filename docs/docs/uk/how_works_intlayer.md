@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-10-08
+updatedAt: 2026-12-07
 priority: 8
 title: "Як працює Intlayer: огляд архітектури"
 description: Дізнайтеся, як Intlayer працює всередині. Зрозумійте архітектуру та компоненти, що роблять Intlayer потужним.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Додано адаптери сумісності, згруповано пакети за категоріями, оновлено граф залежностей, @intlayer/editor-react об'єднано з @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізація історії"
@@ -136,7 +139,58 @@ Intlayer також надає візуальний редактор, щоб д�
 
 Intlayer складається з кількох пакетів, кожен із яких має конкретну роль у процесі перекладу. Нижче, графічне зображення структури цих пакетів:
 
-![пакети intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![пакети intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![пакети intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![пакети intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![пакети intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![пакети intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![пакети intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![пакети intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![пакети intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="Бекенд" value="backend">
+
+![пакети intlayer: Бекенд](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="Інструменти розробки" value="dev-tools">
+
+![пакети intlayer: Інструменти розробки](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -242,19 +296,153 @@ Intlayer складається з кількох пакетів, кожен і�
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### Адаптери сумісності
 
-Містить плагін Vite для інтеграції Intlayer з [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а також middleware для визначення пріоритетної локалі користувача, керування cookie та обробки перенаправлень URL.
+Адаптери сумісності зберігають API наявної i18n-бібліотеки й обслуговують його зі словників Intlayer, тож ви можете мігрувати, не переписуючи свої компоненти.
 
-### react-scripts-intlayer
+- [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md)
 
-Містить команди та плагіни `react-scripts-intlayer` для інтеграції Intlayer з додатком на базі Create React App. Ці плагіни засновані на [craco](https://craco.js.org/) і включають додаткову конфігурацію для бандлера [Webpack](https://webpack.js.org/).
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- Пакет `@intlayer/i18next` надає API `i18next` (`init`, `t`, `changeLanguage`). Див. [адаптер i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/i18next.md).
+- Пакет `@intlayer/react-i18next` надає API `react-i18next` (`useTranslation`, `Trans`, `I18nextProvider`). Див. [адаптер react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/react-i18next.md).
+- Пакет `@intlayer/next-i18next` надає API `next-i18next` (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). Див. [адаптер next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/next-i18next.md).
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- Пакет `@intlayer/next-intl` надає API `next-intl` (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). Див. [адаптер next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/next-intl.md).
+- Пакет `@intlayer/use-intl` надає API `use-intl` (`useTranslations`, `useFormatter`, `IntlProvider`). На ньому побудовано `@intlayer/next-intl`.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+Пакет `@intlayer/react-intl` надає API `react-intl` (`useIntl`, `FormattedMessage`, `IntlProvider`). Див. [адаптер react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/react-intl.md).
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+Пакет `@intlayer/vue-i18n` надає API `vue-i18n` (`createI18n`, `useI18n`). Див. [адаптер vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/vue-i18n.md).
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+Пакет `@intlayer/nuxtjs-i18n` надає API `@nuxtjs/i18n` (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). Див. [адаптер @nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/nuxtjs-i18n.md).
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+Пакет `@intlayer/svelte-i18n` надає API `svelte-i18n` (`_`, `locale`, `format`). Див. [адаптер svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/svelte-i18n.md).
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+Пакет `@intlayer/lingui` надає API `Lingui` (`useLingui`, `Trans`, `I18nProvider`). Див. [адаптер Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/lingui.md).
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+Пакет `@intlayer/ngx-translate` надає API `ngx-translate` (`TranslateService`, `TranslatePipe`, `provideTranslateService`). Див. [адаптер ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/ngx-translate.md).
+
+  </Tab>
+</Tabs>
+
+### Внутрішні пакети
+
+Ці пакети забезпечують роботу інших пакетів Intlayer. Зазвичай їх не потрібно встановлювати вручну.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+Пакет `@intlayer/core` є основним пакетом Intlayer. Він містить функції перекладу та керування словниками. `@intlayer/core` є багатоплатформним і використовується іншими пакетами для виконання інтерпретації словників.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+Пакет `@intlayer/cli` є NPM-пакетом, який використовується для оголошення скриптів, пов’язаних із командними інтерфейсами Intlayer. Він забезпечує узгодженість усіх CLI-команд Intlayer. Цей пакет, зокрема, використовується пакетами [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer-cli/exports.md) та [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/exports.md).
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+Пакет `@intlayer/engine` використовується для моніторингу файлів контенту та перегенерації зміненого словника при кожній модифікації.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+Пакет `@intlayer/dictionaries-entry` повертає шлях entry словників Intlayer: об'єднані словники з кореня, а також необ'єднані, віддалені, динамічні та fetch-словники з підшляхів `/unmerged`, `/remote`, `/dynamic` та `/fetch`. Оскільки з браузера неможливо виконувати пошук по файловій системі, використання bundler-ів, таких як Webpack або Rollup, для отримання шляху entry словників неможливе. Пакет та його підшляхи розроблені для того, щоб їх можна було alias-ити, що дозволяє оптимізувати bundling для різних збирачів, таких як Vite, Webpack та Turbopack.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+Пакет `@intlayer/config` використовується для налаштування параметрів Intlayer, таких як доступні мови, параметри middleware Next.js або налаштування інтегрованого редактора.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+Пакет `@intlayer/types` містить типи TypeScript, спільні для пакетів Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+Пакет `@intlayer/api` є API SDK для взаємодії з бекендом.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+Пакет `@intlayer/backend-contract` описує маршрути й схеми API бекенда Intlayer. Його використовують бекенд, `@intlayer/api` і документація OpenAPI.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+Пакет `@intlayer/editor` надає утиліти, пов'язані з редактором словників. Зокрема, він містить API для з'єднання застосунку з редактором Intlayer, а також утиліти для роботи зі словниками. Цей пакет є кросплатформним.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+Пакет `@intlayer/design-system` містить спільні UI-компоненти CMS і візуального редактора. Він також надає React-стани, контексти й хуки, які з'єднують застосунок із візуальним редактором, через `@intlayer/design-system/editor`.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+Інструменти для терміналу, редактора коду, лінтера й AI-агентів.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+Пакет `intlayer-cli` можна використовувати для генерації словників за допомогою команди `npx intlayer dictionaries build`. Якщо `intlayer` вже встановлено, CLI встановлюється автоматично і цей пакет не є необхідним.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+Пакет `@intlayer/mcp` забезпечує сервер MCP (Model Context Protocol), який надає підтримку IDE на базі ШІ, адаптовану до екосистеми Intlayer. Він автоматично завантажує документацію та інтегрується з Intlayer CLI.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+Пакет `@intlayer/lsp` надає сервер Language Server Protocol (LSP), адаптований для Intlayer. Він забезпечує функції IDE, такі як перехід до визначення, пошук посилань, попередній перегляд при наведенні, автодоповнення ключів словника та діагностичні попередження.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 Пакет `eslint-plugin-intlayer` надає правила ESLint та oxlint для виявлення неперекладених рядків, перевірки визначень словників та дотримання найкращих практик i18n.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+Пакет `prettier-plugin-intlayer` форматує ваші файли декларації контенту: сортує локалі в `t()`, категорії в `plural()` і умови в `enu()`. Див. [плагін Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/prettier.md).
+
+  </Tab>
+</Tabs>
+
+### Пакети розширень
+
+Необов'язкові пакети, які додають можливості Intlayer або оптимізують ваш бандл.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 Пакет `intlayer-editor` використовується для забезпечення можливості використання візуального редактора. Цей пакет є опціональним, його можна встановити в застосунках, і він буде використовуватися пакетом `react-intlayer`.
 Він складається з двох частин: сервера та клієнта.
@@ -263,77 +451,77 @@ Intlayer складається з кількох пакетів, кожен і�
 
 Сервер, на базі Express, використовується для отримання запитів від візуального редактора та керування або модифікації файлів контенту.
 
-### intlayer-cli
-
-Пакет `intlayer-cli` можна використовувати для генерації словників за допомогою команди `npx intlayer dictionaries build`. Якщо `intlayer` вже встановлено, CLI встановлюється автоматично і цей пакет не є необхідним.
-
-### @intlayer/core
-
-Пакет `@intlayer/core` є основним пакетом Intlayer. Він містить функції перекладу та керування словниками. `@intlayer/core` є багатоплатформним і використовується іншими пакетами для виконання інтерпретації словників.
-
-### @intlayer/config
-
-Пакет `@intlayer/config` використовується для налаштування параметрів Intlayer, таких як доступні мови, параметри middleware Next.js або налаштування інтегрованого редактора.
-
-### @intlayer/webpack
-
-Пакет `@intlayer/webpack` використовується для надання конфігурації Webpack, щоб застосунок на основі Webpack працював з Intlayer. Пакет також надає плагін, який можна додати до наявного застосунку Webpack.
-
-### @intlayer/cli
-
-Пакет `@intlayer/cli` є NPM-пакетом, який використовується для оголошення скриптів, пов’язаних із командними інтерфейсами Intlayer. Він забезпечує узгодженість усіх CLI-команд Intlayer. Цей пакет, зокрема, використовується пакетами [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer-cli/exports.md) та [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/exports.md).
-
-### @intlayer/mcp
-
-Пакет `@intlayer/mcp` забезпечує сервер MCP (Model Context Protocol), який надає підтримку IDE на базі ШІ, адаптовану до екосистеми Intlayer. Він автоматично завантажує документацію та інтегрується з Intlayer CLI.
-
-### @intlayer/lsp
-
-Пакет `@intlayer/lsp` надає сервер Language Server Protocol (LSP), адаптований для Intlayer. Він забезпечує функції IDE, такі як перехід до визначення, пошук посилань, попередній перегляд при наведенні, автодоповнення ключів словника та діагностичні попередження.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 Пакет `@intlayer/ai` надає можливості SDK для програм Intlayer, уможливлюючи автоматизований переклад і генерацію контенту за допомогою ШІ.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 Пакет `@intlayer/analytics` надає інструменти для збору метрик показів контенту, аналітики на рівні сторінок/локалей та вузлів, а також забезпечує A/B-тестування контенту.
 
-### @intlayer/dictionaries-entry
-
-Пакет `@intlayer/dictionaries-entry` повертає шлях entry словників Intlayer: об'єднані словники з кореня, а також необ'єднані, віддалені, динамічні та fetch-словники з підшляхів `/unmerged`, `/remote`, `/dynamic` та `/fetch`. Оскільки з браузера неможливо виконувати пошук по файловій системі, використання bundler-ів, таких як Webpack або Rollup, для отримання шляху entry словників неможливе. Пакет та його підшляхи розроблені для того, щоб їх можна було alias-ити, що дозволяє оптимізувати bundling для різних збирачів, таких як Vite, Webpack та Turbopack.
-
-### @intlayer/engine
-
-Пакет `@intlayer/engine` використовується для моніторингу файлів контенту та перегенерації зміненого словника при кожній модифікації.
-
-### @intlayer/editor
-
-Пакет `@intlayer/editor` надає утиліти, пов'язані з редактором словників. Зокрема, він містить API для з'єднання застосунку з редактором Intlayer, а також утиліти для роботи зі словниками. Цей пакет є кросплатформним.
-
-### @intlayer/editor-react
-
-Пакет `@intlayer/editor-react` надає стани, контексти, хуки та компоненти для з'єднання застосунку React з редактором Intlayer.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 Пакет `@intlayer/babel` надає інструменти, що оптимізують bundling словників для застосунків на основі Vite та Webpack.
 
-### @intlayer/swc
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 Пакет `@intlayer/swc` надає інструменти, що оптимізують bundling словників для застосунків Next.js.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-Пакет `@intlayer/api` є API SDK для взаємодії з бекендом.
+Пакет `@intlayer/vue-compiler` дає змогу компілятору Intlayer і команді `extract` обробляти файли Vue.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-Пакет `@intlayer/design-system` використовується для обміну елементами дизайну між CMS і візуальним редактором.
+Пакет `@intlayer/svelte-compiler` дає змогу компілятору Intlayer і команді `extract` обробляти файли Svelte.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-Пакет `@intlayer/backend` експортує типи бекенду та згодом надасть бекенд як окремий пакет.
+### Пакети сумісності з фреймворками
+
+Ці пакети інтегрують Intlayer з вашим бандлером.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+Містить плагін Vite для інтеграції Intlayer з [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а також middleware для визначення пріоритетної локалі користувача, керування cookie та обробки перенаправлень URL.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+Пакет `@intlayer/webpack` використовується для надання конфігурації Webpack, щоб застосунок на основі Webpack працював з Intlayer. Пакет також надає плагін, який можна додати до наявного застосунку Webpack.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+Містить команди та плагіни `react-scripts-intlayer` для інтеграції Intlayer з додатком на базі Create React App. Ці плагіни засновані на [craco](https://craco.js.org/) і включають додаткову конфігурацію для бандлера [Webpack](https://webpack.js.org/).
+
+  </Tab>
+</Tabs>
+
+### Плагіни
+
+Плагіни додаються в поле `plugins` вашого файлу конфігурації.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+Пакет `@intlayer/sync-json-plugin` синхронізує ваші JSON-файли перекладів зі словниками Intlayer. Див. [плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+Пакет `@intlayer/sync-po-plugin` робить те саме для файлів gettext `.po`. Див. [плагін sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md).
+
+  </Tab>
+</Tabs>
 
 ## Чат з нашою розумною документацією
 

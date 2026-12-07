@@ -20,6 +20,7 @@ export default defineConfig({
       '@components': path.resolve(__dirname, './src/components'),
       '@utils': path.resolve(__dirname, './src/utils'),
       '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@editor': path.resolve(__dirname, './src/editor'),
       '@libs': path.resolve(__dirname, './src/libs'),
       '@providers': path.resolve(__dirname, './src/providers'),
       '@': path.resolve(__dirname, './src'),

@@ -2,6 +2,11 @@ import { Accordion, type AccordionProps } from '@components/Accordion';
 import { Button } from '@components/Button';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
+  useEditedContentActions,
+  useEditorLocale,
+  useFocusUnmergedDictionary,
+} from '@editor/index';
+import {
   type ReorderProps,
   useDragReorder,
   VERTICAL_DROP_ZONE_CLASS_NAME,
@@ -13,11 +18,6 @@ import {
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
-import {
-  useEditedContentActions,
-  useEditorLocale,
-  useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';

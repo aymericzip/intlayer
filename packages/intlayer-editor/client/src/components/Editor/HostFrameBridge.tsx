@@ -1,4 +1,7 @@
-import { MessageKey, useFocusUnmergedDictionary } from '@intlayer/editor-react';
+import {
+  MessageKey,
+  useFocusUnmergedDictionary,
+} from '@intlayer/design-system/editor';
 import type { FunctionComponent } from 'preact';
 import { useEffect } from 'preact/hooks';
 

@@ -1,6 +1,6 @@
+import { useEditedContent } from '@editor/index';
 import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
 import type { FileContent } from '@intlayer/core/transpiler';
-import { useEditedContent } from '@intlayer/editor-react';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';

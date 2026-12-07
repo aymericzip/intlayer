@@ -52,6 +52,11 @@
       "import": "./dist/esm/hooks/index.mjs",
       "default": "./dist/esm/hooks/index.mjs"
     },
+    "./editor": {
+      "types": "./dist/types/editor/index.d.ts",
+      "import": "./dist/esm/editor/index.mjs",
+      "default": "./dist/esm/editor/index.mjs"
+    },
     "./api": {
       "types": "./dist/types/api/index.d.ts",
       "import": "./dist/esm/api/index.mjs",
@@ -508,7 +513,7 @@
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/dictionaries-entry": "workspace:*",
-    "@intlayer/editor-react": "workspace:*",
+    "@intlayer/editor": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@tailwindcss/aspect-ratio": "0.4.2",

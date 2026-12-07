@@ -1,5 +1,5 @@
+import { MessageKey } from '@intlayer/design-system/editor';
 import type { ResolvedTheme } from '@intlayer/design-system/providers';
-import { MessageKey } from '@intlayer/editor-react';
 import { useEffect, useState } from 'preact/hooks';
 import { getTrustedHostOrigin } from './HostFrameBridge';
 

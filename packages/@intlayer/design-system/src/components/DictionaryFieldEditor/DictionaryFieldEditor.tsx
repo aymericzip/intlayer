@@ -3,13 +3,13 @@
 import { useGetDictionaries } from '@api/index';
 import { Container } from '@components/Container';
 import { CopyToClipboard } from '@components/CopyToClipboard';
-import { usePersistedStore } from '@hooks/usePersistedStore';
 import {
   useConfiguration,
   useDictionariesRecordActions,
   useEditedContent,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@editor/index';
+import { usePersistedStore } from '@hooks/usePersistedStore';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
 import { ArrowLeft } from 'lucide-react';

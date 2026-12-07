@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-09-28
+updatedAt: 2026-12-07
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "إضافة محولات التوافق، تجميع الحزم حسب الفئة، تحديث مخطط التبعيات، دمج @intlayer/editor-react في @intlayer/design-system"
   - version: 5.5.10
     date: 2025-06-29
     changes: "بدء التاريخ"
@@ -138,7 +141,58 @@ const MyComponent = () => {
 
 يتكون Intlayer من عدة حزم، كل منها له دور محدد في عملية الترجمة. فيما يلي تمثيل رسومي لهيكل هذه الحزمة:
 
-![حزم Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph.svg)
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+![حزم Intlayer: React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_react.svg?raw=true)
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+![حزم Intlayer: Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_nextjs.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+![حزم Intlayer: Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vue.svg?raw=true)
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+![حزم Intlayer: Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_svelte.svg?raw=true)
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+![حزم Intlayer: Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_solid.svg?raw=true)
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+![حزم Intlayer: Angular](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_angular.svg?raw=true)
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+![حزم Intlayer: Astro](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_astro.svg?raw=true)
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+![حزم Intlayer: Vanilla JS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_vanilla.svg?raw=true)
+
+  </Tab>
+  <Tab label="الواجهة الخلفية" value="backend">
+
+![حزم Intlayer: الواجهة الخلفية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_backend.svg?raw=true)
+
+  </Tab>
+  <Tab label="أدوات التطوير" value="dev-tools">
+
+![حزم Intlayer: أدوات التطوير](https://github.com/aymericzip/intlayer/blob/main/docs/assets/packages_dependency_graph_dev-tools.svg?raw=true)
+
+  </Tab>
+</Tabs>
 
 ### intlayer
 
@@ -244,19 +298,153 @@ const MyComponent = () => {
   </Tab>
 </Tabs>
 
-### vite-intlayer
+### محولات التوافق (Compat Adapters)
 
-تشمل مكون Vite الإضافي لتكامل Intlayer مع [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production)، بالإضافة إلى الوسيطات لاكتشاف اللغة المفضلة للمستخدم، إدارة الكوكيز، ومعالجة إعادة توجيه الروابط.
+تحافظ محولات التوافق على واجهة API لمكتبة i18n الحالية وتقدّمها من قواميس Intlayer، بحيث يمكنك الترحيل دون إعادة كتابة مكوناتك.
 
-### react-scripts-intlayer
+- [محولات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)
 
-تتضمن أوامر ومكونات `react-scripts-intlayer` الإضافية لتكامل Intlayer مع التطبيقات المستندة إلى Create React App. هذه المكونات الإضافية مبنية على [craco](https://craco.js.org/) وتشمل تكوينًا إضافيًا لأداة التجميع [Webpack](https://webpack.js.org/).
+<Tabs group="compat">
+  <Tab label="i18next" value="i18next">
 
-### eslint-plugin-intlayer
+- توفّر حزمة `@intlayer/i18next` واجهة API الخاصة بـ `i18next` (`init`, `t`, `changeLanguage`). راجع [محول i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/i18next.md).
+- توفّر حزمة `@intlayer/react-i18next` واجهة API الخاصة بـ `react-i18next` (`useTranslation`, `Trans`, `I18nextProvider`). راجع [محول react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/react-i18next.md).
+- توفّر حزمة `@intlayer/next-i18next` واجهة API الخاصة بـ `next-i18next` (`appWithTranslation`, `serverSideTranslations`, `useTranslation`). راجع [محول next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/next-i18next.md).
+
+  </Tab>
+  <Tab label="next-intl" value="next-intl">
+
+- توفّر حزمة `@intlayer/next-intl` واجهة API الخاصة بـ `next-intl` (`useTranslations`, `getTranslations`, `NextIntlClientProvider`). راجع [محول next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/next-intl.md).
+- توفّر حزمة `@intlayer/use-intl` واجهة API الخاصة بـ `use-intl` (`useTranslations`, `useFormatter`, `IntlProvider`). تعتمد حزمة `@intlayer/next-intl` عليها.
+
+  </Tab>
+  <Tab label="react-intl" value="react-intl">
+
+توفّر حزمة `@intlayer/react-intl` واجهة API الخاصة بـ `react-intl` (`useIntl`, `FormattedMessage`, `IntlProvider`). راجع [محول react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/react-intl.md).
+
+  </Tab>
+  <Tab label="vue-i18n" value="vue-i18n">
+
+توفّر حزمة `@intlayer/vue-i18n` واجهة API الخاصة بـ `vue-i18n` (`createI18n`, `useI18n`). راجع [محول vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/vue-i18n.md).
+
+  </Tab>
+  <Tab label="@nuxtjs/i18n" value="nuxtjs-i18n">
+
+توفّر حزمة `@intlayer/nuxtjs-i18n` واجهة API الخاصة بـ `@nuxtjs/i18n` (`useI18n`, `useLocalePath`, `NuxtLinkLocale`). راجع [محول @nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/nuxtjs-i18n.md).
+
+  </Tab>
+  <Tab label="svelte-i18n" value="svelte-i18n">
+
+توفّر حزمة `@intlayer/svelte-i18n` واجهة API الخاصة بـ `svelte-i18n` (`_`, `locale`, `format`). راجع [محول svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md).
+
+  </Tab>
+  <Tab label="Lingui" value="lingui">
+
+توفّر حزمة `@intlayer/lingui` واجهة API الخاصة بـ `Lingui` (`useLingui`, `Trans`, `I18nProvider`). راجع [محول Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md).
+
+  </Tab>
+  <Tab label="ngx-translate" value="ngx-translate">
+
+توفّر حزمة `@intlayer/ngx-translate` واجهة API الخاصة بـ `ngx-translate` (`TranslateService`, `TranslatePipe`, `provideTranslateService`). راجع [محول ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md).
+
+  </Tab>
+</Tabs>
+
+### الحزم الداخلية
+
+تشغّل هذه الحزم حزم Intlayer الأخرى. عادةً لا تحتاج إلى تثبيتها بنفسك.
+
+<Tabs group="internal">
+  <Tab label="@intlayer/core" value="core">
+
+حزمة `@intlayer/core` هي الحزمة الرئيسية لـ Intlayer. تحتوي على وظائف إدارة الترجمة والقواميس. `@intlayer/core` متعددة المنصات وتُستخدم من قبل حزم أخرى لتنفيذ تفسير القواميس.
+
+  </Tab>
+  <Tab label="@intlayer/cli" value="cli">
+
+حزمة `@intlayer/cli` هي حزمة NPM تُستخدم لإعلان السكربتات المتعلقة بواجهات سطر الأوامر الخاصة بـ Intlayer. تضمن توحيد جميع أوامر CLI الخاصة بـ Intlayer. يتم استهلاك هذه الحزمة بشكل خاص من قبل حزم [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer-cli/exports.md)، و[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/exports.md).
+
+  </Tab>
+  <Tab label="@intlayer/engine" value="engine">
+
+تُستخدم حزمة `@intlayer/engine` لمراقبة ملفات المحتوى وإعادة توليد القاموس المعدل عند كل تعديل.
+
+  </Tab>
+  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+
+تُعيد حزمة `@intlayer/dictionaries-entry` مسار الدخول لقواميس Intlayer: القواميس المدمجة من جذرها، والقواميس غير المدمجة والبعيدة والديناميكية وfetch من مساراتها الفرعية `/unmerged` و`/remote` و`/dynamic` و`/fetch`. نظرًا لأن البحث في نظام الملفات من المتصفح مستحيل، فإن استخدام أدوات التجميع مثل Webpack أو Rollup لاسترجاع مسار الدخول للقواميس غير ممكن. تم تصميم الحزمة ومساراتها الفرعية لتكون قابلة للاختصار (aliased)، مما يسمح بتحسين التجميع عبر أدوات تجميع مختلفة مثل Vite وWebpack وTurbopack.
+
+  </Tab>
+  <Tab label="@intlayer/config" value="config">
+
+تُستخدم حزمة `@intlayer/config` لتكوين إعدادات Intlayer، مثل اللغات المتاحة، معلمات الوسيط لـ Next.js، أو إعدادات المحرر المتكامل.
+
+  </Tab>
+  <Tab label="@intlayer/types" value="types">
+
+تحتوي حزمة `@intlayer/types` على أنواع TypeScript المشتركة بين حزم Intlayer.
+
+  </Tab>
+  <Tab label="@intlayer/api" value="api">
+
+حزمة `@intlayer/api` هي SDK API للتفاعل مع الخلفية.
+
+  </Tab>
+  <Tab label="@intlayer/backend-contract" value="backend-contract">
+
+تصف حزمة `@intlayer/backend-contract` مسارات ومخططات واجهة API للخادم الخلفي لـ Intlayer. تتشاركها الواجهة الخلفية و`@intlayer/api` وتوثيق OpenAPI.
+
+  </Tab>
+  <Tab label="@intlayer/editor" value="editor">
+
+تُوفر حزمة `@intlayer/editor` الأدوات المتعلقة بمحرر القواميس. وتشمل بشكل خاص واجهة برمجة التطبيقات (API) لربط التطبيق بمحرر Intlayer، وأدوات لمعالجة القواميس. هذه الحزمة متعددة المنصات.
+
+  </Tab>
+  <Tab label="@intlayer/design-system" value="design-system">
+
+تشارك حزمة `@intlayer/design-system` مكونات واجهة المستخدم بين نظام إدارة المحتوى والمحرر المرئي. كما توفّر حالات React وسياقاتها وخطافاتها (hooks) التي تربط التطبيق بالمحرر المرئي، عبر `@intlayer/design-system/editor`.
+
+  </Tab>
+</Tabs>
+
+### Devtools
+
+أدوات للطرفية ومحرر الأكواد والـ linter ووكلاء الذكاء الاصطناعي.
+
+<Tabs group="devtools">
+  <Tab label="intlayer-cli" value="intlayer-cli">
+
+يمكن استخدام حزمة `intlayer-cli` لإنشاء القواميس باستخدام الأمر `npx intlayer dictionaries build`. إذا تم تثبيت `intlayer` بالفعل، يتم تثبيت CLI تلقائيًا وهذه الحزمة ليست ضرورية.
+
+  </Tab>
+  <Tab label="@intlayer/mcp" value="mcp">
+
+تُوفر حزمة `@intlayer/mcp` خادم MCP (بروتوكول سياق النموذج) الذي يقدم مساعدة IDE مدعومة بالذكاء الاصطناعي مصممة خصيصًا لنظام Intlayer البيئي. يقوم بتحميل الوثائق تلقائيًا ويتكامل مع واجهة سطر الأوامر Intlayer CLI.
+
+  </Tab>
+  <Tab label="@intlayer/lsp" value="lsp">
+
+توفر حزمة `@intlayer/lsp` خادم بروتوكول خادم اللغة (LSP) مخصص لـ Intlayer. حيث توفر ميزات بيئة التطوير مثل الانتقال إلى التعريف، والبحث عن المراجع، ومعاينات التمرير، والإكمال التلقائي لمفاتيح القاموس، والتحذيرات التشخيصية.
+
+  </Tab>
+  <Tab label="eslint-plugin-intlayer" value="eslint-plugin-intlayer">
 
 توفر حزمة `eslint-plugin-intlayer` قواعد لـ ESLint وoxlint لاكتشاف النصوص غير المترجمة، والتحقق من تعريفات القواميس، وفرض أفضل ممارسات التدويل.
 
-### intlayer-editor
+  </Tab>
+  <Tab label="prettier-plugin-intlayer" value="prettier-plugin-intlayer">
+
+تنسّق حزمة `prettier-plugin-intlayer` ملفات تعريف المحتوى: ترتّب لغات `t()` وفئات `plural()` وشروط `enu()`. راجع [إضافة Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/prettier.md).
+
+  </Tab>
+</Tabs>
+
+### حزم التوسعة
+
+حزم اختيارية تضيف ميزات إلى Intlayer أو تحسّن حجم الـ bundle.
+
+<Tabs group="extensions">
+  <Tab label="intlayer-editor" value="intlayer-editor">
 
 تُستخدم حزمة `intlayer-editor` للسماح باستخدام المحرر المرئي. هذه الحزمة اختيارية ويمكن تثبيتها في التطبيقات وسيتم استخدامها بواسطة حزمة `react-intlayer`.  
 تتكون من جزئين: الخادم والعميل.
@@ -265,77 +453,77 @@ const MyComponent = () => {
 
 الخادم، المستند إلى Express، يُستخدم لاستقبال طلبات المحرر المرئي وإدارة أو تعديل ملفات المحتوى.
 
-### intlayer-cli
-
-يمكن استخدام حزمة `intlayer-cli` لإنشاء القواميس باستخدام الأمر `npx intlayer dictionaries build`. إذا تم تثبيت `intlayer` بالفعل، يتم تثبيت CLI تلقائيًا وهذه الحزمة ليست ضرورية.
-
-### @intlayer/core
-
-حزمة `@intlayer/core` هي الحزمة الرئيسية لـ Intlayer. تحتوي على وظائف إدارة الترجمة والقواميس. `@intlayer/core` متعددة المنصات وتُستخدم من قبل حزم أخرى لتنفيذ تفسير القواميس.
-
-### @intlayer/config
-
-تُستخدم حزمة `@intlayer/config` لتكوين إعدادات Intlayer، مثل اللغات المتاحة، معلمات الوسيط لـ Next.js، أو إعدادات المحرر المتكامل.
-
-### @intlayer/webpack
-
-تُستخدم حزمة `@intlayer/webpack` لتوفير إعدادات Webpack لجعل تطبيق يعتمد على Webpack يعمل مع Intlayer. كما توفر الحزمة مكونًا إضافيًا لإضافته إلى تطبيق Webpack موجود.
-
-### @intlayer/cli
-
-حزمة `@intlayer/cli` هي حزمة NPM تُستخدم لإعلان السكربتات المتعلقة بواجهات سطر الأوامر الخاصة بـ Intlayer. تضمن توحيد جميع أوامر CLI الخاصة بـ Intlayer. يتم استهلاك هذه الحزمة بشكل خاص من قبل حزم [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer-cli/exports.md)، و[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/exports.md).
-
-### @intlayer/mcp
-
-تُوفر حزمة `@intlayer/mcp` خادم MCP (بروتوكول سياق النموذج) الذي يقدم مساعدة IDE مدعومة بالذكاء الاصطناعي مصممة خصيصًا لنظام Intlayer البيئي. يقوم بتحميل الوثائق تلقائيًا ويتكامل مع واجهة سطر الأوامر Intlayer CLI.
-
-### @intlayer/lsp
-
-توفر حزمة `@intlayer/lsp` خادم بروتوكول خادم اللغة (LSP) مخصص لـ Intlayer. حيث توفر ميزات بيئة التطوير مثل الانتقال إلى التعريف، والبحث عن المراجع، ومعاينات التمرير، والإكمال التلقائي لمفاتيح القاموس، والتحذيرات التشخيصية.
-
-### @intlayer/ai
+  </Tab>
+  <Tab label="@intlayer/ai" value="ai">
 
 توفر حزمة `@intlayer/ai` إمكانيات SDK لتطبيقات Intlayer، مما يتيح الترجمة المؤتمتة وتوليد المحتوى بالذكاء الاصطناعي.
 
-### @intlayer/analytics
+  </Tab>
+  <Tab label="@intlayer/analytics" value="analytics">
 
 توفر حزمة `@intlayer/analytics` أدوات لجمع مقاييس مرات ظهور المحتوى، وتحليلات على مستوى الصفحة/اللغة والعقد، وتدعم اختبار A/B للمحتوى.
 
-### @intlayer/dictionaries-entry
-
-تُعيد حزمة `@intlayer/dictionaries-entry` مسار الدخول لقواميس Intlayer: القواميس المدمجة من جذرها، والقواميس غير المدمجة والبعيدة والديناميكية وfetch من مساراتها الفرعية `/unmerged` و`/remote` و`/dynamic` و`/fetch`. نظرًا لأن البحث في نظام الملفات من المتصفح مستحيل، فإن استخدام أدوات التجميع مثل Webpack أو Rollup لاسترجاع مسار الدخول للقواميس غير ممكن. تم تصميم الحزمة ومساراتها الفرعية لتكون قابلة للاختصار (aliased)، مما يسمح بتحسين التجميع عبر أدوات تجميع مختلفة مثل Vite وWebpack وTurbopack.
-
-### @intlayer/engine
-
-تُستخدم حزمة `@intlayer/engine` لمراقبة ملفات المحتوى وإعادة توليد القاموس المعدل عند كل تعديل.
-
-### @intlayer/editor
-
-تُوفر حزمة `@intlayer/editor` الأدوات المتعلقة بمحرر القواميس. وتشمل بشكل خاص واجهة برمجة التطبيقات (API) لربط التطبيق بمحرر Intlayer، وأدوات لمعالجة القواميس. هذه الحزمة متعددة المنصات.
-
-### @intlayer/editor-react
-
-تُوفر حزمة `@intlayer/editor-react` الحالات، والسياقات، والهوكس، والمكونات لربط تطبيق React بمحرر Intlayer.
-
-### @intlayer/babel
+  </Tab>
+  <Tab label="@intlayer/babel" value="babel">
 
 تُوفر حزمة `@intlayer/babel` أدوات لتحسين تجميع القواميس لتطبيقات تعتمد على Vite وWebpack.
 
-### @intlayer/swc (قيد العمل)
+  </Tab>
+  <Tab label="@intlayer/swc" value="swc">
 
 تُوفر حزمة `@intlayer/swc` أدوات لتحسين تجميع القواميس لتطبيقات Next.js.
 
-### @intlayer/api
+  </Tab>
+  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
 
-حزمة `@intlayer/api` هي SDK API للتفاعل مع الخلفية.
+تتيح حزمة `@intlayer/vue-compiler` لمترجم Intlayer وللأمر `extract` معالجة ملفات Vue.
 
-### @intlayer/design-system
+  </Tab>
+  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
 
-تُستخدم حزمة `@intlayer/design-system` لمشاركة عناصر التصميم بين نظام إدارة المحتوى والمحرر المرئي.
+تتيح حزمة `@intlayer/svelte-compiler` لمترجم Intlayer وللأمر `extract` معالجة ملفات Svelte.
 
-### @intlayer/backend
+  </Tab>
+</Tabs>
 
-تُصدر حزمة `@intlayer/backend` أنواع الخلفية وستقدم في المستقبل الخلفية كحزمة مستقلة.
+### حزم التوافق مع أطر العمل
+
+تدمج هذه الحزم Intlayer مع أداة التجميع (bundler) لديك.
+
+<Tabs group="bundlers">
+  <Tab label="vite-intlayer" value="vite-intlayer">
+
+تشمل مكون Vite الإضافي لتكامل Intlayer مع [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production)، بالإضافة إلى الوسيطات لاكتشاف اللغة المفضلة للمستخدم، إدارة الكوكيز، ومعالجة إعادة توجيه الروابط.
+
+  </Tab>
+  <Tab label="@intlayer/webpack" value="webpack">
+
+تُستخدم حزمة `@intlayer/webpack` لتوفير إعدادات Webpack لجعل تطبيق يعتمد على Webpack يعمل مع Intlayer. كما توفر الحزمة مكونًا إضافيًا لإضافته إلى تطبيق Webpack موجود.
+
+  </Tab>
+  <Tab label="react-scripts-intlayer" value="react-scripts-intlayer">
+
+تتضمن أوامر ومكونات `react-scripts-intlayer` الإضافية لتكامل Intlayer مع التطبيقات المستندة إلى Create React App. هذه المكونات الإضافية مبنية على [craco](https://craco.js.org/) وتشمل تكوينًا إضافيًا لأداة التجميع [Webpack](https://webpack.js.org/).
+
+  </Tab>
+</Tabs>
+
+### الإضافات (Plugins)
+
+تُضاف الإضافات إلى الحقل `plugins` في ملف الإعدادات.
+
+<Tabs group="plugins">
+  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
+
+تُبقي حزمة `@intlayer/sync-json-plugin` ملفات الترجمة JSON متزامنة مع قواميس Intlayer. راجع [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md).
+
+  </Tab>
+  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
+
+تقوم حزمة `@intlayer/sync-po-plugin` بالأمر نفسه لملفات gettext `.po`. راجع [إضافة sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md).
+
+  </Tab>
+</Tabs>
 
 ## تحدث مع وثائقنا الذكية
 

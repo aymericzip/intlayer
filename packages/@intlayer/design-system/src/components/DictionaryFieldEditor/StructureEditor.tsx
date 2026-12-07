@@ -1,6 +1,6 @@
 'use client';
 
-import { useEditedContent } from '@intlayer/editor-react';
+import { useEditedContent } from '@editor/index';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FC } from 'react';
 import { NodeView } from './StructureView/StructureView';
