@@ -40,4 +40,21 @@ describe('getLocalizedPath cache', () => {
       '/fr/a-propos'
     );
   });
+
+  it('keeps currentDomain from bypassing the cache', () => {
+    expect(
+      getLocalizedPath('/about', 'fr', { currentDomain: 'intlayer.org' })
+    ).toBe('/fr/a-propos');
+  });
+
+  it('stays correct once the cache fills up and is cleared', () => {
+    for (let index = 0; index < 1500; index++) {
+      expect(getLocalizedPath(`/page-${index}`, 'fr')).toBe(
+        `/fr/page-${index}`
+      );
+    }
+
+    expect(getLocalizedPath('/about', 'fr')).toBe('/fr/a-propos');
+    expect(getLocalizedPath('/page-1499', 'fr')).toBe('/fr/page-1499');
+  });
 });

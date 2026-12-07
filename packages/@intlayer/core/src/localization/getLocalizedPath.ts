@@ -15,27 +15,19 @@ import {
 import { getRewriteRules } from './rewriteMatch';
 import { resolveLocalizedPath } from './rewriteUtils';
 
-/** Paths kept in {@link localizedPathCache}; the oldest is evicted first. */
+/**
+ * Paths held by {@link localizedPathCache} before it is cleared. Clearing beats
+ * evicting entry by entry on bundle size, and refilling is cheap.
+ */
 const MAX_CACHED_LOCALIZED_PATHS = 1000;
 
 /**
  * Localized paths of calls relying on the project configuration alone, keyed by
  * locale and path. That configuration never changes at runtime, while a single
  * page localizes hundreds of links — navigation, alternates, locale switchers —
- * each costing several URL parses and rewrite-rule matches.
+ * each costing a URL parse and rewrite-rule matches.
  */
-const localizedPathCache = /* @__PURE__ */ new Map<string, string>();
-
-/** Tells whether `options` overrides any routing setting this function reads. */
-const hasRoutingOverride = (options: RoutingOptions): boolean => {
-  for (const key in options) {
-    // `currentDomain` is only read by `getLocalizedUrl`, which forwards it.
-    if (key === 'currentDomain') continue;
-    if (options[key as keyof RoutingOptions] !== undefined) return true;
-  }
-
-  return false;
-};
+const localizedPathCache = new Map<string, string>();
 
 /** Uncached implementation of {@link getLocalizedPath}. */
 const computeLocalizedPath = (
@@ -152,25 +144,31 @@ export const getLocalizedPath = <
   locale: CurrentLocale = internationalization?.defaultLocale as CurrentLocale,
   options: RoutingOptions = {}
 ): LocalizedPathname<CanonicalPath, CurrentLocale> => {
-  if (typeof canonicalPath !== 'string' || hasRoutingOverride(options)) {
-    return computeLocalizedPath(
-      canonicalPath,
-      locale,
-      options
-    ) as LocalizedPathname<CanonicalPath, CurrentLocale>;
+  // A routing override bypasses the cache. `currentDomain` is not one: only
+  // `getLocalizedUrl` reads it, and it forwards its options here.
+  for (const key in options) {
+    if (
+      key !== 'currentDomain' &&
+      options[key as keyof RoutingOptions] !== undefined
+    ) {
+      return computeLocalizedPath(
+        canonicalPath,
+        locale,
+        options
+      ) as LocalizedPathname<CanonicalPath, CurrentLocale>;
+    }
   }
 
-  const cacheKey = `${locale}\u0000${canonicalPath}`;
+  // A locale never contains a space, so the first one ends it.
+  const cacheKey = `${locale} ${canonicalPath}`;
   let localizedPath = localizedPathCache.get(cacheKey);
 
   if (localizedPath === undefined) {
-    localizedPath = computeLocalizedPath(canonicalPath, locale, options);
-
     if (localizedPathCache.size >= MAX_CACHED_LOCALIZED_PATHS) {
-      const oldestKey = localizedPathCache.keys().next().value;
-      if (oldestKey !== undefined) localizedPathCache.delete(oldestKey);
+      localizedPathCache.clear();
     }
 
+    localizedPath = computeLocalizedPath(canonicalPath, locale, options);
     localizedPathCache.set(cacheKey, localizedPath);
   }
 
