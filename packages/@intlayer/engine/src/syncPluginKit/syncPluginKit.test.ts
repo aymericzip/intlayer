@@ -179,6 +179,47 @@ describe('syncPluginKit', () => {
       expect(JSON.parse(written)).toEqual({ title: 'Bonjour' });
     });
 
+    it('hands the codec the locale on read and the current file on write', async () => {
+      const filePath = join(testDir, 'messages/fr/home.json');
+      await writeFixture(filePath, { title: 'Ancien' });
+
+      const parseContexts: unknown[] = [];
+      const serializeContexts: unknown[] = [];
+      const recordingCodec: FormatCodec = {
+        parse: (raw, context) => {
+          parseContexts.push(context);
+          return jsonCodec.parse(raw, context);
+        },
+        serialize: (content, context) => {
+          serializeContexts.push(context);
+          return jsonCodec.serialize(content, context);
+        },
+      };
+      const adapter = createFileAdapter({
+        source: './messages/{{locale}}/{{key}}.json',
+        codec: recordingCodec,
+      });
+
+      await adapter.read(
+        { key: 'home', locale: 'fr' as Locale, uri: filePath, filePath },
+        { configuration }
+      );
+      await adapter.write(
+        { key: 'home', locale: 'fr' as Locale },
+        { title: 'Nouveau' },
+        { configuration }
+      );
+
+      expect(parseContexts).toEqual([{ locale: 'fr', defaultLocale: 'en' }]);
+      expect(serializeContexts).toEqual([
+        {
+          locale: 'fr',
+          defaultLocale: 'en',
+          previous: `${JSON.stringify({ title: 'Ancien' }, null, 2)}\n`,
+        },
+      ]);
+    });
+
     it('auto-detects splitKeys from the source pattern', async () => {
       const perKeyAdapter = createFileAdapter({
         source: './messages/{{locale}}/{{key}}.json',

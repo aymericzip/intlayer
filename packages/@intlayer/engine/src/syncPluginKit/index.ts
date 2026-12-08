@@ -13,6 +13,8 @@ export type {
   ContentTarget,
   CreateSyncPluginOptions,
   FormatCodec,
+  FormatParseContext,
+  FormatSerializeContext,
   SplitKeysMode,
   SyncContent,
   SyncDirection,

@@ -5,7 +5,7 @@ import {
 import type { Locale } from '@intlayer/types/allLocales';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import type { Plugin } from '@intlayer/types/plugin';
-import { poCodec } from './poFormat';
+import { createPOCodec } from './poFormat';
 
 export type LoadPOPluginOptions = {
   /**
@@ -75,7 +75,7 @@ export const loadPO = (options: LoadPOPluginOptions): Plugin =>
     name: 'load-po',
     adapter: createFileAdapter({
       source: options.source,
-      codec: poCodec,
+      codec: createPOCodec({ locale: options.locale }),
       discovery: 'inclusive',
     }),
     direction: 'pull',

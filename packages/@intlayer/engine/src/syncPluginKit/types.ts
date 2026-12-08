@@ -124,6 +124,28 @@ export type ContentAdapter = {
 export type SplitKeysMode = boolean | 'key-prefix';
 
 /**
+ * Context handed to {@link FormatCodec.parse}.
+ */
+export type FormatParseContext = {
+  /** Locale of the payload. */
+  locale: Locale;
+  /** Default locale of the project: the source language of the messages. */
+  defaultLocale: Locale;
+};
+
+/**
+ * Context handed to {@link FormatCodec.serialize}.
+ */
+export type FormatSerializeContext = FormatParseContext & {
+  /**
+   * Payload currently stored at the target, if any. Formats that carry more
+   * than dictionary content (comments, headers, plural forms…) merge into it
+   * rather than regenerating the payload.
+   */
+  previous?: string;
+};
+
+/**
  * Format layer of a sync plugin: how a raw string payload maps to structured
  * dictionary content and back (JSON, PO, XLIFF…).
  */
@@ -132,12 +154,12 @@ export type FormatCodec = {
    * Parse a raw payload into dictionary content.
    * May throw on malformed payloads — callers treat a throw as empty content.
    */
-  parse: (raw: string) => SyncContent;
+  parse: (raw: string, context: FormatParseContext) => SyncContent;
 
   /**
    * Serialize dictionary content into the target format.
    */
-  serialize: (content: SyncContent, context: { locale: Locale }) => string;
+  serialize: (content: SyncContent, context: FormatSerializeContext) => string;
 };
 
 /**
