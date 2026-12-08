@@ -1436,11 +1436,12 @@ export type ContentConfig = {
   codeDir: string[];
 
   /**
-   * Directories to be excluded from content processing
+   * Glob patterns excluded from content processing
    *
-   * Default: ['node_modules', '.intlayer']
+   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/.intlayer/**', '**\/*.test.*', '**\/*.spec.*', ...]
    *
-   * A list of directories to exclude from content processing.
+   * Applied to content declaration lookup and to the code files the VS Code
+   * extension suggests extracting content from.
    */
   excludedPath: string[];
 

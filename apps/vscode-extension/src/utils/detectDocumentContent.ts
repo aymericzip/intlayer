@@ -8,6 +8,7 @@ import { excludeExtractedContent } from './excludeExtractedContent';
 import { getDocumentCompilerTextFields } from './findCompilerTextTarget';
 import { findProjectRoot } from './findProjectRoot';
 import { getCachedConfig, isContentDeclarationFile } from './intlayerCache';
+import { isDocumentInCodeDir } from './isDocumentInCodeDir';
 
 /** Component files the Babel extractor can rewrite one string at a time. */
 export const EXTRACTABLE_EXTENSIONS = new Set(['.tsx', '.jsx']);
@@ -15,7 +16,8 @@ export const EXTRACTABLE_EXTENSIONS = new Set(['.tsx', '.jsx']);
 /**
  * The hardcoded strings of a component the extractor would move to a
  * dictionary, or `[]` when the document is not a component of an Intlayer
- * project configured with a `compiler.output`.
+ * project configured with a `compiler.output`, or lies outside its
+ * `content.codeDir` / inside its `content.excludedPath`.
  */
 export const detectDocumentContent = async (
   document: TextDocument
@@ -34,6 +36,9 @@ export const detectDocumentContent = async (
   if (!configuration.compiler?.output) return [];
 
   if (isContentDeclarationFile(filePath, configuration)) return [];
+
+  // Test files, build output… (`content.excludedPath`) are not components
+  if (!isDocumentInCodeDir(document, configuration)) return [];
 
   return detectExtractableContent(document.getText(), filePath, configuration);
 };
