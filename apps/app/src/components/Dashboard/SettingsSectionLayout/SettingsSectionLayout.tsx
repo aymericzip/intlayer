@@ -1,3 +1,5 @@
+import { useDevice } from '@intlayer/design-system/hooks';
+import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -19,8 +21,11 @@ type SettingsSectionLayoutProps<SectionId extends string> = {
   className?: string;
 };
 
+/** Widest viewport showing the horizontal row: Tailwind's `md` starts at 768px. */
+const HORIZONTAL_NAVIGATION_MAX_WIDTH = 767;
+
 /**
- * Settings page split into sections: a vertical navigation on desktop (a
+ * Settings page split into sections: a vertical tab selector on desktop (a
  * horizontally scrolling row on mobile) and only the active section rendered.
  * The active section lives in the URL hash so it survives reloads and can be
  * linked to.
@@ -30,6 +35,7 @@ export const SettingsSectionLayout = <SectionId extends string>({
   className,
 }: SettingsSectionLayoutProps<SectionId>) => {
   const { navigationLabel } = useIntlayer('settings-section-layout');
+  const { isMobileScreen } = useDevice(HORIZONTAL_NAVIGATION_MAX_WIDTH);
   const [activeSectionId, setActiveSectionId] = useHashSection(
     sections.map((section) => section.id)
   );
@@ -49,43 +55,36 @@ export const SettingsSectionLayout = <SectionId extends string>({
         aria-label={navigationLabel.value}
         className="min-w-0 md:sticky md:top-24"
       >
-        <ul className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
-          {sections.map((section) => {
+        <TabSelector
+          // The selector observes the tabs it mounted with: remount on change.
+          key={sections.map((section) => section.id).join()}
+          selectedChoice={activeSection.id}
+          tabs={sections.map((section) => {
             const isDanger = section.tone === 'danger';
-            const isActive = section.id === activeSection.id;
             const Icon = section.icon;
 
             return (
-              <li
+              <button
                 key={section.id}
+                type="button"
+                onClick={() => setActiveSectionId(section.id)}
                 className={cn(
-                  'shrink-0',
-                  isDanger &&
-                    'md:mt-3 md:border-t md:border-dotted md:border-neutral/20 md:pt-3'
+                  'relative flex shrink-0 cursor-pointer items-center justify-start gap-3 rounded-lg px-4 py-2 text-start text-sm whitespace-nowrap transition-colors md:w-full',
+                  isDanger
+                    ? 'text-error/80 hover:text-error aria-selected:text-error md:mt-5 md:before:absolute md:before:inset-x-0 md:before:-top-3 md:before:border-t md:before:border-dotted md:before:border-neutral/20'
+                    : 'text-text/80 hover:text-text aria-selected:text-text'
                 )}
               >
-                <button
-                  type="button"
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setActiveSectionId(section.id)}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-sm whitespace-nowrap transition-colors',
-                    isActive
-                      ? 'bg-text/10 font-medium text-text'
-                      : 'text-neutral hover:bg-text/5 hover:text-text',
-                    isDanger &&
-                      (isActive
-                        ? 'bg-error/10 text-error'
-                        : 'text-error/80 hover:bg-error/5 hover:text-error')
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  {section.label}
-                </button>
-              </li>
+                <Icon className="size-4 shrink-0" aria-hidden />
+                {section.label}
+              </button>
             );
           })}
-        </ul>
+          hoverable
+          color="text"
+          orientation={isMobileScreen ? 'horizontal' : 'vertical'}
+          className="gap-1 overflow-x-auto md:flex-col md:items-stretch md:overflow-visible"
+        />
       </nav>
 
       <section
