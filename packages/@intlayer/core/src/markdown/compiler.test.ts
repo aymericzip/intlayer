@@ -283,6 +283,27 @@ describe('Markdown Core Compiler', () => {
     expect(html).not.toContain('<Tab label="b"></Tab>');
   });
 
+  it('should keep the relative indentation of a fenced block nested in <Tabs> and <Tab>', () => {
+    const markdown = [
+      '<Tabs>',
+      '  <Tab label="React">',
+      '    Override nodes locally:',
+      '',
+      '    ```tsx',
+      '    {content.use({',
+      '      h1: Heading,',
+      '    })}',
+      '    ```',
+      '',
+      '  </Tab>',
+      '</Tabs>',
+    ].join('\n');
+    const html = (compile(markdown, ctx) as any).toString();
+
+    expect(html).toContain('lang-tsx');
+    expect(html).toContain('{content.use({\n  h1: Heading,\n})}');
+  });
+
   it('should read an element indented by four spaces as an indented code block', () => {
     const html = (compile('    <div>code</div>\n', ctx) as any).toString();
 

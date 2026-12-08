@@ -98,6 +98,38 @@ describe('trimLeadingWhitespaceOutsideFences', () => {
     );
   });
 
+  it('should keep a fence aligned with its code when nested elements each strip a level', () => {
+    const text = [
+      '  <Tab>',
+      '    ```tsx',
+      '    {content.use({',
+      '      h1: Heading,',
+      '    })}',
+      '    ```',
+      '  </Tab>',
+    ].join('\n');
+
+    const outerLevel = trimLeadingWhitespaceOutsideFences(text, '  ');
+
+    expect(outerLevel).toBe(
+      [
+        '<Tab>',
+        '  ```tsx',
+        '  {content.use({',
+        '    h1: Heading,',
+        '  })}',
+        '  ```',
+        '</Tab>',
+      ].join('\n')
+    );
+
+    const innerContent = outerLevel.split('\n').slice(1, -1).join('\n');
+
+    expect(trimLeadingWhitespaceOutsideFences(innerContent, '  ')).toBe(
+      ['```tsx', '{content.use({', '  h1: Heading,', '})}', '```'].join('\n')
+    );
+  });
+
   it('should return the text untouched when there is no indentation to strip', () => {
     const text = ['<Tab>', '```ts', '  const value = 1;', '```', '</Tab>'].join(
       '\n'
