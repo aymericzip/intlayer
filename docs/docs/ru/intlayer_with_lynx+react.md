@@ -448,8 +448,7 @@ export const LocaleSwitcher: FC = () => {
 
 Intlayer генерирует определения типов в скрытой папке (по умолчанию `.intlayer`) для улучшения автозаполнения и обнаружения ошибок перевода:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... ваш существующий TS конфиг
   "include": [

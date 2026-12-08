@@ -133,8 +133,7 @@ GT 在 T3 Code 的启动路径上放了七个包：**117 KB minified，gzip 后�
 
 而且在语言包加载完之前，应用什么都不会渲染：
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // 链式调用，使设置通常已完成水合；英语无需加载分块即可就绪。
@@ -264,8 +263,7 @@ Intlayer、Paraglide 和 i18next 都省掉了这些工作：你事先声明内�
 
 在移动端，语言包是“按需 require”的：
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // 按需 require：Metro 会在启动时运行每个静态导入的模块，而实际只会用到
 // 一种语言的语言包。
 const CATALOGS = {

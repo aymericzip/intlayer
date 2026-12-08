@@ -820,9 +820,9 @@ localStorage 또는 sessionStorage 사용 시:
 
 **기본 구성 (Standard)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -840,9 +840,9 @@ export default config;
 
 **GDPR 준수 구성**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -872,9 +872,9 @@ export default config;
 
 **검색 매개변수 모드 (Search Params)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -892,9 +892,9 @@ export default config;
 
 **사용자 정의 저장소를 사용한 접두사 없는 모드 (No-Prefix)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -915,8 +915,7 @@ export default config;
 
 **동적 경로를 포함한 사용자 정의 URL 재작성**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 

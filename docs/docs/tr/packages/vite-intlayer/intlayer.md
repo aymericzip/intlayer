@@ -30,8 +30,7 @@ author: aymericzip
 
 ## Kullanım
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ Diğer tüm seçenekler (`override`, `configFile`, …) doğrudan `getConfigurat
 
 #### Yerel yönlendirmeden API rotalarını yoksay
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Intlayer v9'dan beri `intlayerProxy` middleware'i `intlayer()` içinde otomatik 
 
 Proxy, Intlayer yapılandırmanızda `routing.enableProxy` (varsayılan `true`) tarafından kontrol edilir. Tamamen devre dışı bırakmak için:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

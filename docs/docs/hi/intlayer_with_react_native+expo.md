@@ -470,8 +470,7 @@ const styles = StyleSheet.create({
 
 Intlayer ऑटोकम्प्लीशन को बेहतर बनाने और अनुवाद त्रुटियों को पकड़ने के लिए एक छिपे हुए फ़ोल्डर (डिफ़ॉल्ट रूप से `.intlayer`) में टाइप परिभाषाएँ उत्पन्न करता है:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... आपका मौजूदा TS कॉन्फ़िग
   "include": [

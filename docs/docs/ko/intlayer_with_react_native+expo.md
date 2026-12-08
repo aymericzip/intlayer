@@ -470,8 +470,7 @@ const styles = StyleSheet.create({
 
 Intlayer는 자동 완성 기능을 향상시키고 번역 오류를 잡기 위해 숨겨진 폴더(기본값은 `.intlayer`)에 타입 정의를 생성합니다:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 기존 TS 설정
   "include": [

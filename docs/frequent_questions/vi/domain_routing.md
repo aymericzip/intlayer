@@ -55,8 +55,7 @@ Nếu tất cả các tên miền đều trỏ đến cùng một bundle ứng d
 
 ### Dành cho Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

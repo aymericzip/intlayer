@@ -827,9 +827,9 @@ Voici quelques exemples courants de configuration pour la nouvelle structure de 
 
 **Configuration Basique (Par Défaut)** :
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -847,9 +847,9 @@ export default config;
 
 **Configuration Conforme au RGPD** :
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -879,9 +879,9 @@ export default config;
 
 **Mode Paramètres de Recherche (Search Parameters Mode)** :
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -899,9 +899,9 @@ export default config;
 
 **Mode Sans Préfixe avec Stockage Personnalisé**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -922,8 +922,7 @@ export default config;
 
 **Réécriture d'URL Personnalisée avec Chemins Dynamiques**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 

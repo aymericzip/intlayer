@@ -30,8 +30,7 @@ Plugin Vite `intlayer` mengintegrasikan konfigurasi Intlayer ke dalam proses bui
 
 ## Penggunaan
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ Semua opsi lainnya (`override`, `configFile`, …) diteruskan langsung ke `getCo
 
 #### Abaikan rute API dari routing lokal
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Sejak Intlayer v9 middleware `intlayerProxy` didaftarkan secara otomatis di dala
 
 Proxy dikendalikan oleh `routing.enableProxy` (default `true`) dalam konfigurasi Intlayer Anda. Untuk menonaktifkannya sepenuhnya:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

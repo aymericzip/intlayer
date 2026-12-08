@@ -820,9 +820,9 @@ Hier zijn enkele veelvoorkomende configuratievoorbeelden voor de nieuwe v7-routi
 
 **Basisconfiguratie (standaard)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -840,9 +840,9 @@ export default config;
 
 **Configuratie met naleving van de AVG**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -872,9 +872,9 @@ export default config;
 
 **Modus zoekparameters (Search Params)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -892,9 +892,9 @@ export default config;
 
 **Modus zonder voorvoegsel met aangepaste opslag**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -915,8 +915,7 @@ export default config;
 
 **Aangepaste URL-herschrijving met dynamische paden**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 

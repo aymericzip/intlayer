@@ -830,8 +830,7 @@ fileContent: file("./path/to/content.txt");
 
 콘텐츠 파일은 `Dictionary` 타입을 만족하는 기본 객체를 내보냅니다:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -955,8 +954,7 @@ content:
 
 지역별 사전을 위해 `locale` 속성을 지정하세요:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -969,8 +967,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

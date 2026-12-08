@@ -133,8 +133,7 @@ Hai tuần và 10.000 string sau, mỗi locale là một chunk **705 KB đến 1
 
 Và ứng dụng sẽ không render bất cứ thứ gì cho tới khi catalog được tải xong:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Khi một nhóm cần ba patch trong hai tuần để ngăn thư viện i18n c�
 
 Trên mobile, các catalog được "required on demand":
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

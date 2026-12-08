@@ -820,9 +820,9 @@ routing: {
 
 **基本配置（默认值）**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -840,9 +840,9 @@ export default config;
 
 **符合 GDPR 的配置**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -872,9 +872,9 @@ export default config;
 
 **搜索参数 (Search Params) 模式**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -892,9 +892,9 @@ export default config;
 
 **具有自定义存储的无前缀模式**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -915,8 +915,7 @@ export default config;
 
 **具有动态路径的自定义 URL 重写**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 

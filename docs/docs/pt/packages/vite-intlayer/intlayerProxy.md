@@ -40,8 +40,7 @@ O `intlayerProxy` é um plugin do Vite que registra o middleware de roteamento d
 
 Passe as opções do `proxy` para o plugin principal em vez de registrar o `intlayerProxy` separadamente:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -58,8 +57,7 @@ export default defineConfig({
 
 ### Standalone (quando necessário)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -108,8 +106,7 @@ app.use(handler);
 
 ### SSR de Produção (TanStack Start / Nitro via h3)
 
-```ts
-// server/middleware/intlayerProxy.ts
+```ts fileName="server/middleware/intlayerProxy.ts"
 import { fromNodeMiddleware } from "h3";
 import { createIntlayerProxyHandler } from "vite-intlayer";
 

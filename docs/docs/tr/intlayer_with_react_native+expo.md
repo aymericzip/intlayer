@@ -467,8 +467,7 @@ Bu, Intlayer içeriği kullanan tüm bileşenlerin yeniden işlenmesini tetikler
 
 Intlayer, otomatik tamamlama ve çeviri hatalarını yakalamak için gizli bir klasörde (.intlayer varsayılan olarak) tür tanımlarını oluşturur:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... mevcut TS yapılandırmanız
   "include": [

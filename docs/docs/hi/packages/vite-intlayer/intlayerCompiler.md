@@ -39,8 +39,7 @@ author: aymericzip
 
 अपने Intlayer कॉन्फ़िगरेशन के माध्यम से कंपाइलर को सक्षम करें:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 फिर बिना किसी अतिरिक्त पंजीकरण के मानक प्लगइन का उपयोग करें:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### स्टैंडअलोन (जब आवश्यकता हो)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 
@@ -81,9 +78,9 @@ export default defineConfig({
 import type { IntlayerCompilerOptions } from "vite-intlayer";
 ```
 
-| विकल्प           | प्रकार                    | विवरण                                                                                         |
-| ---------------- | ------------------------- | --------------------------------------------------------------------------------------------- |
-| `configOptions`  | `GetConfigurationOptions` | Intlayer कॉन्फ़िगरेशन ओवरराइड्स जो `getConfiguration()` को अग्रेषित किए जाते हैं।             |
+| विकल्प            | प्रकार                     | विवरण                                                                               |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------------------- |
+| `configOptions`  | `GetConfigurationOptions` | Intlayer कॉन्फ़िगरेशन ओवरराइड्स जो `getConfiguration()` को अग्रेषित किए जाते हैं।            |
 | `compilerConfig` | `Partial<CompilerConfig>` | कंपाइलर-विशिष्ट कॉन्फ़िगरेशन अनुभाग (जैसे `enabled`, `output`, `filesList`) के लिए ओवरराइड्स। |
 
 ### उदाहरण

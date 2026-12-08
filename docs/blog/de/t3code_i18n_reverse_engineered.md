@@ -133,8 +133,7 @@ Zwei Wochen und 10.000 Strings später ist jede Locale ein Chunk von **705 KB bi
 
 Und die App rendert nichts, bis der Katalog geladen ist:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Wenn ein Team in zwei Wochen drei Patches braucht, damit seine i18n-Library nich
 
 Auf Mobile werden die Kataloge „on demand per require“ geladen:
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

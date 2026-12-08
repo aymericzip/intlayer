@@ -133,8 +133,7 @@ Aynı PR kataloğu da ölçmüştü: _"her yerel ayar için tembel bir `import()
 
 Ve katalog yüklenene kadar uygulama hiçbir şey render etmiyor:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Bir ekibin i18n kütüphanesinin CPU yakmasını durdurmak için iki haftada ü�
 
 Mobilde kataloglar "isteğe bağlı require" ile yükleniyor:
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

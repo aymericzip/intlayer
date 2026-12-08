@@ -39,8 +39,7 @@ author: aymericzip
 
 Включите компилятор в конфигурации Intlayer:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 Затем используйте стандартный плагин без дополнительной регистрации:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### Отдельно (при необходимости)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 

@@ -40,8 +40,7 @@ author: aymericzip
 
 Pass `proxy` options to the main plugin instead of registering `intlayerProxy` separately:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -58,8 +57,7 @@ export default defineConfig({
 
 ### Standalone (when needed)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -108,8 +106,7 @@ app.use(handler);
 
 ### Production SSR (TanStack Start / Nitro via h3)
 
-```ts
-// server/middleware/intlayerProxy.ts
+```ts fileName="server/middleware/intlayerProxy.ts"
 import { fromNodeMiddleware } from "h3";
 import { createIntlayerProxyHandler } from "vite-intlayer";
 

@@ -48,10 +48,10 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` يوسع `GetConfigurationOptions` (انظر `@intlayer/config`) مع الحقول الإضافية التالية:
 
-| الخيار          | النوع                           | القيمة الافتراضية | الوصف                                                                                                                           |
-| --------------- | ------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`              | أنماط استدعاء إضافية لحزم compat-adapter (مثل `@intlayer/react-i18next`). يتم تمريرها إلى محلل استخدام الحقول في وقت البناء.    |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`       | خيارات يتم تمريرها إلى وكيل توجيه المنطقة المرفقة. استخدم `ignore` لاستبعاد المسارات المحددة (مثل مسارات API) من توجيه المنطقة. |
+| الخيار          | النوع                           | القيمة الافتراضية | الوصف                                                                                                                          |
+| --------------- | ------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`             | أنماط استدعاء إضافية لحزم compat-adapter (مثل `@intlayer/react-i18next`). يتم تمريرها إلى محلل استخدام الحقول في وقت البناء.   |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`      | خيارات يتم تمريرها إلى وكيل توجيه المنطقة المرفقة. استخدم `ignore` لاستبعاد المسارات المحددة (مثل مسارات API) من توجيه المنطقة. |
 
 يتم تمرير جميع الخيارات الأخرى (`override`, `configFile`, …) مباشرة إلى `getConfiguration()`.
 
@@ -59,8 +59,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### تجاهل مسارات API من توجيه اللغة
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +125,7 @@ export default defineConfig({
 
 يتم التحكم في الوسيط بواسطة `routing.enableProxy` (الافتراضي `true`) في إعدادات Intlayer الخاصة بك. لتعطيله بالكامل:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

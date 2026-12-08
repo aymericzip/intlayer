@@ -30,8 +30,7 @@ El plugin `intlayer` de Vite integra la configuración de Intlayer en el proceso
 
 ## Uso
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ All other options (`override`, `configFile`, …) are forwarded directly to `get
 
 #### Ignorar rutas de API del enrutamiento de locale
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Desde Intlayer v9, el middleware `intlayerProxy` se registra automáticamente de
 
 El proxy se controla mediante `routing.enableProxy` (por defecto `true`) en tu configuración de Intlayer. Para deshabilitarlo completamente:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

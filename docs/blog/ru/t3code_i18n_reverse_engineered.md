@@ -133,8 +133,7 @@ GT ставит на путь запуска T3 Code семь пакетов: **
 
 И приложение ничего не отрисует, пока каталог не загрузится:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Intlayer, Paraglide и i18next эту работу пропускают. Вы о
 
 На мобильных каталоги «подключаются по требованию»:
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

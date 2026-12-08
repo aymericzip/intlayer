@@ -30,8 +30,7 @@ author: aymericzip
 
 ## 用法
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### 忽略来自区域设置路由的 API 路由
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ export default defineConfig({
 
 代理由 Intlayer 配置中的 `routing.enableProxy`（默认 `true`）控制。要完全禁用它：
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

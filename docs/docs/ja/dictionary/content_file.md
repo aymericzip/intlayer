@@ -830,8 +830,7 @@ fileContent: file("./path/to/content.txt");
 
 コンテンツファイルは `Dictionary` 型を満たすデフォルトオブジェクトをエクスポートします:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -956,8 +955,7 @@ content:
 
 ロケール別の辞書を作成する場合は、`locale` プロパティを指定します:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -970,8 +968,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

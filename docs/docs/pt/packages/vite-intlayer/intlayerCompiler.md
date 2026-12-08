@@ -39,8 +39,7 @@ O `intlayerCompiler` é um plugin do Vite que varre os arquivos de código-fonte
 
 Ative o compilador através das configurações do Intlayer:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 Em seguida, use o plugin padrão sem nenhum registro adicional:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### Standalone (quando necessário)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 

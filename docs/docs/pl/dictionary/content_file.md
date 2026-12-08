@@ -833,8 +833,7 @@ fileContent: file("./path/to/content.txt");
 
 Plik z zawartością eksportuje domyślny obiekt spełniający typ `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -972,8 +971,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

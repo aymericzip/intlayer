@@ -833,8 +833,7 @@ fileContent: file("./path/to/content.txt");
 
 ملف المحتوى يصدر كائنًا افتراضيًا يفي بنوع `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -956,8 +955,7 @@ content:
 
 للقواميس حسب اللغة، حدد خاصية `locale`:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -970,8 +968,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

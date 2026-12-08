@@ -95,8 +95,7 @@ import { ... } from "@intlayer/babel";
 
 ## Esempio di utilizzo
 
-```js
-// babel.config.js
+```js fileName="babel.config.js"
 const {
   intlayerExtractBabelPlugin,
   intlayerPurgeBabelPlugin,

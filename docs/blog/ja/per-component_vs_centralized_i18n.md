@@ -177,16 +177,14 @@ Intlayerは以下の手順で進めます：
 
 **宣言:**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({

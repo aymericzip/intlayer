@@ -830,8 +830,7 @@ fileContent: file("./path/to/content.txt");
 
 内容文件导出一个满足 `Dictionary` 类型的默认对象：
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -959,8 +958,7 @@ content:
 
 对于每语言字典，指定 `locale` 属性：
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -973,8 +971,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

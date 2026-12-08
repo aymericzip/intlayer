@@ -178,16 +178,14 @@ Intlayer melakukan beberapa langkah:
 
 **Deklarasi:**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({
@@ -200,8 +198,7 @@ export const {
 
 **Pemrosesan:** Intlayer membangun kamus berdasarkan file `.content` dan menghasilkan:
 
-```json5
-// .intlayer/dynamic_dictionary/id/my-key.json
+```json5 fileName=".intlayer/dynamic_dictionary/id/my-key.json"
 {
   "key": "my-key",
   "content": { "title": "Judul saya" },

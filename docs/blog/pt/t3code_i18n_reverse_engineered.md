@@ -133,8 +133,7 @@ Duas semanas e 10.000 strings depois, cada idioma é um chunk de **705 KB a 1,16
 
 E o app não renderiza nada até o catálogo estar carregado:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Quando uma equipe precisa de três patches em duas semanas para impedir que sua 
 
 No mobile, os catálogos são carregados com "required on demand":
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

@@ -133,8 +133,7 @@ T3 Code では差はさらに開きます。ライブラリ 39 KB に対し、�
 
 そしてアプリは、カタログが届くまで何も描画しません。
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ i18n ライブラリが CPU を食いつぶすのを止めるために、チー�
 
 モバイルでは、カタログは「必要に応じて require」されます。
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

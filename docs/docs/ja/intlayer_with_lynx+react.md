@@ -445,8 +445,7 @@ export const LocaleSwitcher: FC = () => {
 
 Intlayerは、自動補完を改善し翻訳エラーを検出するために、隠しフォルダ（デフォルトは`.intlayer`）に型定義を生成します。
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 既存のTS設定
   "include": [

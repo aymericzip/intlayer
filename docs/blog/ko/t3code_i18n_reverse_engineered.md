@@ -133,8 +133,7 @@ T3 Code에서는 격차가 훨씬 더 큽니다. 라이브러리 39 KB 대 프�
 
 그리고 카탈로그가 들어오기 전까지 앱은 아무것도 렌더링하지 않습니다.
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Intlayer, Paraglide, i18next는 이 작업을 건너뜁니다. 콘텐츠를 미�
 
 모바일에서 카탈로그는 "필요할 때 require"됩니다.
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

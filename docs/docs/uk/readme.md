@@ -94,8 +94,7 @@ bun add intlayer react-intlayer
 
 ⚡ Швидкий старт (Next.js)
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -108,8 +107,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-```ts
-// app/home.content.ts
+```ts fileName="app/home.content.ts"
 import { t, type Dictionary } from "intlayer";
 
 const content = {
@@ -126,8 +124,7 @@ const content = {
 export default content;
 ```
 
-```tsx
-// app/page.tsx
+```tsx fileName="app/page.tsx"
 import { useIntlayer } from "react-intlayer";
 
 const HomePage = () => {

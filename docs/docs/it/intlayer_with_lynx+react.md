@@ -446,8 +446,7 @@ Questo attiva un nuovo rendering di tutti i componenti che utilizzano i contenut
 
 Intlayer genera definizioni di tipo in una cartella nascosta (di default `.intlayer`) per migliorare l'autocompletamento e rilevare errori di traduzione:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... la tua configurazione TS esistente
   "include": [

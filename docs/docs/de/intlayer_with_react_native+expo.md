@@ -467,8 +467,7 @@ Dies löst ein erneutes Rendern aller Komponenten aus, die Intlayer-Inhalte verw
 
 Intlayer generiert Typdefinitionen in einem versteckten Ordner (standardmäßig `.intlayer`), um die Autovervollständigung zu verbessern und Übersetzungsfehler zu erkennen:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... Ihre bestehende TS-Konfiguration
   "include": [

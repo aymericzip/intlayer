@@ -440,8 +440,7 @@ Ini memicu re-render semua komponen yang menggunakan konten Intlayer, yang sekar
 
 Intlayer menghasilkan definisi tipe dalam folder tersembunyi (secara default `.intlayer`) untuk meningkatkan autocompletion dan menangkap kesalahan terjemahan:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... konfigurasi TS Anda yang sudah ada
   "include": [

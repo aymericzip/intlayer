@@ -840,8 +840,7 @@ fileContent: file("./path/to/content.txt");
 
 Файл контенту експортує об'єкт за замовчуванням, який відповідає типу `Dictionary`:
 
-```typescript
-// приклад.content.ts
+```typescript fileName="приклад.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -972,8 +971,7 @@ content:
 
 Для словників по локалях вкажіть властивість `locale`:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -986,8 +984,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

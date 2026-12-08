@@ -464,8 +464,7 @@ const styles = StyleSheet.create({
 
 Intlayer מייצר הגדרות טיפוסים בתיקייה מוסתרת (כברירת מחדל `.intlayer`) כדי לשפר את ההשלמה האוטומטית ולתפוס שגיאות תרגום:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... תצורת ה-TS הקיימת שלכם
   "include": [

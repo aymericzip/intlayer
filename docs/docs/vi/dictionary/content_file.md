@@ -836,8 +836,7 @@ fileContent: file("./path/to/content.txt");
 
 Một file nội dung xuất một đối tượng mặc định thỏa mãn kiểu `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -975,8 +974,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

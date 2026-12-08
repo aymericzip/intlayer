@@ -55,8 +55,7 @@ If all domains point to the same application bundle, you'll need to detect the h
 
 ### For Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

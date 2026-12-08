@@ -472,7 +472,6 @@ export default pageContent;
 Crie um componente `LocalizedLink` para navegação sensível ao idioma:
 
 ```tsx fileName="app/components/localized-link.tsx" codeFormat="typescript"
-// app/components/localized-link.tsx
 import { getLocalizedUrl } from "intlayer";
 import { useLocale } from "react-intlayer";
 import React from "react";
@@ -770,7 +769,6 @@ export const LocaleSwitcher: FC = () => {
 Crie um hook para gerenciar os atributos lang e dir do HTML:
 
 ```tsx fileName="app/hooks/useI18nHTMLAttributes.tsx" codeFormat="typescript"
-// app/hooks/useI18nHTMLAttributes.tsx
 import { getHTMLTextDir } from "intlayer";
 import { useEffect } from "react";
 import { useLocale } from "react-intlayer";
@@ -787,8 +785,7 @@ export const useI18nHTMLAttributes = () => {
 
 Então use-o no seu componente raiz:
 
-```tsx fileName="app/root.tsx" codeFormat="typescript"
-// app/routes/layout.tsx
+```tsx fileName="app/routes/layout.tsx" codeFormat="typescript"
 import { Outlet } from "react-router";
 import { IntlayerProvider } from "react-intlayer";
 

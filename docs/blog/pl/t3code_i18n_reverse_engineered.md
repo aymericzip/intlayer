@@ -133,8 +133,7 @@ Dwa tygodnie i 10 000 stringów później każdy język to jeden chunk o rozmiar
 
 A aplikacja nie wyrenderuje niczego, dopóki katalog nie zostanie załadowany:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Gdy zespół potrzebuje trzech łatek w dwa tygodnie, żeby jego biblioteka i18n
 
 Na mobile katalogi są "required on demand":
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

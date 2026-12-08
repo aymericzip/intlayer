@@ -467,8 +467,7 @@ const styles = StyleSheet.create({
 
 يقوم Intlayer بإنشاء تعريفات النوع في مجلد مخفي (افتراضيًا `.intlayer`) لتحسين الإكمال التلقائي واكتشاف أخطاء الترجمة:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... تكوين TypeScript الحالي الخاص بك
   "include": [

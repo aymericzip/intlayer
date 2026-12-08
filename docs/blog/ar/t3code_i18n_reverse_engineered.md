@@ -133,8 +133,7 @@ T3 Code لا يستخدم خدمة الترجمة من GT إطلاقًا. _"Ther
 
 ولن يعرض التطبيق شيئًا حتى يصبح الكتالوج جاهزًا:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ export const startup = Promise.all([
 
 على الجوال، تُحمَّل الكتالوجات "عند الطلب" عبر require:
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

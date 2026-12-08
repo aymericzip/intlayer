@@ -844,8 +844,7 @@ fileContent: file("./path/to/content.txt");
 
 קובץ תוכן מייצא אובייקט כברירת מחדל (default export) העונה על הטיפוס `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -974,8 +973,7 @@ content:
 
 עבור מילונים לפי שפה, ציין את המאפיין `locale`:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -988,8 +986,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

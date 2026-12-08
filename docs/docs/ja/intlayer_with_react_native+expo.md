@@ -467,8 +467,7 @@ const styles = StyleSheet.create({
 
 Intlayer は、補完機能を向上させ、翻訳エラーを検出するために、隠しフォルダ（デフォルトは `.intlayer`）に型定義を生成します：
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 既存の TS 設定
   "include": [

@@ -470,8 +470,7 @@ Esto provoca una nueva renderización de todos los componentes que usan contenid
 
 Intlayer genera definiciones de tipos en una carpeta oculta (por defecto `.intlayer`) para mejorar la autocompletación y detectar errores de traducción:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... tu configuración TS existente
   "include": [

@@ -447,8 +447,7 @@ export const LocaleSwitcher: FC = () => {
 
 Intlayer 在一个隐藏文件夹中生成类型定义（默认是 `.intlayer`），以改进自动补全并捕获翻译错误：
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 您现有的 TS 配置
   "include": [

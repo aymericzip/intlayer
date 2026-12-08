@@ -455,8 +455,7 @@ export const LocaleSwitcher: FC = () => {
 
 Intlayer टाइप परिभाषाएँ एक छिपे हुए फ़ोल्डर (डिफ़ॉल्ट रूप से `.intlayer`) में उत्पन्न करता है ताकि ऑटो-कम्प्लीशन में सुधार हो और अनुवाद त्रुटियों को पकड़ा जा सके:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... आपका मौजूदा TS कॉन्फ़िग
   "include": [

@@ -440,8 +440,7 @@ To powoduje ponowne renderowanie wszystkich komponentów korzystających z zawar
 
 Intlayer generuje definicje typów w ukrytym folderze (domyślnie `.intlayer`), aby poprawić autouzupełnianie i wychwytywać błędy tłumaczeń:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... twoja istniejąca konfiguracja TS
   "include": [

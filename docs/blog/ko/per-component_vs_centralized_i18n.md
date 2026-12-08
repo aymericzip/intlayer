@@ -177,16 +177,14 @@ Intlayer는 다음과 같은 여러 단계를 거칩니다:
 
 **선언:**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({
@@ -199,8 +197,7 @@ export const {
 
 **처리:** Intlayer는 `.content` 파일을 기반으로 사전(dictionary)을 빌드하고 다음을 생성합니다:
 
-```json5
-// .intlayer/dynamic_dictionary/ko/my-key.json
+```json5 fileName=".intlayer/dynamic_dictionary/ko/my-key.json"
 {
   "key": "my-key",
   "content": { "title": "내 제목" },

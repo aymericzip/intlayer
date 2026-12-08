@@ -470,8 +470,7 @@ This triggers a re-render of all components that use Intlayer content, now showi
 
 Intlayer generates type definitions in a hidden folder (by default `.intlayer`) to improve autocompletion and catch translation errors:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... your existing TS config
   "include": [

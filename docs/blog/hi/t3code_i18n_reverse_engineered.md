@@ -133,8 +133,7 @@ T3 Code में अंतर और भी बड़ा है: 39 KB ला�
 
 और जब तक कैटलॉग नहीं आ जाता, ऐप कुछ भी रेंडर नहीं करता:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Intlayer, Paraglide और i18next यह काम छोड़ देते �
 
 मोबाइल पर कैटलॉग "required on demand" हैं:
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

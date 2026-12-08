@@ -467,8 +467,7 @@ const styles = StyleSheet.create({
 
 Intlayer 会在一个隐藏文件夹中（默认是 `.intlayer`）生成类型定义，以提升自动补全功能并捕获翻译错误：
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 您现有的 TS 配置
   "include": [

@@ -178,16 +178,14 @@ Intlayer कई चरणों में आगे बढ़ता है:
 
 **घोषणा:**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({
@@ -201,8 +199,7 @@ export const {
 
 **प्रोसेसिंग:** Intlayer `.content` फ़ाइल के आधार पर डिक्शनरी बनाता है और जेनरेट करता है:
 
-```json5
-// .intlayer/dynamic_dictionary/en/my-key.json
+```json5 fileName=".intlayer/dynamic_dictionary/en/my-key.json"
 {
   "key": "my-key",
   "content": { "title": "My title" },

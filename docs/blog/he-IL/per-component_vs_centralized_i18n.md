@@ -182,16 +182,14 @@ Intlayer פועלת בכמה שלבים:
 
 **הצהרה:**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({
@@ -205,8 +203,7 @@ export const {
 
 **עיבוד:** Intlayer בונה את המילון בהתבסס על קובץ ה-`.content` ומייצרת:
 
-```json5
-// .intlayer/dynamic_dictionary/en/my-key.json
+```json5 fileName=".intlayer/dynamic_dictionary/en/my-key.json"
 {
   "key": "my-key",
   "content": { "title": "My title" },

@@ -445,8 +445,7 @@ export const LocaleSwitcher: FC = () => {
 
 يقوم Intlayer بإنشاء تعريفات الأنواع في مجلد مخفي (افتراضيًا `.intlayer`) لتحسين الإكمال التلقائي واكتشاف أخطاء الترجمة:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... إعدادات TypeScript الحالية
   "include": [

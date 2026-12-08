@@ -133,8 +133,7 @@ Dua minggu dan 10.000 string kemudian, setiap locale menjadi satu chunk sebesar 
 
 Dan aplikasi tidak akan merender apa pun sampai katalog masuk:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Ketika sebuah tim membutuhkan tiga patch dalam dua minggu untuk menghentikan lib
 
 Di mobile, katalog di-"require on demand":
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {

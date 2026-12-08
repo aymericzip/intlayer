@@ -30,8 +30,7 @@ author: aymericzip
 
 ## 사용법
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### 로케일 라우팅에서 API 경로 무시하기
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Intlayer v9 이후로 `intlayerProxy` 미들웨어는 `intlayer()` 내부에 자
 
 프록시는 Intlayer 구성의 `routing.enableProxy`(기본값 `true`)로 제어됩니다. 완전히 비활성화하려면:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

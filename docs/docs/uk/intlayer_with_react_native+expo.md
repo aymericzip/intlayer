@@ -472,8 +472,7 @@ const styles = StyleSheet.create({
 
 Intlayer генерує визначення типів у прихованій теці (за замовчуванням `.intlayer`), щоб покращити автодоповнення та виявляти помилки перекладів:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... ваша існуюча конфігурація TS
   "include": [

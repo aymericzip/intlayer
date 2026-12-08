@@ -35,8 +35,7 @@ author: aymericzip
 
 ## שימוש
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +63,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### החרגת נתיבי API מניתוב שפות
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -131,8 +129,7 @@ export default defineConfig({
 
 הפרוקסי נשלט באמצעות `routing.enableProxy` (ברירת מחדל `true`) בתצורת ה-Intlayer שלך. כדי להשבית אותו לחלוטין:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

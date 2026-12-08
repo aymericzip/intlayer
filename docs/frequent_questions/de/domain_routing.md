@@ -55,8 +55,7 @@ Wenn alle Domains auf dasselbe Anwendungs-Bundle zeigen, müssen Sie den Host zu
 
 ### Für Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

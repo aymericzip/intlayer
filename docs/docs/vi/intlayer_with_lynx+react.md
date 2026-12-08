@@ -440,8 +440,7 @@ export const LocaleSwitcher: FC = () => {
 
 Intlayer tạo các định nghĩa kiểu trong một thư mục ẩn (mặc định là `.intlayer`) để cải thiện tính năng tự động hoàn thành và phát hiện lỗi dịch thuật:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... cấu hình TS hiện có của bạn
   "include": [

@@ -30,8 +30,7 @@ Plugin Vite `intlayer` tích hợp cấu hình Intlayer vào quy trình build. N
 
 ## Sử dụng
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ Tất cả các tùy chọn khác (`override`, `configFile`, …) được chuy�
 
 #### Bỏ qua các tuyến đường API khỏi định tuyến locale
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Kể từ Intlayer v9, middleware `intlayerProxy` được đăng ký tự độ
 
 Proxy được kiểm soát bởi `routing.enableProxy` (mặc định `true`) trong cấu hình Intlayer của bạn. Để tắt nó hoàn toàn:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

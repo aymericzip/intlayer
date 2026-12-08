@@ -470,8 +470,7 @@ Isto provoca uma nova renderização de todos os componentes que utilizam conte�
 
 O Intlayer gera definições de tipos numa pasta oculta (por defeito `.intlayer`) para melhorar a autocompletação e detetar erros de tradução:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... sua configuração TS existente
   "include": [

@@ -30,8 +30,7 @@ author: aymericzip
 
 ## 使用方法
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -59,8 +58,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### ロケール ルーティングから API ルートを除外する
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +124,7 @@ Intlayer v9 以降、`intlayerProxy` ミドルウェアは `intlayer()` 内に�
 
 プロキシは Intlayer 設定の `routing.enableProxy`（デフォルト `true`）で制御されます。完全に無効にするには:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

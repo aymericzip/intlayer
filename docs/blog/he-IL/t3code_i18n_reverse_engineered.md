@@ -133,8 +133,7 @@ GT מציבה שבע חבילות בנתיב ההפעלה של T3 Code: **117 KB
 
 והאפליקציה לא מרנדרת דבר עד שהקטלוג נטען:
 
-```ts
-// apps/web/src/main.tsx
+```ts fileName="apps/web/src/main.tsx"
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -264,8 +263,7 @@ Intlayer, Paraglide ו-i18next מדלגים על העבודה הזו. אתם מ�
 
 במובייל, הקטלוגים הם "required on demand":
 
-```ts
-// apps/mobile/src/i18n/I18nProvider.tsx
+```ts fileName="apps/mobile/src/i18n/I18nProvider.tsx"
 // Required on demand: Metro runs every statically imported module at startup, and only one
 // locale's catalog is ever used.
 const CATALOGS = {
