@@ -123,12 +123,22 @@ export const useProviderLink = ({
         errorCallbackURL: window.location.href,
       });
 
-      // better-auth resolves with the error instead of throwing
-      if (error) throw new Error(error.message);
-    } catch {
+      // better-auth resolves with the error instead of throwing. The backend
+      // explains the failure (ex: OAuth application not configured on a
+      // self-hosted instance)
+      if (error) {
+        setIsLinking(false);
+        toast({
+          title: (error as { title?: string }).title ?? authentication?.failed,
+          description: error.message,
+          variant: 'error',
+        });
+      }
+    } catch (error) {
       setIsLinking(false);
       toast({
         title: authentication?.failed,
+        description: (error as Error).message,
         variant: 'error',
       });
     }

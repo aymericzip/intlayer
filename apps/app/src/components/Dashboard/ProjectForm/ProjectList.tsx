@@ -139,6 +139,7 @@ export const ProjectList: FC = () => {
         hasCloseButton
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <ProjectCreationForm
           onProjectCreated={() => setIsCreationModalOpen(false)}

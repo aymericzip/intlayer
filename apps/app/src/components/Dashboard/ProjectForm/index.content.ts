@@ -92,6 +92,28 @@ const projectFormContent = {
       zh: '没有项目',
     }),
 
+    orSeparator: t({
+      en: 'or',
+      ar: 'أو',
+      de: 'oder',
+      'en-GB': 'or',
+      es: 'o',
+      fr: 'ou',
+      'he-IL': 'או',
+      hi: 'या',
+      id: 'atau',
+      it: 'o',
+      ja: 'または',
+      ko: '또는',
+      pl: 'lub',
+      pt: 'ou',
+      ru: 'или',
+      tr: 'veya',
+      uk: 'або',
+      vi: 'hoặc',
+      zh: '或',
+    }),
+
     dangerZoneDescription: t({
       en: 'Deleting this project is permanent and cannot be undone. All configurations, access keys, and data will be permanently removed.',
       ar: 'حذف هذا المشروع نهائي ولا يمكن التراجع عنه. ستتم إزالة جميع التكوينات ومفاتيح الوصول والبيانات بشكل دائم.',

@@ -270,6 +270,12 @@ export default defineConfig(({ mode }) => {
   const backendUrl = env.VITE_BACKEND_URL;
   const isSelfHosted = env.VITE_SELF_HOSTED === 'true';
 
+  // Uploaded images (avatars, screenshots) are served from the S3 public URL.
+  // `https:` covers hosted buckets; a self-hosted MinIO is often plain http.
+  const s3PublicOrigin = env.VITE_S3_PUBLIC_URL
+    ? new URL(env.VITE_S3_PUBLIC_URL).origin
+    : undefined;
+
   const cspDirectives = {
     'default-src': ["'self'"],
     'style-src': [
@@ -320,6 +326,7 @@ export default defineConfig(({ mode }) => {
       '*.googleusercontent.com',
       '*.githubusercontent.com',
       backendUrl,
+      ...(s3PublicOrigin ? [s3PublicOrigin] : []),
     ],
     'worker-src': [
       "'self'",

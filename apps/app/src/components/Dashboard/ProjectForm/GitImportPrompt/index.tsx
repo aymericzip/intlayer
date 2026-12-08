@@ -32,12 +32,14 @@ export const GitImportPrompt: FC<GitImportPromptProps> = ({ mode }) => {
   }, []);
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-col gap-1 text-center">
-        <strong className="text-base">{content[mode].title}</strong>
-        <span className="text-sm text-neutral">
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-1.5 text-center">
+        <strong className="text-base font-semibold">
+          {content[mode].title}
+        </strong>
+        <p className="text-sm text-balance text-neutral">
           {content[mode].description}
-        </span>
+        </p>
       </div>
 
       <ProviderSelector

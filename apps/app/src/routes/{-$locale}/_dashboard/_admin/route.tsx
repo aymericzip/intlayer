@@ -11,10 +11,15 @@ import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/Au
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { validateAuth } from '#utils/auth.tsx';
+import { redirectIfSelfHosted } from '#utils/selfHosted';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
   beforeLoad: async ({ context, location, params }) => {
     const { locale } = params;
+
+    // The global admin panel is cloud-only
+    redirectIfSelfHosted(locale);
+
     await validateAuth({
       queryClient: context.queryClient,
       pathname: location.pathname,

@@ -104,6 +104,7 @@ export const SetupOrganizationStepForm: FC = () => {
             padding="md"
             border
             borderColor="neutral"
+            roundedSize="2xl"
           >
             <OrganizationCreationForm />
           </Modal>

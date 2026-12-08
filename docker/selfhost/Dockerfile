@@ -126,6 +126,8 @@ ARG VITE_BACKEND_URL=http://localhost:3100
 ARG VITE_DOMAIN=localhost
 ARG VITE_SITE_URL=http://localhost:3000
 ARG VITE_IDE_URL=http://localhost:3000
+# Browser-facing S3 URL (S3_PUBLIC_URL of the backend), allowed by the CSP
+ARG VITE_S3_PUBLIC_URL=http://localhost:9000/intlayer
 # Self-hosted mode: disables cloud-only features (Stripe billing, pricing pages,
 # reviewer marketplace, PostHog/Ahrefs analytics). Vite inlines it into the bundle.
 ARG VITE_SELF_HOSTED=true
@@ -133,6 +135,7 @@ ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 ENV VITE_DOMAIN=${VITE_DOMAIN}
 ENV VITE_SITE_URL=${VITE_SITE_URL}
 ENV VITE_IDE_URL=${VITE_IDE_URL}
+ENV VITE_S3_PUBLIC_URL=${VITE_S3_PUBLIC_URL}
 ENV VITE_SELF_HOSTED=${VITE_SELF_HOSTED}
 
 COPY \

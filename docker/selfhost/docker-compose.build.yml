@@ -1,7 +1,7 @@
 # Override that builds the images instead of pulling them. The browser-facing
 # VITE_* URLs are compiled into the dashboard, so this is also how a custom
-# domain is applied: the build args follow APP_URL / BACKEND_URL / DOMAIN from
-# .env, the same values the backend receives at runtime.
+# domain is applied: the build args follow APP_URL / BACKEND_URL / DOMAIN /
+# S3_PUBLIC_URL from .env, the same values the backend receives at runtime.
 #
 # From a checkout of the repository (build context is the repo root):
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
@@ -22,6 +22,7 @@ services:
         VITE_SITE_URL: ${APP_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
         VITE_IDE_URL: ${APP_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
         VITE_BACKEND_URL: ${BACKEND_URL:-http://localhost:${INTLAYER_API_PORT:-3100}}
+        VITE_S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:${INTLAYER_S3_PORT:-9000}/${S3_BUCKET_NAME:-intlayer}}
 
   backend:
     build:

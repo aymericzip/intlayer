@@ -488,6 +488,7 @@ run_docker() {
          --build-arg VITE_SITE_URL=${PUBLIC_APP_URL} \\
          --build-arg VITE_IDE_URL=${PUBLIC_APP_URL} \\
          --build-arg VITE_BACKEND_URL=${PUBLIC_BACKEND_URL} \\
+         --build-arg VITE_S3_PUBLIC_URL=${PUBLIC_S3_URL} \\
          -t ${IMAGE} \\
          ${REPOSITORY_BUILD_CONTEXT}
 

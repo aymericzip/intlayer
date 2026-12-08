@@ -153,6 +153,7 @@ export const DashboardLocalizationScanner: FC = () => {
           <p className="max-w-sm text-sm text-neutral">{noApplicationUrl}</p>
           <Link
             to={App_Dashboard_Projects_Path}
+            hash="configuration"
             color="text"
             variant="button"
             label={goToProjectSettings.value}

@@ -39,9 +39,11 @@ The `app-builder` / `backend-builder` stages are shared, so the three builds hit
 the same BuildKit cache and compile each app once.
 
 > The browser-facing `VITE_*` values are inlined at **build time** and default to
-> `localhost`. Pass `--build-arg VITE_BACKEND_URL=… VITE_SITE_URL=… VITE_DOMAIN=…`
-> to target another host. `docker-compose.build.yml` does it from `DOMAIN` /
-> `APP_URL` / `BACKEND_URL` in `.env`, and accepts the repository URL as build
+> `localhost`. Pass `--build-arg VITE_BACKEND_URL=… VITE_SITE_URL=… VITE_DOMAIN=…
+> VITE_S3_PUBLIC_URL=…` to target another host (the last one lets the dashboard's
+> CSP load images from an `http` object storage). `docker-compose.build.yml` does
+> it from `DOMAIN` / `APP_URL` / `BACKEND_URL` / `S3_PUBLIC_URL` in `.env`, and
+> accepts the repository URL as build
 > context (`INTLAYER_BUILD_CONTEXT`) so no checkout is needed — see
 > [Limitations](#limitations).
 

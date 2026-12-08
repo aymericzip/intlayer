@@ -9,25 +9,43 @@ type NoProjectViewProps = {
   onClickCreateProject: () => void;
 };
 
+/**
+ * Empty state of the project list: import from a Git repository first,
+ * create a blank project as the fallback.
+ */
 export const NoProjectView: FC<NoProjectViewProps> = ({
   onClickCreateProject,
 }) => {
-  const { createProjectButton, createProjectTitle, createProjectDescription } =
-    useIntlayer('project-form');
+  const {
+    createProjectButton,
+    createProjectTitle,
+    createProjectDescription,
+    orSeparator,
+  } = useIntlayer('project-form');
 
   return (
-    <div className="flex size-full max-w-120 flex-1 flex-col items-center justify-center gap-3">
-      <H3>{createProjectTitle}</H3>
-      <span className="mb-3 text-sm text-neutral">
-        {createProjectDescription}
-      </span>
+    <div className="flex size-full max-w-120 flex-1 flex-col items-center justify-center gap-8 py-2">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <H3 className="mb-0">{createProjectTitle}</H3>
+        <p className="text-sm text-balance text-neutral">
+          {createProjectDescription}
+        </p>
+      </div>
+
       <GitImportPrompt mode="create" />
-      <hr className="my-4 w-full border-neutral/30" />
+
+      <div className="flex w-full items-center gap-3 text-sm text-neutral">
+        <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
+        <span>{orSeparator}</span>
+        <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
+      </div>
+
       <Button
         color="text"
         label={createProjectButton.ariaLabel.value}
         isFullWidth={false}
-        variant="outline"
+        variant="fade"
+        roundedSize="xl"
         onClick={onClickCreateProject}
         Icon={Plus}
       >

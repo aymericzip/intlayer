@@ -231,7 +231,11 @@ export const filterItems = (
           return false;
         if (shouldHaveProjectRoutes.includes(href) && !context.hasProject)
           return false;
-        if (shouldHaveAdminRoutes.includes(href) && !context.isSuperAdmin)
+        // The global admin panel is cloud-only
+        if (
+          shouldHaveAdminRoutes.includes(href) &&
+          (IS_SELF_HOSTED || !context.isSuperAdmin)
+        )
           return false;
         if (href === App_Dashboard_IDE_Path && !context.isGithub) return false;
       }
