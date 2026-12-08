@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 10
 title: "Next.js 16 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Next.js 16 App Router'da Intlayer kurulumu: proxy ile locale yönlendirme, Server ve Client Components, yerelleştirilmiş metadata, sitemap ve statik sayfalar."
@@ -1034,7 +1034,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Kodun geri kalanı
 

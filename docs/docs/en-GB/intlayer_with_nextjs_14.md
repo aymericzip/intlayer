@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js 14 i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Next.js 14 App Router: locale routing middleware, Server and Client Components, and localised metadata and sitemap."
@@ -814,7 +814,7 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Rest of the code
 

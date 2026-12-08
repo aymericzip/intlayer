@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js 15 i18n - 翻译你的应用的完整指南"
 description: "在 Next.js 15 App Router 中配置 Intlayer：路由中间件、异步 params、Server 与 Client Components、本地化元数据和站点地图。"
@@ -849,7 +849,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... 其余代码
 

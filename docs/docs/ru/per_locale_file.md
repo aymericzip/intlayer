@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Файлы объявления контента по локалям"
 description: Узнайте, как объявлять контент по локалям в Intlayer. Следуйте документации, чтобы понять различные форматы и варианты использования.
@@ -45,7 +45,7 @@ Intlayer поддерживает два способа объявления м�
 Это рекомендуемый подход для большинства случаев использования. Он централизует переводы, что облегчает итерации и интеграцию с CMS.
 
 ```tsx fileName="hello-world.ru.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -140,7 +140,7 @@ export default config;
 Вы также можете разделить переводы на отдельные файлы для каждой локали, указав поле locale:
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -152,7 +152,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -202,7 +202,7 @@ export default helloWorldContent;
 Вот файл объявления многоязычного контента:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

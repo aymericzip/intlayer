@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 8
 title: "Function fetching: caricare contenuti da funzioni"
 description: "Dichiara contenuti Intlayer da funzioni sincrone o asincrone, ad esempio per recuperare traduzioni da un'API durante la build."
@@ -38,7 +38,7 @@ Ecco un esempio di una semplice funzione sincrona che recupera contenuto:
 import type { Dictionary } from "intlayer";
 
 const functionContent = {
-  key: "function_content",
+  key: "function-content",
   content: {
     text: () => "Questo è il contenuto reso da una funzione",
   },
@@ -50,7 +50,7 @@ export default functionContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "function_content",
+  "key": "function-content",
   "content": {
     "text": "Questo è il contenuto reso da una funzione"
   }
@@ -77,7 +77,7 @@ const fakeFetch = async (): Promise<string> => {
 };
 
 const asyncFunctionContent = {
-  key: "async_function",
+  key: "async-function-content",
   content: { text: fakeFetch },
 } satisfies Dictionary;
 
@@ -98,7 +98,7 @@ Puoi anche assegnare direttamente una promise a un campo di contenuto. Intlayer 
 import type { Dictionary } from "intlayer";
 
 const remoteContent = {
-  key: "remote_content",
+  key: "remote-content",
   content: {
     externalContent: fetch("https://example.com").then((res) => res.json()),
   },
@@ -122,8 +122,8 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const MyComponent: FC = () => {
-  const functionContent = useIntlayer("function_content");
-  const asyncFunctionContent = useIntlayer("async_function_content");
+  const functionContent = useIntlayer("function-content");
+  const asyncFunctionContent = useIntlayer("async-function-content");
 
   return (
     <div>

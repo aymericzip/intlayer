@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 5
 title: getHTMLTextDir 함수 문서 | intlayer
 description: "getHTMLTextDir로 로케일의 텍스트 방향(ltr, rtl, auto)을 구해 HTML의 dir 속성을 설정합니다."
@@ -51,7 +51,7 @@ author: aymericzip
 ### 텍스트 방향 결정
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // 출력: "ltr"
 getHTMLTextDir(Locales.FRENCH); // 출력: "ltr"

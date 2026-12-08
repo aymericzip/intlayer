@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 8
 title: "Enumeration Content: Quantity-Based Messages"
 description: "Use Intlayer enumerations to show different content depending on a number or range, with the enu() node and conditions like '<-1' or '>5'."
@@ -41,7 +41,7 @@ To set up enumeration in your Intlayer project, you need to create a content mod
 import { enu, type Dictionary } from "intlayer";
 
 const carEnumeration = {
-  key: "car_count",
+  key: "car-count",
   content: {
     numberOfCar: enu({
       "<-1": "Less than minus one car",
@@ -61,7 +61,7 @@ export default carEnumeration;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "car_count",
+  "key": "car-count",
   "content": {
     "numberOfCar": {
       "nodeType": "enumeration",
@@ -97,7 +97,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const CarComponent: FC = () => {
-  const { numberOfCar } = useIntlayer("car_count");
+  const { numberOfCar } = useIntlayer("car-count");
 
   return (
     <div>
@@ -138,7 +138,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const CarComponent: FC = () => {
-  const { numberOfCar } = useIntlayer("car_count");
+  const { numberOfCar } = useIntlayer("car-count");
 
   return (
     <div>
@@ -159,7 +159,7 @@ To use enumeration in Vue components, retrieve it via the `useIntlayer` hook. He
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { numberOfCar } = useIntlayer("car_count");
+const { numberOfCar } = useIntlayer("car-count");
 </script>
 
 <template>
@@ -178,7 +178,7 @@ To use enumeration in Svelte components, retrieve it via the `useIntlayer` hook.
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("car_count");
+const content = useIntlayer("car-count");
 </script>
 
 <div>
@@ -196,7 +196,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const CarComponent: FC = () => {
-  const { numberOfCar } = useIntlayer("car_count");
+  const { numberOfCar } = useIntlayer("car-count");
 
   return (
     <div>
@@ -218,7 +218,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const CarComponent: Component = () => {
-  const { numberOfCar } = useIntlayer("car_count");
+  const { numberOfCar } = useIntlayer("car-count");
 
   return (
     <div>
@@ -248,7 +248,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class CarComponent {
-  content = useIntlayer("car_count");
+  content = useIntlayer("car-count");
 }
 ```
 
@@ -262,7 +262,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("car_count").onChange((newContent) => {
+const content = useIntlayer("car-count").onChange((newContent) => {
   document.getElementById("cars")!.textContent = newContent.numberOfCar(6);
 });
 
@@ -281,7 +281,7 @@ A common use case is displaying ordinal numbers (1st, 2nd, 3rd, etc.). You can c
 import { enu, insert, type Dictionary } from "intlayer";
 
 const rankingContent = {
-  key: "ranking_component",
+  key: "ranking-component",
   content: {
     ordinal: enu({
       1: insert("{{count}}st place"),
@@ -298,7 +298,7 @@ export default rankingContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "ranking_component",
+  "key": "ranking-component",
   "content": {
     "ordinal": {
       "nodeType": "enumeration",
@@ -337,7 +337,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const RankingComponent: FC<{ count: number }> = ({ count }) => {
-  const { ordinal } = useIntlayer("ranking_component");
+  const { ordinal } = useIntlayer("ranking-component");
 
   // Get the last digit to determine the correct suffix
   const lastDigit = Math.abs(count) % 10;
@@ -366,7 +366,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const RankingComponent: FC<{ count: number }> = ({ count }) => {
-  const { ordinal } = useIntlayer("ranking_component");
+  const { ordinal } = useIntlayer("ranking-component");
   const lastDigit = Math.abs(count) % 10;
 
   return (
@@ -390,7 +390,7 @@ import { useIntlayer } from "vue-intlayer";
 
 defineProps<{ count: number }>();
 
-const { ordinal } = useIntlayer("ranking_component");
+const { ordinal } = useIntlayer("ranking-component");
 </script>
 
 <template>
@@ -411,7 +411,7 @@ import { useIntlayer } from "svelte-intlayer";
 
 export let count: number;
 
-const content = useIntlayer("ranking_component");
+const content = useIntlayer("ranking-component");
 $: lastDigit = Math.abs(count) % 10;
 </script>
 
@@ -430,7 +430,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const RankingComponent: FC<{ count: number }> = ({ count }) => {
-  const { ordinal } = useIntlayer("ranking_component");
+  const { ordinal } = useIntlayer("ranking-component");
   const lastDigit = Math.abs(count) % 10;
 
   return (
@@ -453,7 +453,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const RankingComponent: Component<{ count: number }> = (props) => {
-  const { ordinal } = useIntlayer("ranking_component");
+  const { ordinal } = useIntlayer("ranking-component");
 
   return (
     <div>
@@ -485,7 +485,7 @@ import { useIntlayer } from "angular-intlayer";
 export class RankingComponent {
   @Input() count!: number;
 
-  content = useIntlayer("ranking_component");
+  content = useIntlayer("ranking-component");
 
   lastDigit() {
     return Math.abs(this.count) % 10;
@@ -503,7 +503,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("ranking_component");
+const content = useIntlayer("ranking-component");
 const lastDigit = Math.abs(5) % 10;
 
 document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({

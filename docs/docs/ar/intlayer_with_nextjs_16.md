@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 10
 title: "تدويل Next.js 16 - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Next.js 16 App Router: توجيه اللغات عبر proxy، وServer وClient Components، وبيانات وصفية مترجمة، وخريطة موقع، وصفحات ثابتة."
@@ -1034,7 +1034,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... بقية الكود
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 10
 title: "Next.js 16 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 16 App Router: ניתוב שפות באמצעות proxy,‏ Server ו-Client Components, מטא-דאטה מקומית, sitemap ודפים סטטיים."
@@ -1041,7 +1041,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... שאר הקוד
 

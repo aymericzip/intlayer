@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "ICU मैसेज फॉर्मेट: सिंटैक्स, बहुवचन (Plurals) और Select"
 description: ICU MessageFormat का एक व्यावहारिक संदर्भ, तर्क प्रक्षेप (argument interpolation), बहुवचन और select शाखाएं, प्रति भाषा CLDR बहुवचन श्रेणियां, और सामान्य गलतियां।
@@ -224,7 +224,7 @@ Intlayer स्ट्रिंग DSL का उपयोग नहीं कर
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // पोलिश लोकेल → "5 ofert"
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 8
 title: "פורמט הודעות ICU: תחביר, צורות רבים ו-Select"
 description: מדריך מעשי ל-ICU MessageFormat, אינטרפולציית ארגומנטים, פיצול צורות רבים (plurals) ו-select, קטגוריות רבים של CLDR לפי שפה, והטעויות הנפוצות.
@@ -225,7 +225,7 @@ Intlayer אינה משתמשת ב-DSL מחרוזתי. אופרטורי הפיצ�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -246,7 +246,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Polish locale → "5 ofert"
 ```

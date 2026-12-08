@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Pluralinhalte: CLDR-Pluralregeln"
 description: "Deklarieren Sie localeabhängige Pluralformen in Intlayer mit den CLDR-Kategorien (zero, one, two, few, many, other), aufgelöst aus einer Zahl."
@@ -56,7 +56,7 @@ Um Pluralinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inhalt
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -77,7 +77,7 @@ export default openingsContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "total_openings",
+  "key": "total-openings",
   "content": {
     "totalOpenings": {
       "nodeType": "translation",
@@ -118,7 +118,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -142,7 +142,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -165,7 +165,7 @@ import { useIntlayer } from "vue-intlayer";
 
 defineProps<{ count: number }>();
 
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 </script>
 
 <template>
@@ -186,7 +186,7 @@ import { useIntlayer } from "svelte-intlayer";
 
 export let count: number;
 
-const content = useIntlayer("total_openings");
+const content = useIntlayer("total-openings");
 </script>
 
 <div>
@@ -204,7 +204,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -231,7 +231,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const OpeningsComponent: Component<{ count: number }> = (props) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -263,7 +263,7 @@ import { useIntlayer } from "angular-intlayer";
 export class OpeningsComponent {
   @Input() count!: number;
 
-  content = useIntlayer("total_openings");
+  content = useIntlayer("total-openings");
 }
 ```
 
@@ -288,7 +288,7 @@ Plural-Zeichenfolgen können andere Platzhalter als `{{count}}` enthalten. Über
 import { plural, type Dictionary } from "intlayer";
 
 const inboxContent = {
-  key: "inbox_summary",
+  key: "inbox-summary",
   content: {
     summary: plural({
       one: "{{name}}, du hast {{count}} neue Nachricht",
@@ -301,7 +301,7 @@ export default inboxContent;
 ```
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
-const { summary } = useIntlayer("inbox_summary");
+const { summary } = useIntlayer("inbox-summary");
 
 summary({ count: 1, name: "Alice" });
 // → "Alice, du hast 1 neue Nachricht"

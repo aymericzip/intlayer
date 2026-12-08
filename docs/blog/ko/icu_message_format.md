@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "ICU MessageFormat: 구문, 복수형 및 Select 완벽 가이드"
 description: ICU MessageFormat 실전 가이드, 인자 보간, 복수형 및 select 분기, 언어별 CLDR 복수형 규칙, 개발자가 자주 겪는 함정을 정리합니다.
@@ -225,7 +225,7 @@ Intlayer는 문자열 DSL을 사용하지 않습니다. 조건 분기 연산자�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // 한국어 로케일 → "5개의 채용 공고"
 ```

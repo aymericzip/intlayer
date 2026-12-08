@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-10-01
+updatedAt: 2026-12-08
 priority: 4
 title: "Düğüm tipleri birleştirilebilir mi? (ör. tek bir cümlede birden çok çoğul)"
 description: "Intlayer'da insert() veya iç içe plural() kullanarak düğüm tiplerini birleştirme ve tek bir cümlede bağımsız birden çok çoğul değişkeni ifade etme yöntemi."
@@ -37,7 +37,7 @@ En esnek ve deyimsel yaklaşım, çoğullaştırılan her terim için ayrı `plu
 import { insert, plural, t, type Dictionary } from "intlayer";
 
 const fileSummaryContent = {
-  key: "file_summary",
+  key: "file-summary",
   content: {
     // Ekleme şablonu, her dil için öğelerin dizilimini belirler
     summary: t({
@@ -87,7 +87,7 @@ export default fileSummaryContent;
 ```json fileName="src/fileSummary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "file_summary",
+  "key": "file-summary",
   "content": {
     "summary": {
       "nodeType": "translation",
@@ -155,7 +155,7 @@ export const FileSummary: FC<{ fileCount: number; folderCount: number }> = ({
   fileCount,
   folderCount,
 }) => {
-  const { summary, files, folders } = useIntlayer("file_summary");
+  const { summary, files, folders } = useIntlayer("file-summary");
 
   return (
     <p>
@@ -180,7 +180,7 @@ defineProps<{
   folderCount: number;
 }>();
 
-const { summary, files, folders } = useIntlayer("file_summary");
+const { summary, files, folders } = useIntlayer("file-summary");
 </script>
 
 <template>
@@ -205,7 +205,7 @@ const { summary, files, folders } = useIntlayer("file_summary");
   export let fileCount: number;
   export let folderCount: number;
 
-  const content = useIntlayer("file_summary");
+  const content = useIntlayer("file-summary");
 </script>
 
 <p>

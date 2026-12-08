@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Zagnieżdżanie: ponowne użycie treści między słownikami"
 description: "Odwołuj się z jednego słownika do innego za pomocą węzła nest() w Intlayer, aby używać wspólnych treści bez duplikowania tłumaczeń."
@@ -42,7 +42,7 @@ Poniżej znajduje się przykład słownika podstawowego do zagnieżdżenia w inn
 import { t, type Dictionary } from "intlayer";
 
 const myFirstDictionary = {
-  key: "key_of_my_first_dictionary",
+  key: "key-of-my-first-dictionary",
   content: {
     mySubContent: t({
       pl: "Cześć",
@@ -59,7 +59,7 @@ export default myFirstDictionary;
 ```json5 fileName="firstDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_first_dictionary",
+  "key": "key-of-my-first-dictionary",
   "content": {
     "mySubContent": {
       "nodeType": "translation",
@@ -82,13 +82,13 @@ Następnie w drugim słowniku używasz funkcji `nest` do odwołania się do pier
 import { nest, type Dictionary } from "intlayer";
 
 const mySecondDictionary = {
-  key: "key_of_my_second_dictionary",
+  key: "key-of-my-second-dictionary",
   content: {
     // Odwołaj się do całego słownika:
-    fullNestedContent: nest("key_of_my_first_dictionary"),
+    fullNestedContent: nest("key-of-my-first-dictionary"),
 
     // Lub odwołaj się do konkretnej wartości zagnieżdżonej:
-    partialNestedContent: nest("key_of_my_first_dictionary", "mySubContent"),
+    partialNestedContent: nest("key-of-my-first-dictionary", "mySubContent"),
   },
 } satisfies Dictionary;
 
@@ -98,18 +98,18 @@ export default mySecondDictionary;
 ```json5 fileName="secondDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_second_dictionary",
+  "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
       "nodeType": "nested",
       "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary",
+        "dictionaryKey": "key-of-my-first-dictionary",
       },
     },
     "partialNestedContent": {
       "nodeType": "nested",
       "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary",
+        "dictionaryKey": "key-of-my-first-dictionary",
         "path": "mySubContent",
       },
     },
@@ -132,7 +132,7 @@ import { useIntlayer } from "react-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -159,7 +159,7 @@ import { useIntlayer } from "next-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -183,7 +183,7 @@ Aby użyć zagnieżdżonej treści w komponentach Vue, pobierz ją za pomocą ho
 import { useIntlayer } from "vue-intlayer";
 
 const { fullNestedContent, partialNestedContent } = useIntlayer(
-  "key_of_my_second_dictionary"
+  "key-of-my-second-dictionary"
 );
 </script>
 
@@ -204,7 +204,7 @@ Aby użyć zagnieżdżonej treści w komponentach Svelte, pobierz ją za pomocą
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("key_of_my_second_dictionary");
+const content = useIntlayer("key-of-my-second-dictionary");
 </script>
 
 <div>
@@ -224,7 +224,7 @@ import { useIntlayer } from "preact-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -249,7 +249,7 @@ import { useIntlayer } from "solid-intlayer";
 
 const NestComponent: Component = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -282,7 +282,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class NestComponent {
-  content = useIntlayer("key_of_my_second_dictionary");
+  content = useIntlayer("key-of-my-second-dictionary");
 
   get fullNestedContent() {
     return JSON.stringify(this.content().fullNestedContent);
@@ -300,7 +300,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("key_of_my_second_dictionary").onChange(
+const content = useIntlayer("key-of-my-second-dictionary").onChange(
   (newContent) => {
     document.getElementById("full-nested-content")!.textContent =
       JSON.stringify(newContent.fullNestedContent);

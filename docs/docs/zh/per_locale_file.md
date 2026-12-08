@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "按语言环境拆分的内容声明文件"
 description: 了解如何在 Intlayer 中按语言声明内容。遵循文档以理解不同格式和使用场景。
@@ -139,7 +139,7 @@ export default config;
 您还可以通过指定 locale 字段，将翻译拆分到单独的语言区域文件中：
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -151,7 +151,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -201,7 +201,7 @@ export default helloWorldContent;
 这是一个多语言内容声明文件：
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

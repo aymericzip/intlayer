@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 8
 title: "Function fetching: 함수에서 콘텐츠 로드"
 description: "동기 또는 비동기 함수에서 Intlayer 콘텐츠를 선언합니다. 예를 들어 빌드 시 API에서 번역을 가져올 수 있습니다."
@@ -38,7 +38,7 @@ Intlayer는 콘텐츠 모듈에서 동기 또는 비동기 함수 콘텐츠를 �
 import type { Dictionary } from "intlayer";
 
 const functionContent = {
-  key: "function_content",
+  key: "function-content",
   content: {
     text: () => "This is the content rendered by a function",
   },
@@ -50,7 +50,7 @@ export default functionContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "function_content",
+  "key": "function-content",
   "content": {
     "text": "이것은 함수에 의해 렌더링된 콘텐츠입니다"
   }
@@ -75,7 +75,7 @@ const fakeFetch = async (): Promise<string> => {
 };
 
 const asyncFunctionContent = {
-  key: "async_function",
+  key: "async-function-content",
   content: { text: fakeFetch },
 } satisfies Dictionary;
 
@@ -96,7 +96,7 @@ JSON 파일에서 콘텐츠를 가져올 수 없습니다. 대신 .ts 또는 .js
 import type { Dictionary } from "intlayer";
 
 const remoteContent = {
-  key: "remote_content",
+  key: "remote-content",
   content: {
     externalContent: fetch("https://example.com").then((res) => res.json()),
   },
@@ -120,8 +120,8 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const MyComponent: FC = () => {
-  const functionContent = useIntlayer("function_content");
-  const asyncFunctionContent = useIntlayer("async_function_content");
+  const functionContent = useIntlayer("function-content");
+  const asyncFunctionContent = useIntlayer("async-function-content");
 
   return (
     <div>

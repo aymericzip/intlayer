@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 5
 title: תיעוד ההוק useDictionary | react-intlayer
 description: "השתמש ב-useDictionary ב-React כדי לפענח אובייקט מילון שאתה מגדיר בעצמך, עם תרגומים, ריבוי (enumerations) ועוד."
@@ -35,7 +35,7 @@ import { t } from "intlayer";
 
 const MyComponent = () => {
   const content = useDictionary({
-    key: "my_key",
+    key: "my-key",
     content: {
       myTranslation: t({
         he: "שלום",

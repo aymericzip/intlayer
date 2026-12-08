@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Документація функції getDictionary | intlayer
 description: "Використовуйте getDictionary, щоб обробити переданий вами об'єкт словника й отримати його контент для локалі із застосуванням усіх плагінів контенту."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         uk: "Привіт",

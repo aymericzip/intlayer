@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Format Pesan ICU: Sintaksis, Bentuk Jamak, dan Select"
 description: Panduan praktis untuk ICU MessageFormat, interpolasi argumen, percabangan plural dan select, kategori jamak CLDR per bahasa, dan kesalahan umum.
@@ -225,7 +225,7 @@ Intlayer tidak menggunakan DSL berbasis string. Operator percabangan adalah fung
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Lokal Polandia → "5 ofert"
 ```

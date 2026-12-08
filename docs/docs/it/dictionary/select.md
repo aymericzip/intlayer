@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Contenuti basati su selezione in Intlayer"
 description: "Scegli i contenuti in base a un valore stringa con il nodo select di Intlayer, un'alternativa tipo switch per stati, ruoli o varianti."
@@ -50,7 +50,7 @@ Per impostare il contenuto basato su selezione nel tuo progetto Intlayer, crea u
 import { select, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: "This post is a draft",
@@ -67,7 +67,7 @@ export default myPostContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "publishStatus": {
       "nodeType": "select",
@@ -97,7 +97,7 @@ L'argomento accettato viene dedotto dai casi dichiarati:
 
 ```tsx
 // ❌ Non fare questo
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus[publishType]}</p>;
 ```
@@ -108,7 +108,7 @@ Con `select()`, la risoluzione del caso avviene all'interno di una chiamata a fu
 
 ```tsx
 // ✅ Fai questo
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus(publishType)}</p>;
 ```
@@ -125,7 +125,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -166,7 +166,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -188,7 +188,7 @@ Per utilizzare il contenuto basato su selezione all'interno dei componenti Vue, 
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -208,7 +208,7 @@ Per utilizzare il contenuto basato su selezione all'interno dei componenti Svelt
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -227,7 +227,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -250,7 +250,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const PostStatus: Component = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -282,7 +282,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class PostStatusComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -296,7 +296,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("status")!.textContent =
     newContent.publishStatus("draft");
 });
@@ -316,7 +316,7 @@ Ciascun caso contiene un nodo di contenuto completo, pertanto `select` si combin
 import { insert, select, t, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: insert(

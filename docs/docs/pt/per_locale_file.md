@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Arquivos de declaração de conteúdo por locale"
 description: Descubra como declarar conteúdo por localidade no Intlayer. Siga a documentação para entender os diferentes formatos e casos de uso.
@@ -139,7 +139,7 @@ Este formato é útil quando:
 Você também pode dividir as traduções em arquivos individuais por localidade especificando o campo locale:
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -151,7 +151,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -201,7 +201,7 @@ Esta configuração é especialmente útil quando:
 Aqui um arquivo de declaração de conteúdo multilíngue:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 10
 title: "Next.js 16 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Next.js 16 App Router: enrutamiento por locale con el proxy, Server y Client Components, metadatos localizados, sitemap y páginas estáticas."
@@ -1053,7 +1053,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Resto del código
 

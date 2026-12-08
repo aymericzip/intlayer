@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js Pages Router i18n: 완벽한 번역 가이드"
 description: "Next.js Pages Router에 Intlayer 설정: getStaticPaths로 현지화된 라우트, 번역된 페이지와 컴포넌트, hreflang과 사이트맵."
@@ -697,7 +697,7 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... 나머지 코드
 

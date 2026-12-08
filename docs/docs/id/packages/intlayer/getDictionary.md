@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Dokumentasi Fungsi getDictionary | intlayer
 description: "Gunakan getDictionary untuk menginterpretasi objek kamus yang Anda berikan sendiri dan mendapatkan kontennya untuk suatu locale dengan semua plugin konten."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         id: "Halo",

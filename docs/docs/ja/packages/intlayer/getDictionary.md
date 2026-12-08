@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 5
 title: getDictionary 関数ドキュメント | intlayer
 description: "getDictionary で自分で渡した辞書オブジェクトを解釈し、すべてのコンテンツプラグインを適用してロケールに応じたコンテンツを取得します。"
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         ja: "こんにちは",

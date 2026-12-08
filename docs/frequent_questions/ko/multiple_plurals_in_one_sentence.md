@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-10-01
+updatedAt: 2026-12-08
 priority: 4
 title: "노드 타입을 결합할 수 있나요? (예: 한 문장에 복수형이 여러 개 있는 경우)"
 description: "Intlayer에서 insert() 또는 중첩된 plural()을 사용하여 노드 타입을 결합하고 한 문장에서 여러 독립적인 복수형 변수를 표현하는 방법."
@@ -37,7 +37,7 @@ author: aymericzip
 import { insert, plural, t, type Dictionary } from "intlayer";
 
 const fileSummaryContent = {
-  key: "file_summary",
+  key: "file-summary",
   content: {
     // 삽입 템플릿은 언어별 요소의 배치 순서를 정의합니다
     summary: t({
@@ -87,7 +87,7 @@ export default fileSummaryContent;
 ```json fileName="src/fileSummary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "file_summary",
+  "key": "file-summary",
   "content": {
     "summary": {
       "nodeType": "translation",
@@ -155,7 +155,7 @@ export const FileSummary: FC<{ fileCount: number; folderCount: number }> = ({
   fileCount,
   folderCount,
 }) => {
-  const { summary, files, folders } = useIntlayer("file_summary");
+  const { summary, files, folders } = useIntlayer("file-summary");
 
   return (
     <p>
@@ -180,7 +180,7 @@ defineProps<{
   folderCount: number;
 }>();
 
-const { summary, files, folders } = useIntlayer("file_summary");
+const { summary, files, folders } = useIntlayer("file-summary");
 </script>
 
 <template>
@@ -205,7 +205,7 @@ const { summary, files, folders } = useIntlayer("file_summary");
   export let fileCount: number;
   export let folderCount: number;
 
-  const content = useIntlayer("file_summary");
+  const content = useIntlayer("file-summary");
 </script>
 
 <p>

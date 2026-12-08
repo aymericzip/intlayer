@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 5
 title: "תיעוד הפונקציה getDictionary | intlayer"
 description: "השתמש ב-getDictionary כדי לפענח אובייקט מילון שאתה מעביר בעצמך ולקבל את התוכן שלו עבור שפה מסוימת, תוך החלת כל תוסף תוכן."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         he: "שלום",

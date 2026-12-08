@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Формат повідомлень ICU: синтаксис, множина та Select"
 description: Практичний довідник з ICU MessageFormat, інтерполяція аргументів, розгалуження plural і select, категорії множини CLDR за мовами та типові помилки.
@@ -225,7 +225,7 @@ Intlayer відмовляється від рядкового DSL. Операт�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -252,7 +252,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Українська локаль → "5 вакансій"
 ```

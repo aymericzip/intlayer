@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: getDictionary 함수 문서 | intlayer
 description: "getDictionary로 직접 전달한 사전 객체를 해석하고, 모든 콘텐츠 플러그인을 적용해 로케일별 콘텐츠를 가져옵니다."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         ko: "안녕하세요",

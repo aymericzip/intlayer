@@ -881,22 +881,10 @@ const docDataContent: Dictionary = {
                     './docs/en/packages/intlayer/getIntlayer.md'
                   ),
                 },
-                getIntlayerAsync: {
-                  title: 'getIntlayerAsync',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getIntlayerAsync.md'
-                  ),
-                },
                 getDictionary: {
                   title: 'getDictionary',
                   default: getDocMetadata(
                     './docs/en/packages/intlayer/getDictionary.md'
-                  ),
-                },
-                getDictionaryAsync: {
-                  title: 'getDictionaryAsync',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getDictionaryAsync.md'
                   ),
                 },
                 getTranslation: {
@@ -909,12 +897,6 @@ const docDataContent: Dictionary = {
                   title: 'getEnumeration',
                   default: getDocMetadata(
                     './docs/en/packages/intlayer/getEnumeration.md'
-                  ),
-                },
-                getConfiguration: {
-                  title: 'getConfiguration',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getConfiguration.md'
                   ),
                 },
                 getLocale: {

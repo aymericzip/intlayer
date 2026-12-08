@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Format komunikatów ICU: Składnia, Liczba mnoga i Select"
 description: Praktyczny przewodnik po ICU MessageFormat, interpolacja argumentów, rozgałęzienia plural i select, kategorie liczby mnogiej CLDR dla poszczególnych języków i typowe błędy.
@@ -224,7 +224,7 @@ Intlayer nie stosuje tekstowego DSL. Operatory warunkowe są funkcjami deklarowa
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -245,7 +245,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Język polski → "5 ofert"
 ```

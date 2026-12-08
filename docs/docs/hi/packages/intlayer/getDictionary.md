@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: getDictionary फ़ंक्शन डॉक्यूमेंटेशन | intlayer
 description: "getDictionary से अपने दिए डिक्शनरी ऑब्जेक्ट की व्याख्या करें और सभी कंटेंट प्लगइन लागू करके किसी लोकेल का कंटेंट पाएँ।"
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         en: "Hello",

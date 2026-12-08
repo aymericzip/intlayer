@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 5
 title: توثيق دالة getHTMLTextDir | intlayer
 description: "استخدم getHTMLTextDir للحصول على اتجاه نص اللغة (ltr أو rtl أو auto) وضبط السمة dir في HTML."
@@ -51,7 +51,7 @@ author: aymericzip
 ### تحديد اتجاه النص
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // الناتج: "ltr"
 getHTMLTextDir(Locales.FRENCH); // الناتج: "ltr"

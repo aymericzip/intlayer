@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Ekleme: çevrilmiş içerikte değişkenler"
 description: "Intlayer'ın insert() düğümü ve {{placeholder}}'larla çevrilmiş metinlere dinamik değerler ekleyin; tipler içerik bildiriminden gelir."
@@ -47,7 +47,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert("Merhaba, adım {{name}} ve {{age}} yaşındayım!"),
       },
@@ -59,7 +59,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -77,7 +77,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "Merhaba, adım {{name}} ve {{age}} yaşındayım!",
       },
@@ -89,7 +89,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "Merhaba, adım {{name}} ve {{age}} yaşındayım!",
       },
@@ -108,7 +108,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

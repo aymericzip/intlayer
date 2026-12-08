@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-10-01
+updatedAt: 2026-12-08
 priority: 4
 title: Can node types be composed? (e.g. multiple plurals in one sentence)
 description: "How to compose node types and express multiple independent plural variables in one sentence using insert() or nested plural() in Intlayer."
@@ -37,7 +37,7 @@ The most flexible and idiomatic pattern is to declare individual `plural` keys f
 import { insert, plural, t, type Dictionary } from "intlayer";
 
 const fileSummaryContent = {
-  key: "file_summary",
+  key: "file-summary",
   content: {
     // Insertion template defines how elements are arranged per language
     summary: t({
@@ -80,7 +80,7 @@ export default fileSummaryContent;
 ```json fileName="src/fileSummary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "file_summary",
+  "key": "file-summary",
   "content": {
     "summary": {
       "nodeType": "translation",
@@ -150,7 +150,7 @@ export const FileSummary: FC<{ fileCount: number; folderCount: number }> = ({
   fileCount,
   folderCount,
 }) => {
-  const { summary, files, folders } = useIntlayer("file_summary");
+  const { summary, files, folders } = useIntlayer("file-summary");
 
   return (
     <p>
@@ -175,7 +175,7 @@ defineProps<{
   folderCount: number;
 }>();
 
-const { summary, files, folders } = useIntlayer("file_summary");
+const { summary, files, folders } = useIntlayer("file-summary");
 </script>
 
 <template>
@@ -200,7 +200,7 @@ const { summary, files, folders } = useIntlayer("file_summary");
   export let fileCount: number;
   export let folderCount: number;
 
-  const content = useIntlayer("file_summary");
+  const content = useIntlayer("file-summary");
 </script>
 
 <p>

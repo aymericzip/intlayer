@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Nội dung số nhiều: quy tắc số nhiều CLDR"
 description: "Khai báo dạng số nhiều theo locale trong Intlayer với các nhóm CLDR (zero, one, two, few, many, other), được giải quyết từ một con số."
@@ -56,7 +56,7 @@ Nếu bạn chỉ nhắm mục tiêu tiếng Anh (chỉ có `one` / `other`), c�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -76,7 +76,7 @@ export default openingsContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "total_openings",
+  "key": "total-openings",
   "content": {
     "totalOpenings": {
       "nodeType": "translation",
@@ -116,7 +116,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -140,7 +140,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -163,7 +163,7 @@ import { useIntlayer } from "vue-intlayer";
 
 defineProps<{ count: number }>();
 
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 </script>
 
 <template>
@@ -184,7 +184,7 @@ import { useIntlayer } from "svelte-intlayer";
 
 export let count: number;
 
-const content = useIntlayer("total_openings");
+const content = useIntlayer("total-openings");
 </script>
 
 <div>
@@ -202,7 +202,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -229,7 +229,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const OpeningsComponent: Component<{ count: number }> = (props) => {
-  const { totalOpenings } = useIntlayer("total_openings");
+  const { totalOpenings } = useIntlayer("total-openings");
 
   return (
     <div>
@@ -261,7 +261,7 @@ import { useIntlayer } from "angular-intlayer";
 export class OpeningsComponent {
   @Input() count!: number;
 
-  content = useIntlayer("total_openings");
+  content = useIntlayer("total-openings");
 }
 ```
 
@@ -285,7 +285,7 @@ Chuỗi số nhiều có thể bao gồm các trình giữ chỗ khác ngoài `{
 import { plural, type Dictionary } from "intlayer";
 
 const inboxContent = {
-  key: "inbox_summary",
+  key: "inbox-summary",
   content: {
     summary: plural({
       other: "{{name}}, bạn có {{count}} tin nhắn mới",
@@ -297,7 +297,7 @@ export default inboxContent;
 ```
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
-const { summary } = useIntlayer("inbox_summary");
+const { summary } = useIntlayer("inbox-summary");
 
 summary({ count: 1, name: "Alice" });
 // → "Alice, bạn có 1 tin nhắn mới"

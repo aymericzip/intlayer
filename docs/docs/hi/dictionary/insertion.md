@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "इंसर्शन: अनुवादित कंटेंट में वेरिएबल"
 description: "Intlayer के insert() नोड और {{placeholder}} से अनुवादित टेक्स्ट में डायनेमिक मान डालें, जिनके टाइप कंटेंट डिक्लेरेशन से आते हैं।"
@@ -47,7 +47,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert(
           "नमस्ते, मेरा नाम {{name}} है और मेरी उम्र {{age}} वर्ष है!"
@@ -61,7 +61,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -79,7 +79,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "नमस्ते, मेरा नाम {{name}} है और मेरी उम्र {{age}} वर्ष है!",
       },
@@ -91,7 +91,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "नमस्ते, मेरा नाम {{name}} है और मेरी उम्र {{age}} वर्ष है!",
       },
@@ -110,7 +110,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

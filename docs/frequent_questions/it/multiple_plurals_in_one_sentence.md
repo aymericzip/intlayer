@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-10-01
+updatedAt: 2026-12-08
 priority: 4
 title: "È possibile comporre i tipi di nodo? (es. più plurali in una sola frase)"
 description: "Come comporre i tipi di nodo ed esprimere più variabili di plurale indipendenti in una sola frase usando insert() o plural() annidato in Intlayer."
@@ -37,7 +37,7 @@ Il pattern più flessibile e idiomatico consiste nel dichiarare chiavi `plural` 
 import { insert, plural, t, type Dictionary } from "intlayer";
 
 const fileSummaryContent = {
-  key: "file_summary",
+  key: "file-summary",
   content: {
     // Il template di inserimento definisce la disposizione degli elementi per lingua
     summary: t({
@@ -89,7 +89,7 @@ export default fileSummaryContent;
 ```json fileName="src/fileSummary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "file_summary",
+  "key": "file-summary",
   "content": {
     "summary": {
       "nodeType": "translation",
@@ -159,7 +159,7 @@ export const FileSummary: FC<{ fileCount: number; folderCount: number }> = ({
   fileCount,
   folderCount,
 }) => {
-  const { summary, files, folders } = useIntlayer("file_summary");
+  const { summary, files, folders } = useIntlayer("file-summary");
 
   return (
     <p>
@@ -184,7 +184,7 @@ defineProps<{
   folderCount: number;
 }>();
 
-const { summary, files, folders } = useIntlayer("file_summary");
+const { summary, files, folders } = useIntlayer("file-summary");
 </script>
 
 <template>
@@ -209,7 +209,7 @@ const { summary, files, folders } = useIntlayer("file_summary");
   export let fileCount: number;
   export let folderCount: number;
 
-  const content = useIntlayer("file_summary");
+  const content = useIntlayer("file-summary");
 </script>
 
 <p>

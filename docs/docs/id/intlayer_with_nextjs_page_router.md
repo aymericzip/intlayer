@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "i18n Next.js Pages Router: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di Pages Router Next.js: rute terlokalisasi dengan getStaticPaths, halaman dan komponen terjemahan, hreflang, dan sitemap."
@@ -700,7 +700,7 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Sisa kode
 

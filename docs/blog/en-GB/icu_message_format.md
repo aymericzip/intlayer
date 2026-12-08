@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "ICU Message Format: Syntax, Plurals and Select"
 description: A practical reference to ICU MessageFormat, argument interpolation, plural and select branching, CLDR plural categories per language, and common pitfalls.
@@ -224,7 +224,7 @@ Intlayer does not use a string DSL. The branching operators are functions in a c
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -245,7 +245,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Polish locale → "5 ofert"
 ```

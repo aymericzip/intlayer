@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "ロケールごとのコンテンツ宣言ファイル"
 description: Intlayerでロケール別にコンテンツを宣言する方法を解説します。異なるフォーマットやユースケースを理解するためのドキュメントに従ってください。
@@ -139,7 +139,7 @@ export default config;
 また、localeフィールドを指定することで翻訳を個別のロケールファイルに分割することもできます：
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -151,7 +151,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -201,7 +201,7 @@ export default helloWorldContent;
 多言語コンテンツ宣言ファイルの例：
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

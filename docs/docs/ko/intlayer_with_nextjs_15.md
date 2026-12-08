@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js 15 i18n - 앱을 번역하는 완전 가이드"
 description: "Next.js 15 App Router에 Intlayer 설정: 라우팅 미들웨어, 비동기 params, Server 및 Client Components, 현지화된 메타데이터와 사이트맵."
@@ -853,7 +853,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... 나머지 코드
 

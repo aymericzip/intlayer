@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-06-23
+updatedAt: 2026-12-08
 priority: 9
 title: "i18n Next.js Pages Router: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong Pages Router của Next.js: route bản địa hóa với getStaticPaths, trang và component đã dịch, hreflang và sitemap."
@@ -700,7 +700,7 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Phần còn lại của mã
 

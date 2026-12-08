@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-06-23
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js Pages Router i18n: पूरी अनुवाद गाइड"
 description: "Next.js Pages Router में Intlayer सेट करें: getStaticPaths से स्थानीयकृत रूट, अनुवादित पेज और कंपोनेंट, hreflang और साइटमैप।"
@@ -696,15 +696,13 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... बाकी कोड
 
 const { setLocale } = useLocale();
 
-return (
-  <button onClick={() => setLocale(Locales.FRENCH)}>फ्रेंच में बदलें</button>
-);
+return <button onClick={() => setLocale(Locales.FRENCH)}>फ्रेंच में बदलें</button>;
 ```
 
 > `useLocalePageRouter` API `useLocale` के समान है। `useLocale` हुक के बारे में अधिक जानने के लिए, कृपया [दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/useLocale.md) देखें।

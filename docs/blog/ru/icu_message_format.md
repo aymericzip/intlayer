@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Формат сообщений ICU: синтаксис, множественные формы и select"
 description: Практическое руководство по ICU MessageFormat, интерполяция аргументов, ветвления plural и select, категории множественного числа CLDR по языкам и типичные ошибки.
@@ -224,7 +224,7 @@ Intlayer не использует строковый DSL. Операторы в
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -251,7 +251,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Русская локаль → "5 вакансий"
 ```

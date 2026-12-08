@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Định dạng thông điệp ICU: Cú pháp, Số nhiều và Select"
 description: Tài liệu tham khảo thực tế về ICU MessageFormat, nội suy đối số, rẽ nhánh số nhiều và select, các danh mục số nhiều CLDR theo từng ngôn ngữ và lỗi phổ biến.
@@ -225,7 +225,7 @@ Intlayer không sử dụng DSL dựa trên chuỗi văn bản. Các toán tử 
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Locale Ba Lan → "5 ofert"
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Dokumentacja funkcji getHTMLTextDir | intlayer
 description: "Użyj getHTMLTextDir, aby pobrać kierunek tekstu locale (ltr, rtl lub auto) i ustawić atrybut dir w HTML."
@@ -51,7 +51,7 @@ Funkcja `getHTMLTextDir` określa kierunek tekstu (`ltr`, `rtl` lub `auto`) na p
 ### Określanie kierunku tekstu
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // Wynik: "ltr"
 getHTMLTextDir(Locales.FRENCH); // Wynik: "ltr"

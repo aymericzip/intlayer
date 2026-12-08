@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-06-23
+updatedAt: 2026-12-08
 priority: 9
 title: "Next.js 14 i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Next.js 14 App Router में Intlayer सेट करें: लोकेल रूटिंग मिडलवेयर, Server और Client Components, स्थानीयकृत मेटाडेटा और साइटमैप।"
@@ -860,15 +860,13 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... बाकी कोड
 
 const { setLocale } = useLocale();
 
-return (
-  <button onClick={() => setLocale(Locales.FRENCH)}>फ्रेंच में बदलें</button>
-);
+return <button onClick={() => setLocale(Locales.FRENCH)}>फ्रेंच में बदलें</button>;
 ```
 
 > दस्तावेज़ संदर्भ:

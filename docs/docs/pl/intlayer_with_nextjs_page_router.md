@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "i18n w Next.js Pages Router: pełny przewodnik"
 description: "Konfiguracja Intlayer w Pages Router Next.js: zlokalizowane trasy z getStaticPaths, przetłumaczone strony i komponenty, hreflang i sitemap."
@@ -700,7 +700,7 @@ const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Reszta kodu
 

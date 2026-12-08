@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Formato de Mensajes ICU: Sintaxis, Plurales y Select"
 description: Una referencia práctica sobre ICU MessageFormat, interpolación de argumentos, ramas plural y select, categorías de plural CLDR por idioma y errores habituales.
@@ -224,7 +224,7 @@ Intlayer no utiliza un DSL en cadenas de texto. Los operadores condicionales son
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Locale polaca → "5 ofert"
 ```

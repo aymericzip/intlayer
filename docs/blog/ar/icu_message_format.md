@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "صيغة رسائل ICU: بناء الجملة، صيغ الجمع وSelect"
 description: مرجع عملي لصيغة ICU MessageFormat، تضمين المعاملات، تفرعات الجمع وselect، فئات الجمع في CLDR لكل لغة، والأخطاء الشائعة.
@@ -224,7 +224,7 @@ Conversion: {rate, number, percent}
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -253,7 +253,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // اللغة العربية → "5 وظائف شاغرة"
 ```

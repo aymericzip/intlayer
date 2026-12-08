@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "ICU 消息格式：语法、复数与 Select 详解"
 description: ICU MessageFormat 的实用参考指南，涵盖参数插值、复数与 select 分支、各种语言的 CLDR 复数类别以及开发中的常见陷阱。
@@ -224,7 +224,7 @@ Intlayer 不使用基于字符串的 DSL。分支运算符直接作为内容声�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -248,7 +248,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // 中文语言环境 → "5 个职位空缺"
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Tài liệu hàm getHTMLTextDir | intlayer
 description: "Dùng getHTMLTextDir để lấy hướng văn bản của locale (ltr, rtl hoặc auto) và đặt thuộc tính dir cho HTML."
@@ -51,7 +51,7 @@ Hàm `getHTMLTextDir` xác định hướng văn bản (`ltr`, `rtl`, hoặc `au
 ### Xác định hướng văn bản
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // Kết quả: "ltr"
 getHTMLTextDir(Locales.FRENCH); // Kết quả: "ltr"

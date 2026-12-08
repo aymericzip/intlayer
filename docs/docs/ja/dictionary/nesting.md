@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "ネスト：辞書間でコンテンツを再利用"
 description: "Intlayer の nest() ノードで辞書から別の辞書を参照し、翻訳を重複させずに共通コンテンツを再利用します。"
@@ -38,7 +38,7 @@ Intlayerプロジェクトでネストを設定するには、まず再利用し
 import { type Dictionary } from "intlayer";
 
 const firstDictionary = {
-  key: "key_of_my_first_dictionary",
+  key: "key-of-my-first-dictionary",
   content: {
     content: "content",
     subContent: {
@@ -54,7 +54,7 @@ export default firstDictionary;
 ```json fileName="firstDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_first_dictionary",
+  "key": "key-of-my-first-dictionary",
   "content": {
     "content": "content",
     "subContent": {
@@ -73,13 +73,13 @@ export default firstDictionary;
 import { nest, type Dictionary } from "intlayer";
 
 const myNestingContent = {
-  key: "key_of_my_second_dictionary",
+  key: "key-of-my-second-dictionary",
   content: {
     // 辞書全体を参照します:
-    fullNestedContent: nest("key_of_my_first_dictionary"),
+    fullNestedContent: nest("key-of-my-first-dictionary"),
     // 特定のネストされた値を参照します:
     partialNestedContent: nest(
-      "key_of_my_first_dictionary",
+      "key-of-my-first-dictionary",
       "subContent.contentNumber"
     ),
   },
@@ -91,18 +91,18 @@ export default myNestingContent;
 ```json fileName="secondDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_second_dictionary",
+  "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
       "nodeType": "nested",
       "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary"
+        "dictionaryKey": "key-of-my-first-dictionary"
       }
     },
     "partialNestedContent": {
       "nodeType": "nested",
       "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary",
+        "dictionaryKey": "key-of-my-first-dictionary",
         "path": "subContent.contentNumber"
       }
     }
@@ -125,7 +125,7 @@ import { useIntlayer } from "react-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -152,7 +152,7 @@ import { useIntlayer } from "next-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -176,7 +176,7 @@ Vue コンポーネントでネストされたコンテンツを使用するに�
 import { useIntlayer } from "vue-intlayer";
 
 const { fullNestedContent, partialNestedContent } = useIntlayer(
-  "key_of_my_second_dictionary"
+  "key-of-my-second-dictionary"
 );
 </script>
 
@@ -197,7 +197,7 @@ Svelte コンポーネントでネストされたコンテンツを使用する�
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("key_of_my_second_dictionary");
+const content = useIntlayer("key-of-my-second-dictionary");
 </script>
 
 <div>
@@ -217,7 +217,7 @@ import { useIntlayer } from "preact-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -242,7 +242,7 @@ import { useIntlayer } from "solid-intlayer";
 
 const NestComponent: Component = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -277,7 +277,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class NestComponent {
-  content = useIntlayer("key_of_my_second_dictionary");
+  content = useIntlayer("key-of-my-second-dictionary");
   JSON = JSON;
 }
 ```
@@ -292,7 +292,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("key_of_my_second_dictionary").onChange(
+const content = useIntlayer("key-of-my-second-dictionary").onChange(
   (newContent) => {
     document.getElementById("nested")!.textContent =
       newContent.partialNestedContent;

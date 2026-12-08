@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Treść warunkowa w Intlayer"
 description: "Wyświetlaj różne treści w zależności od warunku logicznego za pomocą węzła cond() w Intlayer, deklarowanego raz i rozwiązywanego przy renderowaniu."
@@ -39,7 +39,7 @@ Aby skonfigurować zawartość warunkową w swoim projekcie Intlayer, utwórz mo
 import { cond, type Dictionary } from "intlayer";
 
 const myConditionalContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     myCondition: cond({
       true: "moja treść, gdy prawda",
@@ -55,7 +55,7 @@ export default myConditionalContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "myCondition": {
       "nodeType": "condition",
@@ -83,7 +83,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const ConditionalComponent: FC = () => {
-  const { myCondition } = useIntlayer("my_key");
+  const { myCondition } = useIntlayer("my-key");
 
   return (
     <div>
@@ -130,7 +130,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const ConditionalComponent: FC = () => {
-  const { myCondition } = useIntlayer("my_key");
+  const { myCondition } = useIntlayer("my-key");
 
   return (
     <div>
@@ -152,7 +152,7 @@ Aby użyć treści warunkowej w komponentach Vue, pobierz ją za pomocą hooka `
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { myCondition } = useIntlayer("my_key");
+const { myCondition } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -172,7 +172,7 @@ Aby użyć treści warunkowej w komponentach Svelte, pobierz ją za pomocą hook
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -191,7 +191,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const ConditionalComponent: FC = () => {
-  const { myCondition } = useIntlayer("my_key");
+  const { myCondition } = useIntlayer("my-key");
 
   return (
     <div>
@@ -214,7 +214,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const ConditionalComponent: Component = () => {
-  const { myCondition } = useIntlayer("my_key");
+  const { myCondition } = useIntlayer("my-key");
 
   return (
     <div>
@@ -246,7 +246,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class ConditionalComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -260,7 +260,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("true-content")!.textContent =
     newContent.myCondition(true);
   document.getElementById("false-content")!.textContent =

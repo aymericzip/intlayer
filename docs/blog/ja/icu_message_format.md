@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "ICU MessageFormat: 構文、複数形、Selectの完全解説"
 description: ICU MessageFormatの実践的なリファレンス。引数の埋め込み、複数形やselectの分岐、言語ごとのCLDR複数形カテゴリ、よくある落とし穴を解説します。
@@ -224,7 +224,7 @@ Intlayerは文字列ベースのDSLを採用していません。分岐オペレ
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -248,7 +248,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // 日本語ロケール → "5件の求人"
 ```

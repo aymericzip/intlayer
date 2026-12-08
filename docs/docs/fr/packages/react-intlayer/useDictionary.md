@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Documentation du Hook useDictionary | react-intlayer
 description: "Utilisez useDictionary dans React pour interpréter un objet dictionnaire que vous déclarez vous-même, avec traductions, énumérations et plus résolus."
@@ -35,7 +35,7 @@ import { t } from "intlayer";
 
 const MyComponent = () => {
   const content = useDictionary({
-    key: "my_key",
+    key: "my-key",
     content: {
       myTranslation: t({
         en: "Hello",
