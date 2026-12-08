@@ -54,7 +54,10 @@ describe('SmartTable', () => {
 
     await userEvent.click(screen.getByText('Second'));
 
-    const modalTable = within(screen.getByRole('dialog')).getByRole('table');
+    // The backdrop stays `visibility: hidden` until the next animation frame
+    const modalTable = within(await screen.findByRole('dialog')).getByRole(
+      'table'
+    );
     const [, firstRow, secondRow, thirdRow] =
       within(modalTable).getAllByRole('row');
 
@@ -69,7 +72,8 @@ describe('SmartTable', () => {
 
     await userEvent.click(screen.getByText('Name'));
 
-    // Only the inline table: the modal one mounts on open
-    expect(screen.queryAllByRole('table')).toHaveLength(1);
+    // Only the inline table: the modal one mounts on open. `hidden` also
+    // counts a modal table whose backdrop has not faded in yet
+    expect(screen.queryAllByRole('table', { hidden: true })).toHaveLength(1);
   });
 });
