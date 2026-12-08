@@ -57,6 +57,13 @@
 # review included, when credentials allow) and only the stores behind are
 # packaged and uploaded (scripts/check-extension-releases.ts).
 #
+# After `promote`, the template apps (github.com/aymericzip/intlayer-*-template,
+# which install `latest` without a lockfile) are redeployed on Vercel once npm
+# serves the release as `latest` (scripts/deploy-template-apps.ts). Repository
+# secret, one `<name> <deploy hook URL>` per line:
+#   TEMPLATE_DEPLOY_HOOKS   Vercel → Project → Settings → Git → Deploy Hooks
+# Re-run the `deploy-templates` job to redeploy them for the same release.
+#
 # The self-host images (docker/selfhost/Dockerfile) go to GHCR
 # (ghcr.io/<owner>/intlayer/<name>) and, when DOCKERHUB_USERNAME and
 # DOCKERHUB_TOKEN are set, Docker Hub (intlayer/<name>):
@@ -374,6 +381,29 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PUBLISH_DRY_RUN: ${{ inputs.dry-run || false }}
+
+  # Starts after the promotion approval. The wait covers the registry CDN,
+  # which keeps the previous `latest` metadata for up to five minutes.
+  deploy-templates:
+    needs: promote
+    if: ${{ !cancelled() && needs.promote.result == 'success' && !inputs.dry-run }}
+    name: 🚀 Deploy template apps
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@v4
+
+      - name: 🥡 Setup bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: ⏳ Wait for npm latest, then trigger deploy hooks
+        env:
+          TEMPLATE_DEPLOY_HOOKS: ${{ secrets.TEMPLATE_DEPLOY_HOOKS }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/release-tools" --no-audit --no-fund "turbo@$(jq -er '.devDependencies.turbo' package.json)"
+          RELEASE_TURBO_PATH="$RUNNER_TEMP/release-tools/node_modules/.bin/turbo" bun scripts/deploy-template-apps.ts
 
   publish-crate:
     permissions:
