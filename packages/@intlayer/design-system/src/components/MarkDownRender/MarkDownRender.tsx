@@ -97,13 +97,20 @@ const CodeRenderer = (props: ComponentProps<'code'>) => (
   <MemoizedCodeBlock {...props} />
 );
 
+/**
+ * Renders a blockquote.
+ *
+ * A multi-line quote holds block children (`<p>`, lists, code), spaced as a
+ * flex column. A single-line quote holds inline children only, so it stays a
+ * block box: as flex items, each inline child would land on its own line.
+ */
 const BlockquoteRenderer = ({
   className,
   ...props
 }: ComponentProps<'blockquote'>) => (
   <blockquote
     className={cn(
-      'mt-5 gap-3 border-s-4 border-card ps-5 text-muted-foreground [&_strong]:text-neutral',
+      'mt-5 gap-3 border-s-4 border-card ps-5 text-muted-foreground has-[>p]:flex has-[>p]:flex-col [&_strong]:text-neutral',
       className
     )}
     {...props}
