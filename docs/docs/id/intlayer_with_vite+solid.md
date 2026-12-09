@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Vite + Solid i18n - Panduan lengkap menerjemahkan aplikasi Anda"
+title: "Vite + Solid (1 & 2) i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Solid: konten terjemahan reaktif, pengalih bahasa, rute terlokalisasi, dan kamus bertipe."
 keywords:
   - Internasionalisasi
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Menambahkan tab Solid 2 / Solid 1 pada contoh kode"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Dokumentasikan dukungan Solid 1 dan Solid 2"
@@ -232,16 +235,58 @@ export default config;
 
 Tambahkan plugin intlayer ke dalam konfigurasi Anda.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2 menggunakan `@solidjs/vite-plugin` sebagai pengganti `vite-plugin-solid`, bersama runtime `@solidjs/web`:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import solid from "@solidjs/vite-plugin";
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), intlayer()],
+  plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+</Tabs>
 
 > Plugin Vite `intlayer()` digunakan untuk mengintegrasikan Intlayer dengan Vite. Plugin ini memastikan pembuatan file deklarasi konten dan memantau file tersebut dalam mode pengembangan. Plugin ini juga mendefinisikan variabel lingkungan Intlayer di dalam aplikasi Vite. Selain itu, plugin ini menyediakan alias untuk mengoptimalkan performa.
 
@@ -380,10 +425,54 @@ Contoh:
 
 Untuk menambahkan routing yang dilokalkan ke aplikasi Anda, Anda dapat menggunakan `@solidjs/router`.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 Pertama, instal dependensi yang diperlukan:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+Kemudian, buat router dengan `createRouter` dan definisikan rute Anda menggunakan `localeMap`:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Pertama, instal dependensi yang diperlukan:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 Kemudian, bungkus aplikasi Anda dengan `Router` dan definisikan rute Anda menggunakan `localeMap`:
@@ -432,7 +521,8 @@ const App: Component = () => (
 export default App;
 ```
 
-> **Menggunakan Solid 2?** Potongan kode di panduan ini memakai Solid 1.9. Di Solid 2, import `render` dari `@solidjs/web` alih-alih `solid-js/web`, gunakan `@solidjs/vite-plugin` dan `@solidjs/router` 2.x, lalu atur `"jsxImportSource": "@solidjs/web"` di `tsconfig.json` Anda. Kode `solid-intlayer` tetap sama. Lihat [contoh Vite + Solid 2](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="Ubah URL saat locale berubah" isOptional={true}>
@@ -477,6 +567,34 @@ const LocaleSwitcher: Component = () => {
 
 Perbarui atribut `lang` dan `dir` dari tag `<html>` agar sesuai dengan locale saat ini untuk aksesibilitas dan SEO.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... Konten aplikasi Anda
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
 import { useLocale } from "solid-intlayer";
@@ -496,10 +614,42 @@ const AppContent: Component = () => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
 <Step number={10} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
 
 Buat komponen `Link` kustom yang secara otomatis menambahkan prefiks URL internal dengan bahasa saat ini.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { type ParentComponent } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { getLocalizedUrl } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+};
+
+export const Link: ParentComponent<LinkProps> = (props) => {
+  const { locale } = useLocale();
+
+  const isExternal = () => props.href.startsWith("http");
+  const localizedHref = () =>
+    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
+
+  return <a {...props} href={localizedHref()} />;
+};
+```
+
+> Solid Router 2 tidak memiliki komponen `<A>`: router menangkap klik pada elemen `<a>` biasa dan menambahkan `aria-current` pada link halaman saat ini.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
 import { type ParentComponent } from "solid-js";
@@ -518,6 +668,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 Secara paralel, Anda juga dapat menggunakan `intlayerProxy` untuk menambahkan routing sisi server ke aplikasi Anda. Plugin ini akan secara otomatis mendeteksi locale saat ini berdasarkan URL dan mengatur cookie locale yang sesuai. Jika tidak ada locale yang ditentukan, plugin akan menentukan locale yang paling sesuai berdasarkan preferensi bahasa browser pengguna. Jika tidak ada locale yang terdeteksi, plugin akan mengalihkan ke locale default.
 
 > Perhatikan bahwa untuk menggunakan `intlayerProxy` di production, Anda perlu memindahkan paket `vite-intlayer` dari `devDependencies` ke `dependencies`.
@@ -525,6 +678,30 @@ Secara paralel, Anda juga dapat menggunakan `intlayerProxy` untuk menambahkan ro
 > Sejak Intlayer v9, `intlayerProxy()` dibundel langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini kini bersifat opsional. Ini dipertahankan untuk kompatibilitas mundur dan untuk setup yang perlu mengontrol urutan plugin. Setel `routing.enableProxy: false` untuk menonaktifkannya. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
 
 - [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md)
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript {3,7} fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    solid(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -543,6 +720,9 @@ export default defineConfig({
   ],
 });
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={11} title="Ekstrak konten komponen Anda" isOptional={true}>
@@ -740,14 +920,36 @@ Sesuaikan perintah jika memakai pnpm atau yarn. Skrip juga bisa dipanggil dari C
 
 Pastikan konfigurasi TypeScript Anda menyertakan tipe yang dihasilkan secara otomatis.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```json5 fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    // ...
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+  },
+  "include": ["src", ".intlayer/**/*.ts"],
+}
+```
+
+</Tab>
+</Tabs>
 
 ### Konfigurasi Git
 

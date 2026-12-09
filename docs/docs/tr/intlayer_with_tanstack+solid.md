@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "TanStack Start + Solid i18n: eksiksiz çeviri rehberi"
+title: "TanStack Start + Solid (1 & 2) i18n: eksiksiz çeviri rehberi"
 description: "Solid kullanan TanStack Start'ta Intlayer kurulumu: rotalarda locale parametresi, reaktif çevrilmiş içerik, yerelleştirilmiş head metadata ve hreflang."
 keywords:
   - Uluslararasılaştırma
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Kod örneklerine Solid 2 / Solid 1 sekmeleri eklendi"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Solid 1 ve Solid 2 desteğini belgele"
@@ -137,6 +140,57 @@ GitHub'daki [Uygulama Şablonu](https://github.com/aymericzip/intlayer-tanstack-
 <Step number={1} title="Proje Oluşturma">
 
 Öncelikle, TanStack Start web sitesindeki [Yeni Proje Başlat](https://tanstack.com/start/latest/docs/framework/solid/quick-start) kılavuzunu izleyerek yeni bir TanStack Start projesi oluşturun.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2 için TanStack Start, `rc` tag'i altında yayınlanır:
+
+```bash packageManager="npm"
+npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```bash packageManager="npm"
+npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
+npm install vite-plugin-solid --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
+pnpm add vite-plugin-solid --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
+yarn add vite-plugin-solid --save-dev
+```
+
+```bash packageManager="bun"
+bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
+bun add vite-plugin-solid --dev
+```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={2} title="Intlayer Paketlerini Kurun">
@@ -258,6 +312,38 @@ export default config;
 
 Bite yapılandırmanıza intlayer eklentisini ekleyin:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript fileName="vite.config.ts"
+import { intlayer } from "vite-intlayer";
+import { defineConfig } from "vite";
+import { devtools } from "@tanstack/devtools-vite";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import solidPlugin from "@solidjs/vite-plugin";
+
+export default defineConfig({
+  plugins: [
+    devtools(),
+    tanstackStart({
+      router: {
+        routeFileIgnorePattern:
+          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
+      },
+    }),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```typescript fileName="vite.config.ts"
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite";
@@ -284,12 +370,60 @@ export default defineConfig({
 });
 ```
 
+</Tab>
+</Tabs>
+
 > `intlayer()` Vite eklentisi, Intlayer'ı Vite ile entegre etmek için kullanılır. İçerik bildirim dosyalarının oluşturulmasını sağlar ve geliştirme modunda bunları izler. Vite uygulaması içinde Intlayer ortam değişkenlerini tanımlar. Ayrıca, performans yükünü azaltmak için takma adlar (aliases) sağlar.
 
 </Step>
 <Step number={5} title="Kök Düzeni (Root Layout) Oluşturma">
 
 Geçerli yerel ayarı algılamak için `useParams` kullanarak ve `html` etiketinde `lang` ve `dir` özelliklerini ayarlayarak kök düzeninizi uluslararasılaştırmayı destekleyecek şekilde yapılandırın.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/routes/__root.tsx"
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+  getRouteApi,
+} from "@tanstack/solid-router";
+import { Loading, type ParentComponent } from "solid-js";
+import { IntlayerProvider } from "solid-intlayer";
+import { defaultLocale, getHTMLTextDir } from "intlayer";
+
+const localeRoute = getRouteApi("/{-$locale}");
+
+const RootComponent: ParentComponent = (props) => {
+  const params = localeRoute.useParams();
+  const locale = params()?.locale ?? defaultLocale;
+
+  return (
+    <html dir={getHTMLTextDir(locale)} lang={locale}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <IntlayerProvider locale={locale}>
+          <Loading>{props.children}</Loading>
+        </IntlayerProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+};
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
+```
+
+> Solid 2'de `<HeadContent />` hydration script'ini de render eder ve `<Loading>`, `<Suspense>`'in yerini alır.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/routes/__root.tsx"
 import {
@@ -304,10 +438,6 @@ import { IntlayerProvider } from "solid-intlayer";
 import { defaultLocale, getHTMLTextDir } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
-
-export const Route = createRootRouteWithContext()({
-  shellComponent: RootComponent,
-});
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
@@ -328,7 +458,14 @@ const RootComponent: ParentComponent = (props) => {
     </html>
   );
 };
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={6} title="Yerel Ayar Düzeni Oluşturma">
@@ -419,6 +556,108 @@ export default appContent;
 <Step number={8} title="Yerel Ayara Duyarlı Bileşenleri ve Hook'ları Kullanın">
 
 Yerel ayara duyarlı navigasyon için bir `LocalizedLink` bileşeni oluşturun:
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link, type LinkProps } from "@tanstack/solid-router";
+import { getPrefix } from "intlayer";
+import { useLocale } from "solid-intlayer";
+import type { JSX } from "@solidjs/web";
+
+export const LOCALE_ROUTE = "{-$locale}" as const;
+
+export type RemoveLocaleParam<TVal> = TVal extends string
+  ? RemoveLocaleFromString<TVal>
+  : TVal;
+
+export type To = RemoveLocaleParam<LinkProps["to"]>;
+
+type CollapseDoubleSlashes<TString extends string> =
+  TString extends `${infer THead}//${infer TTail}`
+    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
+    : TString;
+
+export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
+  to?: To;
+} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
+
+type RemoveAll<
+  TString extends string,
+  TSub extends string,
+> = TString extends `${infer THead}${TSub}${infer TTail}`
+  ? RemoveAll<`${THead}${TTail}`, TSub>
+  : TString;
+
+type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
+  RemoveAll<TString, typeof LOCALE_ROUTE>
+>;
+
+type RouteParams = Record<string, unknown>;
+type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
+
+/**
+ * Prefixes absolute destinations with the optional locale segment.
+ * Relative destinations (`.`, `..`) keep their router meaning, and an
+ * omitted destination targets the locale root.
+ */
+export const localizeTo = (to: string | undefined): string => {
+  if (to === undefined) return `/${LOCALE_ROUTE}`;
+
+  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
+};
+
+/**
+ * Defaults the `locale` param to the given prefix, under the caller's params.
+ * Supports both the object and the reducer form of router params.
+ */
+export const withLocaleParam = (
+  params: unknown,
+  localePrefix: string | undefined
+): RouteParams | RouteParamsReducer => {
+  if (typeof params === "function") {
+    const reduceParams = params as RouteParamsReducer;
+
+    return (previousParams) => ({
+      locale: localePrefix,
+      ...reduceParams(previousParams),
+    });
+  }
+
+  return {
+    locale: localePrefix,
+    ...(typeof params === "object" ? params : {}),
+  };
+};
+
+/**
+ * Whether a click opens the link elsewhere (new tab/window, download)
+ * instead of navigating the current tab.
+ */
+export const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
+
+export const LocalizedLink = (props: LocalizedLinkProps) => {
+  const { locale } = useLocale();
+
+  return (
+    <Link
+      {...props}
+      params={
+        withLocaleParam(
+          props.params,
+          getPrefix(locale()).localePrefix
+        ) as LinkProps["params"]
+      }
+      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
+    />
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
 import { Link, type LinkProps } from "@tanstack/solid-router";
@@ -515,6 +754,9 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
   );
 };
 ```
+
+</Tab>
+</Tabs>
 
 Bu bileşen üç amaca hizmet eder:
 
@@ -669,6 +911,38 @@ Uygulamanıza sunucu tarafı yönlendirmesi eklemek için `intlayerProxy`yi de k
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript fileName="vite.config.ts"
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import solid from "@solidjs/vite-plugin";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+
+export default defineConfig({
+  plugins: [
+    nitro(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+    tanstackStart({
+      router: {
+        routeFileIgnorePattern:
+          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
+      },
+    }),
+    solid(),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import solid from "vite-plugin-solid";
@@ -694,6 +968,9 @@ export default defineConfig({
   ],
 });
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="Meta Verilerinizi Uluslararasılaştırın">
@@ -1205,8 +1482,15 @@ Intlayer, TypeScript'in avantajlarından yararlanmak ve kod tabanınızı daha g
 
 TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğinden emin olun:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 ```json5 fileName="tsconfig.json"
 {
+  compilerOptions: {
+    jsx: "preserve",
+    jsxImportSource: "@solidjs/web",
+  },
   // ... mevcut ayarlarınız
   include: [
     // ... mevcut içerikleriniz (includes)
@@ -1214,6 +1498,26 @@ TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğ
   ],
 }
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```json5 fileName="tsconfig.json"
+{
+  compilerOptions: {
+    jsx: "preserve",
+    jsxImportSource: "solid-js",
+  },
+  // ... mevcut ayarlarınız
+  include: [
+    // ... mevcut içerikleriniz (includes)
+    ".intlayer/**/*.ts", // Otomatik olarak oluşturulan türleri dahil edin
+  ],
+}
+```
+
+</Tab>
+</Tabs>
 
 </Step>
 

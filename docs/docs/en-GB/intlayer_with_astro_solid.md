@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Astro + Solid i18n - Complete guide to translate your app"
+title: "Astro + Solid (1 & 2) i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Astro with Solid islands: translated components, localised routes and hreflang, with typed per-component content."
 keywords:
   - internationalisation
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Add Solid 2 / Solid 1 tabs to the code examples"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Document Solid 1 and Solid 2 support"
@@ -146,21 +149,50 @@ bunx intlayer init --interactive
 
 > This command will detect your environment and install the required packages. For example:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+`@astrojs/solid-js` 8 and later run on Solid 2 and require `@solidjs/web`:
+
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+npm install intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+pnpm add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+yarn add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="bun"
-bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+bun add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Solid 1 requires `@astrojs/solid-js` 7:
+
+```bash packageManager="npm"
+npm install intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="pnpm"
+pnpm add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="yarn"
+yarn add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="bun"
+bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+</Tab>
+</Tabs>
 
 - **intlayer**
   The core package that provides i18n tools for configuration management, translations, [content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md), transpilation, and [CLI commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md).
@@ -384,6 +416,38 @@ const { title } = useIntlayer("app");
 
 Create an island component that wraps your Solid application and receives the server-detected locale:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/SolidIsland.tsx"
+/** @jsxImportSource @solidjs/web */
+import { IntlayerProvider, useIntlayer } from "solid-intlayer";
+import { type LocalesValues } from "intlayer";
+import { LocaleSwitcher } from "./LocaleSwitcher";
+
+function App() {
+  const content = useIntlayer("app");
+
+  return (
+    <div>
+      <h1>{content.title}</h1>
+      <LocaleSwitcher />
+    </div>
+  );
+}
+
+export function SolidIsland({ locale }: { locale: LocalesValues }) {
+  return (
+    <IntlayerProvider locale={locale}>
+      <App />
+    </IntlayerProvider>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
 /** @jsxImportSource solid-js */
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
@@ -410,6 +474,9 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 }
 ```
 
+</Tab>
+</Tabs>
+
 > The `locale` prop is passed from the Astro page (server detection) to `IntlayerProvider`, making it the initial language for all Solid primitives within the tree.
 
 > In Solid, `useIntlayer` returns an **accessor** function (e.g. `content.). You must invoke it to access the reactive content.
@@ -418,6 +485,51 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 <Step number={7} title="Add a Language Switcher">
 
 Create a Solid `LocaleSwitcher` component that reads available languages and navigates to the localised URL when a user selects a new language:
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
+/** @jsxImportSource @solidjs/web */
+import { useLocale } from "solid-intlayer";
+import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
+
+export function LocaleSwitcher() {
+  const { locale, availableLocales, setLocale } = useLocale({
+    onLocaleChange: (newLocale: LocalesValues) => {
+      // Navigate to the localised URL on language change
+      window.location.href = getLocalizedUrl(
+        window.location.pathname,
+        newLocale
+      );
+    },
+  });
+
+  return (
+    <div class="locale-switcher">
+      <span class="switcher-label">Change language:</span>
+      <div class="locale-buttons">
+        {availableLocales.map((localeItem) => (
+          <button
+            onClick={() => setLocale(localeItem)}
+            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
+            disabled={localeItem === locale()}
+          >
+            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
+            <span class="ls-current-name">
+              {getLocaleName(localeItem, locale())}
+            </span>
+            <span class="ls-code">{localeItem.toUpperCase()}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
 /** @jsxImportSource solid-js */
@@ -457,6 +569,9 @@ export function LocaleSwitcher() {
   );
 }
 ```
+
+</Tab>
+</Tabs>
 
 > **Note on Solid reactivity:**
 > In Solid, `locale` is a reactive signal accessor - always invoke as `locale()` to get the current value.

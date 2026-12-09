@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Astro + Solid i18n - Guida completa per tradurre la tua applicazione"
+title: "Astro + Solid (1 & 2) i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Astro con isole Solid: componenti tradotti, route localizzate e hreflang, con contenuti tipizzati per componente."
 keywords:
   - internazionalizzazione
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Aggiunte schede Solid 2 / Solid 1 agli esempi di codice"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Documentare il supporto a Solid 1 e Solid 2"
@@ -146,21 +149,50 @@ bunx intlayer init --interactive
 
 > Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+`@astrojs/solid-js` 8 e versioni successive funzionano con Solid 2 e richiedono `@solidjs/web`:
+
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+npm install intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+pnpm add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+yarn add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="bun"
-bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+bun add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Solid 1 richiede `@astrojs/solid-js` 7:
+
+```bash packageManager="npm"
+npm install intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="pnpm"
+pnpm add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="yarn"
+yarn add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="bun"
+bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+</Tab>
+</Tabs>
 
 - **intlayer**
   Il pacchetto core che fornisce strumenti i18n per la gestione della configurazione, le traduzioni, la [dichiarazione dei contenuti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md), la transpilazione e i [comandi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md).
@@ -384,6 +416,38 @@ const { title } = useIntlayer("app");
 
 Crea un componente island che racchiuda la tua applicazione Solid e riceva la lingua rilevata dal server:
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/SolidIsland.tsx"
+/** @jsxImportSource @solidjs/web */
+import { IntlayerProvider, useIntlayer } from "solid-intlayer";
+import { type LocalesValues } from "intlayer";
+import { LocaleSwitcher } from "./LocaleSwitcher";
+
+function App() {
+  const content = useIntlayer("app");
+
+  return (
+    <div>
+      <h1>{content.title}</h1>
+      <LocaleSwitcher />
+    </div>
+  );
+}
+
+export function SolidIsland({ locale }: { locale: LocalesValues }) {
+  return (
+    <IntlayerProvider locale={locale}>
+      <App />
+    </IntlayerProvider>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
 /** @jsxImportSource solid-js */
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
@@ -410,6 +474,9 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 }
 ```
 
+</Tab>
+</Tabs>
+
 > La prop `locale` viene passata dalla pagina Astro (rilevamento lato server) all'`IntlayerProvider`, rendendola la lingua iniziale per tutte le primitive Solid all'interno dell'albero.
 
 > In Solid, `useIntlayer` restituisce una funzione **accessor** (es. `content.). Devi invocarla per accedere al contenuto reattivo.
@@ -418,6 +485,51 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 <Step number={7} title="Aggiungi un selettore di lingua">
 
 Crea un componente Solid `LocaleSwitcher` che legga le lingue disponibili e navighi verso l'URL localizzato quando un utente seleziona una nuova lingua:
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
+/** @jsxImportSource @solidjs/web */
+import { useLocale } from "solid-intlayer";
+import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
+
+export function LocaleSwitcher() {
+  const { locale, availableLocales, setLocale } = useLocale({
+    onLocaleChange: (newLocale: LocalesValues) => {
+      // Naviga verso l'URL localizzato al cambio di lingua
+      window.location.href = getLocalizedUrl(
+        window.location.pathname,
+        newLocale
+      );
+    },
+  });
+
+  return (
+    <div class="locale-switcher">
+      <span class="switcher-label">Cambia lingua:</span>
+      <div class="locale-buttons">
+        {availableLocales.map((localeItem) => (
+          <button
+            onClick={() => setLocale(localeItem)}
+            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
+            disabled={localeItem === locale()}
+          >
+            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
+            <span class="ls-current-name">
+              {getLocaleName(localeItem, locale())}
+            </span>
+            <span class="ls-code">{localeItem.toUpperCase()}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
 /** @jsxImportSource solid-js */
@@ -457,6 +569,9 @@ export function LocaleSwitcher() {
   );
 }
 ```
+
+</Tab>
+</Tabs>
 
 > **Nota sulla reattività di Solid:**
 > In Solid, `locale` è un accessor del segnale reattivo - invoca sempre come `locale()` per ottenere il valore corrente.

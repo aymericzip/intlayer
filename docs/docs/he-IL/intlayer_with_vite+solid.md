@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Vite + Solid i18n - מדריך מלא לתרגום האפליקציה שלך"
+title: "Vite + Solid (1 & 2) i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Solid: תוכן מתורגם ריאקטיבי, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
 keywords:
   - בינאום
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 applicationShowcase: https://intlayer-vite-solid.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "הוספת לשוניות Solid 2 / Solid 1 לדוגמאות הקוד"
   - version: 9.8.2
     date: 2026-11-18
     changes: "תיעוד התמיכה ב-Solid 1 וב-Solid 2"
@@ -237,6 +240,45 @@ export default config;
 
 הוסף את התוסף של intlayer לתצורה שלך.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2 משתמש ב-`@solidjs/vite-plugin` במקום ב-`vite-plugin-solid`, יחד עם סביבת הריצה `@solidjs/web`:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
@@ -247,6 +289,9 @@ export default defineConfig({
   plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+</Tabs>
 
 > תוסף ה-Vite `intlayer()` משמש לשילוב Intlayer ב-Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
@@ -472,10 +517,54 @@ const LocaleSwitcher: Component = () => {
 
 כדי להוסיף ניתוב מותאם לשפות לאפליקציה שלך, תוכל להשתמש ב-`@solidjs/router`.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 תחילה, התקן את התלויות הדרושות:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+לאחר מכן, צרו את ה-router עם `createRouter` והגדירו את הנתיבים שלכם באמצעות `localeMap`:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+תחילה, התקן את התלויות הדרושות:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 לאחר מכן, עטוף את האפליקציה שלך עם ה-`Router` והגדר את הנתיבים שלך באמצעות `localeMap`:
@@ -524,7 +613,8 @@ const App: Component = () => (
 export default App;
 ```
 
-> **משתמשים ב-Solid 2?** קטעי הקוד במדריך זה משתמשים ב-Solid 1.9. ב-Solid 2, ייבאו את `render` מ-`@solidjs/web` במקום מ-`solid-js/web`, השתמשו ב-`@solidjs/vite-plugin` וב-`@solidjs/router` 2.x, והגדירו `"jsxImportSource": "@solidjs/web"` בקובץ `tsconfig.json`. הקוד של `solid-intlayer` נשאר זהה. ראו את [דוגמת Vite + Solid 2](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
@@ -569,6 +659,34 @@ const LocaleSwitcher: Component = () => {
 
 עדכן את המאפיינים `lang` ו-`dir` של תגית ה-`<html>` כדי שיתאימו לשפה הנוכחית עבור נגישות ו-SEO.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... תוכן האפליקציה שלך
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
 import { useLocale } from "solid-intlayer";
@@ -588,10 +706,42 @@ const AppContent: Component = () => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
 <Step number={10} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
 
 צור רכיב `Link` מותאם אישית המוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { type ParentComponent } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { getLocalizedUrl } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+};
+
+export const Link: ParentComponent<LinkProps> = (props) => {
+  const { locale } = useLocale();
+
+  const isExternal = () => props.href.startsWith("http");
+  const localizedHref = () =>
+    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
+
+  return <a {...props} href={localizedHref()} />;
+};
+```
+
+> ל-Solid Router 2 אין קומפוננטת `<A>`: הוא מיירט לחיצות על אלמנטי `<a>` רגילים ומוסיף `aria-current` לקישור של הדף הנוכחי.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
 import { type ParentComponent } from "solid-js";
@@ -610,6 +760,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 במקביל, תוכל גם להשתמש ב-`intlayerProxy` כדי להוסיף ניתוב בצד השרת לאפליקציה שלך. תוסף זה יזהה אוטומטית את השפה הנוכחית על סמך כתובת ה-URL ויגדיר את קובץ ה-cookie המתאים לשפה. אם לא צוינה שפה, התוסף יקבע את השפה המתאימה ביותר על סמך העדפות שפת הדפדפן של המשתמש. אם לא זוהתה שפה, הוא יפנה לשפת ברירת המחדל.
 
 > שים לב שכדי להשתמש ב-`intlayerProxy` בסביבת ייצור, עליך להעביר את החבילה `vite-intlayer` מ-`devDependencies` ל-`dependencies`.
@@ -617,6 +770,30 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 > החל מ-Intlayer v9, `intlayerProxy()` מצורף ישירות לתוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ועבור הגדרות הזקוקות לשליטה על סדר התוספים. הגדר `routing.enableProxy: false` כדי לבטל זאת. עיין ב[הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 
 - [הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript {3,7} fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    solid(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -635,6 +812,9 @@ export default defineConfig({
   ],
 });
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={11} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
@@ -836,14 +1016,36 @@ console.log("SEO files generated successfully.");
 
 ודא שתצורת ה-TypeScript שלך כוללת את הטיפוסים שנוצרו אוטומטית.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```json5 fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    // ...
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+  },
+  "include": ["src", ".intlayer/**/*.ts"],
+}
+```
+
+</Tab>
+</Tabs>
 
 ### הגדרת Git
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Astro + Solid i18n - 翻译你的应用的完整指南"
+title: "Astro + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在使用 Solid 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
 keywords:
   - 国际化
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "为代码示例添加 Solid 2 / Solid 1 标签页"
   - version: 9.8.2
     date: 2026-11-18
     changes: "说明对 Solid 1 和 Solid 2 的支持"
@@ -146,21 +149,50 @@ bunx intlayer init --interactive
 
 > 该命令将检测您的环境并安装所需的软件包。例如：
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+`@astrojs/solid-js` 8 及更高版本运行于 Solid 2，并需要 `@solidjs/web`：
+
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+npm install intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+pnpm add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+yarn add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="bun"
-bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+bun add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Solid 1 需要 `@astrojs/solid-js` 7：
+
+```bash packageManager="npm"
+npm install intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="pnpm"
+pnpm add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="yarn"
+yarn add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="bun"
+bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+</Tab>
+</Tabs>
 
 - **intlayer**
   核心软件包，提供用于配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、编译和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)的国际化工具。
@@ -383,6 +415,38 @@ const { title } = useIntlayer("app");
 
 创建一个包装 Solid 应用程序并接收服务端检测到的语言的岛组件：
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/SolidIsland.tsx"
+/** @jsxImportSource @solidjs/web */
+import { IntlayerProvider, useIntlayer } from "solid-intlayer";
+import { type LocalesValues } from "intlayer";
+import { LocaleSwitcher } from "./LocaleSwitcher";
+
+function App() {
+  const content = useIntlayer("app");
+
+  return (
+    <div>
+      <h1>{content.title}</h1>
+      <LocaleSwitcher />
+    </div>
+  );
+}
+
+export function SolidIsland({ locale }: { locale: LocalesValues }) {
+  return (
+    <IntlayerProvider locale={locale}>
+      <App />
+    </IntlayerProvider>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
 /** @jsxImportSource solid-js */
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
@@ -409,6 +473,9 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 }
 ```
 
+</Tab>
+</Tabs>
+
 > `locale` 属性从 Astro 页面（服务端检测）传递到 `IntlayerProvider`，使其成为树中所有 Solid 基元的初始语言。
 
 > 在 Solid 中，`useIntlayer` 返回一个 **访问器 (accessor)** 函数（例如：`content.）。您必须调用此函数来访问响应式内容。
@@ -417,6 +484,51 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 <Step number={7} title="添加语言切换器">
 
 创建一个 Solid 组件 `LocaleSwitcher`，该组件读取可用语言，并在用户选择新语言时导航到本地化 URL：
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
+/** @jsxImportSource @solidjs/web */
+import { useLocale } from "solid-intlayer";
+import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
+
+export function LocaleSwitcher() {
+  const { locale, availableLocales, setLocale } = useLocale({
+    onLocaleChange: (newLocale: LocalesValues) => {
+      // 更改语言时导航到本地化 URL
+      window.location.href = getLocalizedUrl(
+        window.location.pathname,
+        newLocale
+      );
+    },
+  });
+
+  return (
+    <div class="locale-switcher">
+      <span class="switcher-label">切换语言：</span>
+      <div class="locale-buttons">
+        {availableLocales.map((localeItem) => (
+          <button
+            onClick={() => setLocale(localeItem)}
+            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
+            disabled={localeItem === locale()}
+          >
+            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
+            <span class="ls-current-name">
+              {getLocaleName(localeItem, locale())}
+            </span>
+            <span class="ls-code">{localeItem.toUpperCase()}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
 /** @jsxImportSource solid-js */
@@ -456,6 +568,9 @@ export function LocaleSwitcher() {
   );
 }
 ```
+
+</Tab>
+</Tabs>
 
 > **关于 Solid 响应性的说明：**
 > 在 Solid 中，`locale` 是一个响应式信号访问器--始终像 `locale()` 这样调用它来获取当前值。

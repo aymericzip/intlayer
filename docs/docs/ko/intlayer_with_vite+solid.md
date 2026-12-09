@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Vite + Solid i18n - 앱을 번역하는 완전 가이드"
+title: "Vite + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Solid 앱에 Intlayer 설정: 반응형 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
 keywords:
   - 국제화
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "코드 예제에 Solid 2 / Solid 1 탭 추가"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Solid 1 및 Solid 2 지원 문서화"
@@ -236,16 +239,58 @@ export default config;
 
 intlayer 플러그인을 구성에 추가하세요.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2는 `vite-plugin-solid` 대신 `@solidjs/vite-plugin`과 `@solidjs/web` 런타임을 사용합니다:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import solid from "@solidjs/vite-plugin";
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), intlayer()],
+  plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+</Tabs>
 
 > `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하는 데 사용됩니다. 이 플러그인은 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. 또한 Vite 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 별칭(alias)도 제공합니다.
 
@@ -384,10 +429,54 @@ const LocaleSwitcher: Component = () => {
 
 애플리케이션에 지역화된 라우팅을 추가하려면 `@solidjs/router`를 사용할 수 있습니다.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 먼저 필요한 종속성을 설치하세요:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+그런 다음 `createRouter`로 router를 만들고 `localeMap`을 사용하여 경로를 정의하세요:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+먼저 필요한 종속성을 설치하세요:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 그런 다음 애플리케이션을 `Router`로 감싸고 `localeMap`을 사용하여 경로를 정의하세요:
@@ -436,7 +525,8 @@ const App: Component = () => (
 export default App;
 ```
 
-> **Solid 2를 사용하나요?** 이 가이드의 코드는 Solid 1.9 기준입니다. Solid 2에서는 `render`를 `solid-js/web` 대신 `@solidjs/web`에서 import하고, `@solidjs/vite-plugin`과 `@solidjs/router` 2.x를 사용하며, `tsconfig.json`에 `"jsxImportSource": "@solidjs/web"`을 설정하세요. `solid-intlayer` 코드는 그대로입니다. [Vite + Solid 2 예제](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)를 참고하세요.
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="로케일 변경 시 URL 변경하기" isOptional={true}>
@@ -481,6 +571,34 @@ const LocaleSwitcher: Component = () => {
 
 접근성 및 SEO를 위해 `<html>` 태그의 `lang` 및 `dir` 속성을 현재 로케일과 일치하도록 업데이트하세요.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... 애플리케이션 콘텐츠
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
 import { useLocale } from "solid-intlayer";
@@ -500,10 +618,42 @@ const AppContent: Component = () => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
 <Step number={10} title="지역화된 링크 컴포넌트 생성하기" isOptional={true}>
 
 내부 URL을 현재 언어로 자동 접두사하는 사용자 정의 `Link` 컴포넌트를 만드세요.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { type ParentComponent } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { getLocalizedUrl } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+};
+
+export const Link: ParentComponent<LinkProps> = (props) => {
+  const { locale } = useLocale();
+
+  const isExternal = () => props.href.startsWith("http");
+  const localizedHref = () =>
+    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
+
+  return <a {...props} href={localizedHref()} />;
+};
+```
+
+> Solid Router 2에는 `<A>` 컴포넌트가 없습니다. 일반 `<a>` 요소의 클릭을 가로채고, 현재 페이지 링크에 `aria-current`를 설정합니다.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
 import { type ParentComponent } from "solid-js";
@@ -522,6 +672,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 동시에 `intlayerProxy`를 사용하여 애플리케이션에 서버 측 라우팅을 추가할 수도 있습니다. 이 플러그인은 URL을 기반으로 현재 로케일을 자동으로 감지하고 적절한 로케일 쿠키를 설정합니다. 로케일이 지정되지 않으면 플러그인은 사용자의 브라우저 언어 기본 설정을 기반으로 가장 적절한 로케일을 결정합니다. 로케일이 감지되지 않으면 기본 로케일로 리디렉션됩니다.
 
 > `intlayerProxy`를 프로덕션에서 사용하려면 `vite-intlayer` 패키지를 `devDependencies`에서 `dependencies`로 전환해야 합니다.
@@ -529,6 +682,30 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 > Intlayer v9부터 `intlayerProxy()`는 `intlayer()` 플러그인에 직접 번들되어 있으며 `routing.enableProxy` 옵션(`true`가 기본값)을 통해 기본적으로 활성화됩니다. 아래와 같이 별도로 등록하는 것은 선택사항입니다. 이전 버전과의 호환성 및 플러그인 순서를 제어해야 하는 설정을 위해 유지됩니다. `routing.enableProxy: false`로 설정하여 옵트아웃할 수 있습니다. [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)를 참조하세요.
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript {3,7} fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    solid(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -547,6 +724,9 @@ export default defineConfig({
   ],
 });
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={11} title="컴포넌트의 콘텐츠 추출하기" isOptional={true}>
@@ -730,14 +910,36 @@ pnpm이나 yarn을 쓰면 명령을 맞게 바꾸세요. CI에서 호출해도 �
 
 TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```json5 fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    // ...
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+  },
+  "include": ["src", ".intlayer/**/*.ts"],
+}
+```
+
+</Tab>
+</Tabs>
 
 ### Git 구성
 

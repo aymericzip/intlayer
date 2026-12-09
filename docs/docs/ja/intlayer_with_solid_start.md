@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
 title: "Solid Start i18n - アプリを翻訳する完全ガイド"
 description: "SolidStart に Intlayer を導入：サーバーレンダリングされたロケールルーティング、リアクティブな翻訳コンテンツ、hreflang、多言語サイトマップ。"
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "SolidStart が Solid 1.9 を必要とすることを明記"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Solid 1 と Solid 2 のサポートを記載"
@@ -170,7 +173,7 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Intlayer を Solid アプリケーションに統合するパッケージです。Solid の国際化のためのコンテキストプロバイダーとフックを提供します。
 
-> `solid-intlayer` は、同じパッケージ・同じ API で Solid 1.9 と Solid 2 の両方をサポートします。インストールされている `solid-js` のバージョンを実行時に検出し、Solid の Vite プラグインがアプリ自身の Solid ランタイムでコンポーネントをコンパイルします（`solid` エクスポート条件を利用）。設定は不要です。
+> `solid-intlayer` は、同じパッケージ・同じ API で Solid 1.9 と Solid 2 の両方をサポートします。SolidStart はまだ Solid 1.9 を必要とするため、このガイドは Solid 1 を使用します。SolidStart が Solid 2 に移行しても、Intlayer のコードは変わりません。
 
 - **vite-intlayer**
 

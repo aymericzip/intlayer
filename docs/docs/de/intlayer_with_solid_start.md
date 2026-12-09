@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
 title: "Solid Start i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in SolidStart einrichten: serverseitig gerendertes Locale-Routing, reaktive übersetzte Inhalte, hreflang und mehrsprachige Sitemap."
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Klargestellt, dass SolidStart Solid 1.9 voraussetzt"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Unterstützung für Solid 1 und Solid 2 dokumentieren"
@@ -170,7 +173,7 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Das Paket, das Intlayer in eine Solid-Anwendung integriert. Es stellt Kontext-Provider und Hooks für die Solid-Internationalisierung bereit.
 
-> `solid-intlayer` unterstützt Solid 1.9 und Solid 2 mit demselben Package und derselben API. Es erkennt die installierte `solid-js`-Version zur Laufzeit, und das Vite-Plugin von Solid kompiliert seine Komponenten mit der Solid-Runtime deiner App (über die Export-Condition `solid`). Es ist keine Konfiguration nötig.
+> `solid-intlayer` unterstützt Solid 1.9 und Solid 2 mit demselben Package und derselben API. SolidStart setzt noch Solid 1.9 voraus, daher verwendet diese Anleitung Solid 1. Sobald SolidStart auf Solid 2 umsteigt, bleibt Ihr Intlayer-Code unverändert.
 
 - **vite-intlayer**
 

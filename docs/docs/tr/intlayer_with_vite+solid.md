@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
-title: "Vite + Solid i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
+title: "Vite + Solid (1 & 2) i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Solid uygulamasında Intlayer kurulumu: reaktif çevrilmiş içerik, dil seçici, yerelleştirilmiş rotalar ve tipli sözlükler."
 keywords:
   - Uluslararasılaştırma
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Kod örneklerine Solid 2 / Solid 1 sekmeleri eklendi"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Solid 1 ve Solid 2 desteğini belgele"
@@ -236,16 +239,58 @@ export default config;
 
 Yapılandırmanıza intlayer eklentisini ekleyin.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2, `vite-plugin-solid` yerine `@solidjs/vite-plugin` ve `@solidjs/web` runtime'ını kullanır:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import solid from "@solidjs/vite-plugin";
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), intlayer()],
+  plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+</Tabs>
 
 > `intlayer()` Vite eklentisi, Vite ile Intlayer'ı entegre etmek için kullanılır. İçerik bildirimi dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Ayrıca Intlayer ortam değişkenlerini Vite uygulaması içinde tanımlar. Ek olarak, performansı optimize etmek için takma adlar sağlar.
 
@@ -384,10 +429,54 @@ Bu adımın amacı, her dil için benzersiz rotalar oluşturmaktır. Bu, SEO ve 
 
 Uygulamanıza yerelleştirilmiş yönlendirme eklemek için `@solidjs/router` kullanabilirsiniz.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 Öncelikle, gerekli bağımlılıkları yükleyin:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+Ardından, `createRouter` ile router'ı oluşturun ve `localeMap` kullanarak rotalarınızı tanımlayın:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Öncelikle, gerekli bağımlılıkları yükleyin:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 Ardından, uygulamanızı `Router` ile sarın ve `localeMap` kullanarak rotalarınızı tanımlayın:
@@ -436,7 +525,8 @@ const App: Component = () => (
 export default App;
 ```
 
-> **Solid 2 mi kullanıyorsunuz?** Bu kılavuzdaki kod parçaları Solid 1.9 kullanır. Solid 2'de `render`'ı `solid-js/web` yerine `@solidjs/web`'den import edin, `@solidjs/vite-plugin` ve `@solidjs/router` 2.x kullanın ve `tsconfig.json` dosyanızda `"jsxImportSource": "@solidjs/web"` ayarlayın. `solid-intlayer` kodu aynı kalır. [Vite + Solid 2 örneğine](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app) bakın.
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="Yerel ayar değiştiğinde URL'yi değiştirin" isOptional={true}>
@@ -481,6 +571,34 @@ const LocaleSwitcher: Component = () => {
 
 Erişilebilirlik ve SEO için `<html>` etiketinin `lang` ve `dir` özniteliklerini mevcut yerel ayarla eşleşecek şekilde güncelleyin.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... Uygulama içeriğiniz
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
 import { useLocale } from "solid-intlayer";
@@ -500,10 +618,42 @@ const AppContent: Component = () => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
 <Step number={10} title="Yerelleştirilmiş Bağlantı Bileşeni Oluşturun" isOptional={true}>
 
 İç URL'leri otomatik olarak mevcut dille önekleyen özel bir `Link` bileşeni oluşturun.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { type ParentComponent } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { getLocalizedUrl } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+};
+
+export const Link: ParentComponent<LinkProps> = (props) => {
+  const { locale } = useLocale();
+
+  const isExternal = () => props.href.startsWith("http");
+  const localizedHref = () =>
+    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
+
+  return <a {...props} href={localizedHref()} />;
+};
+```
+
+> Solid Router 2'de `<A>` bileşeni yoktur: normal `<a>` öğelerindeki tıklamaları yakalar ve mevcut sayfanın linkine `aria-current` ekler.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
 import { type ParentComponent } from "solid-js";
@@ -522,6 +672,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 };
 ```
 
+</Tab>
+</Tabs>
+
 Buna paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `intlayerProxy` kullanabilirsiniz. Bu eklenti, URL'ye göre mevcut locale'i otomatik olarak algılar ve uygun locale çerezini ayarlar. Herhangi bir locale belirtilmemişse, eklenti kullanıcının tarayıcı dil tercihlerine göre en uygun locale'i belirler. Hiçbir locale algılanmazsa, varsayılan locale'e yönlendirir.
 
 > `intlayerProxy`'yi production ortamında kullanmak için `vite-intlayer` paketini `devDependencies`'den `dependencies`'e taşımanız gerektiğini unutmayın.
@@ -529,6 +682,30 @@ Buna paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `in
 > Intlayer v9'dan itibaren `intlayerProxy()`, doğrudan `intlayer()` eklentisine dahil edilmiştir ve `routing.enableProxy` seçeneği (varsayılan olarak `true`) aracılığıyla varsayılan olarak etkindir. Aşağıda gösterildiği gibi ayrıca kaydetmek artık isteğe bağlıdır. Geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için korunmaktadır. Devre dışı bırakmak için `routing.enableProxy: false` ayarlayın. Bkz. [v9 sürüm notları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md).
 
 - [v9 sürüm notları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```typescript {3,7} fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    solid(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -547,6 +724,9 @@ export default defineConfig({
   ],
 });
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={11} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
@@ -744,14 +924,36 @@ pnpm veya yarn kullanıyorsanız komutları uyarlayın. CI’dan da çağrılabi
 
 TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğinden emin olun.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```json5 fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    // ...
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+  },
+  "include": ["src", ".intlayer/**/*.ts"],
+}
+```
+
+</Tab>
+</Tabs>
 
 ### Git Yapılandırması
 

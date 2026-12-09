@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
 title: "Solid Start i18n - 翻译你的应用的完整指南"
 description: "在 SolidStart 中配置 Intlayer：服务端渲染的语言路由、响应式翻译内容、hreflang 和多语言站点地图。"
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "说明 SolidStart 需要 Solid 1.9"
   - version: 9.8.2
     date: 2026-11-18
     changes: "说明对 Solid 1 和 Solid 2 的支持"
@@ -170,7 +173,7 @@ bun add intlayer solid-intlayer vite-intlayer
 
   将 Intlayer 与 Solid 应用程序集成的软件包。它为 Solid 国际化提供上下文 Provider (context providers) 和 Hook (hooks)。
 
-> `solid-intlayer` 使用同一个包和同一套 API 同时支持 Solid 1.9 和 Solid 2。它会在运行时检测已安装的 `solid-js` 版本，而 Solid 的 Vite 插件会使用你应用自身的 Solid 运行时编译它的组件（通过 `solid` 导出条件）。无需任何配置。
+> `solid-intlayer` 以同一个 package 和同一套 API 同时支持 Solid 1.9 和 Solid 2。SolidStart 目前仍需要 Solid 1.9，因此本指南使用 Solid 1。当 SolidStart 迁移到 Solid 2 时，您的 Intlayer 代码保持不变。
 
 - **vite-intlayer**
 

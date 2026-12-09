@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
 title: "Solid Start i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SolidStart: ניתוב שפות ברינדור שרת, תוכן מתורגם ריאקטיבי, hreflang ומפת אתר רב-לשונית."
@@ -21,6 +21,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 applicationShowcase: https://intlayer-solid-start-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "הבהרה ש-SolidStart דורש Solid 1.9"
   - version: 9.8.2
     date: 2026-11-18
     changes: "תיעוד התמיכה ב-Solid 1 וב-Solid 2"
@@ -171,7 +174,7 @@ bun add intlayer solid-intlayer vite-intlayer
 
   החבילה המשלבת את Intlayer באפליקציית Solid. היא מספקת ספקי הקשר (context providers) והוקים עבור בינאום ב-Solid.
 
-> `solid-intlayer` תומך גם ב-Solid 1.9 וגם ב-Solid 2 עם אותה חבילה ואותו API. הוא מזהה את גרסת `solid-js` המותקנת בזמן ריצה, והתוסף של Solid ל-Vite מקמפל את הקומפוננטות שלו עם ה-runtime של Solid באפליקציה שלכם (דרך תנאי הייצוא `solid`). אין צורך בשום הגדרה.
+> `solid-intlayer` תומך גם ב-Solid 1.9 וגם ב-Solid 2 עם אותו package ואותו API. SolidStart עדיין דורש Solid 1.9, ולכן המדריך הזה משתמש ב-Solid 1. כש-SolidStart יעבור ל-Solid 2, קוד ה-Intlayer שלכם יישאר זהה.
 
 - **vite-intlayer**
 

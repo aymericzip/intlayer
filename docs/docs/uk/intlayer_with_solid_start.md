@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-11-18
+updatedAt: 2026-12-08
 priority: 9
 title: "Solid Start i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у SolidStart: серверна маршрутизація за локалями, реактивний перекладений контент, hreflang і багатомовна карта сайту."
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Уточнено, що SolidStart потребує Solid 1.9"
   - version: 9.8.2
     date: 2026-11-18
     changes: "Опис підтримки Solid 1 і Solid 2"
@@ -170,7 +173,7 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Пакет, який інтегрує Intlayer із застосунком Solid. Він надає провайдери контексту та хуки для інтернаціоналізації Solid.
 
-> `solid-intlayer` підтримує Solid 1.9 і Solid 2 в одному пакеті та з тим самим API. Він визначає встановлену версію `solid-js` під час виконання, а Vite-плагін Solid компілює його компоненти з runtime Solid вашого застосунку (через умову експорту `solid`). Нічого налаштовувати не потрібно.
+> `solid-intlayer` підтримує Solid 1.9 і Solid 2 в одному package та з одним API. SolidStart досі потребує Solid 1.9, тому цей посібник використовує Solid 1. Коли SolidStart перейде на Solid 2, ваш код Intlayer не зміниться.
 
 - **vite-intlayer**
 
