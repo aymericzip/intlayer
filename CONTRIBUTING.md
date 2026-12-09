@@ -32,6 +32,34 @@ or
 git clone git@github.com:{username}/intlayer.git
 ```
 
+The full repo is about 1 GB (mostly because of the history of the doc translations, the doc images and the AI embeddings). You probably don't need them, you can clone a lighter version (~50 MB) instead:
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/aymericzip/intlayer.git
+cd intlayer
+git sparse-checkout set --no-cone '/*' \
+  '!/docs/assets/' \
+  '!/apps/backend/src/utils/AI/askDocQuestion/embeddings/' \
+  '!/docs/docs/*/' '/docs/docs/en/' \
+  '!/docs/blog/*/' '/docs/blog/en/' \
+  '!/docs/frequent_questions/*/' '/docs/frequent_questions/en/' \
+  '!/docs/legal/*/' '/docs/legal/en/'
+git checkout main
+```
+
+You still get the whole commit history, so PRs and rebases work as usual. To stay up to date with the main repo:
+
+```sh
+git remote add upstream https://github.com/aymericzip/intlayer.git
+git config remote.upstream.promisor true
+git config remote.upstream.partialclonefilter blob:none
+
+git fetch upstream
+git rebase upstream/main
+```
+
+Need a folder back? Run `git sparse-checkout add '/path/to/include'`, or `git sparse-checkout disable` to get everything.
+
 #### Installing packages manager
 
 ```sh
@@ -206,6 +234,8 @@ If you're working on a new package, ensure this package is listed in the `packag
 Intlayer uses an automated translation system powered by AI to translate documentation across multiple languages. The system supports 14 languages and can translate markdown files while preserving structure, code blocks, and metadata.
 
 ### Prerequisites
+
+If you cloned the light version, run `git sparse-checkout disable` first to get the translations back.
 
 Before translating documentation, you need to set up the required environment:
 
