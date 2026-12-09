@@ -415,11 +415,8 @@ const { title } = useIntlayer("app");
 
 Solid 애플리케이션을 감싸고 서버에서 감지된 로케일을 전달받는 아일랜드 컴포넌트를 생성합니다:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -443,38 +440,6 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
-import { IntlayerProvider, useIntlayer } from "solid-intlayer";
-import { type LocalesValues } from "intlayer";
-import { LocaleSwitcher } from "./LocaleSwitcher";
-
-function App() {
-  const content = useIntlayer("app");
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <LocaleSwitcher />
-    </div>
-  );
-}
-
-export function SolidIsland({ locale }: { locale: LocalesValues }) {
-  return (
-    <IntlayerProvider locale={locale}>
-      <App />
-    </IntlayerProvider>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > `locale` 프롭은 Astro 페이지(서버 감지)에서 `IntlayerProvider`로 전달되어 트리 내 모든 Solid 프리미티브의 초기 로케일이 됩니다.
 
@@ -485,11 +450,8 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 사용 가능한 로케일을 읽고 사용자가 새 언어를 선택할 때 로컬라이즈된 URL로 이동하는 Solid 컴포넌트 `LocaleSwitcher`를 생성합니다:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -526,51 +488,6 @@ export function LocaleSwitcher() {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
-import { useLocale } from "solid-intlayer";
-import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
-
-export function LocaleSwitcher() {
-  const { locale, availableLocales, setLocale } = useLocale({
-    onLocaleChange: (newLocale: LocalesValues) => {
-      // 언어 변경 시 로컬라이즈된 URL로 이동
-      window.location.href = getLocalizedUrl(
-        window.location.pathname,
-        newLocale
-      );
-    },
-  });
-
-  return (
-    <div class="locale-switcher">
-      <span class="switcher-label">언어 전환:</span>
-      <div class="locale-buttons">
-        {availableLocales.map((localeItem) => (
-          <button
-            onClick={() => setLocale(localeItem)}
-            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
-            disabled={localeItem === locale()}
-          >
-            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
-            <span class="ls-current-name">
-              {getLocaleName(localeItem, locale())}
-            </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > **Solid 반응성에 관한 참고 사항:**
 > Solid에서 `locale`은 반응형 signal accessor입니다. 현재 값을 얻으려면 항상 `locale()`과 같이 호출하세요.

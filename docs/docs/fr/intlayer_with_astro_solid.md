@@ -414,11 +414,8 @@ const { title } = useIntlayer("app");
 
 Créez un composant île qui enveloppe votre application Solid et reçoit la locale détectée par le serveur :
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -442,38 +439,6 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
-import { IntlayerProvider, useIntlayer } from "solid-intlayer";
-import { type LocalesValues } from "intlayer";
-import { LocaleSwitcher } from "./LocaleSwitcher";
-
-function App() {
-  const content = useIntlayer("app");
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <LocaleSwitcher />
-    </div>
-  );
-}
-
-export function SolidIsland({ locale }: { locale: LocalesValues }) {
-  return (
-    <IntlayerProvider locale={locale}>
-      <App />
-    </IntlayerProvider>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > La prop `locale` est transmise de la page Astro (détection serveur) à l’`IntlayerProvider`, ce qui en fait la locale initiale pour toutes les primitives Solid de l’arbre.
 
@@ -484,11 +449,8 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 Créez un composant Solid `LocaleSwitcher` qui lit les locales disponibles et navigue vers l’URL localisée lorsqu’un utilisateur sélectionne une nouvelle langue :
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -525,51 +487,6 @@ export function LocaleSwitcher() {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
-import { useLocale } from "solid-intlayer";
-import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
-
-export function LocaleSwitcher() {
-  const { locale, availableLocales, setLocale } = useLocale({
-    onLocaleChange: (newLocale: LocalesValues) => {
-      // Naviguer vers l’URL localisée lors du changement de langue
-      window.location.href = getLocalizedUrl(
-        window.location.pathname,
-        newLocale
-      );
-    },
-  });
-
-  return (
-    <div class="locale-switcher">
-      <span class="switcher-label">Changer de langue :</span>
-      <div class="locale-buttons">
-        {availableLocales.map((localeItem) => (
-          <button
-            onClick={() => setLocale(localeItem)}
-            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
-            disabled={localeItem === locale()}
-          >
-            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
-            <span class="ls-current-name">
-              {getLocaleName(localeItem, locale())}
-            </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > **Note sur la réactivité de Solid :**
 > Dans Solid, `locale` est un signal accessor réactif - appelez-le toujours comme `locale()` pour obtenir sa valeur actuelle.

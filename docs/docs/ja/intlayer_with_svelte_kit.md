@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "SvelteKit i18n - あなたのアプリを翻訳する完全ガイド"
 description: "SvelteKit に Intlayer を導入：hooks によるロケールルーティング、load 関数とコンポーネントでの翻訳コンテンツ、hreflang とサイトマップ。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "SvelteKit 3 / SvelteKit 2 のタブを追加し、サンプルをSvelte 5の構文に更新"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -130,8 +133,7 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -276,12 +278,13 @@ export default heroContent;
 
   // "hero-section" は Step 4 で定義されたキーに対応しています
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- シンプルなコンテンツとしてレンダリング  -->
 <h1>{$content.title}</h1>
 <!-- エディタを使用して編集可能なコンテンツをレンダリング -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- コンテンツを文字列としてレンダリング -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -300,8 +303,7 @@ export default heroContent;
     ├── hooks.server.ts           # ロケールルーティングを管理
     ├── lib
     │   └── getLocale.ts          # ヘッダー、クッキーからロケールを確認
-    ├── params
-    │   └── locale.ts             # ロケールパラメータを定義
+    ├── params.ts                 # ロケールパラメータを定義 (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # ロケールを設定するためにルートグループでラップ
         │   ├── +layout.svelte    # ルートのローカルレイアウト
@@ -411,11 +413,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 ロケールが設定されていない場合、404エラーを返したいです。これを簡単にするために、ロケールが有効かどうかをチェックする `match` 関数を作成できます：
 
-```ts fileName="/src/params/locale.ts"
-import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Note:** `src/app.d.ts` にロケール定義が含まれていることを確認してください:
 >
@@ -431,7 +453,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 `+layout.svelte` ファイルの場合、i18n に関連しない静的コンテンツのみを保持するために、すべてを削除できます:
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -469,7 +491,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -477,9 +499,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// ルートからのロケールでIntlayerを初期化
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// ロケール間を移動したときにロケールを同期する
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// レイアウトコンテンツ辞書を使用
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -537,18 +561,19 @@ SEO のため、ルートをロケール接頭辞を付けることが推奨さ�
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // 現在のロケールでURLにプレフィックスを付けるヘルパー
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
@@ -556,16 +581,17 @@ SvelteKit の `goto` を使用する場合、同じロジックを `getLocalized
 
 ```typescript
 import { goto } from "$app/navigation";
+import { get } from "svelte/store";
 import { getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 
 const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
+const localizedPath = getLocalizedUrl("/about", get(locale));
 goto(localizedPath); // ロケールに応じて /en/about または /fr/about にナビゲートします
 ```
 
 </Step>
-<Step number={1} title="コンポーネントのコンテンツを抽出する" isOptional={true}>
+<Step number={9} title="コンポーネントのコンテンツを抽出する" isOptional={true}>
 
 既存のコードベースがある場合、数千のファイルを変換するのは時間がかかることがあります。
 
@@ -573,12 +599,12 @@ goto(localizedPath); // ロケールに応じて /en/about または /fr/about �
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -588,7 +614,7 @@ goto(localizedPath); // ロケールに応じて /en/about または /fr/about �
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // ストアにロケールを設定し、onLocaleChangeをトリガーします
@@ -651,6 +677,8 @@ intlayer editor selector を視覚化するには、intlayer のコンテンツ�
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -659,7 +687,7 @@ intlayer editor selector を視覚化するには、intlayer のコンテンツ�
   <h1>{$content.title}</h1>
 
   <!-- コンポーネントとしてレンダリング（エディタで必要） -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 

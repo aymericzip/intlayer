@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Astro + Svelte i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Svelte आइलैंड वाले Astro में Intlayer सेट करें: अनुवादित कंपोनेंट, स्थानीयकृत रूट और hreflang, प्रति कंपोनेंट टाइप्ड कंटेंट।"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "उदाहरणों को Svelte 5 सिंटैक्स में अपडेट किया गया और टूटे हुए snippets ठीक किए गए"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Astro पेज में astro-intlayer के useIntlayer / useLocale हुक्स का उपयोग"
@@ -124,9 +127,7 @@ GitHub पर [एप्लिकेशन टेम्पलेट](https://git
 अपने पसंदीदा पैकेज मैनेजर का उपयोग करके आवश्यक पैकेज स्थापित करें:
 
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
-
-npx intlayer init
+npx intlayer init --interactive
 ```
 
 ```bash packageManager="pnpm"
@@ -141,13 +142,9 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> यदि आप अपनी सामग्री का उपयोग `स्ट्रिंग` एट्रिब्यूट में करना चाहते हैं, जैसे कि `alt`, `title`, `href`, `aria-label`, आदि, तो आप फ़ंक्शन के मान का उपयोग कर सकते हैं, जैसे:
+> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
 
-> ```tsx
-> <img src={content.image.src.value} alt={content.image.value} />
-> <img src={content.image.src.toString()} alt={content.image.toString()} />
-> <img src={String(content.image.src)} alt={String(content.image)} />
-> ```
+> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
@@ -155,20 +152,14 @@ npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
 
 ```bash packageManager="pnpm"
 pnpm add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
-
-pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
-
-yarn intlayer init
 ```
 
 ```bash packageManager="bun"
 bun add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
-
-bun x intlayer init
 ```
 
 - **intlayer**
@@ -392,12 +383,13 @@ const { title } = useIntlayer("app");
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -417,7 +409,7 @@ const { title } = useIntlayer("app");
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -462,7 +454,7 @@ const { title } = useIntlayer("app");
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -538,7 +530,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={1} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
+<Step number={9} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
 यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
 

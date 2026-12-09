@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-05-31
+updatedAt: 2026-12-08
 priority: 9
 title: "Angular 22 i18n - Volledige gids voor het vertalen van uw app"
 description: "Geen i18next meer. De 2026-gids voor het bouwen van een meertalige (i18n) Angular 22-app. Vertaal met AI-agenten en optimaliseer bundelgrootte, SEO en prestaties."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Versie van de Angular builder vastgezet op de Angular-hoofdversie"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API-gebruik geüpdatet naar directe eigenschaptoegang"
@@ -105,22 +108,22 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
+npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
+pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
+yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
+bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**

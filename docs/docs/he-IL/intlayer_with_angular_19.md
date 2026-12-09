@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 9
 title: "בינאום Angular 19 (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Angular 19 עם ה-Angular CLI: תוכן בעל טיפוסיות (typed) לצד רכיבים, החלפת שפה בזמן ריצה וניתוב מתורגם."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "נעילת גרסת ה-builder של Angular לגרסה הראשית של Angular"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -146,22 +149,22 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-webpack --save-dev
+npm install @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-webpack --save-dev
+pnpm add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-webpack --save-dev
+yarn add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-webpack --dev
+bun add @angular-builders/custom-webpack@19 --dev
 ```
 
 - **intlayer**

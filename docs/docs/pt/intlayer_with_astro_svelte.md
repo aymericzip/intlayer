@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Astro + Svelte i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Astro com ilhas Svelte: componentes traduzidos, rotas localizadas e hreflang, com conteúdo tipado por componente."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Exemplos atualizados para a sintaxe do Svelte 5 e correção de snippets quebrados"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Uso dos hooks useIntlayer / useLocale do astro-intlayer na página Astro"
@@ -380,12 +383,13 @@ Crie um componente de island que envolva sua aplicação Svelte. Você deve cham
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -405,7 +409,7 @@ Crie um componente de island que envolva sua aplicação Svelte. Você deve cham
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -450,7 +454,7 @@ A funcionalidade de troca de idioma está integrada diretamente na island de Sve
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -526,7 +530,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
+<Step number={9} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
 
 Se você tiver uma base de código existente, transformar milhares de arquivos pode ser demorado.
 

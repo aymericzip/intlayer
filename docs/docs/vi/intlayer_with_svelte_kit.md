@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "SvelteKit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SvelteKit: định tuyến locale bằng hooks, nội dung dịch trong hàm load và component, hreflang và sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Thêm tab SvelteKit 3 / SvelteKit 2 và cập nhật ví dụ sang cú pháp Svelte 5"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -130,8 +133,7 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-sveltekit-temp
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -275,12 +277,13 @@ Bây giờ bạn có thể sử dụng hàm `useIntlayer` trong bất kỳ compo
 
   // "hero-section" tương ứng với key đã định nghĩa ở Bước 4
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- Hiển thị nội dung dưới dạng nội dung đơn giản  -->
 <h1>{$content.title}</h1>
 <!-- Để hiển thị nội dung có thể chỉnh sửa bằng trình soạn thảo -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Để render nội dung dưới dạng chuỗi -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -299,8 +302,7 @@ Các bước sau đây hướng dẫn cách thiết lập routing dựa trên lo
     ├── hooks.server.ts           # Quản lý routing theo locale
     ├── lib
     │   └── getLocale.ts          # Kiểm tra locale từ header, cookies
-    ├── params
-    │   └── locale.ts             # Định nghĩa tham số locale
+    ├── params.ts                 # Định nghĩa tham số locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Bao bọc trong nhóm route để đặt locale
         │   ├── +layout.svelte    # Bố cục cục bộ cho route
@@ -410,10 +412,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 Nếu locale chưa được cấu hình, chúng ta muốn trả về lỗi 404. Để dễ dàng hơn, ta có thể tạo một hàm `match` để kiểm tra xem locale có hợp lệ hay không:
 
-```ts fileName="/src/params/locale.ts"import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Lưu ý:** Đảm bảo rằng file `src/app.d.ts` của bạn bao gồm định nghĩa locale:
 >
@@ -429,7 +452,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 Đối với file `+layout.svelte`, chúng ta có thể xóa hết mọi thứ, chỉ giữ lại nội dung tĩnh, không liên quan đến i18n:
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -467,7 +490,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -475,9 +498,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// Khởi tạo Intlayer với locale lấy từ route
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// Giữ locale đồng bộ khi điều hướng giữa các locale
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// Sử dụng từ điển nội dung layout
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -535,18 +560,19 @@ export const prerender = true;
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Trợ giúp thêm tiền tố URL với locale hiện tại
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
@@ -554,11 +580,12 @@ Nếu bạn sử dụng `goto` từ SvelteKit, bạn có thể dùng cùng logic
 
 ```typescript
 import { goto } from "$app/navigation";
+import { get } from "svelte/store";
 import { getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 
 const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
+const localizedPath = getLocalizedUrl("/about", get(locale));
 goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy theo locale
 ```
 
@@ -571,12 +598,12 @@ goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy 
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -586,7 +613,7 @@ goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy 
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // Sẽ đặt locale trong store và kích hoạt onLocaleChange
@@ -649,6 +676,8 @@ export default defineConfig({
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -657,12 +686,12 @@ export default defineConfig({
   <h1>{$content.title}</h1>
 
   <!-- Hiển thị nội dung như một component (bắt buộc bởi trình chỉnh sửa) -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 
 </Step>
-<Step number={1} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
+<Step number={12} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
 
 Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
 

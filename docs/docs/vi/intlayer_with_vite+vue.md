@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Vue i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Vue: nội dung có kiểu theo component qua composable, bộ chuyển ngôn ngữ và route bản địa hóa."
@@ -932,8 +932,8 @@ Sử dụng các component này trong ứng dụng của bạn:
 </template>
 
 <script setup lang="ts">
-import Link từ "@components/Link.vue";
-import RouterLink từ "@components/RouterLink.vue";
+import Link from "@components/Link.vue";
+import RouterLink from "@components/RouterLink.vue";
 </script>
 ```
 

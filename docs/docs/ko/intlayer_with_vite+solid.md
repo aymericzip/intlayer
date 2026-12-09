@@ -683,12 +683,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -703,30 +700,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript {3,7} fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
-import { intlayer } from "vite-intlayer";
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [
-    solid(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={11} title="컴포넌트의 콘텐츠 추출하기" isOptional={true}>
@@ -910,36 +883,16 @@ pnpm이나 yarn을 쓰면 명령을 맞게 바꾸세요. CI에서 호출해도 �
 
 TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  "compilerOptions": {
-    // ...
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-  },
-  "include": ["src", ".intlayer/**/*.ts"],
-}
-```
-
-</Tab>
-</Tabs>
 
 ### Git 구성
 

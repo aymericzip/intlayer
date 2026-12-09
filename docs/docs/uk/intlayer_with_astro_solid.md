@@ -416,11 +416,8 @@ const { title } = useIntlayer("app");
 
 Створіть компонент island, який обгортає ваш додаток Solid і приймає мову, визначену сервером:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -444,38 +441,6 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
-import { IntlayerProvider, useIntlayer } from "solid-intlayer";
-import { type LocalesValues } from "intlayer";
-import { LocaleSwitcher } from "./LocaleSwitcher";
-
-function App() {
-  const content = useIntlayer("app");
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <LocaleSwitcher />
-    </div>
-  );
-}
-
-export function SolidIsland({ locale }: { locale: LocalesValues }) {
-  return (
-    <IntlayerProvider locale={locale}>
-      <App />
-    </IntlayerProvider>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > Проп `locale` передається зі сторінки Astro (визначення на стороні сервера) до `IntlayerProvider`, що слугує початковою мовою для всіх примітивів Solid всередині дерева.
 
@@ -486,11 +451,8 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 Створіть компонент Solid `LocaleSwitcher`, який зчитує доступні мови та переходить за локалізованою URL-адресою, коли користувач обирає нову мову:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -527,51 +489,6 @@ export function LocaleSwitcher() {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
-import { useLocale } from "solid-intlayer";
-import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
-
-export function LocaleSwitcher() {
-  const { locale, availableLocales, setLocale } = useLocale({
-    onLocaleChange: (newLocale: LocalesValues) => {
-      // Перейти за локалізованою URL-адресою при зміні мови
-      window.location.href = getLocalizedUrl(
-        window.location.pathname,
-        newLocale
-      );
-    },
-  });
-
-  return (
-    <div class="locale-switcher">
-      <span class="switcher-label">Змінити мову:</span>
-      <div class="locale-buttons">
-        {availableLocales.map((localeItem) => (
-          <button
-            onClick={() => setLocale(localeItem)}
-            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
-            disabled={localeItem === locale()}
-          >
-            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
-            <span class="ls-current-name">
-              {getLocaleName(localeItem, locale())}
-            </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > **Примітка щодо реактивності Solid:**
 > У Solid `locale` є сигналом реактивного доступу (reactive accessor signal) - завжди викликайте його як `locale()`, щоб отримати поточне значення.

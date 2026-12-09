@@ -416,11 +416,8 @@ const { title } = useIntlayer("app");
 
 أنشئ مكون جزيرة يلف تطبيق Solid الخاص بك ويستلم اللغة المكتشفة من الخادم:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -444,38 +441,6 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
-import { IntlayerProvider, useIntlayer } from "solid-intlayer";
-import { type LocalesValues } from "intlayer";
-import { LocaleSwitcher } from "./LocaleSwitcher";
-
-function App() {
-  const content = useIntlayer("app");
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <LocaleSwitcher />
-    </div>
-  );
-}
-
-export function SolidIsland({ locale }: { locale: LocalesValues }) {
-  return (
-    <IntlayerProvider locale={locale}>
-      <App />
-    </IntlayerProvider>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > يتم تمرير خاصية `locale` من صفحة Astro (اكتشاف الخادم) إلى `IntlayerProvider` ، مما يجعلها اللغة الأولية لجميع الـ primitives في Solid داخل الشجرة.
 
@@ -486,11 +451,8 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 أنشئ مكون Solid `LocaleSwitcher` يقرأ اللغات المتاحة وينتقل إلى الرابط المترجم عندما يختار المستخدم لغة جديدة:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource @solidjs/web */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -527,51 +489,6 @@ export function LocaleSwitcher() {
   );
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
-import { useLocale } from "solid-intlayer";
-import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
-
-export function LocaleSwitcher() {
-  const { locale, availableLocales, setLocale } = useLocale({
-    onLocaleChange: (newLocale: LocalesValues) => {
-      // الانتقال إلى الرابط المترجم عند تغيير اللغة
-      window.location.href = getLocalizedUrl(
-        window.location.pathname,
-        newLocale
-      );
-    },
-  });
-
-  return (
-    <div class="locale-switcher">
-      <span class="switcher-label">تغيير اللغة:</span>
-      <div class="locale-buttons">
-        {availableLocales.map((localeItem) => (
-          <button
-            onClick={() => setLocale(localeItem)}
-            class={`locale-btn ${localeItem === locale() ? "active" : ""}`}
-            disabled={localeItem === locale()}
-          >
-            <span class="ls-own-name">{getLocaleName(localeItem)}</span>
-            <span class="ls-current-name">
-              {getLocaleName(localeItem, locale())}
-            </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-</Tab>
-</Tabs>
 
 > **ملاحظة حول التفاعلية في Solid:**
 > في Solid، تعتبر `locale` بمثابة مخرج إشارة تفاعلية (reactive signal accessor) - استدعِها دائمًا كـ `locale()` للحصول على القيمة الحالية.

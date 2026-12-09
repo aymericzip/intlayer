@@ -770,12 +770,9 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -790,30 +787,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript {3,7} fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
-import { intlayer } from "vite-intlayer";
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [
-    solid(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={11} title="提取您的组件的内容" isOptional={true}>
@@ -1018,36 +991,16 @@ console.log("SEO files generated successfully.");
 
 确保您的 TypeScript 配置包含自动生成的类型。
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  "compilerOptions": {
-    // ...
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-  },
-  "include": ["src", ".intlayer/**/*.ts"],
-}
-```
-
-</Tab>
-</Tabs>
 
 ### Git 配置
 

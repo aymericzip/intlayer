@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Astro + Svelte i18n - 翻译你的应用的完整指南"
 description: "在使用 Svelte 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "将示例更新为 Svelte 5 语法并修复损坏的代码片段"
   - version: 9.5.5
     date: 2026-09-19
     changes: "在 Astro 页面中使用 astro-intlayer 的 useIntlayer / useLocale Hook"
@@ -379,12 +382,13 @@ const { title } = useIntlayer("app");
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -404,7 +408,7 @@ const { title } = useIntlayer("app");
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -449,7 +453,7 @@ const { title } = useIntlayer("app");
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -525,7 +529,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="提取组件中的内容（可选）" isOptional={true}>
+<Step number={9} title="提取组件中的内容（可选）" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 

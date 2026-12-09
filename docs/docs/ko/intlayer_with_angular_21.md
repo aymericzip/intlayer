@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Angular 22 i18n - 앱을 번역하는 완전 가이드"
 description: "Vite를 사용하는 Angular 22에 Intlayer 설정: 컴포넌트 옆의 타입 콘텐츠, 언어별 빌드 없는 로케일 전환, SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Angular builder 버전을 Angular 메이저 버전에 고정"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용을 직접 속성 액세스로 업데이트"
@@ -145,22 +148,22 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
+npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
+pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
+yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
+bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**

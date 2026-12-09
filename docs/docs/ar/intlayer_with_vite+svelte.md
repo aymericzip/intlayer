@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "تدويل Vite + Svelte - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وSvelte: محتوى مترجم عبر stores، ومبدّل لغة، ومسارات مترجمة، وقواميس مُنمَّطة."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "تحديث الأمثلة إلى صيغة Svelte 5 وإصلاح المقتطفات المعطلة"
   - version: 8.9.0
     date: 2026-05-04
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
@@ -297,15 +300,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- عرض المحتوى كمحتوى بسيط -->
 <h1>{$content.title}</h1>
 <!-- لعرض المحتوى قابل للتحرير باستخدام المحرر -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- لعرض المحتوى كسلسلة نصية -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -337,7 +339,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -348,26 +350,48 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="عرض Markdown" isOptional={true}>
+<Step number={7} title="عرض Markdown و HTML" isOptional={true}>
 
-يدعم Intlayer عرض محتوى Markdown مباشرة في تطبيق Svelte الخاص بك. بشكل افتراضي، يتم التعامل مع Markdown كنص عادي. لتحويل Markdown إلى HTML غني، يمكنك دمج `@humanspeak/svelte-markdown`، أو أي محلل Markdown آخر.
+يدعم Intlayer عرض محتوى Markdown و HTML في Svelte.
 
-> لرؤية كيفية إعلان محتوى markdown باستخدام حزمة `intlayer`، راجع [وثيقة markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md).
+بشكل افتراضي، يتعامل Intlayer مع Markdown و HTML كمكونات تفاعلية أو كسلاسل نصية. لعرضها في Svelte، أسند العقدة إلى متغير `$derived` واعرضها كـ `<Component />`، أو استخدم `{@html ...}` للسلاسل النصية البسيطة.
 
 ```svelte fileName="src/App.svelte"
 <script>
-  import { setIntlayerMarkdown } from "svelte-intlayer";
+  import { useIntlayer } from "svelte-intlayer";
 
-  setIntlayerMarkdown((markdown) =>
-   // عرض محتوى الماركداون كسلسلة نصية
-   return markdown;
+  const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
   );
 </script>
 
-<h1>{$content.markdownContent}</h1>
+<!-- عرض Markdown كمكون -->
+<MyMarkdownContent />
+
+<!-- عرض محتوى HTML -->
+{@html $content.myHtmlContent.toString()}
+
+<!-- العرض مع مكونات مخصصة -->
+<MyStyledMarkdownContent />
 ```
 
-> يمكنك أيضًا الوصول إلى بيانات الـ front-matter الخاصة بالماركداون باستخدام الخاصية `content.markdownContent.metadata.xxx`.
+> [!TIP]
+> يمكنك أيضًا الوصول إلى بيانات الـ front-matter الخاصة بالماركداون باستخدام الخاصية `$content.markdownContent.metadata.xxx`.
 
 </Step>
 <Step number={8} title="إعداد محرر intlayer / نظام إدارة المحتوى" isOptional={true}>
@@ -381,7 +405,7 @@ const changeLocale = (event: Event) => {
 - [توثيق نظام إدارة المحتوى intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="إضافة التوجيه المحلي (localized Routing) لتطبيقك" isOptional={true}>
+<Step number={9} title="إضافة التوجيه المحلي (localized Routing) لتطبيقك" isOptional={true}>
 
 للتعامل مع التوجيه المحلي في تطبيق Svelte الخاص بك، يمكنك استخدام `svelte-spa-router` مع `localeFlatMap` من Intlayer لتوليد المسارات لكل لغة.
 
@@ -455,9 +479,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -484,20 +508,21 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { intlayer } from "vite-intlayer";
 
-typescript {3,7} fileName="vite.config.ts" codeFormat="typescript"
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { intlayer } from "vite-intlayer";
-
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [intlayerProxy(), // should be placed first
- svelte(), intlayer()],
+  plugins: [
+    svelte(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
 });
 ```
 
 </Step>
-<Step number={8} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
+<Step number={10} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
 
 للسماح للمستخدمين بتغيير اللغة وتحديث عنوان URL وفقًا لذلك، يمكنك إنشاء مكون `LocaleSwitcher`. سيستخدم هذا المكون `getLocalizedUrl` من `intlayer` و `push` من `svelte-spa-router`.
 
@@ -507,7 +532,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // الحصول على معلومات اللغة
 const { locale, availableLocales } = useLocale();
@@ -534,29 +559,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="الروابط المترجمة" isOptional={true}>
+<Step number={11} title="الروابط المترجمة" isOptional={true}>
 
 لأغراض SEO، من المستحسن إضافة بادئة locale إلى مساراتك (على سبيل المثال، `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // مساعد لإضافة البادئة إلى عنوان URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={1} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={12} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك قاعدة بيانات كود موجودة، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
 

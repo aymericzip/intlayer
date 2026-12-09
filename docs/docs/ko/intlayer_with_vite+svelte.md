@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Svelte 앱에 Intlayer 설정: 스토어를 통한 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "예제를 Svelte 5 문법으로 업데이트하고 깨진 스니펫 수정"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용법을 직접 속성 액세스로 업데이트"
@@ -297,15 +300,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- 간단한 콘텐츠로 렌더링 -->
 <h1>{$content.title}</h1>
 <!-- 에디터를 사용하여 편집 가능한 콘텐츠로 렌더링 -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- 문자열로 콘텐츠 렌더링 -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -337,7 +339,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -348,26 +350,48 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="마크다운 렌더링" isOptional={true}>
+<Step number={7} title="마크다운 및 HTML 렌더링" isOptional={true}>
 
-Intlayer는 Svelte 애플리케이션에서 마크다운 콘텐츠를 직접 렌더링하는 것을 지원합니다. 기본적으로 마크다운은 일반 텍스트로 처리됩니다. 마크다운을 풍부한 HTML로 변환하려면 `@humanspeak/svelte-markdown` 또는 다른 마크다운 파서를 통합할 수 있습니다.
+Intlayer는 Svelte에서 마크다운 및 HTML 콘텐츠 렌더링을 지원합니다.
 
-> `intlayer` 패키지를 사용하여 마크다운 콘텐츠를 선언하는 방법은 [마크다운 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)를 참조하세요.
+기본적으로 Intlayer는 마크다운과 HTML을 인터랙티브 컴포넌트 또는 문자열로 처리합니다. Svelte에서 렌더링하려면 노드를 `$derived` 변수에 할당하고 `<Component />`로 렌더링하거나, 일반 문자열에는 `{@html ...}`을 사용하세요.
 
 ```svelte fileName="src/App.svelte"
 <script>
-  import { setIntlayerMarkdown } from "svelte-intlayer";
+  import { useIntlayer } from "svelte-intlayer";
 
-  setIntlayerMarkdown((markdown) =>
-   // 마크다운 콘텐츠를 문자열로 렌더링합니다
-   return markdown;
+  const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
   );
 </script>
 
-<h1>{$content.markdownContent}</h1>
+<!-- 마크다운을 컴포넌트로 렌더링 -->
+<MyMarkdownContent />
+
+<!-- HTML 콘텐츠 렌더링 -->
+{@html $content.myHtmlContent.toString()}
+
+<!-- 커스텀 컴포넌트 오버라이드로 렌더링 -->
+<MyStyledMarkdownContent />
 ```
 
-> `content.markdownContent.metadata.xxx` 속성을 사용하여 마크다운 프론트매터 데이터에도 접근할 수 있습니다.
+> [!TIP]
+> `$content.markdownContent.metadata.xxx` 속성을 사용하여 마크다운 프론트매터 데이터에도 접근할 수 있습니다.
 
 </Step>
 <Step number={8} title="intlayer 에디터 / CMS 설정하기" isOptional={true}>
@@ -381,7 +405,7 @@ intlayer CMS를 설정하려면 [intlayer CMS 문서](https://github.com/aymeric
 - [intlayer CMS 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="애플리케이션에 지역화된 라우팅 추가하기" isOptional={true}>
+<Step number={9} title="애플리케이션에 지역화된 라우팅 추가하기" isOptional={true}>
 
 Svelte 애플리케이션에서 지역화된 라우팅을 처리하려면, `svelte-spa-router`와 Intlayer의 `localeFlatMap`을 함께 사용하여 각 로케일에 대한 라우트를 생성할 수 있습니다.
 
@@ -456,9 +480,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -485,20 +509,21 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { intlayer } from "vite-intlayer";
 
-typescript {3,7} fileName="vite.config.ts" codeFormat="typescript"
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { intlayer } from "vite-intlayer";
-
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [intlayerProxy(), // should be placed first
- svelte(), intlayer()],
+  plugins: [
+    svelte(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
 });
 ```
 
 </Step>
-<Step number={8} title="로케일이 변경될 때 URL 변경하기" isOptional={true}>
+<Step number={10} title="로케일이 변경될 때 URL 변경하기" isOptional={true}>
 
 사용자가 언어를 전환하고 URL을 그에 맞게 업데이트할 수 있도록 `LocaleSwitcher` 컴포넌트를 만들 수 있습니다. 이 컴포넌트는 `intlayer`의 `getLocalizedUrl`과 `svelte-spa-router`의 `push`를 사용합니다.
 
@@ -508,7 +533,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // 로케일 정보 가져오기
 const { locale, availableLocales } = useLocale();
@@ -535,29 +560,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="국제화된 링크" isOptional={true}>
+<Step number={11} title="국제화된 링크" isOptional={true}>
 
 SEO를 위해 경로에 locale을 접두사로 붙이는 것이 권장됩니다 (예: `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // URL 접두사 도우미
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={10} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>
+<Step number={12} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>
 
 기존 codebase가 있다면 수천 개의 파일을 변환하는 것은 시간이 많이 걸릴 수 있습니다.
 

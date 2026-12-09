@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Astro + Svelte i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Astro mit Svelte-Islands einrichten: übersetzte Komponenten, lokalisierte Routen und hreflang, mit typisierten Inhalten pro Komponente."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Beispiele auf Svelte-5-Syntax aktualisiert und fehlerhafte Snippets korrigiert"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Verwendung der useIntlayer / useLocale Hooks von astro-intlayer in der Astro-Seite"
@@ -380,12 +383,13 @@ Erstellen Sie eine Island-Komponente, die Ihre Svelte-Anwendung umschließt. Sie
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -405,7 +409,7 @@ Erstellen Sie eine Island-Komponente, die Ihre Svelte-Anwendung umschließt. Sie
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -450,7 +454,7 @@ Die Funktionalität des Sprachumschalters ist direkt im Svelte-Island integriert
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -526,7 +530,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Inhalt Ihrer Komponenten extrahieren" isOptional={true}>
+<Step number={9} title="Inhalt Ihrer Komponenten extrahieren" isOptional={true}>
 
 Wenn Sie eine bestehende Codebasis haben, kann die Transformation von Tausenden von Dateien zeitaufwendig sein.
 

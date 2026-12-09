@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Astro + Svelte i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Astro dengan island Svelte: komponen terjemahan, rute terlokalisasi dan hreflang, dengan konten bertipe per komponen."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Memperbarui contoh ke sintaks Svelte 5 dan memperbaiki snippet yang rusak"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Penggunaan hook useIntlayer / useLocale dari astro-intlayer di halaman Astro"
@@ -380,12 +383,13 @@ Buat komponen island yang membungkus aplikasi Svelte Anda. Anda harus memanggil 
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -405,7 +409,7 @@ Buat komponen island yang membungkus aplikasi Svelte Anda. Anda harus memanggil 
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -450,7 +454,7 @@ Fungsionalitas peralihan bahasa terintegrasi langsung di dalam island Svelte (li
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -526,7 +530,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={1} title="Ekstrak konten komponen Anda" isOptional={true}>
+<Step number={9} title="Ekstrak konten komponen Anda" isOptional={true}>
 
 Jika Anda memiliki basis kode yang ada, mengubah ribuan file bisa memakan waktu lama.
 

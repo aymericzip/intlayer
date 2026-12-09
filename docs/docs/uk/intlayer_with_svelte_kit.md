@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "SvelteKit i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у SvelteKit: маршрутизація за локалями через hooks, перекладений контент у функціях load і компонентах, hreflang і sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Додано вкладки SvelteKit 3 / SvelteKit 2, приклади оновлено до синтаксису Svelte 5"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Оновлення використання API useIntlayer у Solid для прямого доступу до властивостей"
@@ -130,8 +133,7 @@ Intlayer оптимізовано для ідеальної роботи зі Sv
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -276,12 +278,13 @@ export default heroContent;
 
   // "hero-section" відповідає ключу, визначеному в кроці 4
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- Відобразити контент у простому вигляді -->
 <h1>{$content.title}</h1>
 <!-- Щоб зробити контент редагованим за допомогою редактора -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Щоб відобразити вміст як рядок -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -300,8 +303,7 @@ export default heroContent;
     ├── hooks.server.ts           # Керує маршрутизацією локалей
     ├── lib
     │   └── getLocale.ts          # Перевіряє локаль у заголовках та cookie
-    ├── params
-    │   └── locale.ts             # Визначає параметр локалі
+    ├── params.ts                 # Визначає параметр локалі (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Обгорнути в групу маршрутів для встановлення локалі
         │   ├── +layout.svelte    # Локальний layout для маршруту
@@ -411,10 +413,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 Якщо локаль не налаштована, ми хочемо повернути помилку 404. Щоб спростити це, ми можемо створити функцію `match`, яка перевіряє, чи є локаль валідною:
 
-```ts fileName="/src/params/locale.ts"import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Примітка:** Переконайтеся, що у вашому `src/app.d.ts` міститься визначення локалі:
 >
@@ -430,7 +453,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 Для файлу `+layout.svelte` ми можемо видалити все, залишивши лише статичний вміст, не пов'язаний із i18n:
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -468,7 +491,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -476,9 +499,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// Ініціалізує Intlayer з локаллю з маршруту
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// Синхронізує локаль під час переходу між локалями
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// Використовує словник вмісту layout
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -536,18 +561,19 @@ export const prerender = true;
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Допоміжна функція для додавання префікса локалі до URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
@@ -555,11 +581,12 @@ export const prerender = true;
 
 ```typescript
 import { goto } from "$app/navigation";
+import { get } from "svelte/store";
 import { getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 
 const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
+const localizedPath = getLocalizedUrl("/about", get(locale));
 goto(localizedPath); // Переходить на /en/about або /fr/about залежно від локалі
 ```
 
@@ -572,12 +599,12 @@ goto(localizedPath); // Переходить на /en/about або /fr/about з�
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -587,7 +614,7 @@ goto(localizedPath); // Переходить на /en/about або /fr/about з�
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // Встановить локаль у store та викличе onLocaleChange
@@ -650,6 +677,8 @@ export default defineConfig({
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -658,12 +687,12 @@ export default defineConfig({
   <h1>{$content.title}</h1>
 
   <!-- Відобразити вміст як компонент (вимагається редактором) -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 
 </Step>
-<Step number={1} title="Витягніть вміст ваших компонентів" isOptional={true}>
+<Step number={12} title="Витягніть вміст ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 

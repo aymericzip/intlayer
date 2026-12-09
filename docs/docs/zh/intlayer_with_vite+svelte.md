@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Svelte i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Svelte 应用中配置 Intlayer：通过 store 提供翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "将示例更新为 Svelte 5 语法并修复损坏的代码片段"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -297,15 +300,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- 以简单内容渲染内容 -->
 <h1>{$content.title}</h1>
 <!-- 使用编辑器渲染可编辑内容 -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- 以字符串形式渲染内容 -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -337,7 +339,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -348,26 +350,48 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="渲染Markdown">
+<Step number={7} title="渲染 Markdown 和 HTML" isOptional={true}>
 
-Intlayer支持在您的Svelte应用中直接渲染Markdown内容。默认情况下，Markdown被视为纯文本。要将Markdown转换为丰富的HTML，您可以集成`@humanspeak/svelte-markdown`或其他markdown解析器。
+Intlayer 支持在 Svelte 中渲染 Markdown 和 HTML 内容。
 
-> 要了解如何使用`intlayer`包声明markdown内容，请参阅[markdown文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)。
+默认情况下，Intlayer 将 Markdown 和 HTML 视为交互式组件或字符串。要在 Svelte 中渲染它们，请将节点赋值给一个 `$derived` 变量并以 `<Component />` 渲染，或对纯字符串使用 `{@html ...}`。
 
 ```svelte fileName="src/App.svelte"
 <script>
-  import { setIntlayerMarkdown } from "svelte-intlayer";
+  import { useIntlayer } from "svelte-intlayer";
 
-  setIntlayerMarkdown((markdown) =>
-   // 将 markdown 内容渲染为字符串
-   return markdown;
+  const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
   );
 </script>
 
-<h1>{$content.markdownContent}</h1>
+<!-- 将 Markdown 渲染为组件 -->
+<MyMarkdownContent />
+
+<!-- 渲染 HTML 内容 -->
+{@html $content.myHtmlContent.toString()}
+
+<!-- 使用自定义组件覆盖进行渲染 -->
+<MyStyledMarkdownContent />
 ```
 
-> 你也可以通过 `content.markdownContent.metadata.xxx` 属性访问你的 markdown front-matter 数据。
+> [!TIP]
+> 你也可以通过 `$content.markdownContent.metadata.xxx` 属性访问你的 markdown front-matter 数据。
 
 </Step>
 <Step number={8} title="设置 intlayer 编辑器 / CMS">
@@ -381,7 +405,7 @@ Intlayer支持在您的Svelte应用中直接渲染Markdown内容。默认情况�
 - [intlayer CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="为你的应用程序添加本地化路由">
+<Step number={9} title="为你的应用程序添加本地化路由">
 
 为了在你的 Svelte 应用程序中处理本地化路由，你可以使用 `svelte-spa-router`，并结合 Intlayer 的 `localeFlatMap` 来为每个语言环境生成路由。
 
@@ -455,9 +479,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -498,7 +522,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="当语言环境变化时更改 URL" isOptional={true}>
+<Step number={10} title="当语言环境变化时更改 URL" isOptional={true}>
 
 为了允许用户切换语言并相应地更新 URL，您可以创建一个 `LocaleSwitcher` 组件。该组件将使用来自 `intlayer` 的 `getLocalizedUrl` and 来自 `svelte-spa-router` 的 `push`。
 
@@ -508,7 +532,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // 获取语言环境信息
 const { locale, availableLocales } = useLocale();
@@ -535,29 +559,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="国际化链接" isOptional={true}>
+<Step number={11} title="国际化链接" isOptional={true}>
 
 为了利于 SEO，建议在路由前加上语言环境前缀（例如，`/about`，`/fr/about`）。
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // 辅助前缀 URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={10} title="提取组件内容" isOptional={true}>
+<Step number={12} title="提取组件内容" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 

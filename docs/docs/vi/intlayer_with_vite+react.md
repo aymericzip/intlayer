@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 10
 title: "Vite + React i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và React: nội dung có kiểu theo component, bộ chuyển ngôn ngữ, route bản địa hóa và bundle theo locale."
@@ -493,7 +493,7 @@ Ví dụ:
 Để thêm định tuyến theo ngôn ngữ vào ứng dụng của bạn, bạn có thể tạo một thành phần `LocaleRouter` bao bọc các tuyến đường của ứng dụng và xử lý định tuyến dựa trên ngôn ngữ. Dưới đây là ví dụ sử dụng [React Router](https://reactrouter.com/home):
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
-import { localeMap } from "intlayer"; // Các hàm tiện ích và kiểu từ 'intlayer'
+import { localeMap } from "intlayer"; // Các hàm tiện ích và kiểu from 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Kiểu React cho các functional component và props
 import { IntlayerProvider } from "react-intlayer"; // Provider cho ngữ cảnh quốc tế hóa
 import { BrowserRouter, Route, Routes } from "react-router-dom"; // Các thành phần Router để quản lý điều hướng

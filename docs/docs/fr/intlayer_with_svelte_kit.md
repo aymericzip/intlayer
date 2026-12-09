@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "SvelteKit i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans SvelteKit : routage par locale avec les hooks, contenu traduit dans les fonctions load et les composants, hreflang et sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Ajout d’onglets SvelteKit 3 / SvelteKit 2 et mise à jour des exemples vers la syntaxe Svelte 5"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Mettre à jour l'utilisation de l'API useIntlayer de Solid pour un accès direct aux propriétés"
@@ -130,8 +133,7 @@ Pour commencer, créez un nouveau projet SvelteKit. Voici la structure finale qu
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -275,12 +277,13 @@ pour accéder à sa valeur réactive (par exemple, `$content.title`).
 
   // "hero-section" correspond à la clé définie à l'Étape 4
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- Afficher le contenu comme contenu simple  -->
 <h1>{$content.title}</h1>
 <!-- Pour rendre le contenu éditable via l'éditeur -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Pour afficher le contenu en tant que chaîne -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -299,8 +302,7 @@ Les étapes suivantes montrent comment configurer un routage basé sur la locale
     ├── hooks.server.ts           # Gérer le routage des locales
     ├── lib
     │   └── getLocale.ts          # Vérifier la locale depuis l'en-tête, les cookies
-    ├── params
-    │   └── locale.ts             # Définir le paramètre locale
+    ├── params.ts                 # Définir le paramètre locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Encapsuler dans un groupe de routes pour définir la locale
         │   ├── +layout.svelte    # Mise en page locale pour la route
@@ -410,10 +412,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 Si la locale n'est pas configurée, nous souhaitons retourner une erreur 404. Pour faciliter cela, nous pouvons créer une fonction `match` pour vérifier si la locale est valide :
 
-```ts fileName="/src/params/locale.ts"import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Note :** Assurez-vous que votre fichier `src/app.d.ts` inclut la définition de la locale :
 >
@@ -429,7 +452,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 Pour le fichier `+layout.svelte`, nous pouvons tout supprimer afin de ne conserver que le contenu statique, non lié à l’i18n :
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -467,7 +490,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -475,9 +498,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// Initialiser Intlayer avec la locale provenant de la route
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// Garder la locale synchronisée lors de la navigation entre locales
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// Utiliser le dictionnaire de contenu du layout
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -535,18 +560,19 @@ Pour le SEO, il est recommandé de préfixer vos routes avec la locale (par exem
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Aide pour préfixer l'URL avec la locale courante
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
@@ -554,11 +580,12 @@ Si vous utilisez `goto` de SvelteKit, vous pouvez utiliser la même logique avec
 
 ```typescript
 import { goto } from "$app/navigation";
+import { get } from "svelte/store";
 import { getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 
 const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
+const localizedPath = getLocalizedUrl("/about", get(locale));
 goto(localizedPath); // Navigue vers /en/about ou /fr/about selon la locale
 ```
 
@@ -571,12 +598,12 @@ Pour permettre aux utilisateurs de changer de langue, mettez à jour l’URL.
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -586,7 +613,7 @@ Pour permettre aux utilisateurs de changer de langue, mettez à jour l’URL.
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // Va définir la locale dans le store et déclencher onLocaleChange
@@ -649,6 +676,8 @@ Pour pouvoir visualiser le sélecteur de l'éditeur intlayer, vous devrez utilis
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -657,7 +686,7 @@ Pour pouvoir visualiser le sélecteur de l'éditeur intlayer, vous devrez utilis
   <h1>{$content.title}</h1>
 
   <!-- Rendre le contenu comme un composant (requis par l'éditeur) -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 

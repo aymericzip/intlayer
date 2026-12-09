@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Angular 22 i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite वाले Angular 22 में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, हर भाषा के लिए अलग बिल्ड के बिना लोकेल बदलना, और SEO।"
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Angular builder के संस्करण को Angular के major संस्करण पर पिन किया गया"
   - version: 8.9.0
     date: 2026-05-04
     changes: "प्रत्यक्ष संपत्ति पहुँच के लिए Solid useIntlayer API के उपयोग को अपडेट किया गया"
@@ -145,22 +148,22 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
+npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
+pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
+yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
+bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**

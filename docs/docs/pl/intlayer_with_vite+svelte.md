@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Svelte i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w aplikacji Vite i Svelte: przetłumaczona treść przez stores, przełącznik języka, zlokalizowane trasy i typowane słowniki."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Aktualizacja przykładów do składni Svelte 5 i poprawka niedziałających snippetów"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aktualizacja użycia API useIntlayer w Solid do bezpośredniego dostępu do właściwości"
@@ -298,15 +301,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- Renderuj zawartość jako prostą zawartość  -->
 <h1>{$content.title}</h1>
 <!-- Aby renderować zawartość edytowalną za pomocą edytora -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Aby renderować zawartość jako ciąg znaków -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -338,7 +340,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -349,26 +351,48 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="Renderowanie Markdown" isOptional={true}>
+<Step number={7} title="Renderowanie Markdown i HTML" isOptional={true}>
 
-Intlayer obsługuje renderowanie zawartości Markdown bezpośrednio w Twojej aplikacji Svelte. Domyślnie Markdown jest traktowany jako zwykły tekst. Aby przekształcić Markdown w bogaty HTML, możesz zintegrować `@humanspeak/svelte-markdown` lub inny parser markdown.
+Intlayer obsługuje renderowanie treści Markdown i HTML w Svelte.
 
-> Aby zobaczyć, jak deklarować zawartość markdown za pomocą pakietu `intlayer`, zobacz [dokumentację markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/markdown.md).
+Domyślnie Intlayer traktuje Markdown i HTML jako interaktywne komponenty lub stringi. Aby wyrenderować je w Svelte, przypisz węzeł do zmiennej `$derived` i wyrenderuj go jako `<Component />` albo użyj `{@html ...}` dla zwykłych stringów.
 
 ```svelte fileName="src/App.svelte"
 <script>
-  import { setIntlayerMarkdown } from "svelte-intlayer";
+  import { useIntlayer } from "svelte-intlayer";
 
-  setIntlayerMarkdown((markdown) =>
-   // renderuj zawartość markdown jako ciąg znaków
-   return markdown;
+  const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
   );
 </script>
 
-<h1>{$content.markdownContent}</h1>
+<!-- Renderowanie Markdown jako komponentu -->
+<MyMarkdownContent />
+
+<!-- Renderowanie treści HTML -->
+{@html $content.myHtmlContent.toString()}
+
+<!-- Renderowanie z własnymi komponentami -->
+<MyStyledMarkdownContent />
 ```
 
-> Możesz również uzyskać dostęp do danych front-matter swojego markdowna, używając właściwości `content.markdownContent.metadata.xxx`.
+> [!TIP]
+> Możesz również uzyskać dostęp do danych front-matter swojego markdowna, używając właściwości `$content.markdownContent.metadata.xxx`.
 
 </Step>
 <Step number={8} title="Konfiguracja edytora / CMS intlayer" isOptional={true}>
@@ -382,7 +406,7 @@ Aby skonfigurować CMS intlayer, musisz postępować zgodnie z [dokumentacją CM
 - [dokumentacją CMS intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="Dodaj lokalizowane routingi do swojej aplikacji" isOptional={true}>
+<Step number={9} title="Dodaj lokalizowane routingi do swojej aplikacji" isOptional={true}>
 
 Aby obsłużyć lokalizowane routingi w swojej aplikacji Svelte, możesz użyć `svelte-spa-router` wraz z `localeFlatMap` z Intlayer do generowania tras dla każdej lokalizacji.
 
@@ -456,9 +480,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -485,13 +509,21 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { intlayer } from "vite-intlayer";
 
-  plugins: [intlayerProxy(), // should be placed first
- svelte(), intlayer()],
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    svelte(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
 });
 ```
 
 </Step>
-<Step number={8} title="Zmiana URL po zmianie lokalizacji" isOptional={true}>
+<Step number={10} title="Zmiana URL po zmianie lokalizacji" isOptional={true}>
 
 Aby umożliwić użytkownikom zmianę języka i odpowiednią aktualizację URL, możesz stworzyć komponent `LocaleSwitcher`. Komponent ten będzie korzystał z `getLocalizedUrl` z pakietu `intlayer` oraz `push` z `svelte-spa-router`.
 
@@ -501,7 +533,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // Pobierz informacje o lokalizacji
 const { locale, availableLocales } = useLocale();
@@ -528,29 +560,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
+<Step number={11} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
 Ze względów SEO zaleca się poprzedzanie tras ustawieniem języka (np. `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Pomocnik do prefiksowania URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={10} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
+<Step number={12} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
 Jeśli masz istniejącą bazę kodu, transformacja tysięcy plików może być czasochłonna.
 

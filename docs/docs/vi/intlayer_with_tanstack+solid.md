@@ -312,15 +312,12 @@ export default config;
 
 Thêm plugin intlayer vào cấu hình của bạn:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript fileName="vite.config.ts"
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "@solidjs/vite-plugin";
+import solidPlugin from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 
 export default defineConfig({
   plugins: [
@@ -340,38 +337,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript fileName="vite.config.ts"
-import { intlayer } from "vite-intlayer";
-import { defineConfig } from "vite";
-import { devtools } from "@tanstack/devtools-vite";
-import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "vite-plugin-solid";
-
-export default defineConfig({
-  plugins: [
-    devtools(),
-    tanstackStart({
-      router: {
-        routeFileIgnorePattern:
-          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
-      },
-    }),
-    solidPlugin({ ssr: true }),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 > Plugin Vite `intlayer()` được sử dụng để tích hợp Intlayer với Vite. Nó đảm bảo việc xây dựng các tệp khai báo nội dung và theo dõi chúng trong chế độ phát triển. Nó định nghĩa các biến môi trường Intlayer trong ứng dụng Vite. Ngoài ra, nó cung cấp các alias để giảm chi phí hiệu năng.
 
@@ -557,14 +522,11 @@ export default appContent;
 
 Tạo một component `LocalizedLink` để điều hướng theo ngôn ngữ:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/LocalizedLink.tsx"
 import { Link, type LinkProps } from "@tanstack/solid-router";
 import { getPrefix } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 
 export const LOCALE_ROUTE = "{-$locale}" as const;
 
@@ -655,108 +617,6 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
   );
 };
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
-import { useLocale } from "solid-intlayer";
-import type { JSX } from "solid-js";
-
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
-};
-
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: MouseEvent): boolean =>
-  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
-
-export const LocalizedLink = (props: LocalizedLinkProps) => {
-  const { locale } = useLocale();
-
-  return (
-    <Link
-      {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale()).localePrefix
-        ) as LinkProps["params"]
-      }
-      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
-    />
-  );
-};
-```
-
-</Tab>
-</Tabs>
 
 Component này phục vụ ba mục đích:
 
@@ -911,12 +771,9 @@ Bạn cũng có thể sử dụng `intlayerProxy` để thêm điều hướng p
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
@@ -939,38 +796,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript fileName="vite.config.ts"
-import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "vite-plugin-solid";
-import { nitro } from "nitro/vite";
-import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
-
-export default defineConfig({
-  plugins: [
-    nitro(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-    tanstackStart({
-      router: {
-        routeFileIgnorePattern:
-          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
-      },
-    }),
-    solid(),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={13} title="Đa ngôn ngữ hóa Metadata của bạn">
@@ -1482,14 +1307,11 @@ Intlayer sử dụng module augmentation để tận dụng các lợi ích củ
 
 Đảm bảo cấu hình TypeScript của bạn bao gồm các kiểu dữ liệu được tạo tự động:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   compilerOptions: {
     jsx: "preserve",
-    jsxImportSource: "@solidjs/web",
+    jsxImportSource: "@solidjs/web", // Solid 1: solid-js
   },
   // ... các thiết lập hiện tại của bạn
   include: [
@@ -1498,26 +1320,6 @@ Intlayer sử dụng module augmentation để tận dụng các lợi ích củ
   ],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  compilerOptions: {
-    jsx: "preserve",
-    jsxImportSource: "solid-js",
-  },
-  // ... các thiết lập hiện tại của bạn
-  include: [
-    // ... các include hiện tại của bạn
-    ".intlayer/**/*.ts", // Bao gồm các kiểu dữ liệu được tạo tự động
-  ],
-}
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 

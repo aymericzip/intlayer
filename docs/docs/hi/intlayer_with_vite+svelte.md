@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Svelte i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Svelte ऐप में Intlayer सेट करें: store से अनुवादित कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और टाइप्ड डिक्शनरी।"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "उदाहरणों को Svelte 5 सिंटैक्स में अपडेट किया गया और टूटे हुए snippets ठीक किए गए"
   - version: 8.9.0
     date: 2026-05-04
     changes: "सॉलिड useIntlayer API उपयोग को सीधे प्रॉपर्टी एक्सेस में अपडेट करें"
@@ -298,15 +301,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- सामग्री को सरल सामग्री के रूप में रेंडर करें -->
 <h1>{$content.title}</h1>
 <!-- संपादक का उपयोग करके सामग्री को संपादन योग्य रूप में रेंडर करने के लिए -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- सामग्री को स्ट्रिंग के रूप में रेंडर करने के लिए -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -338,7 +340,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -349,40 +351,44 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="मार्कडाउन रेंडर करें" isOptional={true}>
+<Step number={7} title="Markdown और HTML रेंडर करें" isOptional={true}>
 
 Intlayer Svelte में Markdown और HTML सामग्री को रेंडर करने का समर्थन करता है।
 
-Intlayer सीधे आपके Svelte एप्लिकेशन में Markdown सामग्री को रेंडर करने का समर्थन करता है। डिफ़ॉल्ट रूप से, Markdown को सादा टेक्स्ट के रूप में माना जाता है। Markdown को समृद्ध HTML में बदलने के लिए, आप `@humanspeak/svelte-markdown` या किसी अन्य markdown पार्सर को एकीकृत कर सकते हैं।
+डिफ़ॉल्ट रूप से, Intlayer Markdown और HTML को इंटरैक्टिव components या strings के रूप में मानता है। उन्हें Svelte में रेंडर करने के लिए, node को एक `$derived` variable में assign करें और उसे `<Component />` के रूप में रेंडर करें, या साधारण strings के लिए `{@html ...}` का उपयोग करें।
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
+  );
 </script>
 
 <!-- Markdown को एक Component के रूप में रेंडर करें -->
-{@const MyMarkdownContent = $content.myMarkdownContent}<MyMarkdownContent />
+<MyMarkdownContent />
 
 <!-- HTML Content को रेंडर करें -->
 {@html $content.myHtmlContent.toString()}
 
 <!-- कस्टम component overrides के साथ रेंडर करें -->
-{@const MyMarkdownContent = $content.myMarkdownContent.use({
-    h1: (props) => {
-      const h1 = document.createElement('h1');
-      h1.style.color = 'red';
-      h1.textContent = props.children;
-      return h1;
-    },
-    MyCustomComponent: () => {
-       const div = document.createElement('div');
-       div.textContent = 'Custom Logic';
-       return div;
-    }
-  })}
-<MyMarkdownContent />
+<MyStyledMarkdownContent />
 ```
 
 > [!TIP]
@@ -400,7 +406,7 @@ intlayer CMS सेट करने के लिए, आपको [intlayer CMS
 - [intlayer CMS दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="अपनी एप्लिकेशन में स्थानीयकृत रूटिंग जोड़ें" isOptional={true}>
+<Step number={9} title="अपनी एप्लिकेशन में स्थानीयकृत रूटिंग जोड़ें" isOptional={true}>
 
 अपनी Svelte एप्लिकेशन में स्थानीयकृत रूटिंग को संभालने के लिए, आप `svelte-spa-router` का उपयोग Intlayer के `localeFlatMap` के साथ कर सकते हैं ताकि प्रत्येक लोकल के लिए रूट्स जनरेट किए जा सकें।
 
@@ -474,9 +480,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -503,13 +509,21 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { intlayer } from "vite-intlayer";
 
-  plugins: [intlayerProxy(), // should be placed first
- svelte(), intlayer()],
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [
+    svelte(),
+    intlayer({
+      proxy: {
+        ignore: (req) => req.url?.startsWith("/api"),
+      },
+    }),
+  ],
 });
 ```
 
 </Step>
-<Step number={8} title="जब locale बदलता है तो URL बदलें" isOptional={true}>
+<Step number={10} title="जब locale बदलता है तो URL बदलें" isOptional={true}>
 
 उपयोगकर्ताओं को भाषाएँ बदलने और URL को उसके अनुसार अपडेट करने की अनुमति देने के लिए, आप एक `LocaleSwitcher` कॉम्पोनेंट बना सकते हैं। यह कॉम्पोनेंट `intlayer` से `getLocalizedUrl` और `svelte-spa-router` से `push` का उपयोग करेगा।
 
@@ -519,7 +533,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // locale जानकारी प्राप्त करें
 const { locale, availableLocales } = useLocale();
@@ -546,29 +560,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="अंतर्राष्ट्रीयकृत लिंक" isOptional={true}>
+<Step number={11} title="अंतर्राष्ट्रीयकृत लिंक" isOptional={true}>
 
 SEO के लिए, यह अनुशंसित है कि आप अपने routes को locale के साथ prefix करें (उदाहरण के लिए, `/about`, `/fr/about`)।
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // URL को प्रीफिक्स करने के लिए हेल्पर
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={1} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
+<Step number={12} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
 यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
 

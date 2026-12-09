@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 9
 title: "Vite + Svelte i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Svelte: nội dung dịch qua store, bộ chuyển ngôn ngữ, route bản địa hóa và từ điển có kiểu."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Cập nhật ví dụ sang cú pháp Svelte 5 và sửa các snippet bị lỗi"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -297,15 +300,14 @@ export default appContent;
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- Hiển thị nội dung như nội dung đơn giản -->
 <h1>{$content.title}</h1>
 <!-- Để hiển thị nội dung có thể chỉnh sửa bằng trình soạn thảo -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Để hiển thị nội dung dưới dạng chuỗi -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -339,7 +341,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -350,26 +352,48 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="Hiển thị Markdown" isOptional={true}>
+<Step number={7} title="Hiển thị Markdown và HTML" isOptional={true}>
 
-Intlayer hỗ trợ hiển thị nội dung Markdown trực tiếp trong ứng dụng Svelte của bạn. Theo mặc định, Markdown được xử lý như văn bản thuần túy. Để chuyển đổi Markdown thành HTML phong phú, bạn có thể tích hợp `@humanspeak/svelte-markdown` hoặc một trình phân tích markdown khác.
+Intlayer hỗ trợ hiển thị nội dung Markdown và HTML trong Svelte.
 
-> Để xem cách khai báo nội dung markdown sử dụng gói `intlayer`, xem tài liệu [markdown doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md).
+Theo mặc định, Intlayer xử lý Markdown và HTML như các component tương tác hoặc string. Để hiển thị chúng trong Svelte, hãy gán node vào một biến `$derived` và render nó dưới dạng `<Component />`, hoặc dùng `{@html ...}` cho string thuần.
 
 ```svelte fileName="src/App.svelte"
 <script>
-  import { setIntlayerMarkdown } from "svelte-intlayer";
+  import { useIntlayer } from "svelte-intlayer";
 
-  setIntlayerMarkdown((markdown) =>
-   // hiển thị nội dung markdown dưới dạng chuỗi
-   return markdown;
+  const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
   );
 </script>
 
-<h1>{$content.markdownContent}</h1>
+<!-- Hiển thị Markdown dưới dạng component -->
+<MyMarkdownContent />
+
+<!-- Hiển thị nội dung HTML -->
+{@html $content.myHtmlContent.toString()}
+
+<!-- Hiển thị với các component tùy chỉnh -->
+<MyStyledMarkdownContent />
 ```
 
-> Bạn cũng có thể truy cập dữ liệu front-matter của markdown bằng cách sử dụng thuộc tính `content.markdownContent.metadata.xxx`.
+> [!TIP]
+> Bạn cũng có thể truy cập dữ liệu front-matter của markdown bằng cách sử dụng thuộc tính `$content.markdownContent.metadata.xxx`.
 
 </Step>
 <Step number={8} title="Thiết lập trình chỉnh sửa intlayer / CMS" isOptional={true}>
@@ -383,7 +407,7 @@ Intlayer hỗ trợ hiển thị nội dung Markdown trực tiếp trong ứng d
 - [tài liệu CMS intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="Thêm định tuyến có bản địa hóa vào ứng dụng của bạn" isOptional={true}>
+<Step number={9} title="Thêm định tuyến có bản địa hóa vào ứng dụng của bạn" isOptional={true}>
 
 Để xử lý định tuyến có bản địa hóa trong ứng dụng Svelte của bạn, bạn có thể sử dụng `svelte-spa-router` cùng với `localeFlatMap` của Intlayer để tạo các tuyến đường cho từng ngôn ngữ.
 
@@ -455,11 +479,11 @@ Cuối cùng, cập nhật `App.svelte` của bạn để nhận prop `locale` v
 import type { Locale } from 'intlayer';
 import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
-import LocaleSwitcher từ './lib/LocaleSwitcher.svelte';
+import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -500,7 +524,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Thay đổi URL khi thay đổi ngôn ngữ" isOptional={true}>
+<Step number={10} title="Thay đổi URL khi thay đổi ngôn ngữ" isOptional={true}>
 
 Để cho phép người dùng chuyển đổi ngôn ngữ và cập nhật URL tương ứng, bạn có thể tạo một component `LocaleSwitcher`. Component này sẽ sử dụng `getLocalizedUrl` từ `intlayer` và `push` từ `svelte-spa-router`.
 
@@ -510,7 +534,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // Lấy thông tin ngôn ngữ
 const { locale, availableLocales } = useLocale();
@@ -537,29 +561,30 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="Các Liên Kết Quốc Tế Hóa" isOptional={true}>
+<Step number={11} title="Các Liên Kết Quốc Tế Hóa" isOptional={true}>
 
 Để tối ưu SEO, nên thêm tiền tố locale vào các routes của bạn (ví dụ: `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { getLocalizedUrl } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Trợ giúp để thêm tiền tố URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(getLocalizedUrl(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
 </Step>
-<Step number={1} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
+<Step number={12} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
 
 Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
 

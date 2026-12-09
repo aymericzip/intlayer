@@ -683,12 +683,9 @@ Song song đó, bạn cũng có thể sử dụng `intlayerProxy` để thêm đ
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -703,30 +700,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript {3,7} fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
-import { intlayer } from "vite-intlayer";
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [
-    solid(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={11} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
@@ -924,36 +897,16 @@ Chỉnh lệnh nếu dùng pnpm hoặc yarn. Có thể gọi từ CI hoặc bư�
 
 Đảm bảo cấu hình TypeScript của bạn bao gồm các kiểu được tự động tạo.
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  "compilerOptions": {
-    // ...
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-  },
-  "include": ["src", ".intlayer/**/*.ts"],
-}
-```
-
-</Tab>
-</Tabs>
 
 ### Cấu hình Git
 

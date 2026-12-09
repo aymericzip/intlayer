@@ -313,15 +313,12 @@ export default config;
 
 Vite 구성에 intlayer 플러그인을 추가합니다.
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript fileName="vite.config.ts"
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "@solidjs/vite-plugin";
+import solidPlugin from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 
 export default defineConfig({
   plugins: [
@@ -341,38 +338,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript fileName="vite.config.ts"
-import { intlayer } from "vite-intlayer";
-import { defineConfig } from "vite";
-import { devtools } from "@tanstack/devtools-vite";
-import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "vite-plugin-solid";
-
-export default defineConfig({
-  plugins: [
-    devtools(),
-    tanstackStart({
-      router: {
-        routeFileIgnorePattern:
-          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
-      },
-    }),
-    solidPlugin({ ssr: true }),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 > `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하는 데 사용됩니다. 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. Vite 애플리케이션 내에 Intlayer 환경 변수를 정의합니다. 또한 성능 최적화를 위한 별칭(alias)을 제공합니다.
 
@@ -558,14 +523,11 @@ export default appContent;
 
 로케일 인식 내비게이션을 위해 `LocalizedLink` 컴포넌트를 만듭니다.
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```tsx fileName="src/components/LocalizedLink.tsx"
 import { Link, type LinkProps } from "@tanstack/solid-router";
 import { getPrefix } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 
 export const LOCALE_ROUTE = "{-$locale}" as const;
 
@@ -656,108 +618,6 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
   );
 };
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
-import { useLocale } from "solid-intlayer";
-import type { JSX } from "solid-js";
-
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
-};
-
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: MouseEvent): boolean =>
-  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
-
-export const LocalizedLink = (props: LocalizedLinkProps) => {
-  const { locale } = useLocale();
-
-  return (
-    <Link
-      {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale()).localePrefix
-        ) as LinkProps["params"]
-      }
-      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
-    />
-  );
-};
-```
-
-</Tab>
-</Tabs>
 
 이 컴포넌트는 세 가지 목적을 가집니다.
 
@@ -912,12 +772,9 @@ const RootComponent: ParentComponent = (props) => {
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
@@ -940,38 +797,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript fileName="vite.config.ts"
-import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "vite-plugin-solid";
-import { nitro } from "nitro/vite";
-import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
-
-export default defineConfig({
-  plugins: [
-    nitro(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-    tanstackStart({
-      router: {
-        routeFileIgnorePattern:
-          ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
-      },
-    }),
-    solid(),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={12} title="메타데이터 국제화 (선택 사항)" isOptional={true}>
@@ -1483,14 +1308,11 @@ TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하
 
 TypeScript 설정에 자동 생성된 타입이 포함되어 있는지 확인하세요:
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   compilerOptions: {
     jsx: "preserve",
-    jsxImportSource: "@solidjs/web",
+    jsxImportSource: "@solidjs/web", // Solid 1: solid-js
   },
   // ... 기존 구성
   include: [
@@ -1499,26 +1321,6 @@ TypeScript 설정에 자동 생성된 타입이 포함되어 있는지 확인하
   ],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  compilerOptions: {
-    jsx: "preserve",
-    jsxImportSource: "solid-js",
-  },
-  // ... 기존 구성
-  include: [
-    // ... 기존 include
-    ".intlayer/**/*.ts", // 자동 생성된 타입 포함
-  ],
-}
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 

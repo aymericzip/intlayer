@@ -683,12 +683,9 @@ Em paralelo, você também pode usar o `intlayerProxy` para adicionar roteamento
 
 - [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md)
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -703,30 +700,6 @@ export default defineConfig({
   ],
 });
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```typescript {3,7} fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
-import { intlayer } from "vite-intlayer";
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [
-    solid(),
-    intlayer({
-      proxy: {
-        ignore: (req) => req.url?.startsWith("/api"),
-      },
-    }),
-  ],
-});
-```
-
-</Tab>
-</Tabs>
 
 </Step>
 <Step number={11} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
@@ -924,36 +897,16 @@ Ajuste os comandos se usar pnpm ou yarn. Também pode invocar o script a partir 
 
 Certifique-se de que a sua configuração TypeScript inclui os tipos autogerados.
 
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
     // ...
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
 ```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```json5 fileName="tsconfig.json"
-{
-  "compilerOptions": {
-    // ...
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-  },
-  "include": ["src", ".intlayer/**/*.ts"],
-}
-```
-
-</Tab>
-</Tabs>
 
 ### Configuração do Git
 
