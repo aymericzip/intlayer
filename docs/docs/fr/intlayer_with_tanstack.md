@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-17
+updatedAt: 2026-12-09
 priority: 10
 title: "TanStack Start i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans TanStack Start : paramètre de locale dans les routes, contenu traduit compatible SSR, métadonnées head localisées, hreflang et sitemap."
@@ -148,15 +148,12 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 
 Voir le [Modèle d'Application](https://github.com/aymericzip/intlayer-tanstack-start-template) sur GitHub.
 
+Partez d'une application TanStack Start existante, ou créez-en une avec le [guide de démarrage de TanStack Start](https://tanstack.com/start/latest/docs/framework/react/quick-start).
+
 <Steps>
-<Step number={1} title="Créer le projet">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Commencez par créer un nouveau projet TanStack Start en suivant le guide [Démarrer un nouveau projet](https://tanstack.com/start/latest/docs/framework/react/quick-start) sur le site de TanStack Start.
-
-</Step>
-<Step number={2} title="Installer les paquets Intlayer">
-
-Installez les paquets nécessaires en utilisant votre gestionnaire de paquets préféré :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -174,9 +171,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute le plugin `intlayer()` à `vite.config.ts` et empêche TanStack Router de traiter les fichiers `.content` comme des routes
+- enveloppe le document racine avec `IntlayerProvider`, en déplaçant vos routes sous `{-$locale}` lorsque la locale fait partie de l'URL
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -1418,7 +1435,7 @@ Non. `routing.mode` contrôle le schéma d'URL : `"prefix-no-default"` (la valeu
 </Question>
 <Question title="Comment construire un sélecteur de langue qui conserve la route courante ?">
 
-Utilisez `useLocale` avec le composant de lien localisé décrit à l'étape 10. `useLocale` expose la locale active, les locales disponibles et un setter qui persiste le choix, tandis que `getLocalizedUrl` réécrit le chemin actuel dans la langue cible afin que l'utilisateur reste sur la même page au lieu d'atterrir sur la page d'accueil.
+Utilisez `useLocale` avec le composant de lien localisé décrit à l'étape 8. `useLocale` expose la locale active, les locales disponibles et un setter qui persiste le choix, tandis que `getLocalizedUrl` réécrit le chemin actuel dans la langue cible afin que l'utilisateur reste sur la même page au lieu d'atterrir sur la page d'accueil.
 
 </Question>
 <Question title="Comment gérer les pages 404 sur les routes localisées ?">

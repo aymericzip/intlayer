@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Lynx ve React mobil uygulamasında Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama ve dil seçici."
@@ -94,9 +94,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Lynx projenizden aşağıdaki paketleri yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2. ve 3. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 4. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   Intlayer'ı Lynx paketleyici ile entegre etmek için eklentiyi sağlayan Lynx entegrasyonu.
 
 </Step>
-<Step number={2} title="Intlayer Yapılandırması Oluşturun">
+<Step number={3} title="Intlayer Yapılandırması Oluşturun">
 
 Proje kökünüzde (veya uygun herhangi bir yerde) bir **Intlayer yapılandırma** dosyası oluşturun. Şöyle görünebilir:
 
@@ -176,7 +194,7 @@ Bu yapılandırma içinde şunları yapabilirsiniz:
 - Daha fazla bilgi için [Intlayer yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 </Step>
-<Step number={3} title="Lynx Paketleyiciye Intlayer Eklentisini Ekleyin">
+<Step number={4} title="Lynx Paketleyiciye Intlayer Eklentisini Ekleyin">
 
 Lynx ile Intlayer kullanmak için `lynx.config.ts` dosyanıza eklentiyi eklemeniz gerekir:
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Intlayer Sağlayıcısını Ekleyin">
+<Step number={5} title="Intlayer Sağlayıcısını Ekleyin">
 
 Kullanıcı dilini uygulamanız genelinde senkronize tutmak için kök bileşeninizi `react-intlayer`'dan `IntlayerProvider` bileşeniyle sarmalamanız gerekir.
 
@@ -220,7 +238,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="İçeriğinizi Bildirin">
+<Step number={6} title="İçeriğinizi Bildirin">
 
 Projenizde herhangi bir yerde **içerik bildirim** dosyaları oluşturun (genellikle `src/` içinde), Intlayer'ın desteklediği uzantı formatlarından herhangi birini kullanarak:
 
@@ -328,7 +346,7 @@ export default appContent;
 - [Intlayer'ın içerik dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Bileşenlerinizde Intlayer'ı Kullanın">
+<Step number={7} title="Bileşenlerinizde Intlayer'ı Kullanın">
 
 Yerelleştirilmiş içeriği almak için alt bileşenlerde `useIntlayer` hook'unu kullanın.
 
@@ -386,7 +404,7 @@ export const App = () => {
 > `content.someKey`'i dize tabanlı prop'larda kullanırken (örneğin, bir düğmenin `title`ı veya `Text` bileşeninin `children`ı), gerçek dizeyi almak için **çağrı `content.someKey.value`** yapın.
 
 </Step>
-<Step number={7} title="Uygulama Yerel Ayarını Değiştirin">
+<Step number={8} title="Uygulama Yerel Ayarını Değiştirin">
 
 Bileşenleriniz içinden yerel ayarları değiştirmek için `useLocale` hook'unun `setLocale` metodunu kullanabilirsiniz:
 

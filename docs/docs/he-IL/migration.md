@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "מעבר ל-Intlayer מ-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n ועוד"
 description: "העבירו אפליקציה קיימת ל-Intlayer בלי לשכתב את קריאות התרגום. ה-compat adapters שומרים על ה-API של i18next, ‏react-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n, ‏svelte-i18n ו-ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "תיאור של מה ש-`intlayer init` מגדירה"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## התחלה מהירה
 
-לא משנה באיזו ספרייה אתם משתמשים, הצעד הראשון זהה. `intlayer init` מזהה את ספריית ה-i18n הנוכחית ומתקין את ה-adapter המתאים:
+לא משנה באיזו ספרייה אתם משתמשים, השלב הראשון זהה. `intlayer init` מזהה את ספריית ה-i18n הנוכחית שלכם, מתקינה את ה-adapter ואת פלאגין הסנכרון המתאימים, יוצרת `intlayer.config.ts` שמצביע על קובצי ההודעות הקיימים ומוסיפה את פלאגין ה-adapter לתצורת ה-bundler. הקומפוננטות, ה-routes וה-providers שלכם נשארים כמו שהם:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-לאחר מכן עקבו אחר מדריך המעבר של הספרייה שלכם למעלה.
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+לאחר מכן עקבו אחרי מדריך המיגרציה של הספרייה שלכם למעלה כדי לבדוק את התוצאה. לכל האפשרויות, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
 ## מתחילים מאפס?
 

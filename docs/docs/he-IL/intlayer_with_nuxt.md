@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Nuxt: תוכן מוקלד לפי רכיב, ניתוב וזיהוי שפות, מטא SEO מותאם אישית ומפת אתר רב-לשונית."
@@ -129,9 +129,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Nuxt על ידי א�
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-nuxt-4-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקן את החבילות הדרושות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -149,9 +149,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את המודול `nuxt-intlayer` ל-`nuxt.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -184,7 +203,7 @@ bun add --dev nuxt-intlayer
   מודול ה-Nuxt המשלב את Intlayer באפליקציות Nuxt. הוא מספק הגדרה אוטומטית, middleware לזיהוי שפה, ניהול עוגיות והפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלך">
+<Step number={3} title="הגדרת הפרויקט שלך">
 
 ### ארכיטקטורה
 
@@ -239,7 +258,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת ה-Nuxt שלך">
+<Step number={4} title="שילוב Intlayer בתצורת ה-Nuxt שלך">
 
 הוסף את מודול ה-intlayer לתצורת ה-Nuxt שלך:
 
@@ -255,7 +274,7 @@ export default defineNuxtConfig({
 > המודול `nuxt-intlayer` מטפל אוטומטית בשילוב Intlayer עם Nuxt. הוא מגדיר את בניית הצהרות התוכן, מנטר קבצים במצב פיתוח, מספק middleware לזיהוי שפה ומנהל ניתוב מותאם לשפות.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלך">
+<Step number={5} title="הצהרה על התוכן שלך">
 
 צור ונהל את הצהרות התוכן שלך כדי לאחסן תרגומים:
 
@@ -296,7 +315,7 @@ export default content;
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלך">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלך">
 
 גש למילוני התוכן שלך ברחבי אפליקציית ה-Nuxt שלך באמצעות ה-composable של `useIntlayer`:
 
@@ -366,7 +385,7 @@ Intlayer מציע ממשקי API שונים לגישה לתוכן שלך:
   - או השתמש ב-`const { myContent } = useIntlayer("myContent");` ו-`{{ myContent}}` / `<myContent/>` כדי לפרק את התוכן.
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלך" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלך" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלך, תוכל להשתמש בפונקציה `setLocale` המסופקת על ידי ה-composable `useLocale`. פונקציה זו מאפשרת לך להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -411,7 +430,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 ```
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
+<Step number={8} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
 
 Nuxt מטפל אוטומטית בניתוב מותאם לשפות בעת שימוש במודול `nuxt-intlayer`. הדבר יוצר נתיבים עבור כל שפה באופן אוטומטי בהתבסס על מבנה ספריית ה-pages שלך.
 
@@ -486,7 +505,7 @@ useHead({
 - הפניית משתמשים לכתובת ה-URL המותאמת לשפה המתאימה
 
 </Step>
-<Step number={8} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
+<Step number={9} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
 
 כדי להבטיח שהניווט באפליקציה שלך יכבד את השפה הנוכחית, תוכל ליצור רכיב `Links` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות, דבר החיוני עבור **SEO וגילוי דפים**.
 
@@ -555,7 +574,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - היסטוריית הדפדפן תפעל כהלכה עם כתובות URL בעלות קידומת שפה
 
 </Step>
-<Step number={9} title="טיפול במטא-נתונים וב-SEO" isOptional={true}>
+<Step number={10} title="טיפול במטא-נתונים וב-SEO" isOptional={true}>
 
 Nuxt מספק יכולות SEO מצוינות באמצעות ה-composable של `useHead` (מיובא אוטומטית). תוכל להשתמש ב-Intlayer לטיפול במטא-נתונים מותאמים לשפה באמצעות הגישה דרך `.raw` או `.value` כדי לקבל את ערך המחרוזת הפרימיטיבי:
 
@@ -810,12 +829,12 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </Question>
 <Question title="כיצד אני מטפל במטא-נתונים של SEO ובתגיות hreflang ב-Nuxt?">
 
-שלב 9 במדריך זה מכסה זאת. מטא-נתונים מותאמים אישית של `useHead` מגיעים מהמילונים שלך, ו-`getMultilingualUrls` בונה את החלופות של `hreflang` עבור כל שפה מוצהרת, כולל `x-default`, שזהו גם מה שמזין מפת אתר מותאמת לשפות.
+שלב 10 במדריך זה מכסה זאת. מטא-נתונים מותאמים אישית של `useHead` מגיעים מהמילונים שלך, ו-`getMultilingualUrls` בונה את החלופות של `hreflang` עבור כל שפה מוצהרת, כולל `x-default`, שזהו גם מה שמזין מפת אתר מותאמת לשפות.
 
 </Question>
 <Question title="כיצד אני בונה בורר שפות ששומר על הדף הנוכחי?">
 
-השתמש ב-`useLocale` עבור השפה הפעילה והשפות הזמינות, וברכיב הקישור המותאם משלב 8 כדי שהניווט יישאר בשפה הנוכחית. `getLocalizedUrl` משכתב את הנתיב הנוכחי לשפת היעד, כך שהחלפת שפה שומרת את הקורא באותו הנתיב.
+השתמש ב-`useLocale` עבור השפה הפעילה והשפות הזמינות, וברכיב הקישור המותאם משלב 9 כדי שהניווט יישאר בשפה הנוכחית. `getLocalizedUrl` משכתב את הנתיב הנוכחי לשפת היעד, כך שהחלפת שפה שומרת את הקורא באותו הנתיב.
 
 </Question>
 <Question title="כיצד אני מתרגם אפליקציית Nuxt באופן אוטומטי בעזרת AI?">

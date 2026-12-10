@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 10
 title: "React Router v7 i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "React Router v7 में Intlayer सेट करें: स्थानीयकृत रूट सेगमेंट, अनुवादित loader और कंपोनेंट, hreflang और बहुभाषी साइटमैप।"
@@ -147,9 +147,9 @@ author: aymericzip
 See the [Config-Based Routing Template](https://github.com/aymericzip/intlayer-react-router-v7-template) or [File-System Routes Template](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) on GitHub.
 
 <Steps>
-<Step number={1} title="निर्भरताएँ स्थापित करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-अपनी पसंदीदा पैकेज मैनेजर का उपयोग करके आवश्यक पैकेज स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +167,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `vite.config.ts` में `intlayer()` प्लगइन जोड़ता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -203,7 +222,7 @@ bun add vite-intlayer --dev
   इसमें Vite प्लगइन शामिल है जो Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundle-for-production) के साथ एकीकृत करता है, साथ ही उपयोगकर्ता की पसंदीदा भाषा का पता लगाने, कुकीज़ प्रबंधित करने, और URL पुनर्निर्देशन को संभालने के लिए मिडलवेयर भी शामिल है।
 
 </Step>
-<Step number={2} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
+<Step number={3} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -315,7 +334,7 @@ export default config;
 - [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Step>
-<Step number={3} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
+<Step number={4} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
 अपने कॉन्फ़िगरेशन में intlayer प्लगइन जोड़ें:
 
@@ -332,7 +351,7 @@ export default defineConfig({
 > `intlayer()` Vite प्लगइन का उपयोग Intlayer को Vite के साथ एकीकृत करने के लिए किया जाता है। यह सामग्री घोषणा फ़ाइलों के निर्माण को सुनिश्चित करता है और विकास मोड में उनकी निगरानी करता है। यह Vite एप्लिकेशन के भीतर Intlayer पर्यावरण चर को परिभाषित करता है। इसके अतिरिक्त, यह प्रदर्शन को अनुकूलित करने के लिए उपनाम प्रदान करता है।
 
 </Step>
-<Step number={4} title="React Router v7 रूट्स कॉन्फ़िगर करें">
+<Step number={5} title="React Router v7 रूट्स कॉन्फ़िगर करें">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -374,7 +393,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="लेआउट कंपोनेंट बनाएं">
+<Step number={6} title="लेआउट कंपोनेंट बनाएं">
 
 अपने रूट लेआउट और स्थानीय-विशिष्ट लेआउट सेट करें:
 
@@ -429,7 +448,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="अपनी सामग्री घोषित करें">
+<Step number={7} title="अपनी सामग्री घोषित करें">
 
 अपनी अनुवादों को संग्रहीत करने के लिए अपनी सामग्री घोषणाएँ बनाएं और प्रबंधित करें:
 
@@ -474,7 +493,7 @@ export default pageContent;
 - [सामग्री घोषणा प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="स्थानीय-जानकारी वाले घटक बनाएँ">
+<Step number={8} title="स्थानीय-जानकारी वाले घटक बनाएँ">
 
 स्थानीय-जानकारी वाले नेविगेशन के लिए `LocalizedLink` घटक बनाएँ:
 
@@ -539,7 +558,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="अपने पृष्ठों में Intlayer का उपयोग करें">
+<Step number={9} title="अपने पृष्ठों में Intlayer का उपयोग करें">
 
 अपने एप्लिकेशन में अपने कंटेंट डिक्शनरीज़ तक पहुँचें:
 
@@ -652,7 +671,7 @@ export default function Page() {
 - [एक्सट्रैक्ट कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
 
 </Step>
-<Step number={9} title="एक लोकल स्विचर कंपोनेंट बनाएं">
+<Step number={10} title="एक लोकल स्विचर कंपोनेंट बनाएं">
 
 उपयोगकर्ताओं को भाषाएँ बदलने की अनुमति देने के लिए एक कॉम्पोनेंट बनाएं:
 
@@ -782,7 +801,7 @@ export const LocaleSwitcher: FC = () => {
 - [useLocale हुक दस्तावेज़ | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="HTML एट्रिब्यूट्स प्रबंधन जोड़ें">
+<Step number={11} title="HTML एट्रिब्यूट्स प्रबंधन जोड़ें">
 
 HTML lang और dir एट्रिब्यूट्स को प्रबंधित करने के लिए एक हुक बनाएं:
 
@@ -821,7 +840,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="Middleware जोड़ें">
+<Step number={12} title="Middleware जोड़ें">
 
 आप अपने एप्लिकेशन में server-side routing जोड़ने के लिए `intlayerProxy` का उपयोग भी कर सकते हैं। यह plugin URL के आधार पर current locale को automatically detect करेगा और appropriate locale cookie सेट करेगा। यदि कोई locale निर्दिष्ट नहीं है, तो plugin उपयोगकर्ता की browser language preferences के आधार पर सबसे उपयुक्त locale निर्धारित करेगा। यदि कोई locale detect नहीं होता है, तो यह default locale पर redirect कर देगा।
 
@@ -850,7 +869,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
+<Step number={13} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
 यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
 
@@ -1075,7 +1094,7 @@ React Router v7 कोई संदेश परत प्रदान नही
 </Question>
 <Question title="क्या मुझे अपनी content को key by key move करना होगा?">
 
-नहीं। `npx intlayer extract` चलाएं और Intlayer आपके घटकों को पढ़ता है, उपयोगकर्ता के अनुकूल स्ट्रिंग्स निकालता है, और प्रत्येक के बगल में एक `.content` फ़ाइल लिखता है, जिससे आप कैटलॉग में मैन्युअल रूप से कॉपी करने के बजाय एक diff की समीक्षा करते हैं। इस गाइड का चरण 12 इसे समझाता है।
+नहीं। `npx intlayer extract` चलाएं और Intlayer आपके घटकों को पढ़ता है, उपयोगकर्ता के अनुकूल स्ट्रिंग्स निकालता है, और प्रत्येक के बगल में एक `.content` फ़ाइल लिखता है, जिससे आप कैटलॉग में मैन्युअल रूप से कॉपी करने के बजाय एक diff की समीक्षा करते हैं। इस गाइड का चरण 13 इसे समझाता है।
 
 पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: यह प्रत्येक परिवर्तन पर आपके JSX, TSX, Vue और Svelte स्रोत को स्कैन करता है, शब्दकोश उत्पन्न करता है और हॉट मॉड्यूल प्रतिस्थापन (HMR) के माध्यम से उन्हें सिंक में रखता है, ताकि हाथ से बनाए रखने के लिए कोई कुंजी न हो।
 

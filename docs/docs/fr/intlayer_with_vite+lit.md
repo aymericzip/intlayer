@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans une app Vite et Lit : web components traduits via un contrôleur réactif, sélecteur de langue et contenu typé."
@@ -115,9 +115,9 @@ Voir [Application Template](https://github.com/aymericzip/intlayer-vite-lit-temp
 ## Guide étape par étape pour configurer Intlayer dans une application Vite et Lit
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les paquets nécessaires en utilisant npm :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -135,9 +135,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute le plugin `intlayer()` à `vite.config.ts`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -170,7 +189,7 @@ bun add vite-intlayer --dev
   Comprend le plugin Vite pour intégrer Intlayer avec le [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), ainsi qu'un middleware pour détecter la langue préférée de l'utilisateur, gérer les cookies et gérer la redirection d'URL.
 
 </Step>
-<Step number={2} title="Configuration de votre projet">
+<Step number={3} title="Configuration de votre projet">
 
 ### Architecture
 
@@ -218,7 +237,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Vite">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Vite">
 
 Ajoutez le plugin intlayer dans votre configuration.
 
@@ -241,7 +260,7 @@ export default defineConfig({
 > Le plugin Vite `intlayer()` est utilisé pour intégrer Intlayer avec Vite. Il assure la construction des fichiers de déclaration de contenu et les surveille en mode développement. Il définit les variables d'environnement Intlayer dans l'application Vite. De plus, il fournit des alias pour optimiser les performances.
 
 </Step>
-<Step number={4} title="Initialiser Intlayer dans votre point d'entrée">
+<Step number={5} title="Initialiser Intlayer dans votre point d'entrée">
 
 Appelez `installIntlayer()` **avant** que les éléments personnalisés ne soient enregistrés pour que le singleton global de langue soit prêt lorsque le premier élément se connecte.
 
@@ -267,7 +286,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="Déclarer votre contenu">
+<Step number={6} title="Déclarer votre contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker les traductions :
 
@@ -356,7 +375,7 @@ export default appContent;
 - [documentation sur la déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Utiliser Intlayer dans votre LitElement">
+<Step number={7} title="Utiliser Intlayer dans votre LitElement">
 
 Utilisez `useIntlayer` à l'intérieur d'un `LitElement`. Il renvoie un proxy `ReactiveController` qui déclenche automatiquement des re-rendus dès que la langue active change - aucune configuration supplémentaire n'est requise.
 
@@ -402,7 +421,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="Changer la langue de votre contenu" isOptional={true}>
+<Step number={8} title="Changer la langue de votre contenu" isOptional={true}>
 
 Pour changer la langue de votre contenu, utilisez la méthode `setLocale` exposée par le contrôleur `useLocale`.
 
@@ -438,7 +457,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Rendre du contenu Markdown et HTML" isOptional={true}>
+<Step number={9} title="Rendre du contenu Markdown et HTML" isOptional={true}>
 
 Intlayer prend en charge les déclarations de contenu `md()` et `html()`. Dans Lit, le résultat compilé est injecté en tant que HTML brut via la directive `unsafeHTML`.
 
@@ -489,7 +508,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` appelle `toString()` sur l'`IntlayerNode`, qui renvoie la chaîne Markdown brute. Passez-la à `compileMarkdown` pour obtenir une chaîne HTML, puis rendez-la avec la directive `unsafeHTML` de Lit.
 
 </Step>
-<Step number={9} title="Ajouter le routage localisé à votre application" isOptional={true}>
+<Step number={10} title="Ajouter le routage localisé à votre application" isOptional={true}>
 
 Pour créer des routes uniques pour chaque langue (utile pour le SEO), vous pouvez utiliser un routeur côté client aux côtés des helpers `localeMap` / `localeFlatMap` d'Intlayer, et le plugin Vite `intlayerProxy` pour la détection de la langue côté serveur.
 
@@ -517,7 +536,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Changer l'URL lorsque la langue change" isOptional={true}>
+<Step number={11} title="Changer l'URL lorsque la langue change" isOptional={true}>
 
 Pour mettre à jour l'URL du navigateur lorsque la langue change, utilisez `useRewriteURL` aux côtés du sélecteur de langue :
 
@@ -556,7 +575,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="Changer les attributs de langue et de direction HTML" isOptional={true}>
+<Step number={12} title="Changer les attributs de langue et de direction HTML" isOptional={true}>
 
 Mettez à jour les attributs `lang` et `dir` de la balise `<html>` pour qu'ils correspondent à la langue actuelle pour l'accessibilité et le SEO.
 
@@ -582,7 +601,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="Extraire le contenu de vos composants" isOptional={true}>
+<Step number={13} title="Extraire le contenu de vos composants" isOptional={true}>
 
 Si vous avez une base de code existante, transformer des milliers de fichiers peut prendre du temps.
 
@@ -873,7 +892,7 @@ Oui. Le [plugin de synchronisation JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="Dois-je déplacer mon contenu clé par clé ?">
 
-Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 12 de ce guide le détaille.
+Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 13 de ce guide le détaille.
 
 Pour un pipeline entièrement automatisé, le [compilateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md) fait la même chose au moment du build : il analyse votre code source JSX, TSX, Vue et Svelte à chaque changement, génère les dictionnaires et les garde synchronisés via le remplacement de module à chaud, de sorte qu'il n'y a plus aucune clé à maintenir à la main.
 
@@ -897,7 +916,7 @@ Cinq éléments, tous optionnels :
 </Question>
 <Question title="Comment utiliser du contenu traduit dans un composant Lit ?">
 
-Lisez le contenu à l'intérieur de la méthode `render` de votre `LitElement` via la liaison Intlayer, comme le montre l'étape 6. Changer la locale déclenche une mise à jour des éléments qui la lisent, si bien que le changement de langue ne nécessite pas de recharger la page ni de livrer un second bundle.
+Lisez le contenu à l'intérieur de la méthode `render` de votre `LitElement` via la liaison Intlayer, comme le montre l'étape 7. Changer la locale déclenche une mise à jour des éléments qui la lisent, si bien que le changement de langue ne nécessite pas de recharger la page ni de livrer un second bundle.
 
 </Question>
 <Question title="Intlayer fonctionne-t-il avec le serveur de développement Vite et le rechargement à chaud ?">
@@ -907,14 +926,14 @@ Oui. Le plugin Vite `intlayer()` surveille vos fichiers `.content.ts` et reconst
 </Question>
 <Question title="Comment mettre en place un routage localisé ?">
 
-Les étapes 9 et 10 couvrent les routes localisées et la réécriture de l'URL lorsque la locale change. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` (résolue à partir d'un cookie, d'un en-tête ou d'un domaine) ou `"search-params"` (`/about?locale=fr`). Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
+Les étapes 10 et 11 couvrent les routes localisées et la réécriture de l'URL lorsque la locale change. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` (résolue à partir d'un cookie, d'un en-tête ou d'un domaine) ou `"search-params"` (`/about?locale=fr`). Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
 
 - [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Question>
 <Question title="Comment prendre en charge les langues de droite à gauche telles que l'arabe ou l'hébreu ?">
 
-L'étape 11 le couvre. `getHTMLTextDir` renvoie `ltr`, `rtl` ou `auto` pour une locale, vous liez donc `lang` et `dir` sur l'élément racine à partir de la locale active et laissez vos propriétés logiques CSS gérer le reste.
+L'étape 12 le couvre. `getHTMLTextDir` renvoie `ltr`, `rtl` ou `auto` pour une locale, vous liez donc `lang` et `dir` sur l'élément racine à partir de la locale active et laissez vos propriétés logiques CSS gérer le reste.
 
 </Question>
 <Question title="Comment gérer les métadonnées SEO dans une application Vite rendue côté client ?">

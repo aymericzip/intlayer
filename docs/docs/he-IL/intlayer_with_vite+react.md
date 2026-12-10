@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 10
 title: "בינאום (i18n) ב-Vite + React - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-React: תוכן מוגדר טיפוסית לכל רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות מותאמות לכל שפה."
@@ -124,9 +124,9 @@ Intlayer מותאמת לפעול בצורה מושלמת עם Vite ו-React על
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-vite-react-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -144,9 +144,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   כוללת את תוסף Vite לשילוב Intlayer עם [הבאנדלר Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -230,7 +249,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות ה-Vite שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות ה-Vite שלכם">
 
 הוסיפו את תוסף ה-intlayer לתצורה שלכם.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > תוסף ה-Vite בשם `intlayer()` משמש לשילוב Intlayer עם Vite. הוא דואג לבניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלכם">
+<Step number={5} title="הצהרה על התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם לאחסון התרגומים:
 
@@ -388,7 +407,7 @@ export default appContent;
 > אם קובץ התוכן שלכם כולל קוד TSX, מומלץ לייבא `import React from "react";` בקובץ התוכן.
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלכם">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה:
 
@@ -457,7 +476,7 @@ export default App;
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן, תוכלו להשתמש בפונקציה `setLocale` המסופקת על ידי ה-hook בשם `useLocale`. פונקציה זו מאפשרת לקבוע את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -482,7 +501,7 @@ const LocaleSwitcher: FC = () => {
 - [תיעוד ה-Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם שפה לאפליקציה שלכם" isOptional={true}>
+<Step number={8} title="הוספת ניתוב מותאם שפה לאפליקציה שלכם" isOptional={true}>
 
 מטרת שלב זה היא ליצור נתיבים ייחודיים לכל שפה. הדבר שימושי עבור SEO וכתובות URL מותאמות למנועי חיפוש.
 דוגמה:
@@ -571,7 +590,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="שינוי ה-URL בעת שינוי שפה" isOptional={true}>
+<Step number={9} title="שינוי ה-URL בעת שינוי שפה" isOptional={true}>
 
 כדי לשנות את ה-URL כאשר השפה משתנה, תוכלו להשתמש ב-prop בשם `onLocaleChange` המסופק על ידי ה-hook בשם `useLocale`. במקביל, ניתן להשתמש ב-hooks בשם `useLocation` ו-`useNavigate` מ-`react-router-dom` כדי לעדכן את נתיב ה-URL.
 
@@ -657,7 +676,7 @@ const LocaleSwitcher: FC = () => {
 - [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={9} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>
+<Step number={10} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>
 
 כאשר האפליקציה שלכם תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` בתגית `<html>` כדי שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
 
@@ -729,7 +748,7 @@ export default App;
 - תספק חוויה **נגישה** יותר, שכן טכנולוגיות מסייעות תלויות במאפיינים אלה כדי לפעול בצורה מיטבית.
 
 </Step>
-<Step number={10} title="יצירת רכיב קישור מותאם שפה" isOptional={true}>
+<Step number={11} title="יצירת רכיב קישור מותאם שפה" isOptional={true}>
 
 כדי להבטיח שהניווט באפליקציה שלכם יכבד את השפה הנוכחית, תוכלו ליצור רכיב `Link` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות. לדוגמה, כאשר משתמש הדובר צרפתית לוחץ על קישור לדף "About", הוא מופנה אל `/fr/about` במקום אל `/about`.
 
@@ -804,7 +823,7 @@ Link.displayName = "Link";
 על ידי שילוב רכיב `Link` זה באפליקציה שלכם, תשמרו על חוויית משתמש רציפה ומודעת שפה, תוך שיפור ה-SEO והשימושיות.
 
 </Step>
-<Step number={11} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
+<Step number={12} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -1101,7 +1120,7 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer תקרא את הרכיבים שלכם, תחלץ את המחרוזות המוצגות למשתמש ותכתוב קובץ `.content` לצד כל רכיב, כך שתסקרו diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 11 במדריך זה מפרט זאת.
+לא. הריצו `npx intlayer extract` ו-Intlayer תקרא את הרכיבים שלכם, תחלץ את המחרוזות המוצגות למשתמש ותכתוב קובץ `.content` לצד כל רכיב, כך שתסקרו diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מפרט זאת.
 
 עבור תהליך אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין צורך לתחזק מפתחות ידנית כלל.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js Pages Router i18n：完整翻译指南"
 description: "在 Next.js Pages Router 中配置 Intlayer：使用 getStaticPaths 的本地化路由、翻译后的页面和组件、hreflang 与站点地图。"
@@ -125,9 +125,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 ## 使用 Page Router 在 Next.js 应用中设置 Intlayer 的分步指南
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用您喜欢的包管理器安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 用 `withIntlayer()` 包裹 `next.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -174,7 +193,7 @@ bun add intlayer next-intlayer
   将 Intlayer 与 Next.js 集成的包。它提供了 Next.js 国际化的上下文 Provider 和 Hook。此外，还包含用于将 Intlayer 集成到 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 的 Next.js 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 创建一个配置文件以定义您的应用程序支持的语言：
 
@@ -201,7 +220,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="将 Intlayer 集成到 Next.js 配置中">
+<Step number={4} title="将 Intlayer 集成到 Next.js 配置中">
 
 修改您的 Next.js 配置以集成 Intlayer：
 
@@ -228,7 +247,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="配置中间件以检测语言环境">
+<Step number={5} title="配置中间件以检测语言环境">
 
 设置中间件以自动检测并处理用户首选的语言环境：
 
@@ -248,7 +267,7 @@ export const config = {
 > 调整 `matcher` 参数以匹配您的应用程序路由。更多详情，请参阅 [Next.js 关于配置 matcher 的文档](https://nextjs.org/docs/app/building-your-application/routing/middleware)。
 
 </Step>
-<Step number={5} title="定义动态本地化路由">
+<Step number={6} title="定义动态本地化路由">
 
 实现动态路由，根据用户的语言环境提供本地化内容。
 
@@ -382,7 +401,7 @@ export const config = {
 > `getStaticPaths` 和 `getStaticProps` 确保您的应用程序在 Next.js 页面路由中预构建所有本地化所需的页面。此方法减少了运行时计算，从而提升用户体验。更多详情，请参阅 Next.js 文档中的 [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) 和 [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props)。
 
 </Step>
-<Step number={6} title="声明您的内容">
+<Step number={7} title="声明您的内容">
 
 创建并管理您的内容声明以存储翻译。
 
@@ -437,7 +456,7 @@ export default homeContent;
 - [内容声明指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="在代码中使用内容">
+<Step number={8} title="在代码中使用内容">
 
 在整个应用程序中访问您的内容字典以显示翻译内容。
 
@@ -495,7 +514,7 @@ export const ComponentExample: FC = () => {
 - [useIntlayer Hook 文档 | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="元数据的国际化">
+<Step number={9} title="元数据的国际化">
 
 如果您想要国际化您的元数据，例如页面标题，可以使用 Next.js 页面路由器提供的 `getStaticProps` 函数。在该函数内部，您可以通过 `getIntlayer` 函数获取内容以翻译您的元数据。
 
@@ -632,7 +651,7 @@ export default HomePage;
 > 了解有关元数据优化的更多信息，请参阅[官方 Next.js 文档](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata)。
 
 </Step>
-<Step number={9} title="更改内容语言">
+<Step number={10} title="更改内容语言">
 
 在 Next.js 中更改内容语言，推荐的方式是使用 `Link` 组件将用户重定向到相应的本地化页面。`Link` 组件支持页面预加载，有助于避免完整页面刷新。
 
@@ -722,7 +741,7 @@ return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button
 - [`getHTMLTextDir` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="创建本地化链接组件">
+<Step number={11} title="创建本地化链接组件">
 
 为了确保您的应用导航遵循当前的语言环境，您可以创建一个自定义的 `Link` 组件。该组件会自动在内部 URL 前添加当前语言的前缀。例如，当讲法语的用户点击“关于”页面的链接时，他们会被重定向到 `/fr/about`，而不是 `/about`。
 
@@ -792,7 +811,7 @@ Link.displayName = "Link";
 通过在整个应用中集成此 `Link` 组件，您可以保持一致且具备语言感知的用户体验，同时提升 SEO 和可用性。
 
 </Step>
-<Step number={11} title="优化您的Bundle 大小">
+<Step number={12} title="优化您的Bundle 大小">
 
 使用 `next-intlayer` 时，字典默认会包含在每个页面的打包文件中。为了优化打包体积，Intlayer 提供了一个可选的 SWC 插件，该插件通过宏智能替换 `useIntlayer` 调用。这确保字典只会包含在实际使用它们的页面的打包文件中。
 
@@ -963,17 +982,17 @@ Pages Router 仍支持 `next.config.js` 中的内置 `i18n` 字段，但它仅�
 </Question>
 <Question title="内置的 Next.js i18n 选项在 Pages Router 中仍然有效吗？">
 
-是的，这也是它与 App Router 的主要区别（App Router 不支持该配置）。它为您提供语言前缀和 `Accept-Language` 检测，但完全不包含消息管理层，因此它只解决路由问题，把翻译留给第三方库。您可以保留它，也可以通过 `routing.mode` 和第 4 步中的中间件完全交由 Intlayer 接管路由。
+是的，这也是它与 App Router 的主要区别（App Router 不支持该配置）。它为您提供语言前缀和 `Accept-Language` 检测，但完全不包含消息管理层，因此它只解决路由问题，把翻译留给第三方库。您可以保留它，也可以通过 `routing.mode` 和第 5 步中的中间件完全交由 Intlayer 接管路由。
 
 </Question>
 <Question title="如何添加 hreflang 标签和本地化 SEO 元数据？">
 
-第 8 步介绍了具体方法。使用 `getMultilingualUrls` 构建备用链接映射（包含 `x-default` 项），并在每个页面的 `next/head` 中输出，确保搜索引擎提供正确的语言版本。
+第 9 步介绍了具体方法。使用 `getMultilingualUrls` 构建备用链接映射（包含 `x-default` 项），并在每个页面的 `next/head` 中输出，确保搜索引擎提供正确的语言版本。
 
 </Question>
 <Question title="如何构建本地化的 Link 组件？">
 
-第 10 步展示了具体实现。该组件封装了 Next.js 的 `Link`，并通过 `getLocalizedUrl` 处理 href，因此写为 `/about` 的内部链接会自动为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
+第 11 步展示了具体实现。该组件封装了 Next.js 的 `Link`，并通过 `getLocalizedUrl` 处理 href，因此写为 `/about` 的内部链接会自动为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

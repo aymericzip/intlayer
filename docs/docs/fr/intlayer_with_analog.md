@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Analog i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Analog : contenu typé par composant, détection et changement de locale, routes localisées pour Angular avec Vite."
@@ -114,9 +114,9 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 Voir le [Modèle d'application](https://github.com/aymericzip/intlayer-analog-template) sur GitHub.
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les packages nécessaires à l'aide de npm :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute le plugin `intlayer()` à `vite.config.ts`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer vite-intlayer
@@ -165,7 +184,7 @@ bun add intlayer angular-intlayer vite-intlayer
   Le package qui intègre Intlayer avec Vite. Il fournit un plugin pour gérer les fichiers de déclaration de contenu et configure des alias pour des performances optimales.
 
 </Step>
-<Step number={2} title="Configuration de votre projet">
+<Step number={3} title="Configuration de votre projet">
 
 ### Architecture
 
@@ -214,7 +233,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Vite">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Vite">
 
 Pour intégrer Intlayer avec Analog, vous devez utiliser le plugin `vite-intlayer`.
 
@@ -241,7 +260,7 @@ export default defineConfig(() => ({
 > Le plugin `intlayer()` configure Vite avec Intlayer. Il gère les fichiers de déclaration de contenu et configure des alias pour des performances optimales.
 
 </Step>
-<Step number={4} title="Déclarer votre contenu">
+<Step number={5} title="Déclarer votre contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker les traductions :
 
@@ -274,7 +293,7 @@ export default appContent;
 - [documentation de déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utiliser Intlayer dans votre code">
+<Step number={6} title="Utiliser Intlayer dans votre code">
 
 Pour utiliser les fonctionnalités d'internationalisation d'Intlayer dans toute votre application Analog, vous devez fournir Intlayer dans la configuration de votre application.
 
@@ -313,7 +332,7 @@ export default class HomeComponent {
 Le contenu Intlayer est retourné sous forme de `Signal`, vous accédez donc aux valeurs en appelant le signal : `content().title`.
 
 </Step>
-<Step number={6} title="Changer la langue de votre contenu" isOptional={true}>
+<Step number={7} title="Changer la langue de votre contenu" isOptional={true}>
 
 Pour changer la langue de votre contenu, vous pouvez utiliser la fonction `setLocale` fournie par la fonction `useLocale`. Cela vous permet de définir la locale de l'application et de mettre à jour le contenu en conséquence.
 
@@ -512,7 +531,7 @@ Oui. Le contenu est exposé via des signals, si bien qu'un template se réaffich
 </Question>
 <Question title="Comment changer la langue à l'exécution ?">
 
-L'étape 6 le couvre. `useLocale` expose la locale active, les locales déclarées et un setter qui persiste le choix, et `getLocalizedUrl` réécrit le chemin actuel afin que l'utilisateur reste sur la même route après le changement.
+L'étape 7 le couvre. `useLocale` expose la locale active, les locales déclarées et un setter qui persiste le choix, et `getLocalizedUrl` réécrit le chemin actuel afin que l'utilisateur reste sur la même route après le changement.
 
 </Question>
 <Question title="Cela fonctionne-t-il avec le rendu côté serveur d'Analog et Vite ?">

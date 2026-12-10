@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w SvelteKit: routing locale przez hooks, przetłumaczona treść w funkcjach load i komponentach, hreflang i sitemap."
@@ -161,9 +161,9 @@ Aby rozpocząć, utwórz nowy projekt SvelteKit. Oto końcowa struktura, którą
 ```
 
 <Steps>
-<Step number={1} title="Instalacja zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zainstaluj niezbędne pakiety za pomocą npm:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- dodaje plugin `intlayer()` do `vite.config.ts`
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak locale ma wyglądać w URL i jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Wtyczka Vite do integracji deklaracji treści z procesem budowania.
 
 </Step>
-<Step number={2} title="Konfiguracja projektu">
+<Step number={3} title="Konfiguracja projektu">
 
 Utwórz plik konfiguracyjny w katalogu głównym projektu:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Integracja Intlayer w konfiguracji Vite">
+<Step number={4} title="Integracja Intlayer w konfiguracji Vite">
 
 Zaktualizuj swój plik `vite.config.ts`, aby uwzględnić wtyczkę Intlayer. Ta wtyczka obsługuje transpileację Twoich plików z treścią.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Zadeklaruj swoją treść">
+<Step number={5} title="Zadeklaruj swoją treść">
 
 Utwórz pliki deklaracji treści w dowolnym miejscu w folderze `src` (np. `src/lib/content` lub obok swoich komponentów). Pliki te definiują tłumaczoną treść dla Twojej aplikacji, używając funkcji `t()` dla każdego języka.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Wykorzystaj Intlayer w swoich komponentach">
+<Step number={6} title="Wykorzystaj Intlayer w swoich komponentach">
 
 Teraz możesz używać funkcji `useIntlayer` w dowolnym komponencie Svelte. Zwraca ona reaktywny store, który automatycznie aktualizuje się, gdy zmieni się locale. Funkcja będzie automatycznie respektować bieżący locale (zarówno podczas SSR, jak i nawigacji po stronie klienta).
 
@@ -275,7 +294,7 @@ Teraz możesz używać funkcji `useIntlayer` w dowolnym komponencie Svelte. Zwra
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" odpowiada kluczowi zdefiniowanemu w Kroku 4
+  // "hero-section" odpowiada kluczowi zdefiniowanemu w Kroku 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ Teraz możesz używać funkcji `useIntlayer` w dowolnym komponencie Svelte. Zwra
 ```
 
 </Step>
-<Step number={6} title="Skonfiguruj routing" isOptional={true}>
+<Step number={7} title="Skonfiguruj routing" isOptional={true}>
 
 Poniższe kroki pokazują, jak skonfigurować routing oparty na lokalizacji w SvelteKit. Pozwala to na dodanie prefiksu lokalizacji do adresów URL (np. `/en/about`, `/fr/about`) dla lepszego SEO i doświadczenia użytkownika.
 
@@ -316,7 +335,7 @@ Poniższe kroki pokazują, jak skonfigurować routing oparty na lokalizacji w Sv
 ```
 
 </Step>
-<Step number={7} title="Obsługa wykrywania lokalizacji po stronie serwera">
+<Step number={8} title="Obsługa wykrywania lokalizacji po stronie serwera">
 
 W SvelteKit serwer musi znać lokalizację użytkownika, aby wyrenderować odpowiednią zawartość podczas SSR. Używamy `hooks.server.ts` do wykrywania lokalizacji z URL lub ciasteczek.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Linki z internacjonalizacją" isOptional={true}>
+<Step number={9} title="Linki z internacjonalizacją" isOptional={true}>
 
 Dla SEO zaleca się poprzedzanie swoich ścieżek lokalizacją (np. `/en/about`, `/fr/about`). Ten komponent automatycznie dodaje prefiks lokalizacji do każdego linku.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // Nawiguje do /en/about lub /fr/about w zależności od lo
 ```
 
 </Step>
-<Step number={9} title="Przełącznik języka" isOptional={true}>
+<Step number={10} title="Przełącznik języka" isOptional={true}>
 
 Aby umożliwić użytkownikom zmianę języka, zaktualizuj URL.
 
@@ -632,7 +651,7 @@ Aby umożliwić użytkownikom zmianę języka, zaktualizuj URL.
 ```
 
 </Step>
-<Step number={10} title="Dodaj backend proxy" isOptional={true}>
+<Step number={11} title="Dodaj backend proxy" isOptional={true}>
 
 Aby dodać backend proxy do swojej aplikacji SvelteKit, możesz użyć funkcji `intlayerProxy` dostarczonej przez wtyczkę `vite-intlayer`. Ta wtyczka automatycznie wykryje najlepszy locale dla użytkownika na podstawie URL, ciasteczek i preferencji językowych przeglądarki.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Konfiguracja edytora intlayer / CMS" isOptional={true}>
+<Step number={12} title="Konfiguracja edytora intlayer / CMS" isOptional={true}>
 
 Aby skonfigurować edytor intlayer, należy postępować zgodnie z [dokumentacją edytora intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
 
@@ -691,7 +710,7 @@ Aby móc wizualizować selektor edytora intlayer, musisz użyć składni kompone
 ```
 
 </Step>
-<Step number={12} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
+<Step number={13} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
 Jeśli masz istniejącą bazę kodu, transformacja tysięcy plików może być czasochłonna.
 
@@ -888,19 +907,19 @@ Pięć narzędzi, wszystkie opcjonalne:
 </Question>
 <Question title="Czy Intlayer działa z renderowaniem po stronie serwera (SSR) i prerenderowaniem w SvelteKit?">
 
-Tak. Krok 7 opisuje wykrywanie języka po stronie serwera w `hooks.server.ts`, dzięki czemu pierwsza odpowiedź HTML zawiera już właściwy zlokalizowany tekst. Strony prerenderowane generują odrębne pliki HTML dla każdej lokalizacji.
+Tak. Krok 8 opisuje wykrywanie języka po stronie serwera w `hooks.server.ts`, dzięki czemu pierwsza odpowiedź HTML zawiera już właściwy zlokalizowany tekst. Strony prerenderowane generują odrębne pliki HTML dla każdej lokalizacji.
 
 </Question>
 <Question title="Jak skonfigurować zlokalizowane trasy i międzynarodowe linki?">
 
-Kroki 6 i 8 to opisują. Segment lokalizacji `[locale]` w drzewie tras oraz funkcja `getLocalizedUrl` dla linków utrzymują nawigację w aktywnym języku, a `routing.mode` decyduje, czy domyślna lokalizacja w ogóle otrzymuje prefiks. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Kroki 7 i 9 to opisują. Segment lokalizacji `[locale]` w drzewie tras oraz funkcja `getLocalizedUrl` dla linków utrzymują nawigację w aktywnym języku, a `routing.mode` decyduje, czy domyślna lokalizacja w ogóle otrzymuje prefiks. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentacja konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Question>
 <Question title="Jak zbudować przełącznik języka w Svelte?">
 
-Krok 9 przedstawia komponent. Hook `useLocale` udostępnia aktywny język, listę zadeklarowanych języków oraz funkcję zmieniającą, która zapisuje wybór i aktualizuje adres URL.
+Krok 10 przedstawia komponent. Hook `useLocale` udostępnia aktywny język, listę zadeklarowanych języków oraz funkcję zmieniającą, która zapisuje wybór i aktualizuje adres URL.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć aplikację SvelteKit za pomocą AI?">

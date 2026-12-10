@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "تدويل Vite + Preact - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وPreact: محتوى مُنمَّط لكل مكوّن، ومبدّل لغة، ومسارات مترجمة، وحزم صغيرة."
@@ -122,9 +122,9 @@ author: aymericzip
 راجع [قالب التطبيق](https://github.com/aymericzip/intlayer-vite-preact-template) على GitHub.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف الإضافة `intlayer()` إلى `vite.config.ts`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -175,7 +194,7 @@ bun add vite-intlayer --dev
   تتضمن إضافة Vite لدمج Intlayer مع [أداة تجميع Vite](https://vite.dev/guide/why.html#why-bundle-for-production)، بالإضافة إلى وسيط لاكتشاف اللغة المفضلة للمستخدم وإدارة ملفات تعريف الارتباط والتعامل مع إعادة توجيه عناوين URL.
 
 </Step>
-<Step number={2} title="تكوين مشروعك">
+<Step number={3} title="تكوين مشروعك">
 
 ### البنية
 
@@ -230,7 +249,7 @@ export default config;
 - [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Vite الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Vite الخاص بك">
 
 أضف المكون الإضافي intlayer إلى تكوينك.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > يُستخدم المكون الإضافي Vite `intlayer()` لدمج Intlayer مع Vite. يضمن بناء ملفات إعلان المحتوى ويراقبها في وضع التطوير. كما يحدد متغيرات بيئة Intlayer داخل تطبيق Vite. بالإضافة إلى ذلك، فإنه يوفر أسماء مستعارة لتحسين الأداء.
 
 </Step>
-<Step number={4} title="إعلان المحتوى الخاص بك">
+<Step number={5} title="إعلان المحتوى الخاص بك">
 
 أنشئ وأدر إعلانات المحتوى الخاصة بك لتخزين الترجمات:
 
@@ -373,7 +392,7 @@ export default appContent;
 > إذا كان ملف المحتوى الخاص بك يتضمن كود TSX، فقد تحتاج إلى استيراد `import { h } from "preact";` أو التأكد من ضبط براغما JSX بشكل صحيح لـ Preact.
 
 </Step>
-<Step number={5} title="استخدام Intlayer في كودك">
+<Step number={6} title="استخدام Intlayer في كودك">
 
 قم بالوصول إلى قواميس المحتوى الخاصة بك في جميع أنحاء تطبيقك:
 
@@ -451,7 +470,7 @@ export default App;
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
 </Step>
-<Step number={6} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
+<Step number={7} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
 
 لتغيير لغة المحتوى الخاص بك ، يمكنك استخدام وظيفة `setLocale` التي يوفرها خطاف `useLocale`. تتيح لك هذه الوظيفة تعيين لغة التطبيق وتحديث المحتوى وفقًا لذلك.
 
@@ -478,7 +497,7 @@ export default LocaleSwitcher;
 - [توثيق هوك useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="إضافة توجيه محلي إلى تطبيقك" isOptional={true}>
+<Step number={8} title="إضافة توجيه محلي إلى تطبيقك" isOptional={true}>
 
 الغرض من هذه الخطوة هو إنشاء مسارات فريدة لكل لغة. هذا مفيد لتحسين محركات البحث (SEO) وعناوين URL الصديقة لمحركات البحث.
 مثال:
@@ -570,7 +589,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
+<Step number={9} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
 
 لتغيير عنوان URL عند تغيير اللغة، يمكنك استخدام خاصية `onLocaleChange` التي يوفرها خطاف `useLocale`. بالتوازي، يمكنك استخدام طريقة `route` من `useLocation` في `preact-iso` لتحديث مسار URL.
 
@@ -649,10 +668,10 @@ export default LocaleSwitcher;
 - [خطاف `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)
 - [خطاف `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getHTMLTextDir.md)
 
-فيما يلي **الخطوة 9** المحدثة مع شروحات إضافية وأمثلة كود محسّنة:
+فيما يلي **الخطوة 10** المحدثة مع شروحات إضافية وأمثلة كود محسّنة:
 
 </Step>
-<Step number={9} title="تبديل سمات اللغة والاتجاه لـ HTML" isOptional={true}>
+<Step number={10} title="تبديل سمات اللغة والاتجاه لـ HTML" isOptional={true}>
 
 عندما يدعم تطبيقك لغات متعددة، من الضروري تحديث سمتي `lang` و `dir` في وسم `<html>` لتتوافق مع اللغة الحالية. القيام بذلك يضمن:
 
@@ -700,13 +719,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // تم استيراد useIntlayer مسبقًا إذا كان AppContent يحتاجه
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// تعريف AppContent من الخطوة 5
+// تعريف AppContent من الخطوة 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // تطبيق الخطاف لتحديث سمتي lang و dir في وسم <html> بناءً على اللغة.
   useI18nHTMLAttributes();
 
-  // بفرض أن AppContent هو مكون عرض المحتوى الرئيسي الخاص بك من الخطوة 5
+  // بفرض أن AppContent هو مكون عرض المحتوى الرئيسي الخاص بك من الخطوة 6
   return <AppContent />;
 };
 
@@ -726,7 +745,7 @@ export default App;
 - وفر تجربة **يمكن الوصول إليها** بشكل أفضل، حيث تعتمد تقنيات المساعدة على هذه السمات لتعمل بشكل أمثل.
 
 </Step>
-<Step number={10} title="إنشاء مكون رابط محلي" isOptional={true}>
+<Step number={11} title="إنشاء مكون رابط محلي" isOptional={true}>
 
 لضمان أن تنقل تطبيقك يحترم اللغة الحالية، يمكنك إنشاء مكون `Link` مخصص. يقوم هذا المكون تلقائيًا بإضافة بادئة اللغة الحالية إلى عناوين URL الداخلية.
 
@@ -792,7 +811,7 @@ Link.displayName = "Link";
   يعيد المكون عنصر `<a>` مع عنوان URL المحلي، مما يضمن أن التنقل متسق مع اللغة.
 
 </Step>
-<Step number={11} title="عرض Markdown و HTML" isOptional={true}>
+<Step number={12} title="عرض Markdown و HTML" isOptional={true}>
 
 يدعم Intlayer عرض محتوى Markdown و HTML في Preact.
 
@@ -827,7 +846,7 @@ return (
 ```
 
 </Step>
-<Step number={1} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={13} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك قاعدة بيانات كود موجودة، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
 
@@ -1150,7 +1169,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="كيف أستخدم المحتوى المترجم داخل مكون Preact؟">
 
-استدعِ `useIntlayer` في مكونك تمامًا كما تفعل في React. `preact-intlayer` هو الربط الأصلي لـ Preact. توضح الخطوة 5 الاستخدام وتغطي الخطوة 11 Markdown و HTML.
+استدعِ `useIntlayer` في مكونك تمامًا كما تفعل في React. `preact-intlayer` هو الربط الأصلي لـ Preact. توضح الخطوة 6 الاستخدام وتغطي الخطوة 12 Markdown و HTML.
 
 </Question>
 <Question title="هل يعمل Intlayer مع خادم تطوير Vite و HMR؟">

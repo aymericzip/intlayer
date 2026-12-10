@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Solid app: reactive translated content, a locale switcher, localised routes and typed dictionaries."
@@ -129,9 +129,9 @@ More than just an i18n solution, Intlayer provides an **self-hosted [visual edit
 <TOC/>
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -149,9 +149,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` plugin to `vite.config.ts`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -186,7 +205,7 @@ bun add vite-intlayer --dev
   Includes the Vite plugin for integrating Intlayer with the [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), as well as middleware for detecting the user's preferred locale, managing cookies, and handling URL redirection.
 
 </Step>
-<Step number={2} title="Configuration of your project">
+<Step number={3} title="Configuration of your project">
 
 ### Architecture
 
@@ -235,7 +254,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer into Your Vite Configuration">
+<Step number={4} title="Integrate Intlayer into Your Vite Configuration">
 
 Add the intlayer plugin to your configuration.
 
@@ -295,7 +314,7 @@ export default defineConfig({
 > The `intlayer()` Vite plugin is used to integrate Intlayer with Vite. It ensures the building of content declaration files and monitors them in development mode. It defines Intlayer environment variables within the Vite application. Additionally, it provides aliases to optimise performance.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -325,7 +344,7 @@ export default appContent;
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilise Intlayer in Your Code">
+<Step number={6} title="Utilise Intlayer in Your Code">
 
 Access your content dictionaries throughout your application:
 
@@ -386,7 +405,7 @@ export default App;
 > ```
 
 </Step>
-<Step number={6} title="Change the language of your content" isOptional={true}>
+<Step number={7} title="Change the language of your content" isOptional={true}>
 
 To change the language of your content, you can use the `setLocale` function provided by the `useLocale` hook. This function allows you to set the locale of the application and update the content accordingly.
 
@@ -416,7 +435,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={7} title="Add localised Routing to your application" isOptional={true}>
+<Step number={8} title="Add localised Routing to your application" isOptional={true}>
 
 The purpose of this step is to make unique routes for each language. This is useful for SEO and SEO-friendly URLs.
 Example:
@@ -529,7 +548,7 @@ export default App;
 </Tabs>
 
 </Step>
-<Step number={8} title="Change the URL when the locale changes" isOptional={true}>
+<Step number={9} title="Change the URL when the locale changes" isOptional={true}>
 
 To change the URL when the locale changes, you can use the `onLocaleChange` prop provided by the `useLocale` hook. You can use the `useNavigate` and `useLocation` hooks from `@solidjs/router` to update the URL path.
 
@@ -567,7 +586,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={9} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
+<Step number={10} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
 
 Update the `<html>` tag's `lang` and `dir` attributes to match the current locale for accessibility and SEO.
 
@@ -622,7 +641,7 @@ const AppContent: Component = () => {
 </Tabs>
 
 </Step>
-<Step number={10} title="Creating a Localised Link Component" isOptional={true}>
+<Step number={11} title="Creating a Localised Link Component" isOptional={true}>
 
 Create a custom `Link` component that automatically prefixes internal URLs with the current language.
 
@@ -702,7 +721,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Extract the content of your components" isOptional={true}>
+<Step number={12} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -982,7 +1001,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 11 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 12 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -1006,7 +1025,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How do I use translated content in a Solid component?">
 
-Call `useIntlayer` in your component and access the values directly. The content is backed by a Solid signal, so changing the locale updates only the parts of the DOM that read it, with no component re-render. Step 5 shows the usage.
+Call `useIntlayer` in your component and access the values directly. The content is backed by a Solid signal, so changing the locale updates only the parts of the DOM that read it, with no component re-render. Step 6 shows the usage.
 
 </Question>
 <Question title="Does Intlayer work with the Vite dev server and hot reload?">
@@ -1016,14 +1035,14 @@ Yes. The `intlayer()` Vite plugin watches your `.content.ts` files and rebuilds 
 </Question>
 <Question title="How do I set up localized routing?">
 
-Steps 7 and 8 cover the localized routes and rewriting the URL when the locale changes, and step 10 adds a localized link component. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+Steps 8 and 9 cover the localized routes and rewriting the URL when the locale changes, and step 11 adds a localized link component. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Question>
 <Question title="How do I support right to left languages such as Arabic or Hebrew?">
 
-Step 9 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
+Step 10 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
 
 </Question>
 <Question title="How do I handle SEO metadata in a client rendered Vite app?">

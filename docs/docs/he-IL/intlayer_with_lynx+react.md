@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer באפליקציית מובייל של Lynx ו-React: תוכן מוגדר טיפוסית ברמת הרכיב, זיהוי שפת המכשיר ובורר שפות."
@@ -94,9 +94,9 @@ Intlayer מותאם לפעולה מושלמת עם Lynx ו-React על ידי מ�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-מתוך פרויקט ה-Lynx שלכם, התקינו את החבילות הבאות:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   אינטגרציית Lynx המספקת את התוסף לשילוב Intlayer עם ה-bundler של Lynx.
 
 </Step>
-<Step number={2} title="יצירת תצורת Intlayer">
+<Step number={3} title="יצירת תצורת Intlayer">
 
 בתיקיית השורש של הפרויקט (או בכל מיקום נוח), צרו קובץ **הגדרת תצורה של Intlayer**. הוא עשוי להיראות כך:
 
@@ -176,7 +194,7 @@ export default config;
 - ראו את [תיעוד תצורת Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לפרטים נוספים.
 
 </Step>
-<Step number={3} title="הוספת תוסף Intlayer ל-Bundler של Lynx">
+<Step number={4} title="הוספת תוסף Intlayer ל-Bundler של Lynx">
 
 כדי להשתמש ב-Intlayer עם Lynx, עליכם להוסיף את התוסף לקובץ ה-`lynx.config.ts` שלכם:
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="הוספת ה-Provider של Intlayer">
+<Step number={5} title="הוספת ה-Provider של Intlayer">
 
 כדי לשמור על שפת המשתמש מסונכרנת ברחבי האפליקציה שלכם, עליכם לעטוף את רכיב השורש שלכם עם הרכיב `IntlayerProvider` מתוך `react-intlayer`.
 
@@ -220,7 +238,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="הצהרת התוכן שלכם">
+<Step number={6} title="הצהרת התוכן שלכם">
 
 צרו קובצי **הצהרת תוכן** בכל מקום בפרויקט שלכם (בדרך כלל בתוך `src/`), באמצעות כל אחד מפורמטי הסיומות ש-Intlayer תומך בהם:
 
@@ -328,7 +346,7 @@ export default appContent;
 - [תיעוד התוכן של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="שימוש ב-Intlayer ברכיבים שלכם">
+<Step number={7} title="שימוש ב-Intlayer ברכיבים שלכם">
 
 השתמשו ב-hook של `useIntlayer` ברכיבי צאצא כדי לקבל תוכן מתורגם.
 
@@ -386,7 +404,7 @@ export const App = () => {
 > בעת שימוש ב-`content.someKey` ב-props מבוססי מחרוזת (למשל, `title` של כפתור או `children` של רכיב `Text`), **קראו ל-`content.someKey.value`** כדי לקבל את המחרוזת עצמה.
 
 </Step>
-<Step number={7} title="שינוי שפת האפליקציה" isOptional={true}>
+<Step number={8} title="שינוי שפת האפליקציה" isOptional={true}>
 
 כדי להחליף שפות מתוך הרכיבים שלכם, תוכלו להשתמש במתודה `setLocale` של ה-hook ‏`useLocale`:
 

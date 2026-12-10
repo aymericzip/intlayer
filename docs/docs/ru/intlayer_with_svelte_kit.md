@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в SvelteKit: маршрутизация по локалям через hooks, переведённый контент в функциях load и компонентах, hreflang и sitemap."
@@ -161,9 +161,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 ```
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет плагин `intlayer()` в `vite.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Плагин Vite для интеграции деклараций контента в процесс сборки.
 
 </Step>
-<Step number={2} title="Конфигурация вашего проекта">
+<Step number={3} title="Конфигурация вашего проекта">
 
 Создайте файл конфигурации в корне вашего проекта:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в конфигурацию Vite">
+<Step number={4} title="Интеграция Intlayer в конфигурацию Vite">
 
 Обновите ваш файл `vite.config.ts`, чтобы включить плагин Intlayer. Этот плагин отвечает за транспиляцию ваших файлов с контентом.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Объявите ваш контент">
+<Step number={5} title="Объявите ваш контент">
 
 Создайте файлы объявления контента в любом месте внутри папки `src` (например, `src/lib/content` или рядом с вашими компонентами). Эти файлы определяют переводимый контент для вашего приложения с использованием функции `t()` для каждой локали.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Используйте Intlayer в ваших компонентах">
+<Step number={6} title="Используйте Intlayer в ваших компонентах">
 
 Теперь вы можете использовать функцию `useIntlayer` в любом компоненте Svelte. Она возвращает реактивное хранилище, которое автоматически обновляется при изменении локали. Функция автоматически учитывает текущую локаль (как при SSR, так и при навигации на стороне клиента).
 
@@ -275,7 +294,7 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" соответствует ключу, определённому на Шаге 4
+  // "hero-section" соответствует ключу, определённому на Шаге 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="Настройка маршрутизации" isOptional={true}>
+<Step number={7} title="Настройка маршрутизации" isOptional={true}>
 
 Следующие шаги показывают, как настроить маршрутизацию на основе локали в SvelteKit. Это позволяет вашим URL включать префикс локали (например, `/en/about`, `/fr/about`) для улучшения SEO и удобства пользователей.
 
@@ -316,7 +335,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="Обработка определения локали на стороне сервера">
+<Step number={8} title="Обработка определения локали на стороне сервера">
 
 В SvelteKit сервер должен знать локаль пользователя, чтобы отобразить правильный контент во время SSR. Мы используем `hooks.server.ts` для определения локали из URL или cookies.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Интернационализированные ссылки" isOptional={true}>
+<Step number={9} title="Интернационализированные ссылки" isOptional={true}>
 
 Для SEO рекомендуется добавлять префикс локали к вашим маршрутам (например, `/en/about`, `/fr/about`). Этот компонент автоматически добавляет префикс текущей локали ко всем ссылкам.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // Переходит на /en/about или /fr/about в з
 ```
 
 </Step>
-<Step number={9} title="Переключатель языка" isOptional={true}>
+<Step number={10} title="Переключатель языка" isOptional={true}>
 
 Чтобы позволить пользователям переключать языки, обновляйте URL.
 
@@ -632,7 +651,7 @@ goto(localizedPath); // Переходит на /en/about или /fr/about в з
 ```
 
 </Step>
-<Step number={10} title="Добавить backend proxy" isOptional={true}>
+<Step number={11} title="Добавить backend proxy" isOptional={true}>
 
 Чтобы добавить backend proxy в ваше приложение SvelteKit, вы можете использовать функцию `intlayerProxy`, предоставляемую плагином `vite-intlayer`. Этот плагин автоматически определит лучшую локаль для пользователя на основе URL, cookies и предпочтений языка браузера.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Настройка редактора / CMS intlayer" isOptional={true}>
+<Step number={12} title="Настройка редактора / CMS intlayer" isOptional={true}>
 
 Для настройки редактора intlayer необходимо следовать [документации редактора intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md).
 
@@ -691,7 +710,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={13} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -864,7 +883,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 12 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 13 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -888,19 +907,19 @@ bun run build # Or bun run dev
 </Question>
 <Question title="Работает ли Intlayer с серверным рендерингом и пре-рендерингом SvelteKit?">
 
-Да. Шаг 7 охватывает серверное определение локали в `hooks.server.ts`, поэтому первый ответ HTML уже несёт правильный язык, что и читают поисковые системы и социальные краулеры. Предварительно отрендеренные маршруты разрешают свой контент во время сборки.
+Да. Шаг 8 охватывает серверное определение локали в `hooks.server.ts`, поэтому первый ответ HTML уже несёт правильный язык, что и читают поисковые системы и социальные краулеры. Предварительно отрендеренные маршруты разрешают свой контент во время сборки.
 
 </Question>
 <Question title="Как настроить локализованные маршруты и интернационализированные ссылки?">
 
-Шаги 6 и 8 охватывают это. Сегмент локали в дереве маршрутов плюс `getLocalizedUrl` для ссылок держит навигацию внутри активного языка, а `routing.mode` решает, имеет ли локаль по умолчанию префикс вообще. См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+Шаги 7 и 9 охватывают это. Сегмент локали в дереве маршрутов плюс `getLocalizedUrl` для ссылок держит навигацию внутри активного языка, а `routing.mode` решает, имеет ли локаль по умолчанию префикс вообще. См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Question>
 <Question title="Как создать переключатель языка в Svelte?">
 
-Шаг 9 показывает компонент. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, который сохраняет выбор в cookie, тогда как `getLocalizedUrl` переписывает текущий путь, поэтому читатель остаётся на той же странице после переключения.
+Шаг 10 показывает компонент. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, который сохраняет выбор в cookie, тогда как `getLocalizedUrl` переписывает текущий путь, поэтому читатель остаётся на той же странице после переключения.
 
 </Question>
 <Question title="Как автоматически перевести приложение SvelteKit с помощью ИИ?">

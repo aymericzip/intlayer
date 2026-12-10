@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-29
+updatedAt: 2026-12-09
 priority: 9
 title: "Elysia i18n - अपने ऐप्लिकेशन को अनुवाद करने के लिए संपूर्ण गाइड"
 description: "Elysia में Intlayer सेट करें: प्लगइन से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स का अनुवाद करें और Bun पर कंटेंट टाइप्ड रखें।"
@@ -54,9 +54,9 @@ author: aymericzip
 
 [Application Template](https://github.com/aymericzip/intlayer-elysia-template) को GitHub पर देखें।
 
-### इंस्टॉलेशन
+### `intlayer init` के साथ क्विक सेटअप
 
-`elysia-intlayer` का उपयोग शुरू करने के लिए, npm का उपयोग करके पैकेज इंस्टॉल करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,9 +74,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` flag वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह Elysia और आपके पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके environment को डिटेक्ट करेगा और आवश्यक पैकेज इंस्टॉल करेगा। उदाहरण के लिए:
+- Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- आपके सर्वर की एंट्री फ़ाइल में Intlayer प्लगइन रजिस्टर करता है (`.use(intlayer())`)
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो नीचे दिया गया इंस्टॉलेशन और सेटअप पूरा हो चुका है: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें।
+
+### इंस्टॉलेशन
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer elysia-intlayer
@@ -194,15 +212,15 @@ console.log(
 
 Route context निम्नलिखित उपलब्ध कराता है:
 
-| प्रॉपर्टी         | विवरण                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| प्रॉपर्टी           | विवरण                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
 | `locale`          | इस अनुरोध के लिए उपयोग की जाने वाली locale, जिसमें `locale_storage` को `locale_detected` पर वरीयता मिलती है। |
-| `locale_storage`  | क्लाइंट द्वारा cookie या header के माध्यम से स्पष्ट रूप से मांगी गई locale।                                  |
-| `locale_detected` | अनुरोध के headers से नेगोशिएट की गई locale।                                                                  |
-| `defaultLocale`   | `intlayer.config.ts` में fallback के रूप में कॉन्फ़िगर की गई locale।                                         |
-| `t`               | एक अनुवाद फ़ंक्शन।                                                                                           |
-| `getIntlayer`     | कुंजी द्वारा dictionaries प्राप्त करने वाला फ़ंक्शन।                                                         |
-| `getDictionary`   | dictionary ऑब्जेक्ट्स को प्रोसेस करने वाला फ़ंक्शन।                                                          |
+| `locale_storage`  | क्लाइंट द्वारा cookie या header के माध्यम से स्पष्ट रूप से मांगी गई locale।                                       |
+| `locale_detected` | अनुरोध के headers से नेगोशिएट की गई locale।                                                                |
+| `defaultLocale`   | `intlayer.config.ts` में fallback के रूप में कॉन्फ़िगर की गई locale।                                           |
+| `t`               | एक अनुवाद फ़ंक्शन।                                                                                         |
+| `getIntlayer`     | कुंजी द्वारा dictionaries प्राप्त करने वाला फ़ंक्शन।                                                            |
+| `getDictionary`   | dictionary ऑब्जेक्ट्स को प्रोसेस करने वाला फ़ंक्शन।                                                              |
 
 वही helpers standalone exports के रूप में भी उपलब्ध हैं। ये `AsyncLocalStorage` के माध्यम से मौजूदा request को हल करते हैं, इसलिए आप इन्हें context को destructure किए बिना कॉल कर सकते हैं:
 

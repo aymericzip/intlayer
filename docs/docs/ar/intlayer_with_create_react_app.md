@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 3
 title: "i18n في Create React App: دليل الترجمة الكامل"
 description: "إعداد Intlayer في مشروع Create React App: محتوى مُنمَّط بجانب المكوّنات، ومبدّل لغة، وترجمات تُحمَّل حسب اللغة."
@@ -96,9 +96,9 @@ Intlayer مُحسَّن للعمل بشكل مثالي مع React من خلال 
 ## دليل خطوة بخطوة لإعداد Intlayer في تطبيق React
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم الضرورية باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوتان 2 و3 منجزتان: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 4.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer react-scripts-intlayer
@@ -149,7 +167,7 @@ bun add intlayer react-intlayer react-scripts-intlayer
 تتضمن أوامر ومكونات `react-scripts-intlayer` لتكامل Intlayer مع تطبيق يعتمد على Create React App. تعتمد هذه المكونات على [craco](https://craco.js.org/) وتتضمن تكوينًا إضافيًا لمجمع [Webpack](https://webpack.js.org/).
 
 </Step>
-<Step number={2} title="تكوين مشروعك">
+<Step number={3} title="تكوين مشروعك">
 
 قم بإنشاء ملف تكوين لتحديد لغات تطبيقك:
 
@@ -176,7 +194,7 @@ export default config;
 - [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين CRA الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين CRA الخاص بك">
 
 قم بتغيير السكربتات لاستخدام react-intlayer
 
@@ -191,7 +209,7 @@ export default config;
 > تعتمد سكربتات `react-scripts-intlayer` على [CRACO](https://craco.js.org/). يمكنك أيضًا تنفيذ إعدادك الخاص بناءً على مكون intlayer craco. [انظر المثال هنا](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
 
 </Step>
-<Step number={4} title="إعلان المحتوى الخاص بك">
+<Step number={5} title="إعلان المحتوى الخاص بك">
 
 قم بإنشاء وإدارة إعلانات المحتوى الخاصة بك لتخزين الترجمات:
 
@@ -243,7 +261,7 @@ export default appContent;
 > إذا كان ملف المحتوى الخاص بك يتضمن كود TSX، يجب أن تفكر في استيراد `import React from "react";` في ملف المحتوى الخاص بك.
 
 </Step>
-<Step number={5} title="استخدام Intlayer في الكود الخاص بك">
+<Step number={6} title="استخدام Intlayer في الكود الخاص بك">
 
 الوصول إلى قواميس المحتوى الخاصة بك في جميع أنحاء تطبيقك:
 
@@ -297,7 +315,7 @@ export default App;
 > لمعرفة المزيد حول hook `useIntlayer`، راجع [التوثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useIntlayer.md).
 
 </Step>
-<Step number={6} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
+<Step number={7} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
 
 لتغيير لغة المحتوى الخاص بك، يمكنك استخدام وظيفة `setLocale` المقدمة من الخطاف `useLocale`. تتيح لك هذه الوظيفة تعيين اللغة للتطبيق وتحديث المحتوى وفقًا لذلك.
 
@@ -321,7 +339,7 @@ const LocaleSwitcher = () => {
 - [توثيق هوك useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="إضافة التوجيه المحلي إلى تطبيقك" isOptional={true}>
+<Step number={8} title="إضافة التوجيه المحلي إلى تطبيقك" isOptional={true}>
 
 الغرض من هذه الخطوة هو إنشاء مسارات فريدة لكل لغة. هذا مفيد لتحسين محركات البحث (SEO) وعناوين URL الصديقة لمحركات البحث.
 مثال:
@@ -470,7 +488,7 @@ const App: FC = () => (
 ```
 
 </Step>
-<Step number={8} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
+<Step number={9} title="تغيير عنوان URL عند تغيير اللغة" isOptional={true}>
 
 لتغيير عنوان URL عند تغيير اللغة، يمكنك استخدام الخاصية `onLocaleChange` التي يوفرها الخطاف `useLocale`. وبالتوازي، يمكنك استخدام الخطافين `useLocation` و `useNavigate` من مكتبة `react-router-dom` لتحديث مسار URL.
 
@@ -556,7 +574,7 @@ const LocaleSwitcher: FC = () => {
 - [خطاف `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={9} title="تغيير سمات اللغة والاتجاه في HTML" isOptional={true}>
+<Step number={10} title="تغيير سمات اللغة والاتجاه في HTML" isOptional={true}>
 
 عندما يدعم تطبيقك لغات متعددة، من الضروري تحديث سمات `lang` و`dir` في علامة `<html>` لتتوافق مع اللغة المحلية الحالية. يضمن ذلك:
 
@@ -769,7 +787,7 @@ export default App;
 </Question>
 <Question title="كيف أدير البيانات الوصفية لـ SEO في تطبيق React من جانب العميل؟">
 
-اضبط سمتي `lang` و `dir` على عنصر `html` انطلاقًا من اللغة النشطة، كما توضح الخطوة 9، وانشر روابط `hreflang` البديلة لكل لغة مُعلنة باستخدام `getMultilingualUrls`، بما في ذلك `x-default`. ولأن Create React App يقدّم هيكلًا واحدًا يُعرض من جانب العميل، ففضّل إعدادًا مُعرَضًا مسبقًا أو من جانب الخادم مثل [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md) أو [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md) للصفحات التي يجب أن تُفهرس بشكل موثوق.
+اضبط سمتي `lang` و `dir` على عنصر `html` انطلاقًا من اللغة النشطة، كما توضح الخطوة 10، وانشر روابط `hreflang` البديلة لكل لغة مُعلنة باستخدام `getMultilingualUrls`، بما في ذلك `x-default`. ولأن Create React App يقدّم هيكلًا واحدًا يُعرض من جانب العميل، ففضّل إعدادًا مُعرَضًا مسبقًا أو من جانب الخادم مثل [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md) أو [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md) للصفحات التي يجب أن تُفهرس بشكل موثوق.
 
 - [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md)
 - [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md)

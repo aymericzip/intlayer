@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 10
 title: "Astro i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Astro : routes localisées, pages .astro et îlots traduits, balises hreflang et sitemap multilingue."
@@ -121,9 +121,9 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 Voir le [Modèle d'application](https://github.com/aymericzip/intlayer-astro-template) sur GitHub.
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les packages nécessaires en utilisant votre gestionnaire de packages préféré :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +141,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> le flag `--interactive` est optionnel. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute l'intégration `intlayer()` à `astro.config.mjs`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer
@@ -168,7 +187,7 @@ bun add intlayer astro-intlayer
   Inclut le plugin d'intégration pour Astro pour intégrer Intlayer avec le [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), un middleware qui résout la locale de chaque requête dans `Astro.locals.intlayer`, ainsi que les hooks `useIntlayer` / `useDictionary` / `useLocale`. Le même chemin d'importation résout vers l'implémentation serveur dans votre frontmatter `.astro` et vers l'implémentation client (basée sur `vanilla-intlayer`) dans les blocs `<script>`.
 
 </Step>
-<Step number={2} title="Configurer votre projet">
+<Step number={3} title="Configurer votre projet">
 
 ### Architecture
 
@@ -218,7 +237,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Astro">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Astro">
 
 Ajoutez le plugin intlayer à votre configuration Astro.
 
@@ -237,7 +256,7 @@ export default defineConfig({
 > Le plugin d'intégration `intlayer()` est utilisé pour intégrer Intlayer avec Astro. Il assure la construction des fichiers de déclaration de contenu et les surveille en mode développement. Il définit les variables d'environnement Intlayer au sein de l'application Astro. De plus, il fournit des alias pour optimiser les performances.
 
 </Step>
-<Step number={4} title="Déclarer votre contenu">
+<Step number={5} title="Déclarer votre contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker vos traductions :
 
@@ -266,7 +285,7 @@ export default appContent;
 - [documentation de déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utiliser le contenu dans Astro">
+<Step number={6} title="Utiliser le contenu dans Astro">
 
 Consommez vos dictionnaires dans les fichiers `.astro` avec les hooks exportés par `astro-intlayer`. Ils partagent les signatures de `react-intlayer` : `useIntlayer("key")` renvoie le contenu d'un dictionnaire et `useLocale()` la locale actuelle, sans aucun argument à transmettre.
 
@@ -344,7 +363,7 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` expose également `locale`, `defaultLocale` et `availableLocales` à vos propres middlewares et points de terminaison. Passez une locale ou un sélecteur en second argument (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) pour surcharger la locale de la requête pour un appel.
 
 </Step>
-<Step number={6} title="Routage localisé">
+<Step number={7} title="Routage localisé">
 
 Créez des segments de route dynamiques pour servir des pages localisées (par exemple, `src/pages/[locale]/index.astro`) :
 
@@ -362,7 +381,7 @@ const { title } = getIntlayer('app');
 L'intégration Astro ajoute un middleware Vite qui aide au routage sensible à la langue et aux définitions d'environnement pendant le développement. Vous pouvez également créer des liens entre les langues en utilisant votre propre logique ou des utilitaires comme `getLocalizedUrl` de `intlayer`.
 
 </Step>
-<Step number={7} title="Ajouter un sélecteur de langue">
+<Step number={8} title="Ajouter un sélecteur de langue">
 
 Pour permettre aux utilisateurs de basculer entre les langues, vous pouvez créer un composant `LocaleSwitcher`. Ce composant doit afficher une liste de toutes les locales prises en charge et lier vers la même page dans chaque langue.
 
@@ -443,7 +462,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
 > `astro-intlayer` résout vers ses hooks serveur dans le frontmatter (en lisant `Astro.locals`) et vers les hooks client de `vanilla-intlayer` dans les blocs `<script>` et les îles (islands), avec les mêmes noms et structures de contenu. `setLocale` et `onChange` n'agissent que sur le client, appelez `installIntlayer()` une fois pour initialiser le store client. `astro-intlayer/client` expose l'entrée client explicitement.
 
 </Step>
-<Step number={8} title="Sitemap et Robots.txt">
+<Step number={9} title="Sitemap et Robots.txt">
 
 Intlayer fournit des utilitaires pour créer dynamiquement vos sitemaps localisés et fichiers robots.txt.
 
@@ -504,7 +523,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="Continuer l'utilisation de vos frameworks préférés">
+<Step number={10} title="Continuer l'utilisation de vos frameworks préférés">
 
 Continuez à construire votre application en utilisant vos frameworks préférés.
 
@@ -516,7 +535,7 @@ Continuez à construire votre application en utilisant vos frameworks préféré
 - [Intlayer avec Lit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_astro_lit.md)
 </Step>
 
-<Step number={15} title="Extracter le contenu de vos composants" isOptional={true}>
+<Step number={11} title="Extracter le contenu de vos composants" isOptional={true}>
 
 Si vous avez une base de code existante, transformer des milliers de fichiers peut prendre beaucoup de temps.
 
@@ -707,7 +726,7 @@ Oui. Le [plugin de synchronisation JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="Dois-je déplacer mon contenu clé par clé ?">
 
-Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 15 de ce guide le détaille.
+Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 11 de ce guide le détaille.
 
 Pour un pipeline entièrement automatisé, le [compilateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md) fait la même chose au moment du build : il analyse votre code source JSX, TSX, Vue et Svelte à chaque changement, génère les dictionnaires et les garde synchronisés via le remplacement de module à chaud, de sorte qu'il n'y a plus aucune clé à maintenir à la main.
 
@@ -745,12 +764,12 @@ Oui. Astro rend les pages au moment du build par défaut, et Intlayer résout le
 </Question>
 <Question title="Comment mettre en place un routage localisé et un sélecteur de langue ?">
 
-Les étapes 6 et 7 de ce guide le couvrent. `routing.mode` contrôle si la locale par défaut est préfixée (`"prefix-no-default"`), si toutes les locales le sont (`"prefix-all"`), ou si la locale vit en dehors du chemin (`"no-prefix"` ou `"search-params"`). `getLocalizedUrl` réécrit le chemin actuel dans la langue cible afin qu'un sélecteur garde le lecteur sur la même page.
+Les étapes 7 et 8 de ce guide le couvrent. `routing.mode` contrôle si la locale par défaut est préfixée (`"prefix-no-default"`), si toutes les locales le sont (`"prefix-all"`), ou si la locale vit en dehors du chemin (`"no-prefix"` ou `"search-params"`). `getLocalizedUrl` réécrit le chemin actuel dans la langue cible afin qu'un sélecteur garde le lecteur sur la même page.
 
 </Question>
 <Question title="Comment générer un sitemap localisé et des balises hreflang ?">
 
-L'étape 8 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique d'une page.
+L'étape 9 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique d'une page.
 
 </Question>
 <Question title="Comment traduire un site Astro automatiquement avec l'IA ?">

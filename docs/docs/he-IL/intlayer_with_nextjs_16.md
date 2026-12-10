@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 10
 title: "Next.js 16 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 16 App Router: ניתוב שפות באמצעות proxy,‏ Server ו-Client Components, מטא-דאטה מקומית, sitemap ודפים סטטיים."
@@ -150,9 +150,9 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית Next.js
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -170,9 +170,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- עוטפת את `next.config.ts` ב-`withIntlayer()`
+- יוצרת את `proxy.ts` ועוטפת את ה-layout ב-`IntlayerProvider`, ומעבירה את הדפים אל `app/[locale]` כשה-locale הוא חלק מה-URL
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -199,7 +219,7 @@ bun add intlayer next-intlayer
   החבילה המשלבת את Intlayer עם Next.js. היא מספקת context providers ו-hooks עבור בינאום ב-Next.js. בנוסף, היא כוללת את הפלאגין של Next.js לשילוב Intlayer עם [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), כמו גם proxy לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 בחרו האם האפליקציה שלכם צריכה להשתמש בנתיבי URL מקומיים (למשל `/en/about`,‏ `/fr/about`) או להגיש תוכן ללא מקטע שפה בנתיב (למשל `/about`, תוך זיהוי השפה באמצעות עוגיות, כותרות או פרמטרי שאילתה).
 
@@ -321,7 +341,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות Next.js">
+<Step number={4} title="שילוב Intlayer בהגדרות Next.js">
 
 הגדירו את תצורת Next.js שלכם לשימוש ב-Intlayer:
 
@@ -363,7 +383,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="הגדרת נתיבי שפה דינמיים">
+<Step number={5} title="הגדרת נתיבי שפה דינמיים">
 
 <Tabs group="routing-mode">
 <Tab label="עם נתיב שפה (With locale path)" value="with-locale-path">
@@ -444,7 +464,7 @@ export default LocaleLayout;
 
 > מקטע הנתיב `[locale]` משמש להגדרת השפה. דוגמה: `/en-US/about` יתייחס ל-`en-US` ו-`/fr/about` ל-`fr`.
 
-> בשלב זה, תיתקלו בשגיאה: `Error: Missing <html> and <body> tags in the root layout.`. דבר זה צפוי מכיוון שהקובץ `/app/page.tsx` אינו בשימוש עוד וניתן להסירו. במקומו, מקטע הנתיב `[locale]` יפעיל את הדף `/app/[locale]/page.tsx`. כתוצאה מכך, הדפים יהיו נגישים דרך נתיבים כמו `/en`, `/fr`, `/es` בדפדפן שלכם. כדי להגדיר את שפת ברירת המחדל כדף השורש, עיינו בהגדרת ה-`proxy` בשלב 7.
+> בשלב זה, תיתקלו בשגיאה: `Error: Missing <html> and <body> tags in the root layout.`. דבר זה צפוי מכיוון שהקובץ `/app/page.tsx` אינו בשימוש עוד וניתן להסירו. במקומו, מקטע הנתיב `[locale]` יפעיל את הדף `/app/[locale]/page.tsx`. כתוצאה מכך, הדפים יהיו נגישים דרך נתיבים כמו `/en`, `/fr`, `/es` בדפדפן שלכם. כדי להגדיר את שפת ברירת המחדל כדף השורש, עיינו בהגדרת ה-`proxy` בשלב 8.
 
 לאחר מכן, יישמו את הפונקציה `generateStaticParams` ב-Layout של האפליקציה שלכם.
 
@@ -559,7 +579,7 @@ export default RootLayout;
 </Tabs>
 
 </Step>
-<Step number={5} title="הצהרת התוכן שלכם">
+<Step number={6} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -610,7 +630,7 @@ export default pageContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="שימוש בתוכן בקוד שלכם">
+<Step number={7} title="שימוש בתוכן בקוד שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה:
 
@@ -773,7 +793,7 @@ export const ServerComponentExample: FC = () => {
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={7} title="הגדרת Proxy לזיהוי שפה" isOptional={true}>
+<Step number={8} title="הגדרת Proxy לזיהוי שפה" isOptional={true}>
 
 הגדירו proxy לזיהוי השפה המועדפת על המשתמש:
 
@@ -804,7 +824,7 @@ export const proxy = multipleProxies([intlayerProxy, customProxy]);
 ```
 
 </Step>
-<Step number={8} title="בינאום המטא-דאטה שלכם" isOptional={true}>
+<Step number={9} title="בינאום המטא-דאטה שלכם" isOptional={true}>
 
 במקרה שבו ברצונכם לבצע בינאום למטא-דאטה שלכם, כגון כותרת הדף, תוכלו להשתמש בפונקציה `generateMetadata` המסופקת על ידי Next.js. בתוכה, תוכלו לשלוף את התוכן באמצעות הפונקציה `getIntlayer` כדי לתרגם את המטא-דאטה.
 
@@ -910,7 +930,7 @@ export const generateMetadata = async ({
 > למידע נוסף אודות אופטימיזציית מטא-דאטה, [עיינו בתיעוד הרשמי של Next.js](https://nextjs.org/docs/app/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="בינאום ה-sitemap.xml ו-robots.txt שלכם" isOptional={true}>
+<Step number={10} title="בינאום ה-sitemap.xml ו-robots.txt שלכם" isOptional={true}>
 
 כדי לבצע בינאום עבור `sitemap.xml` ו-`robots.txt`, תוכלו להשתמש בפונקציה `getMultilingualUrls` המסופקת על ידי Intlayer. פונקציה זו מאפשרת ליצור כתובות URL רב-לשוניות עבור מפת האתר שלכם.
 
@@ -974,7 +994,7 @@ export default robots;
 > למידע נוסף אודות אופטימיזציית מפת אתר (sitemap), [עיינו בתיעוד הרשמי של Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap). למידע נוסף אודות אופטימיזציית robots.txt, [עיינו בתיעוד הרשמי של Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots).
 
 </Step>
-<Step number={10} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={11} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלכם ב-Next.js, הדרך המומלצת היא להשתמש ברכיב `Link` כדי להפנות משתמשים לדף המקומי המתאים. רכיב `Link` מאפשר prefetching של הדף, מה שמסייע למנוע טעינה מלאה מחדש של הדף.
 
@@ -1064,7 +1084,7 @@ return (
 > - [מאפיין `aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
 
 </Step>
-<Step number={11} title="יצירת רכיב Link מקומי" isOptional={true}>
+<Step number={12} title="יצירת רכיב Link מקומי" isOptional={true}>
 
 כדי להבטיח שהניווט באפליקציה שלכם יכבד את השפה הנוכחית, תוכלו ליצור רכיב `Link` מותאם אישית. רכיב זה מקדים באופן אוטומטי קישורים פנימיים עם קידומת השפה הנוכחית. לדוגמה, כאשר משתמש הדובר צרפתית לוחץ על קישור לדף "About", הוא מופנה ל-`/fr/about` במקום ל-`/about`.
 
@@ -1133,7 +1153,7 @@ export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
 על ידי שילוב רכיב `Link` זה ברחבי האפליקציה שלכם, אתם שומרים על חוויית משתמש קוהרנטית ומודעת שפה, תוך הפקת תועלת משיפור ב-SEO ובשימושיות.
 
 </Step>
-<Step number={12} title="קבלת השפה הנוכחית ב-Server Actions" isOptional={true}>
+<Step number={13} title="קבלת השפה הנוכחית ב-Server Actions" isOptional={true}>
 
 אם אתם זקוקים לשפה הפעילה בתוך Server Action (למשל, כדי לתרגם הודעות דוא"ל או להריץ לוגיקה מודעת שפה), קראו ל-`getLocale` מ-`next-intlayer/server`:
 
@@ -1159,7 +1179,7 @@ export const myServerAction = async () => {
 > דבר זה מבטיח בחירה בשפה המתאימה ביותר בהתבסס על ההקשר הזמין.
 
 </Step>
-<Step number={13} title="אופטימיזציה של גודל ה-Bundle" isOptional={true}>
+<Step number={14} title="אופטימיזציה של גודל ה-Bundle" isOptional={true}>
 
 בעת שימוש ב-`next-intlayer`, מילונים נכללים ב-bundle עבור כל דף כברירת מחדל. כדי למטב את גודל ה-bundle,‏ Intlayer מספק פלאגין SWC אופציונלי המחליף בתבונה קריאות `useIntlayer` באמצעות פקודות מאקרו. הדבר מבטיח שהמילונים ייכללו ב-bundles רק עבור דפים שבאמת משתמשים בהם.
 
@@ -1188,7 +1208,7 @@ bun add @intlayer/swc --dev
 > הערה: אם תגדירו את האפשרות כ-`importMode: 'dynamic'` או `importMode: 'fetch'` (בתצורת `dictionary`), היא תסתמך על Suspense, כך שתצטרכו לעטוף את קריאות ה-`useIntlayer` שלכם בגבול `Suspense`. משמעות הדבר היא שלא תוכלו להשתמש ב-`useIntlayer` ישירות ברמה העליונה של רכיב הדף / ה-Layout שלכם.
 
 </Step>
-<Step number={14} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
+<Step number={15} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -1443,7 +1463,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="האם אני חייב להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, יחלץ את המחרוזות הפונות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לבדוק diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 14 במדריך זה מדגים זאת.
+לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, יחלץ את המחרוזות הפונות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לבדוק diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 15 במדריך זה מדגים זאת.
 
 עבור צינור אוטומטי לחלוטין, ה-[מהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה את אותו הדבר בזמן בנייה: הוא סורק את קובצי ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות Hot Module Replacement, כך שאין שום מפתחות לתחזק ידנית.
 
@@ -1488,14 +1508,14 @@ Intlayer תומך ב-Next.js 12, 13, 14, 15 ו-16. מדריך זה עוסק ב-N
 - `"no-prefix"`: אין שפה בנתיב, נפתר מעוגייה, כותרת או דומיין.
 - `"search-params"`: `/about?locale=fr`.
 
-תוכלו גם למפות כל שפה לדומיין משלה באמצעות `routing.domains`. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) ואת ארכיטקטורת ללא נתיב שפה בשלב 2 של מדריך זה.
+תוכלו גם למפות כל שפה לדומיין משלה באמצעות `routing.domains`. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) ואת ארכיטקטורת ללא נתיב שפה בשלב 3 של מדריך זה.
 
 - [הפניית תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד אוכל להוסיף תגיות hreflang ומטא-דאטה מותאם לשפות עבור SEO?">
 
-השתמשו בפונקציה `generateMetadata` של Next.js יחד עם `getMultilingualUrls` מ-Intlayer. היא בונה את מפת `alternates.languages` עבור כל שפה מוצהרת, כולל רשומת `x-default`, כך שמנועי חיפוש יגישו את גרסת השפה הנכונה. אותו כלי עזר משמש לבינאום של `sitemap.ts` ו-`robots.ts`. שלבים 8 ו-9 במדריך זה מציגים את הקוד המלא.
+השתמשו בפונקציה `generateMetadata` של Next.js יחד עם `getMultilingualUrls` מ-Intlayer. היא בונה את מפת `alternates.languages` עבור כל שפה מוצהרת, כולל רשומת `x-default`, כך שמנועי חיפוש יגישו את גרסת השפה הנכונה. אותו כלי עזר משמש לבינאום של `sitemap.ts` ו-`robots.ts`. שלבים 9 ו-10 במדריך זה מציגים את הקוד המלא.
 
 </Question>
 <Question title="כיצד אוכל לתרגם אפליקציית Next.js באופן אוטומטי באמצעות AI?">

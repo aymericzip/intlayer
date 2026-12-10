@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Vue i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y Vue: contenido tipado por componente con composables, selector de idioma y rutas localizadas."
@@ -123,9 +123,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Consulta la [Plantilla de Aplicación](https://github.com/aymericzip/intlayer-vite-vue-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando npm:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade el plugin `intlayer()` a `vite.config.ts`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   Incluye el plugin de Vite para integrar Intlayer con el [empaquetador Vite](https://vite.dev/guide/why.html#why-bundle-for-production), así como middleware para detectar el idioma preferido del usuario, gestionar cookies y manejar la redirección de URL.
 
 </Step>
-<Step number={2} title="Configuración de tu proyecto">
+<Step number={3} title="Configuración de tu proyecto">
 
 ### Arquitectura
 
@@ -230,7 +249,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer en tu configuración de Vite">
+<Step number={4} title="Integra Intlayer en tu configuración de Vite">
 
 Agrega el plugin de intlayer en tu configuración.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > El plugin `intlayer()` de Vite se utiliza para integrar Intlayer con Vite. Asegura la construcción de archivos de declaración de contenido y los supervisa en modo de desarrollo. Define variables de entorno de Intlayer dentro de la aplicación Vite. Además, proporciona alias para optimizar el rendimiento.
 
 </Step>
-<Step number={4} title="Declara Tu Contenido">
+<Step number={5} title="Declara Tu Contenido">
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
@@ -408,7 +427,7 @@ export default helloWorldContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilice Intlayer en su Código">
+<Step number={6} title="Utilice Intlayer en su Código">
 
 Para utilizar las funciones de internacionalización de Intlayer en toda tu aplicación Vue, primero necesitas registrar la instancia singleton de Intlayer en tu archivo principal. Este paso es crucial ya que proporciona el contexto de internacionalización a todos los componentes de tu aplicación, haciendo que las traducciones sean accesibles en cualquier parte de tu árbol de componentes.
 
@@ -511,7 +530,7 @@ Intlayer ofrece diferentes APIs para acceder a tu contenido:
   - O usa `const { myContent } = useIntlayer("myContent");` y `{{ myContent}}` / `<myContent/>` para desestructurar el contenido.
 
 </Step>
-<Step number={6} title="Cambiar el idioma de tu contenido" isOptional={true}>
+<Step number={7} title="Cambiar el idioma de tu contenido" isOptional={true}>
 
 Para cambiar el idioma de tu contenido, puedes usar la función `setLocale` proporcionada por el composable `useLocale`. Esta función te permite establecer la configuración regional de la aplicación y actualizar el contenido en consecuencia.
 
@@ -579,7 +598,7 @@ const content = useIntlayer("app"); // Crear archivo de declaración intlayer re
 ```
 
 </Step>
-<Step number={7} title="Añadir enrutamiento por localeizado a tu aplicación" isOptional={true}>
+<Step number={8} title="Añadir enrutamiento por localeizado a tu aplicación" isOptional={true}>
 
 Agregar enrutamiento por localeizado en una aplicación Vue generalmente implica usar Vue Router con prefijos de locales. Esto crea rutas únicas para cada idioma, lo cual es útil para SEO y URLs amigables para SEO.
 
@@ -720,7 +739,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Cambiar la URL cuando cambia la configuración regional" isOptional={true}>
+<Step number={9} title="Cambiar la URL cuando cambia la configuración regional" isOptional={true}>
 
 Para actualizar automáticamente la URL cuando el usuario cambia el idioma, puedes modificar el componente `LocaleSwitcher` para usar Vue Router:
 
@@ -778,7 +797,7 @@ watch(
 </script>
 ```
 
-Consejo: Para un mejor SEO y accesibilidad, use etiquetas como `<a href="/fr/home" hreflang="fr">` para enlazar a páginas localizadas, como se muestra en el Paso 10. Esto permite que los motores de búsqueda descubran e indexen correctamente las URLs específicas por idioma. Para preservar el comportamiento SPA, puede prevenir la navegación predeterminada con @click.prevent, cambiar la configuración regional usando useLocale y navegar programáticamente usando Vue Router.
+Consejo: Para un mejor SEO y accesibilidad, use etiquetas como `<a href="/fr/home" hreflang="fr">` para enlazar a páginas localizadas, como se muestra en el Paso 11. Esto permite que los motores de búsqueda descubran e indexen correctamente las URLs específicas por idioma. Para preservar el comportamiento SPA, puede prevenir la navegación predeterminada con @click.prevent, cambiar la configuración regional usando useLocale y navegar programáticamente usando Vue Router.
 
 ```html
 <ol>
@@ -815,7 +834,7 @@ Consejo: Para un mejor SEO y accesibilidad, use etiquetas como `<a href="/fr/hom
 ```
 
 </Step>
-<Step number={9} title="Cambiar los atributos de idioma y dirección en HTML" isOptional={true}>
+<Step number={10} title="Cambiar los atributos de idioma y dirección en HTML" isOptional={true}>
 
 Cuando tu aplicación soporta múltiples idiomas, es crucial actualizar los atributos `lang` y `dir` de la etiqueta `<html>` para que coincidan con la configuración regional actual. Hacer esto garantiza:
 
@@ -876,7 +895,7 @@ useI18nHTMLAttributes();
 ```
 
 </Step>
-<Step number={10} title="Crear un Componente de Enlace Localizado" isOptional={true}>
+<Step number={11} title="Crear un Componente de Enlace Localizado" isOptional={true}>
 
 Para garantizar que la navegación de su aplicación respete la configuración regional actual, puede crear un componente personalizado `Link`. Este componente antepone automáticamente a las URL internas el idioma actual. Por ejemplo, cuando un usuario francófono hace clic en un enlace a la página "Acerca de", es redirigido a `/fr/about` en lugar de `/about`.
 
@@ -976,7 +995,7 @@ import RouterLink from "@components/RouterLink.vue";
 ```
 
 </Step>
-<Step number={11} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={12} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -1271,7 +1290,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 11 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 12 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
@@ -1300,14 +1319,14 @@ Sí. `useIntlayer` es un composable usado dentro de `<script setup>` como cualqu
 </Question>
 <Question title="¿Cómo configuro el enrutamiento localizado en una SPA de Vue?">
 
-Los pasos 7 y 8 de esta guía cubren la integración con Vue Router: un segmento de idioma en el árbol de rutas y un watcher que reescribe la URL cuando cambia el idioma. Si no quieres el idioma en la ruta, establece `routing.mode` en `"no-prefix"` o `"search-params"` y se resuelve a partir de una cookie o un parámetro de consulta en su lugar. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+Los pasos 8 y 9 de esta guía cubren la integración con Vue Router: un segmento de idioma en el árbol de rutas y un watcher que reescribe la URL cuando cambia el idioma. Si no quieres el idioma en la ruta, establece `routing.mode` en `"no-prefix"` o `"search-params"` y se resuelve a partir de una cookie o un parámetro de consulta en su lugar. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Question>
 <Question title="¿Cómo establezco los atributos lang y dir del html para los idiomas de derecha a izquierda?">
 
-Lo cubre el paso 9. `getHTMLTextDir` devuelve `rtl` para idiomas como el árabe, el hebreo, el persa y el urdu, así que puedes vincular `lang` y `dir` en el elemento raíz a partir del idioma activo y dejar que tus propiedades lógicas de CSS se encarguen del resto.
+Lo cubre el paso 10. `getHTMLTextDir` devuelve `rtl` para idiomas como el árabe, el hebreo, el persa y el urdu, así que puedes vincular `lang` y `dir` en el elemento raíz a partir del idioma activo y dejar que tus propiedades lógicas de CSS se encarguen del resto.
 
 </Question>
 <Question title="¿Cómo traduzco una aplicación Vue automáticamente con IA?">

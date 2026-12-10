@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer コンパイラー | i18n のための自動コンテンツ抽出
 description: "Intlayer コンパイラでコンポーネントからコンテンツを自動抽出し、Vite や Next.js などでの i18n をより速く。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive` によるコンパイラー設定の説明を修正"
   - version: 9.9.7
     date: 2026-12-02
     changes: "デフォルトで `description` を抽出、`extractAttributes`、`extractComponentProps` と `cache` を追加、ロケール切り替え後のモジュールスコープの文字列について記載"
@@ -85,7 +88,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 使い方
 
-> コンパイラを導入する最も手軽な方法は対話型セットアップです: `npx intlayer init --interactive` を実行し、**Compiler** を選択します。Next.js と Vite では、`compiler.enabled` が設定され、`compiler.output` のパスが構成されると自動的に有効化されます。
+> コンパイラを最も手早く組み込むには `npx intlayer init --interactive` を使います。コンテンツの宣言方法を聞かれたら `.content` ファイルを使う構成（多言語またはロケールごと）を選ぶと、`compiler.output` が自動で設定されます。詳しくは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。Next.js と Vite では、`compiler.enabled` を設定し `compiler.output` のパスを指定すると、コンパイラが自動で有効になります。
 
 <Tabs>
  <Tab value='vite'>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Міграція з Lingui на Intlayer"
 description: "Покроково перенесіть React-застосунок з Lingui на Intlayer. Макроси Lingui, useLingui та <Trans> продовжують працювати з compat adapter @intlayer/lingui."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -71,7 +74,9 @@ Intlayer надає self-hosted **[візуальний редактор](https:
 ## Швидка міграція
 
 <Steps>
-<Step number={1} title="Встановлення залежностей">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
+
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +94,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Прапорець `--interactive` необов'язковий. Використовуйте `intlayer-cli init`, якщо ви ШІ-агент.
+Вона знаходить Lingui і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-Команда визначає ваше середовище та встановлює потрібні packages, наприклад:
+- встановлює Intlayer, адаптер `@intlayer/lingui` і плагін `syncPO` (або `syncJSON`)
+- переносить Lingui до `devDependencies`, бо адаптер займає її місце в бандлі
+- створює `intlayer.config.ts` з плагіном `syncPO` (або `syncJSON`), що вказує на ваші наявні файли повідомлень
+- перенаправляє імпорт Vite-плагіна Lingui на `@intlayer/lingui/plugin`
+- не чіпає ваші маршрути, провайдери та layouts
+
+З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли, щоб завершити швидку міграцію.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +136,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > Залиште встановленими `@lingui/core`, `@lingui/react` і плагін макросів (`@lingui/babel-plugin-lingui-macro` або `@lingui/swc-plugin`). Макроси й далі виконуються, а packages Lingui надають типи TypeScript.
 
 </Step>
-<Step number={2} title="Налаштування Intlayer">
+<Step number={3} title="Налаштування Intlayer">
 
 Intlayer використовує ваші каталоги Lingui як джерело істини. За стандартної структури Lingui (`src/locales/{locale}/messages.po`) вкажіть на них плагін `syncPO`:
 
@@ -157,7 +181,7 @@ plugins: [
 > Використовуйте явні id повідомлень (`t({ id: "hero.title", message: "Welcome" })` або `<Trans id="hero.title">`). Id, згенеровані з вихідного тексту, не зіставляються з каталогами.
 
 </Step>
-<Step number={3} title="Заміна Vite-плагіна Lingui">
+<Step number={4} title="Заміна Vite-плагіна Lingui">
 
 Замініть `@lingui/vite-plugin` на `@intlayer/lingui/plugin`. Ім'я залишається `lingui()`: плагін запускає збірку Intlayer і створює аліаси `@lingui/core` та `@lingui/react` на `@intlayer/lingui`, без змін у вихідних файлах.
 
@@ -203,12 +227,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## Повна міграція
 
 <Steps>
-<Step number={4} title="Видалення завантаження каталогів у runtime" isOptional={true}>
+<Step number={5} title="Видалення завантаження каталогів у runtime" isOptional={true}>
 
 Тепер повідомлення беруться зі словників Intlayer, скомпільованих під час збірки. Виклики `i18n.load()` / `i18n.loadAndActivate()` слугують лише fallback і виводять попередження в режимі розробки. Замініть їх на `i18n.activate(locale)` і приберіть крок `lingui compile`. Залиште `lingui extract` для збирання нових id повідомлень.
 
 </Step>
-<Step number={5} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
+<Step number={6} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
 
 Vite-плагін уже налаштовує аліаси. Щоб зробити залежність явною:
 
@@ -220,7 +244,7 @@ Vite-плагін уже налаштовує аліаси. Щоб зробит�
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="Перенесення контенту у файли .content.ts" isOptional={true}>
+<Step number={7} title="Перенесення контенту у файли .content.ts" isOptional={true}>
 
 Нові компоненти можуть використовувати нативний контент Intlayer поруч із наявними викликами Lingui:
 
@@ -248,7 +272,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
+<Step number={8} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

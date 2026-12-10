@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 title: "Vite + React i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y React: contenido tipado por componente, selector de idioma, rutas localizadas y bundles por locale."
@@ -124,9 +124,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Consulta la [Plantilla de Aplicación](https://github.com/aymericzip/intlayer-vite-react-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando npm:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -144,9 +144,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade el plugin `intlayer()` a `vite.config.ts`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   Incluye el plugin de Vite para integrar Intlayer con el [empaquetador Vite](https://vite.dev/guide/why.html#why-bundle-for-production), así como middleware para detectar la configuración regional preferida del usuario, gestionar cookies y manejar redirecciones de URL.
 
 </Step>
-<Step number={2} title="Configuración de tu proyecto">
+<Step number={3} title="Configuración de tu proyecto">
 
 ### Arquitectura
 
@@ -230,7 +249,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer en tu configuración de Vite">
+<Step number={4} title="Integra Intlayer en tu configuración de Vite">
 
 Agrega el plugin intlayer en tu configuración.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > El plugin `intlayer()` de Vite se utiliza para integrar Intlayer con Vite. Garantiza la construcción de archivos de declaración de contenido y los supervisa en modo de desarrollo. Define variables de entorno de Intlayer dentro de la aplicación Vite. Además, proporciona alias para optimizar el rendimiento.
 
 </Step>
-<Step number={4} title="Declara Tu Contenido">
+<Step number={5} title="Declara Tu Contenido">
 
 Crea y administra tus declaraciones de contenido para almacenar traducciones:
 
@@ -373,7 +392,7 @@ export default appContent;
 > Si su archivo de contenido incluye código TSX, debería considerar importar `import React from "react";` en su archivo de contenido.
 
 </Step>
-<Step number={5} title="Utilice Intlayer en su Código">
+<Step number={6} title="Utilice Intlayer en su Código">
 
 Acceda a sus diccionarios de contenido en toda su aplicación:
 
@@ -442,7 +461,7 @@ export default App;
 - [comando de extracción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
 
 </Step>
-<Step number={6} title="Cambiar el idioma de tu contenido" isOptional={true}>
+<Step number={7} title="Cambiar el idioma de tu contenido" isOptional={true}>
 
 Para cambiar el idioma de tu contenido, puedes usar la función `setLocale` proporcionada por el hook `useLocale`. Esta función te permite establecer la configuración regional de la aplicación y actualizar el contenido en consecuencia.
 
@@ -467,7 +486,7 @@ const LocaleSwitcher: FC = () => {
 - [Documentación del Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Agregar enrutamiento por localeizado a su aplicación" isOptional={true}>
+<Step number={8} title="Agregar enrutamiento por localeizado a su aplicación" isOptional={true}>
 
 El propósito de este paso es crear rutas únicas para cada idioma. Esto es útil para SEO y URLs amigables con SEO.
 Ejemplo:
@@ -556,7 +575,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Cambiar la URL cuando cambia la configuración regional" isOptional={true}>
+<Step number={9} title="Cambiar la URL cuando cambia la configuración regional" isOptional={true}>
 
 Para cambiar la URL cuando cambia la configuración regional, puedes usar la propiedad `onLocaleChange` proporcionada por el hook `useLocale`. Paralelamente, puedes usar los hooks `useLocation` y `useNavigate` de `react-router-dom` para actualizar la ruta de la URL.
 
@@ -641,10 +660,10 @@ const LocaleSwitcher: FC = () => {
 - [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getLocalizedUrl.md)
 - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getHTMLTextDir.md)
 
-A continuación se muestra el **Paso 9** actualizado con explicaciones añadidas y ejemplos de código refinados:
+A continuación se muestra el **Paso 10** actualizado con explicaciones añadidas y ejemplos de código refinados:
 
 </Step>
-<Step number={9} title="Cambiar los atributos de idioma y dirección en el HTML" isOptional={true}>
+<Step number={10} title="Cambiar los atributos de idioma y dirección en el HTML" isOptional={true}>
 
 Cuando tu aplicación soporta múltiples idiomas, es crucial actualizar los atributos `lang` y `dir` de la etiqueta `<html>` para que coincidan con la configuración regional actual. Hacer esto garantiza:
 
@@ -716,7 +735,7 @@ Al aplicar estos cambios, tu aplicación:
 - Proporcionar una experiencia más **accesible**, ya que las tecnologías de asistencia dependen de estos atributos para funcionar de manera óptima.
 
 </Step>
-<Step number={10} title="Crear un Componente de Enlace Localizado" isOptional={true}>
+<Step number={11} title="Crear un Componente de Enlace Localizado" isOptional={true}>
 
 Para asegurar que la navegación de su aplicación respete la configuración regional actual, puede crear un componente personalizado `Link`. Este componente antepone automáticamente a las URLs internas el idioma actual. Por ejemplo, cuando un usuario francófono hace clic en un enlace a la página "Acerca de", es redirigido a `/fr/about` en lugar de `/about`.
 
@@ -791,7 +810,7 @@ Link.displayName = "Link";
 Al integrar este componente `Link` en toda su aplicación, mantiene una experiencia de usuario coherente y consciente del idioma, además de beneficiarse de una mejor SEO y usabilidad.
 
 </Step>
-<Step number={11} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={12} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -1084,7 +1103,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 11 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 12 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 

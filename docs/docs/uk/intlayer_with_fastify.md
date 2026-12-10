@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Fastify i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Fastify: визначення локалі для кожного запиту через плагін, переклад відповідей API й помилок, наскрізна типізація."
@@ -57,9 +57,9 @@ author: aymericzip
 
 Подивитися [шаблон додатка](https://github.com/aymericzip/intlayer-fastify-template) на GitHub.
 
-### Встановлення
+### Швидке налаштування з `intlayer init`
 
-Щоб почати використовувати `fastify-intlayer`, встановіть пакет за допомогою npm:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +77,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає Fastify і ваш пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- реєструє плагін Intlayer у точці входу вашого сервера (`fastify.register(intlayer)`)
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, встановлення й налаштування нижче вже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`.
+
+### Встановлення
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer fastify-intlayer

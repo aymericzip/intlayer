@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-06-25
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n: eksiksiz çeviri rehberi"
 description: "Expo ve React Native'de Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama, dil seçici ve Metro ile bundling."
@@ -116,11 +116,9 @@ Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli 
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Kurma">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-GitHub'da [Uygulama Şablonu](https://github.com/aymericzip/intlayer-react-native-template)na bakın.
-
-React Native projenizden aşağıdaki paketleri kurun:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- Intlayer Metro plugin'ini `metro.config.js` dosyasına ekler, gerekirse dosyayı oluşturur
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   React Native entegrasyonu, yerel ayarları elde etmek ve değiştirmek için kullanacağınız bağlam sağlayıcıları ve React kancalarını, React Native polyfill'lerini ve Intlayer'ı React Native paketleyici ile entegre etmek için Metro eklentisini sağlar. `react-intlayer`'dan her şeyi yeniden dışa aktarır, bu nedenle bir React Native uygulamasında yalnızca bu tek pakete ihtiyaç duyarsınız.
 
 </Step>
-<Step number={2} title="Intlayer Yapılandırması Oluşturma">
+<Step number={3} title="Intlayer Yapılandırması Oluşturma">
 
 ### Mimari
 
@@ -225,7 +242,7 @@ Bu yapılandırma içinde şunları yapabilirsiniz:
 - Daha fazla bilgi için [Intlayer yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 </Step>
-<Step number={3} title="Metro Eklentisini Ekleyin">
+<Step number={4} title="Metro Eklentisini Ekleyin">
 
 Metro, React Native için bir paketleyicidir. `react-native init` komutuyla oluşturulan React Native projeleri için varsayılan paketleyicidir. Metro ile Intlayer'ı kullanmak için, `metro.config.js` dosyanıza eklentiyi eklemeniz gerekir:
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > Not: `configMetroIntlayerSync`, sunucu başlatıldığında intlayer sözlükleri oluşturmaya izin vermez
 
 </Step>
-<Step number={4} title="Intlayer Sağlayıcısını Ekleyin">
+<Step number={5} title="Intlayer Sağlayıcısını Ekleyin">
 
 Uygulamanız genelinde kullanıcı dilini senkronize tutmak için, kök bileşeninizi `react-native-intlayer`'dan gelen `IntlayerProvider` bileşeni ile sarmanız gerekir.
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="İçeriğinizi Bildirin">
+<Step number={6} title="İçeriğinizi Bildirin">
 
 Projenizde herhangi bir yerde **içerik bildirim** dosyaları oluşturun (genellikle `src/` içinde), Intlayer'ın desteklediği uzantı formatlarından herhangi birini kullanarak:
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [Intlayer'ın içerik dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Bileşenlerinizde Intlayer'ı Kullanın">
+<Step number={7} title="Bileşenlerinizde Intlayer'ı Kullanın">
 
 Alt bileşenlerde yerelleştirilmiş içerik almak için `useIntlayer` kancasını kullanın.
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
 </Step>
-<Step number={7} title="Uygulama Yerel Ayarını Değiştirin" isOptional={true}>
+<Step number={8} title="Uygulama Yerel Ayarını Değiştirin" isOptional={true}>
 
 Bileşenlerinizden yerel ayarları değiştirmek için, `useLocale` kancasının `setLocale` metodunu kullanabilirsiniz:
 
@@ -607,7 +624,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer Expo ve Metro paketleyicisi ile çalışır mı?">
 
-Evet. Adım 3 Metro eklentisini ekler; kaydettiğinizde tipleri yeniler ve Fast Refresh ile anında güncellenir.
+Evet. Adım 4 Metro eklentisini ekler; kaydettiğinizde tipleri yeniler ve Fast Refresh ile anında güncellenir.
 
 </Question>
 <Question title="Cihaz dilini nasıl algılarım?">
@@ -617,7 +634,7 @@ Evet. Adım 3 Metro eklentisini ekler; kaydettiğinizde tipleri yeniler ve Fast 
 </Question>
 <Question title="Çalışma zamanında uygulama dilini nasıl değiştirebilirim?">
 
-Adım 7 bunu kapsar. `useLocale` aktif dili, bildirilen dilleri ve bir ayarlayıcıyı açığa çıkarır; içerik okuyan bileşenler yeniden başlatma olmadan güncellenir.
+Adım 8 bunu kapsar. `useLocale` aktif dili, bildirilen dilleri ve bir ayarlayıcıyı açığa çıkarır; içerik okuyan bileşenler yeniden başlatma olmadan güncellenir.
 
 </Question>
 <Question title="Arapça veya İbranice gibi sağdan sola dilleri nasıl desteklerim?">

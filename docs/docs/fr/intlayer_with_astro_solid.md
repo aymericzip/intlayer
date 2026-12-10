@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Astro avec des îlots Solid : composants traduits, routes localisées et hreflang, avec du contenu typé par composant."
@@ -125,9 +125,9 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 Voir le [Modèle d’application](https://github.com/aymericzip/intlayer-astro-template) sur GitHub.
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les packages nécessaires en utilisant votre gestionnaire de packages préféré :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute l'intégration `intlayer()` à `astro.config.mjs`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
@@ -212,7 +231,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   L’intégration Astro officielle qui permet d’utiliser des îles (islands) de composants Solid via `client:only="solid-js"`.
 
 </Step>
-<Step number={2} title="Configurer votre projet">
+<Step number={3} title="Configurer votre projet">
 
 ### Architecture
 
@@ -264,7 +283,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Astro">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Astro">
 
 Ajoutez le plugin intlayer et l’intégration Solid à votre configuration Astro.
 
@@ -286,7 +305,7 @@ export default defineConfig({
 > L'intégration `solid()` permet d'utiliser des îles de composants Solid via `client:only="solid-js"`.
 
 </Step>
-<Step number={4} title="Déclarer votre contenu">
+<Step number={5} title="Déclarer votre contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker vos traductions :
 
@@ -314,7 +333,7 @@ export default appContent;
 - [documentation de déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utiliser le contenu dans Astro">
+<Step number={6} title="Utiliser le contenu dans Astro">
 
 Consommez vos dictionnaires dans les fichiers `.astro` avec les hooks exportés par `astro-intlayer`. Ils partagent les signatures de `react-intlayer` : `useIntlayer("key")` renvoie le contenu d'un dictionnaire et `useLocale()` la locale actuelle, sans aucun argument à transmettre.
 
@@ -410,7 +429,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` ou `no-prefix` :** Pas besoin de dossier de locale. La locale est gérée via les paramètres de recherche ou les cookies.
 
 </Step>
-<Step number={6} title="Créer le composant Île Solid">
+<Step number={7} title="Créer le composant Île Solid">
 
 Créez un composant île qui enveloppe votre application Solid et reçoit la locale détectée par le serveur :
 
@@ -445,7 +464,7 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 > Dans Solid, `useIntlayer` retourne une fonction **accessor** (ex : `content.). Vous devez appeler cette fonction pour accéder au contenu réactif.
 
 </Step>
-<Step number={7} title="Ajouter un sélecteur de langue">
+<Step number={8} title="Ajouter un sélecteur de langue">
 
 Créez un composant Solid `LocaleSwitcher` qui lit les locales disponibles et navigue vers l’URL localisée lorsqu’un utilisateur sélectionne une nouvelle langue :
 
@@ -494,10 +513,10 @@ export function LocaleSwitcher() {
 > **Note sur la persistance :**
 > L’utilisation de `onLocaleChange` pour rediriger via `window.location.href` garantit que la nouvelle URL de langue est bien visitée, permettant au middleware Intlayer de définir le cookie de langue et de mémoriser la préférence de l’utilisateur pour les visites futures.
 
-> Le `LocaleSwitcher` doit être rendu à l’intérieur de l’`IntlayerProvider` - utilisez-le dans votre composant d’île (comme montré à l’Étape 6).
+> Le `LocaleSwitcher` doit être rendu à l’intérieur de l’`IntlayerProvider` - utilisez-le dans votre composant d’île (comme montré à l’Étape 7).
 
 </Step>
-<Step number={8} title="Sitemap et Robots.txt">
+<Step number={9} title="Sitemap et Robots.txt">
 
 Intlayer fournit des utilitaires pour créer dynamiquement vos sitemaps localisés et fichiers robots.txt.
 
@@ -558,7 +577,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extracter le contenu de vos composants" isOptional={true}>
+<Step number={10} title="Extracter le contenu de vos composants" isOptional={true}>
 
 Si vous avez une base de code existante, transformer des milliers de fichiers peut prendre beaucoup de temps.
 
@@ -755,7 +774,7 @@ Oui. Le [plugin de synchronisation JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="Dois-je déplacer mon contenu clé par clé ?">
 
-Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 15 de ce guide le détaille.
+Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 10 de ce guide le détaille.
 
 Pour un pipeline entièrement automatisé, le [compilateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md) fait la même chose au moment du build : il analyse votre code source JSX, TSX, Vue et Svelte à chaque changement, génère les dictionnaires et les garde synchronisés via le remplacement de module à chaud, de sorte qu'il n'y a plus aucune clé à maintenir à la main.
 
@@ -779,7 +798,7 @@ Cinq éléments, tous optionnels :
 </Question>
 <Question title="Ai-je besoin d'une bibliothèque d'i18n séparée à l'intérieur de mon îlot Solid ?">
 
-Non. `solid-intlayer` lit les mêmes dictionnaires que le côté Astro, vous n'installez donc pas `@solid-primitives/i18n` à côté. L'étape 6 montre le composant d'îlot recevant la locale active de la page au lieu de la résoudre à nouveau.
+Non. `solid-intlayer` lit les mêmes dictionnaires que le côté Astro, vous n'installez donc pas `@solid-primitives/i18n` à côté. L'étape 7 montre le composant d'îlot recevant la locale active de la page au lieu de la résoudre à nouveau.
 
 </Question>
 <Question title="Comment l'îlot sait-il quelle locale la page affiche ?">
@@ -794,14 +813,14 @@ Oui pour les parties Astro, qui sont rendues au moment du build, si bien que les
 </Question>
 <Question title="Comment mettre en place un routage localisé et un sélecteur de langue ?">
 
-L'étape 7 couvre le sélecteur. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` ou `"search-params"`, et `routing.domains` associe une locale à son propre domaine. `getLocalizedUrl` réécrit le chemin actuel afin que le changement de langue garde le lecteur sur la même page. Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
+L'étape 8 couvre le sélecteur. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` ou `"search-params"`, et `routing.domains` associe une locale à son propre domaine. `getLocalizedUrl` réécrit le chemin actuel afin que le changement de langue garde le lecteur sur la même page. Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
 
 - [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Question>
 <Question title="Comment générer un sitemap localisé et des balises hreflang ?">
 
-L'étape 8 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique.
+L'étape 9 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique.
 
 </Question>
 <Question title="Comment traduire le site automatiquement avec l'IA ?">

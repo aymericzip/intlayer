@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 3
 title: "i18n in Create React App: guida completa alla traduzione"
 description: "Configura Intlayer in un progetto Create React App: contenuti tipizzati accanto ai componenti, selettore di lingua e traduzioni caricate per locale."
@@ -96,9 +96,9 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 ## Guida passo-passo per configurare Intlayer in un'applicazione React
 
 <Steps>
-<Step number={1} title="Installa le dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Installa i pacchetti necessari utilizzando npm:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi 2 e 3 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 4.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer react-scripts-intlayer
@@ -150,7 +168,7 @@ bun add intlayer react-intlayer react-scripts-intlayer
   Include i comandi e i plugin `react-scripts-intlayer` per integrare Intlayer con l'applicazione basata su Create React App. Questi plugin sono basati su [craco](https://craco.js.org/) e includono configurazioni aggiuntive per il bundler [Webpack](https://webpack.js.org/).
 
 </Step>
-<Step number={2} title="Configurazione del progetto">
+<Step number={3} title="Configurazione del progetto">
 
 Crea un file di configurazione per configurare le lingue della tua applicazione:
 
@@ -177,7 +195,7 @@ export default config;
 - [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer nella configurazione CRA">
+<Step number={4} title="Integra Intlayer nella configurazione CRA">
 
 Modifica i tuoi script per utilizzare react-intlayer
 
@@ -192,7 +210,7 @@ Modifica i tuoi script per utilizzare react-intlayer
 > Gli script `react-scripts-intlayer` sono basati su [CRACO](https://craco.js.org/). Puoi anche implementare la tua configurazione basata sul plugin craco di Intlayer. [Vedi esempio qui](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
 
 </Step>
-<Step number={4} title="Dichiarare i tuoi contenuti">
+<Step number={5} title="Dichiarare i tuoi contenuti">
 
 Crea e gestisci le dichiarazioni dei tuoi contenuti per memorizzare le traduzioni:
 
@@ -243,7 +261,7 @@ export default appContent;
 > Se il tuo file di contenuti include codice TSX, considera di importare `import React from "react";` nel tuo file di contenuti.
 
 </Step>
-<Step number={5} title="Utilizza Intlayer nel tuo codice">
+<Step number={6} title="Utilizza Intlayer nel tuo codice">
 
 Accedi ai tuoi dizionari di contenuti in tutta l'applicazione:
 
@@ -297,7 +315,7 @@ export default App;
 > Per saperne di più sull'hook `useIntlayer`, consulta la [documentazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/useIntlayer.md).
 
 </Step>
-<Step number={6} title="Cambia la lingua dei tuoi contenuti" isOptional={true}>
+<Step number={7} title="Cambia la lingua dei tuoi contenuti" isOptional={true}>
 
 Per cambiare la lingua dei tuoi contenuti, puoi utilizzare la funzione `setLocale` fornita dall'hook `useLocale`. Questa funzione ti consente di impostare la lingua dell'applicazione e aggiornare i contenuti di conseguenza.
 
@@ -321,7 +339,7 @@ const LocaleSwitcher = () => {
 - [Documentazione Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Aggiungi routing localizzato alla tua applicazione" isOptional={true}>
+<Step number={8} title="Aggiungi routing localizzato alla tua applicazione" isOptional={true}>
 
 Lo scopo di questo passaggio è creare percorsi univoci per ogni lingua. Questo è utile per la SEO e per URL SEO-friendly.
 Esempio:
@@ -469,7 +487,7 @@ const App: FC = () => (
 ```
 
 </Step>
-<Step number={8} title="Cambiare l'URL quando la lingua cambia" isOptional={true}>
+<Step number={9} title="Cambiare l'URL quando la lingua cambia" isOptional={true}>
 
 Per modificare l'URL quando cambia la lingua, puoi usare la proprietà `onLocaleChange` fornita dall'hook `useLocale`. Parallelamente, puoi utilizzare gli hook `useLocation` e `useNavigate` di `react-router-dom` per aggiornare il percorso URL.
 
@@ -555,7 +573,7 @@ const LocaleSwitcher: FC = () => {
 - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={9} title="Modificare gli attributi di lingua e direzione dell’HTML" isOptional={true}>
+<Step number={10} title="Modificare gli attributi di lingua e direzione dell’HTML" isOptional={true}>
 
 Quando la tua applicazione supporta più lingue, è fondamentale aggiornare gli attributi `lang` e `dir` del tag `<html>` per farli corrispondere alla locale corrente. Questo garantisce:
 
@@ -760,14 +778,14 @@ Se stai già pianificando il passaggio, fallo prima e segui invece la [guida Vit
 </Question>
 <Question title="Come configuro il routing localizzato in un progetto Create React App?">
 
-I passi 7 e 8 coprono le rotte localizzate e la riscrittura dell'URL quando la locale cambia. Se non vuoi la locale nel percorso, imposta `routing.mode` su `"no-prefix"` o `"search-params"` e verrà risolta invece da un cookie o un parametro di query. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
+I passi 8 e 9 coprono le rotte localizzate e la riscrittura dell'URL quando la locale cambia. Se non vuoi la locale nel percorso, imposta `routing.mode` su `"no-prefix"` o `"search-params"` e verrà risolta invece da un cookie o un parametro di query. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
 - [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Question>
 <Question title="Come gestisco i metadati SEO in un'app React renderizzata lato client?">
 
-Imposta `lang` e `dir` sull'elemento `html` a partire dalla locale attiva, come mostra il passo 9, ed emetti gli alternate `hreflang` per ogni locale dichiarata con `getMultilingualUrls`, incluso `x-default`. Poiché Create React App invia un unico shell renderizzato lato client, preferisci una configurazione prerenderizzata o renderizzata lato server come [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md) o [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_react_router_v7.md) per le pagine che devono essere sottoposte a crawling in modo affidabile.
+Imposta `lang` e `dir` sull'elemento `html` a partire dalla locale attiva, come mostra il passo 10, ed emetti gli alternate `hreflang` per ogni locale dichiarata con `getMultilingualUrls`, incluso `x-default`. Poiché Create React App invia un unico shell renderizzato lato client, preferisci una configurazione prerenderizzata o renderizzata lato server come [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md) o [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_react_router_v7.md) per le pagine che devono essere sottoposte a crawling in modo affidabile.
 
 - [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md)
 - [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_react_router_v7.md)
@@ -775,7 +793,7 @@ Imposta `lang` e `dir` sull'elemento `html` a partire dalla locale attiva, come 
 </Question>
 <Question title="Come supporto le lingue da destra a sinistra come l'arabo o l'ebraico?">
 
-Lo copre il passo 9. `getHTMLTextDir` ritorna `ltr`, `rtl` o `auto` per una locale, così colleghi `lang` e `dir` sull'elemento radice a partire dalla locale attiva e lasci che le proprietà logiche del tuo CSS gestiscano il resto.
+Lo copre il passo 10. `getHTMLTextDir` ritorna `ltr`, `rtl` o `auto` per una locale, così colleghi `lang` e `dir` sull'elemento radice a partire dalla locale attiva e lasci che le proprietà logiche del tuo CSS gestiscano il resto.
 
 </Question>
 <Question title="Come traduco l'app automaticamente con l'AI?">

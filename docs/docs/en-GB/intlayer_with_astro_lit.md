@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Lit i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Astro with Lit islands: translated web components, localised routes and hreflang, with typed per-component content."
@@ -120,9 +120,9 @@ More than just an i18n solution, Intlayer provides an **self-hosted [visual edit
 Check out the [application template](https://github.com/aymericzip/intlayer-astro-template) on GitHub.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using your preferred package manager:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +140,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` integration to `astro.config.mjs`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer lit lit-intlayer @astrojs/lit
@@ -176,7 +195,7 @@ bun add intlayer astro-intlayer lit lit-intlayer @astrojs/lit
   Official Astro integration that allows the use of Lit custom elements within Astro pages.
 
 </Step>
-<Step number={2} title="Configure Your Project">
+<Step number={3} title="Configure Your Project">
 
 ### Architecture
 
@@ -228,7 +247,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer into Your Astro Configuration">
+<Step number={4} title="Integrate Intlayer into Your Astro Configuration">
 
 Add the `intlayer` plugin and Lit integration to your Astro configuration.
 
@@ -250,7 +269,7 @@ export default defineConfig({
 > The `lit()` integration allows for using Lit custom elements within Astro pages.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -285,7 +304,7 @@ export default litDemoContent;
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Using Content in Astro">
+<Step number={6} title="Using Content in Astro">
 
 Consume your dictionaries in `.astro` files with the hooks exported by `astro-intlayer`. They share the signatures of `react-intlayer`: `useIntlayer("key")` returns the content of a dictionary and `useLocale()` the current locale, with no argument to pass around.
 
@@ -383,7 +402,7 @@ const { greeting } = useIntlayer("lit-demo");
 > - **`search-param` or `no-prefix`:** no language directories are needed. The language is handled via query parameters or cookies.
 
 </Step>
-<Step number={6} title="Create a Lit Custom Element Component">
+<Step number={7} title="Create a Lit Custom Element Component">
 
 Create a Lit custom element. Call `installIntlayer` in the `connectedCallback` using the server-based `locale` attribute to initialise the client-side translation singleton.
 
@@ -463,12 +482,12 @@ customElements.define("lit-demo", LitDemo);
 > `useIntlayer` is registered as a `ReactiveController`. It automatically requests an element re-render when the language changes, so no additional subscription logic is required.
 
 </Step>
-<Step number={7} title="Add a Language Switcher">
+<Step number={8} title="Add a Language Switcher">
 
-The language switching functionality is integrated directly within the Lit custom element's `render()` method (see step 6 above). It uses `useLocale` from `lit-intlayer` and navigates to the localised URL when a user selects a new language:
+The language switching functionality is integrated directly within the Lit custom element's `render()` method (see step 7 above). It uses `useLocale` from `lit-intlayer` and navigates to the localised URL when a user selects a new language:
 
 ```typescript fileName="src/components/lit/LitDemo.ts"
-// Inside the LitElement class, after useLocale setup in step 6:
+// Inside the LitElement class, after useLocale setup in step 7:
 
 private _localeCtrl = useLocale(this, {
   onLocaleChange: (newLocale: LocalesValues) => {
@@ -510,7 +529,7 @@ override render() {
 > Using `onLocaleChange` to redirect via `window.location.href` ensures the new linguistic URL is visited, allowing the Intlayer middleware to set the language cookie and remember the user's preference in future visits.
 
 </Step>
-<Step number={8} title="Sitemap and Robots.txt">
+<Step number={9} title="Sitemap and Robots.txt">
 
 Intlayer offers utilities to dynamically create your localised sitemap and robots.txt files.
 
@@ -571,7 +590,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extract the content of your components" isOptional={true}>
+<Step number={10} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -769,7 +788,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 15 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 10 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -793,7 +812,7 @@ Five pieces, all optional:
 </Question>
 <Question title="Do I need a separate i18n library inside my Lit island?">
 
-No. `lit-intlayer` reads the same dictionaries as the Astro side, so you do not install `@lit/localize` alongside it. Step 6 shows the island component receiving the active locale from the page instead of resolving it again.
+No. `lit-intlayer` reads the same dictionaries as the Astro side, so you do not install `@lit/localize` alongside it. Step 7 shows the island component receiving the active locale from the page instead of resolving it again.
 
 </Question>
 <Question title="How does the island know which locale the page is rendering?">
@@ -808,14 +827,14 @@ Yes for the Astro parts, which are rendered at build time, so localized pages ar
 </Question>
 <Question title="How do I set up localized routing and a locale switcher?">
 
-Step 7 covers the switcher. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` or `"search-params"`, and `routing.domains` maps a locale to its own domain. `getLocalizedUrl` rewrites the current path so switching language keeps the reader on the same page. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+Step 8 covers the switcher. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` or `"search-params"`, and `routing.domains` maps a locale to its own domain. `getLocalizedUrl` rewrites the current path so switching language keeps the reader on the same page. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Question>
 <Question title="How do I generate a localized sitemap and hreflang tags?">
 
-Step 8 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, which is what search engines use to serve the right language version.
+Step 9 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, which is what search engines use to serve the right language version.
 
 </Question>
 <Question title="How do I translate the site automatically with AI?">

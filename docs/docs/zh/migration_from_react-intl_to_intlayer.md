@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "从 react-intl（FormatJS）迁移到 Intlayer"
 description: "分步将 React 应用从 react-intl 迁移到 Intlayer。借助 compat adapter @intlayer/react-intl，useIntl、FormattedMessage 和所有 Formatted* 组件照常工作。"
@@ -71,7 +71,9 @@ Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymeric
 ## 快速迁移
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
+
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 智能体，请使用 `intlayer-cli init`。
+它会检测 `react-intl`，并在其背后接入 Intlayer，无需修改你的组件：
 
-该命令会检测你的环境并安装所需的 package，例如：
+- 安装 Intlayer、`@intlayer/react-intl` 适配器以及 `syncJSON` 插件
+- 将 `react-intl` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 将 `reactIntlVitePlugin` 添加到 `vite.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 包和兼容适配器：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > 保留 `react-intl`：它提供 TypeScript 类型。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 将 `syncJSON` 插件指向你现有的消息文件。react-intl 目录是由点分隔 id 组成的扁平映射：
 
@@ -150,7 +171,7 @@ export default config;
 > 每个 id 的第一段（`home`）会成为一个 Intlayer 字典，因此每个页面只加载它用到的字典。Intlayer 写回翻译时，文件保持扁平结构。
 
 </Step>
-<Step number={3} title="添加 Vite 插件">
+<Step number={4} title="添加 Vite 插件">
 
 `reactIntlVitePlugin()` 会运行 Intlayer 构建，并将 `react-intl` 别名到 `@intlayer/react-intl`，无需修改源文件。
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> 使用其他打包工具？将 import 重命名为 `@intlayer/react-intl`（见第 5 步），并为你的打包工具使用 Intlayer 插件，例如 Next.js 使用 `next-intlayer` 中的 `withIntlayer`。
+> 使用其他打包工具？将 import 重命名为 `@intlayer/react-intl`（见第 6 步），并为你的打包工具使用 Intlayer 插件，例如 Next.js 使用 `next-intlayer` 中的 `withIntlayer`。
 
 </Step>
-<Step number={4} title="不再向 IntlProvider 传递消息">
+<Step number={5} title="不再向 IntlProvider 传递消息">
 
 `IntlProvider` 仍可正常工作，但消息现在由 Intlayer 加载。请移除 `messages` prop 和目录的 import：
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## 完整迁移
 
 <Steps>
-<Step number={5} title="显式重命名 import（可选）" isOptional={true}>
+<Step number={6} title="显式重命名 import（可选）" isOptional={true}>
 
 Vite 插件已经处理了别名。如需让依赖关系更明确：
 
@@ -220,7 +241,7 @@ Vite 插件已经处理了别名。如需让依赖关系更明确：
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="将内容迁移到 .content.ts 文件" isOptional={true}>
+<Step number={7} title="将内容迁移到 .content.ts 文件" isOptional={true}>
 
 新组件可以在现有 react-intl 调用旁使用原生 Intlayer 内容：
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="启用 AI 翻译" isOptional={true}>
+<Step number={8} title="启用 AI 翻译" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n Next.js Pages Router: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di Pages Router Next.js: rute terlokalisasi dengan getStaticPaths, halaman dan komponen terjemahan, hreflang, dan sitemap."
@@ -128,9 +128,9 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 ## Panduan Langkah demi Langkah untuk Mengatur Intlayer dalam Aplikasi Next.js Menggunakan Page Router
 
 <Steps>
-<Step number={1} title="Instalasi Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Instal paket yang diperlukan menggunakan manajer paket pilihan Anda:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -148,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- membungkus `next.config.ts` dengan `withIntlayer()`
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -177,7 +196,7 @@ bun add intlayer next-intlayer
   Paket yang mengintegrasikan Intlayer dengan Next.js. Paket ini menyediakan context provider dan hook untuk internasionalisasi Next.js. Selain itu, paket ini juga menyertakan plugin Next.js untuk mengintegrasikan Intlayer dengan [Webpack](https://webpack.js.org/) atau [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
 
 </Step>
-<Step number={2} title="Konfigurasikan Proyek Anda">
+<Step number={3} title="Konfigurasikan Proyek Anda">
 
 Buat file konfigurasi untuk mendefinisikan bahasa yang didukung oleh aplikasi Anda:
 
@@ -204,7 +223,7 @@ export default config;
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Step>
-<Step number={3} title="Integrasikan Intlayer dengan Konfigurasi Next.js">
+<Step number={4} title="Integrasikan Intlayer dengan Konfigurasi Next.js">
 
 Ubah konfigurasi Next.js Anda untuk menggabungkan Intlayer:
 
@@ -231,7 +250,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="Konfigurasikan Middleware untuk Deteksi Locale">
+<Step number={5} title="Konfigurasikan Middleware untuk Deteksi Locale">
 
 Siapkan middleware untuk secara otomatis mendeteksi dan menangani locale yang dipilih pengguna:
 
@@ -251,7 +270,7 @@ export const config = {
 > Sesuaikan parameter `matcher` untuk mencocokkan rute aplikasi Anda. Untuk informasi lebih lanjut, lihat [dokumentasi Next.js tentang konfigurasi matcher](https://nextjs.org/docs/app/building-your-application/routing/middleware).
 
 </Step>
-<Step number={5} title="Definisikan Rute Locale Dinamis">
+<Step number={6} title="Definisikan Rute Locale Dinamis">
 
 Implementasikan routing dinamis untuk menyajikan konten yang dilokalkan berdasarkan locale pengguna.
 
@@ -385,7 +404,7 @@ Implementasikan routing dinamis untuk menyajikan konten yang dilokalkan berdasar
 > `getStaticPaths` dan `getStaticProps` memastikan bahwa aplikasi Anda membangun terlebih dahulu halaman-halaman yang diperlukan untuk semua locale di Next.js Page Router. Pendekatan ini mengurangi komputasi saat runtime dan menghasilkan pengalaman pengguna yang lebih baik. Untuk detail lebih lanjut, lihat dokumentasi Next.js tentang [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) dan [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props).
 
 </Step>
-<Step number={6} title="Deklarasikan Konten Anda">
+<Step number={7} title="Deklarasikan Konten Anda">
 
 Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan.
 
@@ -443,7 +462,7 @@ Untuk informasi lebih lanjut tentang deklarasi konten, lihat [panduan deklarasi 
 - [panduan deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Gunakan Konten dalam Kode Anda">
+<Step number={8} title="Gunakan Konten dalam Kode Anda">
 
 Akses kamus konten Anda di seluruh aplikasi untuk menampilkan konten yang diterjemahkan.
 
@@ -501,7 +520,7 @@ export const ComponentExample: FC = () => {
 - [Dokumentasi Hook useIntlayer | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="Internasionalisasi metadata Anda" isOptional={true}>
+<Step number={9} title="Internasionalisasi metadata Anda" isOptional={true}>
 
 Jika Anda ingin menginternasionalisasi metadata Anda, seperti judul halaman Anda, Anda dapat menggunakan fungsi `getStaticProps` yang disediakan oleh Next.js Page Router. Di dalamnya, Anda dapat mengambil konten dari fungsi `getIntlayer` untuk menerjemahkan metadata Anda.
 
@@ -638,7 +657,7 @@ export default HomePage;
 > Pelajari lebih lanjut tentang optimasi metadata [di dokumentasi resmi Next.js](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="Ubah bahasa konten Anda" isOptional={true}>
+<Step number={10} title="Ubah bahasa konten Anda" isOptional={true}>
 
 Untuk mengubah bahasa konten Anda di Next.js, cara yang direkomendasikan adalah menggunakan komponen `Link` untuk mengarahkan pengguna ke halaman lokal yang sesuai. Komponen `Link` memungkinkan prefetching halaman, yang membantu menghindari pemuatan ulang halaman secara penuh.
 
@@ -732,7 +751,7 @@ return (
 - [hook `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
+<Step number={11} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
 
 Untuk memastikan navigasi aplikasi Anda menghormati locale saat ini, Anda dapat membuat komponen `Link` kustom. Komponen ini secara otomatis menambahkan prefix bahasa saat ini pada URL internal, sehingga. Misalnya, ketika pengguna berbahasa Perancis mengklik tautan ke halaman "About", mereka akan diarahkan ke `/fr/about` bukan `/about`.
 
@@ -802,7 +821,7 @@ Link.displayName = "Link";
 Dengan mengintegrasikan komponen `Link` ini di seluruh aplikasi Anda, Anda mempertahankan pengalaman pengguna yang koheren dan sadar bahasa sekaligus mendapatkan manfaat dari peningkatan SEO dan kegunaan.
 
 </Step>
-<Step number={11} title="Optimalkan ukuran bundle Anda" isOptional={true}>
+<Step number={12} title="Optimalkan ukuran bundle Anda" isOptional={true}>
 
 Saat menggunakan `next-intlayer`, kamus disertakan dalam bundle untuk setiap halaman secara default. Untuk mengoptimalkan ukuran bundle, Intlayer menyediakan plugin SWC opsional yang secara cerdas menggantikan panggilan `useIntlayer` menggunakan makro. Ini memastikan kamus hanya disertakan dalam bundle untuk halaman yang benar-benar menggunakannya.
 
@@ -973,17 +992,17 @@ Tidak ada yang memaksa Anda untuk pindah. Intlayer mendukung keduanya, dan dekla
 </Question>
 <Question title="Apakah opsi i18n bawaan Next.js masih berfungsi dengan Pages Router?">
 
-Ya, dan itulah perbedaan utama dengan App Router, di mana opsi ini tidak berlaku. Opsi ini memberi Anda prefix locale dan deteksi `Accept-Language` tetapi sama sekali tidak memiliki lapisan pesan, jadi ia menyelesaikan routing dan menyerahkan terjemahan ke sebuah library. Anda dapat mempertahankannya, atau membiarkan Intlayer juga menangani routing melalui `routing.mode` dan middleware di langkah 4.
+Ya, dan itulah perbedaan utama dengan App Router, di mana opsi ini tidak berlaku. Opsi ini memberi Anda prefix locale dan deteksi `Accept-Language` tetapi sama sekali tidak memiliki lapisan pesan, jadi ia menyelesaikan routing dan menyerahkan terjemahan ke sebuah library. Anda dapat mempertahankannya, atau membiarkan Intlayer juga menangani routing melalui `routing.mode` dan middleware di langkah 5.
 
 </Question>
 <Question title="Bagaimana cara menambahkan tag hreflang dan metadata terlokalisasi untuk SEO?">
 
-Langkah 8 membahasnya. Bangun alternates dengan `getMultilingualUrls`, termasuk entri `x-default`, dan keluarkan melalui `next/head` di setiap halaman agar mesin pencari menyajikan versi bahasa yang tepat.
+Langkah 9 membahasnya. Bangun alternates dengan `getMultilingualUrls`, termasuk entri `x-default`, dan keluarkan melalui `next/head` di setiap halaman agar mesin pencari menyajikan versi bahasa yang tepat.
 
 </Question>
 <Question title="Bagaimana cara membuat komponen Link yang terlokalisasi?">
 
-Langkah 10 menunjukkannya. Komponen ini membungkus `Link` Next.js dan meneruskan href melalui `getLocalizedUrl`, sehingga tautan internal yang ditulis sebagai `/about` menjadi `/fr/about` untuk pengunjung berbahasa Prancis tanpa Anda harus mengulang locale di setiap tempat pemanggilan.
+Langkah 11 menunjukkannya. Komponen ini membungkus `Link` Next.js dan meneruskan href melalui `getLocalizedUrl`, sehingga tautan internal yang ditulis sebagai `/about` menjadi `/fr/about` untuk pengunjung berbahasa Prancis tanpa Anda harus mengulang locale di setiap tempat pemanggilan.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">

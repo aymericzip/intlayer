@@ -18,6 +18,7 @@ For both:
 - Reuse the front-matter format to seo and website indexation.
 - All title, description and h1 should be studied for best SEO indexation
 - Always update `updatedAt` in front-matter after update
+- Update `history` in front-matter only if the package API change
 - Add <TOC> for long posts
 - <Tabs>, <Step>, <Accordion>, <FAQ> where pertinent
 - Links between docs should be like (`https://github.com/aymericzip/intlayer/blob/main/docs/.../.md`, no `./.../.md`, no `https://intlayer.org/...`)

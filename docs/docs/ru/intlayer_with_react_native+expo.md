@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n в Expo + React Native: полное руководство"
 description: "Настройка Intlayer в Expo и React Native: типизированный контент по компонентам, определение языка устройства, переключатель языка и сборка через Metro."
@@ -116,11 +116,9 @@ Intlayer оптимизирован для идеальной работы с Re
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Установите зависимости">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-См. [Шаблон приложения](https://github.com/aymericzip/intlayer-react-native-template) на GitHub.
-
-Из вашего проекта React Native установите следующие пакеты:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет Metro-плагин Intlayer в `metro.config.js` и при необходимости создаёт этот файл
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   Интеграция с React Native, предоставляющая провайдеры контекста и React-хуки, которые вы будете использовать для получения и переключения локалей, полифилы React Native, а также плагин Metro для интеграции Intlayer с бандлером React Native. Он реэкспортирует всё из `react-intlayer`, поэтому в приложении React Native достаточно этого единственного пакета.
 
 </Step>
-<Step number={2} title="Создайте конфигурацию Intlayer">
+<Step number={3} title="Создайте конфигурацию Intlayer">
 
 ### Архитектура
 
@@ -225,7 +242,7 @@ export default config;
 - Подробнее смотрите в [документации по конфигурации Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 </Step>
-<Step number={3} title="Добавьте плагин Metro">
+<Step number={4} title="Добавьте плагин Metro">
 
 Metro это сборщик для React Native. Он является сборщиком по умолчанию для проектов React Native, созданных с помощью команды `react-native init`. Чтобы использовать Intlayer с Metro, необходимо добавить плагин в файл `metro.config.js`:
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > Примечание: `configMetroIntlayerSync` не позволяет собирать словари intlayer при запуске сервера
 
 </Step>
-<Step number={4} title="Добавьте провайдер Intlayer">
+<Step number={5} title="Добавьте провайдер Intlayer">
 
 Чтобы синхронизировать язык пользователя по всему приложению, необходимо обернуть корневой компонент в компонент `IntlayerProvider` из `react-native-intlayer`.
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Объявите Ваш Контент">
+<Step number={6} title="Объявите Ваш Контент">
 
 Создайте файлы **объявления контента** в любом месте вашего проекта (обычно внутри `src/`), используя любой из форматов расширений, поддерживаемых Intlayer:
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [документацию Intlayer по контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Использование Intlayer в ваших компонентах">
+<Step number={7} title="Использование Intlayer в ваших компонентах">
 
 Используйте хук `useIntlayer` в дочерних компонентах для получения локализованного контента.
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [командой extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 
 </Step>
-<Step number={7} title="Изменение локали приложения" isOptional={true}>
+<Step number={8} title="Изменение локали приложения" isOptional={true}>
 
 Для переключения локалей изнутри ваших компонентов вы можете использовать метод `setLocale` хука `useLocale`:
 
@@ -607,7 +624,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Работает ли Intlayer с Expo и сборщиком Metro?">
 
-Да. Шаг 3 добавляет плагин Metro, который компилирует ваши файлы `.content.ts` и регенерирует типы при сохранении, поэтому Fast Refresh подхватывает правки контента как любое другое изменение исходного кода. Это работает и в Expo Go, и в сборках для разработки.
+Да. Шаг 4 добавляет плагин Metro, который компилирует ваши файлы `.content.ts` и регенерирует типы при сохранении, поэтому Fast Refresh подхватывает правки контента как любое другое изменение исходного кода. Это работает и в Expo Go, и в сборках для разработки.
 
 </Question>
 <Question title="Как определить язык устройства?">
@@ -617,7 +634,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Как изменить язык приложения во время выполнения?">
 
-Шаг 7 охватывает это. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, а компоненты, читающие контент, перерисовываются немедленно, поэтому язык меняется без перезапуска приложения.
+Шаг 8 охватывает это. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, а компоненты, читающие контент, перерисовываются немедленно, поэтому язык меняется без перезапуска приложения.
 
 </Question>
 <Question title="Как поддерживать языки с письмом справа налево, такие как арабский или иврит?">

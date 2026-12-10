@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js Pages Router の i18n：翻訳の完全ガイド"
 description: "Next.js の Pages Router に Intlayer を導入：getStaticPaths によるローカライズされたルート、翻訳済みのページとコンポーネント、hreflang とサイトマップ。"
@@ -125,9 +125,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 ## Page Router を使用した Next.js アプリケーションでの Intlayer セットアップ手順
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-お好みのパッケージマネージャーを使って必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `next.config.ts` を `withIntlayer()` でラップする
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -174,7 +193,7 @@ bun add intlayer next-intlayer
   IntlayerをNext.jsと統合するパッケージです。Next.jsの国際化のためのコンテキストプロバイダーやフックを提供します。さらに、Intlayerを[Webpack](https://webpack.js.org/)や[Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)と統合するためのNext.jsプラグインや、ユーザーの優先ロケールの検出、クッキー管理、URLリダイレクト処理のためのミドルウェアも含まれています。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 アプリケーションでサポートする言語を定義する設定ファイルを作成します：
 
@@ -201,7 +220,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="IntlayerをNext.jsの設定に統合する">
+<Step number={4} title="IntlayerをNext.jsの設定に統合する">
 
 Next.jsの設定を修正してIntlayerを組み込みます：
 
@@ -228,7 +247,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="ロケール検出のためのミドルウェア設定">
+<Step number={5} title="ロケール検出のためのミドルウェア設定">
 
 ユーザーの優先ロケールを自動的に検出し処理するミドルウェアを設定します：
 
@@ -248,7 +267,7 @@ export const config = {
 > `matcher` パラメータをアプリケーションのルートに合わせて調整してください。詳細については、[Next.js の matcher 設定に関するドキュメント](https://nextjs.org/docs/app/building-your-application/routing/middleware)を参照してください。
 
 </Step>
-<Step number={5} title="動的ロケールルートの定義">
+<Step number={6} title="動的ロケールルートの定義">
 
 ユーザーのロケールに基づいてローカライズされたコンテンツを提供するために動的ルーティングを実装します。
 
@@ -382,7 +401,7 @@ export const config = {
 > `getStaticPaths` と `getStaticProps` は、Next.js のページルーターにおいて、すべてのロケールに対して必要なページを事前にビルドすることを保証します。このアプローチにより、実行時の計算が削減され、ユーザー体験が向上します。詳細については、Next.js のドキュメントの [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) および [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props) を参照してください。
 
 </Step>
-<Step number={6} title="コンテンツを宣言する">
+<Step number={7} title="コンテンツを宣言する">
 
 翻訳を格納するためのコンテンツ宣言を作成および管理します。
 
@@ -441,7 +460,7 @@ export default homeContent;
 - [コンテンツ宣言ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="コード内でコンテンツを利用する">
+<Step number={8} title="コード内でコンテンツを利用する">
 
 アプリケーション全体でコンテンツ辞書にアクセスし、翻訳されたコンテンツを表示します。
 
@@ -499,7 +518,7 @@ export const ComponentExample: FC = () => {
 - [useIntlayer フック ドキュメント | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="メタデータの国際化">
+<Step number={9} title="メタデータの国際化">
 
 ページのタイトルなどのメタデータを国際化したい場合は、Next.js の Page Router が提供する `getStaticProps` 関数を使用できます。その中で、`getIntlayer` 関数からコンテンツを取得し、メタデータを翻訳できます。
 
@@ -636,7 +655,7 @@ export default HomePage;
 > メタデータの最適化について詳しくは、[公式の Next.js ドキュメント](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata)をご覧ください。
 
 </Step>
-<Step number={9} title="コンテンツの言語を変更する">
+<Step number={10} title="コンテンツの言語を変更する">
 
 Next.js でコンテンツの言語を変更するには、推奨される方法として `Link` コンポーネントを使用して、ユーザーを適切なローカライズされたページにリダイレクトする方法があります。`Link` コンポーネントはページのプリフェッチを可能にし、完全なページリロードを回避するのに役立ちます。
 
@@ -728,7 +747,7 @@ return (
 - [`getHTMLTextDir` 関数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="ローカライズされたリンクコンポーネントの作成">
+<Step number={11} title="ローカライズされたリンクコンポーネントの作成">
 
 アプリケーションのナビゲーションが現在のロケールを尊重するようにするために、カスタムの `Link` コンポーネントを作成できます。このコンポーネントは内部URLに自動的に現在の言語のプレフィックスを付けます。例えば、フランス語を話すユーザーが「About」ページへのリンクをクリックすると、`/about` ではなく `/fr/about` にリダイレクトされます。
 
@@ -798,7 +817,7 @@ Link.displayName = "Link";
 この `Link` コンポーネントをアプリケーション全体に統合することで、一貫性のある言語対応のユーザー体験を維持しつつ、SEOや使いやすさの向上も期待できます。
 
 </Step>
-<Step number={11} title="バンドルサイズの最適化">
+<Step number={12} title="バンドルサイズの最適化">
 
 `next-intlayer`を使用すると、辞書はデフォルトですべてのページのバンドルに含まれます。バンドルサイズを最適化するために、Intlayerはマクロを使用して`useIntlayer`の呼び出しをインテリジェントに置き換えるオプションのSWCプラグインを提供しています。これにより、辞書は実際に使用されているページのバンドルにのみ含まれるようになります。
 

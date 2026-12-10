@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n: 완벽한 번역 가이드"
 description: "Solid를 사용하는 TanStack Start에 Intlayer 설정: 라우트의 로케일 파라미터, 반응형 번역 콘텐츠, 현지화된 head 메타데이터와 hreflang."
@@ -137,66 +137,12 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 
 GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-tanstack-start-solid-template)을 확인하세요.
 
+기존 TanStack Start 앱에서 시작하거나, [TanStack Start 빠른 시작](https://tanstack.com/start/latest/docs/framework/solid/quick-start)으로 새 앱을 만드세요. Solid 2용 TanStack Start는 `rc` 태그로 배포됩니다. `@tanstack/solid-start@rc`와 `@tanstack/solid-router@rc`를 설치하세요.
+
 <Steps>
-<Step number={1} title="프로젝트 생성">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-먼저 TanStack Start 웹사이트의 [새 프로젝트 시작](https://tanstack.com/start/latest/docs/framework/solid/quick-start) 가이드에 따라 새로운 TanStack Start 프로젝트를 생성합니다.
-
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
-Solid 2용 TanStack Start는 `rc` 태그로 배포됩니다:
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-npm install @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-pnpm add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-yarn add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-bun add @solidjs/vite-plugin --dev
-```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
-npm install vite-plugin-solid --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
-pnpm add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
-yarn add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
-bun add vite-plugin-solid --dev
-```
-
-</Tab>
-</Tabs>
-
-</Step>
-<Step number={2} title="Intlayer 패키지 설치">
-
-선호하는 패키지 관리자를 사용하여 필요한 패키지를 설치합니다.
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -214,9 +160,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `vite.config.ts`에 `intlayer()` 플러그인을 추가하고, TanStack Router가 `.content` 파일을 라우트로 인식하지 않도록 합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -799,7 +764,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="메타데이터 국제화 (선택 사항)" isOptional={true}>
+<Step number={13} title="메타데이터 국제화 (선택 사항)" isOptional={true}>
 
 <Tabs>
 
@@ -991,7 +956,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 | DX                    | 가장 단순함        | `await` 하나               | 콘텐츠를 `loaderData` 로 전달            |
 
 </Step>
-<Step number={13} title="서버 액션에서 로케일 검색 (선택 사항)" isOptional={true}>
+<Step number={14} title="서버 액션에서 로케일 검색 (선택 사항)" isOptional={true}>
 
 서버 액션이나 API 엔드포인트 내에서 현재 로케일에 접근하고 싶을 수 있습니다.
 `intlayer`의 `getLocale` 헬퍼를 사용하여 이를 수행할 수 있습니다.
@@ -1027,7 +992,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 ```
 
 </Step>
-<Step number={14} title="찾을 수 없는 페이지 관리 (선택 사항)" isOptional={true}>
+<Step number={15} title="찾을 수 없는 페이지 관리 (선택 사항)" isOptional={true}>
 
 사용자가 존재하지 않는 페이지를 방문할 때 사용자 지정 404 페이지를 표시할 수 있으며, 로케일 접두사가 404 페이지가 트리거되는 방식에 영향을 줄 수 있습니다.
 
@@ -1102,7 +1067,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 ```
 
 </Step>
-<Step number={15} title="컴포넌트의 콘텐츠 추출 (선택 사항)" isOptional={true}>
+<Step number={16} title="컴포넌트의 콘텐츠 추출 (선택 사항)" isOptional={true}>
 
 기존 코드베이스가 있는 경우 수천 개의 파일을 변환하는 것은 시간이 많이 걸릴 수 있습니다.
 
@@ -1230,7 +1195,7 @@ bun run build # 또는 bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="사이트맵 생성 (선택 사항)" isOptional={true}>
+<Step number={17} title="사이트맵 생성 (선택 사항)" isOptional={true}>
 
 Intlayer에는 애플리케이션의 사이트맵을 쉽게 만들 수 있는 내장 사이트맵 생성기가 포함되어 있습니다. 로컬라이즈된 경로를 처리하고 검색 엔진에 필요한 메타데이터를 추가합니다.
 
@@ -1302,7 +1267,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="TypeScript 구성 (선택 사항)" isOptional={true}>
+<Step number={18} title="TypeScript 구성 (선택 사항)" isOptional={true}>
 
 TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 
@@ -1424,7 +1389,7 @@ TanStack Start는 자체 i18n 레이어를 제공하지 않으며, Solid 생태�
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 15단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 16단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -1448,7 +1413,7 @@ TanStack Start는 자체 i18n 레이어를 제공하지 않으며, Solid 생태�
 </Question>
 <Question title="Intlayer는 여기서 서버 사이드 렌더링 및 사전 렌더링을 지원하나요?">
 
-네. SSR 중에 콘텐츠가 확인되며, 16단계에서는 지역화된 라우트당 하나의 정적 문서를 생성하는 사전 렌더링 구성과 동일한 라우트 테이블에서 생성된 지역화된 사이트맵을 다룹니다.
+네. SSR 중에 콘텐츠가 확인되며, 17단계에서는 지역화된 라우트당 하나의 정적 문서를 생성하는 사전 렌더링 구성과 동일한 라우트 테이블에서 생성된 지역화된 사이트맵을 다룹니다.
 
 </Question>
 <Question title="로케일을 변경하면 전체 앱이 다시 렌더링되나요?">
@@ -1458,12 +1423,12 @@ TanStack Start는 자체 i18n 레이어를 제공하지 않으며, Solid 생태�
 </Question>
 <Question title="hreflang 태그 및 지역화된 사이트맵은 어떻게 추가하나요?">
 
-`src/routes/sitemap[.]xml.ts` 라우트에서 내장 `generateSitemap` 함수를 사용하세요. `xhtml:link` 네임스페이스를 내보내므로 페이지의 모든 언어 버전이 서로 양방향으로 연결됩니다. 현지화된 `head` 메타데이터는 12단계에서 다룹니다.
+`src/routes/sitemap[.]xml.ts` 라우트에서 내장 `generateSitemap` 함수를 사용하세요. `xhtml:link` 네임스페이스를 내보내므로 페이지의 모든 언어 버전이 서로 양방향으로 연결됩니다. 현지화된 `head` 메타데이터는 13단계에서 다룹니다.
 
 </Question>
 <Question title="지역화된 라우트에서 404 페이지는 어떻게 처리하나요?">
 
-14단계에서 다룹니다. `validatePrefix`는 URL의 로케일 세그먼트가 선언된 로케일인지 여부를 알려주므로 `/xx/about`이 중복 페이지로 인덱싱되는 대신 실제 404를 반환합니다.
+15단계에서 다룹니다. `validatePrefix`는 URL의 로케일 세그먼트가 선언된 로케일인지 여부를 알려주므로 `/xx/about`이 중복 페이지로 인덱싱되는 대신 실제 404를 반환합니다.
 
 </Question>
 <Question title="URL에 로케일을 반드시 포함해야 하나요?">
@@ -1475,7 +1440,7 @@ TanStack Start는 자체 i18n 레이어를 제공하지 않으며, Solid 생태�
 </Question>
 <Question title="현재 라우트를 유지하는 로케일 전환기는 어떻게 만드나요?">
 
-9단계에서 컴포넌트를 보여줍니다. `useLocale`은 활성 로케일, 사용 가능한 로케일 목록 및 선택 사항을 유지하는 setter를 노출하며, `getLocalizedUrl`은 현재 경로를 대상 언어로 다시 작성하므로 사용자가 동일한 페이지에 머무를 수 있습니다.
+10단계에서 컴포넌트를 보여줍니다. `useLocale`은 활성 로케일, 사용 가능한 로케일 목록 및 선택 사항을 유지하는 setter를 노출하며, `getLocalizedUrl`은 현재 경로를 대상 언어로 다시 작성하므로 사용자가 동일한 페이지에 머무를 수 있습니다.
 
 </Question>
 <Question title="AI를 사용하여 앱을 자동으로 번역하려면 어떻게 하나요?">

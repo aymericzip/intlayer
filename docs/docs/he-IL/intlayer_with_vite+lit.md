@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 9
 title: "בינאום Vite + Lit (i18n) - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer באפליקציית Vite ו-Lit: רכיבי אינטרנט (Web Components) מתורגמים עם בקר ריאקטיבי (reactive controller), בורר שפות ותוכן מוקלד."
@@ -115,9 +115,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Lit על ידי הצ
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית Vite ו-Lit
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -135,9 +135,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -170,7 +189,7 @@ bun add vite-intlayer --dev
   כוללת את תוסף Vite לשילוב Intlayer עם [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול קובצי cookie וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -218,7 +237,7 @@ export default config;
 - [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות Vite שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות Vite שלכם">
 
 הוסיפו את תוסף intlayer להגדרות שלכם.
 
@@ -241,7 +260,7 @@ export default defineConfig({
 > תוסף ה-Vite `intlayer()` משמש לשילוב Intlayer עם Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="אתחול Intlayer בנקודת הכניסה שלכם">
+<Step number={5} title="אתחול Intlayer בנקודת הכניסה שלכם">
 
 קראו ל-`installIntlayer()` **לפני** שרכיבים מותאמים אישית (custom elements) נרשמים, כך שה-singleton הגלובלי של השפה יהיה מוכן כאשר הרכיב הראשון מתחבר.
 
@@ -267,7 +286,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="הצהרת התוכן שלכם">
+<Step number={6} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -364,7 +383,7 @@ export default appContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="שימוש ב-Intlayer בתוך ה-LitElement שלכם">
+<Step number={7} title="שימוש ב-Intlayer בתוך ה-LitElement שלכם">
 
 השתמשו ב-`useIntlayer` בתוך `LitElement`. הוא מחזיר פרוקסי של `ReactiveController` שמפעיל באופן אוטומטי רינדור מחדש בכל פעם שהשפה הפעילה משתנה - ללא צורך בהגדרות נוספות.
 
@@ -410,7 +429,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={8} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלכם, השתמשו במתודה `setLocale` הנחשפת על ידי הבקר `useLocale`.
 
@@ -446,7 +465,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="רינדור תוכן Markdown ו-HTML" isOptional={true}>
+<Step number={9} title="רינדור תוכן Markdown ו-HTML" isOptional={true}>
 
 Intlayer תומך בהצהרות תוכן באמצעות `md()` ו-`html()`. ב-Lit, הפלט המקומפל מוזרק כ-HTML גולמי באמצעות ההוראה `unsafeHTML`.
 
@@ -498,7 +517,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` קורא ל-`toString()` על ה-`IntlayerNode`, המחזיר את מחרוזת ה-Markdown הגולמית. העבירו אותה ל-`compileMarkdown` כדי לקבל מחרוזת HTML, ולאחר מכן רנדרו אותה באמצעות הוראת `unsafeHTML` של Lit.
 
 </Step>
-<Step number={9} title="הוספת ניתוב מותאם לשפה לאפליקציה שלכם" isOptional={true}>
+<Step number={10} title="הוספת ניתוב מותאם לשפה לאפליקציה שלכם" isOptional={true}>
 
 כדי ליצור נתיבים ייחודיים לכל שפה (שימושי ל-SEO), תוכלו להשתמש בנתב צד-לקוח לצד פונקציות העזר `localeMap` / `localeFlatMap` של Intlayer, ובתוסף Vite מסוג `intlayerProxy` עבור זיהוי שפה בצד השרת.
 
@@ -526,7 +545,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
+<Step number={11} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
 
 כדי לעדכן את כתובת ה-URL של הדפדפן כאשר השפה משתנה, השתמשו ב-`useRewriteURL` לצד בורר השפות:
 
@@ -565,7 +584,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>
+<Step number={12} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>
 
 עדכנו את המאפיינים `lang` ו-`dir` של תגית `<html>` כדי שיתאימו לשפה הנוכחית לצורכי נגישות ו-SEO.
 
@@ -591,7 +610,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="חילוץ התוכן של הרכיבים שלכם" isOptional={true}>
+<Step number={13} title="חילוץ התוכן של הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -885,7 +904,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מפרט זאת.
+לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מפרט זאת.
 
 עבור צינור עבודה אוטומטי לחלוטין, [הקומפיילר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלכם ב-JSX,‏ TSX,‏ Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות hot module replacement, כך שאין צורך לתחזק מפתחות ידנית כלל.
 
@@ -909,7 +928,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="כיצד אוכל להשתמש בתוכן מתורגם ברכיב Lit?">
 
-קראו את התוכן בתוך מתודת ה-render של ה-`LitElement` שלכם באמצעות קישור ה-Intlayer, כפי שמוצג בשלב 6. שינוי השפה מפעיל עדכון של הרכיבים שקוראים אותה, כך שהחלפת שפה אינה דורשת טעינה מחדש של הדף או משלוח של חבילה נוספת.
+קראו את התוכן בתוך מתודת ה-render של ה-`LitElement` שלכם באמצעות קישור ה-Intlayer, כפי שמוצג בשלב 7. שינוי השפה מפעיל עדכון של הרכיבים שקוראים אותה, כך שהחלפת שפה אינה דורשת טעינה מחדש של הדף או משלוח של חבילה נוספת.
 
 </Question>
 <Question title="האם Intlayer עובד עם שרת הפיתוח של Vite ו-hot reload?">
@@ -919,14 +938,14 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="כיצד להגדיר ניתוב מותאם לשפה?">
 
-שלבים 9 ו-10 מכסים נתיבים מותאמים לשפה ושכתוב של כתובת ה-URL כאשר השפה משתנה. האפשרות `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (מפוענח מקובץ cookie, מ-header או מדומיין) או `"search-params"` (`/about?locale=fr`). ראו את [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 10 ו-11 מכסים נתיבים מותאמים לשפה ושכתוב של כתובת ה-URL כאשר השפה משתנה. האפשרות `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (מפוענח מקובץ cookie, מ-header או מדומיין) או `"search-params"` (`/about?locale=fr`). ראו את [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד לתמוך בשפות הנכתבות מימין לשמאל כמו ערבית או עברית?">
 
-שלב 11 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו לקשור את `lang` ו-`dir` באלמנט השורש מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לטפל בשאר.
+שלב 12 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו לקשור את `lang` ו-`dir` באלמנט השורש מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לטפל בשאר.
 
 </Question>
 <Question title="כיצד לטפל במטא-נתוני SEO באפליקציית Vite המרונדרת בצד הלקוח?">

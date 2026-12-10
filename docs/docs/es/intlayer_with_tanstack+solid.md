@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n en TanStack Start + Solid (1 & 2): guía completa de traducción"
 description: "Configura Intlayer en TanStack Start con Solid: parámetro de locale en las rutas, contenido traducido reactivo, metadatos head localizados y hreflang."
@@ -137,66 +137,12 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 
 Ver [Plantilla de aplicación](https://github.com/aymericzip/intlayer-tanstack-start-solid-template) en GitHub.
 
+Parte de una app de TanStack Start existente, o crea una con la [guía de inicio rápido de TanStack Start](https://tanstack.com/start/latest/docs/framework/solid/quick-start). Para Solid 2, TanStack Start se publica con el tag `rc`: instala `@tanstack/solid-start@rc` y `@tanstack/solid-router@rc`.
+
 <Steps>
-<Step number={1} title="Crear el proyecto">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Comience creando un nuevo proyecto TanStack Start siguiendo la guía [Iniciar nuevo proyecto](https://tanstack.com/start/latest/docs/framework/solid/quick-start) en el sitio web de TanStack Start.
-
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
-TanStack Start para Solid 2 se publica con el tag `rc`:
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-npm install @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-pnpm add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-yarn add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-bun add @solidjs/vite-plugin --dev
-```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
-npm install vite-plugin-solid --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
-pnpm add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
-yarn add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
-bun add vite-plugin-solid --dev
-```
-
-</Tab>
-</Tabs>
-
-</Step>
-<Step number={2} title="Instalar los paquetes de Intlayer">
-
-Instale los paquetes necesarios utilizando su gestor de paquetes preferido:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -214,9 +160,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade el plugin `intlayer()` a `vite.config.ts` y evita que TanStack Router trate los archivos `.content` como rutas
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -991,7 +956,7 @@ Conservas el chunk por locale sin pagar su coste en la ruta crítica del `head`.
 | Experiencia de desarrollo | la más simple                | un solo `await`                           | contenido pasado por `loaderData`      |
 
 </Step>
-<Step number={13} title="Recuperar el idioma en sus acciones de servidor">
+<Step number={14} title="Recuperar el idioma en sus acciones de servidor">
 
 Es posible que desee acceder al idioma actual desde sus acciones de servidor o endpoints de API.
 Puede hacerlo utilizando el ayudante `getLocale` de `intlayer`.
@@ -1027,7 +992,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 ```
 
 </Step>
-<Step number={14} title="Gestionar páginas no encontradas">
+<Step number={15} title="Gestionar páginas no encontradas">
 
 Cuando un usuario visita una página inexistente, puede mostrar una página 404 personalizada y el prefijo de idioma puede afectar a la forma en que se activa la página no encontrada.
 
@@ -1102,7 +1067,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 ```
 
 </Step>
-<Step number={15} title="Extraer el contenido de sus componentes" isOptional={true}>
+<Step number={16} title="Extraer el contenido de sus componentes" isOptional={true}>
 
 Si tiene una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -1230,7 +1195,7 @@ bun run build # O bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Generar un Sitemap">
+<Step number={17} title="Generar un Sitemap">
 
 Intlayer viene con un generador de sitemap integrado para ayudarte a crear fácilmente un sitemap para tu aplicación. Maneja las rutas localizadas y agrega los metadatos necesarios para los motores de búsqueda.
 
@@ -1302,7 +1267,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="Configurar TypeScript">
+<Step number={18} title="Configurar TypeScript">
 
 Intlayer utiliza el aumento de módulos para aprovechar las ventajas de TypeScript y hacer que su base de código sea más robusta.
 
@@ -1423,7 +1388,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 15 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 16 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
@@ -1447,7 +1412,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Intlayer admite el renderizado en el servidor y el prerenderizado aquí?">
 
-Sí. El contenido se resuelve durante el SSR, y el paso 16 cubre la configuración de prerenderizado que emite un documento estático por ruta localizada, además del sitemap localizado generado a partir de la misma tabla de rutas.
+Sí. El contenido se resuelve durante el SSR, y el paso 17 cubre la configuración de prerenderizado que emite un documento estático por ruta localizada, además del sitemap localizado generado a partir de la misma tabla de rutas.
 
 </Question>
 <Question title="¿Cambiar el idioma vuelve a renderizar toda mi aplicación?">
@@ -1457,12 +1422,12 @@ No. El contenido se respalda con señales de Solid, así que cambiar de idioma a
 </Question>
 <Question title="¿Cómo añado etiquetas hreflang y un sitemap localizado?">
 
-Usa la función `generateSitemap` integrada en una ruta `src/routes/sitemap[.]xml.ts`. Emite el espacio de nombres `xhtml:link`, así que cada versión de idioma de una página enlaza bidireccionalmente con las demás. Los metadatos localizados de `head` se cubren en el paso 12.
+Usa la función `generateSitemap` integrada en una ruta `src/routes/sitemap[.]xml.ts`. Emite el espacio de nombres `xhtml:link`, así que cada versión de idioma de una página enlaza bidireccionalmente con las demás. Los metadatos localizados de `head` se cubren en el paso 13.
 
 </Question>
 <Question title="¿Cómo gestiono las páginas 404 en rutas localizadas?">
 
-Lo cubre el paso 14. `validatePrefix` te indica si el segmento de idioma de la URL es un idioma declarado, así que `/xx/about` devuelve un 404 real en lugar de indexarse como una página duplicada.
+Lo cubre el paso 15. `validatePrefix` te indica si el segmento de idioma de la URL es un idioma declarado, así que `/xx/about` devuelve un 404 real en lugar de indexarse como una página duplicada.
 
 </Question>
 <Question title="¿Tengo que poner el idioma en la URL?">
@@ -1474,7 +1439,7 @@ No. `routing.mode` acepta `"prefix-no-default"` (el valor por defecto), `"prefix
 </Question>
 <Question title="¿Cómo creo un selector de idioma que conserve la ruta actual?">
 
-El paso 9 muestra el componente. `useLocale` expone el idioma activo, los idiomas disponibles y un setter que conserva la elección, mientras que `getLocalizedUrl` reescribe la ruta actual al idioma de destino para que el usuario permanezca en la misma página.
+El paso 10 muestra el componente. `useLocale` expone el idioma activo, los idiomas disponibles y un setter que conserva la elección, mientras que `getLocalizedUrl` reescribe la ruta actual al idioma de destino para que el usuario permanezca en la misma página.
 
 </Question>
 <Question title="¿Cómo traduzco la aplicación automáticamente con IA?">

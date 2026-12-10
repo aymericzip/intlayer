@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 title: "React Router v7 i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в React Router v7: локализованные сегменты маршрутов, переведённые loaders и компоненты, hreflang и многоязычная карта сайта."
@@ -147,9 +147,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 Смотрите [шаблон конфигурационной маршрутизации](https://github.com/aymericzip/intlayer-react-router-v7-template) или [шаблон файловой маршрутизации](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью предпочитаемого менеджера пакетов:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +167,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет плагин `intlayer()` в `vite.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -202,7 +221,7 @@ bun add vite-intlayer --dev
   Включает плагин Vite для интеграции Intlayer с [сборщиком Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а также промежуточное ПО для определения предпочтительной локали пользователя, управления куки и обработки перенаправления URL.
 
 </Step>
-<Step number={2} title="Конфигурация вашего проекта">
+<Step number={3} title="Конфигурация вашего проекта">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -314,7 +333,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в вашу конфигурацию Vite">
+<Step number={4} title="Интеграция Intlayer в вашу конфигурацию Vite">
 
 Добавьте плагин intlayer в вашу конфигурацию:
 
@@ -331,7 +350,7 @@ export default defineConfig({
 > Плагин Vite `intlayer()` используется для интеграции Intlayer с Vite. Он обеспечивает сборку файлов деклараций контента и отслеживает их в режиме разработки. Определяет переменные окружения Intlayer внутри приложения Vite. Кроме того, предоставляет алиасы для оптимизации производительности.
 
 </Step>
-<Step number={4} title="Настройка маршрутов React Router v7">
+<Step number={5} title="Настройка маршрутов React Router v7">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -373,7 +392,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="Создайте компоненты Layout">
+<Step number={6} title="Создайте компоненты Layout">
 
 Настройте корневой layout и layout для конкретных локалей:
 
@@ -428,7 +447,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="Объявите ваш контент">
+<Step number={7} title="Объявите ваш контент">
 
 Создайте и управляйте объявлениями контента для хранения переводов:
 
@@ -473,7 +492,7 @@ export default pageContent;
 - [документации по объявлениям контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Создайте компоненты с поддержкой локали">
+<Step number={8} title="Создайте компоненты с поддержкой локали">
 
 Создайте компонент `LocalizedLink` для навигации с учётом локали:
 
@@ -537,7 +556,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="Использование Intlayer на ваших страницах">
+<Step number={9} title="Использование Intlayer на ваших страницах">
 
 Получайте доступ к вашим словарям контента по всему приложению:
 
@@ -650,7 +669,7 @@ export default function Page() {
 - [командой extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 
 </Step>
-<Step number={9} title="Создайте компонент переключателя локали">
+<Step number={10} title="Создайте компонент переключателя локали">
 
 Создайте компонент, позволяющий пользователям менять язык:
 
@@ -780,7 +799,7 @@ export const LocaleSwitcher: FC = () => {
 - [Документация по хуку useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="Добавление управления атрибутами HTML">
+<Step number={11} title="Добавление управления атрибутами HTML">
 
 Создайте хук для управления атрибутами lang и dir в HTML:
 
@@ -819,7 +838,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="Добавить middleware">
+<Step number={12} title="Добавить middleware">
 
 Вы также можете использовать `intlayerProxy` для добавления маршрутизации на стороне сервера в ваше приложение. Этот плагин автоматически определит текущую локаль на основе URL и установит соответствующую куку локали. Если локаль не указана, плагин определит наиболее подходящую локаль на основе предпочтений языка браузера пользователя. Если локаль не обнаружена, он перенаправит на локаль по умолчанию.
 
@@ -848,7 +867,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={13} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -1073,7 +1092,7 @@ React Router v7 не поставляется со слоем сообщений
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 12 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 13 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 

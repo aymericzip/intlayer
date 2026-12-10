@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n في Expo + React Native: دليل الترجمة الكامل"
 description: "إعداد Intlayer في Expo وReact Native: محتوى مُنمَّط لكل مكوّن، واكتشاف لغة الجهاز، ومبدّل لغة، والتجميع عبر Metro."
@@ -116,11 +116,9 @@ author: aymericzip
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-راجع [قالب التطبيق](https://github.com/aymericzip/intlayer-react-native-template) على GitHub.
-
-من مشروع React Native الخاص بك، قم بتثبيت الحزم التالية:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف إضافة Metro الخاصة بـ Intlayer إلى `metro.config.js`، وينشئ الملف عند الحاجة
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   تكامل React Native الذي يوفر موفّري السياق وReact hooks التي ستستخدمها للحصول على اللغات وتبديلها، وpolyfills لـ React Native، وإضافة Metro لدمج Intlayer مع مجمع React Native. يُعيد تصدير كل شيء من `react-intlayer`، لذلك تحتاج فقط إلى هذه الحزمة الواحدة في تطبيق React Native.
 
 </Step>
-<Step number={2} title="إنشاء تكوين Intlayer">
+<Step number={3} title="إنشاء تكوين Intlayer">
 
 ### البنية
 
@@ -225,7 +242,7 @@ export default config;
 - راجع [وثائق تكوين Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) للمزيد.
 
 </Step>
-<Step number={3} title="إضافة ملحق Metro">
+<Step number={4} title="إضافة ملحق Metro">
 
 Metro هو أداة تجميع (bundler) لـ React Native. وهو أداة التجميع الافتراضية لمشاريع React Native التي تم إنشاؤها باستخدام الأمر `react-native init`. لاستخدام Intlayer مع Metro، تحتاج إلى إضافة الملحق إلى ملف `metro.config.js` الخاص بك:
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > ملاحظة: `configMetroIntlayerSync` لا تسمح ببناء قواميس Intlayer عند بدء تشغيل الخادم
 
 </Step>
-<Step number={4} title="إضافة موفّر Intlayer">
+<Step number={5} title="إضافة موفّر Intlayer">
 
 للحفاظ على مزامنة لغة المستخدم في جميع أنحاء تطبيقك، تحتاج إلى تغليف المكون الجذر الخاص بك بمكون `IntlayerProvider` من `react-native-intlayer`.
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="إعلان المحتوى الخاص بك">
+<Step number={6} title="إعلان المحتوى الخاص بك">
 
 قم بإنشاء ملفات **إعلان المحتوى** في أي مكان داخل مشروعك (عادةً داخل مجلد `src/`)، باستخدام أي من صيغ الامتداد التي يدعمها Intlayer:
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [وثائق محتوى Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="استخدام Intlayer في مكوناتك">
+<Step number={7} title="استخدام Intlayer في مكوناتك">
 
 استخدم الخطاف `useIntlayer` في المكونات الفرعية للحصول على المحتوى المحلي.
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
 </Step>
-<Step number={7} title="تغيير لغة التطبيق" isOptional={true}>
+<Step number={8} title="تغيير لغة التطبيق" isOptional={true}>
 
 لتغيير اللغة من داخل مكوناتك، يمكنك استخدام دالة `setLocale` من الخطاف `useLocale`:
 
@@ -607,7 +624,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="هل يعمل Intlayer مع حزمة Expo ومجمع Metro؟">
 
-نعم. تضيف الخطوة 3 مكون Metro الإضافي؛ يتم تحديث الأنواع فور الحفظ لدعم Fast Refresh.
+نعم. تضيف الخطوة 4 مكون Metro الإضافي؛ يتم تحديث الأنواع فور الحفظ لدعم Fast Refresh.
 
 </Question>
 <Question title="كيف أكتشف لغة الجهاز؟">
@@ -617,7 +634,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="كيف أغير لغة التطبيق في وقت التشغيل؟">
 
-توضح الخطوة 7 ذلك. يوفر خطاف `useLocale` اللغة النشطة وقائمة اللغات ودالة التعيين؛ يتم إعادة عرض المكونات دون إعادة تشغيل التطبيق.
+توضح الخطوة 8 ذلك. يوفر خطاف `useLocale` اللغة النشطة وقائمة اللغات ودالة التعيين؛ يتم إعادة عرض المكونات دون إعادة تشغيل التطبيق.
 
 </Question>
 <Question title="كيف أدعم اللغات من اليمين إلى اليسار مثل العربية أو العبرية؟">

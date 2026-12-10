@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Lit: web component đã dịch với controller phản ứng, bộ chuyển ngôn ngữ và nội dung có kiểu."
@@ -115,9 +115,9 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-vite-lit-templ
 ## Hướng dẫn từng bước để thiết lập Intlayer trong ứng dụng Vite và Lit
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng npm:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -135,9 +135,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- thêm plugin `intlayer()` vào `vite.config.ts`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -170,7 +189,7 @@ bun add vite-intlayer --dev
   Bao gồm plugin Vite để tích hợp Intlayer với [trình đóng gói Vite](https://vite.dev/guide/why.html#why-bundle-for-production), cũng như middleware để phát hiện ngôn ngữ ưa thích của người dùng, quản lý cookie và xử lý chuyển hướng URL.
 
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={3} title="Cấu hình dự án của bạn">
 
 ### Kiến trúc
 
@@ -218,7 +237,7 @@ export default config;
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
+<Step number={4} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
 
 Thêm plugin intlayer vào cấu hình của bạn.
 
@@ -241,7 +260,7 @@ export default defineConfig({
 > Plugin Vite `intlayer()` được sử dụng để tích hợp Intlayer với Vite. Nó đảm bảo việc xây dựng các tệp khai báo nội dung và giám sát chúng trong chế độ phát triển. Nó xác định các biến môi trường Intlayer trong ứng dụng Vite. Ngoài ra, nó cung cấp các alias để tối ưu hóa hiệu suất.
 
 </Step>
-<Step number={4} title="Khởi động Intlayer trong điểm đầu vào (entry point) của bạn">
+<Step number={5} title="Khởi động Intlayer trong điểm đầu vào (entry point) của bạn">
 
 Gọi `installIntlayer()` **trước khi** bất kỳ custom element nào được đăng ký để đối tượng ngôn ngữ toàn cầu (global locale singleton) sẵn sàng khi phần tử đầu tiên kết nối.
 
@@ -267,7 +286,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="Khai báo nội dung của bạn">
+<Step number={6} title="Khai báo nội dung của bạn">
 
 Tạo và quản lý các khai báo nội dung để lưu trữ các bản dịch:
 
@@ -356,7 +375,7 @@ export default appContent;
 - [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Sử dụng Intlayer trong LitElement của bạn">
+<Step number={7} title="Sử dụng Intlayer trong LitElement của bạn">
 
 Sử dụng `useIntlayer` bên trong một `LitElement`. Nó trả về một proxy `ReactiveController` tự động kích hoạt render lại bất cứ khi nào ngôn ngữ hiện tại thay đổi - không cần thiết lập thêm.
 
@@ -402,7 +421,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>
+<Step number={8} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>
 
 Để thay đổi ngôn ngữ của nội dung, hãy sử dụng phương thức `setLocale` được cung cấp bởi controller `useLocale`.
 
@@ -438,7 +457,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Render nội dung Markdown và HTML" isOptional={true}>
+<Step number={9} title="Render nội dung Markdown và HTML" isOptional={true}>
 
 Intlayer hỗ trợ các khai báo nội dung `md()` và `html()`. Trong Lit, đầu ra đã biên dịch được chèn dưới dạng HTML thô thông qua directive `unsafeHTML`.
 
@@ -489,7 +508,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` gọi `toString()` trên `IntlayerNode`, nó trả về chuỗi Markdown thô. Chuyển nó vào `compileMarkdown` để lấy chuỗi HTML, sau đó render bằng directive `unsafeHTML` của Lit.
 
 </Step>
-<Step number={9} title="Thêm Routing bản địa hóa vào ứng dụng của bạn" isOptional={true}>
+<Step number={10} title="Thêm Routing bản địa hóa vào ứng dụng của bạn" isOptional={true}>
 
 Để tạo các route duy nhất cho mỗi ngôn ngữ (hữu ích cho SEO), bạn có thể sử dụng một trình định tuyến phía máy khách cùng với các helper `localeMap` / `localeFlatMap` của Intlayer, và plugin Vite `intlayerProxy` để phát hiện ngôn ngữ phía máy chủ.
 
@@ -511,7 +530,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Thay đổi URL khi ngôn ngữ thay đổi" isOptional={true}>
+<Step number={11} title="Thay đổi URL khi ngôn ngữ thay đổi" isOptional={true}>
 
 Để cập nhật URL trình duyệt khi ngôn ngữ thay đổi, hãy sử dụng `useRewriteURL` cùng với trình chuyển đổi ngôn ngữ:
 
@@ -550,7 +569,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="Chuyển đổi các thuộc tính Language và Direction của HTML" isOptional={true}>
+<Step number={12} title="Chuyển đổi các thuộc tính Language và Direction của HTML" isOptional={true}>
 
 Cập nhật các thuộc tính `lang` và `dir` của thẻ `<html>` để khớp với ngôn ngữ hiện tại nhằm mục đích truy cập và SEO.
 
@@ -576,7 +595,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="Trích xuất nội dung của các component" isOptional={true}>
+<Step number={13} title="Trích xuất nội dung của các component" isOptional={true}>
 
 Nếu bạn có một codebase hiện có, việc chuyển đổi hàng nghìn tệp có thể mất nhiều thời gian.
 
@@ -890,7 +909,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Làm cách nào để sử dụng nội dung dịch bên trong component Lit?">
 
-Đọc nội dung thông qua binding của Intlayer bên trong phương thức `render` của `LitElement`, như minh họa ở bước 6. Thay đổi locale sẽ cập nhật component mà không cần tải lại trang.
+Đọc nội dung thông qua binding của Intlayer bên trong phương thức `render` của `LitElement`, như minh họa ở bước 7. Thay đổi locale sẽ cập nhật component mà không cần tải lại trang.
 
 </Question>
 <Question title="Intlayer có hoạt động với dev server Vite và HMR không?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrar de svelte-i18n a Intlayer"
 description: "Migra una aplicación Svelte o SvelteKit de svelte-i18n a Intlayer paso a paso. Mantén funcionando los stores $_, $date y $number con el compat adapter @intlayer/svelte-i18n."
@@ -70,7 +70,9 @@ Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob
 ## Migración rápida
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
+
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -88,9 +90,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> El flag `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta `svelte-i18n` y conecta Intlayer detrás, sin cambiar tus componentes:
 
-El comando detecta tu entorno e instala los packages necesarios, por ejemplo:
+- instala Intlayer, el adaptador `@intlayer/svelte-i18n` y el plugin `syncJSON`
+- mueve `svelte-i18n` a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
+- crea `intlayer.config.ts` con el plugin `syncJSON` apuntando a tus archivos de mensajes existentes
+- añade `svelteI18nVitePlugin` a `vite.config.ts`
+- deja intactos tus rutas, providers y layouts
+
+Con `--interactive`, también puedes añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes de Intlayer y el adaptador de compatibilidad:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
@@ -111,7 +132,7 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 > Mantén `svelte-i18n` instalado: aporta los tipos de TypeScript.
 
 </Step>
-<Step number={2} title="Configurar Intlayer">
+<Step number={3} title="Configurar Intlayer">
 
 Apunta el plugin `syncJSON` a tus archivos de mensajes existentes. Con un archivo por namespace (`src/locales/en/home.json`), cada archivo se convierte en un diccionario:
 
@@ -140,7 +161,7 @@ export default config;
 > `$_('home.title')` se resuelve al campo `title` del diccionario `home`. Si usas un único archivo por locale (`src/locales/en.json`) con namespaces anidados, usa en su lugar `source: ({ locale }) => \`./src/locales/${locale}.json\``: cada clave de primer nivel se convierte en un diccionario.
 
 </Step>
-<Step number={3} title="Añadir el plugin de Vite">
+<Step number={4} title="Añadir el plugin de Vite">
 
 `svelteI18nVitePlugin()` ejecuta el build de Intlayer y crea un alias de `svelte-i18n` hacia `@intlayer/svelte-i18n`, sin cambios en tus archivos fuente.
 
@@ -157,7 +178,7 @@ export default defineConfig({
 > Para SvelteKit, añade `svelteI18nVitePlugin()` después de `sveltekit()` en el mismo array `plugins`.
 
 </Step>
-<Step number={4} title="Simplificar la configuración i18n">
+<Step number={5} title="Simplificar la configuración i18n">
 
 Mantén `init()`, pero elimina `register()` y `addMessages()`: los mensajes vienen de los diccionarios de Intlayer.
 
@@ -191,7 +212,7 @@ Asignar `$locale = 'fr'` cambia el idioma tanto de los stores de svelte-i18n com
 ## Migración completa
 
 <Steps>
-<Step number={5} title="Renombrado explícito de imports (opcional)" isOptional={true}>
+<Step number={6} title="Renombrado explícito de imports (opcional)" isOptional={true}>
 
 El plugin de Vite ya gestiona los alias. Para hacer explícita la dependencia:
 
@@ -203,7 +224,7 @@ El plugin de Vite ya gestiona los alias. Para hacer explícita la dependencia:
 | `import { date, number } from 'svelte-i18n'` | `import { date, number } from '@intlayer/svelte-i18n'` |
 
 </Step>
-<Step number={6} title="Mover el contenido a archivos .content.ts" isOptional={true}>
+<Step number={7} title="Mover el contenido a archivos .content.ts" isOptional={true}>
 
 Los nuevos componentes pueden usar contenido nativo de Intlayer, junto a las llamadas de svelte-i18n existentes:
 
@@ -231,7 +252,7 @@ export default homeContent;
 ```
 
 </Step>
-<Step number={7} title="Activar la traducción con IA" isOptional={true}>
+<Step number={8} title="Activar la traducción con IA" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

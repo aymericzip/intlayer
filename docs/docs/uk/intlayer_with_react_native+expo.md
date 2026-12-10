@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n в Expo + React Native: повний посібник"
 description: "Налаштування Intlayer в Expo та React Native: типізований контент за компонентами, визначення мови пристрою, перемикач мови та збирання через Metro."
@@ -119,11 +119,9 @@ Intlayer оптимізовано для ідеальної роботи з Reac
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Встановіть залежності">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Перегляньте [Шаблон програми](https://github.com/aymericzip/intlayer-react-native-template) на GitHub.
-
-Зі свого проекту React Native встановіть такі пакети:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Прапорець `--interactive` є необов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда визначить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає Metro-плагін Intlayer до `metro.config.js` і за потреби створює цей файл
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   Інтеграція для React Native, яка надає провайдери контексту та React hooks для отримання та перемикання локалей, поліфіли React Native, а також плагін Metro для інтеграції Intlayer з бандлером React Native. Він реекспортує все з `react-intlayer`, тому у застосунку React Native достатньо лише цього одного пакету.
 
 </Step>
-<Step number={2} title="Створіть конфігурацію Intlayer">
+<Step number={3} title="Створіть конфігурацію Intlayer">
 
 ### Архітектура
 
@@ -228,7 +245,7 @@ export default config;
 - Див. [документацію конфігурації Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md) для детальнішої інформації.
 
 </Step>
-<Step number={3} title="Додайте плагін Metro">
+<Step number={4} title="Додайте плагін Metro">
 
 Metro це бандлер для React Native. Він є бандлером за замовчуванням для проєктів React Native, створених за допомогою команди `react-native init`. Щоб використовувати Intlayer з Metro, потрібно додати плагін у файл `metro.config.js`:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > Примітка: `configMetroIntlayerSync` не дозволяє будувати словники intlayer під час запуску сервера
 
 </Step>
-<Step number={4} title="Додайте провайдер Intlayer">
+<Step number={5} title="Додайте провайдер Intlayer">
 
 Щоб синхронізувати мову користувача по всьому застосунку, потрібно обгорнути кореневий компонент компонентом `IntlayerProvider` з `react-native-intlayer`.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Оголосіть свій контент">
+<Step number={6} title="Оголосіть свій контент">
 
 Створіть файли **декларації контенту** у будь-якому місці вашого проєкту (зазвичай у `src/`), використовуючи будь-який з форматів розширень, які підтримує Intlayer:
 
@@ -354,7 +371,7 @@ export default homeScreenContent;
 - [документацію Intlayer щодо контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Використання Intlayer у ваших компонентах">
+<Step number={7} title="Використання Intlayer у ваших компонентах">
 
 Використовуйте хук `useIntlayer` у дочірніх компонентах, щоб отримувати локалізований контент.
 
@@ -409,7 +426,7 @@ export default HomeScreen;
 - [командою extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md)
 
 </Step>
-<Step number={7} title="Змінити локаль додатку" isOptional={true}>
+<Step number={8} title="Змінити локаль додатку" isOptional={true}>
 
 Щоб перемикати локалі зсередини ваших компонентів, ви можете використовувати метод `setLocale` хука `useLocale`:
 
@@ -612,7 +629,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Чи працює Intlayer з Expo та бандлером Metro?">
 
-Так. Крок 3 додає плагін Metro; під час збереження типів генеруються на льоту для підтримки Fast Refresh.
+Так. Крок 4 додає плагін Metro; під час збереження типів генеруються на льоту для підтримки Fast Refresh.
 
 </Question>
 <Question title="Як визначити мову пристрою?">
@@ -622,7 +639,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Як змінити мову додатку під час виконання?">
 
-Крок 7 описує це. Хук `useLocale` надає активну мову, список мов та сеттер; компоненти перерендериваються миттєво без перезапуску додатку.
+Крок 8 описує це. Хук `useLocale` надає активну мову, список мов та сеттер; компоненти перерендериваються миттєво без перезапуску додатку.
 
 </Question>
 <Question title="Як підтримувати мови з написанням справа наліво, такі як арабська або іврит?">

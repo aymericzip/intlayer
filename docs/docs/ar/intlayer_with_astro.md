@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 title: "تدويل Astro - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro: مسارات مترجمة، وصفحات .astro وجزر مترجمة، ووسوم hreflang، وخريطة موقع متعددة اللغات."
@@ -121,9 +121,9 @@ author: aymericzip
 تحقق من [نموذج التطبيق](https://github.com/aymericzip/intlayer-astro-template) على GitHub.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام مدير الحزم المفضل لديك:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +141,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> العلم `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> هذا الأمر سيكتشف بيئتك وينصب الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف التكامل `intlayer()` إلى `astro.config.mjs`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer
@@ -168,7 +187,7 @@ bun add intlayer astro-intlayer
   يتضمن ملحق تكامل Astro لدمج Intlayer مع [حازم Vite](https://vite.dev/guide/why.html#why-bundle-for-production)، ووسيطاً برمجياً يحدد لغة كل طلب في `Astro.locals.intlayer`، وخطافات `useIntlayer` / `useDictionary` / `useLocale`. يحل نفس مسار الاستيراد إلى تنفيذ الخادم في واجهة `.astro` وإلى تنفيذ العميل (المدعوم بـ `vanilla-intlayer`) في كتل `<script>`.
 
 </Step>
-<Step number={2} title="تهيئة مشروعك">
+<Step number={3} title="تهيئة مشروعك">
 
 ### البنية
 
@@ -218,7 +237,7 @@ export default config;
 - [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Astro الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Astro الخاص بك">
 
 أضف إضافة `intlayer` إلى تكوين Astro الخاص بك.
 
@@ -237,7 +256,7 @@ export default defineConfig({
 > تُستخدم إضافة `intlayer()` لدمج Intlayer مع Astro. وهي تضمن إنشاء ملفات تعريف المحتوى ومراقبتها في وضع التطوير. وتعرّف متغيرات بيئة Intlayer داخل تطبيق Astro وتوفر أسماء مستعارة لتحسين الأداء.
 
 </Step>
-<Step number={4} title="تعريف المحتوى الخاص بك">
+<Step number={5} title="تعريف المحتوى الخاص بك">
 
 أنشئ وأدِر تعريفات المحتوى لتخزين الترجمات:
 
@@ -267,7 +286,7 @@ export default appContent;
 - [توثيق تعريف المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="استخدام المحتوى في Astro">
+<Step number={6} title="استخدام المحتوى في Astro">
 
 استخدم قواميسك في ملفات `.astro` باستخدام الخطافات المصدرة بواسطة `astro-intlayer`. تشترك هذه الخطافات في نفس تواقيع `react-intlayer`: يُرجع `useIntlayer("key")` محتوى القاموس ويُرجع `useLocale()` اللغة الحالية، دون الحاجة إلى تمرير أي وسيطات.
 
@@ -345,7 +364,7 @@ const { title } = useIntlayer("app");
 > يعرض `Astro.locals.intlayer` أيضاً `locale` و `defaultLocale` و `availableLocales` للوسطاء البرمجيين ونقاط النهاية الخاصة بك. مرر لغة أو محدداً كوسيط ثانٍ (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) لتجاوز لغة الطلب لاستدعاء واحد.
 
 </Step>
-<Step number={6} title="التوجيه المترجم">
+<Step number={7} title="التوجيه المترجم">
 
 أنشئ أجزاء مسار ديناميكية لخدمة الصفحات المترجمة (مثل `src/pages/[locale]/index.astro`):
 
@@ -362,7 +381,7 @@ const { title } = getIntlayer('app');
 يضيف تكامل Astro وسيط Vite الذي يساعد في التوجيه الحساس للغة وتعريفات البيئة أثناء التطوير. يمكنك أيضًا إنشاء روابط عبر اللغات باستخدام منطقك الخاص أو أدوات `intlayer` مثل `getLocalizedUrl`.
 
 </Step>
-<Step number={7} title="إضافة مبدل اللغة">
+<Step number={8} title="إضافة مبدل اللغة">
 
 للسماح للمستخدمين بالتبديل بين اللغات، يمكنك إنشاء مكون `LocaleSwitcher`. يجب أن يعرض هذا المكون قائمة بجميع اللغات المدعومة ورابطًا لنفس الصفحة بكل لغة.
 
@@ -443,7 +462,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
 > يحل `astro-intlayer` إلى خطافات الخادم في الواجهة الأمامية (بقراءة `Astro.locals`) وإلى خطافات العميل لـ `vanilla-intlayer` في كتل `<script>` والجزر (islands)، بنفس الأسماء وهيكل المحتوى. يعمل `setLocale` و `onChange` على العميل فقط، استدعِ `installIntlayer()` هناك مرة واحدة لتهيئة مخزن العميل. يكشف `astro-intlayer/client` نقطة إدخال العميل بشكل صريح.
 
 </Step>
-<Step number={8} title="خريطة الموقع وRobots.txt">
+<Step number={9} title="خريطة الموقع وRobots.txt">
 
 توفر Intlayer أدوات لإنشاء خريطة موقع مترجمة وملفات robots.txt ديناميكيًا.
 
@@ -504,7 +523,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="استمر في استخدام إطارات العمل المفضلة لديك">
+<Step number={10} title="استمر في استخدام إطارات العمل المفضلة لديك">
 
 استمر في بناء تطبيقك باستخدام إطار العمل الذي تختاره.
 
@@ -516,7 +535,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Intlayer مع Lit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_astro_lit.md)
 </Step>
 
-<Step number={15} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={11} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك كود برمجي موجود بالفعل، فقد يستغرق تحويل آلاف الملفات وقتاً طويلاً.
 
@@ -711,7 +730,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا. تشرح الخطوة 15 من هذا الدليل ذلك بالتفصيل.
+لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا. تشرح الخطوة 11 من هذا الدليل ذلك بالتفصيل.
 
 لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
 
@@ -749,12 +768,12 @@ bun run build # Or bun run dev
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه المترجم ومبدل اللغة؟">
 
-تغطي الخطوتان 6 و 7 من هذا الدليل ذلك. يتحكم `routing.mode` فيما إذا كانت اللغة الافتراضية تحصل على بادئة (`"prefix-no-default"`)، أو تحصل جميع اللغات عليها (`"prefix-all"`)، أو تكون اللغة مستقلة عن المسار (`"no-prefix"`). يترجم `getLocalizedUrl` المسار الحالي إلى اللغة المستهدفة مع إبقاء الزائر في نفس الصفحة.
+تغطي الخطوتان 7 و 8 من هذا الدليل ذلك. يتحكم `routing.mode` فيما إذا كانت اللغة الافتراضية تحصل على بادئة (`"prefix-no-default"`)، أو تحصل جميع اللغات عليها (`"prefix-all"`)، أو تكون اللغة مستقلة عن المسار (`"no-prefix"`). يترجم `getLocalizedUrl` المسار الحالي إلى اللغة المستهدفة مع إبقاء الزائر في نفس الصفحة.
 
 </Question>
 <Question title="كيف أنشئ خريطة موقع مترجمة ووسوم hreflang؟">
 
-تغطي الخطوة 8 إعداد `sitemap.xml` و `robots.txt`. تُنشئ الدالة `getMultilingualUrls` بدائل لكل لغة معلنة، بما في ذلك `x-default`، لتتمكن محركات البحث من الفهرسة بشكل صحيح.
+تغطي الخطوة 9 إعداد `sitemap.xml` و `robots.txt`. تُنشئ الدالة `getMultilingualUrls` بدائل لكل لغة معلنة، بما في ذلك `x-default`، لتتمكن محركات البحث من الفهرسة بشكل صحيح.
 
 </Question>
 <Question title="كيف أترجم موقع Astro تلقائياً باستخدام الذكاء الاصطناعي؟">

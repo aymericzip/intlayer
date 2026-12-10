@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SvelteKit: ניתוב שפות באמצעות hooks, תוכן מתורגם בפונקציות load וברכיבים, hreflang ומפת אתר."
@@ -161,9 +161,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 ```
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקן את החבילות הדרושות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: תוסף ה-Vite לשילוב הצהרות התוכן בתהליך הבנייה.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלך">
+<Step number={3} title="הגדרת הפרויקט שלך">
 
 צור קובץ תצורה בשורש הפרויקט:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת ה-Vite שלך">
+<Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
 עדכן את `vite.config.ts` שלך כדי לכלול את תוסף Intlayer. תוסף זה מטפל בטרנספילציה של קובצי התוכן שלך.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלך">
+<Step number={5} title="הצהרה על התוכן שלך">
 
 צור את קובצי הצהרת התוכן שלך בכל מקום בתיקיית `src` (למשל, `src/lib/content` או לצד הרכיבים שלך). קבצים אלה מגדירים את התוכן הניתן לתרגום באפליקציה שלך באמצעות הפונקציה `t()` עבור כל שפה.
 
@@ -266,7 +285,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer ברכיבים שלך">
+<Step number={6} title="שימוש ב-Intlayer ברכיבים שלך">
 
 כעת תוכל להשתמש בפונקציה `useIntlayer` בכל רכיב Svelte. היא מחזירה store ריאקטיבי המתעדכן אוטומטית כאשר השפה משתנה. הפונקציה תכבד אוטומטית את השפה הנוכחית (הן במהלך SSR והן במהלך ניווט בצד הלקוח).
 
@@ -276,7 +295,7 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" תואם למפתח שהוגדר בשלב 4
+  // "hero-section" תואם למפתח שהוגדר בשלב 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -292,7 +311,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="הגדרת ניתוב" isOptional={true}>
+<Step number={7} title="הגדרת ניתוב" isOptional={true}>
 
 השלבים הבאים מציגים כיצד להגדיר ניתוב מבוסס שפה ב-SvelteKit. הדבר מאפשר לכתובות ה-URL שלך לכלול קידומת שפה (למשל, `/en/about`, `/fr/about`) לשיפור ה-SEO וחוויית המשתמש.
 
@@ -317,7 +336,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="טיפול בזיהוי שפה בצד השרת">
+<Step number={8} title="טיפול בזיהוי שפה בצד השרת">
 
 ב-SvelteKit, השרת צריך לדעת את שפת המשתמש כדי לרנדר את התוכן הנכון במהלך SSR. אנו משתמשים ב-`hooks.server.ts` כדי לזהות את השפה מכתובת ה-URL או מהעוגיות.
 
@@ -555,7 +574,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
+<Step number={9} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
 
 עבור קידום אתרים (SEO), מומלץ להוסיף קידומת שפה לנתיבים שלך (למשל, `/en/about`, `/fr/about`). רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכל קישור.
 
@@ -591,7 +610,7 @@ goto(localizedPath); // מנווט אל /en/about או /fr/about בהתאם לש
 ```
 
 </Step>
-<Step number={9} title="בורר שפות (Language Switcher)" isOptional={true}>
+<Step number={10} title="בורר שפות (Language Switcher)" isOptional={true}>
 
 כדי לאפשר למשתמשים להחליף שפות, עדכן את כתובת ה-URL.
 
@@ -633,7 +652,7 @@ goto(localizedPath); // מנווט אל /en/about או /fr/about בהתאם לש
 ```
 
 </Step>
-<Step number={10} title="הוספת פרוקסי בצד השרת (Backend proxy)" isOptional={true}>
+<Step number={11} title="הוספת פרוקסי בצד השרת (Backend proxy)" isOptional={true}>
 
 כדי להוסיף פרוקסי בצד השרת לאפליקציית ה-SvelteKit שלך, תוכל להשתמש בפונקציה `intlayerProxy` המסופקת על ידי התוסף `vite-intlayer`. תוסף זה יזהה אוטומטית את השפה המתאימה ביותר עבור המשתמש על סמך ה-URL, העוגיות והעדפות השפה של הדפדפן.
 
@@ -660,7 +679,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="הגדרת עורך / CMS של Intlayer" isOptional={true}>
+<Step number={12} title="הגדרת עורך / CMS של Intlayer" isOptional={true}>
 
 כדי להגדיר את עורך Intlayer, עליך לעקוב אחר [תיעוד עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
 
@@ -692,7 +711,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
+<Step number={13} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
 אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -869,7 +888,7 @@ bun run build # או bun run dev
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מפרט זאת.
+לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מפרט זאת.
 
 עבור צינור אוטומטי לחלוטין, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלך ב-JSX, TSX, Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין מפתחות לתחזק ידנית כלל.
 
@@ -893,19 +912,19 @@ bun run build # או bun run dev
 </Question>
 <Question title="האם Intlayer עובד עם רינדור צד שרת (SSR) ורינדור מוקדם (prerendering) ב-SvelteKit?">
 
-כן. שלב 7 מכסה זיהוי שפה בצד השרת ב-`hooks.server.ts`, כך שתגובת ה-HTML הראשונה כבר נושאת את השפה הנכונה, שזהו מה שמנועי חיפוש וסורקים חברתיים קוראים. נתיבים שרונדרו מראש פותרים את התוכן שלהם בזמן הבנייה.
+כן. שלב 8 מכסה זיהוי שפה בצד השרת ב-`hooks.server.ts`, כך שתגובת ה-HTML הראשונה כבר נושאת את השפה הנכונה, שזהו מה שמנועי חיפוש וסורקים חברתיים קוראים. נתיבים שרונדרו מראש פותרים את התוכן שלהם בזמן הבנייה.
 
 </Question>
 <Question title="כיצד אני מגדיר נתיבים מותאמים לשפה וקישורים בינלאומיים?">
 
-שלבים 6 ו-8 מכסים זאת. מקטע שפה בעץ הנתיבים יחד עם `getLocalizedUrl` עבור קישורים שומרים על הניווט בתוך השפה הפעילה, ו-`routing.mode` קובע האם לשפת ברירת המחדל מתווספת קידומת בכלל. עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 7 ו-9 מכסים זאת. מקטע שפה בעץ הנתיבים יחד עם `getLocalizedUrl` עבור קישורים שומרים על הניווט בתוך השפה הפעילה, ו-`routing.mode` קובע האם לשפת ברירת המחדל מתווספת קידומת בכלל. עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד אני בונה מחליף שפות ב-Svelte?">
 
-שלב 9 מציג את הרכיב. `useLocale` חושף את השפה הפעילה, השפות המוצהרות ו-setter ששומר את הבחירה בעוגייה, בעוד ש-`getLocalizedUrl` משכתב את הנתיב הנוכחי כך שהקורא נשאר באותו הדף לאחר ההחלפה.
+שלב 10 מציג את הרכיב. `useLocale` חושף את השפה הפעילה, השפות המוצהרות ו-setter ששומר את הבחירה בעוגייה, בעוד ש-`getLocalizedUrl` משכתב את הנתיב הנוכחי כך שהקורא נשאר באותו הדף לאחר ההחלפה.
 
 </Question>
 <Question title="כיצד אני מתרגם אפליקציית SvelteKit באופן אוטומטי בעזרת AI?">

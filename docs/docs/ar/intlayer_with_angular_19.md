@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "تدويل Angular 19 - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Angular 19 مع Angular CLI: محتوى مُنمَّط بجانب المكوّنات، وتبديل اللغة أثناء التشغيل، وتوجيه مترجم."
@@ -123,9 +123,9 @@ author: aymericzip
 راجع [قالب التطبيق](https://github.com/aymericzip/intlayer-angular-19-template) على GitHub.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوتان 2 و3 منجزتان: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 4.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -178,7 +196,7 @@ bun add @angular-builders/custom-webpack@19 --dev
   مطلوب لتخصيص تكوين Webpack لـ Angular CLI.
 
 </Step>
-<Step number={2} title="تكوين مشروعك">
+<Step number={3} title="تكوين مشروعك">
 
 ### البنية
 
@@ -228,7 +246,7 @@ export default config;
 - [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Angular الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Angular الخاص بك">
 
 لدمج Intlayer مع Angular CLI، تحتاج إلى استخدام منشئ مخصص. يفترض هذا الدليل أنك تستخدم Webpack (الافتراضي للعديد من مشاريع Angular).
 
@@ -272,7 +290,7 @@ export default mergeConfig({});
 > تقوم دالة `mergeConfig` بتكوين Webpack مع Intlayer. حيث تقوم بحقن `IntlayerPlugin` (للتعامل مع ملفات إعلان المحتوى) وتعيين الأسماء المستعارة لتحقيق الأداء الأمثل.
 
 </Step>
-<Step number={4} title="إعلان المحتوى الخاص بك">
+<Step number={5} title="إعلان المحتوى الخاص بك">
 
 قم بإنشاء وإدارة إعلانات المحتوى لتخزين الترجمات:
 
@@ -325,7 +343,7 @@ export default appContent;
 - [وثائق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="استخدام Intlayer في كودك">
+<Step number={6} title="استخدام Intlayer في كودك">
 
 لاستخدام ميزات التدويل في Intlayer عبر تطبيق Angular الخاص بك، تحتاج إلى توفير Intlayer في تكوين تطبيقك.
 
@@ -374,7 +392,7 @@ export class AppComponent {
 يتم إرجاع محتوى Intlayer كـ `Signal` ، لذا يمكنك الوصول إلى القيم عن طريق استدعاء الإشارة: `content().title`.
 
 </Step>
-<Step number={6} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
+<Step number={7} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
 
 لتغيير لغة المحتوى الخاص بك، يمكنك استخدام دالة `setLocale` التي توفرها دالة `useLocale`. يتيح لك هذا تعيين لغة التطبيق وتحديث المحتوى وفقًا لذلك.
 
@@ -567,7 +585,7 @@ export class AppComponent {
 </Question>
 <Question title="كيف أغير اللغة في وقت التشغيل؟">
 
-تغطي الخطوة 6 ذلك. يوفر `useLocale` اللغة النشطة واللغات المعلنة ودالة لتعيين اللغة تحفظ الاختيار، بينما يعيد `getLocalizedUrl` كتابة المسار الحالي بحيث يبقى المستخدم على نفس المسار بعد التبديل.
+تغطي الخطوة 7 ذلك. يوفر `useLocale` اللغة النشطة واللغات المعلنة ودالة لتعيين اللغة تحفظ الاختيار، بينما يعيد `getLocalizedUrl` كتابة المسار الحالي بحيث يبقى المستخدم على نفس المسار بعد التبديل.
 
 </Question>
 <Question title="هل يعمل مع العرض من جانب الخادم في Angular Universal؟">

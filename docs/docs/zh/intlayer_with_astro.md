@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 title: "Astro i18n - 翻译你的应用的完整指南"
 description: "在 Astro 中配置 Intlayer：本地化路由、翻译后的 .astro 页面和岛屿组件、hreflang 标签以及多语言站点地图。"
@@ -121,9 +121,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 在 GitHub 上查看[应用程序模板](https://github.com/aymericzip/intlayer-astro-template)。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用您喜欢的包管理器安装所需的软件包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +141,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 参数是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 集成添加到 `astro.config.mjs`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer
@@ -168,7 +187,7 @@ bun add intlayer astro-intlayer
   包含用于将 Intlayer 与 [Vite 打包器](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Astro 集成插件、将每个请求的语言环境解析到 `Astro.locals.intlayer` 的中间件，以及 `useIntlayer` / `useDictionary` / `useLocale` Hook。相同的导入路径在 `.astro` frontmatter 中解析为服务端实现，在 `<script>` 块中解析为客户端实现（由 `vanilla-intlayer` 支持）。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
@@ -218,7 +237,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在 Astro 配置中集成 Intlayer">
+<Step number={4} title="在 Astro 配置中集成 Intlayer">
 
 将 intlayer 插件添加到您的 Astro 配置中。
 
@@ -237,7 +256,7 @@ export default defineConfig({
 > `intlayer()` 集成插件用于将 Intlayer 与 Astro 集成。它确保内容声明文件的构建并在开发模式下进行监视。它在 Astro 应用程序中定义 Intlayer 环境变量，并提供别名以优化性能。
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建并管理您的内容声明以存储翻译：
 
@@ -267,7 +286,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在 Astro 中使用内容">
+<Step number={6} title="在 Astro 中使用内容">
 
 使用 `astro-intlayer` 导出的 Hook在 `.astro` 文件中使用你的字典。它们与 `react-intlayer` 具有相同的签名：`useIntlayer("key")` 返回字典内容，`useLocale()` 返回当前语言环境，无需传递参数。
 
@@ -345,7 +364,7 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` 还向你自己的中间件和端点公开 `locale`、`defaultLocale` 和 `availableLocales`。将语言环境或选择器作为第二个参数传递（`useIntlayer("app", "fr")`、`useIntlayer("faq", { item: 2 })`）可在单次调用中覆盖请求语言环境。
 
 </Step>
-<Step number={6} title="本地化路由">
+<Step number={7} title="本地化路由">
 
 创建动态路由段以提供本地化页面（例如 `src/pages/[locale]/index.astro`）：
 
@@ -363,7 +382,7 @@ const { title } = getIntlayer('app');
 Astro 集成添加了一个 Vite 中间件，有助于在开发期间进行语言感知路由和环境定义。您还可以使用自己的逻辑或 `intlayer` 的 `getLocalizedUrl` 等工具创建语言之间的链接。
 
 </Step>
-<Step number={7} title="添加语言切换器">
+<Step number={8} title="添加语言切换器">
 
 为了允许用户在语言之间进行切换，您可以创建一个 `LocaleSwitcher` 组件。此组件应显示所有受支持语言的列表，并链接到每种语言的相同页面。
 
@@ -444,7 +463,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
 > `astro-intlayer` 在 frontmatter 中解析为服务端 Hook（读取 `Astro.locals`），在 `<script>` 块和孤岛（islands）中解析为 `vanilla-intlayer` 的客户端Hook，具有相同的名称和内容结构。`setLocale` 和 `onChange` 仅在客户端起作用，在客户端调用一次 `installIntlayer()` 以初始化客户端存储。`astro-intlayer/client` 显式公开客户端入口。
 
 </Step>
-<Step number={8} title="站点地图和 Robots.txt">
+<Step number={9} title="站点地图和 Robots.txt">
 
 Intlayer 提供了实用工具来动态创建您的本地化站点地图和 robots.txt 文件。
 
@@ -505,7 +524,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="继续使用您喜欢的框架">
+<Step number={10} title="继续使用您喜欢的框架">
 
 继续使用您选择的框架构建您的应用程序。
 
@@ -517,7 +536,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Intlayer with Lit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_astro_lit.md)
 </Step>
 
-<Step number={15} title="提取组件中的内容" isOptional={true}>
+<Step number={11} title="提取组件中的内容" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 
@@ -708,7 +727,7 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 15 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 11 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -746,12 +765,12 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 </Question>
 <Question title="如何设置支持语言环境的路由与语言切换器？">
 
-本指南的第 6 步和第 7 步介绍了此内容。`routing.mode` 控制默认语言环境是否包含前缀（`"prefix-no-default"`）、是否所有语言环境都包含前缀（`"prefix-all"`），或者语言环境是否独立于路径（`"no-prefix"` 或 `"search-params"`）。`getLocalizedUrl` 会将当前路径重写为目标语言，使切换器能够将读者保持在当前页面。
+本指南的第 7 步和第 8 步介绍了此内容。`routing.mode` 控制默认语言环境是否包含前缀（`"prefix-no-default"`）、是否所有语言环境都包含前缀（`"prefix-all"`），或者语言环境是否独立于路径（`"no-prefix"` 或 `"search-params"`）。`getLocalizedUrl` 会将当前路径重写为目标语言，使切换器能够将读者保持在当前页面。
 
 </Question>
 <Question title="如何生成本地化的站点地图 (sitemap) 和 hreflang 标签？">
 
-第 8 步介绍了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建备用链接（包含 `x-default`），搜索引擎借此为用户提供正确的语言版本。
+第 9 步介绍了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建备用链接（包含 `x-default`），搜索引擎借此为用户提供正确的语言版本。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 Astro 站点？">

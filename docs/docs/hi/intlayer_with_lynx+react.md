@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Lynx और React मोबाइल ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, डिवाइस भाषा पहचान और भाषा स्विचर।"
@@ -94,9 +94,9 @@ author: aymericzip
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="निर्भरताएँ स्थापित करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-अपने लिनक्स प्रोजेक्ट से, निम्नलिखित पैकेज स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 4 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   लिनक्स एकीकरण जो इंटलेयर को लिनक्स बंडलर के साथ एकीकृत करने के लिए प्लगइन प्रदान करता है।
 
 </Step>
-<Step number={2} title="एक इंटलेयर कॉन्फ़िग बनाएं">
+<Step number={3} title="एक इंटलेयर कॉन्फ़िग बनाएं">
 
 अपने प्रोजेक्ट रूट (या कहीं भी सुविधाजनक) में, एक **इंटलेयर कॉन्फ़िग** फ़ाइल बनाएं। यह इस प्रकार दिख सकती है:
 
@@ -176,7 +194,7 @@ export default config;
 - अधिक जानकारी के लिए [इंटलेयर कॉन्फ़िगरेशन डॉक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 </Step>
-<Step number={3} title="लिनक्स बंडलर में इंटलेयर प्लगइन जोड़ें">
+<Step number={4} title="लिनक्स बंडलर में इंटलेयर प्लगइन जोड़ें">
 
 लिनक्स के साथ इंटलेयर का उपयोग करने के लिए, आपको अपने `lynx.config.ts` फ़ाइल में प्लगइन जोड़ने की आवश्यकता है:
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="इंटलेयर प्रदाता जोड़ें">
+<Step number={5} title="इंटलेयर प्रदाता जोड़ें">
 
 अपने एप्लिकेशन में उपयोगकर्ता भाषा को सिंक्रनाइज़ रखने के लिए, आपको अपने रूट घटक को `react-intlayer` से `IntlayerProvider` घटक के साथ रैप करना होगा।
 
@@ -221,7 +239,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="अपनी सामग्री घोषित करें">
+<Step number={6} title="अपनी सामग्री घोषित करें">
 
 अपने प्रोजेक्ट में कहीं भी **सामग्री घोषणा** फ़ाइलें बनाएं (आमतौर पर `src/` के भीतर), किसी भी एक्सटेंशन प्रारूप का उपयोग करके जिसे इंटलेयर समर्थन करता है:
 
@@ -345,7 +363,7 @@ export default appContent;
 - [Intlayer की सामग्री दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="अपने घटकों में Intlayer का उपयोग करें">
+<Step number={7} title="अपने घटकों में Intlayer का उपयोग करें">
 
 स्थानीयकृत सामग्री प्राप्त करने के लिए बाल घटकों में `useIntlayer` हुक का उपयोग करें।
 
@@ -402,7 +420,7 @@ export const App = () => {
 > जब स्ट्रिंग-आधारित प्रॉप्स (जैसे, बटन का `title` या `Text` घटक का `children`) में `content.someKey` का उपयोग करते हैं, **वास्तविक स्ट्रिंग प्राप्त करने के लिए `content.someKey.value` कॉल करें।**
 
 </Step>
-<Step number={7} title="ऐप का स्थानीय सेटिंग बदलें">
+<Step number={8} title="ऐप का स्थानीय सेटिंग बदलें">
 
 अपने घटकों से स्थानीय सेटिंग बदलने के लिए, आप `useLocale` हुक के `setLocale` मेथड का उपयोग कर सकते हैं:
 

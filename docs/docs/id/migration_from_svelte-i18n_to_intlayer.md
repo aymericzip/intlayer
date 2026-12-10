@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari svelte-i18n ke Intlayer"
 description: "Migrasikan aplikasi Svelte atau SvelteKit dari svelte-i18n ke Intlayer langkah demi langkah. Store $_, $date, dan $number tetap berfungsi dengan compat adapter @intlayer/svelte-i18n."
@@ -70,7 +70,9 @@ Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/bl
 ## Migrasi cepat
 
 <Steps>
-<Step number={1} title="Instal dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
+
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -88,9 +90,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `svelte-i18n` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-Perintah ini mendeteksi lingkungan Anda dan menginstal package yang dibutuhkan, misalnya:
+- menginstal Intlayer, adapter `@intlayer/svelte-i18n`, dan plugin `syncJSON`
+- memindahkan `svelte-i18n` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- menambahkan `svelteI18nVitePlugin` ke `vite.config.ts`
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
@@ -111,7 +132,7 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 > Biarkan `svelte-i18n` tetap terinstal: package ini menyediakan tipe TypeScript.
 
 </Step>
-<Step number={2} title="Konfigurasi Intlayer">
+<Step number={3} title="Konfigurasi Intlayer">
 
 Arahkan plugin `syncJSON` ke file pesan Anda yang sudah ada. Dengan satu file per namespace (`src/locales/en/home.json`), setiap file menjadi sebuah kamus:
 
@@ -140,7 +161,7 @@ export default config;
 > `$_('home.title')` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/locales/en.json`) dengan namespace bersarang, gunakan `source: ({ locale }) => \`./src/locales/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
 
 </Step>
-<Step number={3} title="Tambahkan plugin Vite">
+<Step number={4} title="Tambahkan plugin Vite">
 
 `svelteI18nVitePlugin()` menjalankan build Intlayer dan membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`, tanpa perubahan pada file sumber.
 
@@ -157,7 +178,7 @@ export default defineConfig({
 > Untuk SvelteKit, tambahkan `svelteI18nVitePlugin()` setelah `sveltekit()` di array `plugins` yang sama.
 
 </Step>
-<Step number={4} title="Sederhanakan penyiapan i18n">
+<Step number={5} title="Sederhanakan penyiapan i18n">
 
 Pertahankan `init()`, tetapi hapus `register()` dan `addMessages()`: pesan berasal dari kamus Intlayer.
 
@@ -191,7 +212,7 @@ Mengatur `$locale = 'fr'` mengganti bahasa untuk store svelte-i18n maupun `useIn
 ## Migrasi penuh
 
 <Steps>
-<Step number={5} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
+<Step number={6} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
 
 Plugin Vite sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
 
@@ -203,7 +224,7 @@ Plugin Vite sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
 | `import { date, number } from 'svelte-i18n'` | `import { date, number } from '@intlayer/svelte-i18n'` |
 
 </Step>
-<Step number={6} title="Pindahkan konten ke file .content.ts" isOptional={true}>
+<Step number={7} title="Pindahkan konten ke file .content.ts" isOptional={true}>
 
 Komponen baru dapat menggunakan konten Intlayer native, berdampingan dengan pemanggilan svelte-i18n yang sudah ada:
 
@@ -231,7 +252,7 @@ export default homeContent;
 ```
 
 </Step>
-<Step number={7} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
+<Step number={8} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

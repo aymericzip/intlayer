@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng di động Lynx và React: nội dung có kiểu theo component, nhận diện ngôn ngữ thiết bị và bộ chuyển ngôn ngữ."
@@ -94,9 +94,9 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Từ dự án Lynx của bạn, cài đặt các gói sau:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -147,7 +165,7 @@ bun add intlayer react-intlayer lynx-intlayer
   Tích hợp Lynx cung cấp plugin để tích hợp Intlayer với trình đóng gói Lynx.
 
 </Step>
-<Step number={2} title="Tạo cấu hình Intlayer">
+<Step number={3} title="Tạo cấu hình Intlayer">
 
 Trong thư mục gốc dự án của bạn (hoặc bất kỳ nơi nào thuận tiện), tạo một tệp **cấu hình Intlayer**. Nó có thể trông như sau:
 
@@ -177,7 +195,7 @@ Trong cấu hình này, bạn có thể:
 - Xem thêm tại [tài liệu cấu hình Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 </Step>
-<Step number={3} title="Thêm plugin Intlayer vào trình đóng gói Lynx">
+<Step number={4} title="Thêm plugin Intlayer vào trình đóng gói Lynx">
 
 Để sử dụng Intlayer với Lynx, bạn cần thêm plugin vào file `lynx.config.ts` của bạn:
 
@@ -194,7 +212,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Thêm provider Intlayer">
+<Step number={5} title="Thêm provider Intlayer">
 
 Để giữ đồng bộ ngôn ngữ người dùng trên toàn bộ ứng dụng của bạn, bạn cần bao bọc component gốc của bạn với component `IntlayerProvider` từ `react-intlayer`.
 
@@ -221,7 +239,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="Khai báo Nội dung của bạn">
+<Step number={6} title="Khai báo Nội dung của bạn">
 
 Tạo các file **khai báo nội dung** ở bất kỳ đâu trong dự án của bạn (thường là trong `src/`), sử dụng bất kỳ định dạng phần mở rộng nào mà Intlayer hỗ trợ:
 
@@ -329,7 +347,7 @@ export default appContent;
 - [tài liệu nội dung của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Sử dụng Intlayer trong các Component của bạn">
+<Step number={7} title="Sử dụng Intlayer trong các Component của bạn">
 
 Sử dụng hook `useIntlayer` trong các component con để lấy nội dung đã được địa phương hóa.
 
@@ -387,7 +405,7 @@ export const App = () => {
 > Khi sử dụng `content.someKey` trong các props dạng chuỗi (ví dụ, `title` của một nút hoặc `children` của một component `Text`), **hãy gọi `content.someKey.value`** để lấy chuỗi thực tế.
 
 </Step>
-<Step number={7} title="Thay đổi Locale của Ứng dụng" isOptional={true}>
+<Step number={8} title="Thay đổi Locale của Ứng dụng" isOptional={true}>
 
 Để chuyển đổi locale từ bên trong các component của bạn, bạn có thể sử dụng phương thức `setLocale` của hook `useLocale`:
 

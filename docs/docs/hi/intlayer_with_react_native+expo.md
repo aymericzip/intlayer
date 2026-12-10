@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-06-25
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n: पूरी अनुवाद गाइड"
 description: "Expo और React Native में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, डिवाइस भाषा पहचान, भाषा स्विचर और Metro बंडलिंग।"
@@ -119,11 +119,9 @@ Intlayer को **घटक-स्तरीय सामग्री स्क�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="निर्भरताएँ स्थापित करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-GitHub पर [एप्लिकेशन टेम्पलेट](https://github.com/aymericzip/intlayer-react-native-template) देखें।
-
-अपने React Native प्रोजेक्ट से, निम्नलिखित पैकेज स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` फ्लैग वैकल्पिक है। यदि आप AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके environment का पता लगाएगा और आवश्यक पैकेज इंस्टॉल करेगा। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `metro.config.js` में Intlayer का Metro प्लगइन जोड़ता है, और ज़रूरत हो तो फ़ाइल बनाता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   React Native एकीकरण जो कॉन्टेक्स्ट प्रदाताओं और React हुक्स प्रदान करता है जिनका उपयोग आप locale प्राप्त करने और स्विच करने के लिए करेंगे, React Native polyfills, और React Native bundler के साथ Intlayer को एकीकृत करने के लिए Metro प्लगइन। यह `react-intlayer` से सब कुछ re-export करता है, इसलिए React Native ऐप में आपको केवल इसी एकल पैकेज की आवश्यकता है।
 
 </Step>
-<Step number={2} title="Intlayer कॉन्फ़िग बनाएं">
+<Step number={3} title="Intlayer कॉन्फ़िग बनाएं">
 
 ### आर्किटेक्चर
 
@@ -228,7 +245,7 @@ export default config;
 - अधिक जानकारी के लिए [Intlayer कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 </Step>
-<Step number={3} title="Metro प्लगइन जोड़ें">
+<Step number={4} title="Metro प्लगइन जोड़ें">
 
 Metro React Native के लिए एक बंडलर है। यह `react-native init` कमांड से बनाए गए React Native प्रोजेक्ट्स के लिए डिफ़ॉल्ट बंडलर है। Intlayer को Metro के साथ उपयोग करने के लिए, आपको अपने `metro.config.js` फ़ाइल में प्लगइन जोड़ना होगा:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > नोट: `configMetroIntlayerSync` सर्वर स्टार्ट पर intlayer dictionaries बनाने की अनुमति नहीं देता
 
 </Step>
-<Step number={4} title="Intlayer प्रदाता जोड़ें">
+<Step number={5} title="Intlayer प्रदाता जोड़ें">
 
 अपने एप्लिकेशन में उपयोगकर्ता की भाषा को सिंक्रनाइज़ रखने के लिए, आपको अपने रूट कंपोनेंट को `react-native-intlayer` से `IntlayerProvider` कंपोनेंट के साथ रैप करना होगा।
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="अपनी सामग्री घोषित करें">
+<Step number={6} title="अपनी सामग्री घोषित करें">
 
 प्रोजेक्ट में कहीं भी **content declaration** फाइलें बनाएं (आमतौर पर `src/` के अंदर), Intlayer द्वारा समर्थित किसी भी एक्सटेंशन फॉर्मेट का उपयोग करते हुए:
 
@@ -352,7 +369,7 @@ export default homeScreenContent;
 - [Intlayer की सामग्री दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="अपने घटकों में Intlayer का उपयोग करें">
+<Step number={7} title="अपने घटकों में Intlayer का उपयोग करें">
 
 स्थानीयकृत सामग्री प्राप्त करने के लिए चाइल्ड कॉम्पोनेंट्स में `useIntlayer` हुक का उपयोग करें।
 
@@ -407,7 +424,7 @@ export default HomeScreen;
 - [एक्सट्रैक्ट कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
 
 </Step>
-<Step number={7} title="ऐप का लोकल बदलें" isOptional={true}>
+<Step number={8} title="ऐप का लोकल बदलें" isOptional={true}>
 
 अपने कंपोनेंट्स के भीतर से लोकल बदलने के लिए, आप `useLocale` हुक के `setLocale` मेथड का उपयोग कर सकते हैं:
 
@@ -610,7 +627,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="क्या Intlayer Expo और Metro बंडलर के साथ काम करता है?">
 
-हाँ। चरण 3 Metro प्लगइन जोड़ता है; सहेजते ही Fast Refresh का समर्थन करने के लिए प्रकार तुरंत अपडेट हो जाते हैं।
+हाँ। चरण 4 Metro प्लगइन जोड़ता है; सहेजते ही Fast Refresh का समर्थन करने के लिए प्रकार तुरंत अपडेट हो जाते हैं।
 
 </Question>
 <Question title="डिवाइस की भाषा का पता कैसे लगाएं?">
@@ -620,7 +637,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="रनटाइम पर ऐप की भाषा कैसे बदलें?">
 
-चरण 7 इसे समझाता है। `useLocale` हुक सक्रिय लोकेल, भाषाओं की सूची और सेटर प्रदान करता है; घटक ऐप को पुनः आरंभ किए बिना फिर से रेंडर होते हैं।
+चरण 8 इसे समझाता है। `useLocale` हुक सक्रिय लोकेल, भाषाओं की सूची और सेटर प्रदान करता है; घटक ऐप को पुनः आरंभ किए बिना फिर से रेंडर होते हैं।
 
 </Question>
 <Question title="अरबी या हिब्रू जैसी दाएं से बाएं भाषाओं का समर्थन कैसे करें?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 10
 title: "React Router v7 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en React Router v7: segmentos de ruta localizados, loaders y componentes traducidos, hreflang y sitemap multilingüe."
@@ -147,9 +147,9 @@ Más que solo una solución i18n, Intlayer proporciona un **[editor visual](http
 Consulta la [plantilla de enrutamiento basado en configuración](https://github.com/aymericzip/intlayer-react-router-v7-template) o la [plantilla de rutas del sistema de archivos](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando tu gestor de paquetes preferido:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +167,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> La bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará tu entorno e instalará los paquetes requeridos. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade el plugin `intlayer()` a `vite.config.ts`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -202,7 +221,7 @@ bun add vite-intlayer --dev
   Incluye el plugin de Vite para integrar Intlayer con el [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), así como middleware para detectar la configuración regional preferida del usuario, gestionar cookies y manejar redirecciones de URL.
 
 </Step>
-<Step number={2} title="Configuración de tu proyecto">
+<Step number={3} title="Configuración de tu proyecto">
 
 <Tabs group="routing-type">
 <Tab label="Enrutamiento basado en configuración" value="config-based">
@@ -314,7 +333,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer en tu configuración de Vite">
+<Step number={4} title="Integrar Intlayer en tu configuración de Vite">
 
 Añade el plugin intlayer a tu configuración:
 
@@ -331,7 +350,7 @@ export default defineConfig({
 > El plugin Vite `intlayer()` se utiliza para integrar Intlayer con Vite. Asegura la construcción de archivos de declaración de contenido y los monitorea en modo de desarrollo. Define variables de entorno de Intlayer dentro de la aplicación Vite. Además, proporciona alias para optimizar el rendimiento.
 
 </Step>
-<Step number={4} title="Configurar rutas de React Router v7">
+<Step number={5} title="Configurar rutas de React Router v7">
 
 <Tabs group="routing-type">
 <Tab label="Enrutamiento basado en configuración" value="config-based">
@@ -373,7 +392,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="Crear componentes de diseño">
+<Step number={6} title="Crear componentes de diseño">
 
 Configura tu diseño raíz y diseños específicos de la configuración regional:
 
@@ -428,7 +447,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="Declare Your Content">
+<Step number={7} title="Declare Your Content">
 
 Cree y administre sus declaraciones de contenido para almacenar traducciones:
 
@@ -473,7 +492,7 @@ export default pageContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Create Locale-Aware Components">
+<Step number={8} title="Create Locale-Aware Components">
 
 Cree un componente `LocalizedLink` para navegación con conocimiento de locale:
 
@@ -535,7 +554,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="Utilize Intlayer in Your Pages">
+<Step number={9} title="Utilize Intlayer in Your Pages">
 
 Acceda a sus diccionarios de contenido en toda su aplicación:
 
@@ -648,7 +667,7 @@ export default function Page() {
 - [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
 
 </Step>
-<Step number={9} title="Crear un componente Locale Switcher">
+<Step number={10} title="Crear un componente Locale Switcher">
 
 Crea un componente para permitir que los usuarios cambien de idioma:
 
@@ -777,7 +796,7 @@ export const LocaleSwitcher: FC = () => {
 - [Documentación del Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="Agregar gestión de atributos HTML">
+<Step number={11} title="Agregar gestión de atributos HTML">
 
 Crea un hook para gestionar los atributos lang y dir de HTML:
 
@@ -816,7 +835,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="Agregar middleware">
+<Step number={12} title="Agregar middleware">
 
 También puedes usar `intlayerProxy` para agregar enrutamiento del lado del servidor a tu aplicación. Este plugin detectará automáticamente la configuración regional actual basándose en la URL y establecerá la cookie de configuración regional apropiada. Si no se especifica una configuración regional, el plugin determinará la configuración regional más apropiada basándose en las preferencias de idioma del navegador del usuario. Si no se detecta ninguna configuración regional, redirigirá a la configuración regional predeterminada.
 
@@ -845,7 +864,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={13} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -1074,7 +1093,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que mover mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, para que revises un diff en lugar de copiar cadenas en un catálogo una por una. El paso 12 de esta guía lo explica.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, para que revises un diff en lugar de copiar cadenas en un catálogo una por una. El paso 13 de esta guía lo explica.
 
 Para una pipeline completamente automatizada, el [Compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu fuente JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados a través del reemplazo de módulo en caliente, por lo que no hay claves que mantener manualmente en absoluto.
 

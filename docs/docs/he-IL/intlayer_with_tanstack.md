@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-17
+updatedAt: 2026-12-09
 priority: 10
 title: "בינאום TanStack Start (i18n) - מדריך שלם לתרגום האפליקציה שלך"
 description: "הגדר את Intlayer ב-TanStack Start: פרמטרי ניתוב שפה (locale), תוכן מתורגם בטוח ל-SSR, מטא-נתונים מותאמים אישית ב-head, hreflang ומפת אתר (sitemap)."
@@ -151,15 +151,12 @@ Intlayer מותאם במלואו עבור TanStack Start, ומספק **ניתו�
 
 ראו את [תבנית האפליקציה (Application Template)](https://github.com/aymericzip/intlayer-tanstack-start-template) ב-GitHub.
 
+התחילו מאפליקציית TanStack Start קיימת, או צרו אחת לפי [מדריך ההתחלה המהירה של TanStack Start](https://tanstack.com/start/latest/docs/framework/react/quick-start).
+
 <Steps>
-<Step number={1} title="יצירת פרויקט">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התחל ביצירת פרויקט TanStack Start חדש בהתאם למדריך [Start new project](https://tanstack.com/start/latest/docs/framework/react/quick-start) באתר TanStack Start.
-
-</Step>
-<Step number={2} title="התקנת חבילות Intlayer">
-
-התקן את החבילות הנחוצות באמצעות מנהל החבילות המועדף עליך:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -177,9 +174,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הינו אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts` ומונעת מ-TanStack Router להתייחס לקבצי `.content` כאל routes
+- עוטפת את מסמך השורש ב-`IntlayerProvider`, ומעבירה את ה-routes אל `{-$locale}` כשה-locale הוא חלק מה-URL
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -1426,7 +1443,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="כיצד אוכל לבנות בורר שפות ששומר על הנתיב הנוכחי?">
 
-השתמש ב-`useLocale` יחד עם רכיב הקישור המותאם לשפה המתואר בשלב 10. `useLocale` חושף את השפה הפעילה, השפות הזמינות ופונקציית עדכון ששומרת את הבחירה, בעוד ש-`getLocalizedUrl` משכתב את הנתיב הנוכחי לשפת היעד כך שהמשתמש נשאר באותו הדף במקום לנחות בדף הבית.
+השתמש ב-`useLocale` יחד עם רכיב הקישור המותאם לשפה המתואר בשלב 8. `useLocale` חושף את השפה הפעילה, השפות הזמינות ופונקציית עדכון ששומרת את הבחירה, בעוד ש-`getLocalizedUrl` משכתב את הנתיב הנוכחי לשפת היעד כך שהמשתמש נשאר באותו הדף במקום לנחות בדף הבית.
 
 </Question>
 <Question title="כיצד עלי לטפל בדפי 404 בנתיבים מותאמי שפה?">

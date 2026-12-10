@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Analog i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Analog に Intlayer を導入：コンポーネント単位の型付きコンテンツ、ロケールの検出と切り替え、Vite を使った Angular のローカライズされたルート。"
@@ -114,9 +114,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 GitHub で [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-analog-template)を確認する。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npmを使用して必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `vite.config.ts` に `intlayer()` プラグインを追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer vite-intlayer
@@ -165,7 +184,7 @@ bun add intlayer angular-intlayer vite-intlayer
   IntlayerをViteと統合するパッケージ。コンテンツ宣言ファイルを処理するプラグインを提供し、最適なパフォーマンスのためのエイリアスを設定します。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 ### アーキテクチャ
 
@@ -214,7 +233,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Vite設定へのIntlayerの統合">
+<Step number={4} title="Vite設定へのIntlayerの統合">
 
 AnalogとIntlayerを統合するには、`vite-intlayer`プラグインを使用する必要があります。
 
@@ -241,7 +260,7 @@ export default defineConfig(() => ({
 > `intlayer()`プラグインは、Intlayerを使用してViteを設定します。コンテンツ宣言ファイルを処理し、最適なパフォーマンスのためのエイリアスを設定します。
 
 </Step>
-<Step number={4} title="コンテンツの宣言">
+<Step number={5} title="コンテンツの宣言">
 
 翻訳を保存するためのコンテンツ宣言を作成・管理します：
 
@@ -276,7 +295,7 @@ export default appContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="コード内でのIntlayerの利用">
+<Step number={6} title="コード内でのIntlayerの利用">
 
 Analogアプリケーション全体でIntlayerの国際化機能を利用するには、アプリケーション設定でIntlayerを提供する必要があります。
 
@@ -315,7 +334,7 @@ export default class HomeComponent {
 Intlayerのコンテンツは`Signal`として返されるため、シグナルを呼び出すことで値にアクセスします：`content().title`。
 
 </Step>
-<Step number={6} title="コンテンツの言語を変更する" isOptional={true}>
+<Step number={7} title="コンテンツの言語を変更する" isOptional={true}>
 
 コンテンツの言語を変更するには、`useLocale`関数によって提供される`setLocale`関数を使用できます。これにより、アプリケーションのロケールを設定し、それに応じてコンテンツを更新できます。
 
@@ -514,7 +533,7 @@ Angular固有のAPIについては、[Intlayerの利点](https://github.com/ayme
 </Question>
 <Question title="ランタイムで言語を切り替えるにはどうすればよいですか？">
 
-ステップ6で説明されています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
+ステップ7で説明されています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
 
 </Question>
 <Question title="AnalogのサーバーサイドレンダリングとViteで動作しますか？">

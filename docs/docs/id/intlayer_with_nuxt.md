@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Nuxt: konten bertipe per komponen, routing dan deteksi locale, meta tag SEO terlokalisasi, dan sitemap multibahasa."
@@ -123,9 +123,9 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-nuxt-4-template) di GitHub.
 
 <Steps>
-<Step number={1} title="Pasang Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Pasang paket yang diperlukan menggunakan npm:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan modul `nuxt-intlayer` ke `nuxt.config.ts`
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add --dev nuxt-intlayer
   Modul Nuxt yang mengintegrasikan Intlayer dengan aplikasi Nuxt. Modul ini menyediakan pengaturan otomatis, middleware untuk deteksi locale, manajemen cookie, dan pengalihan URL.
 
 </Step>
-<Step number={2} title="Konfigurasi proyek Anda">
+<Step number={3} title="Konfigurasi proyek Anda">
 
 ### Arsitektur
 
@@ -233,7 +252,7 @@ export default config;
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Step>
-<Step number={3} title="Integrasikan Intlayer dalam Konfigurasi Nuxt Anda">
+<Step number={4} title="Integrasikan Intlayer dalam Konfigurasi Nuxt Anda">
 
 Tambahkan modul intlayer ke konfigurasi Nuxt Anda:
 
@@ -249,7 +268,7 @@ export default defineNuxtConfig({
 > Modul `nuxt-intlayer` secara otomatis menangani integrasi Intlayer dengan Nuxt. Modul ini mengatur pembuatan deklarasi konten, memantau file dalam mode pengembangan, menyediakan middleware untuk deteksi locale, dan mengelola routing yang dilokalkan.
 
 </Step>
-<Step number={4} title="Deklarasikan Konten Anda">
+<Step number={5} title="Deklarasikan Konten Anda">
 
 Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
 
@@ -287,7 +306,7 @@ export default content;
 - [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Gunakan Intlayer dalam Kode Anda">
+<Step number={6} title="Gunakan Intlayer dalam Kode Anda">
 
 Akses kamus konten Anda di seluruh aplikasi Nuxt menggunakan composable `useIntlayer`:
 
@@ -357,7 +376,7 @@ Intlayer menawarkan berbagai API untuk mengakses konten Anda:
   - Atau gunakan `const { myContent } = useIntlayer("myContent");` dan `{{ myContent}}` / `<myContent/>` untuk mendestruktur konten.
 
 </Step>
-<Step number={6} title="Ubah bahasa konten Anda" isOptional={true}>
+<Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>
 
 Untuk mengubah bahasa konten Anda, Anda dapat menggunakan fungsi `setLocale` yang disediakan oleh composable `useLocale`. Fungsi ini memungkinkan Anda untuk mengatur locale aplikasi dan memperbarui konten sesuai dengan itu.
 
@@ -402,7 +421,7 @@ Kemudian, atur `app.vue` Anda untuk menggunakan layout:
 ```
 
 </Step>
-<Step number={7} title="Tambahkan Routing yang Dilokalkan ke aplikasi Anda" isOptional={true}>
+<Step number={8} title="Tambahkan Routing yang Dilokalkan ke aplikasi Anda" isOptional={true}>
 
 Nuxt secara otomatis menangani routing yang dilokalkan saat menggunakan modul `nuxt-intlayer`. Ini membuat rute untuk setiap bahasa secara otomatis berdasarkan struktur direktori halaman Anda.
 
@@ -477,7 +496,7 @@ Modul `nuxt-intlayer` secara otomatis akan:
 - Mengarahkan pengguna ke URL lokal yang sesuai
 
 </Step>
-<Step number={8} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
+<Step number={9} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
 
 Untuk memastikan navigasi aplikasi Anda menghormati locale saat ini, Anda dapat membuat komponen `Links` kustom. Komponen ini secara otomatis menambahkan prefix bahasa saat ini pada URL internal, yang sangat penting untuk **SEO dan keterlihatan halaman**.
 
@@ -546,7 +565,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - Riwayat browser berfungsi dengan benar dengan URL yang diawali locale
 
 </Step>
-<Step number={9} title="Menangani Metadata dan SEO" isOptional={true}>
+<Step number={10} title="Menangani Metadata dan SEO" isOptional={true}>
 
 Nuxt menyediakan kemampuan SEO yang sangat baik melalui composable `useHead` (diimpor otomatis). Anda dapat menggunakan Intlayer untuk menangani metadata yang dilokalkan menggunakan accessor `.raw` atau `.value` untuk mendapatkan nilai string primitif:
 
@@ -797,12 +816,12 @@ Tidak. `routing.mode` menerima `"prefix-no-default"` (default, `/about` dan `/fr
 </Question>
 <Question title="Bagaimana cara mengelola metadata SEO dan tag hreflang di Nuxt?">
 
-Langkah 9 membahas hal ini. Metadata `useHead` diambil dari kamus dan `getMultilingualUrls` membuat tag `hreflang` untuk mesin pencari.
+Langkah 10 membahas hal ini. Metadata `useHead` diambil dari kamus dan `getMultilingualUrls` membuat tag `hreflang` untuk mesin pencari.
 
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang mempertahankan halaman saat ini?">
 
-Gunakan `useLocale` untuk bahasa aktif dan komponen link terlokalisasi dari langkah 8.
+Gunakan `useLocale` untuk bahasa aktif dan komponen link terlokalisasi dari langkah 9.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi Nuxt secara otomatis dengan AI?">

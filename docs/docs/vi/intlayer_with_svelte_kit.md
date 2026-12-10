@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SvelteKit: định tuyến locale bằng hooks, nội dung dịch trong hàm load và component, hreflang và sitemap."
@@ -161,9 +161,9 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-sveltekit-temp
 ```
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng npm:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- thêm plugin `intlayer()` vào `vite.config.ts`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Plugin Vite để tích hợp khai báo nội dung với quá trình build.
 
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={3} title="Cấu hình dự án của bạn">
 
 Tạo một file cấu hình trong thư mục gốc của dự án:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
+<Step number={4} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
 
 Cập nhật `vite.config.ts` của bạn để bao gồm plugin Intlayer. Plugin này xử lý việc transpile các file nội dung của bạn.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Khai báo Nội dung của bạn">
+<Step number={5} title="Khai báo Nội dung của bạn">
 
 Tạo các file khai báo nội dung ở bất kỳ đâu trong thư mục `src` của bạn (ví dụ: `src/lib/content` hoặc cùng thư mục với các component của bạn). Các file này định nghĩa nội dung có thể dịch cho ứng dụng của bạn bằng cách sử dụng hàm `t()` cho từng locale.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Sử dụng Intlayer trong các Component của bạn">
+<Step number={6} title="Sử dụng Intlayer trong các Component của bạn">
 
 Bây giờ bạn có thể sử dụng hàm `useIntlayer` trong bất kỳ component Svelte nào. Nó trả về một reactive store tự động cập nhật khi locale thay đổi. Hàm sẽ tự động tôn trọng locale hiện tại (cả trong quá trình SSR và điều hướng client-side).
 
@@ -275,7 +294,7 @@ Bây giờ bạn có thể sử dụng hàm `useIntlayer` trong bất kỳ compo
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" tương ứng với key đã định nghĩa ở Bước 4
+  // "hero-section" tương ứng với key đã định nghĩa ở Bước 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ Bây giờ bạn có thể sử dụng hàm `useIntlayer` trong bất kỳ compo
 ```
 
 </Step>
-<Step number={6} title="Thiết lập routing" isOptional={true}>
+<Step number={7} title="Thiết lập routing" isOptional={true}>
 
 Các bước sau đây hướng dẫn cách thiết lập routing dựa trên locale trong SvelteKit. Điều này cho phép URL của bạn bao gồm tiền tố locale (ví dụ: `/en/about`, `/fr/about`) để cải thiện SEO và trải nghiệm người dùng.
 
@@ -316,7 +335,7 @@ Các bước sau đây hướng dẫn cách thiết lập routing dựa trên lo
 ```
 
 </Step>
-<Step number={7} title="Xử lý phát hiện locale phía Server">
+<Step number={8} title="Xử lý phát hiện locale phía Server">
 
 Trong SvelteKit, server cần biết locale của người dùng để render nội dung chính xác trong SSR. Chúng ta sử dụng `hooks.server.ts` để phát hiện locale từ URL hoặc cookies.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Liên kết quốc tế hóa" isOptional={true}>
+<Step number={9} title="Liên kết quốc tế hóa" isOptional={true}>
 
 Để tối ưu SEO, nên thêm tiền tố locale vào các route của bạn (ví dụ: `/en/about`, `/fr/about`). Thành phần này tự động thêm tiền tố locale hiện tại vào bất kỳ liên kết nào.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy 
 ```
 
 </Step>
-<Step number={9} title="Bộ chuyển đổi ngôn ngữ" isOptional={true}>
+<Step number={10} title="Bộ chuyển đổi ngôn ngữ" isOptional={true}>
 
 Để cho phép người dùng chuyển đổi ngôn ngữ, cập nhật URL.
 
@@ -632,7 +651,7 @@ goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy 
 ```
 
 </Step>
-<Step number={10} title="Thêm proxy backend" isOptional={true}>
+<Step number={11} title="Thêm proxy backend" isOptional={true}>
 
 Để thêm proxy backend vào ứng dụng SvelteKit của bạn, bạn có thể sử dụng hàm `intlayerProxy` được cung cấp bởi plugin `vite-intlayer`. Plugin này sẽ tự động phát hiện locale tốt nhất cho người dùng dựa trên URL, cookie và sở thích ngôn ngữ trình duyệt.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Thiết lập trình chỉnh sửa intlayer / CMS" isOptional={true}>
+<Step number={12} title="Thiết lập trình chỉnh sửa intlayer / CMS" isOptional={true}>
 
 Để thiết lập trình chỉnh sửa intlayer, bạn phải làm theo [tài liệu trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md).
 
@@ -691,7 +710,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
+<Step number={13} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
 
 Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
 
@@ -888,19 +907,19 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Intlayer có hoạt động với server side rendering và prerender trong SvelteKit không?">
 
-Có. Bước 7 giải thích việc phát hiện ngôn ngữ phía server trong `hooks.server.ts`, nhờ đó HTML đầu tiên được gửi tới client đã được dịch hoàn chỉnh.
+Có. Bước 8 giải thích việc phát hiện ngôn ngữ phía server trong `hooks.server.ts`, nhờ đó HTML đầu tiên được gửi tới client đã được dịch hoàn chỉnh.
 
 </Question>
 <Question title="Làm cách nào để thiết lập các tuyến đường và liên kết được bản địa hóa?">
 
-Các bước 6 và 8 giải thích điều này. Một phân đoạn locale trong cây tuyến đường cùng với `getLocalizedUrl` cho các liên kết giữ điều hướng trong ngôn ngữ đang hoạt động, và `routing.mode` quyết định locale mặc định có được thêm tiền tố hay không. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+Các bước 7 và 9 giải thích điều này. Một phân đoạn locale trong cây tuyến đường cùng với `getLocalizedUrl` cho các liên kết giữ điều hướng trong ngôn ngữ đang hoạt động, và `routing.mode` quyết định locale mặc định có được thêm tiền tố hay không. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Question>
 <Question title="Làm cách nào để tạo bộ chuyển đổi ngôn ngữ trong Svelte?">
 
-Bước 9 minh họa component. `useLocale` cung cấp ngôn ngữ hoạt động, danh sách ngôn ngữ và hàm setter để chuyển đổi đồng thời lưu tùy chọn.
+Bước 10 minh họa component. `useLocale` cung cấp ngôn ngữ hoạt động, danh sách ngôn ngữ và hàm setter để chuyển đổi đồng thời lưu tùy chọn.
 
 </Question>
 <Question title="Làm cách nào để tự động dịch ứng dụng SvelteKit bằng AI?">

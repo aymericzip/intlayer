@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-17
+updatedAt: 2026-12-09
 priority: 10
 title: "TanStack Start i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in TanStack Start: parametro di locale nelle route, contenuti tradotti compatibili con SSR, metadati head localizzati, hreflang e sitemap."
@@ -148,15 +148,12 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 
 Vedi il [Template dell'Applicazione](https://github.com/aymericzip/intlayer-tanstack-start-template) su GitHub.
 
+Parti da un'app TanStack Start esistente, oppure creane una con la [guida rapida di TanStack Start](https://tanstack.com/start/latest/docs/framework/react/quick-start).
+
 <Steps>
-<Step number={1} title="Creare il Progetto">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Inizia creando un nuovo progetto TanStack Start seguendo la guida [Avvia nuovo progetto](https://tanstack.com/start/latest/docs/framework/react/quick-start) sul sito web di TanStack Start.
-
-</Step>
-<Step number={2} title="Installare i Pacchetti Intlayer">
-
-Installa i pacchetti necessari utilizzando il tuo gestore di pacchetti preferito:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -174,9 +171,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- aggiunge il plugin `intlayer()` a `vite.config.ts` e impedisce a TanStack Router di trattare i file `.content` come route
+- avvolge il documento root con `IntlayerProvider`, spostando le tue route in `{-$locale}` quando la locale fa parte dell'URL
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 5.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -1373,7 +1390,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 15 di questa guida lo illustra.
+No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 16 di questa guida lo illustra.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 
@@ -1397,12 +1414,12 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Intlayer supporta il rendering lato server e il pre-rendering in TanStack Start?">
 
-Sì. Il contenuto si risolve durante l'SSR, e la guida copre la configurazione di pre-render che emette un documento statico per ogni rotta localizzata. Il passo 16 mostra come abilitare `prerender` in `vite.config.ts` e generare una sitemap localizzata dalla stessa tabella delle rotte.
+Sì. Il contenuto si risolve durante l'SSR, e la guida copre la configurazione di pre-render che emette un documento statico per ogni rotta localizzata. Il passo 17 mostra come abilitare `prerender` in `vite.config.ts` e generare una sitemap localizzata dalla stessa tabella delle rotte.
 
 </Question>
 <Question title="Come aggiungo i tag hreflang e una sitemap localizzata?">
 
-Usa la funzione integrata `generateSitemap` in una rotta `src/routes/sitemap[.]xml.ts`. A differenza di un semplice elenco di URL, emette il namespace `xhtml:link`, così ogni versione linguistica di una pagina si collega bidirezionalmente alle altre e i motori di ricerca indicizzano quella giusta per ogni pubblico. I metadati `head` localizzati sono trattati nel passo 12.
+Usa la funzione integrata `generateSitemap` in una rotta `src/routes/sitemap[.]xml.ts`. A differenza di un semplice elenco di URL, emette il namespace `xhtml:link`, così ogni versione linguistica di una pagina si collega bidirezionalmente alle altre e i motori di ricerca indicizzano quella giusta per ogni pubblico. I metadati `head` localizzati sono trattati nel passo 13.
 
 </Question>
 <Question title="Devo mettere la locale nell'URL?">
@@ -1414,12 +1431,12 @@ No. `routing.mode` controlla lo schema dell'URL: `"prefix-no-default"` (il prede
 </Question>
 <Question title="Come costruisco un selettore di locale che mantiene la rotta corrente?">
 
-Usa `useLocale` insieme al componente di link localizzato descritto nel passo 9. `useLocale` espone la locale attiva, le locale disponibili e un setter che persiste la scelta, mentre `getLocalizedUrl` riscrive il percorso corrente nella lingua di destinazione così l'utente resta sulla stessa pagina invece di finire sulla home page.
+Usa `useLocale` insieme al componente di link localizzato descritto nel passo 8. `useLocale` espone la locale attiva, le locale disponibili e un setter che persiste la scelta, mentre `getLocalizedUrl` riscrive il percorso corrente nella lingua di destinazione così l'utente resta sulla stessa pagina invece di finire sulla home page.
 
 </Question>
 <Question title="Come gestisco le pagine 404 sulle rotte localizzate?">
 
-Lo copre il passo 14. `validatePrefix` ti dice se il segmento di locale dell'URL è una locale dichiarata, così `/xx/about` ritorna un vero 404 invece di essere trattato come un percorso. Senza di esso, un prefisso sconosciuto si risolve silenziosamente e i motori di ricerca indicizzano una pagina duplicata.
+Lo copre il passo 15. `validatePrefix` ti dice se il segmento di locale dell'URL è una locale dichiarata, così `/xx/about` ritorna un vero 404 invece di essere trattato come un percorso. Senza di esso, un prefisso sconosciuto si risolve silenziosamente e i motori di ricerca indicizzano una pagina duplicata.
 
 </Question>
 <Question title="Come traduco un'app TanStack Start automaticamente con l'AI?">

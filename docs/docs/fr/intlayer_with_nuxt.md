@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Nuxt : contenu typé par composant, routage et détection de la locale, balises SEO localisées et sitemap multilingue."
@@ -123,9 +123,9 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 Voir le [Modèle d'application](https://github.com/aymericzip/intlayer-nuxt-4-template) sur GitHub.
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les paquets nécessaires avec npm :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute le module `nuxt-intlayer` à `nuxt.config.ts`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add --dev nuxt-intlayer
   Le module Nuxt qui intègre Intlayer avec les applications Nuxt. Il fournit une configuration automatique, un middleware pour la détection de la locale, la gestion des cookies, et la redirection des URL.
 
 </Step>
-<Step number={2} title="Configuration de votre projet">
+<Step number={3} title="Configuration de votre projet">
 
 ### Architecture
 
@@ -233,7 +252,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Nuxt">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Nuxt">
 
 Ajoutez le module intlayer à votre configuration Nuxt :
 
@@ -249,7 +268,7 @@ export default defineNuxtConfig({
 > Le module `nuxt-intlayer` gère automatiquement l'intégration d'Intlayer avec Nuxt. Il configure la construction des déclarations de contenu, surveille les fichiers en mode développement, fournit un middleware pour la détection de la locale, et gère le routage localisé.
 
 </Step>
-<Step number={4} title="Déclarez Votre Contenu">
+<Step number={5} title="Déclarez Votre Contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker les traductions :
 
@@ -287,7 +306,7 @@ export default content;
 - [documentation sur la déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilisez Intlayer dans votre code">
+<Step number={6} title="Utilisez Intlayer dans votre code">
 
 Accédez à vos dictionnaires de contenu dans toute votre application Nuxt en utilisant le composable `useIntlayer` :
 
@@ -357,7 +376,7 @@ Intlayer propose différentes API pour accéder à votre contenu :
   - Ou utilisez `const { myContent } = useIntlayer("myContent");` et `{{ myContent}}` / `<myContent/>` pour déstructurer le contenu.
 
 </Step>
-<Step number={6} title="Changer la langue de votre contenu" isOptional={true}>
+<Step number={7} title="Changer la langue de votre contenu" isOptional={true}>
 
 Pour changer la langue de votre contenu, vous pouvez utiliser la fonction `setLocale` fournie par le composable `useLocale`. Cette fonction vous permet de définir la locale de l'application et de mettre à jour le contenu en conséquence.
 
@@ -402,7 +421,7 @@ Ensuite, configurez votre `app.vue` pour utiliser des layouts :
 ```
 
 </Step>
-<Step number={7} title="Ajouter le routage localisé à votre application" isOptional={true}>
+<Step number={8} title="Ajouter le routage localisé à votre application" isOptional={true}>
 
 Nuxt gère automatiquement le routage localisé lorsqu'on utilise le module `nuxt-intlayer`. Cela crée des routes pour chaque langue automatiquement en fonction de la structure de votre répertoire pages.
 
@@ -477,7 +496,7 @@ Le module `nuxt-intlayer` fera automatiquement :
 - Rediriger les utilisateurs vers l'URL localisée appropriée
 
 </Step>
-<Step number={8} title="Création d'un composant de lien localisé" isOptional={true}>
+<Step number={9} title="Création d'un composant de lien localisé" isOptional={true}>
 
 Pour garantir que la navigation de votre application respecte la locale actuelle, vous pouvez créer un composant personnalisé `Links`. Ce composant préfixe automatiquement les URLs internes avec la langue courante, ce qui est essentiel pour le **SEO et la découvrabilité des pages**.
 
@@ -546,7 +565,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - L'historique du navigateur fonctionne correctement avec des URLs préfixées par la locale
 
 </Step>
-<Step number={9} title="Gérer les métadonnées et le SEO" isOptional={true}>
+<Step number={10} title="Gérer les métadonnées et le SEO" isOptional={true}>
 
 Nuxt offre d'excellentes capacités SEO via le composable `useHead` (auto-importé). Vous pouvez utiliser Intlayer pour gérer les métadonnées localisées en utilisant l'accesseur `.raw` ou `.value` pour obtenir la valeur primitive de chaîne :
 
@@ -795,12 +814,12 @@ Non. `routing.mode` accepte `"prefix-no-default"` (la valeur par défaut, `/abou
 </Question>
 <Question title="Comment gérer les métadonnées SEO et les balises hreflang dans Nuxt ?">
 
-L'étape 9 de ce guide le couvre. Les métadonnées `useHead` localisées proviennent de vos dictionnaires, et `getMultilingualUrls` construit les alternates `hreflang` pour chaque locale déclarée, y compris `x-default`, ce qui alimente aussi un sitemap localisé.
+L'étape 10 de ce guide le couvre. Les métadonnées `useHead` localisées proviennent de vos dictionnaires, et `getMultilingualUrls` construit les alternates `hreflang` pour chaque locale déclarée, y compris `x-default`, ce qui alimente aussi un sitemap localisé.
 
 </Question>
 <Question title="Comment construire un sélecteur de langue qui conserve la page courante ?">
 
-Utilisez `useLocale` pour la locale active et les locales disponibles, et le composant de lien localisé de l'étape 8 afin que la navigation reste dans la langue courante. `getLocalizedUrl` réécrit le chemin actuel dans la locale cible, si bien que le changement de langue garde le lecteur sur la même route.
+Utilisez `useLocale` pour la locale active et les locales disponibles, et le composant de lien localisé de l'étape 9 afin que la navigation reste dans la langue courante. `getLocalizedUrl` réécrit le chemin actuel dans la locale cible, si bien que le changement de langue garde le lecteur sur la même route.
 
 </Question>
 <Question title="Comment traduire une application Nuxt automatiquement avec l'IA ?">

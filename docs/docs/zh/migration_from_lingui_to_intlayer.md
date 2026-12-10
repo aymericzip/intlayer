@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "分步将 React 应用从 Lingui 迁移到 Intlayer。借助 compat adapter @intlayer/lingui，Lingui 宏、useLingui 和 <Trans> 照常工作。"
@@ -71,7 +71,9 @@ Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymeric
 ## 快速迁移
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
+
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 智能体，请使用 `intlayer-cli init`。
+它会检测 Lingui，并在其背后接入 Intlayer，无需修改你的组件：
 
-该命令会检测你的环境并安装所需的 package，例如：
+- 安装 Intlayer、`@intlayer/lingui` 适配器以及 `syncPO`（或 `syncJSON`） 插件
+- 将 Lingui 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncPO`（或 `syncJSON`） 插件指向你现有的消息文件
+- 将 Lingui Vite 插件的导入改为指向 `@intlayer/lingui/plugin`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 包和兼容适配器：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > 保留 `@lingui/core`、`@lingui/react` 和宏插件（`@lingui/babel-plugin-lingui-macro` 或 `@lingui/swc-plugin`）。宏仍会运行，Lingui 的 package 提供 TypeScript 类型。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 Intlayer 将你的 Lingui 目录作为唯一可信来源读取。使用 Lingui 默认结构（`src/locales/{locale}/messages.po`）时，将 `syncPO` 插件指向这些文件：
 
@@ -157,7 +178,7 @@ plugins: [
 > 请使用显式的消息 id（`t({ id: "hero.title", message: "Welcome" })` 或 `<Trans id="hero.title">`）。由源文本生成的 id 不会在目录中解析。
 
 </Step>
-<Step number={3} title="替换 Lingui 的 Vite 插件">
+<Step number={4} title="替换 Lingui 的 Vite 插件">
 
 将 `@lingui/vite-plugin` 替换为 `@intlayer/lingui/plugin`。绑定名仍为 `lingui()`：它会运行 Intlayer 构建，并将 `@lingui/core` 和 `@lingui/react` 别名到 `@intlayer/lingui`，无需修改源文件。
 
@@ -203,12 +224,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## 完整迁移
 
 <Steps>
-<Step number={4} title="移除运行时目录加载" isOptional={true}>
+<Step number={5} title="移除运行时目录加载" isOptional={true}>
 
 消息现在来自构建时编译的 Intlayer 字典。`i18n.load()` / `i18n.loadAndActivate()` 调用仅作为 fallback，并在开发环境中输出警告。请将其替换为 `i18n.activate(locale)`，并去掉 `lingui compile` 步骤。保留 `lingui extract` 用于收集新的消息 id。
 
 </Step>
-<Step number={5} title="显式重命名 import（可选）" isOptional={true}>
+<Step number={6} title="显式重命名 import（可选）" isOptional={true}>
 
 Vite 插件已经处理了别名。如需让依赖关系更明确：
 
@@ -220,7 +241,7 @@ Vite 插件已经处理了别名。如需让依赖关系更明确：
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="将内容迁移到 .content.ts 文件" isOptional={true}>
+<Step number={7} title="将内容迁移到 .content.ts 文件" isOptional={true}>
 
 新组件可以在现有 Lingui 调用旁使用原生 Intlayer 内容：
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="启用 AI 翻译" isOptional={true}>
+<Step number={8} title="启用 AI 翻译" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

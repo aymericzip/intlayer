@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - 翻译你的应用的完整指南"
 description: "在使用 Vite 的 Angular 22 中配置 Intlayer：组件旁的类型化内容，无需为每种语言单独构建即可切换语言，以及 SEO。"
@@ -122,9 +122,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 在GitHub上查看 [应用程序模板](https://github.com/aymericzip/intlayer-angular-22-template)。
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用npm安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +142,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 4 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -177,7 +195,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
   需要它来自定义Angular CLI的esbuild配置。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
@@ -227,7 +245,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在Angular配置中集成Intlayer">
+<Step number={4} title="在Angular配置中集成Intlayer">
 
 要将Intlayer与Angular CLI集成，您需要使用自定义构建器。本指南假设您使用的是 Vite/esbuild（Angular 21项目的默认设置）。
 
@@ -290,7 +308,7 @@ export default [intlayerEsbuildPlugin()];
 > 然后在 `angular.json` 中指向 `"./esbuild.plugins.mjs"`，而不是 `"./esbuild.plugins.ts"`。
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建并管理您的内容声明文件以存储翻译：
 
@@ -343,7 +361,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在代码中使用Intlayer">
+<Step number={6} title="在代码中使用Intlayer">
 
 要在整个Angular应用程序中利用Intlayer的国际化功能，您需要在应用程序配置中提供Intlayer。
 
@@ -392,7 +410,7 @@ export class AppComponent {
 Intlayer 内容将作为 `Signal` 返回，因此您可以通过调用信号来访问值：`content().title`。
 
 </Step>
-<Step number={6} title="更改内容的语言">
+<Step number={7} title="更改内容的语言">
 
 要更改内容的语言，您可以使用 `useLocale` 函数提供的 `setLocale` 函数。这允许您设置应用程序的区域设置，并相应更新内容。
 
@@ -584,7 +602,7 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 </Question>
 <Question title="如何在运行时切换语言？">
 
-第 6 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
+第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 Angular 应用？">

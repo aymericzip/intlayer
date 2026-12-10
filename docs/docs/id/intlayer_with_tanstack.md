@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-17
+updatedAt: 2026-12-09
 priority: 10
 title: "TanStack Start i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di TanStack Start: parameter locale di rute, konten terjemahan yang aman untuk SSR, metadata head terlokalisasi, hreflang, dan sitemap."
@@ -147,15 +147,12 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 
 Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-tanstack-start-template) di GitHub.
 
+Mulailah dari aplikasi TanStack Start yang sudah ada, atau buat aplikasi baru dengan [panduan quick start TanStack Start](https://tanstack.com/start/latest/docs/framework/react/quick-start).
+
 <Steps>
-<Step number={1} title="Buat Proyek">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Mulailah dengan membuat proyek TanStack Start baru dengan mengikuti panduan [Memulai proyek baru](https://tanstack.com/start/latest/docs/framework/react/quick-start) di situs web TanStack Start.
-
-</Step>
-<Step number={2} title="Pasang Paket Intlayer">
-
-Pasang paket yang diperlukan menggunakan manajer paket pilihan Anda:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -173,9 +170,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin `intlayer()` ke `vite.config.ts` dan mencegah TanStack Router menganggap file `.content` sebagai route
+- membungkus dokumen root dengan `IntlayerProvider`, sekaligus memindahkan route ke `{-$locale}` jika locale menjadi bagian dari URL
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -1412,7 +1429,7 @@ Tidak. `routing.mode` mengontrol skema URL: `"prefix-no-default"` (default, `/ab
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang mempertahankan rute saat ini?">
 
-Gunakan `useLocale` bersama dengan komponen link terlokalisasi yang dijelaskan pada langkah 9.
+Gunakan `useLocale` bersama dengan komponen link terlokalisasi yang dijelaskan pada langkah 8.
 
 </Question>
 <Question title="Bagaimana cara menangani halaman 404 pada rute terlokalisasi?">

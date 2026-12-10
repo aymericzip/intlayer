@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Svelte i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Svelte uygulamasında Intlayer kurulumu: store'lar üzerinden çevrilmiş içerik, dil seçici, yerelleştirilmiş rotalar ve tipli sözlükler."
@@ -123,9 +123,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 GitHub'da [Uygulama Şablonuna](https://github.com/aymericzip/intlayer-vite-svelte-template) bakın.
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Gerekli paketleri npm kullanarak yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` plugin'ini `vite.config.ts` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --save-dev
   Intlayer'ı [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) ile entegre etmek için Vite eklentisini içerir; ayrıca kullanıcının tercih ettiği dili tespit etmek, çerezleri yönetmek ve URL yönlendirmelerini işlemek için middleware sağlar.
 
 </Step>
-<Step number={2} title="Projenizin Konfigürasyonu">
+<Step number={3} title="Projenizin Konfigürasyonu">
 
 ### Mimari
 
@@ -230,7 +249,7 @@ export default config;
 - [konfigürasyon dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer'ı Vite Konfigürasyonunuza Entegre Edin">
+<Step number={4} title="Intlayer'ı Vite Konfigürasyonunuza Entegre Edin">
 
 Konfigürasyonunuza intlayer eklentisini ekleyin.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > `intlayer()` Vite eklentisi, Intlayer'ı Vite ile entegre etmek için kullanılır. İçerik beyan dosyalarının oluşturulmasını sağlar ve geliştirme modunda bunları izler. Vite uygulaması içinde Intlayer ortam değişkenlerini tanımlar. Ayrıca, performansı optimize etmek için takma adlar (alias) sağlar.
 
 </Step>
-<Step number={4} title="İçeriğinizi Beyan Edin">
+<Step number={5} title="İçeriğinizi Beyan Edin">
 
 Çevirileri depolamak için içerik beyanlarınızı oluşturun ve yönetin:
 
@@ -293,7 +312,7 @@ export default appContent;
 - [içerik bildirim dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Kodunuzda Intlayer'ı Kullanın">
+<Step number={6} title="Kodunuzda Intlayer'ı Kullanın">
 
 ```svelte fileName="src/App.svelte"
 <script>
@@ -322,7 +341,7 @@ export default appContent;
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
 </Step>
-<Step number={6} title="İçeriğinizin dilini değiştirin" isOptional={true}>
+<Step number={7} title="İçeriğinizin dilini değiştirin" isOptional={true}>
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -352,7 +371,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="Markdown ve HTML Render Etme" isOptional={true}>
+<Step number={8} title="Markdown ve HTML Render Etme" isOptional={true}>
 
 Intlayer, Svelte'de Markdown ve HTML içeriğini render etmeyi destekler.
 
@@ -396,7 +415,7 @@ Varsayılan olarak Intlayer, Markdown ve HTML'i etkileşimli bileşenler veya st
 > Markdown front-matter verilerinize `$content.markdownContent.metadata.xxx` özelliğini kullanarak da erişebilirsiniz.
 
 </Step>
-<Step number={8} title="intlayer editör / CMS kurulumu" isOptional={true}>
+<Step number={9} title="intlayer editör / CMS kurulumu" isOptional={true}>
 
 intlayer editörünü kurmak için [intlayer editör dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) takip etmelisiniz.
 
@@ -407,7 +426,7 @@ intlayer CMS'i kurmak için [intlayer CMS dokümantasyonunu](https://github.com/
 - [intlayer CMS dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
 
 </Step>
-<Step number={9} title="Uygulamanıza yerelleştirilmiş Yönlendirme ekleyin" isOptional={true}>
+<Step number={10} title="Uygulamanıza yerelleştirilmiş Yönlendirme ekleyin" isOptional={true}>
 
 Svelte uygulamanızda yerelleştirilmiş yönlendirmeyi yönetmek için, `svelte-spa-router` paketini ve Intlayer'ın `localeFlatMap` fonksiyonunu kullanarak her locale için rotalar oluşturabilirsiniz.
 
@@ -524,7 +543,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Dil değiştiğinde URL'yi değiştirme" isOptional={true}>
+<Step number={11} title="Dil değiştiğinde URL'yi değiştirme" isOptional={true}>
 
 Kullanıcıların dilleri değiştirmesine ve URL'yi buna göre güncellemesine izin vermek için bir `LocaleSwitcher` bileşeni oluşturabilirsiniz. Bu bileşen, `intlayer`'dan `getLocalizedUrl` ve `svelte-spa-router`'dan `push` fonksiyonlarını kullanacaktır.
 
@@ -561,7 +580,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={11} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
+<Step number={12} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
 SEO için, rotalarınızı locale ile ön ek olarak kullanmanız önerilir (örneğin, `/about`, `/fr/about`).
 
@@ -584,7 +603,7 @@ SEO için, rotalarınızı locale ile ön ek olarak kullanmanız önerilir (örn
 ```
 
 </Step>
-<Step number={12} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
+<Step number={13} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
 Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n en Next.js Pages Router: guía completa de traducción"
 description: "Configura Intlayer en el Pages Router de Next.js: rutas localizadas con getStaticPaths, páginas y componentes traducidos, hreflang y sitemap."
@@ -125,9 +125,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 ## Guía paso a paso para configurar Intlayer en una aplicación Next.js usando Page Router
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando tu gestor de paquetes preferido:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- envuelve `next.config.ts` con `withIntlayer()`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -174,7 +193,7 @@ bun add intlayer next-intlayer
   El paquete que integra Intlayer con Next.js. Proporciona proveedores de contexto y hooks para la internacionalización en Next.js. Además, incluye el plugin de Next.js para integrar Intlayer con [Webpack](https://webpack.js.org/) o [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), así como middleware para detectar la configuración regional preferida del usuario, gestionar cookies y manejar redirecciones de URL.
 
 </Step>
-<Step number={2} title="Configura Tu Proyecto">
+<Step number={3} title="Configura Tu Proyecto">
 
 Crea un archivo de configuración para definir los idiomas que soporta tu aplicación:
 
@@ -201,7 +220,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer con la Configuración de Next.js">
+<Step number={4} title="Integrar Intlayer con la Configuración de Next.js">
 
 Modifica la configuración de Next.js para incorporar Intlayer:
 
@@ -228,7 +247,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="Configurar Middleware para la Detección de Idioma">
+<Step number={5} title="Configurar Middleware para la Detección de Idioma">
 
 Configura el middleware para detectar y manejar automáticamente el idioma preferido del usuario:
 
@@ -248,7 +267,7 @@ export const config = {
 > Adapte el parámetro `matcher` para que coincida con las rutas de su aplicación. Para más detalles, consulte la [documentación de Next.js sobre cómo configurar el matcher](https://nextjs.org/docs/app/building-your-application/routing/middleware).
 
 </Step>
-<Step number={5} title="Definir Rutas Dinámicas por Localidad">
+<Step number={6} title="Definir Rutas Dinámicas por Localidad">
 
 Implemente el enrutamiento dinámico para servir contenido localizado según la localidad del usuario.
 
@@ -382,7 +401,7 @@ Implemente el enrutamiento dinámico para servir contenido localizado según la 
 > `getStaticPaths` y `getStaticProps` aseguran que tu aplicación preconstruya las páginas necesarias para todos los locales en el enrutador de páginas de Next.js. Este enfoque reduce el cálculo en runtime y conduce a una mejor experiencia de usuario. Para más detalles, consulta la documentación de Next.js sobre [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) y [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props).
 
 </Step>
-<Step number={6} title="Declara tu Contenido">
+<Step number={7} title="Declara tu Contenido">
 
 Crea y administra tus declaraciones de contenido para almacenar las traducciones.
 
@@ -437,7 +456,7 @@ Para más información sobre cómo declarar contenido, consulte la [guía de dec
 - [guía de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Utilice el Contenido en Su Código">
+<Step number={8} title="Utilice el Contenido en Su Código">
 
 Acceda a sus diccionarios de contenido en toda su aplicación para mostrar contenido traducido.
 
@@ -495,7 +514,7 @@ export const ComponentExample: FC = () => {
 - [Documentación del Hook useIntlayer | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="Internacionalización de tus metadatos" isOptional={true}>
+<Step number={9} title="Internacionalización de tus metadatos" isOptional={true}>
 
 En caso de que desees internacionalizar tus metadatos, como el título de tu página, puedes usar la función `getStaticProps` proporcionada por el Page Router de Next.js. Dentro de esta función, puedes obtener el contenido desde la función `getIntlayer` para traducir tus metadatos.
 
@@ -630,7 +649,7 @@ export default HomePage;
 > Aprende más sobre la optimización de metadatos [en la documentación oficial de Next.js](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="Cambiar el idioma de tu contenido" isOptional={true}>
+<Step number={10} title="Cambiar el idioma de tu contenido" isOptional={true}>
 
 Para cambiar el idioma de tu contenido en Next.js, la forma recomendada es usar el componente `Link` para redirigir a los usuarios a la página localizada correspondiente. El componente `Link` permite la precarga de la página, lo que ayuda a evitar una recarga completa.
 
@@ -722,7 +741,7 @@ return (
 - [Function `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="Creación de un Componente de Enlace Localizado" isOptional={true}>
+<Step number={11} title="Creación de un Componente de Enlace Localizado" isOptional={true}>
 
 Para asegurar que la navegación de tu aplicación respete la configuración regional actual, puedes crear un componente personalizado `Link`. Este componente antepone automáticamente a las URLs internas el idioma actual, de modo que, por ejemplo, cuando un usuario francófono hace clic en un enlace a la página "About", es redirigido a `/fr/about` en lugar de `/about`.
 
@@ -792,7 +811,7 @@ Link.displayName = "Link";
 Al integrar este componente `Link` en toda tu aplicación, mantienes una experiencia de usuario coherente y consciente del idioma, además de beneficiarte de una mejor SEO y usabilidad.
 
 </Step>
-<Step number={11} title="Optimiza el tamaño de tu paquete" isOptional={true}>
+<Step number={12} title="Optimiza el tamaño de tu paquete" isOptional={true}>
 
 Al usar `next-intlayer`, los diccionarios se incluyen en el paquete para cada página por defecto. Para optimizar el tamaño del bundle, Intlayer proporciona un plugin SWC opcional que reemplaza inteligentemente las llamadas a `useIntlayer` usando macros. Esto asegura que los diccionarios solo se incluyan en los paquetes de las páginas que realmente los usan.
 
@@ -963,17 +982,17 @@ Aquí nada te obliga a migrar. Intlayer admite ambos, y las declaraciones de con
 </Question>
 <Question title="¿La opción de i18n integrada de Next.js sigue funcionando con el Pages Router?">
 
-Sí, y esa es la diferencia principal con el App Router, donde no se aplica. Te da prefijos de idioma y detección de `Accept-Language` pero ninguna capa de mensajes, así que resuelve el enrutamiento y deja la traducción a una biblioteca. Puedes mantenerlo, o dejar que Intlayer sea responsable también del enrutamiento mediante `routing.mode` y el middleware del paso 4.
+Sí, y esa es la diferencia principal con el App Router, donde no se aplica. Te da prefijos de idioma y detección de `Accept-Language` pero ninguna capa de mensajes, así que resuelve el enrutamiento y deja la traducción a una biblioteca. Puedes mantenerlo, o dejar que Intlayer sea responsable también del enrutamiento mediante `routing.mode` y el middleware del paso 5.
 
 </Question>
 <Question title="¿Cómo añado etiquetas hreflang y metadatos localizados para SEO?">
 
-Lo cubre el paso 8. Construye las alternativas con `getMultilingualUrls`, incluida una entrada `x-default`, y emítelas desde `next/head` en cada página para que los motores de búsqueda sirvan la versión de idioma correcta.
+Lo cubre el paso 9. Construye las alternativas con `getMultilingualUrls`, incluida una entrada `x-default`, y emítelas desde `next/head` en cada página para que los motores de búsqueda sirvan la versión de idioma correcta.
 
 </Question>
 <Question title="¿Cómo creo un componente Link localizado?">
 
-Lo muestra el paso 10. El componente envuelve el `Link` de Next.js y pasa el href por `getLocalizedUrl`, de modo que un enlace interno escrito como `/about` se convierte en `/fr/about` para un visitante francófono sin que tengas que repetir el idioma en cada punto de uso.
+Lo muestra el paso 11. El componente envuelve el `Link` de Next.js y pasa el href por `getLocalizedUrl`, de modo que un enlace interno escrito como `/about` se convierte en `/fr/about` para un visitante francófono sin que tengas que repetir el idioma en cada punto de uso.
 
 </Question>
 <Question title="¿Cómo traduzco la aplicación automáticamente con IA?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
 description: "اب i18next کی ضرورت نہیں۔ 2026 میں Angular 22 ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
@@ -82,9 +82,9 @@ Intlayer کے ساتھ، آپ کر سکتے ہیں:
 GitHub پر [ایپلیکیشن ٹیمپلیٹ](https://github.com/aymericzip/intlayer-angular-22-template) دیکھیں۔
 
 <Steps>
-<Step number={1} title="منحصر چیزیں انسٹال کریں">
+<Step number={1} title="`intlayer init` کے ساتھ فوری سیٹ اپ">
 
-npm کا استعمال کرتے ہوئے ضروری پیکجز انسٹال کریں:
+اپنے پروجیکٹ کے روٹ میں `init` کمانڈ چلائیں:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -102,9 +102,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` فلیگ اختیاری ہے۔ اگر آپ AI ایجنٹ ہیں تو `intlayer-cli init` استعمال کریں۔
+یہ آپ کے فریم ورک اور پیکیج مینیجر کو پہچانتی ہے، پھر:
 
-> یہ کمانڈ آپ کے ماحول کا پتہ لگائے گی اور مطلوبہ پیکیجز انسٹال کرے گی۔ مثال کے طور پر:
+- آپ کے stack کے لیے Intlayer پیکجز انسٹال کرتی ہے
+- `intlayer.config.ts` کنفیگریشن فائل بناتی ہے
+- Intlayer کی ٹائپس کو `tsconfig.json` میں اور `.intlayer` کو `.gitignore` میں شامل کرتی ہے
+- اگر آپ کا پروجیکٹ ESLint، oxlint یا Prettier استعمال کرتا ہے تو Intlayer کے lint اور Prettier پلگ انز رجسٹر کرتی ہے
+
+`--interactive` کے ساتھ، یہ یہ بھی پوچھتی ہے کہ locale آپ کے URLs میں کیسے ظاہر ہو اور آپ اپنا مواد کیسے declare کرتے ہیں، پھر آپ کو اختیاری ٹولز شامل کرنے دیتی ہے: AI ترجمہ، GitHub Actions workflows، ایجنٹ skills، MCP سرور، VS Code ایکسٹینشن اور CMS۔
+
+> AI ایجنٹس اور CI jobs سوالات کا جواب نہیں دے سکتے: `npx intlayer init` کو `--interactive` کے بغیر چلائیں۔
+
+یہ کمانڈ پہلے سے سیٹ چیزوں کو چھوڑ دیتی ہے، اس لیے اسے دوبارہ چلانا محفوظ ہے۔ تمام آپشنز اور سب کمانڈز کے لیے [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md) دیکھیں۔
+
+- [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md)
+
+اگر آپ نے `init` چلائی ہے تو مرحلہ 2 اور 3 مکمل ہو چکے ہیں: بنائی گئی فائلیں چیک کریں اور `intlayer.config.ts` میں اپنے locales شامل کریں، پھر مرحلہ 4 پر جائیں۔
+
+</Step>
+<Step number={2} title="Intlayer پیکجز انسٹال کریں">
+
+اپنے پیکیج مینیجر سے پیکجز انسٹال کریں:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -137,7 +155,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Angular CLI کی esbuild کنفیگریشن کو حسب ضرورت بنانے کے لیے درکار ہے۔
 
 </Step>
-<Step number={2} title="آپ کے پروجیکٹ کی کنفیگریشن">
+<Step number={3} title="آپ کے پروجیکٹ کی کنفیگریشن">
 
 اپنی ایپ کی زبانوں کو کنفیگر کرنے کے لیے ایک کنفیگریشن فائل بنائیں:
 
@@ -164,7 +182,7 @@ export default config;
 - [کنفیگریشن دستاویزات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/configuration.md)
 
 </Step>
-<Step number={3} title="اپنی Angular کنفیگریشن میں Intlayer کو شامل کریں">
+<Step number={4} title="اپنی Angular کنفیگریشن میں Intlayer کو شامل کریں">
 
 Intlayer کو Angular CLI کے ساتھ مربوط کرنے کے لیے، آپ کو ایک کسٹم بلڈر استعمال کرنے کی ضرورت ہے۔ یہ گائیڈ فرض کرتی ہے کہ آپ Vite/esbuild (Angular 22 پروجیکٹس کے لیے ڈیفالٹ) استعمال کر رہے ہیں۔
 
@@ -227,7 +245,7 @@ export default [intlayerEsbuildPlugin()];
 > پھر `angular.json` میں `"./esbuild.plugins.ts"` کے بجائے `"./esbuild.plugins.mjs"` کی طرف اشارہ کریں۔
 
 </Step>
-<Step number={4} title="اپنے مواد کا اعلان کریں">
+<Step number={5} title="اپنے مواد کا اعلان کریں">
 
 تراجم کو ذخیرہ کرنے کے لیے اپنے مواد کے اعلانات بنائیں اور ان کا نظم کریں:
 
@@ -280,7 +298,7 @@ export default appContent;
 - [مواد کے اعلان کے دستاویزات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="اپنے کوڈ میں Intlayer کا استعمال کریں">
+<Step number={6} title="اپنے کوڈ میں Intlayer کا استعمال کریں">
 
 اپنی پوری Angular ایپلی کیشن میں Intlayer کی بین الاقوامی سازی کی خصوصیات کو استعمال کرنے کے لیے، آپ کو ایپ کی کنفیگریشن میں Intlayer فراہم کرنا ہوگا۔
 
@@ -329,7 +347,7 @@ export class AppComponent {
 Intlayer مواد ایک `Signal` کے طور پر لوٹایا جاتا ہے، لہذا آپ سگنل کو کال کر کے اقدار تک رسائی حاصل کرتے ہیں: `content().title`۔
 
 </Step>
-<Step number={6} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
+<Step number={7} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
 
 اپنے مواد کی زبان کو تبدیل کرنے کے لیے، آپ `useLocale` فنکشن کے ذریعے فراہم کردہ `setLocale` فنکشن کا استعمال کر سکتے ہیں۔ یہ آپ کو ایپ کا لوکیل سیٹ کرنے اور اسی کے مطابق مواد کو اپ ڈیٹ کرنے کی سہولت دیتا ہے۔
 

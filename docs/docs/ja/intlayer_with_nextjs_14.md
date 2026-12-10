@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js 14 i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Next.js 14 App Router に Intlayer を導入：ロケールルーティングのミドルウェア、Server/Client Components、ローカライズされたメタデータとサイトマップ。"
@@ -126,9 +126,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 [Application Template](https://github.com/aymericzip/intlayer-next-14-template) を GitHub で確認してください。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npmを使って必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -146,9 +146,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `next.config.ts` を `withIntlayer()` でラップする
+- `middleware.ts` を作成し、レイアウトを `IntlayerProvider` でラップする。ロケールを URL に含める場合はページを `app/[locale]` 配下に移動する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -175,7 +195,7 @@ bun add intlayer next-intlayer
 IntlayerをNext.jsと統合するパッケージです。Next.jsの国際化のためのコンテキストプロバイダーやフックを提供します。さらに、Intlayerを[Webpack](https://webpack.js.org/)や[Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)と統合するためのNext.jsプラグイン、およびユーザーの優先ロケールの検出、クッキー管理、URLリダイレクトの処理を行うミドルウェアも含まれています。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 作成する最終的なディレクトリ構造は以下の通りです：
 
@@ -232,7 +252,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Next.js設定にIntlayerを統合する">
+<Step number={4} title="Next.js設定にIntlayerを統合する">
 
 Next.jsのセットアップをIntlayerを使うように設定します:
 
@@ -257,7 +277,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="ロケール検出のためのミドルウェアを設定する">
+<Step number={5} title="ロケール検出のためのミドルウェアを設定する">
 
 ユーザーの好みのロケールを検出するためのミドルウェアを設定します:
 
@@ -296,7 +316,7 @@ export const middleware = multipleMiddlewares([
 ```
 
 </Step>
-<Step number={5} title="動的ロケールルートの定義">
+<Step number={6} title="動的ロケールルートの定義">
 
 `RootLayout` の内容をすべて削除し、以下のコードに置き換えます。
 
@@ -369,7 +389,7 @@ export default LocaleLayout;
 
 > `[locale]` パスセグメントはロケールを定義するために使用されます。例：`/en-US/about` は `en-US` を指し、`/fr/about` は `fr` を指します。
 
-> この段階で、`Error: Missing <html> and <body> tags in the root layout.` というエラーが発生します。これは予期されたもので、`/app/page.tsx` ファイルはもはや使用されておらず、削除して問題ありません。代わりに、`[locale]` パスセグメントが `/app/[locale]/page.tsx` ページを有効にします。その結果、ブラウザ上で `/en`、`/fr`、`/es` のようなパスでページにアクセスできるようになります。デフォルトのロケールをルートページとして設定するには、ステップ4の `middleware` 設定を参照してください。
+> この段階で、`Error: Missing <html> and <body> tags in the root layout.` というエラーが発生します。これは予期されたもので、`/app/page.tsx` ファイルはもはや使用されておらず、削除して問題ありません。代わりに、`[locale]` パスセグメントが `/app/[locale]/page.tsx` ページを有効にします。その結果、ブラウザ上で `/en`、`/fr`、`/es` のようなパスでページにアクセスできるようになります。デフォルトのロケールをルートページとして設定するには、ステップ5の `middleware` 設定を参照してください。
 
 次に、アプリケーションの Layout に `generateStaticParams` 関数を実装します。
 
@@ -389,7 +409,7 @@ export default LocaleLayout;
 > `generateStaticParams` は、アプリケーションがすべてのロケールに対して必要なページを事前にビルドすることを保証し、実行時の計算を削減し、ユーザーエクスペリエンスを向上させます。詳細については、[Next.js の generateStaticParams に関するドキュメント](https://nextjs.org/docs/app/building-your-application/rendering/static-and-dynamic-rendering#generate-static-params)を参照してください。
 
 </Step>
-<Step number={6} title="コンテンツの宣言">
+<Step number={7} title="コンテンツの宣言">
 
 翻訳を格納するためのコンテンツ宣言を作成および管理します:
 
@@ -447,7 +467,7 @@ export default pageContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="コード内でコンテンツを利用する">
+<Step number={8} title="コード内でコンテンツを利用する">
 
 アプリケーション全体でコンテンツ辞書にアクセスします:
 
@@ -594,7 +614,7 @@ const ServerComponentExample: FC = () => {
 - [useIntlayer フック ドキュメント | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="メタデータの国際化">
+<Step number={9} title="メタデータの国際化">
 
 ページのタイトルなどのメタデータを国際化したい場合は、Next.js が提供する `generateMetadata` 関数を使用できます。その中で、`getIntlayer` 関数からコンテンツを取得してメタデータを翻訳できます。
 
@@ -693,7 +713,7 @@ module.exports = { generateMetadata };
 > メタデータの最適化について詳しくは、[公式Next.jsドキュメント](https://nextjs.org/docs/app/building-your-application/optimizing/metadata)をご覧ください。
 
 </Step>
-<Step number={9} title="sitemap.xmlとrobots.txtの多言語対応">
+<Step number={10} title="sitemap.xmlとrobots.txtの多言語対応">
 
 `sitemap.xml`と`robots.txt`を多言語対応にするには、Intlayerが提供する`getMultilingualUrls`関数を使用できます。この関数を使うことで、サイトマップ用の多言語URLを生成できます。
 
@@ -750,7 +770,7 @@ export default robots;
 > サイトマップの最適化については、[公式Next.jsドキュメント](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap)をご覧ください。robots.txtの最適化については、[公式Next.jsドキュメント](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots)をご覧ください。
 
 </Step>
-<Step number={10} title="コンテンツの言語を変更する">
+<Step number={11} title="コンテンツの言語を変更する">
 
 Next.jsでコンテンツの言語を変更するには、推奨される方法として`Link`コンポーネントを使用してユーザーを適切なローカライズされたページにリダイレクトする方法があります。`Link`コンポーネントはページのプリフェッチを可能にし、完全なページリロードを回避するのに役立ちます。
 
@@ -845,7 +865,7 @@ return (
 - [`getHTMLTextDir` 関数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={11} title="ローカライズされたリンクコンポーネントの作成">
+<Step number={12} title="ローカライズされたリンクコンポーネントの作成">
 
 アプリケーションのナビゲーションが現在のロケールを尊重するようにするために、カスタムの `Link` コンポーネントを作成できます。このコンポーネントは内部URLに自動的に現在の言語をプレフィックスとして付加します。例えば、フランス語を話すユーザーが「About」ページへのリンクをクリックすると、`/about` ではなく `/fr/about` にリダイレクトされます。
 
@@ -915,7 +935,7 @@ Link.displayName = "Link";
 この `Link` コンポーネントをアプリケーション全体に統合することで、一貫性のある言語対応のユーザー体験を維持しつつ、SEOや使いやすさの向上も実現できます。
 
 </Step>
-<Step number={12} title="バンドルサイズの最適化">
+<Step number={13} title="バンドルサイズの最適化">
 
 `next-intlayer` を使用すると、辞書はデフォルトですべてのページのバンドルに含まれます。バンドルサイズを最適化するために、Intlayer はマクロを使用して `useIntlayer` の呼び出しをインテリジェントに置き換えるオプションの SWC プラグインを提供しています。これにより、辞書は実際に使用されているページのバンドルにのみ含まれるようになります。
 
@@ -941,7 +961,7 @@ export const myServerAction = async () => {
 > これにより、利用可能なコンテキストに基づいて最も適切なロケールが選択されることが保証されます。
 
 </Step>
-<Step number={13} title="Bundle サイズを最適化する" isOptional={true}>
+<Step number={14} title="Bundle サイズを最適化する" isOptional={true}>
 
 `next-intlayer`を使用する場合、デフォルトではすべてのページのバンドルに辞書が含まれます。バンドルサイズを最適化するために、Intlayerはマクロを使用して`useIntlayer`呼び出しをインテリジェントに置き換える、オプションのSWCプラグインを提供しています。これにより、実際に使用しているページのバンドルにのみ辞書が含まれるようになります。
 
@@ -1119,17 +1139,17 @@ Next.js 12、13、14、15 および 16。このガイドは Next.js 14 をカバ
 </Question>
 <Question title="SEO のために hreflang タグとローカライズされたメタデータを追加するにはどうすればよいですか？">
 
-ステップ 8 は `generateMetadata` をカバーし、ステップ 9 は `sitemap.xml` と `robots.txt` をカバーしています。`getMultilingualUrls` は宣言されたすべてのロケール（`x-default` エントリを含む）の `alternates.languages` マップを構築するため、検索エンジンは正しい言語バージョンを提供します。
+ステップ 9 は `generateMetadata` をカバーし、ステップ 10 は `sitemap.xml` と `robots.txt` をカバーしています。`getMultilingualUrls` は宣言されたすべてのロケール（`x-default` エントリを含む）の `alternates.languages` マップを構築するため、検索エンジンは正しい言語バージョンを提供します。
 
 </Question>
 <Question title="middleware が必要ですか？">
 
-これは訪問者のロケールを検出し、一致するプレフィックスにリダイレクトするため、ロケールルーティングを自分で処理しない限り必要です。ステップ 4 は API ルート、静的アセット、`_next` を除外する matcher を含む設定を示しています。
+これは訪問者のロケールを検出し、一致するプレフィックスにリダイレクトするため、ロケールルーティングを自分で処理しない限り必要です。ステップ 5 は API ルート、静的アセット、`_next` を除外する matcher を含む設定を示しています。
 
 </Question>
 <Question title="ローカライズされた Link コンポーネントを構築するにはどうすればよいですか？">
 
-ステップ 11 がそれを示しています。コンポーネントは Next.js `Link` をラップし、href を `getLocalizedUrl` に通すため、`/about` として書かれた内部リンクはフランス語の訪問者に対して `/fr/about` になり、すべての呼び出しサイトでロケールを繰り返す必要がありません。
+ステップ 12 がそれを示しています。コンポーネントは Next.js `Link` をラップし、href を `getLocalizedUrl` に通すため、`/about` として書かれた内部リンクはフランス語の訪問者に対して `/fr/about` になり、すべての呼び出しサイトでロケールを繰り返す必要がありません。
 
 </Question>
 <Question title="AI でアプリを自動的に翻訳するにはどうすればよいですか？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Fastify i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Fastify. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -57,9 +57,9 @@ Internacionalizací backendu vaše aplikace nejen respektuje kulturní rozdíly,
 
 Podívejte se na [šablonu aplikace](https://github.com/aymericzip/intlayer-fastify-template) na GitHubu.
 
-### Instalace
+### Rychlé nastavení pomocí `intlayer init`
 
-Chcete-li začít používat `fastify-intlayer`, nainstalujte balíček pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +77,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná Fastify a váš správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- zaregistruje plugin Intlayeru ve vstupním souboru vašeho serveru (`fastify.register(intlayer)`)
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, instalace a nastavení níže jsou hotové: zkontrolujte vygenerované soubory a přidejte své locale do `intlayer.config.ts`.
+
+### Instalace
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer fastify-intlayer

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite を使う Angular 22 に Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語ごとのビルド不要なロケール切り替え、SEO。"
@@ -122,9 +122,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 GitHub で [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-angular-22-template)を参照してください。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npmを使用して必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +142,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 4 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -177,7 +195,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Angular CLIのesbuild構成をカスタマイズするために必要です。
 
 </Step>
-<Step number={2} title="プロジェクトの構成">
+<Step number={3} title="プロジェクトの構成">
 
 ### アーキテクチャ
 
@@ -227,7 +245,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Angular構成へのIntlayerの統合">
+<Step number={4} title="Angular構成へのIntlayerの統合">
 
 IntlayerをAngular CLIと統合するには、カスタムビルダーを使用する必要があります。このガイドでは、Vite/esbuild（Angular 21プロジェクトのデフォルト）を使用していることを前提としています。
 
@@ -290,7 +308,7 @@ export default [intlayerEsbuildPlugin()];
 > その後、`angular.json` で `"./esbuild.plugins.ts"` の代わりに `"./esbuild.plugins.mjs"` を指定します。
 
 </Step>
-<Step number={4} title="コンテンツの宣言">
+<Step number={5} title="コンテンツの宣言">
 
 翻訳を保存するためにコンテンツ宣言を作成および管理します：
 
@@ -343,7 +361,7 @@ export default appContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="コードでIntlayerを活用する">
+<Step number={6} title="コードでIntlayerを活用する">
 
 Angularアプリケーション全体でIntlayerの国際化機能を活用するには、アプリケーションの構成でIntlayerを提供する必要があります。
 
@@ -392,7 +410,7 @@ export class AppComponent {
 Intlayerのコンテンツは`Signal`として返されるため、シグナルを呼び出すことで値にアクセスします：`content().title`。
 
 </Step>
-<Step number={6} title="コンテンツの言語を変更する">
+<Step number={7} title="コンテンツの言語を変更する">
 
 コンテンツの言語を変更するには、`useLocale`関数によって提供される`setLocale`関数を使用できます。これにより、アプリケーションのロケールを設定し、それに応じてコンテンツを更新できます。
 
@@ -584,7 +602,7 @@ Intlayerでの開発エクスペリエンスを向上させるために、公式
 </Question>
 <Question title="ランタイムで言語を切り替えるにはどうすればよいですか？">
 
-ステップ6で説明されています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
+ステップ7で説明されています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
 
 </Question>
 <Question title="AIを使ってAngularアプリを自動的に翻訳するにはどうすればよいですか？">

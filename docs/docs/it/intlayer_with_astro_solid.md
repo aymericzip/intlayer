@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Astro con isole Solid: componenti tradotti, route localizzate e hreflang, con contenuti tipizzati per componente."
@@ -125,9 +125,9 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 Controlla il [template dell'applicazione](https://github.com/aymericzip/intlayer-astro-template) su GitHub.
 
 <Steps>
-<Step number={1} title="Installare le dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Installa i pacchetti necessari utilizzando il tuo gestore di pacchetti preferito:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- aggiunge l'integrazione `intlayer()` a `astro.config.mjs`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 5.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
@@ -212,7 +231,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   Integrazione ufficiale di Astro che consente l'uso di islands di componenti Solid.
 
 </Step>
-<Step number={2} title="Configura il tuo progetto">
+<Step number={3} title="Configura il tuo progetto">
 
 ### Architettura
 
@@ -265,7 +284,7 @@ export default config;
 - [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer nella tua configurazione Astro">
+<Step number={4} title="Integra Intlayer nella tua configurazione Astro">
 
 Aggiungi il plugin `intlayer` e l'integrazione Solid alla tua configurazione Astro.
 
@@ -287,7 +306,7 @@ export default defineConfig({
 > L'integrazione `solid()` consente di utilizzare islands di componenti Solid tramite `client:only="solid-js"`.
 
 </Step>
-<Step number={4} title="Dichiara i tuoi contenuti">
+<Step number={5} title="Dichiara i tuoi contenuti">
 
 Crea e gestisci le tue dichiarazioni di contenuto per memorizzare le traduzioni:
 
@@ -316,7 +335,7 @@ export default appContent;
 - [documentazione sulla dichiarazione del contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilizzare il contenuto in Astro">
+<Step number={6} title="Utilizzare il contenuto in Astro">
 
 Utilizza i tuoi dizionari nei file `.astro` con gli hook esportati da `astro-intlayer`. Condividono le firme di `react-intlayer`: `useIntlayer("key")` restituisce il contenuto di un dizionario e `useLocale()` la locale corrente, senza alcun argomento da passare.
 
@@ -412,7 +431,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` o `no-prefix`:** non sono necessarie directory per la lingua. La lingua viene gestita tramite parametri di query o cookie.
 
 </Step>
-<Step number={6} title="Crea un componente Solid Island">
+<Step number={7} title="Crea un componente Solid Island">
 
 Crea un componente island che racchiuda la tua applicazione Solid e riceva la lingua rilevata dal server:
 
@@ -447,7 +466,7 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 > In Solid, `useIntlayer` restituisce una funzione **accessor** (es. `content.). Devi invocarla per accedere al contenuto reattivo.
 
 </Step>
-<Step number={7} title="Aggiungi un selettore di lingua">
+<Step number={8} title="Aggiungi un selettore di lingua">
 
 Crea un componente Solid `LocaleSwitcher` che legga le lingue disponibili e navighi verso l'URL localizzato quando un utente seleziona una nuova lingua:
 
@@ -496,10 +515,10 @@ export function LocaleSwitcher() {
 > **Nota sulla persistenza:**
 > L'uso di `onLocaleChange` per reindirizzare tramite `window.location.href` assicura che il nuovo URL linguistico venga visitato, consentendo al middleware Intlayer di impostare il cookie della lingua e di ricordare la preferenza dell'utente nelle visite future.
 
-> Il `LocaleSwitcher` deve essere reso all'interno dell'`IntlayerProvider` - usalo nel tuo componente island (come mostrato nel passaggio 6).
+> Il `LocaleSwitcher` deve essere reso all'interno dell'`IntlayerProvider` - usalo nel tuo componente island (come mostrato nel passaggio 7).
 
 </Step>
-<Step number={8} title="Sitemap e Robots.txt">
+<Step number={9} title="Sitemap e Robots.txt">
 
 Intlayer offre utilità per creare dinamicamente la tua sitemap localizzata e i file robots.txt.
 
@@ -560,7 +579,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
+<Step number={10} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
 
 Se hai una base di codice esistente, trasformare migliaia di file può richiedere molto tempo.
 
@@ -757,7 +776,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 15 di questa guida lo illustra.
+No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 10 di questa guida lo illustra.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 
@@ -781,7 +800,7 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Ho bisogno di una libreria i18n separata all'interno della mia island Solid?">
 
-No. `solid-intlayer` legge gli stessi dizionari del lato Astro, quindi non installi `@solid-primitives/i18n` accanto ad esso. Il passo 6 mostra il componente island che riceve la locale attiva dalla pagina invece di risolverla di nuovo.
+No. `solid-intlayer` legge gli stessi dizionari del lato Astro, quindi non installi `@solid-primitives/i18n` accanto ad esso. Il passo 7 mostra il componente island che riceve la locale attiva dalla pagina invece di risolverla di nuovo.
 
 </Question>
 <Question title="Come fa l'island a sapere quale locale sta renderizzando la pagina?">
@@ -796,14 +815,14 @@ Sì per le parti Astro, che sono renderizzate in fase di build, quindi le pagine
 </Question>
 <Question title="Come configuro il routing localizzato e un selettore di locale?">
 
-Il passo 7 copre il selettore. `routing.mode` decide lo schema dell'URL: `"prefix-no-default"` (il predefinito, `/about` e `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, e `routing.domains` associa una locale al proprio dominio. `getLocalizedUrl` riscrive il percorso corrente così cambiare lingua mantiene il lettore sulla stessa pagina. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
+Il passo 8 copre il selettore. `routing.mode` decide lo schema dell'URL: `"prefix-no-default"` (il predefinito, `/about` e `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, e `routing.domains` associa una locale al proprio dominio. `getLocalizedUrl` riscrive il percorso corrente così cambiare lingua mantiene il lettore sulla stessa pagina. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
 - [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Question>
 <Question title="Come genero una sitemap localizzata e i tag hreflang?">
 
-Il passo 8 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce gli alternate per ogni locale dichiarata, incluso `x-default`, che è ciò che i motori di ricerca usano per servire la versione linguistica giusta.
+Il passo 9 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce gli alternate per ogni locale dichiarata, incluso `x-default`, che è ciò che i motori di ricerca usano per servire la versione linguistica giusta.
 
 </Question>
 <Question title="Come traduco il sito automaticamente con l'AI?">

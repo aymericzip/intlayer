@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "تصحيح تلميح إعداد المترجم باستخدام `intlayer init --interactive`"
   - version: 9.9.7
     date: 2026-12-02
     changes: "استخراج `description` افتراضيًا، وإضافة `extractAttributes`، `extractComponentProps` و`cache`، وتوثيق النصوص المعرّفة على مستوى الوحدة بعد تغيير اللغة"
@@ -85,7 +88,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## الاستخدام
 
-> أسرع طريقة لدمج المترجم (compiler) هي الإعداد التفاعلي: شغّل `npx intlayer init --interactive` واختر **Compiler**. في Next.js و Vite، يتم تفعيله تلقائياً بمجرد تعيين `compiler.enabled` وتكوين مسار `compiler.output`.
+> أسرع طريقة لربط المترجم هي `npx intlayer init --interactive`: عندما يسألك عن طريقة تعريف المحتوى، اختر تنظيمًا بملفات `.content` (متعدد اللغات أو ملف لكل لغة) وسيضبط `compiler.output` نيابةً عنك. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md). في Next.js وVite، يتفعّل المترجم تلقائيًا بمجرد ضبط `compiler.enabled` وتحديد مسار `compiler.output`.
 
 <Tabs>
  <Tab value='vite'>

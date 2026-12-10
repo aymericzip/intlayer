@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 19 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Angular 19 con Angular CLI: contenido tipado junto a los componentes, cambio de locale en tiempo de ejecución y rutas localizadas."
@@ -120,9 +120,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Ver [Plantilla de aplicación](https://github.com/aymericzip/intlayer-angular-19-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando npm:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +140,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 y 3 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 4.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -175,7 +193,7 @@ bun add @angular-builders/custom-webpack@19 --dev
   Necesario para personalizar la configuración de Webpack de Angular CLI.
 
 </Step>
-<Step number={2} title="Configuración de tu proyecto">
+<Step number={3} title="Configuración de tu proyecto">
 
 ### Arquitectura
 
@@ -225,7 +243,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer en tu configuración de Angular">
+<Step number={4} title="Integrar Intlayer en tu configuración de Angular">
 
 Para integrar Intlayer con Angular CLI, necesitas usar un constructor (builder) personalizado. Esta guía asume que estás usando Webpack (predeterminado para muchos proyectos de Angular).
 
@@ -266,7 +284,7 @@ export default mergeConfig({});
 > La función `mergeConfig` configura Webpack con Intlayer. Inyecta el `IntlayerPlugin` (para manejar archivos de declaración de contenido) y configura alias para un rendimiento óptimo.
 
 </Step>
-<Step number={4} title="Declarar tu contenido">
+<Step number={5} title="Declarar tu contenido">
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
@@ -319,7 +337,7 @@ export default appContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilizar Intlayer en tu código">
+<Step number={6} title="Utilizar Intlayer en tu código">
 
 Para utilizar las funciones de internacionalización de Intlayer en toda tu aplicación Angular, necesitas proporcionar Intlayer en la configuración de tu aplicación.
 
@@ -368,7 +386,7 @@ Y en tu plantilla (template):
 El contenido de Intlayer se devuelve como un `Signal`, por lo que accedes a los valores llamando al signal: `content().title`.
 
 </Step>
-<Step number={6} title="Cambiar el idioma de tu contenido" isOptional={true}>
+<Step number={7} title="Cambiar el idioma de tu contenido" isOptional={true}>
 
 Para cambiar el idioma de tu contenido, puedes usar la función `setLocale` proporcionada por la función `useLocale`. Esto te permite establecer la ubicación de la aplicación y actualizar el contenido en consecuencia.
 
@@ -561,7 +579,7 @@ Sí. El contenido se expone a través de señales, así que una plantilla se vue
 </Question>
 <Question title="¿Cómo cambio el idioma en tiempo de ejecución?">
 
-Lo cubre el paso 6. `useLocale` expone el idioma activo, los idiomas declarados y un setter que conserva la elección, y `getLocalizedUrl` reescribe la ruta actual para que el usuario permanezca en la misma ruta tras el cambio.
+Lo cubre el paso 7. `useLocale` expone el idioma activo, los idiomas declarados y un setter que conserva la elección, y `getLocalizedUrl` reescribe la ruta actual para que el usuario permanezca en la misma ruta tras el cambio.
 
 </Question>
 <Question title="¿Funciona con el renderizado en el servidor de Angular Universal?">

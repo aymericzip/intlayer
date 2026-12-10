@@ -1,7 +1,7 @@
 ---
 title: Jak umiędzynarodowić (i18n) aplikację React Router v7 za pomocą Intlayer
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 description: "Konfiguracja Intlayer w React Router v7: zlokalizowane segmenty tras, przetłumaczone loadery i komponenty, hreflang i wielojęzyczna mapa witryny."
 keywords:
@@ -147,9 +147,9 @@ Więcej niż tylko rozwiązanie i18n, Intlayer zapewnia **samodzielny [edytor wi
 Zobacz szablon [Config-Based Routing Template](https://github.com/aymericzip/intlayer-react-router-v7-template) lub [File-System Routes Template](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) na GitHubie.
 
 <Steps>
-<Step number={1} title="Zainstaluj zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zainstaluj niezbędne pakiety, używając preferowanego menedżera pakietów:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +167,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- dodaje plugin `intlayer()` do `vite.config.ts`
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak locale ma wyglądać w URL i jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -202,7 +221,7 @@ bun add vite-intlayer --dev
   Zawiera wtyczkę Vite do integracji Intlayer z [bundlerem Vite](https://vite.dev/guide/why.html#why-bundle-for-production), a także middleware do wykrywania preferowanego języka użytkownika, zarządzania ciasteczkami oraz obsługi przekierowań URL.
 
 </Step>
-<Step number={2} title="Konfiguracja Twojego projektu">
+<Step number={3} title="Konfiguracja Twojego projektu">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -314,7 +333,7 @@ export default config;
 - [dokumentacji konfiguracyjnej](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Step>
-<Step number={3} title="Integracja Intlayer w konfiguracji Vite">
+<Step number={4} title="Integracja Intlayer w konfiguracji Vite">
 
 Dodaj wtyczkę intlayer do swojej konfiguracji:
 
@@ -331,7 +350,7 @@ export default defineConfig({
 > Wtyczka Vite `intlayer()` służy do integracji Intlayer z Vite. Zapewnia budowanie plików deklaracji zawartości i monitoruje je w trybie deweloperskim. Definiuje zmienne środowiskowe Intlayer w aplikacji Vite. Dodatkowo dostarcza aliasy w celu optymalizacji wydajności.
 
 </Step>
-<Step number={4} title="Konfiguracja tras React Router v7">
+<Step number={5} title="Konfiguracja tras React Router v7">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -373,7 +392,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="Tworzenie komponentów layoutu">
+<Step number={6} title="Tworzenie komponentów layoutu">
 
 Skonfiguruj swój główny layout oraz layouty specyficzne dla lokalizacji:
 
@@ -428,7 +447,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="Zadeklaruj swoją zawartość">
+<Step number={7} title="Zadeklaruj swoją zawartość">
 
 Utwórz i zarządzaj deklaracjami zawartości, aby przechowywać tłumaczenia:
 
@@ -476,7 +495,7 @@ export default pageContent;
 - [dokumentacji deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Tworzenie komponentów uwzględniających lokalizację">
+<Step number={8} title="Tworzenie komponentów uwzględniających lokalizację">
 
 Utwórz komponent `LocalizedLink` do nawigacji uwzględniającej lokalizację:
 
@@ -540,7 +559,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="Wykorzystaj Intlayer na swoich stronach">
+<Step number={9} title="Wykorzystaj Intlayer na swoich stronach">
 
 Uzyskaj dostęp do swoich słowników treści w całej aplikacji:
 
@@ -653,7 +672,7 @@ export default function Page() {
 - [poleceniem extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
 
 </Step>
-<Step number={9} title="Utwórz komponent przełącznika języka">
+<Step number={10} title="Utwórz komponent przełącznika języka">
 
 Utwórz komponent, który pozwoli użytkownikom zmieniać języki:
 
@@ -783,7 +802,7 @@ export const LocaleSwitcher: FC = () => {
 - [Dokumentacja hooka useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="Dodaj zarządzanie atrybutami HTML">
+<Step number={11} title="Dodaj zarządzanie atrybutami HTML">
 
 Utwórz hook do zarządzania atrybutami lang i dir w HTML:
 
@@ -822,7 +841,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="Dodaj middleware">
+<Step number={12} title="Dodaj middleware">
 
 Możesz również użyć `intlayerProxy` do dodania routingu po stronie serwera do aplikacji. Ta wtyczka automatycznie wykryje bieżące locale na podstawie adresu URL i ustawi odpowiedni plik cookie locale. Jeśli locale nie zostanie określone, wtyczka określi najbardziej odpowiednie locale na podstawie preferencji języka przeglądarki użytkownika. Jeśli locale nie zostanie wykryte, nastąpi przekierowanie do domyślnego locale.
 
@@ -851,7 +870,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
+<Step number={13} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
 Jeśli posiadasz istniejącą bazę kodu, przekształcanie tysięcy plików może być bardzo czasochłonne.
 
@@ -1076,7 +1095,7 @@ Tak. [Wtyczka sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Czy muszę przenosić zawartość klucz po kluczu?">
 
-Nie. Uruchom `npx intlayer extract`, a Intlayer odczyta Twoje komponenty, wyciągnie ciągi widoczne dla użytkownika i zapisze plik `.content` obok każdego z nich, dzięki czemu przeglądasz diff zamiast kopiować ciągi do katalogu pojedynczo. Krok 12 tego przewodnika opisuje to szczegółowo.
+Nie. Uruchom `npx intlayer extract`, a Intlayer odczyta Twoje komponenty, wyciągnie ciągi widoczne dla użytkownika i zapisze plik `.content` obok każdego z nich, dzięki czemu przeglądasz diff zamiast kopiować ciągi do katalogu pojedynczo. Krok 13 tego przewodnika opisuje to szczegółowo.
 
 W przypadku w pełni zautomatyzowanego potoku [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo w czasie budowania: skanuje źródła JSX, TSX, Vue i Svelte przy każdej zmianie, generuje słowniki i utrzymuje je w synchronizacji za pośrednictwem HMR, więc nie ma żadnych kluczy do ręcznego utrzymywania.
 

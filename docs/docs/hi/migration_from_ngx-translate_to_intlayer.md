@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "ngx-translate से Intlayer पर माइग्रेट करें"
 description: "Angular ऐप को चरण-दर-चरण ngx-translate से Intlayer पर माइग्रेट करें। compat adapter @intlayer/ngx-translate के साथ translate pipe, translate directive और TranslateService काम करते रहते हैं।"
@@ -69,7 +69,9 @@ Intlayer एक self-hosted **[विज़ुअल एडिटर](https://gi
 ## क्विक माइग्रेशन
 
 <Steps>
-<Step number={1} title="डिपेंडेंसी इंस्टॉल करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
+
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` फ़्लैग वैकल्पिक है। अगर आप AI एजेंट हैं तो `intlayer-cli init` इस्तेमाल करें।
+यह `@ngx-translate/core` को पहचानता है और आपके कंपोनेंट्स बदले बिना Intlayer को उसके पीछे जोड़ देता है:
 
-यह कमांड आपके एनवायरनमेंट को पहचानती है और ज़रूरी packages इंस्टॉल करती है, उदाहरण के लिए:
+- Intlayer, `@intlayer/ngx-translate` adapter और `syncJSON` प्लगइन इंस्टॉल करता है
+- `@ngx-translate/core` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
+- `intlayer.config.ts` बनाता है, जिसमें `syncJSON` प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- आपके routes, providers और layouts को नहीं छूता
+
+`--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें, फिर चरण 4 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+Intlayer पैकेज और compat adapter इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > `@ngx-translate/core` इंस्टॉल रहने दें: यह TypeScript टाइप्स देता है। `@ngx-translate/http-loader` हटाया जा सकता है।
 
 </Step>
-<Step number={2} title="Intlayer कॉन्फ़िगर करें">
+<Step number={3} title="Intlayer कॉन्फ़िगर करें">
 
 `syncJSON` प्लगइन को अपनी मौजूदा ट्रांसलेशन फ़ाइलों की ओर पॉइंट करें। हर namespace के लिए एक फ़ाइल (`src/i18n/en/home.json`) होने पर, हर फ़ाइल एक डिक्शनरी बन जाती है:
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/assets/i18n/en.json`) में नेस्टेड keys इस्तेमाल करते हैं, तो इसकी जगह `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
 
 </Step>
-<Step number={3} title="esbuild प्लगइन जोड़ें">
+<Step number={4} title="esbuild प्लगइन जोड़ें">
 
 Angular CLI `@angular-builders/custom-esbuild` के ज़रिए esbuild प्लगइन स्वीकार करता है। एक प्लगइन फ़ाइल बनाएँ:
 
@@ -177,7 +197,7 @@ export default [ngxTranslateEsbuildPlugin()];
 > Vite (Analog) से build करते हैं? इसकी जगह `@intlayer/ngx-translate/plugin` का `ngxTranslateVitePlugin()` इस्तेमाल करें।
 
 </Step>
-<Step number={4} title="HTTP loader हटाएँ">
+<Step number={5} title="HTTP loader हटाएँ">
 
 `provideTranslateService()` रखें, लेकिन `loader` विकल्प हटा दें: मैसेज Intlayer डिक्शनरी से आते हैं।
 
@@ -229,7 +249,7 @@ export class App {
 ## पूरा माइग्रेशन
 
 <Steps>
-<Step number={5} title="imports का स्पष्ट नाम बदलना (वैकल्पिक)" isOptional={true}>
+<Step number={6} title="imports का स्पष्ट नाम बदलना (वैकल्पिक)" isOptional={true}>
 
 esbuild प्लगइन पहले से aliasing संभालता है। डिपेंडेंसी को स्पष्ट करने के लिए:
 
@@ -240,7 +260,7 @@ esbuild प्लगइन पहले से aliasing संभालता �
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="कंटेंट को .content.ts फ़ाइलों में ले जाएँ" isOptional={true}>
+<Step number={7} title="कंटेंट को .content.ts फ़ाइलों में ले जाएँ" isOptional={true}>
 
 नए कॉम्पोनेंट्स मौजूदा ngx-translate कॉल्स के साथ-साथ नेटिव Intlayer कंटेंट इस्तेमाल कर सकते हैं। `app.config.ts` में `provideTranslateService()` के साथ `angular-intlayer` का `provideIntlayer()` रजिस्टर करें, फिर:
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="AI-आधारित ट्रांसलेशन चालू करें" isOptional={true}>
+<Step number={8} title="AI-आधारित ट्रांसलेशन चालू करें" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-17
+updatedAt: 2026-12-09
 priority: 10
 title: "TanStack Start i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "TanStack Start'ta Intlayer kurulumu: rotalarda locale parametresi, SSR uyumlu çevrilmiş içerik, yerelleştirilmiş head metadata, hreflang ve sitemap."
@@ -147,15 +147,12 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 
 GitHub'da [Uygulama Şablonu](https://github.com/aymericzip/intlayer-tanstack-start-template) sayfasına bakın.
 
+Mevcut bir TanStack Start uygulamasıyla başlayın veya [TanStack Start hızlı başlangıç rehberi](https://tanstack.com/start/latest/docs/framework/react/quick-start) ile yeni bir tane oluşturun.
+
 <Steps>
-<Step number={1} title="Proje Oluşturma">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-TanStack Start web sitesindeki [Yeni proje başlatma](https://tanstack.com/start/latest/docs/framework/react/quick-start) rehberini takip ederek yeni bir TanStack Start projesi oluşturun.
-
-</Step>
-<Step number={2} title="Intlayer Paketlerini Yükleyin">
-
-Tercih ettiğiniz paket yöneticisini kullanarak gerekli paketleri yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -173,9 +170,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` plugin'ini `vite.config.ts` dosyasına ekler ve TanStack Router'ın `.content` dosyalarını route olarak görmesini engeller
+- kök dokümanı `IntlayerProvider` ile sarar; locale URL'nin parçasıysa route'larınızı `{-$locale}` altına taşır
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -1412,7 +1429,7 @@ Hayır. URL şemasını `routing.mode` belirler: `"prefix-no-default"` (varsayı
 </Question>
 <Question title="Mevcut rotayı koruyan bir dil değiştirici nasıl oluşturulur?">
 
-Adım 10'da açıklanan yerelleştirilmiş link bileşeni ile birlikte `useLocale` kullanın.
+Adım 8'da açıklanan yerelleştirilmiş link bileşeni ile birlikte `useLocale` kullanın.
 
 </Question>
 <Question title="Yerelleştirilmiş rotalarda 404 sayfalarını nasıl yönetirim?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Міграція з i18next на Intlayer"
 description: "Покроково перенесіть застосунок на JavaScript чи TypeScript з i18next на Intlayer, почавши з адаптера @intlayer/i18next, щоб нічого не зламати."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - i18next
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -94,9 +97,9 @@ Intlayer також є рішенням із **найактивнішою роз
 Наступні кроки це мінімум, необхідний для запуску вашого існуючого додатку `i18next` на Intlayer без змін коду.
 
 <Steps>
-<Step number={1} title="Встановлення залежностей">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть основні пакети Intlayer та адаптер сумісності:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +117,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапор `--interactive` не обов'язковий. Використовуйте `intlayer-cli init`, якщо ви AI-агент.
+Вона знаходить `i18next` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює Intlayer, адаптер `@intlayer/i18next` і плагін `syncJSON`
+- переносить `i18next` до `devDependencies`, бо адаптер займає її місце в бандлі
+- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- додає `i18nextVitePlugin` до `vite.config.ts`
+- не чіпає ваші маршрути, провайдери та layouts
+
+З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли, щоб завершити швидку міграцію.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть основні пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +159,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > Ви можете залишити встановленим `i18next`, адаптер сумісності використовує його як `devDependency` / `peerDependency` для типів TypeScript.
 
 </Step>
-<Step number={2} title="Налаштування Intlayer">
+<Step number={3} title="Налаштування Intlayer">
 
 Команда `intlayer init` створює стартовий файл `intlayer.config.ts`. Оновіть його, щоб відповідав вашим існуючим локалям, та спрямуйте плагін `syncJSON` на ваші файли повідомлень:
 
@@ -171,7 +193,7 @@ export default config;
 > **`source`** маппує локаль на шлях її JSON-файлу. **`location`** говорить спостерігачу Intlayer, яку папку моніторити на предмет змін. Опція `format: 'i18next'` забезпечує правильний парсинг заповнювачів на кшталт `{{name}}`.
 
 </Step>
-<Step number={3} title="Оновлення псевдонімів bundler (необов'язково)">
+<Step number={4} title="Оновлення псевдонімів bundler (необов'язково)">
 
 Якщо ви використовуєте bundler (Vite, Webpack, esbuild), ви можете вінжектити псевдонім модуля, щоб `import ... from 'i18next'` автоматично розв'язувався на `@intlayer/i18next`. Це усуває необхідність вручну змінювати імпорти у вашій кодовій базі.
 
@@ -202,7 +224,7 @@ export default defineConfig({
 Наведені нижче кроки є необов'язковими і можуть виконуватися поступово. Вони розблоковують повний набір функцій Intlayer: візуальний редактор, CMS, типізовані файли контенту, переклад на базі AI та багато іншого.
 
 <Steps>
-<Step number={4} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
+<Step number={5} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
 
 Якщо ви вважаєте за потрібне зробити залежність явною у ваших вихідних файлах або якщо ви не використовуєте плагін bundler для створення псевдонімів імпортів, ви можете вручну перейменувати імпорти:
 
@@ -215,7 +237,7 @@ export default defineConfig({
 Це **прямі заміни**, жодних змін до підписів функцій, аргументів або типів повернення не потрібно.
 
 </Step>
-<Step number={5} title="Увімкнути автоматизацію перекладу на базі AI" isOptional={true}>
+<Step number={6} title="Увімкнути автоматизацію перекладу на базі AI" isOptional={true}>
 
 Після налаштування Intlayer використовуйте його CLI для автоматичного заповнення відсутніх перекладів:
 

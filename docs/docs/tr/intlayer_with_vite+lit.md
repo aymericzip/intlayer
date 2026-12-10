@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Lit uygulamasında Intlayer kurulumu: reaktif controller ile çevrilmiş web bileşenleri, dil seçici ve tipli içerik."
@@ -115,9 +115,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 ## Vite ve Lit Uygulamasında Intlayer Kurulumu İçin Adım Adım Kılavuz
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Gerekli paketleri npm kullanarak yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -135,9 +135,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` plugin'ini `vite.config.ts` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -170,7 +189,7 @@ bun add vite-intlayer --dev
   Intlayer'ı [Vite paketleyici](https://vite.dev/guide/why.html#why-bundle-for-production) ile entegre etmek için Vite eklentisini ve kullanıcının tercih ettiği dili algılamayı, çerezleri yönetmeyi ve URL yönlendirmesini işlemeyi sağlayan ara yazılımı içerir.
 
 </Step>
-<Step number={2} title="Projenizin Yapılandırılması">
+<Step number={3} title="Projenizin Yapılandırılması">
 
 ### Mimari
 
@@ -218,7 +237,7 @@ export default config;
 - [yapılandırma belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer'ı Vite Yapılandırmanıza Entegre Edin">
+<Step number={4} title="Intlayer'ı Vite Yapılandırmanıza Entegre Edin">
 
 Yapılandırmanıza intlayer eklentisini ekleyin.
 
@@ -241,7 +260,7 @@ export default defineConfig({
 > `intlayer()` Vite eklentisi, Intlayer'ı Vite ile entegre etmek için kullanılır. İçerik bildirimi dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Vite uygulaması içinde Intlayer ortam değişkenlerini tanımlar. Ayrıca performansı optimize etmek için takma adlar (aliases) sağlar.
 
 </Step>
-<Step number={4} title="Giriş Noktasında Intlayer'ı Başlatın">
+<Step number={5} title="Giriş Noktasında Intlayer'ı Başlatın">
 
 Herhangi bir özel öğe kaydedilmeden **önce** `installIntlayer()` işlevini çağırın, böylece ilk öğe bağlandığında küresel dil tekili hazır olur.
 
@@ -267,7 +286,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="İçeriğinizi Bildirin">
+<Step number={6} title="İçeriğinizi Bildirin">
 
 Çevirileri saklamak için içerik bildirimlerinizi oluşturun ve yönetin:
 
@@ -356,7 +375,7 @@ export default appContent;
 - [içerik bildirimi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="LitElement'inizde Intlayer'ı Kullanın">
+<Step number={7} title="LitElement'inizde Intlayer'ı Kullanın">
 
 Bir `LitElement` içinde `useIntlayer` kullanın. Aktif dil değiştiğinde otomatik olarak yeniden oluşturma işlemini tetikleyen bir `ReactiveController` proxy'si döndürür - ekstra kurulum gerekmez.
 
@@ -402,7 +421,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="İçeriğinizin Dilini Değiştirin" isOptional={true}>
+<Step number={8} title="İçeriğinizin Dilini Değiştirin" isOptional={true}>
 
 İçeriğinizin dilini değiştirmek için `useLocale` denetleyicisi tarafından sunulan `setLocale` yöntemini kullanın.
 
@@ -438,7 +457,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Markdown ve HTML İçeriğini Oluşturun" isOptional={true}>
+<Step number={9} title="Markdown ve HTML İçeriğini Oluşturun" isOptional={true}>
 
 Intlayer `md()` ve `html()` içerik bildirimlerini destekler. Lit'te, derlenmiş çıktı `unsafeHTML` yönergesi aracılığıyla ham HTML olarak enjekte edilir.
 
@@ -489,7 +508,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)`, `IntlayerNode` üzerinde ham Markdown dizesini döndüren `toString()` işlevini çağırır. Bir HTML dizesi almak için bunu `compileMarkdown` işlevine geçirin, ardından Lit'in `unsafeHTML` yönergesiyle oluşturun.
 
 </Step>
-<Step number={9} title="Uygulamanıza Yerelleştirilmiş Yönlendirme Ekleyin" isOptional={true}>
+<Step number={10} title="Uygulamanıza Yerelleştirilmiş Yönlendirme Ekleyin" isOptional={true}>
 
 Her dil için benzersiz rotalar oluşturmak (SEO için yararlıdır), Intlayer'ın `localeMap` / `localeFlatMap` yardımcılarını ve sunucu tarafı dil algılama için `intlayerProxy` Vite eklentisini içeren bir istemci tarafı yönlendirici kullanabilirsiniz.
 
@@ -511,7 +530,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Dil Değiştiğinde URL'yi Değiştirin" isOptional={true}>
+<Step number={11} title="Dil Değiştiğinde URL'yi Değiştirin" isOptional={true}>
 
 Dil değiştiğinde tarayıcı URL'sini güncellemek için dil değiştiriciyle birlikte `useRewriteURL` kullanın:
 
@@ -550,7 +569,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="HTML Dil ve Yön Özniteliklerini Değiştirin" isOptional={true}>
+<Step number={12} title="HTML Dil ve Yön Özniteliklerini Değiştirin" isOptional={true}>
 
 Erişilebilirlik ve SEO için `<html>` etiketinin `lang` ve `dir` özniteliklerini geçerli dille eklenecek şekilde güncelleyin.
 
@@ -576,7 +595,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="Bileşenlerinizin İçeriğini Çıkarın" isOptional={true}>
+<Step number={13} title="Bileşenlerinizin İçeriğini Çıkarın" isOptional={true}>
 
 Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
 
@@ -890,7 +909,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Lit bileşeninde çevrilmiş içeriği nasıl kullanırım?">
 
-Adım 6'nın gösterdiği gibi, `LitElement` render yönteminizin içindeki içeriği Intlayer bağlaması aracılığıyla okuyun. Yereli değiştirmek, onu okuyan öğelerin güncellenmesini tetikler, bu nedenle dil değiştirme sayfanın yeniden yüklenmesini gerektirmez.
+Adım 7'nın gösterdiği gibi, `LitElement` render yönteminizin içindeki içeriği Intlayer bağlaması aracılığıyla okuyun. Yereli değiştirmek, onu okuyan öğelerin güncellenmesini tetikler, bu nedenle dil değiştirme sayfanın yeniden yüklenmesini gerektirmez.
 
 </Question>
 <Question title="Intlayer, Vite geliştirme sunucusu ve HMR ile çalışır mı?">

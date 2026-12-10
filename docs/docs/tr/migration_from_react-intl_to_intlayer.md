@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "react-intl'den (FormatJS) Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım react-intl'den Intlayer'a taşıyın. useIntl, FormattedMessage ve tüm Formatted* bileşenleri @intlayer/react-intl compat adapter'ı ile çalışmaya devam eder."
@@ -71,7 +71,9 @@ Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düz
 ## Hızlı geçiş
 
 <Steps>
-<Step number={1} title="Bağımlılıkları kurun">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
+
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` flag'i isteğe bağlıdır. Bir yapay zeka ajanıysanız `intlayer-cli init` kullanın.
+Komut `react-intl` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-Komut ortamınızı algılar ve gerekli package'ları kurar, örneğin:
+- Intlayer'ı, `@intlayer/react-intl` adaptörünü ve `syncJSON` plugin'ini yükler
+- `react-intl` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
+- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- `reactIntlVitePlugin` öğesini `vite.config.ts` dosyasına ekler
+- route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
+
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > `react-intl` kurulu kalsın: TypeScript tiplerini sağlar.
 
 </Step>
-<Step number={2} title="Intlayer'ı yapılandırın">
+<Step number={3} title="Intlayer'ı yapılandırın">
 
 `syncJSON` plugin'ini mevcut mesaj dosyalarınıza yönlendirin. react-intl katalogları, noktalı id'lerden oluşan düz map'lerdir:
 
@@ -150,7 +171,7 @@ export default config;
 > Her id'nin ilk segmenti (`home`) bir Intlayer sözlüğü olur, böylece her sayfa yalnızca kullandığı sözlükleri yükler. Intlayer çevirileri geri yazdığında dosya düz yapısını korur.
 
 </Step>
-<Step number={3} title="Vite plugin'ini ekleyin">
+<Step number={4} title="Vite plugin'ini ekleyin">
 
 `reactIntlVitePlugin()` Intlayer build'ini çalıştırır ve `react-intl` için `@intlayer/react-intl`'e alias oluşturur; kaynak dosyalarınızda değişiklik gerekmez.
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> Başka bir bundler mı kullanıyorsunuz? Import'ları `@intlayer/react-intl` olarak yeniden adlandırın (5. adıma bakın) ve bundler'ınız için Intlayer plugin'ini kullanın, örneğin Next.js için `next-intlayer` içindeki `withIntlayer`.
+> Başka bir bundler mı kullanıyorsunuz? Import'ları `@intlayer/react-intl` olarak yeniden adlandırın (6. adıma bakın) ve bundler'ınız için Intlayer plugin'ini kullanın, örneğin Next.js için `next-intlayer` içindeki `withIntlayer`.
 
 </Step>
-<Step number={4} title="IntlProvider'a mesaj vermeyi bırakın">
+<Step number={5} title="IntlProvider'a mesaj vermeyi bırakın">
 
 `IntlProvider` çalışmaya devam eder, ancak mesajlar artık Intlayer tarafından yüklenir. `messages` prop'unu ve katalog import'unu kaldırın:
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## Tam geçiş
 
 <Steps>
-<Step number={5} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
+<Step number={6} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
 
 Vite plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getirmek için:
 
@@ -220,7 +241,7 @@ Vite plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getirmek
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
+<Step number={7} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
 
 Yeni bileşenler, mevcut react-intl çağrılarının yanında yerel Intlayer içeriğini kullanabilir:
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
+<Step number={8} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

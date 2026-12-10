@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in un'app mobile Lynx e React: contenuti tipizzati per componente, rilevamento della lingua del dispositivo e selettore di lingua."
@@ -94,9 +94,9 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Installa le dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Dal tuo progetto Lynx, installa i seguenti pacchetti:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi 2 e 3 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 4.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   Integrazione Lynx che fornisce il plugin per integrare Intlayer con il bundler Lynx.
 
 </Step>
-<Step number={2} title="Crea una Configurazione Intlayer">
+<Step number={3} title="Crea una Configurazione Intlayer">
 
 Nella radice del tuo progetto (o in qualsiasi posizione comoda), crea un file di **configurazione Intlayer**. Potrebbe apparire così:
 
@@ -176,7 +194,7 @@ All'interno di questa configurazione, puoi:
 - Consulta la [documentazione sulla configurazione di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md) per ulteriori informazioni.
 
 </Step>
-<Step number={3} title="Aggiungi il plugin Intlayer al bundler Lynx">
+<Step number={4} title="Aggiungi il plugin Intlayer al bundler Lynx">
 
 Per utilizzare Intlayer con Lynx, devi aggiungere il plugin al file `lynx.config.ts`:
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Aggiungi il provider Intlayer">
+<Step number={5} title="Aggiungi il provider Intlayer">
 
 Per mantenere sincronizzata la lingua dell'utente in tutta l'applicazione, devi avvolgere il tuo componente radice con il componente `IntlayerProvider` di `react-intlayer`.
 
@@ -220,7 +238,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="Dichiarare i tuoi contenuti">
+<Step number={6} title="Dichiarare i tuoi contenuti">
 
 Crea file di **dichiarazione dei contenuti** ovunque nel tuo progetto (comunemente all'interno di `src/`), utilizzando uno qualsiasi dei formati di estensione supportati da Intlayer:
 
@@ -336,7 +354,7 @@ export default appContent;
 - [documentazione sui contenuti di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Usa Intlayer nei tuoi Componenti">
+<Step number={7} title="Usa Intlayer nei tuoi Componenti">
 
 Usa il hook `useIntlayer` nei componenti figli per ottenere contenuti localizzati.
 
@@ -393,7 +411,7 @@ export const App = () => {
 > Quando utilizzi `content.someKey` in proprietà basate su stringhe (ad esempio, il `title` di un pulsante o il `children` di un componente `Text`), **chiama `content.someKey.value`** per ottenere la stringa effettiva.
 
 </Step>
-<Step number={7} title="Cambia la Lingua dell'App">
+<Step number={8} title="Cambia la Lingua dell'App">
 
 Per cambiare la lingua direttamente dai tuoi componenti, puoi usare il metodo `setLocale` del hook `useLocale`:
 

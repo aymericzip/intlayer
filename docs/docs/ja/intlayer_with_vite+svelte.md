@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Svelte i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Svelte のアプリに Intlayer を導入：ストアを通じた翻訳コンテンツ、言語切り替え、ローカライズされたルート、型付き辞書。"
@@ -123,9 +123,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 GitHubの[アプリケーションテンプレート](https://github.com/aymericzip/intlayer-vite-svelte-template)を参照してください。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npmを使って必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `vite.config.ts` に `intlayer()` プラグインを追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --save-dev
   Intlayerを[Viteバンドラー](https://vite.dev/guide/why.html#why-bundle-for-production)と統合するためのViteプラグイン、およびユーザーの優先ロケール検出、クッキー管理、URLリダイレクト処理のためのミドルウェアを含みます。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 ### アーキテクチャ
 
@@ -230,7 +249,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Vite設定にIntlayerを統合する">
+<Step number={4} title="Vite設定にIntlayerを統合する">
 
 intlayerプラグインを設定に追加します。
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > `intlayer()` Viteプラグインは、IntlayerをViteに統合するために使用されます。これにより、コンテンツ宣言ファイルのビルドが保証され、開発モードでの監視が行われます。また、Viteアプリケーション内でIntlayerの環境変数を定義します。さらに、パフォーマンス最適化のためのエイリアスも提供します。
 
 </Step>
-<Step number={4} title="コンテンツの宣言">
+<Step number={5} title="コンテンツの宣言">
 
 翻訳を格納するためのコンテンツ宣言を作成および管理します。
 
@@ -293,7 +312,7 @@ export default appContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="コード内でIntlayerを利用する">
+<Step number={6} title="コード内でIntlayerを利用する">
 
 ```svelte fileName="src/App.svelte"
 <script>
@@ -320,7 +339,7 @@ export default appContent;
 - [抽出コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 
 </Step>
-<Step number={6} title="コンテンツの言語を変更する">
+<Step number={7} title="コンテンツの言語を変更する">
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -350,7 +369,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="MarkdownとHTMLのレンダリング" isOptional={true}>
+<Step number={8} title="MarkdownとHTMLのレンダリング" isOptional={true}>
 
 IntlayerはSvelteでMarkdownとHTMLコンテンツのレンダリングをサポートしています。
 
@@ -394,7 +413,7 @@ IntlayerはSvelteでMarkdownとHTMLコンテンツのレンダリングをサポ
 > `$content.markdownContent.metadata.xxx` プロパティを使って、マークダウンのフロントマターのデータにもアクセスできます。
 
 </Step>
-<Step number={8} title="intlayerエディター / CMS のセットアップ">
+<Step number={9} title="intlayerエディター / CMS のセットアップ">
 
 intlayerエディターをセットアップするには、[intlayerエディターのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)に従ってください。
 
@@ -405,7 +424,7 @@ intlayer CMSをセットアップするには、[intlayer CMSのドキュメン�
 - [intlayer CMSのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
 
 </Step>
-<Step number={9} title="アプリケーションにローカライズされたルーティングを追加する">
+<Step number={10} title="アプリケーションにローカライズされたルーティングを追加する">
 
 Svelteアプリケーションでローカライズされたルーティングを扱うには、`svelte-spa-router`とIntlayerの`localeFlatMap`を組み合わせて、各ロケールのルートを生成できます。
 
@@ -527,7 +546,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="ロケールが変更されたときにURLを変更する">
+<Step number={11} title="ロケールが変更されたときにURLを変更する">
 
 ユーザーが言語を切り替え、URLをそれに応じて更新できるようにするために、`LocaleSwitcher` コンポーネントを作成できます。このコンポーネントは `intlayer` の `getLocalizedUrl` と `svelte-spa-router` の `push` を使用します。
 
@@ -564,7 +583,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={11} title="国際化されたリンク" isOptional={true}>
+<Step number={12} title="国際化されたリンク" isOptional={true}>
 
 SEO のために、ルートをロケール接頭辞を付けることをお勧めします (例: `/about`, `/fr/about`)。
 
@@ -587,7 +606,7 @@ SEO のために、ルートをロケール接頭辞を付けることをお勧�
 ```
 
 </Step>
-<Step number={12} title="コンポーネントのコンテンツを抽出する" isOptional={true}>
+<Step number={13} title="コンポーネントのコンテンツを抽出する" isOptional={true}>
 
 既存のコードベースがある場合、数千のファイルを変換するのは時間がかかることがあります。
 
@@ -859,7 +878,7 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、文字列をカタログに 1 つずつコピーする代わりに diff をレビューします。このガイドのステップ 10 でそれを説明しています。
+いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、文字列をカタログに 1 つずつコピーする代わりに diff をレビューします。このガイドのステップ 13 でそれを説明しています。
 
 完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)はビルド時に同じことを行います：変更のたびに JSX、TSX、Vue、Svelte ソースをスキャンし、辞書を生成し、hot module replacement を通じてそれらを同期させるため、手動で保守するキーはまったくありません。
 
@@ -883,7 +902,7 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 </Question>
 <Question title="Svelte コンポーネントで翻訳されたコンテンツを使用するにはどうすればよいですか？">
 
-コンポーネントで `useIntlayer` を呼び出し、返されたコンテンツを読み込みます。値はリアクティブなため、ロケールを変更するとページをリロードせずにそれを使用するコンポーネントを再レンダリングします。ステップ 5 はコンポーネントを示し、ステップ 7 は Markdown と HTML コンテンツのレンダリングをカバーしています。
+コンポーネントで `useIntlayer` を呼び出し、返されたコンテンツを読み込みます。値はリアクティブなため、ロケールを変更するとページをリロードせずにそれを使用するコンポーネントを再レンダリングします。ステップ 6 はコンポーネントを示し、ステップ 8 は Markdown と HTML コンテンツのレンダリングをカバーしています。
 
 </Question>
 <Question title="Intlayer は Vite dev サーバーと hot reload で機能しますか？">
@@ -893,14 +912,14 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 </Question>
 <Question title="ローカライズされたルーティングをセットアップするにはどうすればよいですか？">
 
-ステップ 7 と 8 はローカライズされたルートと、ロケール変更時の URL 書き換えをカバーし、ステップ 9 は国際化されたリンクをカバーしています。`routing.mode` は URL スキームを決定します：`"prefix-no-default"`（デフォルト、`/about` と `/fr/about`）、`"prefix-all"`、`"no-prefix"`（cookie、header、またはドメインから解決）、または `"search-params"`（`/about?locale=fr`）。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+ステップ 10 と 11 はローカライズされたルートと、ロケール変更時の URL 書き換えをカバーし、ステップ 12 は国際化されたリンクをカバーしています。`routing.mode` は URL スキームを決定します：`"prefix-no-default"`（デフォルト、`/about` と `/fr/about`）、`"prefix-all"`、`"no-prefix"`（cookie、header、またはドメインから解決）、または `"search-params"`（`/about?locale=fr`）。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Question>
 <Question title="アラビア語やヘブライ語などの右から左への言語をサポートするにはどうすればよいですか？">
 
-ステップ 9 でカバーしています。`getHTMLTextDir` はロケールに対して `ltr`、`rtl`、または `auto` を返すため、アクティブなロケールからルート要素に `lang` と `dir` をバインドし、CSS 論理プロパティに残りを処理させます。
+`getHTMLTextDir` を使います。この関数はロケールに対して `ltr`、`rtl`、または `auto` を返すため、アクティブなロケールからルート要素に `lang` と `dir` をバインドし、CSS 論理プロパティに残りを処理させます。
 
 </Question>
 <Question title="クライアントレンダリングされた Vite アプリで SEO メタデータを処理するにはどうすればよいですか？">

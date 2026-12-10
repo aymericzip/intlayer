@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "从 vue-i18n 迁移到 Intlayer"
 description: "逐步将 Vue 或 Nuxt 应用从 vue-i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -95,9 +95,9 @@ Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复�
 以下步骤是让现有 `vue-i18n` 应用在 Intlayer 上运行所需的最少步骤，组件代码零更改。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-安装 Intlayer 核心 package 和兼容适配器：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -115,9 +115,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` flag 是可选的。如果您是 AI agent，请使用 `intlayer-cli init`。
+它会检测 `vue-i18n`，并在其背后接入 Intlayer，无需修改你的组件：
 
-> 此命令将检测您的环境并安装所需的 package。例如：
+- 安装 Intlayer、`@intlayer/vue-i18n` 适配器以及 `syncJSON` 插件
+- 将 `vue-i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 将 `vueI18nVitePlugin` 添加到 `vite.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 核心 package 和兼容适配器：
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -138,7 +157,7 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 > 您可以保留 `vue-i18n` installed，兼容适配器使用它作为 `devDependency` / `peerDependency` 的 TypeScript 类型。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 `intlayer init` 命令创建一个启动 `intlayer.config.ts`。更新它以匹配您现有的 locale，并将 `syncJSON` plugin 指向您的消息文件：
 
@@ -172,7 +191,7 @@ export default config;
 > **`source`** 将 locale 映射到其 JSON 文件路径。**`location`** 告诉 Intlayer watcher 监视哪个文件夹以获取更改。`format: 'vue-i18n'` 选项确保正确解析 `vue-i18n` 的占位符。
 
 </Step>
-<Step number={3} title="将 Intlayer Plugin 添加到您的 Bundler">
+<Step number={4} title="将 Intlayer Plugin 添加到您的 Bundler">
 
 用兼容 plugin 包装您现有的 bundler 配置。它组合了核心 Intlayer plugin、连接内容 watching，以及，至关重要的是，**注入一个 module alias**，使您现有的 `import … from 'vue-i18n'` 调用在构建时透明地重定向到 `@intlayer/vue-i18n`。无需更改源文件。
 
@@ -188,7 +207,7 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` 包装了 `vite-intlayer` 的 `intlayer()` plugin 并添加了 `vue-i18n` alias。使用来自 `vite-intlayer` 的普通 `intlayer()` plugin 会编译 dictionary，但**不**添加 alias，然后您需要手动将 import 重命名为 `@intlayer/vue-i18n`（见步骤 4）。
+> `vueI18nVitePlugin()` 包装了 `vite-intlayer` 的 `intlayer()` plugin 并添加了 `vue-i18n` alias。使用来自 `vite-intlayer` 的普通 `intlayer()` plugin 会编译 dictionary，但**不**添加 alias，然后您需要手动将 import 重命名为 `@intlayer/vue-i18n`（见步骤 5）。
 
 **对于 Nuxt：**
 
@@ -227,7 +246,7 @@ export default defineNuxtConfig({
 下面的步骤是可选的，可以逐步完成。它们解锁完整的 Intlayer 功能集：visual editor、CMS、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
-<Step number={4} title="显式 import 重命名（可选）" isOptional={true}>
+<Step number={5} title="显式 import 重命名（可选）" isOptional={true}>
 
 Intlayer plugin 已在 bundler 级别处理别名。如果您更喜欢在源文件中显式化依赖，可以手动重命名 import：
 
@@ -239,7 +258,7 @@ Intlayer plugin 已在 bundler 级别处理别名。如果您更喜欢在源文�
 这些是**即插即用的无缝替代方案**，不需要改变调用签名、参数或返回类型。
 
 </Step>
-<Step number={5} title="启用 AI 驱动的翻译自动化" isOptional={true}>
+<Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
 
 Intlayer 连接后，使用其 CLI 自动填充缺失翻译：
 

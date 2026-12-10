@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и Solid: реактивный переведённый контент, переключатель языка, локализованные маршруты и типизированные словари."
@@ -129,9 +129,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 <TOC/>
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -149,9 +149,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет плагин `intlayer()` в `vite.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -186,7 +205,7 @@ bun add vite-intlayer --dev
   Включает плагин Vite для интеграции Intlayer с [сборщиком Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а также промежуточное ПО для определения предпочтительной локали пользователя, управления cookie и обработки перенаправления URL.
 
 </Step>
-<Step number={2} title="Настройка вашего проекта">
+<Step number={3} title="Настройка вашего проекта">
 
 ### Архитектура
 
@@ -235,7 +254,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в вашу конфигурацию Vite">
+<Step number={4} title="Интеграция Intlayer в вашу конфигурацию Vite">
 
 Добавьте плагин intlayer в вашу конфигурацию.
 
@@ -295,7 +314,7 @@ export default defineConfig({
 > Плагин Vite `intlayer()` используется для интеграции Intlayer с Vite. Он обеспечивает сборку файлов деклараций контента и отслеживает их в режиме разработки. Также он определяет переменные окружения Intlayer внутри приложения Vite. Дополнительно предоставляет алиасы для оптимизации производительности.
 
 </Step>
-<Step number={4} title="Объявите ваш контент">
+<Step number={5} title="Объявите ваш контент">
 
 Создайте и управляйте декларациями контента для хранения переводов:
 
@@ -325,7 +344,7 @@ export default appContent;
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Использование Intlayer в вашем коде">
+<Step number={6} title="Использование Intlayer в вашем коде">
 
 Получите доступ к вашим словарям контента во всем приложении:
 
@@ -386,7 +405,7 @@ export default App;
 > ```
 
 </Step>
-<Step number={6} title="Изменение языка вашего контента" isOptional={true}>
+<Step number={7} title="Изменение языка вашего контента" isOptional={true}>
 
 Чтобы изменить язык вашего контента, вы можете использовать функцию `setLocale`, предоставляемую хуком `useLocale`. Эта функция позволяет установить локаль приложения и обновить контент соответственно.
 
@@ -416,7 +435,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={7} title="Добавление локализованной маршрутизации в ваше приложение" isOptional={true}>
+<Step number={8} title="Добавление локализованной маршрутизации в ваше приложение" isOptional={true}>
 
 Цель этого шага - создать уникальные маршруты для каждого языка. Это полезно для SEO и SEO-дружественных URL.
 Пример:
@@ -529,7 +548,7 @@ export default App;
 </Tabs>
 
 </Step>
-<Step number={8} title="Изменение URL при смене локали" isOptional={true}>
+<Step number={9} title="Изменение URL при смене локали" isOptional={true}>
 
 Чтобы изменить URL при смене локали, вы можете использовать проп `onLocaleChange`, предоставляемый хуком `useLocale`. Вы можете использовать хуки `useNavigate` и `useLocation` из `@solidjs/router` для обновления пути URL.
 
@@ -567,7 +586,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={9} title="Переключение атрибутов языка и направления HTML" isOptional={true}>
+<Step number={10} title="Переключение атрибутов языка и направления HTML" isOptional={true}>
 
 Обновите атрибуты `lang` и `dir` тега `<html>`, чтобы они соответствовали текущей локали для доступности и SEO.
 
@@ -622,7 +641,7 @@ const AppContent: Component = () => {
 </Tabs>
 
 </Step>
-<Step number={10} title="Создание локализованного компонента ссылки" isOptional={true}>
+<Step number={11} title="Создание локализованного компонента ссылки" isOptional={true}>
 
 Создайте пользовательский компонент `Link`, который автоматически добавляет префикс внутренних URL с текущим языком.
 
@@ -702,7 +721,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={12} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -996,7 +1015,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 11 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 12 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -1020,7 +1039,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как использовать переведённый контент в компоненте Solid?">
 
-Вызовите `useIntlayer` в вашем компоненте и обращайтесь к значениям напрямую. Контент подкреплён сигналом Solid, поэтому смена локали обновляет только те части DOM, которые его читают, без повторного рендеринга компонента. Шаг 5 показывает использование.
+Вызовите `useIntlayer` в вашем компоненте и обращайтесь к значениям напрямую. Контент подкреплён сигналом Solid, поэтому смена локали обновляет только те части DOM, которые его читают, без повторного рендеринга компонента. Шаг 6 показывает использование.
 
 </Question>
 <Question title="Работает ли Intlayer с dev-сервером Vite и горячей перезагрузкой?">
@@ -1030,14 +1049,14 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как настроить локализованную маршрутизацию?">
 
-Шаги 7 и 8 охватывают локализованные маршруты и переписывание URL при смене локали, а шаг 10 добавляет локализованный компонент ссылки. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+Шаги 8 и 9 охватывают локализованные маршруты и переписывание URL при смене локали, а шаг 11 добавляет локализованный компонент ссылки. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Question>
 <Question title="Как поддерживать языки с письмом справа налево, такие как арабский или иврит?">
 
-Шаг 9 охватывает это. `getHTMLTextDir` возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
+Шаг 10 охватывает это. `getHTMLTextDir` возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
 
 </Question>
 <Question title="Как обрабатывать SEO-метаданные в Vite-приложении с клиентским рендерингом?">

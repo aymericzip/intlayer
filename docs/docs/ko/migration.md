@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n 등에서 Intlayer로 마이그레이션"
 description: "번역 호출을 다시 작성하지 않고 기존 앱을 Intlayer로 옮기세요. compat adapter는 i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, ngx-translate의 API를 그대로 유지합니다."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init`이 설정하는 내용 설명"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## 빠른 시작
 
-어떤 라이브러리를 쓰든 첫 단계는 같습니다. `intlayer init`이 현재 i18n 라이브러리를 감지하고 해당 adapter를 설치합니다.
+어떤 라이브러리를 사용하든 첫 단계는 같습니다. `intlayer init`은 현재 사용 중인 i18n 라이브러리를 감지하고, 알맞은 adapter와 동기화 플러그인을 설치하며, 기존 메시지 파일을 가리키는 `intlayer.config.ts`를 생성하고, 번들러 설정에 adapter 플러그인을 추가합니다. 컴포넌트, 라우트, provider는 그대로 유지됩니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-그다음 위에서 사용 중인 라이브러리의 마이그레이션 가이드를 따르세요.
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+그런 다음 위에서 사용 중인 라이브러리의 마이그레이션 가이드를 따라 결과를 검토하세요. 모든 옵션은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
 
 ## 처음부터 시작하나요?
 

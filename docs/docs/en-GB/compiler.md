@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | Automated Content Extraction for i18n
 description: "Extract content from your components automatically with the Intlayer Compiler, for faster i18n in Vite, Next.js and more."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Fix the `intlayer init --interactive` compiler setup hint"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
@@ -85,7 +88,7 @@ As an alternative, to automate your i18n process whilst keeping full control of 
 
 ## Usage
 
-> The quickest way to wire the compiler in is the interactive setup: run `npx intlayer init --interactive` and select **Compiler**. On Next.js and Vite, it activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured.
+> The quickest way to wire the compiler in is `npx intlayer init --interactive`: when it asks how you declare your content, pick a `.content` file layout (multilingual or per-locale) and it sets `compiler.output` for you. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md). On Next.js and Vite, the compiler activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured.
 
 <Tabs>
  <Tab value='vite'>

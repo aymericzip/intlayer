@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SolidStart: ניתוב שפות ברינדור שרת, תוכן מתורגם ריאקטיבי, hreflang ומפת אתר רב-לשונית."
@@ -126,9 +126,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Solid על ידי מ
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית SolidStart
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקן את החבילות הדרושות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -146,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -183,7 +202,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` נוגע כאן לצד השרת ולא רק לזמן הבנייה: הוא מספק את מטפל הבקשות ששרת ה-Nitro של SolidStart מריץ. שמירתו ב-`dependencies` היא ברירת המחדל הבטוחה. ניתן להעבירו ל-`devDependencies` רק אם אתה פורס את ספריית `.output` הבנויה, שלתוכה Nitro מוטמע את המטפל.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלך">
+<Step number={3} title="הגדרת הפרויקט שלך">
 
 צור קובץ תצורה כדי להגדיר את השפות של האפליקציה שלך:
 
@@ -221,7 +240,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת ה-Vite שלך">
+<Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
 הוסף את תוסף Intlayer לתצורה שלך:
 
@@ -248,7 +267,7 @@ SolidStart פועל על גבי [Nitro](https://nitro.build), ו-`intlayer()` ר
 - עוגיית השפה נכתבת בחזרה בתגובה.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלך">
+<Step number={5} title="הצהרה על התוכן שלך">
 
 צור ונהל את הצהרות התוכן שלך כדי לאחסן תרגומים:
 
@@ -329,7 +348,7 @@ export default homeContent;
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="הוספת ניתוב מותאם לשפות (localized routing)">
+<Step number={6} title="הוספת ניתוב מותאם לשפות (localized routing)">
 
 מטרת שלב זה היא לתת לכל שפה כתובת URL משלה, שזהו מה שמנועי חיפוש מאנדקסים.
 
@@ -372,7 +391,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > העדף את `[locale]` (חובה) על פני `[[locale]]` אם אתה משתמש במצב ניתוב `'prefix-all'`, והסר את המקטע לחלוטין עבור `'no-prefix'` או `'search-params'`.
 
 </Step>
-<Step number={6} title="אספקת השפה לאפליקציה שלך">
+<Step number={7} title="אספקת השפה לאפליקציה שלך">
 
 כתובת ה-URL היא מקור האמת היחיד לשפה: ה-middleware כבר הפנה את הבקשה לנתיב המותאם שלה, ולכן קריאת הנתיב בפריסת השורש שומרת על תיאום בין רינדור השרת לבין הידרציית הלקוח, וגורמת לכל ניווט בצד הלקוח לעדכן את השפה ללא עלות נוספת.
 
@@ -422,7 +441,7 @@ export default function App() {
 > `IntlayerProvider` מגיב ל-prop של `locale` שלו, ולכן העברת קריאת ה-accessor `locale()` בתוך ה-JSX מספיקה: Solid מהדר אותה ל-getter, וכל העץ מתרנדר מחדש בשפה החדשה כאשר ה-URL משתנה.
 
 </Step>
-<Step number={7} title="הגדרת מאפייני lang ו-dir של HTML בשרת">
+<Step number={8} title="הגדרת מאפייני lang ו-dir של HTML בשרת">
 
 אלמנט ה-`<html>` מתרנדר על ידי `entry-server.tsx`, מחוץ ל-`Router`. קרא את השפה מכתובת ה-URL של הבקשה במקום זאת:
 
@@ -467,7 +486,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="שימוש ב-Intlayer בדפים שלך">
+<Step number={9} title="שימוש ב-Intlayer בדפים שלך">
 
 גש למילוני התוכן שלך בכל רחבי האפליקציה:
 
@@ -552,7 +571,7 @@ export default function Counter() {
 `plural()` בוחר את הקטגוריה דרך `Intl.PluralRules` עבור השפה הפעילה, כך ששפות עם יותר משתי צורות רבים פועלות ללא קוד נוסף.
 
 </Step>
-<Step number={9} title="יצירת רכיב קישור מותאם לשפה (Localized Link)">
+<Step number={10} title="יצירת רכיב קישור מותאם לשפה (Localized Link)">
 
 צור רכיב `Link` מותאם אישית המוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות:
 
@@ -596,7 +615,7 @@ export const Nav: Component = () => {
 כתיבת `href="/about"` פעם אחת מפיקה כעת `/about`, `/fr/about` או `/es/about` בהתאם לשפה הפעילה, ללא קידומת ידנית בשום מקום בדפים שלך.
 
 </Step>
-<Step number={10} title="יצירת רכיב בורר שפות (Locale Switcher)">
+<Step number={11} title="יצירת רכיב בורר שפות (Locale Switcher)">
 
 רנדר את הבורר כ**קישורי עוגן אמיתיים (real anchors)** ולא כ-`<select>`: כל שפה בדף הנוכחי הופכת לקישור הניתן לסריקה ופתיחה בלשונית חדשה, דבר שבקרת JavaScript בלבד אינה יכולה להציע.
 
@@ -668,7 +687,7 @@ export const LocaleSwitcher: Component = () => {
 - [תיעוד ההוק useLocale | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="פליטת קישורי canonical ו-hreflang" isOptional={true}>
+<Step number={12} title="פליטת קישורי canonical ו-hreflang" isOptional={true}>
 
 הערות `hreflang` מודיעות למנועי חיפוש ש-`/about`, `/fr/about` ו-`/es/about` הם אותו דף בשפות שונות. `getMultilingualUrls` גוזר אותן מהנתיב הקנוני (ללא שפה), בהתאם למצב הניתוב שלך, כך ששום דבר אינו מקודד ידנית:
 
@@ -737,7 +756,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="ניהול דפי 404 שלא נמצאו" isOptional={true}>
+<Step number={13} title="ניהול דפי 404 שלא נמצאו" isOptional={true}>
 
 נתיב splat בשורש של `src/routes` תופס כל נתיב שמקטע השפה לא התאים לו, כולל קידומות שפה לא חוקיות שנדחו על ידי `matchFilters`. מכיוון שהשפה עדיין מגיעה מכתובת ה-URL דרך פריסת השורש, דף ה-404 מוצג בשפת המבקר:
 
@@ -768,7 +787,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | `404` בצרפתית (`Page introuvable`) |
 
 </Step>
-<Step number={13} title="יצירת מפת אתר רב-לשונית (Sitemap)" isOptional={true}>
+<Step number={14} title="יצירת מפת אתר רב-לשונית (Sitemap)" isOptional={true}>
 
 מחולל מפת האתר של Intlayer מרחיב כל נתיב לרשומה אחת לכל שפה ומחבר את החלופות של `xhtml:link` ביניהן, כך שהנתיב צריך לרשום רק את הנתיבים הקנוניים ללא שפה.
 
@@ -839,7 +858,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="שליפת השפה בפונקציות השרת שלך" isOptional={true}>
+<Step number={15} title="שליפת השפה בפונקציות השרת שלך" isOptional={true}>
 
 ייתכן שתרצה לגשת לשפה הנוכחית מתוך פונקציית שרת או נתיב API.
 
@@ -882,7 +901,7 @@ export default function Page() {
 > אל תסתמך כאן על `getLocale` בלבד: עוגיית השפה נכתבת רק לאחר שהמבקר מחליף שפה באופן אקטיבי, ולכן ביקור ראשון ב-`/fr/...` ייפתר לשפת ברירת המחדל.
 
 </Step>
-<Step number={15} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
+<Step number={16} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
 אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -949,7 +968,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> העבר את קובצי התוכן שנוצרו עבור הדפים שלך אל מחוץ ל-`src/routes` לאחר מכן, מהסיבה שהוסברה בשלב 5.
+> העבר את קובצי התוכן שנוצרו עבור הדפים שלך אל מחוץ ל-`src/routes` לאחר מכן, מהסיבה שהוסברה בשלב 6.
 
  </Tab>
  <Tab value='Babel compiler'>
@@ -1005,7 +1024,7 @@ bun run build # או bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="הגדרת TypeScript">
+<Step number={17} title="הגדרת TypeScript">
 
 Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ליהנות מהיתרונות של TypeScript ולהפוך את בסיס הקוד שלך לחזק יותר.
 
@@ -1056,7 +1075,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                  | `404` בצרפתית                     |
 | `GET /sitemap.xml`                     | `200`, מפת אתר XML רב-לשונית      |
 
-השורות המרנדרות דף מתנהגות באופן זהה תחת `vite dev`. שלוש שורות ההפניה חלות רק על שרת בנוי אלא אם כן תרשום את המטפל כ-middleware בעצמך. ראה שלב 3.
+השורות המרנדרות דף מתנהגות באופן זהה תחת `vite dev`. שלוש שורות ההפניה חלות רק על שרת בנוי אלא אם כן תרשום את המטפל כ-middleware בעצמך. ראה שלב 4.
 
 > הפעל את שרת הפיתוח על גבי Node (`vite dev`) ולא על גבי Bun (`bun --bun vite dev`): ה-SSR של SolidStart נכשל כרגע תחת סביבת ההרצה של Bun עם `Expected a Response object, but received 'NodeResponse'`. הדבר אינו קשור ל-Intlayer, הוא משתחזר גם בתבנית נקייה, ומשפיע רק על שרת הפיתוח, לא על `vite build`.
 
@@ -1155,7 +1174,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 15 במדריך זה מפרט זאת.
+לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 16 במדריך זה מפרט זאת.
 
 עבור צינור אוטומטי לחלוטין, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלך ב-JSX, TSX, Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין מפתחות לתחזק ידנית כלל.
 
@@ -1179,7 +1198,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="האם Intlayer עובד עם רינדור צד שרת (SSR) ב-Solid Start?">
 
-כן. שלב 6 מספק את השפה לאפליקציה בשרת ושלב 7 מגדיר שם את המאפיינים `lang` ו-`dir`, כך שתגובת ה-HTML הראשונה כבר נושאת את השפה הנכונה, שזהו מה שסורקים ובוטים של תצוגה מקדימה קוראים.
+כן. שלב 7 מספק את השפה לאפליקציה בשרת ושלב 8 מגדיר שם את המאפיינים `lang` ו-`dir`, כך שתגובת ה-HTML הראשונה כבר נושאת את השפה הנכונה, שזהו מה שסורקים ובוטים של תצוגה מקדימה קוראים.
 
 </Question>
 <Question title="האם שינוי השפה מרנדר מחדש את כל האפליקציה שלי?">
@@ -1189,12 +1208,12 @@ node .output/server/index.mjs
 </Question>
 <Question title="כיצד אני מוסיף קישורי canonical ו-hreflang?">
 
-שלב 11 מכסה זאת. `getMultilingualUrls` בונה את החלופות עבור כל שפה מוצהרת, כולל `x-default`, ושלב 13 מזין את אותם הנתונים לתוך מפת אתר רב-לשונית כך שכל גרסת שפה של דף מקשרת לאחרות.
+שלב 12 מכסה זאת. `getMultilingualUrls` בונה את החלופות עבור כל שפה מוצהרת, כולל `x-default`, ושלב 14 מזין את אותם הנתונים לתוך מפת אתר רב-לשונית כך שכל גרסת שפה של דף מקשרת לאחרות.
 
 </Question>
 <Question title="כיצד אני מטפל בדפי 404 בנתיבים מותאמים לשפה?">
 
-שלב 12 מכסה זאת. `matchFilters` מאמת את מקטע השפה של ה-URL, כך ש-`/xx/about` מחזיר 404 אמיתי במקום להיחשב כנתיב ולהיות מאונדקס כדף כפול.
+שלב 13 מכסה זאת. `matchFilters` מאמת את מקטע השפה של ה-URL, כך ש-`/xx/about` מחזיר 404 אמיתי במקום להיחשב כנתיב ולהיות מאונדקס כדף כפול.
 
 </Question>
 <Question title="האם חובה לשים את השפה בכתובת ה-URL?">
@@ -1206,7 +1225,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="כיצד אני מקבל את השפה בפונקציית שרת?">
 
-שלב 14 מכסה זאת. השפה שנפתרה עבור הבקשה זמינה בתוך פונקציות שרת, כך שנתונים שנשלפים שם יכולים להיות מותאמים לשפה באותו שלב במקום להיות מתורגמים שוב בלקוח.
+שלב 15 מכסה זאת. השפה שנפתרה עבור הבקשה זמינה בתוך פונקציות שרת, כך שנתונים שנשלפים שם יכולים להיות מותאמים לשפה באותו שלב במקום להיות מתורגמים שוב בלקוח.
 
 </Question>
 <Question title="כיצד אני מתרגם את האפליקציה באופן אוטומטי בעזרת AI?">

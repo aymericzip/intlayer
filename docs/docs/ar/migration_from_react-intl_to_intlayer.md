@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "الترحيل من react-intl (FormatJS) إلى Intlayer"
 description: "رحّل تطبيق React من react-intl إلى Intlayer خطوة بخطوة. تستمر useIntl وFormattedMessage وكل مكوّنات Formatted* في العمل مع compat adapter ‏@intlayer/react-intl."
@@ -71,7 +71,9 @@ author: aymericzip
 ## الترحيل السريع
 
 <Steps>
-<Step number={1} title="تثبيت الاعتماديات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
+
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> الخيار `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر `react-intl` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-يكتشف الأمر بيئتك ويثبّت الحزم المطلوبة، على سبيل المثال:
+- يثبّت Intlayer والمحول `@intlayer/react-intl` وإضافة `syncJSON`
+- ينقل `react-intl` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- يضيف `reactIntlVitePlugin` إلى `vite.config.ts`
+- لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
+
+مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > أبقِ `react-intl` مثبّتًا: فهو يوفر أنواع TypeScript.
 
 </Step>
-<Step number={2} title="إعداد Intlayer">
+<Step number={3} title="إعداد Intlayer">
 
 وجّه إضافة `syncJSON` إلى ملفات الرسائل الحالية. كتالوجات react-intl خرائط مسطّحة من معرّفات مفصولة بنقاط:
 
@@ -150,7 +171,7 @@ export default config;
 > يصبح الجزء الأول من كل معرّف (`home`) قاموسًا في Intlayer، فلا تحمّل كل صفحة إلا القواميس التي تستخدمها. وعندما يكتب Intlayer الترجمات، يحتفظ الملف ببنيته المسطّحة.
 
 </Step>
-<Step number={3} title="إضافة إضافة Vite">
+<Step number={4} title="إضافة إضافة Vite">
 
 تشغّل `reactIntlVitePlugin()` بناء Intlayer وتنشئ اسمًا مستعارًا من `react-intl` إلى `@intlayer/react-intl`، دون أي تغيير في ملفات المصدر.
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> تستخدم bundler آخر؟ أعد تسمية الـ imports إلى `@intlayer/react-intl` (انظر الخطوة 5) واستخدم إضافة Intlayer الخاصة بالـ bundler، مثل `withIntlayer` من `next-intlayer` لـ Next.js.
+> تستخدم bundler آخر؟ أعد تسمية الـ imports إلى `@intlayer/react-intl` (انظر الخطوة 6) واستخدم إضافة Intlayer الخاصة بالـ bundler، مثل `withIntlayer` من `next-intlayer` لـ Next.js.
 
 </Step>
-<Step number={4} title="التوقف عن تمرير الرسائل إلى IntlProvider">
+<Step number={5} title="التوقف عن تمرير الرسائل إلى IntlProvider">
 
 يستمر `IntlProvider` في العمل، لكن Intlayer هو من يحمّل الرسائل الآن. أزل الخاصية `messages` واستيراد الكتالوج:
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## الترحيل الكامل
 
 <Steps>
-<Step number={5} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
+<Step number={6} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
 
 تتولى إضافة Vite الأسماء المستعارة بالفعل. لجعل الاعتمادية صريحة:
 
@@ -220,7 +241,7 @@ export const Home = () => {
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
+<Step number={7} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
 
 يمكن للمكوّنات الجديدة استخدام محتوى Intlayer الأصلي جنبًا إلى جنب مع استدعاءات react-intl الحالية:
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
+<Step number={8} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

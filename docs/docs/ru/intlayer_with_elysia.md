@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-29
+updatedAt: 2026-12-09
 priority: 9
 title: "Elysia i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Elysia: определение локали для каждого запроса через плагин, перевод ответов API и типизированный контент на Bun."
@@ -54,9 +54,9 @@ author: aymericzip
 
 См. [шаблон приложения](https://github.com/aymericzip/intlayer-elysia-template) на GitHub.
 
-### Установка
+### Быстрая настройка с `intlayer init`
 
-Для начала использования `elysia-intlayer` установите пакет с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,9 +74,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` необязателен. Используйте `intlayer-cli init`, если вы AI-агент.
+Она определяет Elysia и ваш пакетный менеджер, а затем:
 
-> Эта команда обнаружит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- регистрирует плагин Intlayer в точке входа вашего сервера (`.use(intlayer())`)
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, установка и настройка ниже уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`.
+
+### Установка
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer elysia-intlayer

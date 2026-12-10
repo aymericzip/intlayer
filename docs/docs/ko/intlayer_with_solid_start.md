@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - 앱 번역을 위한 완벽한 가이드"
 description: "SolidStart에 Intlayer 설정: 서버 렌더링 로케일 라우팅, 반응형 번역 콘텐츠, hreflang, 다국어 사이트맵."
@@ -125,9 +125,9 @@ AI 제공업체의 비용으로 선택한 LLM을 사용하여 CI/CD 파이프라
 ## SolidStart 애플리케이션에서 Intlayer를 설정하기 위한 단계별 가이드
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-npm을 사용하여 필요한 패키지를 설치합니다:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`을 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `vite.config.ts`에 `intlayer()` 플러그인을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -182,7 +201,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer`는 빌드 시점뿐만 아니라 서버 측의 관심사입니다: SolidStart의 Nitro 서버가 실행하는 요청 핸들러를 제공합니다. `dependencies`에 유지하는 것이 안전한 기본값입니다. Nitro가 핸들러를 인라인화하는 빌드된 `.output` 디렉터리를 배포하는 경우에만 `devDependencies`로 이동할 수 있습니다.
 
 </Step>
-<Step number={2} title="프로젝트 설정">
+<Step number={3} title="프로젝트 설정">
 
 애플리케이션의 언어를 설정하기 위해 설정 파일을 생성합니다:
 
@@ -220,7 +239,7 @@ export default config;
 - [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Vite 설정에 Intlayer 통합하기">
+<Step number={4} title="Vite 설정에 Intlayer 통합하기">
 
 설정에 Intlayer 플러그인을 추가합니다:
 
@@ -247,7 +266,7 @@ SolidStart는 [Nitro](https://nitro.build)에서 실행되며, `intlayer()`는 �
 - 로케일 쿠키가 응답에 다시 기록됩니다.
 
 </Step>
-<Step number={4} title="콘텐츠 선언하기">
+<Step number={5} title="콘텐츠 선언하기">
 
 번역을 저장하기 위한 콘텐츠 선언을 생성하고 관리합니다:
 
@@ -322,7 +341,7 @@ export default homeContent;
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="지역화된 라우팅 추가하기">
+<Step number={6} title="지역화된 라우팅 추가하기">
 
 이 단계의 목표는 각 언어에 고유한 URL을 부여하는 것입니다. 이것이 검색 엔진이 인덱싱하는 대상입니다.
 
@@ -365,7 +384,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > `'prefix-all'` 라우팅 모드를 사용하는 경우 `[[locale]]` 대신 `[locale]` (필수)을 권장하며, `'no-prefix'` 또는 `'search-params'`의 경우 세그먼트를 완전히 제거하세요.
 
 </Step>
-<Step number={6} title="애플리케이션에 로케일 제공하기">
+<Step number={7} title="애플리케이션에 로케일 제공하기">
 
 URL은 로케일의 단일 진실 출처(single source of truth)입니다: 미들웨어가 이미 요청을 지역화된 경로로 리디렉션했으므로 루트 레이아웃에서 경로를 읽으면 서버 렌더링과 클라이언트 하이드레이션이 일치하게 되고 클라이언트 측 탐색 시 로케일이 무료로 업데이트됩니다.
 
@@ -415,7 +434,7 @@ export default function App() {
 > `IntlayerProvider`는 `locale` prop에 반응하므로 JSX 내부에서 접근자 호출 `locale()`을 전달하는 것으로 충분합니다. Solid는 이를 게터로 컴파일하며 URL이 변경될 때 전체 트리가 새로운 언어로 다시 렌더링됩니다.
 
 </Step>
-<Step number={7} title="서버에서 HTML lang 및 dir 속성 설정하기">
+<Step number={8} title="서버에서 HTML lang 및 dir 속성 설정하기">
 
 `<html>` 엘리먼트는 `Router` 외부의 `entry-server.tsx`에 의해 렌더링됩니다. 대신 요청 URL에서 로케일을 읽으세요:
 
@@ -460,7 +479,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="페이지에서 Intlayer 활용하기">
+<Step number={9} title="페이지에서 Intlayer 활용하기">
 
 애플리케이션 전체에서 콘텐츠 사전에 접근합니다:
 
@@ -543,7 +562,7 @@ export default function Counter() {
 `plural()`은 활성 로케일에 대해 `Intl.PluralRules`를 통해 카테고리를 선택하므로 두 개 이상의 복수형 형태를 가진 언어도 추가 코드 없이 작동합니다.
 
 </Step>
-<Step number={9} title="지역화된 Link 컴포넌트 생성하기">
+<Step number={10} title="지역화된 Link 컴포넌트 생성하기">
 
 내부 URL에 현재 언어 접두사를 자동으로 붙이는 커스텀 `Link` 컴포넌트를 생성합니다:
 
@@ -587,7 +606,7 @@ export const Nav: Component = () => {
 이제 `href="/about"`을 한 번 작성하면 활성 로케일에 따라 `/about`, `/fr/about` 또는 `/es/about`이 생성됩니다. 페이지 내 어디에서도 수동으로 접두사를 붙일 필요가 없습니다.
 
 </Step>
-<Step number={10} title="로케일 스위처 컴포넌트 생성하기">
+<Step number={11} title="로케일 스위처 컴포넌트 생성하기">
 
 스위처를 `<select>` 대신 **실제 앵커**로 렌더링합니다: 현재 페이지의 각 언어는 새 탭에서 열 수 있는 크롤링 가능한 링크가 되며, 이는 JavaScript 전용 컨트롤이 제공할 수 없는 장점입니다.
 
@@ -660,7 +679,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="canonical 및 hreflang 링크 내보내기" isOptional={true}>
+<Step number={12} title="canonical 및 hreflang 링크 내보내기" isOptional={true}>
 
 `hreflang` 주석은 `/about`, `/fr/about` 및 `/es/about`이 서로 다른 언어로 된 동일한 페이지임을 검색 엔진에 알립니다. `getMultilingualUrls`는 라우팅 모드에 따라 표준(로케일 없는) 경로에서 이를 도출하므로 아무것도 하드코딩되지 않습니다:
 
@@ -729,7 +748,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="404 페이지 관리하기" isOptional={true}>
+<Step number={13} title="404 페이지 관리하기" isOptional={true}>
 
 `src/routes` 루트의 스플랫 라우트는 `matchFilters`에 의해 거부된 잘못된 로케일 접두사를 포함하여 로케일 세그먼트와 일치하지 않은 모든 경로를 캡처합니다. 로케일은 여전히 루트 레이아웃을 통해 URL에서 오므로 404 페이지는 방문자의 언어로 표시됩니다:
 
@@ -760,7 +779,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | 프랑스어의 `404` (`Page introuvable`)  |
 
 </Step>
-<Step number={13} title="다국어 사이트맵 생성하기" isOptional={true}>
+<Step number={14} title="다국어 사이트맵 생성하기" isOptional={true}>
 
 Intlayer의 사이트맵 생성기는 모든 경로를 로케일당 하나의 항목으로 확장하고 이들 사이의 `xhtml:link` 대체 항목을 연결하므로 라우트는 표준 및 로케일 없는 경로만 나열하면 됩니다.
 
@@ -830,7 +849,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="서버 함수에서 로케일 가져오기" isOptional={true}>
+<Step number={15} title="서버 함수에서 로케일 가져오기" isOptional={true}>
 
 서버 함수 또는 API 라우트 내부에서 현재 로케일에 접근하고 싶을 수 있습니다.
 
@@ -873,7 +892,7 @@ export default function Page() {
 > 여기서 `getLocale`에만 의존하지 마세요: 로케일 쿠키는 방문자가 언어를 적극적으로 전환할 때만 생성되므로 `/fr/...`에 대한 첫 방문은 기본 로케일로 해결될 수 있습니다.
 
 </Step>
-<Step number={15} title="컴포넌트 콘텐츠 추출하기" isOptional={true}>
+<Step number={16} title="컴포넌트 콘텐츠 추출하기" isOptional={true}>
 
 기존 코드베이스가 있는 경우 수천 개의 파일을 변환하는 데 시간이 걸릴 수 있습니다.
 
@@ -940,7 +959,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> 5단계에서 설명한 이유로 나중에 생성된 페이지의 콘텐츠 파일을 `src/routes` 외부로 이동하세요.
+> 6단계에서 설명한 이유로 나중에 생성된 페이지의 콘텐츠 파일을 `src/routes` 외부로 이동하세요.
 
  </Tab>
  <Tab value='Babel 컴파일러'>
@@ -996,7 +1015,7 @@ bun run build # 또는 bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="TypeScript 설정하기">
+<Step number={17} title="TypeScript 설정하기">
 
 Intlayer는 모듈 확장을 사용하여 TypeScript의 이점을 얻고 코드베이스를 더욱 견고하게 만듭니다.
 
@@ -1047,7 +1066,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                    | `404` (프랑스어)                    |
 | `GET /sitemap.xml`                       | `200`, 다국어 XML 사이트맵          |
 
-페이지를 렌더링하는 행은 `vite dev`에서도 동일하게 동작합니다. 3개의 리디렉션 행은 핸들러를 직접 미들웨어로 등록하지 않는 한 빌드된 서버에만 적용됩니다 (3단계 참조).
+페이지를 렌더링하는 행은 `vite dev`에서도 동일하게 동작합니다. 3개의 리디렉션 행은 핸들러를 직접 미들웨어로 등록하지 않는 한 빌드된 서버에만 적용됩니다 (4단계 참조).
 
 > 개발 서버를 Bun (`bun --bun vite dev`) 대신 Node (`vite dev`)에서 실행하세요: SolidStart의 SSR은 현재 Bun 런타임에서 `Expected a Response object, but received 'NodeResponse'` 오류로 실패합니다. 이는 Intlayer와 무관하며 (일반 템플릿에서도 재현됨) `vite build`가 아닌 개발 서버에만 영향을 미칩니다.
 
@@ -1146,7 +1165,7 @@ Solid Start에서는 이 가이드에서 별도의 단계로 상세히 다루는
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 15단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 16단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -1170,7 +1189,7 @@ Solid Start에서는 이 가이드에서 별도의 단계로 상세히 다루는
 </Question>
 <Question title="Intlayer는 Solid Start 서버 사이드 렌더링과 호환되나요?">
 
-네. 6단계에서 서버의 애플리케이션에 로케일을 제공하고 7단계에서 `lang` 및 `dir` 속성을 설정하므로 첫 번째 HTML 응답에 이미 올바른 언어가 포함되어 크롤러와 소셜 미리보기 봇이 즉시 읽을 수 있습니다.
+네. 7단계에서 서버의 애플리케이션에 로케일을 제공하고 8단계에서 `lang` 및 `dir` 속성을 설정하므로 첫 번째 HTML 응답에 이미 올바른 언어가 포함되어 크롤러와 소셜 미리보기 봇이 즉시 읽을 수 있습니다.
 
 </Question>
 <Question title="로케일을 변경하면 앱 전체가 다시 렌더링되나요?">
@@ -1180,12 +1199,12 @@ Solid Start에서는 이 가이드에서 별도의 단계로 상세히 다루는
 </Question>
 <Question title="표준(canonical) 및 hreflang 링크는 어떻게 추가하나요?">
 
-11단계에서 다룹니다. `getMultilingualUrls`는 `x-default`를 포함한 모든 선언 로케일에 대한 대체를 구축하며, 13단계에서 동일한 데이터를 다국어 사이트맵에 제공하여 한 페이지의 모든 언어 버전이 서로 연결되도록 합니다.
+12단계에서 다룹니다. `getMultilingualUrls`는 `x-default`를 포함한 모든 선언 로케일에 대한 대체를 구축하며, 14단계에서 동일한 데이터를 다국어 사이트맵에 제공하여 한 페이지의 모든 언어 버전이 서로 연결되도록 합니다.
 
 </Question>
 <Question title="지역화된 라우트에서 404 페이지는 어떻게 처리하나요?">
 
-12단계에서 다룹니다. `validatePrefix`는 URL의 로케일 세그먼트가 선언된 로케일인지 확인하므로 `/xx/about`과 같은 잘못된 경로는 일반 경로로 취급되어 중복 페이지로 색인화되는 대신 올바른 404를 반환합니다.
+13단계에서 다룹니다. `validatePrefix`는 URL의 로케일 세그먼트가 선언된 로케일인지 확인하므로 `/xx/about`과 같은 잘못된 경로는 일반 경로로 취급되어 중복 페이지로 색인화되는 대신 올바른 404를 반환합니다.
 
 </Question>
 <Question title="URL에 로케일을 반드시 포함해야 하나요?">
@@ -1197,7 +1216,7 @@ Solid Start에서는 이 가이드에서 별도의 단계로 상세히 다루는
 </Question>
 <Question title="서버 함수에서 로케일을 어떻게 가져오나요?">
 
-14단계에서 다룹니다. 요청에 대해 확인된 로케일은 서버 함수 내부에서 사용할 수 있으므로 가져온 데이터를 클라이언트에서 다시 번역할 필요 없이 동일한 단계에서 지역화할 수 있습니다.
+15단계에서 다룹니다. 요청에 대해 확인된 로케일은 서버 함수 내부에서 사용할 수 있으므로 가져온 데이터를 클라이언트에서 다시 번역할 필요 없이 동일한 단계에서 지역화할 수 있습니다.
 
 </Question>
 <Question title="AI를 사용하여 앱을 자동으로 번역하려면 어떻게 하나요?">

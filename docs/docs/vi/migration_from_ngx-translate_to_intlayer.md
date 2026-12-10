@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Di chuyển từ ngx-translate sang Intlayer"
 description: "Di chuyển ứng dụng Angular từ ngx-translate sang Intlayer từng bước. Giữ cho pipe translate, directive translate và TranslateService tiếp tục hoạt động với compat adapter @intlayer/ngx-translate."
@@ -69,7 +69,9 @@ Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/ayme
 ## Di chuyển nhanh
 
 <Steps>
-<Step number={1} title="Cài đặt dependency">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
+
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` là tùy chọn. Hãy dùng `intlayer-cli init` nếu bạn là AI agent.
+Lệnh này phát hiện `@ngx-translate/core` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-Lệnh này phát hiện môi trường của bạn và cài các package cần thiết, ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/ngx-translate` và plugin `syncJSON`
+- chuyển `@ngx-translate/core` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 4.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > Giữ `@ngx-translate/core` đã cài: nó cung cấp kiểu TypeScript. Có thể gỡ `@ngx-translate/http-loader`.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Trỏ plugin `syncJSON` tới các file bản dịch hiện có. Với một file cho mỗi namespace (`src/i18n/en/home.json`), mỗi file trở thành một từ điển:
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/assets/i18n/en.json`) với các key lồng nhau, hãy dùng `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
 
 </Step>
-<Step number={3} title="Thêm plugin esbuild">
+<Step number={4} title="Thêm plugin esbuild">
 
 Angular CLI chấp nhận plugin esbuild thông qua `@angular-builders/custom-esbuild`. Tạo một file plugin:
 
@@ -177,7 +197,7 @@ Plugin chạy build Intlayer và phân giải `@ngx-translate/core` sang `@intla
 > Build bằng Vite (Analog)? Hãy dùng `ngxTranslateVitePlugin()` từ `@intlayer/ngx-translate/plugin` thay thế.
 
 </Step>
-<Step number={4} title="Gỡ HTTP loader">
+<Step number={5} title="Gỡ HTTP loader">
 
 Giữ `provideTranslateService()`, nhưng bỏ tùy chọn `loader`: thông điệp đến từ các từ điển Intlayer.
 
@@ -229,7 +249,7 @@ export class App {
 ## Di chuyển hoàn toàn
 
 <Steps>
-<Step number={5} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
+<Step number={6} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
 
 Plugin esbuild đã xử lý alias. Để thể hiện dependency một cách tường minh:
 
@@ -240,7 +260,7 @@ Plugin esbuild đã xử lý alias. Để thể hiện dependency một cách t�
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
+<Step number={7} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
 
 Các component mới có thể dùng nội dung Intlayer gốc, song song với các lời gọi ngx-translate hiện có. Đăng ký `provideIntlayer()` từ `angular-intlayer` cạnh `provideTranslateService()` trong `app.config.ts`, sau đó:
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="Bật dịch bằng AI" isOptional={true}>
+<Step number={8} title="Bật dịch bằng AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

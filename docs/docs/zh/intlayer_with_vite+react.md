@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 10
 title: "Vite + React i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 React 应用中配置 Intlayer：按组件的类型化内容、语言切换器、本地化路由和按语言拆分的包。"
@@ -124,9 +124,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 在 GitHub 上查看 [应用模板](https://github.com/aymericzip/intlayer-vite-react-template)。
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -144,9 +144,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   包含用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选语言区域、管理 cookie 和处理 URL 重定向的中间件。
 
 </Step>
-<Step number={2} title="配置你的项目">
+<Step number={3} title="配置你的项目">
 
 ### 架构
 
@@ -230,7 +249,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在 Vite 配置中集成 Intlayer">
+<Step number={4} title="在 Vite 配置中集成 Intlayer">
 
 将 intlayer 插件添加到你的配置中。
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保构建内容声明文件，并在开发模式中监视它们。它在 Vite 应用中定义 Intlayer 环境变量。此外，它提供别名以优化性能。
 
 </Step>
-<Step number={4} title="声明你的内容">
+<Step number={5} title="声明你的内容">
 
 创建和管理你的内容声明以存储翻译：
 
@@ -388,7 +407,7 @@ export default appContent;
 > 如果你的内容文件包含 TSX 代码，你应该考虑在内容文件中导入 `import React from "react";`。
 
 </Step>
-<Step number={5} title="在代码中使用 Intlayer">
+<Step number={6} title="在代码中使用 Intlayer">
 
 在整个应用中访问你的内容字典：
 
@@ -457,7 +476,7 @@ export default App;
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
 </Step>
-<Step number={6} title="更改内容的语言" isOptional={true}>
+<Step number={7} title="更改内容的语言" isOptional={true}>
 
 要更改内容的语言，你可以使用 `useLocale` Hook提供的 `setLocale` 函数。此函数允许你设置应用的语言区域并相应地更新内容。
 
@@ -482,7 +501,7 @@ const LocaleSwitcher: FC = () => {
 - [useLocale Hook 文档 | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="将本地化路由添加到你的应用" isOptional={true}>
+<Step number={8} title="将本地化路由添加到你的应用" isOptional={true}>
 
 此步骤的目的是为每种语言创建唯一的路由。这对于 SEO 和 SEO 友好的 URL 很有用。
 例如：
@@ -571,7 +590,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="当语言区域改变时改变 URL" isOptional={true}>
+<Step number={9} title="当语言区域改变时改变 URL" isOptional={true}>
 
 要在语言区域改变时改变 URL，你可以使用 `useLocale` Hook提供的 `onLocaleChange` 属性。同时，你可以使用 `react-router-dom` 中的 `useLocation` 和 `useNavigate` Hook来更新 URL 路径。
 
@@ -656,10 +675,10 @@ const LocaleSwitcher: FC = () => {
 - [`getLocalizedUrl` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)
 - [`getHTMLTextDir` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getHTMLTextDir.md)
 
-以下是更新的 **步骤 9**，包含添加的解释和精炼的代码示例：
+以下是更新的 **步骤 10**，包含添加的解释和精炼的代码示例：
 
 </Step>
-<Step number={9} title="切换 HTML 语言和方向属性" isOptional={true}>
+<Step number={10} title="切换 HTML 语言和方向属性" isOptional={true}>
 
 当你的应用支持多种语言时，至关重要的是更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前语言区域。这样做可以确保：
 
@@ -731,7 +750,7 @@ export default App;
 - 提供更好的 **无障碍** 体验，因为辅助技术依赖这些属性来实现最佳功能。
 
 </Step>
-<Step number={10} title="创建本地化链接组件">
+<Step number={11} title="创建本地化链接组件">
 
 为了确保您的应用程序的导航尊重当前的语言环境，您可以创建一个自定义的 `Link` 组件。该组件会自动为内部 URL 添加当前语言的前缀。例如，当讲法语的用户点击“关于”页面的链接时，他们会被重定向到 `/fr/about`，而不是 `/about`。
 
@@ -806,7 +825,7 @@ Link.displayName = "Link";
 通过在整个应用中集成此 `Link` 组件，您可以维护一致且具语言感知的用户体验，同时提升 SEO 和可用性。
 
 </Step>
-<Step number={11} title="提取组件内容" isOptional={true}>
+<Step number={12} title="提取组件内容" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 
@@ -1099,7 +1118,7 @@ Vite 本身对 i18n 没有特定偏好，因此选项主要是 React 生态中�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 11 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 12 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 

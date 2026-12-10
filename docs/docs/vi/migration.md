@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Di chuyển sang Intlayer từ i18next, next-intl, react-intl, Lingui, vue-i18n và nhiều thư viện khác"
 description: "Chuyển một ứng dụng hiện có sang Intlayer mà không cần viết lại các lời gọi dịch. Các compat adapter giữ nguyên API của i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n và ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Mô tả những gì `intlayer init` thiết lập"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Bạn có các key được định kiểu, tải từ điển theo từng trang
 
 ## Bắt đầu nhanh
 
-Dù bạn dùng thư viện nào, bước đầu tiên đều giống nhau. `intlayer init` phát hiện thư viện i18n hiện tại và cài adapter tương ứng:
+Dù bạn dùng thư viện nào, bước đầu tiên đều giống nhau. `intlayer init` phát hiện thư viện i18n hiện tại của bạn, cài đặt adapter và plugin đồng bộ tương ứng, tạo `intlayer.config.ts` trỏ tới các tệp thông điệp hiện có và thêm plugin của adapter vào cấu hình bundler. Các component, route và provider của bạn vẫn giữ nguyên:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Sau đó hãy làm theo hướng dẫn di chuyển cho thư viện của bạn ở trên.
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Sau đó, làm theo hướng dẫn di chuyển của thư viện bạn ở trên để kiểm tra kết quả. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
 ## Bắt đầu từ đầu?
 

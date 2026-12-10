@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "svelte-i18n から Intlayer への移行"
 description: "Svelte または SvelteKit アプリを svelte-i18n から Intlayer へ段階的に移行します。compat adapter @intlayer/svelte-i18n により、$_、$date、$number ストアはそのまま動作します。"
@@ -70,7 +70,9 @@ Intlayer はセルフホスト可能な **[ビジュアルエディター](https
 ## クイック移行
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
+
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -88,9 +90,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグは任意です。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`svelte-i18n` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-このコマンドは環境を検出し、必要な package をインストールします。例:
+- Intlayer、`@intlayer/svelte-i18n` アダプタ、`syncJSON` プラグインをインストールする
+- `svelte-i18n` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `vite.config.ts` に `svelteI18nVitePlugin` を追加する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
@@ -111,7 +132,7 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 > `svelte-i18n` はインストールしたままにしてください。TypeScript の型を提供します。
 
 </Step>
-<Step number={2} title="Intlayer の設定">
+<Step number={3} title="Intlayer の設定">
 
 `syncJSON` プラグインを既存のメッセージファイルに向けます。namespace ごとに 1 ファイル（`src/locales/en/home.json`）の場合、各ファイルが 1 つの辞書になります。
 
@@ -140,7 +161,7 @@ export default config;
 > `$_('home.title')` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/locales/en.json`）でネストした namespace を使っている場合は、代わりに `source: ({ locale }) => \`./src/locales/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
 
 </Step>
-<Step number={3} title="Vite プラグインを追加する">
+<Step number={4} title="Vite プラグインを追加する">
 
 `svelteI18nVitePlugin()` は Intlayer のビルドを実行し、`svelte-i18n` を `@intlayer/svelte-i18n` にエイリアスするため、ソースファイルの変更は不要です。
 
@@ -157,7 +178,7 @@ export default defineConfig({
 > SvelteKit の場合は、同じ `plugins` 配列内の `sveltekit()` の後に `svelteI18nVitePlugin()` を追加してください。
 
 </Step>
-<Step number={4} title="i18n のセットアップを簡素化する">
+<Step number={5} title="i18n のセットアップを簡素化する">
 
 `init()` は残し、`register()` と `addMessages()` を削除します。メッセージは Intlayer の辞書から提供されます。
 
@@ -191,7 +212,7 @@ init({
 ## 完全移行
 
 <Steps>
-<Step number={5} title="import の明示的なリネーム（任意）" isOptional={true}>
+<Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>
 
 エイリアスはすでに Vite プラグインが処理しています。依存関係を明示したい場合:
 
@@ -203,7 +224,7 @@ init({
 | `import { date, number } from 'svelte-i18n'` | `import { date, number } from '@intlayer/svelte-i18n'` |
 
 </Step>
-<Step number={6} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
+<Step number={7} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
 
 新しいコンポーネントでは、既存の svelte-i18n の呼び出しと並行してネイティブの Intlayer コンテンツを使えます。
 
@@ -231,7 +252,7 @@ export default homeContent;
 ```
 
 </Step>
-<Step number={7} title="AI による翻訳を有効にする" isOptional={true}>
+<Step number={8} title="AI による翻訳を有効にする" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

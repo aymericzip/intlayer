@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - Volledige gids voor het vertalen van uw app"
 description: "Geen i18next meer. De 2026-gids voor het bouwen van een meertalige (i18n) Angular 22-app. Vertaal met AI-agenten en optimaliseer bundelgrootte, SEO en prestaties."
@@ -82,9 +82,9 @@ Met Intlayer kunt u:
 Zie de [Applicatiesjabloon](https://github.com/aymericzip/intlayer-angular-22-template) op GitHub.
 
 <Steps>
-<Step number={1} title="Afhankelijkheden installeren">
+<Step number={1} title="Snelle installatie met `intlayer init`">
 
-Installeer de benodigde pakketten via npm:
+Voer het commando `init` uit in de hoofdmap van uw project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -102,9 +102,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> de `--interactive` vlag is optioneel. Gebruik `intlayer-cli init` als je een AI-agent bent.
+Het detecteert uw framework en package manager, en daarna:
 
-> Dit commando detecteert uw omgeving en installeert de benodigde pakketten. Bijvoorbeeld:
+- installeert het de Intlayer-pakketten voor uw stack
+- maakt het het configuratiebestand `intlayer.config.ts` aan
+- voegt het de Intlayer-types toe aan `tsconfig.json` en `.intlayer` aan `.gitignore`
+- registreert het de Intlayer-plugins voor lint en Prettier als uw project ESLint, oxlint of Prettier gebruikt
+
+Met `--interactive` vraagt het ook hoe de locale in uw URL's verschijnt en hoe u uw content declareert, en kunt u daarna optionele tools toevoegen: AI-vertaling, GitHub Actions-workflows, agent skills, MCP-server, VS Code-extensie en CMS.
+
+> AI-agents en CI-jobs kunnen geen prompts beantwoorden: voer `npx intlayer init` uit zonder `--interactive`.
+
+Het commando slaat over wat al is ingesteld, dus u kunt het veilig opnieuw uitvoeren. Alle opties en subcommando's vindt u in de [referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md).
+
+- [Referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md)
+
+Als u `init` hebt uitgevoerd, zijn stap 2 en 3 al gedaan: controleer de gegenereerde bestanden, voeg uw locales toe aan `intlayer.config.ts` en ga verder met stap 4.
+
+</Step>
+<Step number={2} title="Intlayer-pakketten installeren">
+
+Installeer de pakketten met uw package manager:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -137,7 +155,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Vereist om de esbuild-configuratie van Angular CLI aan te passen.
 
 </Step>
-<Step number={2} title="Configuratie van uw project">
+<Step number={3} title="Configuratie van uw project">
 
 Maak een configuratiebestand aan om de talen van uw applicatie te configureren:
 
@@ -164,7 +182,7 @@ export default config;
 - [configuratiedocumentatie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer integreren in uw Angular-configuratie">
+<Step number={4} title="Intlayer integreren in uw Angular-configuratie">
 
 Om Intlayer met de Angular CLI te integreren, moet u een aangepaste builder gebruiken. Deze handleiding gaat ervan uit dat u Vite/esbuild gebruikt (standaard voor Angular 22-projecten).
 
@@ -227,7 +245,7 @@ export default [intlayerEsbuildPlugin()];
 > Verwijs vervolgens in `angular.json` naar `"./esbuild.plugins.mjs"` in plaats van `"./esbuild.plugins.ts"`.
 
 </Step>
-<Step number={4} title="Verklaar uw Inhoud">
+<Step number={5} title="Verklaar uw Inhoud">
 
 Maak en beheer uw inhoudsdeclaraties om vertalingen op te slaan:
 
@@ -280,7 +298,7 @@ export default appContent;
 - [documentatie over inhoudsdeclaratie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Gebruik Intlayer in uw Code">
+<Step number={6} title="Gebruik Intlayer in uw Code">
 
 Om de internationalisatiefuncties van Intlayer in uw hele Angular-applicatie te gebruiken, moet u Intlayer toevoegen aan de applicatieconfiguratie.
 
@@ -329,7 +347,7 @@ En in uw template:
 Intlayer-inhoud wordt geretourneerd als een `Signal`, dus u hebt toegang tot de waarden door de signaal aan te roepen: `content().title`.
 
 </Step>
-<Step number={6} title="Verander de taal van uw inhoud" isOptional={true}>
+<Step number={7} title="Verander de taal van uw inhoud" isOptional={true}>
 
 Om de taal van uw inhoud te wijzigen, kunt u de functie `setLocale` gebruiken die wordt aangeboden door de functie `useLocale`. Hiermee kunt u de taal van de applicatie instellen en de inhoud dienovereenkomstig bijwerken.
 

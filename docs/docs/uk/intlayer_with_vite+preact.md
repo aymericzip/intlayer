@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Preact i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у застосунку Vite і Preact: типізований контент за компонентами, перемикач мови, локалізовані маршрути та компактні бандли."
@@ -125,9 +125,9 @@ Intlayer оптимізовано для ідеальної роботи з Prea
 Перегляньте [шаблон застосунку](https://github.com/aymericzip/intlayer-vite-preact-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Встановіть залежності">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть необхідні пакети за допомогою npm:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає плагін `intlayer()` до `vite.config.ts`
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   Містить плагін для Vite для інтеграції Intlayer з [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), а також middleware для визначення пріоритетної локалі користувача, керування cookie та обробки перенаправлень URL.
 
 </Step>
-<Step number={2} title="Налаштування вашого проєкту">
+<Step number={3} title="Налаштування вашого проєкту">
 
 ### Архітектура
 
@@ -233,7 +252,7 @@ export default config;
 - [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Step>
-<Step number={3} title="Інтегруйте Intlayer у вашу конфігурацію Vite">
+<Step number={4} title="Інтегруйте Intlayer у вашу конфігурацію Vite">
 
 Додайте плагін intlayer у конфігурацію.
 
@@ -251,7 +270,7 @@ export default defineConfig({
 > Плагін Vite `intlayer()` використовується для інтеграції Intlayer з Vite. Він забезпечує побудову файлів декларацій контенту та відстежує їх у режимі розробки. Він визначає змінні середовища Intlayer у застосунку Vite. Додатково, він надає aliases для оптимізації продуктивності.
 
 </Step>
-<Step number={4} title="Оголосіть свій контент">
+<Step number={5} title="Оголосіть свій контент">
 
 Створіть і керуйте деклараціями контенту для зберігання перекладів:
 
@@ -376,7 +395,7 @@ export default appContent;
 > Якщо ваш файл контенту містить TSX-код, можливо, потрібно імпортувати `import { h } from "preact";` або переконатися, що JSX pragma правильно налаштований для Preact.
 
 </Step>
-<Step number={5} title="Використання Intlayer у вашому коді">
+<Step number={6} title="Використання Intlayer у вашому коді">
 
 Отримуйте доступ до ваших словників контенту у всьому застосунку:
 
@@ -454,7 +473,7 @@ export default App;
 - [командой extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md)
 
 </Step>
-<Step number={6} title="Змініть мову вашого контенту" isOptional={true}>
+<Step number={7} title="Змініть мову вашого контенту" isOptional={true}>
 
 Щоб змінити мову вашого контенту, ви можете використовувати функцію `setLocale`, надану хуком `useLocale`. Ця функція дозволяє встановити локаль застосунку та відповідно оновити контент.
 
@@ -481,7 +500,7 @@ export default LocaleSwitcher;
 - [Хук useLocale, документація | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Додайте локалізовану маршрутизацію до вашого додатка" isOptional={true}>
+<Step number={8} title="Додайте локалізовану маршрутизацію до вашого додатка" isOptional={true}>
 
 Мета цього кроку, створити унікальні маршрути для кожної мови. Це корисно для SEO та SEO-дружніх URL-адрес.
 Приклад:
@@ -573,7 +592,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Змінюйте URL при зміні локалі" isOptional={true}>
+<Step number={9} title="Змінюйте URL при зміні локалі" isOptional={true}>
 
 Щоб змінювати URL при зміні локалі, ви можете використовувати пропс `onLocaleChange`, який надає хук `useLocale`. Паралельно можна використовувати метод `route` з `useLocation` бібліотеки `preact-iso` для оновлення шляху URL.
 
@@ -652,10 +671,10 @@ export default LocaleSwitcher;
 - [Хук `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocalizedUrl.md)
 - [Хук `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getHTMLTextDir.md)
 
-Нижче наведено оновлений **Крок 9** із доданими поясненнями та покращеними прикладами коду:
+Нижче наведено оновлений **Крок 10** із доданими поясненнями та покращеними прикладами коду:
 
 </Step>
-<Step number={9} title="Перемикайте атрибути мови та напрямку в HTML" isOptional={true}>
+<Step number={10} title="Перемикайте атрибути мови та напрямку в HTML" isOptional={true}>
 
 Коли ваш додаток підтримує кілька мов, важливо оновлювати атрибути `lang` та `dir` тегу `<html>`, щоб вони відповідали поточній локалі. Це гарантує:
 
@@ -703,13 +722,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // useIntlayer вже імпортовано, якщо AppContent його потребує
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// Визначення AppContent з Кроку 5
+// Визначення AppContent з Кроку 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // Застосовуємо хук, щоб оновити атрибути lang і dir елемента <html> відповідно до локалі.
   useI18nHTMLAttributes();
 
-  // Припускаючи, що AppContent, ваш основний компонент для відображення вмісту з Кроку 5
+  // Припускаючи, що AppContent, ваш основний компонент для відображення вмісту з Кроку 6
   return <AppContent />;
 };
 
@@ -729,7 +748,7 @@ export default App;
 - Забезпечте більш **доступний** досвід, оскільки допоміжні технології залежать від цих атрибутів для оптимального функціонування.
 
 </Step>
-<Step number={10} title="Створення локалізованого компонента `Link`" isOptional={true}>
+<Step number={11} title="Створення локалізованого компонента `Link`" isOptional={true}>
 
 Щоб переконатися, що навігація вашого додатка дотримується поточної локалі, ви можете створити власний компонент `Link`. Цей компонент автоматично додає префікс мови до внутрішніх URL.
 
@@ -795,7 +814,7 @@ Link.displayName = "Link";
   Компонент повертає елемент `<a>` з локалізованою URL-адресою, гарантуючи, що навігація відповідає локалі.
 
 </Step>
-<Step number={11} title="Відображення Markdown та HTML" isOptional={true}>
+<Step number={12} title="Відображення Markdown та HTML" isOptional={true}>
 
 Intlayer підтримує відображення вмісту Markdown та HTML у Preact.
 
@@ -830,7 +849,7 @@ return (
 ```
 
 </Step>
-<Step number={1} title="Витягніть вміст ваших компонентів" isOptional={true}>
+<Step number={13} title="Витягніть вміст ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
@@ -1153,7 +1172,7 @@ Vite не має власної думки щодо i18n, тому вибір п
 </Question>
 <Question title="Як використовувати перекладений контент у компоненті Preact?">
 
-Викликайте `useIntlayer` у вашому компоненті так само, як у React. `preact-intlayer` є нативною зв'язкою для Preact. Крок 5 демонструє використання, а крок 11 охоплює Markdown та HTML.
+Викликайте `useIntlayer` у вашому компоненті так само, як у React. `preact-intlayer` є нативною зв'язкою для Preact. Крок 6 демонструє використання, а крок 12 охоплює Markdown та HTML.
 
 </Question>
 <Question title="Чи працює Intlayer із сервером розробки Vite та HMR?">

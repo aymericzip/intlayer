@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Nuxt'ta Intlayer kurulumu: bileşen başına tipli içerik, locale yönlendirme ve algılama, yerelleştirilmiş SEO meta etiketleri ve çok dilli sitemap."
@@ -123,9 +123,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 GitHub'da [Uygulama Şablonunu](https://github.com/aymericzip/intlayer-nuxt-4-template) inceleyin.
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Gerekli paketleri npm kullanarak yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `nuxt-intlayer` modülünü `nuxt.config.ts` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add --dev nuxt-intlayer
   Nuxt uygulamalarıyla Intlayer'ı entegre eden Nuxt modülü. Otomatik kurulum, yerel algılama için middleware, çerez yönetimi ve URL yönlendirmesi sağlar.
 
 </Step>
-<Step number={2} title="Projenizin yapılandırması">
+<Step number={3} title="Projenizin yapılandırması">
 
 ### Mimari
 
@@ -233,7 +252,7 @@ export default config;
 - [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer'ı Nuxt Yapılandırmanıza Entegre Edin">
+<Step number={4} title="Intlayer'ı Nuxt Yapılandırmanıza Entegre Edin">
 
 Intlayer modülünü Nuxt yapılandırmanıza ekleyin:
 
@@ -249,7 +268,7 @@ export default defineNuxtConfig({
 > `nuxt-intlayer` modülü, Intlayer'ın Nuxt ile entegrasyonunu otomatik olarak yönetir. İçerik bildirimlerinin oluşturulmasını ayarlar, geliştirme modunda dosyaları izler, yerel tespit için middleware sağlar ve yerelleştirilmiş yönlendirmeyi yönetir.
 
 </Step>
-<Step number={4} title="İçeriğinizi Bildirin">
+<Step number={5} title="İçeriğinizi Bildirin">
 
 Çevirileri depolamak için içerik bildirimlerinizi oluşturun ve yönetin:
 
@@ -287,7 +306,7 @@ export default content;
 - [içerik bildirim dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Intlayer'ı Kodunuzda Kullanın">
+<Step number={6} title="Intlayer'ı Kodunuzda Kullanın">
 
 Nuxt uygulamanızın her yerinde içerik sözlüklerinize `useIntlayer` composable'ı ile erişin:
 
@@ -357,7 +376,7 @@ Intlayer, içeriğinize erişmek için farklı API'ler sunar:
   - Ya da içeriği yapı bozma ile almak için `const { myContent } = useIntlayer("myContent");` kullanın ve `{{ myContent}}` / `<myContent/>` şeklinde render edin.
 
 </Step>
-<Step number={6} title="İçeriğinizin dilini değiştirin" isOptional={true}>
+<Step number={7} title="İçeriğinizin dilini değiştirin" isOptional={true}>
 
 İçeriğinizin dilini değiştirmek için `useLocale` composable tarafından sağlanan `setLocale` fonksiyonunu kullanabilirsiniz. Bu fonksiyon, uygulamanın yerel ayarını belirlemenize ve içeriği buna göre güncellemenize olanak tanır.
 
@@ -402,7 +421,7 @@ Sonra, `app.vue` dosyanızı layout kullanacak şekilde ayarlayın:
 ```
 
 </Step>
-<Step number={7} title="Uygulamanıza yerelleştirilmiş Yönlendirme ekleyin" isOptional={true}>
+<Step number={8} title="Uygulamanıza yerelleştirilmiş Yönlendirme ekleyin" isOptional={true}>
 
 Nuxt, `nuxt-intlayer` modülünü kullandığınızda yerelleştirilmiş yönlendirmeyi otomatik olarak yönetir. Bu, sayfalar dizin yapınıza dayanarak her dil için otomatik olarak rotalar oluşturur.
 
@@ -477,7 +496,7 @@ useHead({
 - Kullanıcıları uygun yerelleştirilmiş URL'ye yönlendirir
 
 </Step>
-<Step number={8} title="Yerelleştirilmiş Bir Link Bileşeni Oluşturma" isOptional={true}>
+<Step number={9} title="Yerelleştirilmiş Bir Link Bileşeni Oluşturma" isOptional={true}>
 
 Uygulamanızın navigasyonunun mevcut locale'a uygun olmasını sağlamak için özel bir `Links` bileşeni oluşturabilirsiniz. Bu bileşen, dahili URL'lerin önüne otomatik olarak mevcut dili ekler; bu, **SEO ve sayfa keşfedilebilirliği** için çok önemlidir.
 
@@ -546,7 +565,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - Tarayıcı geçmişi, dil önekli URL'lerle doğru şekilde çalışır
 
 </Step>
-<Step number={9} title="Meta Verileri ve SEO'yu Yönetme" isOptional={true}>
+<Step number={10} title="Meta Verileri ve SEO'yu Yönetme" isOptional={true}>
 
 Nuxt, `useHead` composable (otomatik olarak içe aktarılır) aracılığıyla mükemmel SEO yetenekleri sunar. Intlayer'ı, yerelleştirilmiş meta verileri yönetmek için `.raw` veya `.value` erişicisini kullanarak temel string değerini almak için kullanabilirsiniz:
 
@@ -797,12 +816,12 @@ Hayır. `routing.mode` ayarı `"prefix-no-default"` (varsayılan, `/about` ve `/
 </Question>
 <Question title="Nuxt'ta SEO meta verilerini ve hreflang etiketlerini nasıl yönetirim?">
 
-Adım 9 bunu kapsar. `useHead` meta verileri sözlüklerden gelir ve `getMultilingualUrls` arama motorları için `hreflang` etiketlerini üretir.
+Adım 10 bunu kapsar. `useHead` meta verileri sözlüklerden gelir ve `getMultilingualUrls` arama motorları için `hreflang` etiketlerini üretir.
 
 </Question>
 <Question title="Mevcut sayfayı koruyan bir dil değiştirici nasıl oluşturulur?">
 
-Aktif ve mevcut diller için `useLocale` ve adım 8'deki yerelleştirilmiş link bileşenini kullanarak.
+Aktif ve mevcut diller için `useLocale` ve adım 9'deki yerelleştirilmiş link bileşenini kullanarak.
 
 </Question>
 <Question title="Nuxt uygulamasını AI ile otomatik olarak nasıl çevirebilirim?">

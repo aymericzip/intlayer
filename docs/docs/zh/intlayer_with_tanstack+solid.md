@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n：完整翻译指南"
 description: "在使用 Solid 的 TanStack Start 中配置 Intlayer：路由中的语言参数、响应式翻译内容、本地化 head 元数据和 hreflang。"
@@ -137,66 +137,12 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 
 参见 GitHub 上的[应用模板](https://github.com/aymericzip/intlayer-tanstack-start-solid-template)。
 
+从现有的 TanStack Start 应用开始，或按照 [TanStack Start 快速入门](https://tanstack.com/start/latest/docs/framework/solid/quick-start) 创建一个新应用。 对于 Solid 2，TanStack Start 以 `rc` 标签发布：请安装 `@tanstack/solid-start@rc` 和 `@tanstack/solid-router@rc`。
+
 <Steps>
-<Step number={1} title="创建项目">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-首先按照 TanStack Start 网站上的[新建项目](https://tanstack.com/start/latest/docs/framework/solid/quick-start)指南创建一个新的 TanStack Start 项目。
-
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
-适用于 Solid 2 的 TanStack Start 以 `rc` 标签发布：
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-npm install @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-pnpm add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-yarn add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-bun add @solidjs/vite-plugin --dev
-```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
-npm install vite-plugin-solid --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
-pnpm add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
-yarn add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
-bun add vite-plugin-solid --dev
-```
-
-</Tab>
-</Tabs>
-
-</Step>
-<Step number={2} title="安装 Intlayer 包">
-
-使用您首选的包管理器安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -214,9 +160,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI agent，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测您的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`，并避免 TanStack Router 把 `.content` 文件当作路由
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -523,7 +488,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="创建语言环境感知组件和 Hooks">
+<Step number={8} title="创建语言环境感知组件和 Hooks">
 
 为本地化导航创建一个 `LocalizedLink` 组件：
 
@@ -650,7 +615,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="在您的页面中使用 Intlayer">
+<Step number={9} title="在您的页面中使用 Intlayer">
 
 > 在组件中请默认使用 **`useIntlayer`**：这是读取内容的推荐方式，编译器会把它解析为当前渲染的语言环境。仅在 Solid 树之外（路由 `head`、loader 和服务端函数）才使用 `getIntlayer` / `getIntlayerAsync`。
 
@@ -698,7 +663,7 @@ function RouteComponent() {
 - [useIntlayer Hook 文档 | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={9} title="创建语言切换器组件">
+<Step number={10} title="创建语言切换器组件">
 
 创建一个组件以允许用户更改语言：
 
@@ -750,7 +715,7 @@ export default LocaleSwitcher;
 - [useLocale Hook 文档 | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="HTML 属性管理">
+<Step number={11} title="HTML 属性管理">
 
 如步骤 5 所示，您可以在根组件中使用 `useParams` 管理 `html` 标签的 `lang` 和 `dir` 属性。这确保在服务器和客户端上正确设置属性。
 
@@ -768,7 +733,7 @@ const RootComponent: ParentComponent = (props) => {
 ```
 
 </Step>
-<Step number={11} title="添加中间件">
+<Step number={12} title="添加中间件">
 
 您也可以使用 `intlayerProxy` 为您的应用程序添加服务器端路由。该插件将自动根据 URL 检测当前语言环境并设置适当的语言环境 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言首选项确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。
 
@@ -805,7 +770,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="国际化您的元数据">
+<Step number={13} title="国际化您的元数据">
 
 <Tabs>
 
@@ -997,7 +962,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 | 开发体验       | 最简单               | 一个 `await`                | 内容经由 `loaderData` 传递                |
 
 </Step>
-<Step number={13} title="在服务器操作中检索语言环境">
+<Step number={14} title="在服务器操作中检索语言环境">
 
 您可能希望从服务器操作或 API 端点内部访问当前语言环境。
 您可以使用 `intlayer` 中的 `getLocale` helper。
@@ -1033,7 +998,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 ```
 
 </Step>
-<Step number={14} title="管理未找到页面">
+<Step number={15} title="管理未找到页面">
 
 当用户访问不存在的页面时，您可以显示自定义的未找到页面，语言环境前缀可能会影响未找到页面的触发方式。
 
@@ -1108,7 +1073,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 ```
 
 </Step>
-<Step number={15} title="提取你的组件内容" isOptional={true}>
+<Step number={16} title="提取你的组件内容" isOptional={true}>
 
 如果你有现有的代码库，转换数千个文件可能很耗时。
 
@@ -1236,7 +1201,7 @@ bun run build # 或 bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="预渲染和生成 Sitemap">
+<Step number={17} title="预渲染和生成 Sitemap">
 
 Intlayer 配备了内置的 sitemap 生成器，可以帮助你轻松为应用创建 sitemap。它处理本地化路由并为搜索引擎添加必要的元数据。
 
@@ -1308,7 +1273,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="配置 TypeScript">
+<Step number={18} title="配置 TypeScript">
 
 Intlayer 使用模块扩展来获得 TypeScript 的好处并使你的代码库更强大。
 
@@ -1430,7 +1395,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 15 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 16 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -1454,7 +1419,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="Intlayer 是否支持这里的服务端渲染和预渲染？">
 
-是的。内容在 SSR 期间解析，第 16 步涵盖了为每个本地化路由输出一个静态文档的预渲染配置，以及从同一路由表生成的本地化站点地图。
+是的。内容在 SSR 期间解析，第 17 步涵盖了为每个本地化路由输出一个静态文档的预渲染配置，以及从同一路由表生成的本地化站点地图。
 
 </Question>
 <Question title="切换语言环境会重新渲染整个应用吗？">
@@ -1464,12 +1429,12 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="如何添加 hreflang 标签和本地化站点地图？">
 
-在 `src/routes/sitemap[.]xml.ts` 路由中使用内置的 `generateSitemap` 函数。它会输出 `xhtml:link` 命名空间，让页面的每个语言版本相互建立双向链接。第 12 步介绍了本地化的 `head` 元数据。
+在 `src/routes/sitemap[.]xml.ts` 路由中使用内置的 `generateSitemap` 函数。它会输出 `xhtml:link` 命名空间，让页面的每个语言版本相互建立双向链接。第 13 步介绍了本地化的 `head` 元数据。
 
 </Question>
 <Question title="如何处理本地化路由上的 404 页面？">
 
-第 14 步对此进行了介绍。`validatePrefix` 告诉您 URL 的语言环境段是否属于已声明的语言环境，从而使 `/xx/about` 返回真实的 404，而不会被错误索引为重复页面。
+第 15 步对此进行了介绍。`validatePrefix` 告诉您 URL 的语言环境段是否属于已声明的语言环境，从而使 `/xx/about` 返回真实的 404，而不会被错误索引为重复页面。
 
 </Question>
 <Question title="我必须在 URL 中包含语言环境吗？">
@@ -1481,7 +1446,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="如何构建保留当前路由的语言切换器？">
 
-第 9 步展示了该组件。`useLocale` 公开当前活动语言环境、可用语言环境以及用于持久化选择的设置函数，而 `getLocalizedUrl` 会将当前路径重写为目标语言，使用户停留在相同页面。
+第 10 步展示了该组件。`useLocale` 公开当前活动语言环境、可用语言环境以及用于持久化选择的设置函数，而 `getLocalizedUrl` 会将当前路径重写为目标语言，使用户停留在相同页面。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
-description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل، ويثبّت الحزم، ويكتب ملفات الإعداد."
+description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
 keywords:
   - تهيئة
   - CLI
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "توثيق إعداد أطر العمل واكتشاف مكتبات i18n والأسئلة التفاعلية وinit repository"
   - version: 9.8.1
     date: 2026-11-13
     changes: "يسجّل init أيضًا إضافات lint / Prettier؛ إضافة init ai؛ تجاهل ملفات .content في مسارات TanStack"
@@ -39,79 +42,135 @@ author: aymericzip
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-يثبّت الأمر `init` حزم Intlayer ويُعدّ إطار العمل لديك (ملف الإعداد، TypeScript، إضافة المُجمِّع، middleware/proxy، المزوّدات). وهو الطريقة الموصى بها للبدء مع Intlayer.
+يضيف `intlayer init` مكتبة Intlayer إلى مشروع موجود. يكتشف إطار العمل ومدير الحزم ومكتبة i18n التي تستخدمها بالفعل، ثم يثبّت الحزم ويكتب الإعداد نيابةً عنك. بعد ذلك، اتبع دليل إطار العمل الخاص بك للتصريح عن المحتوى.
 
-كل ما عدا ذلك (مسارات عمل CI، مهارات الذكاء الاصطناعي، خادم MCP، أدوات المحرر، قواعد lint، CMS، البنية التحتية) اختياري: اختره من قائمة `--interactive`، أو شغّل الأمر الفرعي المخصص له (انظر أدناه).
+كل ما عدا ذلك (الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ CI، الـ skills للوكلاء، خادم MCP، أدوات المحرر، CMS، البنية التحتية) اختياري: اختره من [قائمة `--interactive`](#الوضع-التفاعلي)، أو شغّل [الأمر الفرعي الخاص به](#الضبط-خطوة-بخطوة).
 
-## الأسماء المستعارة:
+## جدول المحتويات
 
-- `npx intlayer init`
+<TOC/>
 
-## الوسائط:
+## ماذا يفعل
 
-- `--project-root [projectRoot]` - اختياري. حدد الدليل الجذر للمشروع. إذا لم يتم توفيره ، فسيقوم الأمر بالبحث عن جذر المشروع بدءًا من دليل العمل الحالي.
-- `--no-gitignore` - اختياري. يتخطى التحديث التلقائي لملف `.gitignore`. إذا تم تعيين هذا العلم ، فلن يتم إضافة `.intlayer` إلى `.gitignore`.
-- `--no-framework-setup` - اختياري. يثبّت الحزم فقط، دون تعديل ملفات المشروع.
-- `--no-eslint` - اختياري. لا يفعّل قواعد lint الخاصة بـ Intlayer.
-- `--no-prettier` - اختياري. لا يضيف إضافة Prettier الخاصة بـ Intlayer.
-- `--routing <routing>` - اختياري. توجيه اللغات: `prefix-no-default` (افتراضي)، `prefix-all`، `no-prefix`، `search-params` أو `none`.
-- `--content <layout>` - اختياري. كيفية التصريح عن المحتوى:
-  - `multilingual` - `{fileName}.content.{ts,json}` بجوار المكوّن، جميع اللغات في ملف واحد (يحدد `compiler.output`).
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` بجوار المكوّن (يحدد `compiler.output` و`dictionary.locale`).
-  - `centralized` - كتالوج `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف إضافة `syncJSON` / `syncPO`).
-  - `namespaces` - كتالوجات `/locales/{locale}/{namespace}.{json,po}` (يضيف إضافة `syncJSON` / `syncPO`).
-- `--content-format <format>` - اختياري، مع `--content`. `ts` أو `json` لـ `multilingual` / `per-locale`، و`json` أو `po` لـ `centralized` / `namespaces`. الإعداد الافتراضي هو الأول.
-- `--message-format <format>` - اختياري، مع `--content centralized` أو `namespaces` بتنسيق JSON. صيغة رسائل الكتالوجات: `icu` (افتراضي)، `i18next`، `vue-i18n` أو `intlayer`.
-- `-i, --interactive` - اختياري. اختر خطوات الإعداد من قائمة (الحزم، CI، المهارات، MCP، VS Code، LSP، lint، CMS، البنية التحتية، …) بدلًا من المجموعة الافتراضية. يتطلب طرفية: بدونها (وكيل ذكاء اصطناعي، CI) يفشل الأمر ويعرض الأوامر الفرعية التي يجب تشغيلها بدلًا منه.
-- `--no-github-actions` - اختياري. مع `--interactive`، لا يُنشئ أبدًا مسارات عمل GitHub Actions، حتى لو كانت محددة.
+عند تشغيله من جذر المشروع، يقوم `intlayer init` بما يلي:
 
-## ماذا يفعل:
+1. **يثبّت الحزم** الخاصة بالـ stack لديك (مثل `intlayer` و`react-intlayer` و`vite-intlayer`) ويحدّث حزم Intlayer القديمة.
+2. **ينشئ ملف الإعداد**: `intlayer.config.ts`، أو `intlayer.config.mjs` في مشروع JavaScript. لا يُستبدل ملف إعداد موجود أبدًا.
+3. **يضبط TypeScript**: يضيف أنواع Intlayer (`.intlayer/**/*.ts`) إلى كل ملف `tsconfig.json`.
+4. **يحدّث `.gitignore`**: يضيف المجلد المُولَّد `.intlayer` (تخطَّ ذلك باستخدام `--no-gitignore`).
+5. **يربط إطار العمل لديك**، راجع [الجدول أدناه](#ما-يغيره-init-في-المشروع).
+6. **يسجّل إضافات lint والتنسيق**: إذا كان المشروع يستخدم ESLint أو oxlint، أو ينسّق الكود باستخدام Prettier، يثبّت `eslint-plugin-intlayer` / `prettier-plugin-intlayer` ويضيفها إلى إعدادك. إذا تعذّر عليه تعديل ملف إعداد بأمان، يعرض الـ snippet الذي عليك لصقه.
 
-يقوم أمر `init` بمهام الإعداد التالية:
+لا يصرّح الإعداد المُولَّد إلا باللغة الإنجليزية. أضف لغاتك (locales) في `internationalization.locales`، راجع [مرجع الإعداد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
-1. **التحقق من صحة هيكل المشروع** - يضمن أنك في دليل مشروع صالح مع ملف `package.json`.
-2. **يثبّت الحزم** - يثبّت حزم Intlayer الناقصة لمكدّسك التقني (مثل `react-intlayer` و`vite-intlayer`) ويحدّث القديمة منها.
-3. **تحديث `.gitignore`** - يضيف `.intlayer` إلى ملف `.gitignore` الخاص بك لاستبعاد الملفات التي تم إنشاؤها من التحكم في الإصدار (يمكن تخطيه باستخدام `--no-gitignore`).
-4. **تكوين TypeScript** - يقوم بتحديث أي ملفات `tsconfig.json` لتشمل تعريفات أنواع Intlayer (`.intlayer/**/*.ts`).
-5. **إنشاء ملف التكوين** - ينشئ `intlayer.config.ts` (لمشاريع TypeScript) أو `intlayer.config.mjs` (لمشاريع JavaScript) مع الإعدادات الافتراضية.
-6. **يحدّث إعداد المُجمِّع / إطار العمل** - يضيف إضافة Intlayer إلى إعداد Vite أو Next.js أو Nuxt أو Astro أو غيرها، ويُنشئ middleware/proxy والمزوّدات عندما يدعم إطار العمل ذلك. في TanStack Start / Router، يضبط `routeFileIgnorePattern` حتى لا تُعامل ملفات `.content` داخل `routes/` كمسارات.
-7. **إضافات lint والتنسيق** - عندما يستخدم المشروع ESLint / oxlint أو Prettier، يثبّت `eslint-plugin-intlayer` / `prettier-plugin-intlayer` ويسجّلها في إعداد ESLint flat و`.oxlintrc.json` وإعداد Prettier. إذا تعذّر تعديل الإعداد بأمان، يُعرض المقتطف لتلصقه بنفسك.
+### ما يغيره init في المشروع
 
-## الإعداد خطوة بخطوة
+| إطار العمل                                                                        | ما يغيّره `init`                                                                                                                                                             |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                                | يغلّف `next.config.ts` بـ `withIntlayer()`، وينشئ `proxy.ts` (`middleware.ts` قبل Next.js 16)، وينقل صفحاتك إلى `app/[locale]` ويغلّف الـ layout الجذري بـ `IntlayerProvider` |
+| Next.js Pages Router                                                              | يغلّف `next.config.ts` بـ `withIntlayer()`                                                                                                                                   |
+| TanStack Start (React)                                                            | يضيف `intlayer()` إلى `vite.config.ts`، ويتجاهل ملفات `.content` داخل `routes/`، وينقل مساراتك إلى `{-$locale}` ويغلّف المستند الجذري بـ `IntlayerProvider`                  |
+| تطبيقات Vite (React، Vue، Svelte، Solid، Preact، Lit، React Router، SvelteKit، …) | يضيف الإضافة `intlayer()` إلى `vite.config.ts`، ومع TanStack Router يتجاهل ملفات `.content` داخل `routes/`                                                                   |
+| Nuxt                                                                              | يضيف الوحدة `nuxt-intlayer` إلى `nuxt.config.ts`                                                                                                                            |
+| Astro                                                                             | يضيف تكامل `intlayer()` إلى `astro.config.mjs`                                                                                                                              |
+| React Native / Expo                                                               | يضيف إضافة Metro الخاصة بـ Intlayer إلى `metro.config.js`، أو ينشئ الملف                                                                                                    |
+| Express, Fastify, Hono, Elysia, NestJS                                            | يسجّل الـ middleware الخاص بـ Intlayer في ملف الدخول للخادم                                                                                                                  |
 
-لكل خطوة في قائمة `--interactive` أمر فرعي خاص بها. لا تطرح هذه الأوامر أي سؤال عند تمرير القيم كخيارات، لذا يمكن تشغيلها بأمان من وكيل ذكاء اصطناعي أو من مهمة CI.
+- لا تُنقل الصفحات والمسارات تحت مقطع اللغة إلا عندما تكون اللغة جزءًا من الرابط ([التوجيه](#الخيارات) `prefix-no-default` أو `prefix-all`).
+- الكود الذي لا يمكن تحويله بأمان يبقى كما هو: يعرض الأمر ما يجب إضافته يدويًا.
+- يثبّت `--no-framework-setup` الحزم فقط، دون المساس بملفات المشروع.
 
-| الأمر                                                                  | ما يُعدّه                                                                               |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                              | يثبّت حزم Intlayer الناقصة ويحدّث القديمة                                               |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | ملف الإعداد، TypeScript، إضافة المُجمِّع، middleware/proxy، المزوّدات و`.gitignore`        |
-| `intlayer init github-actions`                                        | مسارا عمل GitHub Actions `fill` و`test`                                               |
-| `intlayer init vscode-extension`                                      | يوصي بإضافة Intlayer في `.vscode/extensions.json`                                     |
-| `intlayer init lsp`                                                   | خادم لغة Intlayer في `.vscode/settings.json`                                          |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | يثبّت SDK مزوّد الذكاء الاصطناعي، ويعرض نماذجه، ويحفظ مفتاح API في `.env`                |
-| `intlayer init eslint`                                                | قواعد lint الخاصة بـ Intlayer (ESLint / oxlint)، إذا كان المشروع يستخدم linter بالفعل |
-| `intlayer init prettier`                                              | إضافة Prettier الخاصة بـ Intlayer، عندما يستخدم المشروع Prettier بالفعل               |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | توثيق Intlayer على شكل مهارات لوكلاء الذكاء الاصطناعي                                   |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | خادم MCP الخاص بـ Intlayer                                                            |
-| `intlayer init extension [--browser <chrome/firefox>]`                | يفتح صفحة إضافة المتصفح Intlayer في المتجر                                            |
-| `intlayer init cms`                                                   | تسجيل الدخول إلى Intlayer CMS عبر المتصفح وحفظ بيانات الاعتماد في `.env`               |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | تطبيق سطح المكتب أو مكدّس مستضاف ذاتيًا                                                 |
+### الانتقال من مكتبة i18n أخرى
+
+إذا كان المشروع يستخدم مكتبة i18n بالفعل (i18next، react-i18next، next-intl، next-i18next، vue-i18n، `@nuxtjs/i18n`، react-intl، Lingui، svelte-i18n، ngx-translate، …)، يربط `init` مكتبة Intlayer خلفها بدلًا من ذلك:
+
+- يثبّت محوّل التوافق (adapter) `@intlayer/*` المناسب والإضافة `syncJSON` (أو `syncPO`)
+- ينقل المكتبة الأصلية إلى `devDependencies`، لأن المحوّل يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` باللغات التي عثر عليها وإضافة المزامنة التي تشير إلى ملفات الرسائل لديك
+- يضيف إضافة المحوّل إلى `vite.config.ts` أو `next.config.ts` أو `nuxt.config.ts`
+- يترك المسارات والمزوّدات (providers) والـ layouts كما هي
+
+تستمر استدعاءات الترجمة لديك في العمل كما هي. راجع [دليل الانتقال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md) لكل مكتبة.
+
+## الوضع التفاعلي
+
+```bash
+npx intlayer init --interactive
+```
+
+يتيح لك `--interactive` (`-i`) اختيار ما تريد إعداده:
+
+1. **قائمة تحقق بخطوات الإعداد**، كلها محددة مسبقًا ما عدا إضافة Chrome والبنية التحتية (lint وPrettier فقط إذا كان المشروع يستخدمهما بالفعل):
+   - **Codebase**: الحزم، إعداد المشروع، الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ GitHub Actions
+   - **DevTools**: إضافة VS Code، قواعد lint، إضافة Prettier، إضافة Chrome
+   - **مساعد البرمجة**: skills الذكاء الاصطناعي، خادم MCP، LSP للمحرر
+   - **CMS**: تسجيل الدخول إلى CMS، مستودع git، البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
+2. **توجيه اللغات** لتطبيقات الويب، كما في `--routing`.
+3. **طريقة التصريح عن المحتوى**، كما في `--content`: التنظيم وصيغته، وبالنسبة لكتالوجات JSON، صيغة الرسائل.
+
+تُتخطّى أسئلة التوجيه والمحتوى عند اكتشاف مكتبة i18n موجودة، لأنها تحتفظ بتوجيهها وكتالوجاتها الخاصة.
+
+يتطلب `--interactive` طرفية (terminal). بدونها (وكيل ذكاء اصطناعي، مهمة CI)، يفشل الأمر ويعرض [الأوامر الفرعية](#الضبط-خطوة-بخطوة) التي يجب تشغيلها بدلًا منه.
+
+## الخيارات
+
+- `--project-root [projectRoot]`: جذر المشروع. افتراضيًا، أقرب مجلد يحتوي على `package.json`، بدءًا من مجلد العمل الحالي.
+- `-i, --interactive`: اختيار خطوات الإعداد من قائمة تحقق، راجع [الوضع التفاعلي](#الوضع-التفاعلي).
+- `--routing <routing>`: كيف تظهر اللغة في الروابط:
+  - `prefix-no-default` (الافتراضي): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`، تأتي اللغة من cookie أو header
+  - `search-params`: `/about?locale=fr`
+  - `none`: لا proxy ولا مقطع لغة، تدير اللغة بنفسك
+- `--content <layout>`: كيف تصرّح عن المحتوى:
+  - `multilingual`: `{fileName}.content.{ts,json}` بجانب المكوّن، كل اللغات في ملف واحد (يضبط `compiler.output`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` بجانب المكوّن (يضبط `compiler.output` و`dictionary.locale`)
+  - `centralized`: كتالوج `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف الإضافة `syncJSON` / `syncPO`)
+  - `namespaces`: كتالوجات `/locales/{locale}/{namespace}.{json,po}` (يضيف الإضافة `syncJSON` / `syncPO`)
+- `--content-format <format>`: مع `--content`. `ts` أو `json` لـ `multilingual` / `per-locale`، و`json` أو `po` لـ `centralized` / `namespaces`. الافتراضي هو الأول.
+- `--message-format <format>`: مع `--content centralized` أو `namespaces` بصيغة JSON. صيغة الرسائل في الكتالوجات: `icu` (الافتراضي)، `i18next`، `vue-i18n` أو `intlayer`.
+- `--no-gitignore`: عدم إضافة `.intlayer` إلى `.gitignore`.
+- `--no-framework-setup`: تثبيت الحزم فقط.
+- `--no-eslint`: عدم تفعيل قواعد lint الخاصة بـ Intlayer.
+- `--no-prettier`: عدم إضافة إضافة Prettier الخاصة بـ Intlayer.
+- `--no-github-actions`: مع `--interactive`، عدم إنشاء workflows الخاصة بـ GitHub Actions أبدًا، حتى لو كانت محددة.
+
+## الضبط خطوة بخطوة
+
+لكل خطوة في قائمة `--interactive` أمر فرعي خاص بها. لا تطرح هذه الأوامر أي سؤال عند تمرير قيمها كـ flags، لذا يمكنك تشغيلها من وكيل ذكاء اصطناعي أو مهمة CI.
+
+| الأمر                                                                           | ما يعدّه                                                                                |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | يثبّت حزم Intlayer الناقصة ويحدّث القديمة                                                |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | ملف الإعداد، TypeScript، `.gitignore` و[إعداد إطار العمل](#ما-يغيره-init-في-المشروع)    |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | يثبّت SDK مزوّد الذكاء الاصطناعي، ويعرض نماذجه ويحفظ مفتاح API في `.env`                  |
+| `intlayer init github-actions`                                                 | workflows الخاصة بـ GitHub Actions `fill` و`test`                                      |
+| `intlayer init vscode-extension`                                               | يوصي بإضافة Intlayer في `.vscode/extensions.json`                                      |
+| `intlayer init lsp`                                                            | خادم اللغة الخاص بـ Intlayer في `.vscode/settings.json`                                |
+| `intlayer init eslint`                                                         | قواعد lint الخاصة بـ Intlayer (ESLint / oxlint)، إذا كان المشروع يستخدم linter بالفعل  |
+| `intlayer init prettier`                                                       | إضافة Prettier الخاصة بـ Intlayer، إذا كان المشروع ينسّق الكود باستخدام Prettier بالفعل |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | توثيق Intlayer على شكل skills لوكلاء الذكاء الاصطناعي                                    |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | خادم MCP الخاص بـ Intlayer                                                             |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | يفتح صفحة إضافة المتصفح الخاصة بـ Intlayer في المتجر                                   |
+| `intlayer init cms`                                                            | يسجّل دخولك إلى Intlayer CMS عبر المتصفح ويحفظ بيانات الاعتماد في `.env`                 |
+| `intlayer init repository`                                                     | يربط مستودع git الخاص بك بمشروع CMS ويضبط إعدادات الـ build، عبر المتصفح               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | تطبيق سطح المكتب أو stack مستضاف ذاتيًا                                                 |
 
 ### من وكيل ذكاء اصطناعي أو مهمة CI
 
-لا تملك صدفة وكيل الذكاء الاصطناعي طرفية، لذا لا يمكن الإجابة عن أي سؤال. استخدم الأمر الافتراضي، ثم الأوامر الفرعية التي تحتاجها:
+لا يملك shell وكيل الذكاء الاصطناعي طرفية، لذا لا يمكنه الإجابة عن الأسئلة. استخدم الأمر الافتراضي، ثم الأوامر الفرعية التي تحتاجها:
 
 ```bash
 npx intlayer init
@@ -119,115 +178,75 @@ npx intlayer init skills --platform Claude
 npx intlayer init mcp --platform Claude --transport stdio
 ```
 
-دون طرفية:
+بدون طرفية:
 
-- يثبّت `init skills` المهارات المناسبة لمكدّسك ما لم يُحدَّد `--skills` (مثل `--skills Usage Content React`).
-- يستخدم `init skills` و`init mcp` منصة الذكاء الاصطناعي المكتشفة (Claude Code، Cursor، VS Code، Windsurf، …) ما لم يُحدَّد `--platform`، ويفشلان مع قائمة المنصات إذا لم تُكتشف أي منصة.
-- يستخدم `init mcp` النقل `stdio` ما لم يُحدَّد `--transport`.
-- يتطلب `init infra` الخيار `--mode`، ويكتفي `init extension` بطباعة روابط المتجر ما لم يُحدَّد `--browser`.
+- يثبّت `init skills` الـ skills المناسبة للـ stack لديك، ما لم يُحدَّد `--skills` (مثل `--skills Usage Content React`).
+- يستخدم `init skills` و`init mcp` منصة الذكاء الاصطناعي المكتشفة (Claude Code، Cursor، VS Code، Windsurf، …)، ما لم يُحدَّد `--platform`، ويفشلان مع قائمة المنصات إذا لم تُكتشف أي منصة.
+- يستخدم `init mcp` النقل `stdio`، ما لم يُحدَّد `--transport`.
+- يتطلب `init infra` الخيار `--mode`، ولا يعرض `init extension` سوى روابط المتاجر، ما لم يُحدَّد `--browser`.
 
-يُعَدّ خادم MCP دائمًا داخل المشروع (بالنسبة إلى Claude Code، في `.mcp.json`).
+يُضبط خادم MCP دائمًا داخل المشروع (لـ Claude Code، في `.mcp.json`).
 
-## أمثلة:
+## أمثلة
 
-### التهيئة الأساسية:
+```bash
+# إضافة اللغة كبادئة لكل رابط
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# ملف .content.ts واحد لكل مكوّن، يحتوي على كل اللغات
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# كتالوجات JSON مركزية مكتوبة بصيغة i18next
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# حزمة داخل monorepo
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-يؤدي هذا إلى تهيئة Intlayer في الدليل الحالي ، مع اكتشاف جذر المشروع تلقائيًا.
-
-### التهيئة مع جذر مشروع مخصص:
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./my-project
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./my-project
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./my-project
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./my-project
-```
-
-يؤدي هذا إلى تهيئة Intlayer في الدليل المحدد.
-
-### التهيئة دون تحديث .gitignore:
-
-```bash packageManager="npm"
+# ترك .gitignore كما هو
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
-```
-
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
-
-سيؤدي هذا إلى إعداد جميع ملفات التكوين ولكنه لن يعدل ملف `.gitignore` الخاص بك.
-
-### إعداد البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية):
+### إعداد البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
 
 ```bash
 npx intlayer init infra
 ```
 
-يقوم بتنزيل وتشغيل أداة التثبيت المستضافة (`https://intlayer.org/install.sh`، أو `install.ps1` على Windows)، والتي تسألك عن كيفية تشغيل Intlayer:
+ينزّل المثبّت المستضاف ويشغّله (`https://intlayer.org/install.sh`، أو `install.ps1` على Windows)، ويسألك كيف تريد تشغيل Intlayer:
 
-- **تطبيق سطح المكتب** - يقوم بتثبيت لوحة التحكم الأصلية على جهازك، المتصلة بـ Intlayer Cloud.
-- **Docker الكل في واحد** - لوحة التحكم + API + MongoDB + Redis + MinIO في حاوية واحدة.
-- **Docker Compose** - حاوية واحدة لكل خدمة، للاستضافة الذاتية القابلة للتوسع.
+- **تطبيق سطح المكتب**: يثبّت لوحة التحكم الأصلية على جهازك، متصلة بـ Intlayer Cloud.
+- **Docker الكل في واحد**: لوحة التحكم + API + MongoDB + Redis + MinIO في حاوية واحدة.
+- **Docker Compose**: حاوية لكل خدمة، لاستضافة ذاتية قابلة للتوسّع.
 
-تخطي القائمة باستخدام `--mode`:
+تخطَّ القائمة باستخدام `--mode`:
 
 ```bash
 npx intlayer init infra --mode compose
 ```
 
-يتم تقديم نفس الخطوة بواسطة `npx intlayer init --interactive`. راجع [مرجع `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/infra.md) لمعرفة إعدادات أداة التثبيت، و[دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) لمعرفة ما يقوم كل وضع بإعداده.
+راجع [مرجع `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/infra.md) لإعدادات المثبّت، و[دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) لمعرفة ما يعدّه كل وضع.
 
-- [مرجع `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/infra.md)
-- [دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
+## مثال على المخرجات
 
-## مثال على المخرجات:
+في مشروع Vite + React:
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## ملاحظات:
+## ملاحظات
 
-- الأمر متكرر (idempotent) - يمكنك تشغيله بأمان عدة مرات. سيتم تخطي الخطوات المكونة بالفعل.
-- إذا كان ملف التكوين موجودًا بالفعل ، فلن يتم استبداله.
-- يتم تخطي تكوينات TypeScript بدون مصفوفة `include` (على سبيل المثال ، تكوينات نمط الحل مع المراجع).
-- سيتوقف الأمر مع خطأ إذا لم يتم العثور على `package.json` في جذر المشروع.
+- الأمر idempotent: يمكنك إعادة تشغيله بأمان، فهو يتخطى ما تم إعداده بالفعل.
+- لا يُستبدل ملف إعداد موجود أبدًا.
+- تُتخطّى ملفات `tsconfig.json` التي لا تحتوي على مصفوفة `include` (إعدادات من نوع solution مع references).
+- ينتهي الأمر بخطأ إذا لم يُعثر على `package.json` في جذر المشروع.

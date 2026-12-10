@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Vue i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в Astro з островами Vue: перекладені компоненти, локалізовані маршрути та hreflang, типізований контент за компонентами."
@@ -119,9 +119,9 @@ Intlayer оптимізовано для ідеальної роботи з Astr
 Перегляньте [шаблон додатка](https://github.com/aymericzip/intlayer-astro-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Встановіть залежності">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть необхідні пакети за допомогою бажаного менеджера пакетів:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає інтеграцію `intlayer()` до `astro.config.mjs`
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer vue vue-intlayer @astrojs/vue
@@ -175,7 +194,7 @@ bun add intlayer astro-intlayer vue vue-intlayer @astrojs/vue
   Офіційна інтеграція Astro, яка дозволяє використовувати Vue component islands.
 
 </Step>
-<Step number={2} title="Налаштуйте свій проект">
+<Step number={3} title="Налаштуйте свій проект">
 
 ### Архітектура
 
@@ -227,7 +246,7 @@ export default config;
 - [документації з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Step>
-<Step number={3} title="Інтегруйте Intlayer у вашу конфігурацію Astro">
+<Step number={4} title="Інтегруйте Intlayer у вашу конфігурацію Astro">
 
 Додайте плагін `intlayer` до вашої конфігурації Astro та інтеграцію Vue.
 
@@ -249,7 +268,7 @@ export default defineConfig({
 > Інтеграція `vue()` дозволяє використовувати Vue component islands за допомогою `client:only="vue"`.
 
 </Step>
-<Step number={4} title="Декларуйте свій вміст">
+<Step number={5} title="Декларуйте свій вміст">
 
 Створюйте та керуйте своїми деклараціями вмісту для зберігання перекладів:
 
@@ -278,7 +297,7 @@ export default appContent;
 - [документацію з декларації вмісту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Використання вмісту в Astro">
+<Step number={6} title="Використання вмісту в Astro">
 
 Використовуйте ваші словники у файлах `.astro` за допомогою хуків, що експортуються `astro-intlayer`. Вони мають такі ж сигнатури, як і `react-intlayer`: `useIntlayer("key")` повертає вміст словника, а `useLocale()` поточну локаль, без необхідності передавати аргументи.
 
@@ -366,7 +385,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` або `no-prefix`:** Каталоги мов не потрібні. Мова керується за допомогою параметрів запиту або cookie.
 
 </Step>
-<Step number={6} title="Створення компонента Vue Island">
+<Step number={7} title="Створення компонента Vue Island">
 
 Створіть компонент island, який обгортає ваш додаток Vue і приймає мову, визначену сервером. Ви повинні викликати `installIntlayer`, щоб зареєструвати плагін Intlayer в екземплярі Vue перед використанням будь-яких composables.
 
@@ -426,16 +445,16 @@ const { title } = useIntlayer("app");
 > Проп `locale` передається зі сторінки Astro (визначення на стороні сервера) і використовується для ініціалізації `installIntlayer`, встановлюючи початкову мову для всіх composables всередині дерева.
 
 </Step>
-<Step number={7} title="Додавання перемикача мов">
+<Step number={8} title="Додавання перемикача мов">
 
-Функціональність перемикання мов інтегрована безпосередньо в шаблон Vue island (див. крок 6 вище). Він використовує composable `useLocale` з `vue-intlayer` і переходить за локалізованою URL-адресою, коли користувач обирає нову мову:
+Функціональність перемикання мов інтегрована безпосередньо в шаблон Vue island (див. крок 7 вище). Він використовує composable `useLocale` з `vue-intlayer` і переходить за локалізованою URL-адресою, коли користувач обирає нову мову:
 
 ```vue fileName="src/components/vue/VueIsland.vue"
 <script setup lang="ts">
 import { useLocale } from "vue-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-// Припустимо таку ж логіку props/setup додатка з кроку 6...
+// Припустимо таку ж логіку props/setup додатка з кроку 7...
 
 const {
   locale: currentLocale,
@@ -475,7 +494,7 @@ const {
 > Використання `onLocaleChange` для перенаправлення через `window.location.href` гарантує відвідування нової URL-адреси з мовним префіксом. Це дозволяє middleware Intlayer встановити cookie мови та запам'ятати вибір користувача для майбутніх візитів.
 
 </Step>
-<Step number={8} title="Sitemap та Robots.txt">
+<Step number={9} title="Sitemap та Robots.txt">
 
 Intlayer пропонує інструменти для динамічного створення локалізованої карти сайту та файлу robots.txt.
 
@@ -536,7 +555,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={1} title="Витягніть вміст ваших компонентів" isOptional={true}>
+<Step number={10} title="Витягніть вміст ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
@@ -726,7 +745,7 @@ Intlayer використовує розширення модулів (module au
 </Question>
 <Question title="Чи потрібно переносити вміст ключ за ключем?">
 
-Ні. Запустіть `npx intlayer extract`, і Intlayer прочитає ваші файли, витягне призначені для користувача рядки і створить файл `.content` поруч із кожним компонентом, завдяки чому ви переглядаєте diff замість копіювання рядків у каталог вручну. Крок 15 цього посібника пояснює це.
+Ні. Запустіть `npx intlayer extract`, і Intlayer прочитає ваші файли, витягне призначені для користувача рядки і створить файл `.content` поруч із кожним компонентом, завдяки чому ви переглядаєте diff замість копіювання рядків у каталог вручну. Крок 10 цього посібника пояснює це.
 
 Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання: сканує код під час кожної зміни, генерує словники та синхронізує їх із HMR.
 
@@ -750,7 +769,7 @@ Intlayer використовує розширення модулів (module au
 </Question>
 <Question title="Чи потрібна мені окрема бібліотека i18n всередині мого острова Vue?">
 
-Ні. Пакет `vue-intlayer` читає ті самі словники, що й Astro, тому встановлювати `vue-i18n` поруч не потрібно. Крок 6 показує, як компонент острова отримує локаль безпосередньо зі сторінки.
+Ні. Пакет `vue-intlayer` читає ті самі словники, що й Astro, тому встановлювати `vue-i18n` поруч не потрібно. Крок 7 показує, як компонент острова отримує локаль безпосередньо зі сторінки.
 
 </Question>
 <Question title="Як острів дізнається, якою мовою була відрендерена сторінка?">
@@ -765,14 +784,14 @@ Intlayer використовує розширення модулів (module au
 </Question>
 <Question title="Як налаштувати локалізовану маршрутизацію та перемикач мов?">
 
-Кроки 6 та 7 цього посібника описують це. `routing.mode` визначає, чи отримує основна мова префікс (`"prefix-no-default"`), чи всі мови (`"prefix-all"`), чи мова не залежить від шляху (`"no-prefix"`). `getLocalizedUrl` перетворює поточний шлях на цільову мову, зберігаючи відвідувача на тій самій сторінці. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
+Перемикач мов описано в кроці 8. `routing.mode` визначає, чи отримує основна мова префікс (`"prefix-no-default"`), чи всі мови (`"prefix-all"`), чи мова не залежить від шляху (`"no-prefix"`). `getLocalizedUrl` перетворює поточний шлях на цільову мову, зберігаючи відвідувача на тій самій сторінці. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Question>
 <Question title="Як створити локалізовану карту сайту та теги hreflang?">
 
-Крок 8 описує налаштування `sitemap.xml` та `robots.txt`. Функція `getMultilingualUrls` створює альтернативні адреси для кожної оголошеної мови, включно з `x-default`, для правильного індексування пошуковими системами.
+Крок 9 описує налаштування `sitemap.xml` та `robots.txt`. Функція `getMultilingualUrls` створює альтернативні адреси для кожної оголошеної мови, включно з `x-default`, для правильного індексування пошуковими системами.
 
 </Question>
 <Question title="Як автоматично перекласти сайт за допомогою AI?">

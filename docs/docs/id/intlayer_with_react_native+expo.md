@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n Expo + React Native: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di Expo dan React Native: konten bertipe per komponen, deteksi bahasa perangkat, pengalih bahasa, dan bundling Metro."
@@ -119,11 +119,9 @@ Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Instal Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-react-native-template) di GitHub.
-
-Dari proyek React Native Anda, instal paket berikut:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Contohnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin Metro dari Intlayer ke `metro.config.js`, dan membuat file tersebut jika perlu
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   Integrasi React Native yang menyediakan context providers dan React hooks yang akan Anda gunakan untuk mendapatkan dan mengganti locale, polyfill React Native, serta plugin Metro untuk mengintegrasikan Intlayer dengan bundler React Native. Paket ini mengekspor ulang semua hal dari `react-intlayer`, sehingga Anda hanya memerlukan satu paket ini dalam aplikasi React Native.
 
 </Step>
-<Step number={2} title="Buat Konfigurasi Intlayer">
+<Step number={3} title="Buat Konfigurasi Intlayer">
 
 ### Arsitektur
 
@@ -228,7 +245,7 @@ Dalam konfigurasi ini, Anda dapat:
 - Lihat [dokumentasi konfigurasi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
 
 </Step>
-<Step number={3} title="Tambahkan plugin Metro">
+<Step number={4} title="Tambahkan plugin Metro">
 
 Metro adalah bundler untuk React Native. Ini adalah bundler default untuk proyek React Native yang dibuat dengan perintah `react-native init`. Untuk menggunakan Intlayer dengan Metro, Anda perlu menambahkan plugin ke file `metro.config.js` Anda:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > Catatan: `configMetroIntlayerSync` tidak memungkinkan untuk membangun kamus intlayer saat server mulai
 
 </Step>
-<Step number={4} title="Tambahkan provider Intlayer">
+<Step number={5} title="Tambahkan provider Intlayer">
 
 Untuk menjaga sinkronisasi bahasa pengguna di seluruh aplikasi Anda, Anda perlu membungkus komponen root Anda dengan komponen `IntlayerProvider` dari `react-native-intlayer`.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Deklarasikan Konten Anda">
+<Step number={6} title="Deklarasikan Konten Anda">
 
 Buat file **deklarasi konten** di mana saja dalam proyek Anda (biasanya di dalam `src/`), menggunakan salah satu format ekstensi yang didukung Intlayer:
 
@@ -352,7 +369,7 @@ export default homeScreenContent;
 - [dokumentasi konten Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Gunakan Intlayer di Komponen Anda">
+<Step number={7} title="Gunakan Intlayer di Komponen Anda">
 
 Gunakan hook `useIntlayer` di komponen anak untuk mendapatkan konten yang sudah dilokalisasi.
 
@@ -407,7 +424,7 @@ export default HomeScreen;
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
 </Step>
-<Step number={7} title="Ubah Locale Aplikasi" isOptional={true}>
+<Step number={8} title="Ubah Locale Aplikasi" isOptional={true}>
 
 Untuk mengganti locale dari dalam komponen Anda, Anda dapat menggunakan metode `setLocale` dari hook `useLocale`:
 
@@ -610,7 +627,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer bekerja dengan Expo dan bundler Metro?">
 
-Ya. Langkah 3 menambahkan plugin Metro; saat disimpan, tipe diperbarui seketika untuk mendukung Fast Refresh.
+Ya. Langkah 4 menambahkan plugin Metro; saat disimpan, tipe diperbarui seketika untuk mendukung Fast Refresh.
 
 </Question>
 <Question title="Bagaimana cara mendeteksi bahasa perangkat?">
@@ -620,7 +637,7 @@ Baca melalui `expo-localization` dan teruskan ke provider Intlayer sebagai local
 </Question>
 <Question title="Bagaimana cara mengubah bahasa aplikasi saat runtime?">
 
-Langkah 7 membahas hal ini. Hook `useLocale` menyediakan locale aktif, daftar bahasa, dan setter; komponen me-render ulang tanpa restart aplikasi.
+Langkah 8 membahas hal ini. Hook `useLocale` menyediakan locale aktif, daftar bahasa, dan setter; komponen me-render ulang tanpa restart aplikasi.
 
 </Question>
 <Question title="Bagaimana cara mendukung bahasa dari kanan ke kiri seperti Arab atau Ibrani?">

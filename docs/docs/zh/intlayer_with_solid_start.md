@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - 翻译你的应用的完整指南"
 description: "在 SolidStart 中配置 Intlayer：服务端渲染的语言路由、响应式翻译内容、hreflang 和多语言站点地图。"
@@ -125,9 +125,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 ## 在 SolidStart 应用程序中设置 Intlayer 的分步指南
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的软件包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测你的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -182,7 +201,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > 这里 `vite-intlayer` 是一个服务端关注点，不仅是构建时的关注点：它提供了 SolidStart 的 Nitro 服务器运行的请求句柄。将其保留在 `dependencies` 中是安全的默认设置，仅当你要部署包含 Nitro 内联句柄的构建后的 `.output` 目录时，才可以将其移动到 `devDependencies`。
 
 </Step>
-<Step number={2} title="配置你的项目">
+<Step number={3} title="配置你的项目">
 
 创建一个配置文件来配置应用程序的语言：
 
@@ -220,7 +239,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在 Vite 配置中集成 Intlayer">
+<Step number={4} title="在 Vite 配置中集成 Intlayer">
 
 将 Intlayer 插件添加到你的配置中：
 
@@ -247,7 +266,7 @@ SolidStart 运行在 [Nitro](https://nitro.build) 上，并且 `intlayer()` 将�
 - 语言 cookie 会在响应中写回。
 
 </Step>
-<Step number={4} title="声明你的内容">
+<Step number={5} title="声明你的内容">
 
 创建并管理你的内容声明以存储翻译：
 
@@ -322,7 +341,7 @@ export default homeContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="添加本地化路由">
+<Step number={6} title="添加本地化路由">
 
 本步骤的目标是赋予每种语言自己的 URL，这也是搜索引擎进行索引的内容。
 
@@ -365,7 +384,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > 如果你使用 `'prefix-all'` 路由模式，请首选 `[locale]`（必需），如果是 `'no-prefix'` 或 `'search-params'`，则完全放弃该段。
 
 </Step>
-<Step number={6} title="为你的应用程序提供语言 locale">
+<Step number={7} title="为你的应用程序提供语言 locale">
 
 URL 是语言 locale 的唯一真理来源：中间件已经将请求重定向到其本地化路径，因此在根布局中读取路径可使服务端渲染与客户端水化（hydration）保持一致，并使每次客户端导航都自动更新语言 locale。
 
@@ -415,7 +434,7 @@ export default function App() {
 > `IntlayerProvider` 会对其 `locale` prop 作出响应，因此在 JSX 中传递访问器调用 `locale()` 就足够了，Solid 会将其编译为一个 getter，当 URL 改变时整个树都会以新语言重新渲染。
 
 </Step>
-<Step number={7} title="在服务端设置 HTML 的 lang 和 dir 属性">
+<Step number={8} title="在服务端设置 HTML 的 lang 和 dir 属性">
 
 `<html>` 元素由 `entry-server.tsx` 在 `Router` 之外渲染。改为从请求 URL 读取语言 locale：
 
@@ -460,7 +479,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="在页面中使用 Intlayer">
+<Step number={9} title="在页面中使用 Intlayer">
 
 在整个应用程序中访问你的内容字典：
 
@@ -543,7 +562,7 @@ export default function Counter() {
 `plural()` 通过针对当前语言的 `Intl.PluralRules` 选择类别，因此拥有两种以上复数形式的语言无需任何额外代码即可工作。
 
 </Step>
-<Step number={9} title="创建本地化链接组件">
+<Step number={10} title="创建本地化链接组件">
 
 创建自定义 `Link` 组件，它会自动向内部 URL 添加当前语言的前缀：
 
@@ -587,7 +606,7 @@ export const Nav: Component = () => {
 现在只需编写一次 `href="/about"`，即可根据活动语言生成 `/about`、`/fr/about` 或 `/es/about`，页面中的任何位置都无需手动添加前缀。
 
 </Step>
-<Step number={10} title="创建语言切换器组件">
+<Step number={11} title="创建语言切换器组件">
 
 将切换器渲染为**真实的 `<a>` 锚点**而非 `<select>`：当前页面的每种语言都会变为可爬取的链接，并且可以在新标签页中打开，这是仅依靠 JavaScript 的控件无法提供的。
 
@@ -659,7 +678,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="生成规范 canonical 和 hreflang 链接" isOptional={true}>
+<Step number={12} title="生成规范 canonical 和 hreflang 链接" isOptional={true}>
 
 `hreflang` 注释告知搜索引擎 `/about`、`/fr/about` 和 `/es/about` 是不同语言下的同一个页面。`getMultilingualUrls` 根据你的路由模式从规范（无语言段）路径中导出它们，因此无需硬编码任何内容：
 
@@ -728,7 +747,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="处理未找到 (404) 页面" isOptional={true}>
+<Step number={13} title="处理未找到 (404) 页面" isOptional={true}>
 
 处于 `src/routes` 根目录的通配符路由（splat route）可以捕获语言段未匹配到的所有路径，包括被 `matchFilters` 拒绝的无效语言前缀。由于语言仍通过根布局来自 URL，因此 404 页面将以访问者的语言显示：
 
@@ -759,7 +778,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | 法语下的 `404` (`Page introuvable`) |
 
 </Step>
-<Step number={13} title="生成多语言 sitemap 站点地图" isOptional={true}>
+<Step number={14} title="生成多语言 sitemap 站点地图" isOptional={true}>
 
 Intlayer 的 sitemap 生成器将每个路径扩展为每个语言对应一个条目，并在它们之间连接 `xhtml:link` 备用链接，因此路由只需列出规范的、无语言前缀的路径。
 
@@ -829,7 +848,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="在服务端函数中检索语言 locale" isOptional={true}>
+<Step number={15} title="在服务端函数中检索语言 locale" isOptional={true}>
 
 你可能希望在服务端函数或 API 路由内部访问当前语言 locale。
 
@@ -872,7 +891,7 @@ export default function Page() {
 > 此处不要仅依赖 `getLocale`：仅当访问者主动切换语言时才会写入语言 cookie，因此首次访问 `/fr/...` 将会被解析为默认语言。
 
 </Step>
-<Step number={15} title="提取组件的内容" isOptional={true}>
+<Step number={16} title="提取组件的内容" isOptional={true}>
 
 如果你有一个现有的代码库，转换数千个文件可能会非常耗时。
 
@@ -939,7 +958,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> 之后，将生成的页面内容文件移出 `src/routes`，原因如步骤 5 所述。
+> 之后，将生成的页面内容文件移出 `src/routes`，原因如步骤 6 所述。
 
  </Tab>
  <Tab value='Babel 编译器'>
@@ -995,7 +1014,7 @@ bun run build # 或 bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="配置 TypeScript">
+<Step number={17} title="配置 TypeScript">
 
 Intlayer 使用模块增强 (module augmentation) 来获得 TypeScript 的优势并增强你的代码库。
 
@@ -1046,7 +1065,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                    | `404` 法语                      |
 | `GET /sitemap.xml`                       | `200`，多语言 XML sitemap       |
 
-在 `vite dev` 下渲染页面的行行为相同。除非你自己将句柄注册为中间件，否则三个重定向行仅适用于构建后的服务器，参见步骤 3。
+在 `vite dev` 下渲染页面的行行为相同。除非你自己将句柄注册为中间件，否则三个重定向行仅适用于构建后的服务器，参见步骤 4。
 
 > 请在 Node (`vite dev`) 上运行开发服务器，而不是在 Bun (`bun --bun vite dev`) 上：SolidStart 的 SSR 目前在 Bun 运行时下会失败并显示 `Expected a Response object, but received 'NodeResponse'`。这与 Intlayer 无关，它在纯模板上也会复现，并且只影响开发服务器，不影响 `vite build`。
 
@@ -1145,7 +1164,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 15 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 16 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -1169,7 +1188,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="Intlayer 是否支持 Solid Start 服务端渲染 (SSR)？">
 
-是的。第 6 步在服务端为应用提供语言环境，第 7 步在服务端设置 `lang` 和 `dir` 属性，因此首次 HTML 响应就已经包含正确的语言，这正是爬虫与社交预览机器人读取的内容。
+是的。第 7 步在服务端为应用提供语言环境，第 8 步在服务端设置 `lang` 和 `dir` 属性，因此首次 HTML 响应就已经包含正确的语言，这正是爬虫与社交预览机器人读取的内容。
 
 </Question>
 <Question title="更改语言环境是否会重新渲染整个应用？">
@@ -1179,12 +1198,12 @@ node .output/server/index.mjs
 </Question>
 <Question title="如何添加规范链接 (canonical) 和 hreflang 链接？">
 
-第 11 步对此进行了介绍。`getMultilingualUrls` 会为每个声明的语言环境构建备用链接（包括 `x-default`），第 13 步将相同的数据提供给多语言站点地图，使页面的每个语言版本都能相互链接。
+第 12 步对此进行了介绍。`getMultilingualUrls` 会为每个声明的语言环境构建备用链接（包括 `x-default`），第 14 步将相同的数据提供给多语言站点地图，使页面的每个语言版本都能相互链接。
 
 </Question>
 <Question title="如何在本地化路由上处理 404 页面？">
 
-第 12 步对此进行了介绍。`validatePrefix` 可以指示 URL 中的语言环境段是否为已声明的语言环境，从而让 `/xx/about` 返回真正的 404，而不是被当作路径处理并被搜索引擎索引为重复页面。
+第 13 步对此进行了介绍。`validatePrefix` 可以指示 URL 中的语言环境段是否为已声明的语言环境，从而让 `/xx/about` 返回真正的 404，而不是被当作路径处理并被搜索引擎索引为重复页面。
 
 </Question>
 <Question title="我必须在 URL 中包含语言环境吗？">
@@ -1196,7 +1215,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="如何在服务端函数 (server function) 中获取语言环境？">
 
-第 14 步对此进行了介绍。为请求解析出的语言环境可在服务端函数内部直接获取，因此在服务端获取的数据可以直接在同一步骤中进行本地化，无需在客户端二次翻译。
+第 15 步对此进行了介绍。为请求解析出的语言环境可在服务端函数内部直接获取，因此在服务端获取的数据可以直接在同一步骤中进行本地化，无需在客户端二次翻译。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

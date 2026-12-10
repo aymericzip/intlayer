@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Svelte i18n - 翻译你的应用的完整指南"
 description: "在使用 Svelte 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
@@ -122,9 +122,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 在 GitHub 上查看[应用程序模板](https://github.com/aymericzip/intlayer-astro-template)。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用您喜欢的包管理器安装所需的软件包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 集成添加到 `astro.config.mjs`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
@@ -178,7 +197,7 @@ bun add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
   官方 Astro 集成，允许使用 Svelte 组件岛 (islands)。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
@@ -229,7 +248,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在 Astro 配置中集成 Intlayer">
+<Step number={4} title="在 Astro 配置中集成 Intlayer">
 
 将 intlayer 插件和 Svelte 集成添加到您的 Astro 配置中。
 
@@ -251,7 +270,7 @@ export default defineConfig({
 > `svelte()` 集成允许通过 `client:only="svelte"` 使用 Svelte 组件岛。
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建并管理您的内容声明以存储翻译：
 
@@ -280,7 +299,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在 Astro 中使用内容">
+<Step number={6} title="在 Astro 中使用内容">
 
 使用 `astro-intlayer` 导出的 Hook在 `.astro` 文件中使用你的字典。它们与 `react-intlayer` 具有相同的签名：`useIntlayer("key")` 返回字典内容，`useLocale()` 返回当前语言环境，无需传递参数。
 
@@ -376,7 +395,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` 或 `no-prefix`**：不需要语言文件夹名。语言通过查询参数或 Cookie 处理。
 
 </Step>
-<Step number={6} title="创建 Svelte 岛组件">
+<Step number={7} title="创建 Svelte 岛组件">
 
 创建一个包装 Svelte 应用程序的岛组件。在访问 Store 之前，您必须使用服务端检测到的语言调用 `setupIntlayer`。
 
@@ -423,7 +442,7 @@ const { title } = useIntlayer("app");
 > `locale` 属性从 Astro 页面（服务端检测）传递并用于初始化 `setupIntlayer`，这决定了树中所有 Store 的初始语言。
 
 </Step>
-<Step number={7} title="添加语言切换器">
+<Step number={8} title="添加语言切换器">
 
 语言切换功能直接内置在 Svelte 岛（参见上面的第六步）。它使用来自 `svelte-intlayer` 的 `useLocale` Store，并在用户选择新语言时导航到本地化 URL：
 
@@ -468,7 +487,7 @@ const { title } = useIntlayer("app");
 > 使用 `onLocaleChange` 通过 `window.location.href` 重定向，确保访问了新的语言 URL，允许 Intlayer 中间件设置语言 Cookie 并记住用户在未来访问时的首选语言。
 
 </Step>
-<Step number={8} title="站点地图和 Robots.txt">
+<Step number={9} title="站点地图和 Robots.txt">
 
 Intlayer 提供了实用工具来动态创建您的本地化站点地图和 robots.txt 文件。
 
@@ -529,7 +548,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="提取组件中的内容（可选）" isOptional={true}>
+<Step number={10} title="提取组件中的内容（可选）" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 
@@ -719,7 +738,7 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 15 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 10 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -743,7 +762,7 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="我是否需要在 Svelte 孤岛内单独安装 i18n 库？">
 
-不需要。`svelte-intlayer` 读取与 Astro 侧相同的字典，因此您无需在孤岛中安装 `svelte-i18n`。第 6 步展示了孤岛组件直接从页面接收活动语言环境，而无需在浏览器中重新检测。
+不需要。`svelte-intlayer` 读取与 Astro 侧相同的字典，因此您无需在孤岛中安装 `svelte-i18n`。第 7 步展示了孤岛组件直接从页面接收活动语言环境，而无需在浏览器中重新检测。
 
 </Question>
 <Question title="孤岛如何知道页面正在渲染哪种语言？">
@@ -758,14 +777,14 @@ Astro 页面将语言环境作为 prop 向下传递，孤岛中的 Intlayer Prov
 </Question>
 <Question title="如何设置支持语言环境的路由和语言切换器？">
 
-第 7 步介绍了切换器。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"` 或 `"search-params"`，而 `routing.domains` 可将语言环境映射到其独立域名。`getLocalizedUrl` 会重写当前路径，使切换语言时读者保留在同一页面。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+第 8 步介绍了切换器。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"` 或 `"search-params"`，而 `routing.domains` 可将语言环境映射到其独立域名。`getLocalizedUrl` 会重写当前路径，使切换语言时读者保留在同一页面。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何生成本地化站点地图和 hreflang 标签？">
 
-第 8 步涵盖了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建备用链接（包括 `x-default`），搜索引擎以此为不同受众提供对应语言版本。
+第 9 步涵盖了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建备用链接（包括 `x-default`），搜索引擎以此为不同受众提供对应语言版本。
 
 </Question>
 <Question title="如何使用 AI 自动翻译站点？">

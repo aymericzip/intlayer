@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "الانتقال من i18next إلى Intlayer"
 description: "انقل تطبيق JavaScript أو TypeScript من i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/i18next حتى لا يتعطل شيء."
@@ -94,9 +94,9 @@ Intlayer أيضاً هو الحل ذو **التطوير الأكثر نشاطا�
 الخطوات التالية هي الحد الأدنى المطلوب لتشغيل تطبيق `i18next` الموجود على Intlayer بدون تغيير الكود.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت حزم Intlayer الأساسية ومحول التوافق:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> العلم `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكي.
+يكتشف الأمر `i18next` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-> سيكتشف هذا الأمر بيئتك وسيثبت الحزم المطلوبة. على سبيل المثال:
+- يثبّت Intlayer والمحول `@intlayer/i18next` وإضافة `syncJSON`
+- ينقل `i18next` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- يضيف `i18nextVitePlugin` إلى `vite.config.ts`
+- لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
+
+مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة لإنهاء الترحيل السريع.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+قم بتثبيت حزم Intlayer الأساسية ومحول التوافق:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > يمكنك الاحتفاظ بـ `i18next` مثبتاً، يستخدم محول التوافق كـ `devDependency` / `peerDependency` لأنواع TypeScript.
 
 </Step>
-<Step number={2} title="تكوين Intlayer">
+<Step number={3} title="تكوين Intlayer">
 
 ينشئ أمر `intlayer init` ملف `intlayer.config.ts` بدء. حدثّه ليطابق البيئات المحلية الموجودة لديك وأشر إلى مكوّن `syncJSON` في ملفات الرسائل الخاصة بك:
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** يعيّن بيئة محلية إلى مسار ملف JSON الخاص بها. **`location`** يخبر مراقب Intlayer أي مجلد للبحث عن التغييرات. يضمن الخيار `format: 'i18next'` أن الملاصقات مثل `{{name}}` يتم تحليلها بشكل صحيح.
 
 </Step>
-<Step number={3} title="تحديث أسماء Bundler المستعارة (اختياري)">
+<Step number={4} title="تحديث أسماء Bundler المستعارة (اختياري)">
 
 إذا كنت تستخدم bundler (Vite, Webpack, esbuild)، يمكنك حقن اسم مستعار للملف حتى يتم حل `import ... from 'i18next'` تلقائياً إلى `@intlayer/i18next`. يزيل الحاجة لتغيير الاستيرادات يدويياً في قاعدة الكود الخاصة بك.
 
@@ -202,7 +221,7 @@ export default defineConfig({
 الخطوات أدناه اختيارية ويمكن إنجازها بشكل تدريجي. تفتح مجموعة ميزات Intlayer الكاملة: محرر مرئي، CMS، ملفات محتوى مكتوبة، ترجمة مدفوعة بالذكاء الاصطناعي، والمزيد.
 
 <Steps>
-<Step number={4} title="إعادة تسمية الاستيراد الصريحة (اختياري)" isOptional={true}>
+<Step number={5} title="إعادة تسمية الاستيراد الصريحة (اختياري)" isOptional={true}>
 
 إذا كنت تفضل جعل التبعية صريحة في ملفات المصدر الخاصة بك، أو إذا لم تكن تستخدم مكوّن bundler لتحويل الاستيرادات، يمكنك إعادة تسمية الاستيرادات يدويياً:
 
@@ -215,7 +234,7 @@ export default defineConfig({
 هذه **بدائل drop-in**، لا تغييرات في توقيعات الدالة أو الحجج أو أنواع الإرجاع مطلوبة.
 
 </Step>
-<Step number={5} title="تفعيل أتمتة الترجمة المدفوعة بالذكاء الاصطناعي" isOptional={true}>
+<Step number={6} title="تفعيل أتمتة الترجمة المدفوعة بالذكاء الاصطناعي" isOptional={true}>
 
 بمجرد توصيل Intlayer، استخدم CLI الخاص به لملء الترجمات المفقودة تلقائياً:
 
@@ -282,9 +301,9 @@ export default config;
 
 بمجرد وضع محول التوافق، يمكن إزالة نموذج `i18next` التالي:
 
-| الملف / النمط                      | لماذا لم تعد هناك حاجة                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| استدعاءات `i18next.init()`         | يهيّئ Intlayer كل شيء تلقائياً؛ لا توجد خطوة تحميل runtime.                                                         |
+| الملف / النمط                      | لماذا لم تعد هناك حاجة                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| استدعاءات `i18next.init()`         | يهيّئ Intlayer كل شيء تلقائياً؛ لا توجد خطوة تحميل runtime.                                                          |
 | `i18next.use(...)`                 | لا يستخدم Intlayer مكوّنات i18next أو backends أو كاشفات اللغات.                                                    |
 | حزم اللغات JSON (`locales/*.json`) | تُحتاج حزم JSON فقط إذا كنت تستخدم مكوّن `syncJSON` بعد. بمجرد الترحيل إلى ملفات `.content.ts` يمكنك حذف مجلد JSON. |
 

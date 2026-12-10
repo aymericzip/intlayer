@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 10
 title: "Astro i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Astro: локализованные маршруты, переведённые страницы .astro и острова, теги hreflang и многоязычная карта сайта."
@@ -121,9 +121,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 Посмотреть [Шаблон приложения](https://github.com/aymericzip/intlayer-astro-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью вашего менеджера пакетов:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +141,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` необязателен. Используйте `intlayer-cli init`, если вы AI-агент.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда обнаружит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет интеграцию `intlayer()` в `astro.config.mjs`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer
@@ -168,7 +187,7 @@ bun add intlayer astro-intlayer
   Включает плагин интеграции Astro для интеграции Intlayer с [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), middleware, разрешающее локаль каждого запроса в `Astro.locals.intlayer`, и хуки `useIntlayer` / `useDictionary` / `useLocale`. Тот же путь импорта разрешается в серверную реализацию во фронтматтере `.astro` и в клиентскую (на базе `vanilla-intlayer`) в блоках `<script>`.
 
 </Step>
-<Step number={2} title="Настройка вашего проекта">
+<Step number={3} title="Настройка вашего проекта">
 
 ### Архитектура
 
@@ -218,7 +237,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в конфигурацию Astro">
+<Step number={4} title="Интеграция Intlayer в конфигурацию Astro">
 
 Добавьте плагин intlayer в вашу конфигурацию.
 
@@ -237,7 +256,7 @@ export default defineConfig({
 > Плагин интеграции `intlayer()` используется для интеграции Intlayer с Astro. Он обеспечивает сборку файлов объявления контента и отслеживает их изменения в режиме разработки. Он определяет переменные окружения Intlayer внутри приложения Astro. Кроме того, он предоставляет псевдонимы (aliases) для оптимизации производительности.
 
 </Step>
-<Step number={4} title="Объявление контента">
+<Step number={5} title="Объявление контента">
 
 Создавайте и управляйте объявлениями контента для хранения переводов:
 
@@ -267,7 +286,7 @@ export default appContent;
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Использование контента в Astro">
+<Step number={6} title="Использование контента в Astro">
 
 Используйте ваши словари в файлах `.astro` с помощью хуков, экспортируемых `astro-intlayer`. Они имеют те же сигнатуры, что и `react-intlayer`: `useIntlayer("key")` возвращает содержимое словаря, а `useLocale()` текущую локаль, без необходимости передавать аргументы.
 
@@ -345,7 +364,7 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` также предоставляет доступ к `locale`, `defaultLocale` и `availableLocales` в ваших собственных middleware и эндпоинтах. Передайте локаль или селектор вторым аргументом (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), чтобы переопределить локаль запроса для одного вызова.
 
 </Step>
-<Step number={6} title="Локализованная маршрутизация">
+<Step number={7} title="Локализованная маршрутизация">
 
 Создайте динамический сегмент маршрута для обслуживания локализованных страниц, например `src/pages/[locale]/index.astro`:
 
@@ -363,7 +382,7 @@ const { title } = getIntlayer('app');
 Интеграция Astro добавляет middleware Vite во время разработки, которое помогает с маршрутизацией, учитывающей язык, и определениями окружения. Вы по-прежнему можете создавать ссылки между языками, используя собственную логику или вспомогательные функции, такие как `getLocalizedUrl` из `intlayer`.
 
 </Step>
-<Step number={7} title="Добавление переключателя языков">
+<Step number={8} title="Добавление переключателя языков">
 
 Чтобы пользователи могли переключаться между языками, вы можете создать компонент `LocaleSwitcher`. Этот компонент должен отображать список всех поддерживаемых языков и ссылаться на ту же страницу на каждом языке.
 
@@ -444,7 +463,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
 > `astro-intlayer` разрешается в серверные хуки во фронтматтере (считывая `Astro.locals`) и в клиентские хуки `vanilla-intlayer` в блоках `<script>` и островах (islands), с теми же именами и структурой данных. `setLocale` и `onChange` действуют только на клиенте, вызовите `installIntlayer()` один раз для инициализации клиентского хранилища. `astro-intlayer/client` экспортирует клиентскую точку входа явно.
 
 </Step>
-<Step number={8} title="Sitemap и Robots.txt">
+<Step number={9} title="Sitemap и Robots.txt">
 
 Intlayer предоставляет утилиты для динамического создания локализованных карт сайта и файлов robots.txt.
 
@@ -505,7 +524,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="Продолжайте использовать ваш любимый фреймворк">
+<Step number={10} title="Продолжайте использовать ваш любимый фреймворк">
 
 Продолжайте использовать ваш любимый фреймворк для создания вашего приложения.
 
@@ -517,7 +536,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Intlayer с Lit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_astro_lit.md)
 </Step>
 
-<Step number={15} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={11} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -708,7 +727,7 @@ Astro поставляется с опцией `i18n` на уровне марш
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 15 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 11 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -746,12 +765,12 @@ Astro поставляется с опцией `i18n` на уровне марш
 </Question>
 <Question title="Как настроить локализованную маршрутизацию и переключатель локали?">
 
-Шаг 6 и шаг 7 этого руководства охватывают это. `routing.mode` управляет тем, имеет ли локаль по умолчанию префикс (`"prefix-no-default"`), имеют ли его все локали (`"prefix-all"`), или же локаль живёт вне пути (`"no-prefix"` или `"search-params"`). `getLocalizedUrl` переписывает текущий путь на целевой язык, поэтому переключатель оставляет читателя на той же странице.
+Шаг 7 и шаг 8 этого руководства охватывают это. `routing.mode` управляет тем, имеет ли локаль по умолчанию префикс (`"prefix-no-default"`), имеют ли его все локали (`"prefix-all"`), или же локаль живёт вне пути (`"no-prefix"` или `"search-params"`). `getLocalizedUrl` переписывает текущий путь на целевой язык, поэтому переключатель оставляет читателя на той же странице.
 
 </Question>
 <Question title="Как сгенерировать локализованную карту сайта и теги hreflang?">
 
-Шаг 8 охватывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативы для каждой объявленной локали, включая `x-default`, что и используют поисковые системы для обслуживания правильной языковой версии страницы.
+Шаг 9 охватывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативы для каждой объявленной локали, включая `x-default`, что и используют поисковые системы для обслуживания правильной языковой версии страницы.
 
 </Question>
 <Question title="Как автоматически перевести сайт Astro с помощью ИИ?">

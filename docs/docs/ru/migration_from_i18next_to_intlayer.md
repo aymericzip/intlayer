@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Миграция с i18next на Intlayer"
 description: "Пошагово перенесите приложение на JavaScript или TypeScript с i18next на Intlayer, начав с адаптера @intlayer/i18next, чтобы ничего не сломать."
@@ -94,9 +94,9 @@ Intlayer также является **наиболее активно разв�
 Следующие шаги это минимум, необходимый для запуска вашего существующего приложения `i18next` с использованием Intlayer без внесения изменений в бизнес-логику кода.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите основные пакеты Intlayer и адаптер совместимости:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она находит `i18next` и подключает Intlayer за ней, не меняя ваши компоненты:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает Intlayer, адаптер `@intlayer/i18next` и плагин `syncJSON`
+- переносит `i18next` в `devDependencies`, так как адаптер занимает её место в бандле
+- создаёт `intlayer.config.ts` с плагином `syncJSON`, указывающим на ваши существующие файлы сообщений
+- добавляет `i18nextVitePlugin` в `vite.config.ts`
+- не трогает ваши маршруты, провайдеры и layouts
+
+С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы, чтобы завершить быструю миграцию.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите основные пакеты Intlayer и адаптер совместимости:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > Вы можете смело оставить установленным `i18next`, адаптер совместимости использует его как `devDependency` / `peerDependency` для типов TypeScript.
 
 </Step>
-<Step number={2} title="Настройка Intlayer">
+<Step number={3} title="Настройка Intlayer">
 
 Команда `intlayer init` создает файл `intlayer.config.ts`. Обновите его, указав ваши текущие локали, и настройте плагин `syncJSON` на ваши файлы переводов (messages):
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** сопоставляет локаль с путем к файлу JSON. **`location`** сообщает вотчеру (watcher) Intlayer, за какой папкой следить на предмет изменений. Опция `format: 'i18next'` гарантирует, что плейсхолдеры вроде `{{name}}` будут обработаны правильно.
 
 </Step>
-<Step number={3} title="Обновление алиасов сборщика (опционально)">
+<Step number={4} title="Обновление алиасов сборщика (опционально)">
 
 Если вы используете сборщик (Vite, Webpack, esbuild), вы можете внедрить алиас модуля, чтобы `import ... from 'i18next'` автоматически разрешался в `@intlayer/i18next`. Это избавит от необходимости изменять пути импорта вручную по всей кодовой базе.
 
@@ -199,7 +218,7 @@ export default defineConfig({
 Следующие шаги необязательны и могут выполняться постепенно. Они открывают доступ ко всему набору функций Intlayer: визуальному редактору, CMS, строго типизированным файлам контента, ИИ-автоматизации переводов и многому другому.
 
 <Steps>
-<Step number={4} title="Явное переименование импортов (Опционально)" isOptional={true}>
+<Step number={5} title="Явное переименование импортов (Опционально)" isOptional={true}>
 
 Если вы предпочитаете сделать зависимость явной в исходных файлах или не используете плагин сборщика для подмены (aliasing) импортов, вы можете переименовать пути импорта вручную:
 
@@ -212,7 +231,7 @@ export default defineConfig({
 Это **прямая замена**, никаких изменений в сигнатурах вызовов, аргументах или возвращаемых типах не требуется.
 
 </Step>
-<Step number={5} title="Включение ИИ-автоматизации перевода" isOptional={true}>
+<Step number={6} title="Включение ИИ-автоматизации перевода" isOptional={true}>
 
 Когда Intlayer настроен, вы можете использовать CLI для автоматического заполнения недостающих переводов:
 

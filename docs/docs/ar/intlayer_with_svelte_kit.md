@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "تدويل SvelteKit - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في SvelteKit: توجيه اللغات عبر hooks، ومحتوى مترجم في دوال load والمكوّنات، وhreflang وخريطة موقع."
@@ -161,9 +161,9 @@ author: aymericzip
 ```
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف الإضافة `intlayer()` إلى `vite.config.ts`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: إضافة Vite لدمج إعلانات المحتوى مع عملية البناء.
 
 </Step>
-<Step number={2} title="تكوين مشروعك">
+<Step number={3} title="تكوين مشروعك">
 
 قم بإنشاء ملف تكوين في جذر مشروعك:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Vite الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Vite الخاص بك">
 
 قم بتحديث ملف `vite.config.ts` الخاص بك ليشمل إضافة Intlayer. تتولى هذه الإضافة تحويل ملفات المحتوى الخاصة بك.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="إعلان المحتوى الخاص بك">
+<Step number={5} title="إعلان المحتوى الخاص بك">
 
 قم بإنشاء ملفات إعلان المحتوى في أي مكان داخل مجلد `src` الخاص بك (مثلًا، `src/lib/content` أو بجانب مكوناتك). تقوم هذه الملفات بتعريف المحتوى القابل للترجمة لتطبيقك باستخدام دالة `t()` لكل لغة.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="استخدام Intlayer في مكوناتك">
+<Step number={6} title="استخدام Intlayer في مكوناتك">
 
 الآن يمكنك استخدام دالة `useIntlayer` في أي مكون Svelte. تُرجع مخزنًا تفاعليًا يتم تحديثه تلقائيًا عند تغيير اللغة. ستحترم الدالة تلقائيًا اللغة الحالية (أثناء SSR والتنقل على جانب العميل).
 
@@ -275,7 +294,7 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" تتوافق مع المفتاح المُعرف في الخطوة 4
+  // "hero-section" تتوافق مع المفتاح المُعرف في الخطوة 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="إعداد التوجيه" isOptional={true}>
+<Step number={7} title="إعداد التوجيه" isOptional={true}>
 
 توضح الخطوات التالية كيفية إعداد التوجيه بناءً على اللغة في SvelteKit. يتيح هذا لعناوين URL الخاصة بك أن تتضمن بادئة اللغة (مثل `/en/about`، `/fr/about`) لتحسين تحسين محركات البحث وتجربة المستخدم.
 
@@ -316,7 +335,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="التعامل مع اكتشاف اللغة على جانب الخادم">
+<Step number={8} title="التعامل مع اكتشاف اللغة على جانب الخادم">
 
 في SvelteKit، يحتاج الخادم إلى معرفة لغة المستخدم لعرض المحتوى الصحيح أثناء العرض من جانب الخادم (SSR). نستخدم `hooks.server.ts` لاكتشاف اللغة من عنوان URL أو ملفات تعريف الارتباط.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="الروابط الدولية" isOptional={true}>
+<Step number={9} title="الروابط الدولية" isOptional={true}>
 
 من أجل تحسين محركات البحث (SEO)، يُنصح بإضافة بادئة اللغة إلى مساراتك (على سبيل المثال، `/en/about`، `/fr/about`). يقوم هذا المكون تلقائيًا بإضافة بادئة اللغة الحالية لأي رابط.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // ينتقل إلى /en/about أو /fr/about حسب الل
 ```
 
 </Step>
-<Step number={9} title="مبدل اللغة" isOptional={true}>
+<Step number={10} title="مبدل اللغة" isOptional={true}>
 
 للسماح للمستخدمين بتغيير اللغة، قم بتحديث عنوان URL.
 
@@ -632,7 +651,7 @@ goto(localizedPath); // ينتقل إلى /en/about أو /fr/about حسب الل
 ```
 
 </Step>
-<Step number={10} title="إضافة وكيل خلفي" isOptional={true}>
+<Step number={11} title="إضافة وكيل خلفي" isOptional={true}>
 
 لإضافة وكيل خلفي إلى تطبيق SvelteKit الخاص بك، يمكنك استخدام دالة `intlayerProxy` المقدمة من إضافة `vite-intlayer`. ستقوم هذه الإضافة بالكشف تلقائيًا عن أفضل لغة للمستخدم بناءً على عنوان URL، والكوكيز، وتفضيلات لغة المتصفح.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="إعداد محرر / نظام إدارة محتوى intlayer" isOptional={true}>
+<Step number={12} title="إعداد محرر / نظام إدارة محتوى intlayer" isOptional={true}>
 
 لإعداد محرر intlayer، يجب عليك اتباع [توثيق محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md).
 
@@ -691,7 +710,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={13} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك قاعدة بيانات كود موجودة، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
 
@@ -888,19 +907,19 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يعمل Intlayer مع العرض من جانب الخادم والعرض المسبق في SvelteKit؟">
 
-نعم. تغطي الخطوة 7 اكتشاف اللغة من جانب الخادم في `hooks.server.ts`، بحيث يتم إرسال أول كود HTML إلى العميل مترجمًا بالكامل بالفعل.
+نعم. تغطي الخطوة 8 اكتشاف اللغة من جانب الخادم في `hooks.server.ts`، بحيث يتم إرسال أول كود HTML إلى العميل مترجمًا بالكامل بالفعل.
 
 </Question>
 <Question title="كيف أقوم بإعداد المسارات والروابط المترجمة؟">
 
-توضح الخطوتان 6 و 8 ذلك. مقطع اللغة في شجرة المسارات إلى جانب `getLocalizedUrl` للروابط يحافظان على التنقل ضمن اللغة النشطة، بينما يحدد `routing.mode` ما إذا كانت اللغة الافتراضية تحمل بادئة أم لا. راجع [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+توضح الخطوتان 7 و 9 ذلك. مقطع اللغة في شجرة المسارات إلى جانب `getLocalizedUrl` للروابط يحافظان على التنقل ضمن اللغة النشطة، بينما يحدد `routing.mode` ما إذا كانت اللغة الافتراضية تحمل بادئة أم لا. راجع [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Question>
 <Question title="كيف أنشئ مبدل لغة في Svelte؟">
 
-توضح الخطوة 9 المكون. يوفر `useLocale` اللغة النشطة وقائمة اللغات ودالة التعيين للتبديل مع حفظ التفضيل.
+توضح الخطوة 10 المكون. يوفر `useLocale` اللغة النشطة وقائمة اللغات ودالة التعيين للتبديل مع حفظ التفضيل.
 
 </Question>
 <Question title="كيف أترجم تطبيق SvelteKit تلقائياً باستخدام الذكاء الاصطناعي؟">

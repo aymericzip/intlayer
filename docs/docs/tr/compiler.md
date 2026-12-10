@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive` ile derleyici kurulum ipucu düzeltildi"
   - version: 9.9.7
     date: 2026-12-02
     changes: "`description` varsayılan olarak çıkarılır, `extractAttributes`, `extractComponentProps` ve `cache` eklendi, dil değişiminden sonra modül düzeyindeki dizeler belgelendi"
@@ -85,7 +88,7 @@ Alternatif olarak, içeriğiniz üzerinde tam kontrolü korurken i18n süreciniz
 
 ## Kullanım
 
-> Derleyiciyi bağlamanın en hızlı yolu etkileşimli kurulumdur: `npx intlayer init --interactive` komutunu çalıştırın ve **Compiler** seçeneğini seçin. Next.js ve Vite üzerinde, `compiler.enabled` ayarlandığında ve bir `compiler.output` yolu yapılandırıldığında otomatik olarak etkinleşir.
+> Derleyiciyi bağlamanın en hızlı yolu `npx intlayer init --interactive` komutudur: içeriğinizi nasıl tanımladığınızı sorduğunda `.content` dosyalı bir düzen (çok dilli veya locale başına) seçin, `compiler.output` ayarını sizin için yapar. [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın. Next.js ve Vite'ta derleyici, `compiler.enabled` ayarlanıp bir `compiler.output` yolu yapılandırıldığında otomatik olarak etkinleşir.
 
 <Tabs>
  <Tab value='vite'>

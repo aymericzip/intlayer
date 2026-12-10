@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "מעבר מ-react-intl ‏(FormatJS) ל-Intlayer"
 description: "העבירו אפליקציית React מ-react-intl ל-Intlayer שלב אחר שלב. ‏useIntl, ‏FormattedMessage וכל קומפוננטות ה-Formatted* ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/react-intl."
@@ -71,7 +71,9 @@ Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/in
 ## מעבר מהיר
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
+
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את `react-intl` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-הפקודה מזהה את הסביבה שלכם ומתקינה את ה-packages הנדרשים, לדוגמה:
+- מתקינה את Intlayer, את המתאם `@intlayer/react-intl` ואת הפלאגין `syncJSON`
+- מעבירה את `react-intl` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- מוסיפה את `reactIntlVitePlugin` ל-`vite.config.ts`
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > השאירו את `react-intl` מותקן: הוא מספק את טיפוסי TypeScript.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 כוונו את התוסף `syncJSON` אל קובצי ההודעות הקיימים. הקטלוגים של react-intl הם maps שטוחים של מזהים עם נקודות:
 
@@ -150,7 +171,7 @@ export default config;
 > המקטע הראשון של כל מזהה (`home`) הופך למילון של Intlayer, כך שכל עמוד טוען רק את המילונים שהוא משתמש בהם. כש-Intlayer כותבת תרגומים בחזרה, הקובץ שומר על המבנה השטוח שלו.
 
 </Step>
-<Step number={3} title="הוספת תוסף ה-Vite">
+<Step number={4} title="הוספת תוסף ה-Vite">
 
 `reactIntlVitePlugin()` מריץ את ה-build של Intlayer ויוצר alias מ-`react-intl` אל `@intlayer/react-intl`, בלי שינוי בקובצי המקור.
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> משתמשים ב-bundler אחר? שנו את שם ה-imports ל-`@intlayer/react-intl` (ראו שלב 5) והשתמשו בתוסף Intlayer של ה-bundler שלכם, למשל `withIntlayer` מתוך `next-intlayer` עבור Next.js.
+> משתמשים ב-bundler אחר? שנו את שם ה-imports ל-`@intlayer/react-intl` (ראו שלב 6) והשתמשו בתוסף Intlayer של ה-bundler שלכם, למשל `withIntlayer` מתוך `next-intlayer` עבור Next.js.
 
 </Step>
-<Step number={4} title="הפסקת העברת הודעות ל-IntlProvider">
+<Step number={5} title="הפסקת העברת הודעות ל-IntlProvider">
 
 `IntlProvider` ממשיך לעבוד, אבל ההודעות נטענות כעת על ידי Intlayer. הסירו את ה-prop ‏`messages` ואת ה-import של הקטלוג:
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## מעבר מלא
 
 <Steps>
-<Step number={5} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
+<Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
 
 תוסף ה-Vite כבר מטפל ב-aliases. כדי להפוך את התלות למפורשת:
 
@@ -220,7 +241,7 @@ export const Home = () => {
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
+<Step number={7} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
 
 קומפוננטות חדשות יכולות להשתמש בתוכן נייטיב של Intlayer לצד קריאות react-intl קיימות:
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="הפעלת תרגום מבוסס AI" isOptional={true}>
+<Step number={8} title="הפעלת תרגום מבוסס AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

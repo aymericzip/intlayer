@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-06-25
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n w Expo + React Native: pełny przewodnik"
 description: "Konfiguracja Intlayer w Expo i React Native: typowana treść per komponent, wykrywanie języka urządzenia, przełącznik języka i bundling przez Metro."
@@ -119,11 +119,9 @@ Zamiast ładować ogromne pliki JSON na swoje strony, ładuj tylko niezbędną t
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Zainstaluj zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zobacz [Szablon aplikacji](https://github.com/aymericzip/intlayer-react-native-template) w GitHub.
-
-Z projektu React Native zainstaluj następujące pakiety:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- dodaje plugin Metro od Intlayer do `metro.config.js`, w razie potrzeby tworząc ten plik
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   Integracja z React Native, która dostarcza dostawców kontekstu oraz hooki React do pobierania i przełączania lokalizacji, polyfille dla React Native oraz wtyczkę Metro do integracji Intlayer z bundlerem React Native. Reeksportuje wszystko z `react-intlayer`, więc w aplikacji React Native potrzebny jest tylko ten jeden pakiet.
 
 </Step>
-<Step number={2} title="Utwórz konfigurację Intlayer">
+<Step number={3} title="Utwórz konfigurację Intlayer">
 
 ### Architektura
 
@@ -228,7 +245,7 @@ W ramach tej konfiguracji możesz:
 - Zobacz [dokumentację konfiguracji Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md) po więcej informacji.
 
 </Step>
-<Step number={3} title="Dodaj wtyczkę Metro">
+<Step number={4} title="Dodaj wtyczkę Metro">
 
 Metro to bundler dla React Native. Jest to domyślny bundler dla projektów React Native tworzonych za pomocą polecenia `react-native init`. Aby używać Intlayer z Metro, musisz dodać wtyczkę do pliku `metro.config.js`:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > Uwaga: `configMetroIntlayerSync` nie pozwala na budowanie słowników intlayer podczas uruchamiania serwera
 
 </Step>
-<Step number={4} title="Dodaj dostawcę Intlayer">
+<Step number={5} title="Dodaj dostawcę Intlayer">
 
 Aby utrzymać synchronizację języka użytkownika w całej aplikacji, musisz opakować swój komponent root w komponent `IntlayerProvider` z `react-native-intlayer`.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Zadeklaruj swoją zawartość">
+<Step number={6} title="Zadeklaruj swoją zawartość">
 
 Utwórz pliki **deklaracji zawartości** w dowolnym miejscu w swoim projekcie (zwykle w katalogu `src/`), używając dowolnego z formatów rozszerzeń obsługiwanych przez Intlayer:
 
@@ -352,7 +369,7 @@ export default homeScreenContent;
 - [dokumentacji Intlayer dotyczącej zawartości](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Użyj Intlayer w swoich komponentach">
+<Step number={7} title="Użyj Intlayer w swoich komponentach">
 
 Użyj hooka `useIntlayer` w komponentach potomnych, aby uzyskać zlokalizowaną zawartość.
 
@@ -407,7 +424,7 @@ export default HomeScreen;
 - [poleceniem extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
 
 </Step>
-<Step number={7} title="Zmiana lokalizacji aplikacji" isOptional={true}>
+<Step number={8} title="Zmiana lokalizacji aplikacji" isOptional={true}>
 
 Aby zmienić lokalizację z poziomu komponentów, możesz użyć metody `setLocale` hooka `useLocale`:
 
@@ -610,7 +627,7 @@ Pięć narzędzi, wszystkie opcjonalne:
 </Question>
 <Question title="Czy Intlayer współpracuje z Expo i bundlerem Metro?">
 
-Tak. Krok 3 dodaje wtyczkę Metro, która kompiluje Twoje pliki `.content.ts` i regeneruje typy przy zapisie, dzięki czemu Fast Refresh działa natychmiastowo.
+Tak. Krok 4 dodaje wtyczkę Metro, która kompiluje Twoje pliki `.content.ts` i regeneruje typy przy zapisie, dzięki czemu Fast Refresh działa natychmiastowo.
 
 </Question>
 <Question title="Jak wykryć język urządzenia?">
@@ -620,7 +637,7 @@ Odczytaj go za pomocą `expo-localization` i przekaż do providera Intlayer jako
 </Question>
 <Question title="Jak zmienić język aplikacji w czasie jej działania?">
 
-Krok 7 to opisuje. Hook `useLocale` udostępnia aktywny język, zadeklarowane lokalizacje oraz funkcję zmieniającą, a komponenty odczytujące treść aktualizują się natychmiast bez restartowania aplikacji.
+Krok 8 to opisuje. Hook `useLocale` udostępnia aktywny język, zadeklarowane lokalizacje oraz funkcję zmieniającą, a komponenty odczytujące treść aktualizują się natychmiast bez restartowania aplikacji.
 
 </Question>
 <Question title="Jak obsługiwać języki od prawej do lewej, takie jak arabski lub hebrajski?">

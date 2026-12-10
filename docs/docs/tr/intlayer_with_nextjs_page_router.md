@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js Pages Router i18n: eksiksiz çeviri rehberi"
 description: "Next.js Pages Router'da Intlayer kurulumu: getStaticPaths ile yerelleştirilmiş rotalar, çevrilmiş sayfalar ve bileşenler, hreflang ve sitemap."
@@ -128,9 +128,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 ## Sayfa Yönlendirici Kullanarak Next.js Uygulamasında Intlayer Kurulumu Adım Adım Kılavuzu
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Kurma">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Tercih ettiğiniz paket yöneticisini kullanarak gerekli paketleri kurun:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -148,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `next.config.ts` dosyasını `withIntlayer()` ile sarar
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -177,7 +196,7 @@ bun add intlayer next-intlayer
   Intlayer'ı Next.js ile entegre eden paket. Next.js için bağlam sağlayıcıları ve kancalar sağlar. Ayrıca, Intlayer'ı [Webpack](https://webpack.js.org/) veya [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) ile entegre etmek için Next.js eklentisini içerir, ayrıca kullanıcının tercih ettiği yerel ayarı algılamak, çerezleri yönetmek ve URL yönlendirmesini işlemek için middleware içerir.
 
 </Step>
-<Step number={2} title="Projenizi Yapılandırma">
+<Step number={3} title="Projenizi Yapılandırma">
 
 Uygulamanızın desteklediği dilleri tanımlamak için bir yapılandırma dosyası oluşturun:
 
@@ -204,7 +223,7 @@ export default config;
 - [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Next.js Yapılandırmasında Intlayer'ı Entegre Etme">
+<Step number={4} title="Next.js Yapılandırmasında Intlayer'ı Entegre Etme">
 
 Next.js kurulumunuzu Intlayer ile uyumlu hale getirin:
 
@@ -231,7 +250,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="Yerel Algılama için Middleware Kurulumu">
+<Step number={5} title="Yerel Algılama için Middleware Kurulumu">
 
 Kullanıcının tercih ettiği yerel ayarı otomatik olarak algılamak ve işlemek için middleware kurun:
 
@@ -251,7 +270,7 @@ export const config = {
 > Eşleştirici parametresini uygulamanızın rotalarına uyacak şekilde uyarlayın. Daha fazla detay için [Next.js dokümantasyonunda eşleştiriciyi yapılandırma](https://nextjs.org/docs/app/building-your-application/routing/middleware) bölümüne bakın.
 
 </Step>
-<Step number={5} title="Dinamik Yerel Rotalar Tanımlama">
+<Step number={6} title="Dinamik Yerel Rotalar Tanımlama">
 
 Kullanıcının yerel ayarına göre yerelleştirilmiş içerik sunmak için dinamik yönlendirmeyi uygulayın.
 
@@ -385,7 +404,7 @@ Kullanıcının yerel ayarına göre yerelleştirilmiş içerik sunmak için din
 > `getStaticPaths` ve `getStaticProps`, Next.js Sayfa Yönlendirici'de uygulamanızın tüm yerel ayarlar için gerekli sayfaları önceden oluşturmasını sağlar. Bu yaklaşım, çalışma zamanı hesaplamasını azaltır ve iyileştirilmiş bir kullanıcı deneyimi sağlar. Daha fazla detay için Next.js'in [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) ve [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props) dokümantasyonuna bakın.
 
 </Step>
-<Step number={6} title="İçeriğinizi Bildirin">
+<Step number={7} title="İçeriğinizi Bildirin">
 
 Çevirileri depolamak için içerik bildirimlerinizi oluşturun ve yönetin.
 
@@ -441,7 +460,7 @@ export default homeContent;
 - [içerik bildirim kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Kodunuzda İçeriği Kullanın">
+<Step number={8} title="Kodunuzda İçeriği Kullanın">
 
 Çevirilmiş içerik görüntülemek için uygulamanız boyunca içerik sözlüklerinize erişin.
 
@@ -499,7 +518,7 @@ export const ComponentExample: FC = () => {
 - [useIntlayer Hook Documentation | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="Meta verilerinizin uluslararasılaştırılması" isOptional={true}>
+<Step number={9} title="Meta verilerinizin uluslararasılaştırılması" isOptional={true}>
 
 Sayfanızın başlığı gibi meta verilerinizi uluslararasılaştırmak istiyorsanız, Next.js Sayfa Yönlendirici tarafından sağlanan `getStaticProps` fonksiyonunu kullanabilirsiniz. İçinde, meta verilerinizi çevirmek için `getIntlayer` fonksiyonundan içeriği alabilirsiniz.
 
@@ -634,7 +653,7 @@ export default HomePage;
 > Meta veri optimizasyonu hakkında daha fazla bilgi edinmek için resmi [Next.js dokümantasyonuna](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata) bakın.
 
 </Step>
-<Step number={9} title="İçeriğinizin dilini değiştirme" isOptional={true}>
+<Step number={10} title="İçeriğinizin dilini değiştirme" isOptional={true}>
 
 Next.js'te içeriğinizin dilini değiştirmek için, kullanıcıları uygun yerelleştirilmiş sayfaya yönlendirmek için `Link` bileşenini kullanmak önerilen yoldur. `Link` bileşeni, sayfa ön yüklemesini etkinleştirir, bu da tam sayfa yeniden yüklemeden kaçınmaya yardımcı olur.
 
@@ -726,7 +745,7 @@ return (
 - [`getHTMLTextDir` kancası](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="Yerelleştirilmiş Bağlantı Bileşeni Oluşturma" isOptional={true}>
+<Step number={11} title="Yerelleştirilmiş Bağlantı Bileşeni Oluşturma" isOptional={true}>
 
 Uygulamanızın navigasyonunun mevcut yerel ayarı saygı göstermesini sağlamak için, özel bir `Link` bileşeni oluşturabilirsiniz. Bu bileşen, dahili URL'leri otomatik olarak mevcut dille önekler, böylece örneğin Fransızca konuşan bir kullanıcı "Hakkında" sayfasına bir bağlantıya tıkladığında, `/fr/hakkinda` yerine `/hakkinda`ya yönlendirilir.
 
@@ -796,7 +815,7 @@ Link.displayName = "Link";
 Bu `Link` bileşenini uygulamanız boyunca entegre ederek, tutarlı ve dil bilincine sahip bir kullanıcı deneyimi sürdürürsünüzken aynı zamanda gelişmiş SEO ve kullanılabilirlikten de yararlanırsınız.
 
 </Step>
-<Step number={11} title="bundle boyutunuzu Optimize Edin" isOptional={true}>
+<Step number={12} title="bundle boyutunuzu Optimize Edin" isOptional={true}>
 
 `next-intlayer` kullanırken, sözlükler varsayılan olarak her sayfa için pakete dahil edilir. bundle boyutunu optimize etmek için, Intlayer isteğe bağlı bir SWC eklentisi sağlar ki bu, `useIntlayer` çağrılarını akıllıca makrolar kullanarak değiştirir. Bu, sözlüklerin sadece onları gerçekten kullanan sayfalar için paketlere dahil edilmesini sağlar.
 
@@ -967,17 +986,17 @@ Burada hiçbir şey sizi geçişe zorlamaz. Intlayer her ikisini de destekler ve
 </Question>
 <Question title="Next.js'in yerleşik i18n seçeneği Pages Router ile hala çalışır mı?">
 
-Evet ve App Router'dan temel farkı da budur; App Router'da bu seçenek geçerli değildir. Size yerel ayar önekleri ve `Accept-Language` algılaması sağlar ancak hiçbir mesaj katmanı sunmaz; yani yönlendirmeyi çözer ve çeviriyi bir kütüphaneye bırakır. Onu koruyabilir ya da `routing.mode` ve 4. adımdaki middleware aracılığıyla yönlendirmeyi de Intlayer'a bırakabilirsiniz.
+Evet ve App Router'dan temel farkı da budur; App Router'da bu seçenek geçerli değildir. Size yerel ayar önekleri ve `Accept-Language` algılaması sağlar ancak hiçbir mesaj katmanı sunmaz; yani yönlendirmeyi çözer ve çeviriyi bir kütüphaneye bırakır. Onu koruyabilir ya da `routing.mode` ve 5. adımdaki middleware aracılığıyla yönlendirmeyi de Intlayer'a bırakabilirsiniz.
 
 </Question>
 <Question title="SEO için hreflang etiketlerini ve yerelleştirilmiş meta verileri nasıl eklerim?">
 
-Bunu 8. adım kapsar. Alternatifleri `x-default` girdisi dahil `getMultilingualUrls` ile oluşturun ve arama motorlarının doğru dil sürümünü sunması için her sayfada `next/head` üzerinden ekleyin.
+Bunu 9. adım kapsar. Alternatifleri `x-default` girdisi dahil `getMultilingualUrls` ile oluşturun ve arama motorlarının doğru dil sürümünü sunması için her sayfada `next/head` üzerinden ekleyin.
 
 </Question>
 <Question title="Yerelleştirilmiş bir Link bileşeni nasıl oluşturulur?">
 
-10. adım bunu gösterir. Bileşen Next.js `Link` bileşenini sarar ve href değerini `getLocalizedUrl` üzerinden geçirir; böylece `/about` olarak yazılan dahili bir bağlantı, yerel ayarı her kullanım yerinde tekrarlamanıza gerek kalmadan Fransız bir ziyaretçi için `/fr/about` olur.
+11. adım bunu gösterir. Bileşen Next.js `Link` bileşenini sarar ve href değerini `getLocalizedUrl` üzerinden geçirir; böylece `/about` olarak yazılan dahili bir bağlantı, yerel ayarı her kullanım yerinde tekrarlamanıza gerek kalmadan Fransız bir ziyaretçi için `/fr/about` olur.
 
 </Question>
 <Question title="Uygulamayı AI ile otomatik olarak nasıl çevirebilirim?">

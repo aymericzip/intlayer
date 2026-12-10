@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrate to Intlayer from i18next, next-intl, react-intl, Lingui, vue-i18n and more"
 description: "Move an existing app to Intlayer without rewriting translation calls. Compat adapters keep the API of i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n and ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Describe what `intlayer init` sets up"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ You get typed keys, per-page dictionary loading, AI translation through the [CLI
 
 ## Quick start
 
-Whatever your library, the first step is the same. `intlayer init` detects your current i18n library and installs the matching adapter:
+Whatever your library, the first step is the same. `intlayer init` detects your current i18n library, installs the matching adapter and sync plugin, creates `intlayer.config.ts` pointing at your existing message files and adds the adapter plugin to your bundler config. Your components, routes and providers stay as they are:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Then follow the migration guide of your library above.
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+Then follow the migration guide of your library above to review the result. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
 
 ## Starting from scratch?
 

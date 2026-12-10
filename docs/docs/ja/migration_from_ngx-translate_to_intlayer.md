@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "ngx-translate から Intlayer への移行"
 description: "Angular アプリを ngx-translate から Intlayer へ段階的に移行します。compat adapter @intlayer/ngx-translate により、translate パイプ、translate ディレクティブ、TranslateService はそのまま動作します。"
@@ -69,7 +69,9 @@ Intlayer はセルフホスト可能な **[ビジュアルエディター](https
 ## クイック移行
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
+
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグは任意です。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`@ngx-translate/core` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-このコマンドは環境を検出し、必要な package をインストールします。例:
+- Intlayer、`@intlayer/ngx-translate` アダプタ、`syncJSON` プラグインをインストールする
+- `@ngx-translate/core` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認してから、ステップ 4 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > `@ngx-translate/core` はインストールしたままにしてください。TypeScript の型を提供します。`@ngx-translate/http-loader` は削除できます。
 
 </Step>
-<Step number={2} title="Intlayer の設定">
+<Step number={3} title="Intlayer の設定">
 
 `syncJSON` プラグインを既存の翻訳ファイルに向けます。namespace ごとに 1 ファイル（`src/i18n/en/home.json`）の場合、各ファイルが 1 つの辞書になります。
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/assets/i18n/en.json`）でネストしたキーを使っている場合は、代わりに `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
 
 </Step>
-<Step number={3} title="esbuild プラグインを追加する">
+<Step number={4} title="esbuild プラグインを追加する">
 
 Angular CLI は `@angular-builders/custom-esbuild` を通じて esbuild プラグインを受け付けます。プラグインファイルを作成します。
 
@@ -177,7 +197,7 @@ export default [ngxTranslateEsbuildPlugin()];
 > Vite（Analog）でビルドしていますか？ 代わりに `@intlayer/ngx-translate/plugin` の `ngxTranslateVitePlugin()` を使ってください。
 
 </Step>
-<Step number={4} title="HTTP ローダーを削除する">
+<Step number={5} title="HTTP ローダーを削除する">
 
 `provideTranslateService()` は残し、`loader` オプションを外します。メッセージは Intlayer の辞書から提供されます。
 
@@ -229,7 +249,7 @@ export class App {
 ## 完全移行
 
 <Steps>
-<Step number={5} title="import の明示的なリネーム（任意）" isOptional={true}>
+<Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>
 
 エイリアスはすでに esbuild プラグインが処理しています。依存関係を明示したい場合:
 
@@ -240,7 +260,7 @@ export class App {
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
+<Step number={7} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
 
 新しいコンポーネントでは、既存の ngx-translate の呼び出しと並行してネイティブの Intlayer コンテンツを使えます。`app.config.ts` で `provideTranslateService()` の隣に `angular-intlayer` の `provideIntlayer()` を登録してから、次のようにします。
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="AI による翻訳を有効にする" isOptional={true}>
+<Step number={8} title="AI による翻訳を有効にする" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "בינאום Angular 19 (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Angular 19 עם ה-Angular CLI: תוכן בעל טיפוסיות (typed) לצד רכיבים, החלפת שפה בזמן ריצה וניתוב מתורגם."
@@ -123,9 +123,9 @@ Intlayer מותאם לעבודה מושלמת עם Angular ומציע **הגדר
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-angular-19-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנחוצות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכני AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -178,7 +196,7 @@ bun add @angular-builders/custom-webpack@19 --dev
   נדרש להתאמה אישית של תצורת Webpack של Angular CLI.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -228,7 +246,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת Angular שלכם">
+<Step number={4} title="שילוב Intlayer בתצורת Angular שלכם">
 
 כדי לשלב את Intlayer עם ה-Angular CLI, יש להשתמש ב-builder מותאם אישית. מדריך זה מניח שאתם משתמשים ב-Webpack (ברירת המחדל בפרויקטי Angular רבים).
 
@@ -272,7 +290,7 @@ export default mergeConfig({});
 > הפונקציה `mergeConfig` מגדירה את Webpack עם Intlayer. היא מזריקה את `IntlayerPlugin` (לטיפול בקובצי הצהרת תוכן) ומגדירה aliases לביצועים מיטביים.
 
 </Step>
-<Step number={4} title="הצהרת התוכן שלכם">
+<Step number={5} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -325,7 +343,7 @@ export default appContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלכם">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלכם">
 
 כדי להשתמש בתכונות הבינאום של Intlayer בכל רחבי אפליקציית ה-Angular שלכם, עליכם לרשום את ה-provider של Intlayer בתצורת האפליקציה.
 
@@ -374,7 +392,7 @@ export class AppComponent {
 התוכן של Intlayer מוחזר כ-`Signal`, כך שניגשים לערכים על ידי קריאה לסיגנל: `content().title`.
 
 </Step>
-<Step number={6} title="החלפת שפת התוכן שלכם" isOptional={true}>
+<Step number={7} title="החלפת שפת התוכן שלכם" isOptional={true}>
 
 כדי להחליף את שפת התוכן, תוכלו להשתמש בפונקציה `setLocale` המסופקת על ידי הפונקציה `useLocale`. זה מאפשר לכם להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -567,7 +585,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="כיצד אני מחליף שפה בזמן ריצה?">
 
-שלב 6 מכסה זאת. הפונקציה `useLocale` חושפת את השפה הפעילה, השפות המוצהרות ופונקציית עדכון (setter) ששומרת את הבחירה, ו-`getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהמשתמש נשאר באותו מסלול לאחר ההחלפה.
+שלב 7 מכסה זאת. הפונקציה `useLocale` חושפת את השפה הפעילה, השפות המוצהרות ופונקציית עדכון (setter) ששומרת את הבחירה, ו-`getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהמשתמש נשאר באותו מסלול לאחר ההחלפה.
 
 </Question>
 <Question title="האם זה עובד עם רינדור בצד השרת של Angular Universal?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - 翻译你的应用的完整指南"
 description: "在 SvelteKit 中配置 Intlayer：通过 hooks 实现语言路由，在 load 函数和组件中使用翻译内容，hreflang 与站点地图。"
@@ -161,9 +161,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 ```
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**：Vite 插件，用于将内容声明与构建过程集成。
 
 </Step>
-<Step number={2} title="配置你的项目">
+<Step number={3} title="配置你的项目">
 
 在项目根目录创建一个配置文件：
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="在 Vite 配置中集成 Intlayer">
+<Step number={4} title="在 Vite 配置中集成 Intlayer">
 
 更新你的 `vite.config.ts` 以包含 Intlayer 插件。此插件处理你的内容文件的转译。
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="声明你的内容">
+<Step number={5} title="声明你的内容">
 
 在你的 `src` 文件夹的任何地方创建内容声明文件（例如 `src/lib/content` 或在你的组件旁边）。这些文件使用 `t()` 函数为每个语言环境定义应用的可翻译内容。
 
@@ -266,7 +285,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="在你的组件中使用 Intlayer">
+<Step number={6} title="在你的组件中使用 Intlayer">
 
 现在你可以在任何 Svelte 组件中使用 `useIntlayer` 函数。它返回一个响应式 store，在语言环境改变时自动更新。该函数将自动遵守当前的语言环境（在 SSR 和客户端导航期间）。
 
@@ -276,7 +295,7 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" 对应于第 4 步中定义的 key
+  // "hero-section" 对应于第 5 步中定义的 key
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -292,7 +311,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="设置路由" isOptional={true}>
+<Step number={7} title="设置路由" isOptional={true}>
 
 以下步骤展示如何在 SvelteKit 中设置基于语言环境的路由。这允许你的 URL 包含语言环境前缀（例如 `/en/about`、`/fr/about`），以获得更好的 SEO 和用户体验。
 
@@ -317,7 +336,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="处理服务器端语言环境检测">
+<Step number={8} title="处理服务器端语言环境检测">
 
 在 SvelteKit 中，服务器需要知道用户的语言环境以在 SSR 期间呈现正确的内容。我们使用 `hooks.server.ts` 从 URL 或 cookies 检测语言环境。
 
@@ -555,7 +574,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="国际化链接" isOptional={true}>
+<Step number={9} title="国际化链接" isOptional={true}>
 
 为了 SEO，建议用语言环境前缀你的路由（例如 `/en/about`、`/fr/about`）。此组件自动用当前语言环境前缀任何链接。
 
@@ -591,7 +610,7 @@ goto(localizedPath); // 根据语言环境导航到 /en/about 或 /fr/about
 ```
 
 </Step>
-<Step number={9} title="语言切换器" isOptional={true}>
+<Step number={10} title="语言切换器" isOptional={true}>
 
 为了允许用户切换语言，更新 URL。
 
@@ -633,7 +652,7 @@ goto(localizedPath); // 根据语言环境导航到 /en/about 或 /fr/about
 ```
 
 </Step>
-<Step number={10} title="添加后端代理" isOptional={true}>
+<Step number={11} title="添加后端代理" isOptional={true}>
 
 要将后端代理添加到你的 SvelteKit 应用，你可以使用 `vite-intlayer` 插件提供的 `intlayerProxy` 函数。此插件将根据 URL、cookies 和浏览器语言首选项自动检测用户的最佳语言环境。
 
@@ -660,7 +679,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="设置 intlayer 编辑器 / CMS" isOptional={true}>
+<Step number={12} title="设置 intlayer 编辑器 / CMS" isOptional={true}>
 
 要设置 intlayer 编辑器，你必须遵循 [intlayer 编辑器文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)。
 
@@ -692,7 +711,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="提取你的组件内容" isOptional={true}>
+<Step number={13} title="提取你的组件内容" isOptional={true}>
 
 如果你有现有的 codebase，转换数千个文件可能很耗时。
 
@@ -869,7 +888,7 @@ bun run build # 或 bun run dev
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 12 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 13 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -893,19 +912,19 @@ bun run build # 或 bun run dev
 </Question>
 <Question title="Intlayer 是否支持 SvelteKit 服务端渲染 (SSR) 和预渲染？">
 
-是的。第 7 步涵盖了在 `hooks.server.ts` 中进行服务端语言环境检测，因此首次 HTML 响应就已经包含正确的语言，这正是搜索引擎与社交爬虫读取的内容。预渲染路由则在构建时直接解析内容。
+是的。第 8 步涵盖了在 `hooks.server.ts` 中进行服务端语言环境检测，因此首次 HTML 响应就已经包含正确的语言，这正是搜索引擎与社交爬虫读取的内容。预渲染路由则在构建时直接解析内容。
 
 </Question>
 <Question title="如何设置本地化路由和国际化链接？">
 
-第 6 步和第 8 步对此进行了介绍。路由树上的语言环境段加上用于链接的 `getLocalizedUrl` 可保持在活动语言内部导航，`routing.mode` 决定默认语言环境是否需要前缀。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+第 7 步和第 9 步对此进行了介绍。路由树上的语言环境段加上用于链接的 `getLocalizedUrl` 可保持在活动语言内部导航，`routing.mode` 决定默认语言环境是否需要前缀。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何在 Svelte 中构建语言切换器？">
 
-第 9 步展示了该组件。`useLocale` 公开活动语言环境、声明的语言环境以及在 Cookie 中持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使读者在切换后保留在同一页面。
+第 10 步展示了该组件。`useLocale` 公开活动语言环境、声明的语言环境以及在 Cookie 中持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使读者在切换后保留在同一页面。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 SvelteKit 应用？">

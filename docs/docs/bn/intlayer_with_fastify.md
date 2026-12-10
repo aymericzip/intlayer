@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Fastify i18n - আপনার অ্যাপ অনুবাদের সম্পূর্ণ গাইড"
 description: "আর i18next নয়। 2026 সালে Fastify অ্যাপ কে বহুভাষিক (i18n) করার গাইড। AI এজেন্ট দিয়ে অনুবাদ করুন এবং বান্ডেল সাইজ, SEO ও পারফরম্যান্স অপ্টিমাইজ করুন।"
@@ -57,9 +57,9 @@ author: aymericzip
 
 GitHub-এ [অ্যাপ্লিকেশন টেমপ্লেট](https://github.com/aymericzip/intlayer-fastify-template) দেখুন।
 
-### ইনস্টলেশন
+### `intlayer init` দিয়ে দ্রুত সেটআপ
 
-`fastify-intlayer` ব্যবহার শুরু করতে, npm ব্যবহার করে প্যাকেজটি ইনস্টল করুন:
+আপনার প্রজেক্টের রুটে `init` কমান্ডটি চালান:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +77,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ফ্ল্যাগটি ঐচ্ছিক। আপনি যদি একজন AI এজেন্ট হন তবে `intlayer-cli init` ব্যবহার করুন।
+এটি Fastify এবং আপনার প্যাকেজ ম্যানেজার শনাক্ত করে, তারপর:
 
-> এই কমান্ডটি আপনার এনভায়রনমেন্ট সনাক্ত করবে এবং প্রয়োজনীয় প্যাকেজগুলি ইনস্টল করবে। উদাহরণস্বরূপ:
+- Intlayer প্যাকেজগুলো ইনস্টল করে
+- `intlayer.config.ts` কনফিগারেশন ফাইল তৈরি করে
+- Intlayer-এর টাইপগুলো `tsconfig.json`-এ এবং `.intlayer` ফোল্ডারটি `.gitignore`-এ যোগ করে
+- আপনার সার্ভারের এন্ট্রি ফাইলে Intlayer প্লাগইন রেজিস্টার করে (`fastify.register(intlayer)`)
+- আপনার প্রজেক্ট ESLint, oxlint বা Prettier ব্যবহার করলে Intlayer-এর lint ও Prettier প্লাগইন রেজিস্টার করে
+
+`--interactive` দিলে এটি আরও জানতে চায় আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং CMS।
+
+> AI এজেন্ট এবং CI job প্রশ্নের উত্তর দিতে পারে না: `--interactive` ছাড়া `npx intlayer init` চালান।
+
+যা আগে থেকেই সেট আপ করা আছে, কমান্ডটি তা এড়িয়ে যায়, তাই এটি আবার চালানো নিরাপদ। সব অপশন ও সাব-কমান্ডের জন্য [`init` কমান্ডের রেফারেন্স](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/init.md) দেখুন।
+
+- [`init` কমান্ডের রেফারেন্স](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/init.md)
+
+আপনি `init` চালিয়ে থাকলে নিচের ইনস্টলেশন ও সেটআপ সম্পন্ন হয়েছে: তৈরি হওয়া ফাইলগুলো দেখে নিন এবং `intlayer.config.ts`-এ আপনার লোকালগুলো যোগ করুন।
+
+### ইনস্টলেশন
+
+আপনার প্যাকেজ ম্যানেজার দিয়ে প্যাকেজগুলো ইনস্টল করুন:
 
 ```bash packageManager="npm"
 npm install intlayer fastify-intlayer

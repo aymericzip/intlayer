@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Preact i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Astro с островами Preact: переведённые компоненты, локализованные маршруты и hreflang, типизированный контент по компонентам."
@@ -119,14 +119,12 @@ Intlayer это больше, чем просто решение i18n. Он пр
 Посмотреть [Шаблон приложения](https://github.com/aymericzip/intlayer-astro-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью вашего менеджера пакетов:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer preact preact-intlayer @astrojs/preact
-
-npx intlayer init
+npx intlayer init --interactive
 ```
 
 ```bash packageManager="pnpm"
@@ -141,13 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Если вы хотите использовать свой контент в атрибуте `строки`, таком как `alt`, `title`, `href`, `aria-label` и т. д., вы можете использовать значение функции, например:
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> ```tsx
-> <img src={content.image.src.value} alt={content.image.value} />
-> <img src={content.image.src.toString()} alt={content.image.toString()} />
-> <img src={String(content.image.src)} alt={String(content.image)} />
-> ```
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет интеграцию `intlayer()` в `astro.config.mjs`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer preact preact-intlayer @astrojs/preact
@@ -155,20 +168,14 @@ npm install intlayer astro-intlayer preact preact-intlayer @astrojs/preact
 
 ```bash packageManager="pnpm"
 pnpm add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
-
-pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
-
-yarn intlayer init
 ```
 
 ```bash packageManager="bun"
 bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
-
-bun x intlayer init
 ```
 
 - **intlayer**
@@ -187,7 +194,7 @@ bun x intlayer init
   Официальная интеграция Astro, которая позволяет использовать острова (islands) компонентов Preact.
 
 </Step>
-<Step number={2} title="Настройка вашего проекта">
+<Step number={3} title="Настройка вашего проекта">
 
 ### Архитектура
 
@@ -239,7 +246,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в конфигурацию Astro">
+<Step number={4} title="Интеграция Intlayer в конфигурацию Astro">
 
 Добавьте плагин intlayer и интеграцию Preact в вашу конфигурацию.
 
@@ -261,7 +268,7 @@ export default defineConfig({
 > Интеграция `preact()` позволяет использовать острова компонентов Preact через `client:only="preact"`.
 
 </Step>
-<Step number={4} title="Объявление контента">
+<Step number={5} title="Объявление контента">
 
 Создавайте и управляйте объявлениями контента для хранения переводов:
 
@@ -293,7 +300,7 @@ export default appContent;
 > Если ваш файл контента включает код TSX, вам может потребоваться импортировать `import { h } from "preact";` или убедиться, что ваша pragma JSX правильно настроена для Preact.
 
 </Step>
-<Step number={5} title="Использование контента в Astro">
+<Step number={6} title="Использование контента в Astro">
 
 Используйте ваши словари в файлах `.astro` с помощью хуков, экспортируемых `astro-intlayer`. Они имеют те же сигнатуры, что и `react-intlayer`: `useIntlayer("key")` возвращает содержимое словаря, а `useLocale()` текущую локаль, без необходимости передавать аргументы.
 
@@ -389,7 +396,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` или `no-prefix`:** Папка локали не нужна. Локаль обрабатывается через параметры поиска или куки.
 
 </Step>
-<Step number={6} title="Создание компонента Острова Preact">
+<Step number={7} title="Создание компонента Острова Preact">
 
 Создайте компонент острова, который оборачивает ваше приложение Preact и получает локаль, определенную сервером:
 
@@ -425,7 +432,7 @@ export const PreactIsland: FunctionalComponent<{ locale: LocalesValues }> = ({
 > Примечание: В Preact используйте `class` вместо `className` для атрибутов HTML.
 
 </Step>
-<Step number={7} title="Добавление переключателя языков">
+<Step number={8} title="Добавление переключателя языков">
 
 Создайте Preact-компонент `LocaleSwitcher`, который считывает доступные локали и переходит по локализованному URL, когда пользователь выбирает новый язык:
 
@@ -473,10 +480,10 @@ export const LocaleSwitcher: FunctionalComponent = () => {
 > **Примечание по сохранению состояния:**
 > Использование `onLocaleChange` для перенаправления через `window.location.href` гарантирует посещение нового языкового URL, позволяя middleware Intlayer установить куки языка и запомнить предпочтение пользователя для будущих посещений.
 
-> `LocaleSwitcher` должен отрисовываться внутри `IntlayerProvider` - используйте его внутри вашего компонента острова (как показано в Шаге 6).
+> `LocaleSwitcher` должен отрисовываться внутри `IntlayerProvider` - используйте его внутри вашего компонента острова (как показано в Шаге 7).
 
 </Step>
-<Step number={8} title="Sitemap и Robots.txt">
+<Step number={9} title="Sitemap и Robots.txt">
 
 Intlayer предоставляет утилиты для динамического создания локализованных карт сайта и файлов robots.txt.
 
@@ -537,7 +544,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={10} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -731,7 +738,7 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 15 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 10 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -755,7 +762,7 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Нужна ли мне отдельная библиотека i18n внутри моего острова Preact?">
 
-Нет. `preact-intlayer` читает те же словари, что и сторона Astro, поэтому вы не устанавливаете `preact-i18n` рядом с ним. Шаг 6 показывает компонент острова, получающий активную локаль от страницы, а не разрешающий её снова.
+Нет. `preact-intlayer` читает те же словари, что и сторона Astro, поэтому вы не устанавливаете `preact-i18n` рядом с ним. Шаг 7 показывает компонент острова, получающий активную локаль от страницы, а не разрешающий её снова.
 
 </Question>
 <Question title="Как остров узнаёт, в какой локали отображается страница?">
@@ -770,14 +777,14 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Как настроить локализованную маршрутизацию и переключатель локали?">
 
-Шаг 7 охватывает переключатель. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` или `"search-params"`, а `routing.domains` сопоставляет локаль с её собственным доменом. `getLocalizedUrl` переписывает текущий путь, поэтому переключение языка оставляет читателя на той же странице. См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+Шаг 8 охватывает переключатель. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` или `"search-params"`, а `routing.domains` сопоставляет локаль с её собственным доменом. `getLocalizedUrl` переписывает текущий путь, поэтому переключение языка оставляет читателя на той же странице. См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Question>
 <Question title="Как сгенерировать локализованную карту сайта и теги hreflang?">
 
-Шаг 8 охватывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативы для каждой объявленной локали, включая `x-default`, что и используют поисковые системы для обслуживания правильной языковой версии.
+Шаг 9 охватывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативы для каждой объявленной локали, включая `x-default`, что и используют поисковые системы для обслуживания правильной языковой версии.
 
 </Question>
 <Question title="Как автоматически перевести сайт с помощью ИИ?">

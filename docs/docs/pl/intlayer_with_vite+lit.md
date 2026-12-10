@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w aplikacji Vite i Lit: przetłumaczone web components z reaktywnym kontrolerem, przełącznik języka i typowana treść."
@@ -115,9 +115,9 @@ Przejdź do [Application Template](https://github.com/aymericzip/intlayer-vite-l
 ## Przewodnik krok po kroku dotyczący konfiguracji Intlayer w aplikacji Vite i Lit
 
 <Steps>
-<Step number={1} title="Instalacja zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zainstaluj niezbędne pakiety za pomocą npm:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -135,9 +135,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- dodaje plugin `intlayer()` do `vite.config.ts`
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak locale ma wyglądać w URL i jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -170,7 +189,7 @@ bun add vite-intlayer --dev
   Zawiera wtyczkę Vite do integracji Intlayer z [bundlerem Vite](https://vite.dev/guide/why.html#why-bundle-for-production), a także middleware do wykrywania preferowanego języka użytkownika, zarządzania plikami cookie i obsługi przekierowań adresów URL.
 
 </Step>
-<Step number={2} title="Konfiguracja Twojego projektu">
+<Step number={3} title="Konfiguracja Twojego projektu">
 
 ### Architektura
 
@@ -218,7 +237,7 @@ export default config;
 - [dokumentacji konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Step>
-<Step number={3} title="Zintegruj Intlayer z konfiguracją Vite">
+<Step number={4} title="Zintegruj Intlayer z konfiguracją Vite">
 
 Dodaj wtyczkę intlayer do swojej konfiguracji.
 
@@ -241,7 +260,7 @@ export default defineConfig({
 > Wtyczka Vite `intlayer()` służy do integracji Intlayer z Vite. Zapewnia budowanie plików deklaracji treści i monitoruje je w trybie deweloperskim. Definiuje zmienne środowiskowe Intlayer wewnątrz aplikacji Vite. Dodatkowo zapewnia aliasy w celu optymalizacji wydajności.
 
 </Step>
-<Step number={4} title="Uruchomienie Intlayer w punkcie wejścia">
+<Step number={5} title="Uruchomienie Intlayer w punkcie wejścia">
 
 Wywołaj `installIntlayer()` **przed** zarejestrowaniem jakichkolwiek niestandardowych elementów, aby globalny singleton języka był gotowy, gdy pierwszy element się połączy.
 
@@ -267,7 +286,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="Zadeklaruj swoją treść">
+<Step number={6} title="Zadeklaruj swoją treść">
 
 Twórz i zarządzaj deklaracjami treści w celu przechowywania tłumaczeń:
 
@@ -356,7 +375,7 @@ export default appContent;
 - [dokumentacji deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Wykorzystaj Intlayer w swoim LitElement">
+<Step number={7} title="Wykorzystaj Intlayer w swoim LitElement">
 
 Użyj `useIntlayer` wewnątrz `LitElement`. Zwraca proxy `ReactiveController`, który automatycznie wyzwala ponowne renderowanie przy każdej zmianie aktywnego języka - nie jest wymagana żadna dodatkowa konfiguracja.
 
@@ -402,7 +421,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="Zmiana języka treści" isOptional={true}>
+<Step number={8} title="Zmiana języka treści" isOptional={true}>
 
 Aby zmienić język treści, użyj metody `setLocale` udostępnionej przez kontroler `useLocale`.
 
@@ -438,7 +457,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Renderowanie treści Markdown i HTML" isOptional={true}>
+<Step number={9} title="Renderowanie treści Markdown i HTML" isOptional={true}>
 
 Intlayer obsługuje deklaracje treści `md()` i `html()`. W Lit skompilowane wyjście jest wstrzykiwane jako surowy kod HTML za pomocą dyrektywy `unsafeHTML`.
 
@@ -489,7 +508,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` wywołuje `toString()` na `IntlayerNode`, co zwraca surowy ciąg znaków Markdown. Przekaż go do `compileMarkdown`, aby uzyskać ciąg znaków HTML, a następnie wyrenderuj go za pomocą dyrektywy `unsafeHTML` z biblioteki Lit.
 
 </Step>
-<Step number={9} title="Dodaj zlokalizowany routing do swojej aplikacji" isOptional={true}>
+<Step number={10} title="Dodaj zlokalizowany routing do swojej aplikacji" isOptional={true}>
 
 Aby stworzyć unikalne trasy dla każdego języka (przydatne dla SEO), możesz użyć routera po stronie klienta wraz z pomocnikami Intlayer `localeMap` / `localeFlatMap` oraz wtyczką Vite `intlayerProxy` do wykrywania języka po stronie serwera.
 
@@ -511,7 +530,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Zmiana adresu URL po zmianie języka" isOptional={true}>
+<Step number={11} title="Zmiana adresu URL po zmianie języka" isOptional={true}>
 
 Aby zaktualizować adres URL w przeglądarce po zmianie języka, użyj `useRewriteURL` wraz z przełącznikiem języka:
 
@@ -550,7 +569,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="Przełączanie atrybutów języka i kierunku HTML" isOptional={true}>
+<Step number={12} title="Przełączanie atrybutów języka i kierunku HTML" isOptional={true}>
 
 Zaktualizuj atrybuty `lang` i `dir` tagu `<html>`, aby odpowiadały bieżącemu językowi w celu zapewnienia dostępności i SEO.
 
@@ -576,7 +595,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="Wyodrębnij treść swoich komponentów" isOptional={true}>
+<Step number={13} title="Wyodrębnij treść swoich komponentów" isOptional={true}>
 
 Jeśli masz istniejącą bazę kodu, transformacja tysięcy plików może być czasochłonna.
 
@@ -890,7 +909,7 @@ Pięć narzędzi, wszystkie opcjonalne:
 </Question>
 <Question title="Jak używać przetłumaczonej treści w komponencie Lit?">
 
-Odczytuj treść wewnątrz metody `render` Twojego elementu `LitElement` za pośrednictwem powiązania Intlayer, jak pokazuje krok 6. Zmiana języka automatycznie wyzwala aktualizację elementów, które go odczytują, więc przełączanie języka nie wymaga przeładowywania strony.
+Odczytuj treść wewnątrz metody `render` Twojego elementu `LitElement` za pośrednictwem powiązania Intlayer, jak pokazuje krok 7. Zmiana języka automatycznie wyzwala aktualizację elementów, które go odczytują, więc przełączanie języka nie wymaga przeładowywania strony.
 
 </Question>
 <Question title="Czy Intlayer współpracuje z serwerem deweloperskim Vite i HMR?">
@@ -907,7 +926,7 @@ Kroki w tym przewodniku opisują zlokalizowane trasy i przepisywanie adresu URL 
 </Question>
 <Question title="Jak obsługiwać języki pisane od prawej do lewej, takie jak arabski lub hebrajski?">
 
-Krok 11 to opisuje. Funkcja `getHTMLTextDir` zwraca `ltr`, `rtl` lub `auto` dla danej lokalizacji, dzięki czemu możesz powiązać atrybuty `lang` i `dir` w elemencie głównym z aktywnym językiem, a właściwości logiczne CSS zajmą się resztą.
+Krok 12 to opisuje. Funkcja `getHTMLTextDir` zwraca `ltr`, `rtl` lub `auto` dla danej lokalizacji, dzięki czemu możesz powiązać atrybuty `lang` i `dir` w elemencie głównym z aktywnym językiem, a właściwości logiczne CSS zajmą się resztą.
 
 </Question>
 <Question title="Jak zarządzać metadanymi SEO w aplikacji Vite renderowanej po stronie klienta?">

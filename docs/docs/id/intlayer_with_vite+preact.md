@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Preact i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Preact: konten bertipe per komponen, pengalih bahasa, rute terlokalisasi, dan bundle kecil."
@@ -125,9 +125,9 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-vite-preact-template) di GitHub.
 
 <Steps>
-<Step number={1} title="Instalasi Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Instal paket yang diperlukan menggunakan npm:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin `intlayer()` ke `vite.config.ts`
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --dev
   Termasuk plugin Vite untuk mengintegrasikan Intlayer dengan [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
 
 </Step>
-<Step number={2} title="Konfigurasi proyek Anda">
+<Step number={3} title="Konfigurasi proyek Anda">
 
 ### Arsitektur
 
@@ -233,7 +252,7 @@ export default config;
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Step>
-<Step number={3} title="Integrasikan Intlayer dalam Konfigurasi Vite Anda">
+<Step number={4} title="Integrasikan Intlayer dalam Konfigurasi Vite Anda">
 
 Tambahkan plugin intlayer ke trong konfigurasi Anda.
 
@@ -251,7 +270,7 @@ export default defineConfig({
 > Plugin Vite `intlayer()` digunakan untuk mengintegrasikan Intlayer dengan Vite. Plugin ini memastikan pembuatan file deklarasi konten dan memantau file tersebut dalam mode pengembangan. Plugin ini juga mendefinisikan variabel lingkungan Intlayer di dalam aplikasi Vite. Selain itu, plugin ini menyediakan alias untuk mengoptimalkan performa.
 
 </Step>
-<Step number={4} title="Deklarasikan Konten Anda">
+<Step number={5} title="Deklarasikan Konten Anda">
 
 Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
 
@@ -376,7 +395,7 @@ export default appContent;
 > Jika file konten Anda menyertakan kode TSX, Anda mungkin perlu mengimpor `import { h } from "preact";` atau memastikan pragma JSX Anda sudah diatur dengan benar untuk Preact.
 
 </Step>
-<Step number={5} title="Gunakan Intlayer dalam Kode Anda">
+<Step number={6} title="Gunakan Intlayer dalam Kode Anda">
 
 Akses kamus konten Anda di seluruh aplikasi:
 
@@ -454,7 +473,7 @@ export default App;
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
 </Step>
-<Step number={6} title="Ubah bahasa konten Anda" isOptional={true}>
+<Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>
 
 Untuk mengubah bahasa konten Anda, Anda dapat menggunakan fungsi `setLocale` yang disediakan oleh hook `useLocale`. Fungsi ini memungkinkan Anda mengatur locale aplikasi dan memperbarui konten yang sesuai.
 
@@ -481,7 +500,7 @@ export default LocaleSwitcher;
 - [Dokumentasi Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Tambahkan Perutean yang Dilokalkan ke aplikasi Anda" isOptional={true}>
+<Step number={8} title="Tambahkan Perutean yang Dilokalkan ke aplikasi Anda" isOptional={true}>
 
 Tujuan dari langkah ini adalah untuk membuat rute unik cho mỗi ngôn ngữ. Điều này hữu ích cho SEO và các URL thân thiện với SEO.
 Ví dụ:
@@ -573,7 +592,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Ubah URL saat locale berubah" isOptional={true}>
+<Step number={9} title="Ubah URL saat locale berubah" isOptional={true}>
 
 Untuk mengubah URL saat locale berubah, Anda dapat menggunakan properti `onLocaleChange` yang disediakan oleh hook `useLocale`. Pada saat yang sama, Anda dapat menggunakan metode `route` dari `useLocation` milik `preact-iso` untuk memperbarui path URL.
 
@@ -652,10 +671,10 @@ export default LocaleSwitcher;
 - [Function `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)
 - [Function `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getHTMLTextDir.md)
 
-Berikut adalah **Langkah 9** yang diperbarui dengan penjelasan tambahan dan contoh kode yang disempurnakan:
+Berikut adalah **Langkah 10** yang diperbarui dengan penjelasan tambahan dan contoh kode yang disempurnakan:
 
 </Step>
-<Step number={9} title="Ganti atribut bahasa dan arah HTML" isOptional={true}>
+<Step number={10} title="Ganti atribut bahasa dan arah HTML" isOptional={true}>
 
 Ketika aplikasi Anda mendukung banyak bahasa, memperbarui atribut `lang` dan `dir` dari tag `<html>` agar sesuai dengan locale saat ini sangatlah penting. Melakukan hal ini memastikan:
 
@@ -703,13 +722,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // useIntlayer diimpor jika AppContent membutuhkannya
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// Definisikan AppContent dari Langkah 5
+// Definisikan AppContent dari Langkah 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // Terapkan hook untuk memperbarui atribut lang dan dir tag <html> berdasarkan locale.
   useI18nHTMLAttributes();
 
-  // Anggap AppContent adalah komponen yang menampilkan konten utama Anda dari Langkah 5
+  // Anggap AppContent adalah komponen yang menampilkan konten utama Anda dari Langkah 6
   return <AppContent />;
 };
 
@@ -729,7 +748,7 @@ Dengan menerapkan perubahan-perubahan ini, aplikasi Anda akan:
 - Sediakan pengalaman yang lebih **accessible**, karena teknologi assistive bergantung pada atribut ini untuk berfungsi secara optimal.
 
 </Step>
-<Step number={10} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
+<Step number={11} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
 
 Untuk memastikan navigasi aplikasi Anda mengikuti locale saat ini, Anda dapat membuat komponen `Link` kustom. Komponen ini secara otomatis menambahkan prefix locale saat ini ke URL internal.
 
@@ -795,7 +814,7 @@ Link.displayName = "Link";
   Komponen mengembalikan elemen `<a>` dengan URL yang sudah dilokalkan, memastikan navigasi konsisten dengan locale.
 
 </Step>
-<Step number={11} title="Render Markdown dan HTML" isOptional={true}>
+<Step number={12} title="Render Markdown dan HTML" isOptional={true}>
 
 Intlayer mendukung rendering konten Markdown dan HTML dalam Preact.
 
@@ -830,7 +849,7 @@ return (
 ```
 
 </Step>
-<Step number={1} title="Ekstrak konten komponen Anda" isOptional={true}>
+<Step number={13} title="Ekstrak konten komponen Anda" isOptional={true}>
 
 Jika Anda memiliki basis kode yang ada, mengubah ribuan file bisa memakan waktu lama.
 
@@ -1153,7 +1172,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Bagaimana cara menggunakan konten terjemahan di dalam komponen Preact?">
 
-Panggil `useIntlayer` di komponen Anda seperti halnya di React. `preact-intlayer` adalah binding asli untuk Preact. Langkah 5 menunjukkan penggunaan dan langkah 11 mencakup Markdown dan HTML.
+Panggil `useIntlayer` di komponen Anda seperti halnya di React. `preact-intlayer` adalah binding asli untuk Preact. Langkah 6 menunjukkan penggunaan dan langkah 12 mencakup Markdown dan HTML.
 
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server pengembangan Vite dan HMR?">

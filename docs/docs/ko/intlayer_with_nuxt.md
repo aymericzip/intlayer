@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - 앱을 번역하는 완전 가이드"
 description: "Nuxt에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 로케일 라우팅과 감지, 현지화된 SEO 메타 태그, 다국어 사이트맵."
@@ -123,9 +123,9 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-nuxt-4-template)을 확인하세요.
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-npm을 사용하여 필요한 패키지를 설치하세요:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `nuxt.config.ts`에 `nuxt-intlayer` 모듈을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add --dev nuxt-intlayer
   Nuxt 애플리케이션과 Intlayer를 통합하는 Nuxt 모듈입니다. 자동 설정, 로케일 감지를 위한 미들웨어, 쿠키 관리 및 URL 리디렉션을 제공합니다.
 
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={3} title="프로젝트 구성">
 
 ### 아키텍처
 
@@ -233,7 +252,7 @@ export default config;
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Nuxt 구성에 Intlayer 통합하기">
+<Step number={4} title="Nuxt 구성에 Intlayer 통합하기">
 
 Nuxt 구성에 intlayer 모듈을 추가하세요:
 
@@ -249,7 +268,7 @@ export default defineNuxtConfig({
 > `nuxt-intlayer` 모듈은 Intlayer와 Nuxt의 통합을 자동으로 처리합니다. 콘텐츠 선언 빌드를 설정하고, 개발 모드에서 파일을 모니터링하며, 로케일 감지를 위한 미들웨어를 제공하고, 지역화된 라우팅을 관리합니다.
 
 </Step>
-<Step number={4} title="콘텐츠 선언하기">
+<Step number={5} title="콘텐츠 선언하기">
 
 번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리하세요:
 
@@ -287,7 +306,7 @@ export default content;
 - [content 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="코드에서 Intlayer 사용하기">
+<Step number={6} title="코드에서 Intlayer 사용하기">
 
 `useIntlayer` 컴포저블을 사용하여 Nuxt 애플리케이션 전반에서 콘텐츠 사전을 접근할 수 있습니다:
 
@@ -357,7 +376,7 @@ Intlayer는 콘텐츠에 접근할 수 있는 다양한 API를 제공합니다:
   - 또는 `const { myContent } = useIntlayer("myContent");`를 사용하고 `{{ myContent}}` / `<myContent/>`를 사용하여 콘텐츠를 구조 분해 할당하세요.
 
 </Step>
-<Step number={6} title="콘텐츠의 언어 변경하기" isOptional={true}>
+<Step number={7} title="콘텐츠의 언어 변경하기" isOptional={true}>
 
 콘텐츠의 언어를 변경하려면 `useLocale` 컴포저블에서 제공하는 `setLocale` 함수를 사용할 수 있습니다. 이 함수는 애플리케이션의 로케일을 설정하고 그에 따라 콘텐츠를 업데이트할 수 있게 해줍니다.
 
@@ -402,7 +421,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 ```
 
 </Step>
-<Step number={7} title="애플리케이션에 현지화된 라우팅 추가하기" isOptional={true}>
+<Step number={8} title="애플리케이션에 현지화된 라우팅 추가하기" isOptional={true}>
 
 Nuxt는 `nuxt-intlayer` 모듈을 사용할 때 현지화된 라우팅을 자동으로 처리합니다. 이는 페이지 디렉토리 구조를 기반으로 각 언어별 경로를 자동으로 생성합니다.
 
@@ -477,7 +496,7 @@ useHead({
 - 사용자를 적절한 로컬라이즈된 URL로 리디렉션
 
 </Step>
-<Step number={8} title="로컬라이즈된 링크 컴포넌트 생성" isOptional={true}>
+<Step number={9} title="로컬라이즈된 링크 컴포넌트 생성" isOptional={true}>
 
 애플리케이션의 내비게이션이 현재 로케일을 준수하도록 하려면, 커스텀 `Links` 컴포넌트를 생성할 수 있습니다. 이 컴포넌트는 내부 URL에 현재 언어를 자동으로 접두사로 붙여주며, 이는 **SEO 및 페이지 발견 가능성**에 필수적입니다.
 
@@ -546,7 +565,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - 브라우저 히스토리가 로케일 접두사가 붙은 URL에서 올바르게 작동합니다.
 
 </Step>
-<Step number={9} title="메타데이터 및 SEO 처리" isOptional={true}>
+<Step number={10} title="메타데이터 및 SEO 처리" isOptional={true}>
 
 Nuxt는 `useHead` 컴포저블(자동 임포트)을 통해 뛰어난 SEO 기능을 제공합니다. Intlayer를 사용하여 `.raw` 또는 `.value` 접근자를 통해 원시 문자열 값을 얻어 지역화된 메타데이터를 처리할 수 있습니다:
 
@@ -799,12 +818,12 @@ Intlayer 개발 경험을 향상시키기 위해 공식 **Intlayer VS Code 확�
 </Question>
 <Question title="Nuxt에서 SEO 메타데이터와 hreflang 태그는 어떻게 처리하나요?">
 
-이 가이드의 9단계에서 다룹니다. 지역화된 `useHead` 메타데이터는 사전에서 가져오며, `getMultilingualUrls`는 `x-default`를 포함하여 선언된 모든 로케일에 대해 `hreflang` 대체를 구축하며 이는 지역화된 사이트맵에도 사용됩니다.
+이 가이드의 10단계에서 다룹니다. 지역화된 `useHead` 메타데이터는 사전에서 가져오며, `getMultilingualUrls`는 `x-default`를 포함하여 선언된 모든 로케일에 대해 `hreflang` 대체를 구축하며 이는 지역화된 사이트맵에도 사용됩니다.
 
 </Question>
 <Question title="현재 페이지를 유지하는 로케일 전환기는 어떻게 만드나요?">
 
-활성 및 사용 가능한 로케일을 얻기 위해 `useLocale`을 사용하고, 8단계의 지역화된 링크 컴포넌트를 사용하여 탐색 시 현재 언어가 유지되도록 합니다. `getLocalizedUrl`은 현재 경로를 대상 로케일로 다시 작성하므로 언어를 전환할 때 독자가 동일한 라우트에 머무릅니다.
+활성 및 사용 가능한 로케일을 얻기 위해 `useLocale`을 사용하고, 9단계의 지역화된 링크 컴포넌트를 사용하여 탐색 시 현재 언어가 유지되도록 합니다. `getLocalizedUrl`은 현재 경로를 대상 로케일로 다시 작성하므로 언어를 전환할 때 독자가 동일한 라우트에 머무릅니다.
 
 </Question>
 <Question title="AI를 사용하여 Nuxt 앱을 자동으로 번역하려면 어떻게 하나요?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Preact i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Preact 앱에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 언어 전환기, 현지화된 라우트, 작은 번들."
@@ -122,9 +122,9 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-vite-preact-template)을 확인하세요.
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-npm을 사용하여 필요한 패키지를 설치하세요:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `vite.config.ts`에 `intlayer()` 플러그인을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -175,7 +194,7 @@ bun add vite-intlayer --dev
   Intlayer를 [Vite 번들러](https://vite.dev/guide/why.html#why-bundle-for-production)와 통합하기 위한 Vite 플러그인과, 사용자의 선호 로케일 감지, 쿠키 관리, URL 리디렉션 처리를 위한 미들웨어를 포함합니다.
 
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={3} title="프로젝트 구성">
 
 ### 아키텍처
 
@@ -230,7 +249,7 @@ export default config;
 - [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Vite 구성에 Intlayer 통합하기">
+<Step number={4} title="Vite 구성에 Intlayer 통합하기">
 
 intlayer 플러그인을 구성에 추가하세요.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하기 위해 사용됩니다. 이 플러그인은 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. 또한 Vite 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위해 별칭(alias)도 제공합니다.
 
 </Step>
-<Step number={4} title="콘텐츠 선언하기">
+<Step number={5} title="콘텐츠 선언하기">
 
 번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리하세요:
 
@@ -373,7 +392,7 @@ export default appContent;
 > 콘텐츠 파일에 TSX 코드가 포함된 경우, `import { h } from "preact";`를 임포트하거나 JSX 프래그마가 Preact에 맞게 올바르게 설정되어 있는지 확인해야 할 수 있습니다.
 
 </Step>
-<Step number={5} title="코드에서 Intlayer 사용하기">
+<Step number={6} title="코드에서 Intlayer 사용하기">
 
 애플리케이션 전반에서 콘텐츠 사전을 접근하세요:
 
@@ -451,7 +470,7 @@ export default App;
 - [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 
 </Step>
-<Step number={6} title="콘텐츠의 언어 변경하기" isOptional={true}>
+<Step number={7} title="콘텐츠의 언어 변경하기" isOptional={true}>
 
 콘텐츠의 언어를 변경하려면 `useLocale` 훅에서 제공하는 `setLocale` 함수를 사용할 수 있습니다. 이 함수는 애플리케이션의 로케일을 설정하고 그에 따라 콘텐츠를 업데이트할 수 있게 해줍니다.
 
@@ -478,7 +497,7 @@ export default LocaleSwitcher;
 - [useLocale 훅 문서 | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="애플리케이션에 로컬라이즈된 라우팅 추가" isOptional={true}>
+<Step number={8} title="애플리케이션에 로컬라이즈된 라우팅 추가" isOptional={true}>
 
 이 단계의 목적은 각 언어별로 고유한 경로를 만드는 것입니다. 이는 SEO 및 SEO 친화적인 URL에 유용합니다.
 예시:
@@ -570,7 +589,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="로캘이 변경될 때 URL 변경" isOptional={true}>
+<Step number={9} title="로캘이 변경될 때 URL 변경" isOptional={true}>
 
 로캘이 변경될 때 URL을 변경하려면 `useLocale` 훅에서 제공하는 `onLocaleChange` 속성을 사용할 수 있습니다. 이와 동시에 `preact-iso`의 `useLocation`에서 제공하는 `route` 메서드를 사용하여 URL 경로를 업데이트할 수 있습니다.
 
@@ -652,7 +671,7 @@ export default LocaleSwitcher;
 다음은 설명과 개선된 코드 예제가 추가된 업데이트된 **Step 9**입니다:
 
 </Step>
-<Step number={9} title="HTML 언어 및 방향 속성 전환" isOptional={true}>
+<Step number={10} title="HTML 언어 및 방향 속성 전환" isOptional={true}>
 
 애플리케이션이 다국어를 지원할 때, 현재 로케일에 맞춰 `<html>` 태그의 `lang` 및 `dir` 속성을 업데이트하는 것이 중요합니다. 이를 통해 다음을 보장할 수 있습니다:
 
@@ -700,13 +719,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // AppContent에서 필요할 경우 useIntlayer는 이미 가져옴
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// 5단계에서의 AppContent 정의
+// 6단계에서의 AppContent 정의
 
 const AppWithHooks: FunctionalComponent = () => {
   // 로케일에 따라 <html> 태그의 lang 및 dir 속성을 업데이트하기 위해 훅을 적용합니다.
   useI18nHTMLAttributes();
 
-  // AppContent가 5단계의 메인 콘텐츠 표시 컴포넌트라고 가정합니다.
+  // AppContent가 6단계의 메인 콘텐츠 표시 컴포넌트라고 가정합니다.
   return <AppContent />;
 };
 
@@ -726,7 +745,7 @@ export default App;
 - 보조 기술이 최적으로 작동할 수 있도록 더욱 **접근 가능한** 경험을 제공하세요.
 
 </Step>
-<Step number={10} title="로컬라이즈된 링크 컴포넌트 만들기" isOptional={true}>
+<Step number={11} title="로컬라이즈된 링크 컴포넌트 만들기" isOptional={true}>
 
 애플리케이션의 내비게이션이 현재 로케일을 존중하도록 하려면, 커스텀 `Link` 컴포넌트를 만들 수 있습니다. 이 컴포넌트는 내부 URL에 자동으로 현재 언어 접두사를 붙입니다.
 
@@ -792,7 +811,7 @@ Link.displayName = "Link";
   컴포넌트는 로컬라이징된 URL과 함께 `<a>` 요소를 반환하여 네비게이션이 로케일과 일치하도록 보장합니다.
 
 </Step>
-<Step number={11} title="Markdown 및 HTML 렌더링" isOptional={true}>
+<Step number={12} title="Markdown 및 HTML 렌더링" isOptional={true}>
 
 Intlayer는 Preact에서 Markdown 및 HTML 콘텐츠 렌더링을 지원합니다.
 
@@ -827,7 +846,7 @@ return (
 ```
 
 </Step>
-<Step number={12} title="컴포넌트의 콘텐츠 추출" isOptional={true}>
+<Step number={13} title="컴포넌트의 콘텐츠 추출" isOptional={true}>
 
 기존 codebase가 있는 경우 수천 개의 파일을 변환하는 것은 시간이 많이 걸릴 수 있습니다.
 
@@ -1131,7 +1150,7 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 12단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 13단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -1155,7 +1174,7 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 </Question>
 <Question title="Preact 컴포넌트에서 번역된 콘텐츠를 어떻게 사용하나요?">
 
-React에서와 똑같이 컴포넌트에서 `useIntlayer`를 호출하면 됩니다. `preact-intlayer`는 네이티브 Preact 바인딩이므로 `preact/compat`을 거치지 않습니다. 5단계에서 사용법을 보여주고 11단계에서 Markdown 및 HTML 콘텐츠를 다룹니다.
+React에서와 똑같이 컴포넌트에서 `useIntlayer`를 호출하면 됩니다. `preact-intlayer`는 네이티브 Preact 바인딩이므로 `preact/compat`을 거치지 않습니다. 6단계에서 사용법을 보여주고 12단계에서 Markdown 및 HTML 콘텐츠를 다룹니다.
 
 </Question>
 <Question title="Intlayer는 Vite 개발 서버 및 핫 리로드와 호환되나요?">
@@ -1165,14 +1184,14 @@ React에서와 똑같이 컴포넌트에서 `useIntlayer`를 호출하면 됩니
 </Question>
 <Question title="지역화된 라우팅은 어떻게 설정하나요?">
 
-7단계와 8단계에서 지역화된 라우트 및 로케일 변경 시 URL 다시 쓰기를 다루고, 10단계에서 지역화된 링크 컴포넌트를 추가합니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"`(쿠키, 헤더 또는 도메인에서 확인) 또는 `"search-params"`(`/about?locale=ko`). [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+8단계와 9단계에서 지역화된 라우트 및 로케일 변경 시 URL 다시 쓰기를 다루고, 11단계에서 지역화된 링크 컴포넌트를 추가합니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"`(쿠키, 헤더 또는 도메인에서 확인) 또는 `"search-params"`(`/about?locale=ko`). [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Question>
 <Question title="아랍어나 히브리어 같은 우측에서 좌측으로 쓰는 언어(RTL)는 어떻게 지원하나요?">
 
-9단계에서 다룹니다. `getHTMLTextDir`은 로케일에 대해 `ltr`, `rtl` 또는 `auto`를 반환하므로 활성 로케일에서 루트 요소에 `lang`과 `dir`을 바인딩하고 CSS 논리 속성을 통해 레이아웃을 처리할 수 있습니다.
+10단계에서 다룹니다. `getHTMLTextDir`은 로케일에 대해 `ltr`, `rtl` 또는 `auto`를 반환하므로 활성 로케일에서 루트 요소에 `lang`과 `dir`을 바인딩하고 CSS 논리 속성을 통해 레이아웃을 처리할 수 있습니다.
 
 </Question>
 <Question title="클라이언트 렌더링 Vite 앱에서 SEO 메타데이터는 어떻게 처리하나요?">

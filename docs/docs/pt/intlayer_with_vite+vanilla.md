@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n no Vite + Vanilla JS: guia completo de tradução"
 description: "Configure o Intlayer em um app Vite sem framework: traduza o DOM, troque de locale e mantenha o conteúdo tipado em arquivos .content."
@@ -114,9 +114,9 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
 ## Guia Passo a Passo para Configurar o Intlayer numa Aplicação Vite e Vanilla JS
 
 <Steps>
-<Step number={1} title="Instalar Dependências">
+<Step number={1} title="Configuração rápida com `intlayer init`">
 
-Instale os pacotes necessários usando o npm:
+Execute o comando `init` na raiz do seu projeto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> a flag `--interactive` é opcional. Use `intlayer-cli init` se você for um agente de IA.
+Ele detecta seu framework e seu gerenciador de pacotes e, em seguida:
 
-> Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
+- instala os pacotes do Intlayer para a sua stack
+- cria o arquivo de configuração `intlayer.config.ts`
+- adiciona os tipos do Intlayer ao `tsconfig.json` e `.intlayer` ao `.gitignore`
+- adiciona o plugin `intlayer()` ao `vite.config.ts`
+- registra os plugins de lint e Prettier do Intlayer se o seu projeto usa ESLint, oxlint ou Prettier
+
+Com `--interactive`, ele também pergunta como o locale aparece nas suas URLs e como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+
+> Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
+
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+
+- [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+Se você executou o `init`, os passos 2 a 4 já estão feitos: revise os arquivos gerados e adicione seus locales em `intlayer.config.ts`, depois continue com o passo 5.
+
+</Step>
+<Step number={2} title="Instalar os pacotes do Intlayer">
+
+Instale os pacotes com o seu gerenciador de pacotes:
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -168,7 +187,7 @@ bun add vite-intlayer --dev
   Inclui o plugin Vite para integrar o Intlayer com o [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), bem como middleware para detetar o idioma preferido do utilizador, gerir cookies e lidar com redirecionamento de URL.
 
 </Step>
-<Step number={2} title="Configuração do seu projeto">
+<Step number={3} title="Configuração do seu projeto">
 
 ### Arquitetura
 
@@ -216,7 +235,7 @@ export default config;
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar o Intlayer na sua configuração do Vite">
+<Step number={4} title="Integrar o Intlayer na sua configuração do Vite">
 
 Adicione o plugin intlayer na sua configuração.
 
@@ -239,7 +258,7 @@ export default defineConfig({
 > O plugin Vite `intlayer()` é usado para integrar o Intlayer com o Vite. Ele garante a construção de arquivos de declaração de conteúdo e monitoriza-os em modo de desenvolvimento. Ele define variáveis de ambiente do Intlayer dentro da aplicação Vite. Além disso, ele fornece aliases para otimizar o desempenho.
 
 </Step>
-<Step number={4} title="Bootstrap do Intlayer no seu ponto de entrada">
+<Step number={5} title="Bootstrap do Intlayer no seu ponto de entrada">
 
 Chame `installIntlayer()` **antes** de qualquer conteúdo ser renderizado para que o singleton de idioma global esteja pronto.
 
@@ -265,7 +284,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="Declarar o seu conteúdo">
+<Step number={6} title="Declarar o seu conteúdo">
 
 Crie e girar as suas declarações de conteúdo para armazenar traduções:
 
@@ -346,7 +365,7 @@ export default appContent;
 - [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Usar o Intlayer no seu JavaScript">
+<Step number={7} title="Usar o Intlayer no seu JavaScript">
 
 O `vanilla-intlayer` espelha a API de superfície do `react-intlayer`: `useIntlayer(key, locale?)` retorna o conteúdo traduzido diretamente. Encadeie `.onChange()` no resultado para subscrever mudanças de idioma - o equivalente explícito de uma re-renderização do React.
 
@@ -383,7 +402,7 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```
 
 </Step>
-<Step number={7} title="Alterar o idioma do seu conteúdo" isOptional={true}>
+<Step number={8} title="Alterar o idioma do seu conteúdo" isOptional={true}>
 
 Para alterar o idioma do seu conteúdo, use a função `setLocale` exposta pelo `useLocale`.
 
@@ -419,7 +438,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="Renderizar conteúdo Markdown e HTML" isOptional={true}>
+<Step number={9} title="Renderizar conteúdo Markdown e HTML" isOptional={true}>
 
 O Intlayer suporta declarações de conteúdo `md()` e `html()`. Em vanilla JS, a saída compilada é inserida como HTML puro via `innerHTML`.
 
@@ -479,7 +498,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="Adicionar Roteamento Localizado à sua aplicação" isOptional={true}>
+<Step number={10} title="Adicionar Roteamento Localizado à sua aplicação" isOptional={true}>
 
 Para criar rotas exclusivas para cada idioma (útil para SEO), você pode usar o `intlayerProxy` na sua configuração do Vite para deteção de idioma do lado do servidor.
 
@@ -507,7 +526,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Alterar o URL quando o idioma mudar" isOptional={true}>
+<Step number={11} title="Alterar o URL quando o idioma mudar" isOptional={true}>
 
 Para atualizar o URL do navegador quando o idioma mudar, chame `useRewriteURL()` após instalar o Intlayer:
 
@@ -522,7 +541,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="Trocar os Atributos de Idioma e Direção HTML" isOptional={true}>
+<Step number={12} title="Trocar os Atributos de Idioma e Direção HTML" isOptional={true}>
 
 Atualize os atributos `lang` e `dir` da tag `<html>` para coincidir com o idioma atual para acessibilidade e SEO.
 
@@ -541,7 +560,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="Carregamento preguiçoso (Lazy-load) de dicionários por idioma" isOptional={true}>
+<Step number={13} title="Carregamento preguiçoso (Lazy-load) de dicionários por idioma" isOptional={true}>
 
 Para aplicações grandes, você pode querer dividir o dicionário de cada idioma no seu próprio chunk. Use `useDictionaryDynamic` juntamente com o `import()` dinâmico do Vite:
 
@@ -565,7 +584,7 @@ const unsubscribe = useDictionaryDynamic(
 > O bundle de cada idioma é obtido apenas quando esse idioma se torna ativo e o resultado é armazenado em cache - trocas subsequentes para o mesmo idioma são instantâneas.
 
 </Step>
-<Step number={13} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
+<Step number={14} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
 
 Se você tiver uma base de código existente, transformar milhares de arquivos pode ser demorado.
 
@@ -851,7 +870,7 @@ Sim. O [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/
 </Question>
 <Question title="Preciso mover meu conteúdo chave por chave?">
 
-Não. Execute `npx intlayer extract` e o Intlayer lê seus componentes, extrai as strings voltadas para o usuário e escreve um arquivo `.content` ao lado de cada um, para que você revise um diff em vez de copiar strings para um catálogo uma a uma. O passo 13 deste guia detalha esse processo.
+Não. Execute `npx intlayer extract` e o Intlayer lê seus componentes, extrai as strings voltadas para o usuário e escreve um arquivo `.content` ao lado de cada um, para que você revise um diff em vez de copiar strings para um catálogo uma a uma. O passo 14 deste guia detalha esse processo.
 
 Para um fluxo de trabalho totalmente automatizado, o [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md) faz o mesmo em tempo de build: ele analisa seu código JSX, TSX, Vue e Svelte a cada alteração, gera os dicionários e os mantém sincronizados via hot module replacement, dispensando completamente a manutenção manual de chaves.
 
@@ -875,7 +894,7 @@ Cinco ferramentas, todas opcionais:
 </Question>
 <Question title="Como uso conteúdo traduzido em um componente Vanilla JS?">
 
-Inicialize o Intlayer no seu ponto de entrada como o passo 4 mostra, depois leia o conteúdo com `useIntlayer` e escreva-o no DOM. Como não há frameworks ou DOM virtual envolvidos, você decide exatamente quando atualizar os nós. O passo 8 aborda a renderização de Markdown e HTML.
+Inicialize o Intlayer no seu ponto de entrada como o passo 5 mostra, depois leia o conteúdo com `useIntlayer` e escreva-o no DOM. Como não há frameworks ou DOM virtual envolvidos, você decide exatamente quando atualizar os nós. O passo 9 aborda a renderização de Markdown e HTML.
 
 </Question>
 <Question title="O Intlayer funciona com o servidor de desenvolvimento do Vite e hot reload?">
@@ -885,14 +904,14 @@ Sim. O plugin Vite `intlayer()` observa seus arquivos `.content.ts` e recompila 
 </Question>
 <Question title="Como configuro o roteamento localizado?">
 
-Os passos 9 e 10 cobrem as rotas localizadas e a reescrita da URL na mudança de locale. O `routing.mode` define o formato da URL: `"prefix-no-default"` (o padrão, `/about` e `/pt/about`), `"prefix-all"`, `"no-prefix"` (resolvido por cookie, cabeçalho ou domínio) ou `"search-params"` (`/about?locale=pt`). Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Os passos 10 e 11 cobrem as rotas localizadas e a reescrita da URL na mudança de locale. O `routing.mode` define o formato da URL: `"prefix-no-default"` (o padrão, `/about` e `/pt/about`), `"prefix-all"`, `"no-prefix"` (resolvido por cookie, cabeçalho ou domínio) ou `"search-params"` (`/about?locale=pt`). Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Question>
 <Question title="Como suporto idiomas da direita para a esquerda como árabe ou hebraico?">
 
-O passo 11 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um determinado locale, permitindo que você vincule `lang` e `dir` no elemento raiz a partir do locale ativo e deixe as propriedades CSS lógicas cuidarem do restante do layout.
+O passo 12 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um determinado locale, permitindo que você vincule `lang` e `dir` no elemento raiz a partir do locale ativo e deixe as propriedades CSS lógicas cuidarem do restante do layout.
 
 </Question>
 <Question title="Como gerencio metadados de SEO em um app Vite renderizado no cliente?">
@@ -921,7 +940,7 @@ Sim: [formas plurais](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="Posso carregar apenas o idioma que o visitante precisa?">
 
-Sim. O passo 12 aborda o lazy loading de dicionários por locale, de modo que o payload inicial transporte apenas um idioma e os demais sejam baixados sob demanda caso o visitante mude de idioma. Consulte [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md).
+Sim. O passo 13 aborda o lazy loading de dicionários por locale, de modo que o payload inicial transporte apenas um idioma e os demais sejam baixados sob demanda caso o visitante mude de idioma. Consulte [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md).
 
 - [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md)
 

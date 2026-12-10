@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n у TanStack Start + Solid (1 & 2): повний посібник"
 description: "Налаштування Intlayer у TanStack Start із Solid: параметр локалі в маршрутах, реактивний перекладений контент, локалізовані head-метадані та hreflang."
@@ -136,66 +136,12 @@ Intlayer оптимізовано для ідеальної роботи з TanS
 
 Перегляньте [Шаблон додатка](https://github.com/aymericzip/intlayer-tanstack-start-solid-template) на GitHub.
 
+Почніть з наявного застосунку TanStack Start або створіть його за [посібником зі швидкого старту TanStack Start](https://tanstack.com/start/latest/docs/framework/solid/quick-start). Для Solid 2 TanStack Start публікується під тегом `rc`: встановіть `@tanstack/solid-start@rc` і `@tanstack/solid-router@rc`.
+
 <Steps>
-<Step number={1} title="Створення проекту">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Спочатку створіть новий проект TanStack Start, дотримуючись посібника [Початок нового проекту](https://tanstack.com/start/latest/docs/framework/solid/quick-start) на вебсайті TanStack Start.
-
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
-TanStack Start для Solid 2 публікується під тегом `rc`:
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-npm install @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-pnpm add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-yarn add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-bun add @solidjs/vite-plugin --dev
-```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
-npm install vite-plugin-solid --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
-pnpm add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
-yarn add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
-bun add vite-plugin-solid --dev
-```
-
-</Tab>
-</Tabs>
-
-</Step>
-<Step number={2} title="Встановлення пакетів Intlayer">
-
-Встановіть необхідні пакети за допомогою бажаного менеджера пакетів:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -213,9 +159,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає плагін `intlayer()` до `vite.config.ts` і не дає TanStack Router вважати файли `.content` маршрутами
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -1229,7 +1194,7 @@ bun run build # Або bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Попередній рендеринг і генерація Sitemap">
+<Step number={17} title="Попередній рендеринг і генерація Sitemap">
 
 Intlayer поставляється з вбудованим генератором карти сайту, який допомагає легко створити карту сайту для вашого додатку. Він обробляє локалізовані маршрути та додає необхідні метаданні для пошукових систем.
 
@@ -1301,7 +1266,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="Конфігурація TypeScript">
+<Step number={18} title="Конфігурація TypeScript">
 
 Intlayer використовує розширення модулів (module augmentation), щоб отримати переваги TypeScript і зміцнити вашу кодову базу.
 
@@ -1445,7 +1410,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Чи забезпечує Intlayer підтримку серверного рендерингу та SSG?">
 
-Так. Контент вирішується під час SSR, а крок 16 описує створення статичних HTML файлів для кожної мови.
+Так. Контент вирішується під час SSR, а крок 17 описує створення статичних HTML файлів для кожної мови.
 
 </Question>
 <Question title="Чи призводить зміна мови до повторного рендерингу всього додатку?">
@@ -1460,7 +1425,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Як обробляти сторінки 404 у локалізованих маршрутах?">
 
-Крок 14 описує це. `validatePrefix` перевіряє правильність локалі в URL, повертаючи 404 для невідомих мов.
+Крок 15 описує це. `validatePrefix` перевіряє правильність локалі в URL, повертаючи 404 для невідомих мов.
 
 </Question>
 <Question title="Чи обов'язково додавати локаль до URL?">
@@ -1472,7 +1437,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Як створити перемикач мов, який зберігає поточний маршрут?">
 
-Крок 9 демонструє компонент. `useLocale` надає активну мову та функцію для збереження шляху під час перемикання.
+Крок 10 демонструє компонент. `useLocale` надає активну мову та функцію для збереження шляху під час перемикання.
 
 </Question>
 <Question title="Як автоматично перекласти додаток за допомогою AI?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Sửa hướng dẫn thiết lập compiler bằng `intlayer init --interactive`"
   - version: 9.9.7
     date: 2026-12-02
     changes: "Trích xuất `description` theo mặc định, thêm `extractAttributes`, `extractComponentProps` và `cache`, ghi chú về các chuỗi ở cấp module sau khi chuyển đổi ngôn ngữ"
@@ -85,7 +88,7 @@ Như một giải pháp thay thế, để tự động hóa quy trình i18n củ
 
 ## Cách sử dụng
 
-> Cách nhanh nhất để tích hợp compiler là thiết lập tương tác: chạy `npx intlayer init --interactive` và chọn **Compiler**. Trên Next.js và Vite, nó sẽ tự động kích hoạt khi `compiler.enabled` được bật và đường dẫn `compiler.output` được định cấu hình.
+> Cách nhanh nhất để kết nối compiler là `npx intlayer init --interactive`: khi lệnh hỏi bạn khai báo nội dung ra sao, hãy chọn cách tổ chức với các tệp `.content` (đa ngôn ngữ hoặc theo từng locale) và lệnh sẽ thiết lập `compiler.output` cho bạn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md). Trên Next.js và Vite, compiler tự động bật khi `compiler.enabled` được đặt và đường dẫn `compiler.output` được cấu hình.
 
 <Tabs>
  <Tab value='vite'>

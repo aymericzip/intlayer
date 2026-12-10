@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "i18next、next-intl、react-intl、Lingui、vue-i18n などから Intlayer への移行"
 description: "翻訳呼び出しを書き直さずに、既存のアプリを Intlayer に移行できます。compat adapter は i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n、ngx-translate の API をそのまま維持します。"
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init` が設定する内容を記載"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## クイックスタート
 
-どのライブラリでも最初のステップは同じです。`intlayer init` が現在の i18n ライブラリを検出し、対応する adapter をインストールします。
+どのライブラリを使っていても、最初のステップは同じです。`intlayer init` は現在の i18n ライブラリを検出し、対応する adapterと同期プラグインをインストールし、既存のメッセージファイルを参照する `intlayer.config.ts` を作成して、バンドラーの設定にadapter のプラグインを追加します。コンポーネント、ルート、プロバイダーはそのままです：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-その後、上記の各ライブラリの移行ガイドに従ってください。
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+その後、上記の各ライブラリの移行ガイドに沿って結果を確認してください。すべてのオプションは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
 ## ゼロから始める場合
 

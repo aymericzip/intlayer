@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native の i18n：翻訳の完全ガイド"
 description: "Expo と React Native に Intlayer を導入：コンポーネント単位の型付きコンテンツ、端末ロケールの検出、言語切り替え、Metro によるバンドル。"
@@ -116,11 +116,9 @@ Intlayer は単なる i18n ソリューションではなく、**自己ホスト
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="依存関係をインストールする">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-GitHub の [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-react-native-template) を参照してください。
-
-React Native プロジェクトから、次のパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `metro.config.js` に Intlayer の Metro プラグインを追加する（ファイルがなければ作成する）
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   ロケールの取得や切り替えに使用するコンテキストプロバイダーと React フック、React Native ポリフィル、および Intlayer を React Native バンドラーと統合するための Metro プラグインを提供する React Native 統合。`react-intlayer` からすべてを再エクスポートするため、React Native アプリではこの単一パッケージのみが必要です。
 
 </Step>
-<Step number={2} title="Intlayer設定ファイルの作成">
+<Step number={3} title="Intlayer設定ファイルの作成">
 
 ### アーキテクチャ
 
@@ -225,7 +242,7 @@ export default config;
 - 詳細は [Intlayer の設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md) を参照してください。
 
 </Step>
-<Step number={3} title="Metro プラグインを追加する">
+<Step number={4} title="Metro プラグインを追加する">
 
 Metro は React Native 用のバンドラーです。`react-native init` コマンドで作成された React Native プロジェクトのデフォルトバンドラーです。Intlayer を Metro で使用するには、`metro.config.js` ファイルにプラグインを追加する必要があります。
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > 注：`configMetroIntlayerSync` はサーバー起動時に intlayer 辞書をビルドすることができません
 
 </Step>
-<Step number={4} title="Intlayer プロバイダーを追加する">
+<Step number={5} title="Intlayer プロバイダーを追加する">
 
 アプリケーション全体でユーザーの言語を同期させるには、ルートコンポーネントを `react-native-intlayer` の `IntlayerProvider` コンポーネントでラップする必要があります。
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="コンテンツを宣言する">
+<Step number={6} title="コンテンツを宣言する">
 
 プロジェクト内の任意の場所（一般的には `src/` 内）に**コンテンツ宣言**ファイルを作成します。Intlayer がサポートする任意の拡張子形式を使用できます：
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [Intlayer のコンテンツドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="コンポーネントで Intlayer を使用する">
+<Step number={7} title="コンポーネントで Intlayer を使用する">
 
 子コンポーネントで `useIntlayer` フックを使用して、ローカライズされたコンテンツを取得します。
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [抽出コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 
 </Step>
-<Step number={7} title="アプリのロケールを変更する" isOptional={true}>
+<Step number={8} title="アプリのロケールを変更する" isOptional={true}>
 
 コンポーネント内からロケールを切り替えるには、`useLocale` フックの `setLocale` メソッドを使用できます。
 
@@ -607,7 +624,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Intlayer は Expo と Metro バンドラーで動作しますか？">
 
-はい。ステップ 3 は Metro プラグインを追加し、`.content.ts` ファイルをコンパイルし、保存時に型を再生成するため、Fast Refresh は他のソース変更と同様にコンテンツ編集を取得します。Expo Go と開発ビルドの両方で動作します。
+はい。ステップ 4 は Metro プラグインを追加し、`.content.ts` ファイルをコンパイルし、保存時に型を再生成するため、Fast Refresh は他のソース変更と同様にコンテンツ編集を取得します。Expo Go と開発ビルドの両方で動作します。
 
 </Question>
 <Question title="デバイスの言語を検出するにはどうすればよいですか？">
@@ -617,7 +634,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="実行時にアプリの言語を変更するにはどうすればよいですか？">
 
-ステップ 7 でカバーされています。`useLocale` はアクティブなロケール、宣言されたロケール、セッターを公開し、コンテンツを読み取るコンポーネントは即座に再レンダリングされるため、言語はアプリを再起動せずに変更されます。
+ステップ 8 でカバーされています。`useLocale` はアクティブなロケール、宣言されたロケール、セッターを公開し、コンテンツを読み取るコンポーネントは即座に再レンダリングされるため、言語はアプリを再起動せずに変更されます。
 
 </Question>
 <Question title="アラビア語やヘブライ語などの右から左への言語をサポートするにはどうすればよいですか？">

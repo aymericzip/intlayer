@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "React 앱을 Lingui에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/lingui로 Lingui 매크로, useLingui, <Trans>가 그대로 동작합니다."
@@ -71,7 +71,9 @@ Intlayer는 셀프 호스팅 **[비주얼 에디터](https://github.com/aymericz
 ## 빠른 마이그레이션
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
+
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트라면 `intlayer-cli init`을 사용하세요.
+Lingui를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-이 명령은 환경을 감지하고 필요한 package를 설치합니다. 예:
+- Intlayer, `@intlayer/lingui` 어댑터, `syncPO`(또는 `syncJSON`) 플러그인을 설치합니다
+- 번들에서 어댑터가 그 자리를 대신하므로 Lingui를 `devDependencies`로 옮깁니다
+- 기존 메시지 파일을 가리키는 `syncPO`(또는 `syncJSON`) 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- Lingui Vite 플러그인의 import 경로를 `@intlayer/lingui/plugin`으로 바꿉니다
+- 라우트, provider, 레이아웃은 그대로 둡니다
+
+`--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하면 빠른 마이그레이션이 끝납니다.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+Intlayer 패키지와 호환 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > `@lingui/core`, `@lingui/react`, 매크로 플러그인(`@lingui/babel-plugin-lingui-macro` 또는 `@lingui/swc-plugin`)은 설치된 상태로 두세요. 매크로는 계속 실행되며 Lingui package가 TypeScript 타입을 제공합니다.
 
 </Step>
-<Step number={2} title="Intlayer 설정">
+<Step number={3} title="Intlayer 설정">
 
 Intlayer는 Lingui 카탈로그를 단일 진실 공급원으로 읽습니다. Lingui 기본 구조(`src/locales/{locale}/messages.po`)라면 `syncPO` 플러그인이 해당 파일을 가리키도록 설정하세요.
 
@@ -157,7 +178,7 @@ plugins: [
 > 명시적인 메시지 id(`t({ id: "hero.title", message: "Welcome" })` 또는 `<Trans id="hero.title">`)를 사용하세요. 원본 텍스트에서 생성된 id는 카탈로그와 매칭되지 않습니다.
 
 </Step>
-<Step number={3} title="Lingui Vite 플러그인 교체">
+<Step number={4} title="Lingui Vite 플러그인 교체">
 
 `@lingui/vite-plugin`을 `@intlayer/lingui/plugin`으로 바꾸세요. 바인딩은 `lingui()` 그대로입니다. Intlayer 빌드를 실행하고 `@lingui/core`와 `@lingui/react`를 `@intlayer/lingui`로 alias하므로 소스 파일을 수정할 필요가 없습니다.
 
@@ -203,12 +224,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## 전체 마이그레이션
 
 <Steps>
-<Step number={4} title="런타임 카탈로그 로딩 제거" isOptional={true}>
+<Step number={5} title="런타임 카탈로그 로딩 제거" isOptional={true}>
 
 이제 메시지는 빌드 시 컴파일되는 Intlayer 사전에서 제공됩니다. `i18n.load()` / `i18n.loadAndActivate()` 호출은 fallback 역할만 하며 개발 환경에서 경고를 출력합니다. `i18n.activate(locale)`로 교체하고 `lingui compile` 단계를 제거하세요. 새 메시지 id를 수집하려면 `lingui extract`는 계속 사용하세요.
 
 </Step>
-<Step number={5} title="명시적인 import 이름 변경 (선택)" isOptional={true}>
+<Step number={6} title="명시적인 import 이름 변경 (선택)" isOptional={true}>
 
 alias는 이미 Vite 플러그인이 처리합니다. 의존성을 명시적으로 드러내려면:
 
@@ -220,7 +241,7 @@ alias는 이미 Vite 플러그인이 처리합니다. 의존성을 명시적으�
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="콘텐츠를 .content.ts 파일로 옮기기" isOptional={true}>
+<Step number={7} title="콘텐츠를 .content.ts 파일로 옮기기" isOptional={true}>
 
 새 컴포넌트는 기존 Lingui 호출과 함께 네이티브 Intlayer 콘텐츠를 사용할 수 있습니다.
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="AI 기반 번역 활성화" isOptional={true}>
+<Step number={8} title="AI 기반 번역 활성화" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Svelte i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и Svelte: переведённый контент через stores, переключатель языка, локализованные маршруты и типизированные словари."
@@ -123,9 +123,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 Смотрите [Шаблон приложения](https://github.com/aymericzip/intlayer-vite-svelte-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет плагин `intlayer()` в `vite.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --save-dev
   Включает плагин Vite для интеграции Intlayer с [сборщиком Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а также middleware для определения предпочтительной локали пользователя, управления cookie и обработки перенаправления URL.
 
 </Step>
-<Step number={2} title="Конфигурация вашего проекта">
+<Step number={3} title="Конфигурация вашего проекта">
 
 ### Архитектура
 
@@ -231,7 +250,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в вашу конфигурацию Vite">
+<Step number={4} title="Интеграция Intlayer в вашу конфигурацию Vite">
 
 Добавьте плагин intlayer в вашу конфигурацию.
 
@@ -249,7 +268,7 @@ export default defineConfig({
 > Плагин Vite `intlayer()` используется для интеграции Intlayer с Vite. Он обеспечивает сборку файлов деклараций контента и отслеживает их в режиме разработки. Определяет переменные окружения Intlayer внутри приложения Vite. Кроме того, предоставляет алиасы для оптимизации производительности.
 
 </Step>
-<Step number={4} title="Объявите ваш контент">
+<Step number={5} title="Объявите ваш контент">
 
 Создайте и управляйте декларациями контента для хранения переводов:
 
@@ -294,7 +313,7 @@ export default appContent;
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Использование Intlayer в вашем коде">
+<Step number={6} title="Использование Intlayer в вашем коде">
 
 ```svelte fileName="src/App.svelte"
 <script>
@@ -323,7 +342,7 @@ export default appContent;
 - [команду extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 
 </Step>
-<Step number={6} title="Изменение языка вашего контента" isOptional={true}>
+<Step number={7} title="Изменение языка вашего контента" isOptional={true}>
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -353,7 +372,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="Отображение Markdown и HTML" isOptional={true}>
+<Step number={8} title="Отображение Markdown и HTML" isOptional={true}>
 
 Intlayer поддерживает отображение контента Markdown и HTML в Svelte.
 
@@ -397,7 +416,7 @@ Intlayer поддерживает отображение контента Markdo
 > Вы также можете получить доступ к данным front-matter вашего markdown через свойство `$content.markdownContent.metadata.xxx`.
 
 </Step>
-<Step number={8} title="Настройка редактора / CMS intlayer" isOptional={true}>
+<Step number={9} title="Настройка редактора / CMS intlayer" isOptional={true}>
 
 Для настройки редактора intlayer необходимо следовать [документации редактора intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md).
 
@@ -408,7 +427,7 @@ Intlayer поддерживает отображение контента Markdo
 - [документации CMS intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
 
 </Step>
-<Step number={9} title="Добавьте локализованную маршрутизацию в ваше приложение" isOptional={true}>
+<Step number={10} title="Добавьте локализованную маршрутизацию в ваше приложение" isOptional={true}>
 
 Для обработки локализованной маршрутизации в вашем приложении на Svelte вы можете использовать `svelte-spa-router` вместе с `localeFlatMap` из Intlayer для генерации маршрутов для каждой локали.
 
@@ -526,7 +545,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Изменение URL при смене локали" isOptional={true}>
+<Step number={11} title="Изменение URL при смене локали" isOptional={true}>
 
 Чтобы позволить пользователям переключать языки и обновлять URL соответствующим образом, вы можете создать компонент `LocaleSwitcher`. Этот компонент будет использовать `getLocalizedUrl` из `intlayer` и `push` из `svelte-spa-router`.
 
@@ -563,7 +582,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={11} title="Интернационализированные ссылки" isOptional={true}>
+<Step number={12} title="Интернационализированные ссылки" isOptional={true}>
 
 Для SEO рекомендуется добавлять префикс локали к вашим маршрутам (например, `/about`, `/fr/about`).
 
@@ -586,7 +605,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={12} title="Извлечение содержимого ваших компонентов" isOptional={true}>
+<Step number={13} title="Извлечение содержимого ваших компонентов" isOptional={true}>
 
 Если у вас есть существующая кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -858,7 +877,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 10 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 13 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -882,7 +901,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как использовать переведённый контент в компоненте Svelte?">
 
-Вызовите `useIntlayer` в вашем компоненте и прочитайте возвращённый контент. Значение реактивно, поэтому смена локали перерисовывает компоненты, которые его используют, без перезагрузки страницы. Шаг 5 показывает компонент, а шаг 7 охватывает рендеринг контента Markdown и HTML.
+Вызовите `useIntlayer` в вашем компоненте и прочитайте возвращённый контент. Значение реактивно, поэтому смена локали перерисовывает компоненты, которые его используют, без перезагрузки страницы. Шаг 6 показывает компонент, а шаг 8 охватывает рендеринг контента Markdown и HTML.
 
 </Question>
 <Question title="Работает ли Intlayer с dev-сервером Vite и горячей перезагрузкой?">
@@ -892,14 +911,14 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как настроить локализованную маршрутизацию?">
 
-Шаги 7 и 8 охватывают локализованные маршруты и переписывание URL при смене локали, а шаг 9 охватывает интернационализированные ссылки. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+Шаги 10 и 11 охватывают локализованные маршруты и переписывание URL при смене локали, а шаг 12 охватывает интернационализированные ссылки. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Question>
 <Question title="Как поддерживать языки с письмом справа налево, такие как арабский или иврит?">
 
-Шаг 9 охватывает это. `getHTMLTextDir` возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
+Используйте `getHTMLTextDir`: она возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
 
 </Question>
 <Question title="Как обрабатывать SEO-метаданные в Vite-приложении с клиентским рендерингом?">

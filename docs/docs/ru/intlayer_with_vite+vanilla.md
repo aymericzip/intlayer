@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n в Vite + Vanilla JS: полное руководство по переводу"
 description: "Настройка Intlayer в приложении Vite без фреймворка: переведите DOM, переключайте локаль и храните типизированный контент в файлах .content."
@@ -114,9 +114,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 ## Пошаговое руководство по настройке Intlayer в приложении на Vite и Vanilla JS
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет плагин `intlayer()` в `vite.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -168,7 +187,7 @@ bun add vite-intlayer --dev
   Включает плагин Vite для интеграции Intlayer с [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а также посредник (middleware) для определения предпочтительного языка пользователя, управления куки и обработки перенаправления URL.
 
 </Step>
-<Step number={2} title="Конфигурация вашего проекта">
+<Step number={3} title="Конфигурация вашего проекта">
 
 ### Архитектура
 
@@ -216,7 +235,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в конфигурацию Vite">
+<Step number={4} title="Интеграция Intlayer в конфигурацию Vite">
 
 Добавьте плагин intlayer в вашу конфигурацию.
 
@@ -239,7 +258,7 @@ export default defineConfig({
 > Плагин Vite `intlayer()` используется для интеграции Intlayer с Vite. Он обеспечивает сборку файлов объявления контента и отслеживает их изменения в режиме разработки. Он определяет переменные окружения Intlayer внутри приложения Vite. Кроме того, он предоставляет псевдонимы (aliases) для оптимизации производительности.
 
 </Step>
-<Step number={4} title="Инициализация Intlayer в точке входа">
+<Step number={5} title="Инициализация Intlayer в точке входа">
 
 Вызовите `installIntlayer()` **перед** рендерингом любого контента, чтобы глобальный синглтон языка был готов.
 
@@ -265,7 +284,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="Объявление вашего контента">
+<Step number={6} title="Объявление вашего контента">
 
 Создавайте объявления контента для хранения переводов и управляйте ими:
 
@@ -346,7 +365,7 @@ export default appContent;
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Использование Intlayer в вашем JavaScript">
+<Step number={7} title="Использование Intlayer в вашем JavaScript">
 
 `vanilla-intlayer` повторяет поверхностный API `react-intlayer`: `useIntlayer(key, locale?)` возвращает переведенный контент напрямую. Добавьте `.onChange()` к результату, чтобы подписаться на изменения языка - это явный эквивалент ререндеринга в React.
 
@@ -383,7 +402,7 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```
 
 </Step>
-<Step number={7} title="Изменение языка вашего контента" isOptional={true}>
+<Step number={8} title="Изменение языка вашего контента" isOptional={true}>
 
 Чтобы изменить язык вашего контента, используйте функцию `setLocale`, предоставляемую `useLocale`.
 
@@ -419,7 +438,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="Рендеринг контента Markdown и HTML" isOptional={true}>
+<Step number={9} title="Рендеринг контента Markdown и HTML" isOptional={true}>
 
 Intlayer поддерживает объявления контента `md()` и `html()`. В чистом JS скомпилированный результат вставляется как необработанный HTML через `innerHTML`.
 
@@ -479,7 +498,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="Добавление локализованной маршрутизации в ваше приложение" isOptional={true}>
+<Step number={10} title="Добавление локализованной маршрутизации в ваше приложение" isOptional={true}>
 
 Чтобы создать уникальные маршруты для каждого языка (полезно для SEO), вы можете использовать `intlayerProxy` в вашей конфигурации Vite для определения языка на стороне сервера.
 
@@ -507,7 +526,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Изменение URL при смене языка" isOptional={true}>
+<Step number={11} title="Изменение URL при смене языка" isOptional={true}>
 
 Чтобы обновлять URL браузера при смене языка, вызовите `useRewriteURL()` после установки Intlayer:
 
@@ -522,7 +541,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="Переключение атрибутов языка и направления текста HTML" isOptional={true}>
+<Step number={12} title="Переключение атрибутов языка и направления текста HTML" isOptional={true}>
 
 Обновляйте атрибуты `lang` и `dir` тега `<html>` в соответствии с текущим языком для обеспечения доступности и SEO.
 
@@ -541,7 +560,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="Ленивая загрузка словарей по языкам" isOptional={true}>
+<Step number={13} title="Ленивая загрузка словарей по языкам" isOptional={true}>
 
 Для больших приложений вы можете разделить словари по языкам на отдельные чанки. Используйте `useDictionaryDynamic` вместе с динамическим `import()` от Vite:
 
@@ -565,7 +584,7 @@ const unsubscribe = useDictionaryDynamic(
 > Бандл каждого языка запрашивается только тогда, когда этот язык становится активным, и результат кэшируется - последующие переключения на тот же язык происходят мгновенно.
 
 </Step>
-<Step number={13} title="Извлечение контента из ваших компонентов" isOptional={true}>
+<Step number={14} title="Извлечение контента из ваших компонентов" isOptional={true}>
 
 Если у вас уже есть кодовая база, преобразование тысяч файлов может занять много времени.
 
@@ -851,7 +870,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 13 этого руководства проводит вас через это.
+Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 14 этого руководства проводит вас через это.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
@@ -875,7 +894,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как использовать переведённый контент в компоненте на чистом JS?">
 
-Инициализируйте Intlayer в вашей точке входа, как показано в шаге 4, затем прочитайте контент с помощью `useIntlayer` и запишите его в DOM. Здесь нет фреймворка и виртуального DOM, поэтому вы сами решаете, когда обновлять узлы. Шаг 8 охватывает рендеринг контента Markdown и HTML.
+Инициализируйте Intlayer в вашей точке входа, как показано в шаге 5, затем прочитайте контент с помощью `useIntlayer` и запишите его в DOM. Здесь нет фреймворка и виртуального DOM, поэтому вы сами решаете, когда обновлять узлы. Шаг 9 охватывает рендеринг контента Markdown и HTML.
 
 </Question>
 <Question title="Работает ли Intlayer с dev-сервером Vite и горячей перезагрузкой?">
@@ -885,14 +904,14 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Как настроить локализованную маршрутизацию?">
 
-Шаги 9 и 10 охватывают локализованные маршруты и переписывание URL при смене локали. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+Шаги 10 и 11 охватывают локализованные маршруты и переписывание URL при смене локали. `routing.mode` решает схему URL: `"prefix-no-default"` (по умолчанию, `/about` и `/fr/about`), `"prefix-all"`, `"no-prefix"` (разрешается из cookie, заголовка или домена) или `"search-params"` (`/about?locale=fr`). См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Question>
 <Question title="Как поддерживать языки с письмом справа налево, такие как арабский или иврит?">
 
-Шаг 11 охватывает это. `getHTMLTextDir` возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
+Шаг 12 охватывает это. `getHTMLTextDir` возвращает `ltr`, `rtl` или `auto` для локали, поэтому вы привязываете `lang` и `dir` на корневом элементе из активной локали и позволяете логическим свойствам CSS обрабатывать остальное.
 
 </Question>
 <Question title="Как обрабатывать SEO-метаданные в Vite-приложении с клиентским рендерингом?">
@@ -921,7 +940,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="Могу ли я загружать только тот язык, который нужен посетителю?">
 
-Да. Шаг 12 охватывает ленивую загрузку словарей по локали, поэтому начальная полезная нагрузка несёт один язык, а остальные загружаются только если посетитель переключится. См. [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md).
+Да. Шаг 13 охватывает ленивую загрузку словарей по локали, поэтому начальная полезная нагрузка несёт один язык, а остальные загружаются только если посетитель переключится. См. [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 

@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
-title: Inicializace Intlayeru
-description: Naučte se, jak inicializovat Intlayer ve vašem projektu.
+title: "intlayer init: nastavení Intlayeru v projektu"
+description: "Spusťte intlayer init a přidejte Intlayer do existujícího projektu: příkaz rozpozná váš framework nebo současnou i18n knihovnu, nainstaluje balíčky, zapíše konfiguraci a zapojí bundler."
 keywords:
   - Inicializace
   - CLI
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Zdokumentováno nastavení frameworků, rozpoznání i18n knihoven, interaktivní dotazy a init repository"
   - version: 9.8.1
     date: 2026-11-13
     changes: "init také registruje pluginy lint / Prettier; přidán init ai; soubory .content jsou v routách TanStack ignorovány"
@@ -36,79 +39,135 @@ author: aymericzip
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-Příkaz `init` nainstaluje balíčky Intlayer a nastaví váš framework (konfigurační soubor, TypeScript, plugin bundleru, middleware/proxy, providery). Je to doporučený způsob, jak s Intlayerem začít.
+`intlayer init` přidá Intlayer do existujícího projektu. Rozpozná váš framework, správce balíčků a i18n knihovnu, kterou už používáte, poté nainstaluje balíčky a vše za vás nastaví. Potom pokračujte podle průvodce pro váš framework a deklarujte obsah.
 
-Vše ostatní (CI workflowy, AI skilly, MCP server, nástroje editoru, pravidla linteru, CMS, infrastruktura) je volitelné: vyberte to v checklistu `--interactive`, nebo spusťte příslušný podpříkaz (viz níže).
+Vše ostatní (překlad pomocí AI, CI workflowy, skills pro agenty, MCP server, nástroje pro editor, CMS, infrastruktura) je volitelné: vyberte to v [checklistu `--interactive`](#interaktivni-rezim), nebo spusťte [samostatný podpříkaz](#nastaveni-po-jednotlivych-krocich).
 
-## Aliasy:
+## Obsah
 
-- `npx intlayer init`
+<TOC/>
 
-## Argumenty:
+## Co příkaz dělá
 
-- `--project-root [projectRoot]` - Volitelné. Určete kořenový adresář projektu. Pokud není zadán, příkaz bude hledat kořen projektu počínaje aktuálním pracovním adresářem.
-- `--no-gitignore` - Volitelné. Přeskočí automatickou aktualizaci souboru `.gitignore`. Pokud je tento příznak nastaven, `.intlayer` nebude přidán do `.gitignore`.
-- `--no-framework-setup` - Volitelné. Pouze nainstaluje balíčky, bez úprav souborů projektu.
-- `--no-eslint` - Volitelné. Nezapne pravidla lintu Intlayer.
-- `--no-prettier` - Volitelné. Nepřidá plugin Prettier Intlayer.
-- `--routing <routing>` - Volitelné. Směrování lokalizací: `prefix-no-default` (výchozí), `prefix-all`, `no-prefix`, `search-params` nebo `none`.
-- `--content <layout>` - Volitelné. Jak je obsah deklarován:
-  - `multilingual` - `{fileName}.content.{ts,json}` vedle komponenty, všechny lokalizace v jednom souboru (nastavuje `compiler.output`).
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` vedle komponenty (nastavuje `compiler.output` a `dictionary.locale`).
-  - `centralized` - jeden katalog `/locales/{locale}.{json,po}` na lokalizaci (přidává plugin `syncJSON` / `syncPO`).
-  - `namespaces` - katalogy `/locales/{locale}/{namespace}.{json,po}` (přidává plugin `syncJSON` / `syncPO`).
-- `--content-format <format>` - Volitelné, s `--content`. `ts` nebo `json` pro `multilingual` / `per-locale`, `json` nebo `po` pro `centralized` / `namespaces`. Výchozí je první z nich.
-- `--message-format <format>` - Volitelné, s `--content centralized` nebo `namespaces` v JSON. Syntaxe zpráv v katalozích: `icu` (výchozí), `i18next`, `vue-i18n` nebo `intlayer`.
-- `-i, --interactive` - Volitelné. Vyberte kroky z checklistu (balíčky, CI, skilly, MCP, VS Code, LSP, lint, CMS, infrastruktura, …) místo výchozí sady. Vyžaduje terminál: bez něj (AI agent, CI) příkaz selže a vypíše podpříkazy, které spustit místo něj.
-- `--no-github-actions` - Volitelné. S `--interactive` nikdy nevytvoří workflowy GitHub Actions, ani když jsou vybrány.
+Spuštěný v kořeni projektu, `intlayer init`:
 
-## Co dělá:
+1. **Nainstaluje balíčky** pro váš stack (např. `intlayer`, `react-intlayer`, `vite-intlayer`) a aktualizuje zastaralé balíčky Intlayeru.
+2. **Vytvoří konfigurační soubor**: `intlayer.config.ts`, nebo `intlayer.config.mjs` v JavaScriptovém projektu. Existující konfigurační soubor se nikdy nepřepíše.
+3. **Nastaví TypeScript**: přidá typy Intlayeru (`.intlayer/**/*.ts`) do každého `tsconfig.json`.
+4. **Aktualizuje `.gitignore`**: přidá generovanou složku `.intlayer` (vypnete přepínačem `--no-gitignore`).
+5. **Zapojí váš framework**, viz [tabulka níže](#nastaveni-frameworku).
+6. **Zaregistruje pluginy pro lint a formátování**: pokud projekt používá ESLint nebo oxlint, nebo formátuje Prettierem, nainstaluje `eslint-plugin-intlayer` / `prettier-plugin-intlayer` a přidá je do konfigurace. Konfiguraci, kterou nemůže bezpečně upravit, nechá být a vypíše snippet k vložení.
 
-Příkaz `init` provádí následující úlohy nastavení:
+Vygenerovaná konfigurace deklaruje jen angličtinu. Přidejte svá locale do `internationalization.locales`, viz [reference konfigurace](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/configuration.md).
 
-1. **Validace struktury projektu** - Zajistí, že se nacházíte v platném adresáři projektu se souborem `package.json`.
-2. **Instaluje balíčky** - Nainstaluje chybějící balíčky Intlayer pro váš stack (např. `react-intlayer`, `vite-intlayer`) a aktualizuje zastaralé.
-3. **Aktualizace `.gitignore`** - Přidá `.intlayer` do vašeho souboru `.gitignore`, aby byly vygenerované soubory vyloučeny ze správy verzí (lze přeskočit pomocí `--no-gitignore`).
-4. **Konfigurace TypeScriptu** - Aktualizuje soubory `tsconfig.json`, aby obsahovaly definice typů Intlayer (`.intlayer/**/*.ts`).
-5. **Vytvoření konfiguračního souboru** - Vygeneruje `intlayer.config.ts` (pro projekty v TypeScriptu) nebo `intlayer.config.mjs` (pro projekty v JavaScriptu) s výchozím nastavením.
-6. **Aktualizuje konfiguraci bundleru / frameworku** - Přidá plugin Intlayer do konfigurace Vite, Next.js, Nuxt, Astro, … a vytvoří middleware/proxy a providery, pokud to framework podporuje. V TanStack Start / Router nastaví `routeFileIgnorePattern`, aby se soubory `.content` v `routes/` nepovažovaly za routy.
-7. **Pluginy pro lint a formátování** - Pokud projekt používá ESLint / oxlint nebo Prettier, nainstaluje `eslint-plugin-intlayer` / `prettier-plugin-intlayer` a zaregistruje je ve vaší flat konfiguraci ESLint, v `.oxlintrc.json` a v konfiguraci Prettier. Konfigurace, kterou nelze bezpečně upravit, dostane místo toho úryvek ke vložení.
+### Nastavení frameworku
+
+| Framework                                                                             | Co `init` změní                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                                    | Obalí `next.config.ts` funkcí `withIntlayer()`, vytvoří `proxy.ts` (`middleware.ts` před Next.js 16), přesune vaše stránky do `app/[locale]` a obalí kořenový layout komponentou `IntlayerProvider` |
+| Next.js Pages Router                                                                  | Obalí `next.config.ts` funkcí `withIntlayer()`                                                                                                                                                      |
+| TanStack Start (React)                                                                | Přidá `intlayer()` do `vite.config.ts`, ignoruje soubory `.content` v `routes/`, přesune vaše routy do `{-$locale}` a obalí kořenový dokument komponentou `IntlayerProvider`                        |
+| Aplikace na Vite (React, Vue, Svelte, Solid, Preact, Lit, React Router, SvelteKit, …) | Přidá plugin `intlayer()` do `vite.config.ts` a s TanStack Routerem ignoruje soubory `.content` v `routes/`                                                                                         |
+| Nuxt                                                                                  | Přidá modul `nuxt-intlayer` do `nuxt.config.ts`                                                                                                                                                     |
+| Astro                                                                                 | Přidá integraci `intlayer()` do `astro.config.mjs`                                                                                                                                                  |
+| React Native / Expo                                                                   | Přidá Metro plugin Intlayeru do `metro.config.js`, nebo soubor vytvoří                                                                                                                              |
+| Express, Fastify, Hono, Elysia, NestJS                                                | Zaregistruje middleware Intlayeru ve vstupním souboru serveru                                                                                                                                       |
+
+- Stránky a routy se přesunou pod segment locale jen tehdy, když je locale součástí URL ([routing](#volby) `prefix-no-default` nebo `prefix-all`).
+- Kód, který nelze bezpečně transformovat, zůstane beze změny: příkaz vypíše, co je třeba doplnit ručně.
+- `--no-framework-setup` jen nainstaluje balíčky a nesáhne na soubory projektu.
+
+### Migrace z jiné i18n knihovny
+
+Pokud projekt už používá i18n knihovnu (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` místo toho zapojí Intlayer za ni:
+
+- nainstaluje odpovídající adaptér kompatibility `@intlayer/*` a plugin `syncJSON` (nebo `syncPO`)
+- přesune původní knihovnu do `devDependencies`, protože její místo v bundlu zaujme adaptér
+- vytvoří `intlayer.config.ts` s nalezenými locale a synchronizačním pluginem, který ukazuje na vaše soubory se zprávami
+- přidá plugin adaptéru do `vite.config.ts`, `next.config.ts` nebo `nuxt.config.ts`
+- ponechá vaše routy, providery a layouty beze změny
+
+Vaše volání překladů fungují dál beze změny. Viz [průvodce migrací](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/migration.md) pro jednotlivé knihovny.
+
+## Interaktivní režim
+
+```bash
+npx intlayer init --interactive
+```
+
+`--interactive` (`-i`) vám umožní vybrat, co se má nastavit:
+
+1. **Checklist kroků nastavení**, předvybraných kromě rozšíření pro Chrome a infrastruktury (lint a Prettier jen tehdy, když je projekt už používá):
+   - **Codebase**: balíčky, nastavení projektu, překlad pomocí AI, workflowy GitHub Actions
+   - **DevTools**: rozšíření VS Code, pravidla lintu, plugin Prettier, rozšíření pro Chrome
+   - **Asistent pro kódování**: AI skills, MCP server, LSP pro editor
+   - **CMS**: přihlášení do CMS, git repozitář, infrastruktura (desktopová aplikace nebo self-hosting)
+2. **Routing podle locale** u webových aplikací, stejně jako s `--routing`.
+3. **Způsob deklarace obsahu**, stejně jako s `--content`: rozvržení, jeho formát a u JSON katalogů syntaxe zpráv.
+
+Dotazy na routing a obsah se přeskočí, když je rozpoznána existující i18n knihovna, protože si ponechává vlastní routing a katalogy.
+
+`--interactive` vyžaduje terminál. Bez něj (AI agent, CI job) příkaz selže a vypíše [podpříkazy](#nastaveni-po-jednotlivych-krocich), které spustit místo něj.
+
+## Volby
+
+- `--project-root [projectRoot]`: kořen projektu. Výchozí je nejbližší složka s `package.json`, počínaje pracovním adresářem.
+- `-i, --interactive`: výběr kroků nastavení z checklistu, viz [Interaktivní režim](#interaktivni-rezim).
+- `--routing <routing>`: jak se locale zobrazuje ve vašich URL:
+  - `prefix-no-default` (výchozí): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`, locale se bere z cookie nebo z hlavičky
+  - `search-params`: `/about?locale=fr`
+  - `none`: bez proxy a bez segmentu locale, locale spravujete sami
+- `--content <layout>`: jak deklarujete obsah:
+  - `multilingual`: `{fileName}.content.{ts,json}` vedle komponenty, všechna locale v jednom souboru (nastaví `compiler.output`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` vedle komponenty (nastaví `compiler.output` a `dictionary.locale`)
+  - `centralized`: jeden katalog `/locales/{locale}.{json,po}` pro každé locale (přidá plugin `syncJSON` / `syncPO`)
+  - `namespaces`: katalogy `/locales/{locale}/{namespace}.{json,po}` (přidá plugin `syncJSON` / `syncPO`)
+- `--content-format <format>`: s `--content`. `ts` nebo `json` pro `multilingual` / `per-locale`, `json` nebo `po` pro `centralized` / `namespaces`. Výchozí je první hodnota.
+- `--message-format <format>`: s `--content centralized` nebo `namespaces` v JSON. Syntaxe zpráv v katalozích: `icu` (výchozí), `i18next`, `vue-i18n` nebo `intlayer`.
+- `--no-gitignore`: nepřidávat `.intlayer` do `.gitignore`.
+- `--no-framework-setup`: jen nainstalovat balíčky.
+- `--no-eslint`: nezapínat pravidla lintu Intlayeru.
+- `--no-prettier`: nepřidávat plugin Prettier od Intlayeru.
+- `--no-github-actions`: s `--interactive` nikdy negenerovat workflowy GitHub Actions, ani když jsou vybrané.
 
 ## Nastavení po jednotlivých krocích
 
-Každý krok checklistu `--interactive` má vlastní podpříkaz. Na nic se neptají, když jsou hodnoty předány jako přepínače, takže je lze bezpečně spouštět z AI agenta nebo CI úlohy.
+Každý krok checklistu `--interactive` má vlastní podpříkaz. Když jim předáte hodnoty jako přepínače, na nic se neptají, takže je lze bezpečně spouštět z AI agenta nebo CI jobu.
 
-| Příkaz                                                                | Co nastavuje                                                                                 |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                              | Nainstaluje chybějící balíčky Intlayer a aktualizuje zastaralé                               |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | Konfigurační soubor, TypeScript, plugin bundleru, middleware/proxy, providery a `.gitignore` |
-| `intlayer init github-actions`                                        | Workflowy GitHub Actions `fill` a `test`                                                     |
-| `intlayer init vscode-extension`                                      | Doporučí rozšíření Intlayer v `.vscode/extensions.json`                                      |
-| `intlayer init lsp`                                                   | Jazykový server Intlayer v `.vscode/settings.json`                                           |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | Nainstaluje SDK poskytovatele AI, vypíše jeho modely a uloží API klíč do `.env`              |
-| `intlayer init eslint`                                                | Pravidla linteru Intlayer (ESLint / oxlint), pokud projekt už linter používá                 |
-| `intlayer init prettier`                                              | Plugin Prettier Intlayer, pokud projekt už formátuje pomocí Prettier                         |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | Dokumentaci Intlayer jako skilly pro AI agenty                                               |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | MCP server Intlayer                                                                          |
-| `intlayer init extension [--browser <chrome/firefox>]`                | Otevře stránku rozšíření prohlížeče Intlayer v obchodě                                       |
-| `intlayer init cms`                                                   | Přihlášení do Intlayer CMS přes prohlížeč a uložení přihlašovacích údajů do `.env`           |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | Desktopovou aplikaci nebo self-hosted stack                                                  |
+| Příkaz                                                                         | Co nastaví                                                                                    |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Nainstaluje chybějící balíčky Intlayeru a aktualizuje zastaralé                               |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Konfigurační soubor, TypeScript, `.gitignore` a [nastavení frameworku](#nastaveni-frameworku) |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Nainstaluje SDK poskytovatele AI, vypíše jeho modely a uloží API klíč do `.env`               |
+| `intlayer init github-actions`                                                 | Workflowy GitHub Actions `fill` a `test`                                                      |
+| `intlayer init vscode-extension`                                               | Doporučí rozšíření Intlayer v `.vscode/extensions.json`                                       |
+| `intlayer init lsp`                                                            | Jazykový server Intlayeru v `.vscode/settings.json`                                           |
+| `intlayer init eslint`                                                         | Pravidla lintu Intlayeru (ESLint / oxlint), pokud projekt už lint používá                     |
+| `intlayer init prettier`                                                       | Plugin Prettier od Intlayeru, pokud projekt už formátuje Prettierem                           |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentaci Intlayeru jako skills pro AI agenty                                               |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP server Intlayeru                                                                          |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Otevře stránku prohlížečového rozšíření Intlayer v obchodě                                    |
+| `intlayer init cms`                                                            | Přihlásí vás přes prohlížeč do CMS Intlayeru a uloží přihlašovací údaje do `.env`             |
+| `intlayer init repository`                                                     | Přes prohlížeč propojí váš git repozitář s projektem v CMS a nastaví jeho build               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Desktopovou aplikaci nebo self-hosted stack                                                   |
 
-### Z AI agenta nebo CI úlohy
+### Z AI agenta nebo CI jobu
 
-Shell AI agenta nemá terminál, takže na otázku nelze odpovědět. Použijte výchozí příkaz a poté podpříkazy, které potřebujete:
+Shell AI agenta nemá terminál, takže nemůže odpovídat na dotazy. Použijte výchozí příkaz a pak podpříkazy, které potřebujete:
 
 ```bash
 npx intlayer init
@@ -118,90 +177,73 @@ npx intlayer init mcp --platform Claude --transport stdio
 
 Bez terminálu:
 
-- `init skills` nainstaluje skilly odpovídající vašemu stacku, pokud není nastaveno `--skills` (např. `--skills Usage Content React`).
-- `init skills` a `init mcp` použijí zjištěnou AI platformu (Claude Code, Cursor, VS Code, Windsurf, …), pokud není nastaveno `--platform`, a selžou se seznamem platforem, když žádnou nezjistí.
+- `init skills` nainstaluje skills odpovídající vašemu stacku, pokud není nastaveno `--skills` (např. `--skills Usage Content React`).
+- `init skills` a `init mcp` použijí rozpoznanou AI platformu (Claude Code, Cursor, VS Code, Windsurf, …), pokud není nastaveno `--platform`, a když žádnou nerozpoznají, selžou se seznamem platforem.
 - `init mcp` použije transport `stdio`, pokud není nastaveno `--transport`.
-- `init infra` vyžaduje `--mode` a `init extension` jen vypíše odkazy do obchodu, pokud není nastaveno `--browser`.
+- `init infra` vyžaduje `--mode` a `init extension` jen vypíše odkazy do obchodů, pokud není nastaveno `--browser`.
 
 MCP server se vždy konfiguruje uvnitř projektu (pro Claude Code v `.mcp.json`).
 
-## Příklady:
+## Příklady
 
-### Základní inicializace:
+```bash
+# Přidat locale jako prefix ke každé URL
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# Jeden soubor .content.ts na komponentu, se všemi locale
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# Centralizované JSON katalogy se syntaxí i18next
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# Balíček v monorepu
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-Tím se inicializuje Intlayer v aktuálním adresáři s automatickou detekcí kořene projektu.
-
-### Inicializace s vlastním kořenem projektu:
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./muj-projekt
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./muj-projekt
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./muj-projekt
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./muj-projekt
-```
-
-Tím se inicializuje Intlayer v zadaném adresáři.
-
-### Inicializace bez aktualizace .gitignore:
-
-```bash packageManager="npm"
+# Ponechat .gitignore beze změny
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
+### Nastavení infrastruktury (desktopová aplikace nebo self-hosting)
+
+```bash
+npx intlayer init infra
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
+Stáhne a spustí hostovaný instalátor (`https://intlayer.org/install.sh`, nebo `install.ps1` ve Windows), který se zeptá, jak chcete Intlayer provozovat:
+
+- **Desktopová aplikace**: nainstaluje nativní dashboard na váš počítač, připojený k Intlayer Cloud.
+- **Docker all-in-one**: dashboard + API + MongoDB + Redis + MinIO v jediném kontejneru.
+- **Docker Compose**: jeden kontejner na službu, pro škálovatelný self-hosting.
+
+Menu přeskočíte pomocí `--mode`:
+
+```bash
+npx intlayer init infra --mode compose
 ```
 
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
+Nastavení instalátoru popisuje [reference `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/infra.md) a co který režim nastaví, [průvodce self-hostingem](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/self_hosting.md).
 
-Tím se nastaví všechny konfigurační soubory, ale neupraví se váš soubor `.gitignore`.
+## Ukázkový výstup
 
-## Příklad výstupu:
+V projektu Vite + React:
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## Poznámky:
+## Poznámky
 
-- Příkaz je idempotentní - můžete jej bezpečně spustit několikrát. Již nakonfigurované kroky budou přeskočeny.
-- Pokud konfigurační soubor již existuje, nebude přepsán.
-- Konfigurace TypeScriptu bez pole `include` (např. konfigurace ve stylu řešení s referencemi) jsou přeskočeny.
-- Příkaz se zastaví s chybou, pokud v kořenu projektu nebude nalezen soubor `package.json`.
+- Příkaz je idempotentní: můžete ho bezpečně spustit znovu, přeskočí vše, co už je nastavené.
+- Existující konfigurační soubor se nikdy nepřepíše.
+- Soubory `tsconfig.json` bez pole `include` (konfigurace typu solution s references) se přeskočí.
+- Příkaz skončí chybou, pokud v kořeni projektu nenajde `package.json`.

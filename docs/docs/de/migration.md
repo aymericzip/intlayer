@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Zu Intlayer migrieren von i18next, next-intl, react-intl, Lingui, vue-i18n und mehr"
 description: "Migriere eine bestehende App zu Intlayer, ohne Übersetzungsaufrufe neu zu schreiben. Compat Adapter behalten die API von i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n und ngx-translate bei."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Beschreibung dessen, was `intlayer init` einrichtet"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Du erhältst typisierte Keys, Dictionary-Loading pro Seite, KI-Übersetzung übe
 
 ## Schnellstart
 
-Unabhängig von deiner Bibliothek ist der erste Schritt immer derselbe. `intlayer init` erkennt deine aktuelle i18n-Bibliothek und installiert den passenden Adapter:
+Unabhängig von deiner Bibliothek ist der erste Schritt immer gleich. `intlayer init` erkennt deine aktuelle i18n-Bibliothek, installiert den passenden Adapter und das Sync-Plugin, erstellt `intlayer.config.ts` mit Verweis auf deine vorhandenen Nachrichtendateien und fügt das Adapter-Plugin zur Konfiguration deines Bundlers hinzu. Deine Komponenten, Routen und Provider bleiben unverändert:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Folge danach dem Migrationsleitfaden deiner Bibliothek oben.
+> KI-Agenten und CI-Jobs können keine Prompts beantworten: Führe `npx intlayer init` ohne `--interactive` aus.
+
+Folge anschließend dem Migrationsleitfaden deiner Bibliothek oben, um das Ergebnis zu prüfen. Alle Optionen findest du in der [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md).
+
+- [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md)
 
 ## Du startest bei null?
 

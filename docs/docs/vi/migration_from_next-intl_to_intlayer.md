@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Chuyển từ next-intl sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-intl sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-intl để không làm hỏng gì."
@@ -93,9 +93,9 @@ Theo thời gian, bạn có thể tùy chọn di chuyển các tệp riêng lẻ
 Các bước sau là mức tối thiểu cần thiết để chạy ứng dụng `next-intl` hiện tại của bạn trên Intlayer mà không cần thay đổi code.
 
 <Steps>
-<Step number={1} title="Cài đặt Dependencies">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói lõi của Intlayer và adapter tương thích `@intlayer/next-intl`:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là một AI agent.
+Lệnh này phát hiện `next-intl` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/next-intl` và plugin `syncJSON`
+- chuyển `next-intl` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- bọc `next.config.ts` bằng plugin của adapter
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo để hoàn thành việc di chuyển nhanh.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói lõi của Intlayer và adapter tương thích `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > Giữ `next-intl` được cài đặt, nó vẫn được yêu cầu cho **định tuyến URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). Adapter tương thích **không** thay thế lớp định tuyến.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Lệnh `intlayer init` tạo một `intlayer.config.ts` khởi đầu. Cập nhật nó để khớp với các locale hiện tại của bạn và trỏ plugin `syncJSON` tới các tệp tin message của bạn:
 
@@ -174,7 +193,7 @@ export default config;
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Thêm Plugin Intlayer vào Next.js">
+<Step number={4} title="Thêm Plugin Intlayer vào Next.js">
 
 Bao bọc cấu hình Next.js hiện tại của bạn với `createNextIntlPlugin` từ `@intlayer/next-intl/plugin`. Wrapper này soạn `withIntlayer` **và** đăng ký các alias `next-intl` → `@intlayer/next-intl` cho bạn:
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()` bao bọc `withIntlayer`, tự động phát hiện **Webpack** hoặc **Turbopack**, thiết lập theo dõi nội dung, biên dịch từ điển, và, quan trọng nhất, **tiêm các alias module** để các lệnh gọi `import … from 'next-intl'` hiện tại của bạn được chuyển hướng một cách minh bạch tới `@intlayer/next-intl` tại thời điểm xây dựng. Mục nhập định tuyến `next-intl/routing` vẫn trỏ tới gói thực tế. Không cần thay đổi tệp tin nguồn.
 >
-> Thích `withIntlayer` thuần túy từ `next-intlayer/server`? Nó sẽ biên dịch các từ điển của bạn, nhưng nó **không** thêm các alias `next-intl`, khi đó bạn sẽ phải đổi tên các import thành `@intlayer/next-intl` theo cách thủ công (xem Bước 4).
+> Thích `withIntlayer` thuần túy từ `next-intlayer/server`? Nó sẽ biên dịch các từ điển của bạn, nhưng nó **không** thêm các alias `next-intl`, khi đó bạn sẽ phải đổi tên các import thành `@intlayer/next-intl` theo cách thủ công (xem Bước 5).
 
 > **Bạn không còn cần `getRequestConfig` hoặc `loadMessages`.** Với `next-intl`, bạn phải viết một tệp `src/i18n.ts` tải các bundle message JSON trên mỗi yêu cầu qua `getRequestConfig`. Intlayer biên dịch tất cả các từ điển tại **thời điểm xây dựng**, vì vậy không có bước tải tại runtime. Bạn có thể xóa tệp đó hoàn toàn (hoặc chỉ giữ các phần định tuyến nếu bạn vẫn sử dụng `createNavigation`).
 
@@ -219,7 +238,7 @@ export default withIntlayer(nextConfig);
 Các bước dưới đây là tùy chọn và có thể được thực hiện theo từng bước. Chúng mở khóa bộ tính năng đầy đủ của Intlayer: trình chỉnh sửa trực quan, CMS, các tệp nội dung được định kiểu, dịch thuật được hỗ trợ bởi AI, và hơn thế nữa.
 
 <Steps>
-<Step number={4} title="Đổi tên nhập khẩu rõ ràng (tùy chọn)" isOptional={true}>
+<Step number={5} title="Đổi tên nhập khẩu rõ ràng (tùy chọn)" isOptional={true}>
 
 Trình bao bọc `createNextIntlPlugin()` đã xử lý bí danh `next-intl` → `@intlayer/next-intl` ở mức bundler. Nếu bạn muốn làm cho phụ thuộc rõ ràng trong các tệp nguồn của mình (và sử dụng plugin `withIntlayer` đơn giản thay vào đó), bạn có thể đổi tên các nhập khẩu theo cách thủ công:
 
@@ -245,7 +264,7 @@ Trình bao bọc `createNextIntlPlugin()` đã xử lý bí danh `next-intl` →
 > Ngoài ra, bạn có thể sử dụng `defineRouting` từ `@intlayer/next-intl/routing` để tự động hợp nhất cấu hình locale từ `intlayer.config.ts` của bạn.
 
 </Step>
-<Step number={5} title="Kích hoạt Tự động hóa Dịch thuật được hỗ trợ bởi AI" isOptional={true}>
+<Step number={6} title="Kích hoạt Tự động hóa Dịch thuật được hỗ trợ bởi AI" isOptional={true}>
 
 Sau khi Intlayer được kết nối, bạn có thể sử dụng CLI của nó để điền các bản dịch bị thiếu tự động bằng LLM mà bạn chọn:
 

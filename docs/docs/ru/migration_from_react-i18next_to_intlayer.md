@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Миграция с react-i18next на Intlayer"
 description: "Пошагово перенесите приложение React или Next.js с react-i18next на Intlayer, начав с адаптеров совместимости, чтобы ничего не сломать."
@@ -96,9 +96,9 @@ Intlayer также является **наиболее активно разв�
 Следующие шаги это необходимый минимум для запуска вашего приложения `react-i18next` с Intlayer без изменений в коде компонентов.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите основные пакеты Intlayer и адаптер совместимости:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она находит `react-i18next` и подключает Intlayer за ней, не меняя ваши компоненты:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает Intlayer, адаптеры `@intlayer/react-i18next` и `@intlayer/i18next` и плагин `syncJSON`
+- переносит `react-i18next` в `devDependencies`, так как адаптер занимает её место в бандле
+- создаёт `intlayer.config.ts` с плагином `syncJSON`, указывающим на ваши существующие файлы сообщений
+- добавляет плагин адаптера в `vite.config.ts` или `next.config.ts`
+- не трогает ваши маршруты, провайдеры и layouts
+
+С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы, чтобы завершить быструю миграцию.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите основные пакеты Intlayer и адаптер совместимости:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 > Вы можете смело оставить установленными `react-i18next` и `i18next`, адаптер совместимости использует их как `devDependencies` / `peerDependencies` для типов TypeScript. Вам не нужно удалять какие-либо peer зависимости в `package.json`.
 
 </Step>
-<Step number={2} title="Настройка Intlayer">
+<Step number={3} title="Настройка Intlayer">
 
 Команда `intlayer init` создает базовый файл `intlayer.config.ts`. Обновите его, указав ваши текущие локали, и настройте плагин `syncJSON` на ваши файлы сообщений:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** сопоставляет локаль с путем к соответствующему JSON-файлу. **`location`** сообщает вотчеру (watcher) Intlayer, за какой папкой нужно следить для отслеживания изменений. Настройка `format: 'i18next'` гарантирует правильную обработку плейсхолдеров вроде `{{name}}`.
 
 </Step>
-<Step number={3} title="Добавление плагинов Intlayer в сборщик">
+<Step number={4} title="Добавление плагинов Intlayer в сборщик">
 
 Оберните вашу текущую конфигурацию сборщика плагином совместимости. Это подключает базовый плагин Intlayer, включает отслеживание контента и, что самое важное, **внедряет алиасы модулей**, так что во время сборки все импорты `import … from 'react-i18next'` (и `'i18next'`) прозрачно перенаправляются на `@intlayer/react-i18next` / `@intlayer/i18next`. Никаких изменений в исходном коде не требуется.
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `reactI18nextVitePlugin()` оборачивает плагин `intlayer()` из `vite-intlayer` и автоматически добавляет алиасы для `react-i18next` / `i18next`. Использование обычного плагина `intlayer()` из `vite-intlayer` скомпилирует словари, но **не** добавит алиасы, в таком случае вам придется вручную переименовать импорты в `@intlayer/*` (см. шаг 4).
+> `reactI18nextVitePlugin()` оборачивает плагин `intlayer()` из `vite-intlayer` и автоматически добавляет алиасы для `react-i18next` / `i18next`. Использование обычного плагина `intlayer()` из `vite-intlayer` скомпилирует словари, но **не** добавит алиасы, в таком случае вам придется вручную переименовать импорты в `@intlayer/*` (см. шаг 5).
 
 **Для Next.js:**
 
@@ -238,7 +257,7 @@ export default withIntlayer(nextConfig);
 Следующие шаги необязательны и могут выполняться постепенно. Они открывают доступ ко всему набору функций Intlayer: визуальному редактору, CMS, строго типизированным файлам контента, ИИ-автоматизации переводов и многому другому.
 
 <Steps>
-<Step number={4} title="Явное переименование импортов (Опционально)" isOptional={true}>
+<Step number={5} title="Явное переименование импортов (Опционально)" isOptional={true}>
 
 Плагин Intlayer уже справляется с подменой алиасов на уровне сборщика. Если вы хотите сделать зависимости явными в ваших исходных файлах, вы можете переименовать импорты вручную:
 
@@ -262,7 +281,7 @@ export default withIntlayer(nextConfig);
 | `import { useTranslation } from 'next-i18next'`                                | `import { useTranslation } from '@intlayer/next-i18next'`         |
 
 </Step>
-<Step number={5} title="Включение ИИ-автоматизации перевода" isOptional={true}>
+<Step number={6} title="Включение ИИ-автоматизации перевода" isOptional={true}>
 
 Когда Intlayer настроен, вы можете использовать CLI для автоматического заполнения недостающих переводов:
 

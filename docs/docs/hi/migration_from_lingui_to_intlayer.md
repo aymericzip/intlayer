@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Lingui से Intlayer पर माइग्रेट करें"
 description: "React ऐप को चरण-दर-चरण Lingui से Intlayer पर माइग्रेट करें। compat adapter @intlayer/lingui के साथ आपके Lingui मैक्रो, useLingui और <Trans> काम करते रहते हैं।"
@@ -71,7 +71,9 @@ Intlayer एक self-hosted **[विज़ुअल एडिटर](https://gi
 ## क्विक माइग्रेशन
 
 <Steps>
-<Step number={1} title="डिपेंडेंसी इंस्टॉल करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
+
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` फ़्लैग वैकल्पिक है। अगर आप AI एजेंट हैं तो `intlayer-cli init` इस्तेमाल करें।
+यह Lingui को पहचानता है और आपके कंपोनेंट्स बदले बिना Intlayer को उसके पीछे जोड़ देता है:
 
-यह कमांड आपके एनवायरनमेंट को पहचानती है और ज़रूरी packages इंस्टॉल करती है, उदाहरण के लिए:
+- Intlayer, `@intlayer/lingui` adapter और `syncPO` (या `syncJSON`) प्लगइन इंस्टॉल करता है
+- Lingui को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
+- `intlayer.config.ts` बनाता है, जिसमें `syncPO` (या `syncJSON`) प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- Lingui Vite प्लगइन के import को `@intlayer/lingui/plugin` की ओर मोड़ता है
+- आपके routes, providers और layouts को नहीं छूता
+
+`--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: क्विक माइग्रेशन पूरा करने के लिए बनी हुई फ़ाइलें जाँचें।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+Intlayer पैकेज और compat adapter इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > `@lingui/core`, `@lingui/react` और अपना मैक्रो प्लगइन (`@lingui/babel-plugin-lingui-macro` या `@lingui/swc-plugin`) इंस्टॉल रहने दें। मैक्रो चलते रहते हैं, और Lingui packages TypeScript टाइप्स देते हैं।
 
 </Step>
-<Step number={2} title="Intlayer कॉन्फ़िगर करें">
+<Step number={3} title="Intlayer कॉन्फ़िगर करें">
 
 Intlayer आपके Lingui कैटलॉग को सोर्स ऑफ़ ट्रुथ के रूप में पढ़ता है। Lingui के डिफ़ॉल्ट लेआउट (`src/locales/{locale}/messages.po`) के साथ, `syncPO` प्लगइन को उनकी ओर पॉइंट करें:
 
@@ -157,7 +178,7 @@ plugins: [
 > स्पष्ट मैसेज id इस्तेमाल करें (`t({ id: "hero.title", message: "Welcome" })` या `<Trans id="hero.title">`)। सोर्स टेक्स्ट से बने id कैटलॉग में रिज़ॉल्व नहीं होते।
 
 </Step>
-<Step number={3} title="Lingui का Vite प्लगइन बदलें">
+<Step number={4} title="Lingui का Vite प्लगइन बदलें">
 
 `@lingui/vite-plugin` की जगह `@intlayer/lingui/plugin` इस्तेमाल करें। बाइंडिंग `lingui()` ही रहती है: यह Intlayer build चलाता है और `@lingui/core` व `@lingui/react` को `@intlayer/lingui` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
 
@@ -203,12 +224,12 @@ locale बदलना अब भी `i18n.activate(locale)` से होता
 ## पूरा माइग्रेशन
 
 <Steps>
-<Step number={4} title="रनटाइम पर कैटलॉग लोडिंग हटाएँ" isOptional={true}>
+<Step number={5} title="रनटाइम पर कैटलॉग लोडिंग हटाएँ" isOptional={true}>
 
 मैसेज अब build के समय कंपाइल होने वाली Intlayer डिक्शनरी से आते हैं। `i18n.load()` / `i18n.loadAndActivate()` कॉल्स सिर्फ़ fallback का काम करती हैं और डेवलपमेंट में चेतावनी दिखाती हैं। इन्हें `i18n.activate(locale)` से बदलें और `lingui compile` स्टेप हटा दें। नए मैसेज id इकट्ठा करने के लिए `lingui extract` रखें।
 
 </Step>
-<Step number={5} title="imports का स्पष्ट नाम बदलना (वैकल्पिक)" isOptional={true}>
+<Step number={6} title="imports का स्पष्ट नाम बदलना (वैकल्पिक)" isOptional={true}>
 
 Vite प्लगइन पहले से aliasing संभालता है। डिपेंडेंसी को स्पष्ट करने के लिए:
 
@@ -220,7 +241,7 @@ Vite प्लगइन पहले से aliasing संभालता ह�
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="कंटेंट को .content.ts फ़ाइलों में ले जाएँ" isOptional={true}>
+<Step number={7} title="कंटेंट को .content.ts फ़ाइलों में ले जाएँ" isOptional={true}>
 
 नए कॉम्पोनेंट्स मौजूदा Lingui कॉल्स के साथ-साथ नेटिव Intlayer कंटेंट इस्तेमाल कर सकते हैं:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="AI-आधारित ट्रांसलेशन चालू करें" isOptional={true}>
+<Step number={8} title="AI-आधारित ट्रांसलेशन चालू करें" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

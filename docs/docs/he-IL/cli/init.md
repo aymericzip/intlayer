@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
 title: "intlayer init: הגדרת Intlayer בפרויקט שלך"
-description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק שלך, מתקינה חבילות וכותבת את קובצי התצורה."
+description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק או את ספריית ה-i18n הנוכחית שלך, מתקינה את החבילות, כותבת את התצורה ומחברת את הבאנדלר."
 keywords:
   - Initialize
   - אתחול
@@ -16,6 +16,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "תיעוד הגדרת ה-frameworks, זיהוי ספריות ה-i18n, השאלות האינטראקטיביות ו-init repository"
   - version: 9.8.1
     date: 2026-11-13
     changes: "init רושם גם את תוספי ה-lint / Prettier; נוסף init ai; קובצי .content מתעלמים מהם בנתיבי TanStack"
@@ -34,85 +37,141 @@ history:
 author: aymericzip
 ---
 
-# אתחול Intlayer (Initialize Intlayer)
+# אתחול Intlayer
 
 ```bash packageManager="npm"
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-הפקודה `init` מתקינה את חבילות Intlayer ומגדירה את הפריימוורק שלך (קובץ תצורה, TypeScript, תוסף לבאנדלר, middleware/proxy, ספקים). זוהי הדרך המומלצת להתחיל לעבוד עם Intlayer.
+`intlayer init` מוסיפה את Intlayer לפרויקט קיים. היא מזהה את הפריימוורק, את מנהל החבילות ואת ספריית ה-i18n שבה אתה כבר משתמש, ואז מתקינה את החבילות וכותבת עבורך את ההגדרות. בסיום, עקוב אחר המדריך של הפריימוורק שלך כדי להצהיר על התוכן.
 
-כל השאר (תהליכי עבודה של CI, מיומנויות AI, שרת MCP, כלי עורך, חוקי lint, CMS, תשתית) הוא לבחירתך: בחר בו מרשימת המשימות של `--interactive`, או הרץ את [תת-הפקודה הייעודית שלו](#הגדרה-שלב-אחר-שלב).
+כל השאר (תרגום עם AI, workflows של CI, skills לסוכנים, שרת MCP, כלים לעורך, CMS, תשתית) אופציונלי: בחר אותו [ברשימה של `--interactive`](#מצב-אינטראקטיבי), או הרץ את [פקודת המשנה הייעודית](#הגדרה-שלב-אחר-שלב).
 
-## כינויים (Aliases):
+## תוכן עניינים
 
-- `npx intlayer init`
+<TOC/>
 
-## ארגומנטים:
+## מה הפקודה עושה
 
-- `--project-root [projectRoot]` - אופציונלי. ציון ספריית השורש של הפרויקט. אם לא סופק, הפקודה תחפש את שורש הפרויקט החל מספריית העבודה הנוכחית.
-- `--no-gitignore` - אופציונלי. דילוג על העדכון האוטומטי של קובץ `.gitignore`. אם דגל זה מוגדר, `.intlayer` לא יתווסף ל-`.gitignore`.
-- `--no-framework-setup` - אופציונלי. התקנת החבילות בלבד, מבלי לגעת בקובצי הפרויקט.
-- `--no-eslint` - אופציונלי. לא מפעיל את כללי ה-lint של Intlayer.
-- `--no-prettier` - אופציונלי. לא מוסיף את תוסף ה-Prettier של Intlayer.
-- `--routing <routing>` - אופציונלי. ניתוב שפות: `prefix-no-default` (ברירת מחדל), `prefix-all`, `no-prefix`, `search-params` או `none`.
-- `--content <layout>` - אופציונלי. כיצד מוגדר התוכן:
-  - `multilingual` - `{fileName}.content.{ts,json}` לצד הרכיב, כל השפות בקובץ אחד (מגדיר את `compiler.output`).
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` לצד הרכיב (מגדיר את `compiler.output` ואת `dictionary.locale`).
-  - `centralized` - קטלוג `/locales/{locale}.{json,po}` יחיד לכל שפה (מוסיף את התוסף `syncJSON` / `syncPO`).
-  - `namespaces` - קטלוגי `/locales/{locale}/{namespace}.{json,po}` (מוסיף את התוסף `syncJSON` / `syncPO`).
-- `--content-format <format>` - אופציונלי, עם `--content`. `ts` או `json` עבור `multilingual` / `per-locale`, `json` או `po` עבור `centralized` / `namespaces`. ברירת המחדל היא הראשון מביניהם.
-- `--message-format <format>` - אופציונלי, עם `--content centralized` או `namespaces` ב-JSON. תחביר ההודעות של הקטלוגים: `icu` (ברירת מחדל), `i18next`, `vue-i18n` או `intlayer`.
-- `-i, --interactive` - אופציונלי. בחירת שלבי ההגדרה מתוך רשימת תיוג (חבילות, CI, מיומנויות, MCP, VS Code, LSP, lint, CMS, תשתית, …) במקום הרצת ערכת ברירת המחדל. דורש טרמינל: ללא טרמינל (סוכן AI, CI), הפקודה תיכשל ותפרט את תת-הפקודות שיש להריץ במקום זאת.
-- `--no-github-actions` - אופציונלי. עם `--interactive`, לעולם לא ייווצרו תבניות עבודה של GitHub Actions, גם אם נבחרו.
+כשמריצים אותה משורש הפרויקט, `intlayer init`:
 
-## מה הפקודה עושה:
+1. **מתקינה את החבילות** עבור ה-stack שלך (למשל `intlayer`, `react-intlayer`, `vite-intlayer`) ומעדכנת חבילות Intlayer מיושנות.
+2. **יוצרת את קובץ התצורה**: `intlayer.config.ts`, או `intlayer.config.mjs` בפרויקט JavaScript. קובץ תצורה קיים לעולם אינו נדרס.
+3. **מגדירה את TypeScript**: מוסיפה את הטיפוסים של Intlayer (`.intlayer/**/*.ts`) לכל `tsconfig.json`.
+4. **מעדכנת את `.gitignore`**: מוסיפה את התיקייה הנוצרת `.intlayer` (דלג על כך עם `--no-gitignore`).
+5. **מחברת את הפריימוורק שלך**, ראה את [הטבלה למטה](#הגדרת-הפריימוורק).
+6. **רושמת את תוספי ה-lint והעיצוב**: אם הפרויקט משתמש ב-ESLint או ב-oxlint, או מעצב קוד עם Prettier, היא מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` ומוסיפה אותם לתצורה שלך. אם אי אפשר לערוך תצורה בבטחה, היא מציגה את ה-snippet להדבקה.
 
-הפקודה `init` מבצעת את משימות ההגדרה הבאות:
+התצורה שנוצרת מצהירה על אנגלית בלבד. הוסף את השפות (locales) שלך ב-`internationalization.locales`, ראה את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
-1. **אימות מבנה הפרויקט** - מוודאת שאתה נמצא בספריית פרויקט תקינה עם קובץ `package.json`.
-2. **התקנת החבילות** - מתקינה את חבילות Intlayer החסרות עבור הסטאק שלך (למשל `react-intlayer`, `vite-intlayer`) ומשדרגת חבילות ישנות.
-3. **עדכון `.gitignore`** - מוסיפה את `.intlayer` לקובץ ה-`.gitignore` שלך כדי להחריג קבצים שנוצרו מבקרת גרסאות (ניתן לדלג באמצעות `--no-gitignore`).
-4. **הגדרת TypeScript** - מעדכנת את כל קובצי ה-`tsconfig.json` כדי לכלול הגדרות טיפוסים של Intlayer (`.intlayer/**/*.ts`).
-5. **יצירת קובץ תצורה** - מייצרת `intlayer.config.ts` (עבור פרויקטי TypeScript) או `intlayer.config.mjs` (עבור פרויקטי JavaScript) עם הגדרות ברירת מחדל.
-6. **עדכון תצורת הבאנדלר / הפריימוורק** - מוסיפה את תוסף Intlayer לתצורת Vite, Next.js, Nuxt, Astro ועוד, ומקימה את ה-middleware/proxy והספקים כאשר הפריימוורק תומך בכך. ב-TanStack Start / Router, מגדיר `routeFileIgnorePattern` כדי שקובצי `.content` בתוך `routes/` לא ייחשבו כנתיבים.
-7. **תוספי lint ועיצוב** - כשהפרויקט משתמש ב-ESLint / oxlint או ב-Prettier, מתקין את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` ורושם אותם ב-flat config של ESLint, ב-`.oxlintrc.json` ובהגדרות Prettier. הגדרה שלא ניתן לערוך בבטחה מקבלת במקום זאת קטע קוד להדבקה.
+### הגדרת הפריימוורק
+
+| פריימוורק                                                                           | מה `init` משנה                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                                  | עוטפת את `next.config.ts` ב-`withIntlayer()`, יוצרת את `proxy.ts` (`middleware.ts` לפני Next.js 16), מעבירה את הדפים שלך אל `app/[locale]` ועוטפת את ה-layout הראשי ב-`IntlayerProvider` |
+| Next.js Pages Router                                                                | עוטפת את `next.config.ts` ב-`withIntlayer()`                                                                                                                                             |
+| TanStack Start (React)                                                              | מוסיפה את `intlayer()` ל-`vite.config.ts`, מתעלמת מקבצי `.content` בתוך `routes/`, מעבירה את ה-routes שלך אל `{-$locale}` ועוטפת את מסמך השורש ב-`IntlayerProvider`                      |
+| אפליקציות Vite (React, Vue, Svelte, Solid, Preact, Lit, React Router, SvelteKit, …) | מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`, ועם TanStack Router מתעלמת מקבצי `.content` בתוך `routes/`                                                                            |
+| Nuxt                                                                                | מוסיפה את המודול `nuxt-intlayer` ל-`nuxt.config.ts`                                                                                                                                      |
+| Astro                                                                               | מוסיפה את האינטגרציה `intlayer()` ל-`astro.config.mjs`                                                                                                                                   |
+| React Native / Expo                                                                 | מוסיפה את פלאגין ה-Metro של Intlayer ל-`metro.config.js`, או יוצרת את הקובץ                                                                                                              |
+| Express, Fastify, Hono, Elysia, NestJS                                              | רושמת את ה-middleware של Intlayer בקובץ הכניסה של השרת                                                                                                                                   |
+
+- דפים ו-routes עוברים תחת מקטע שפה רק כשהשפה היא חלק מה-URL ([routing](#אפשרויות) `prefix-no-default` או `prefix-all`).
+- קוד שלא ניתן להמיר בבטחה נשאר ללא שינוי: הפקודה מציגה מה להוסיף ידנית.
+- `--no-framework-setup` מתקינה רק את החבילות, בלי לגעת בקבצי הפרויקט.
+
+### מעבר מספריית i18n אחרת
+
+אם הפרויקט כבר משתמש בספריית i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` מחברת את Intlayer מאחוריה במקום זאת:
+
+- מתקינה את מתאם התאימות (adapter) `@intlayer/*` המתאים ואת הפלאגין `syncJSON` (או `syncPO`)
+- מעבירה את הספרייה המקורית ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם השפות שנמצאו ועם פלאגין הסנכרון שמצביע על קבצי ההודעות שלך
+- מוסיפה את הפלאגין של המתאם ל-`vite.config.ts`, `next.config.ts` או `nuxt.config.ts`
+- משאירה את ה-routes, ה-providers וה-layouts שלך ללא שינוי
+
+קריאות התרגום שלך ממשיכות לעבוד כמו שהן. ראה את [מדריך המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md) לכל ספרייה.
+
+## מצב אינטראקטיבי
+
+```bash
+npx intlayer init --interactive
+```
+
+`--interactive` (`-i`) מאפשרת לך לבחור מה להגדיר:
+
+1. **רשימת סימון של שלבי ההגדרה**, כולם מסומנים מראש מלבד תוסף Chrome והתשתית (lint ו-Prettier רק אם הפרויקט כבר משתמש בהם):
+   - **Codebase**: חבילות, הגדרת הפרויקט, תרגום עם AI, workflows של GitHub Actions
+   - **DevTools**: תוסף VS Code, כללי lint, פלאגין Prettier, תוסף Chrome
+   - **עוזר קוד**: skills של AI, שרת MCP, LSP לעורך
+   - **CMS**: התחברות ל-CMS, מאגר git, תשתית (אפליקציית דסקטופ או אירוח עצמי)
+2. **ניתוב לפי שפה (routing)** של אפליקציות web, כמו עם `--routing`.
+3. **האופן שבו אתה מצהיר על התוכן**, כמו עם `--content`: המבנה, הפורמט שלו, ובקטלוגים של JSON, תחביר ההודעות.
+
+השאלות על routing ותוכן מדולגות כשמזוהה ספריית i18n קיימת, כי היא שומרת על ה-routing והקטלוגים שלה.
+
+`--interactive` דורשת טרמינל. בלעדיו (סוכן AI, job של CI) הפקודה נכשלת ומציגה את [פקודות המשנה](#הגדרה-שלב-אחר-שלב) להרצה במקומה.
+
+## אפשרויות
+
+- `--project-root [projectRoot]`: שורש הפרויקט. כברירת מחדל, התיקייה הקרובה ביותר שמכילה `package.json`, החל מתיקיית העבודה.
+- `-i, --interactive`: בחירת שלבי ההגדרה מרשימת סימון, ראה [מצב אינטראקטיבי](#מצב-אינטראקטיבי).
+- `--routing <routing>`: איך השפה מופיעה ב-URL שלך:
+  - `prefix-no-default` (ברירת מחדל): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`, השפה מגיעה מ-cookie או מ-header
+  - `search-params`: `/about?locale=fr`
+  - `none`: בלי proxy ובלי מקטע שפה, אתה מנהל את השפה בעצמך
+- `--content <layout>`: איך אתה מצהיר על התוכן:
+  - `multilingual`: `{fileName}.content.{ts,json}` ליד הקומפוננטה, כל השפות בקובץ אחד (מגדירה `compiler.output`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` ליד הקומפוננטה (מגדירה `compiler.output` ו-`dictionary.locale`)
+  - `centralized`: קטלוג `/locales/{locale}.{json,po}` אחד לכל שפה (מוסיפה את הפלאגין `syncJSON` / `syncPO`)
+  - `namespaces`: קטלוגים `/locales/{locale}/{namespace}.{json,po}` (מוסיפה את הפלאגין `syncJSON` / `syncPO`)
+- `--content-format <format>`: עם `--content`. `ts` או `json` עבור `multilingual` / `per-locale`, `json` או `po` עבור `centralized` / `namespaces`. ברירת המחדל היא הראשון.
+- `--message-format <format>`: עם `--content centralized` או `namespaces` ב-JSON. תחביר ההודעות בקטלוגים: `icu` (ברירת מחדל), `i18next`, `vue-i18n` או `intlayer`.
+- `--no-gitignore`: לא להוסיף את `.intlayer` ל-`.gitignore`.
+- `--no-framework-setup`: להתקין רק את החבילות.
+- `--no-eslint`: לא להפעיל את כללי ה-lint של Intlayer.
+- `--no-prettier`: לא להוסיף את פלאגין ה-Prettier של Intlayer.
+- `--no-github-actions`: עם `--interactive`, לעולם לא ליצור את ה-workflows של GitHub Actions, גם אם הם מסומנים.
 
 ## הגדרה שלב אחר שלב
 
-לכל שלב ברשימת המשימות של `--interactive` יש תת-פקודה משלו. הן לעולם אינן מציגות שאלות בטרמינל כאשר הערכים מועברים כדגלים, ולכן בטוח להריץ אותן מתוך סוכן AI או משימת CI.
+לכל שלב ברשימה של `--interactive` יש פקודת משנה משלו. הן לא שואלות דבר כשהערכים מועברים כ-flags, כך שאפשר להריץ אותן מסוכן AI או מ-job של CI.
 
-| פקודה                                                                 | מה היא מגדירה                                                                    |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `intlayer init packages`                                              | מתקינה את חבילות Intlayer החסרות ומשדרגת חבילות ישנות                            |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | קובץ תצורה, TypeScript, תוסף באנדלר, middleware/proxy, ספקים ו-`.gitignore`      |
-| `intlayer init github-actions`                                        | תהליכי העבודה של GitHub Actions עבור `fill` ו-`test`                             |
-| `intlayer init vscode-extension`                                      | ממליצה על הרחבת Intlayer ב-`.vscode/extensions.json`                             |
-| `intlayer init lsp`                                                   | שרת שפת Intlayer (LSP) ב-`.vscode/settings.json`                                 |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | מתקין את ה-SDK של ספק ה-AI, מציג את המודלים שלו ושומר את מפתח ה-API בקובץ `.env` |
-| `intlayer init eslint`                                                | כללי ה-lint של Intlayer (ESLint / oxlint), כאשר הפרויקט כבר משתמש ב-linter       |
-| `intlayer init prettier`                                              | תוסף ה-Prettier של Intlayer, כשהפרויקט כבר מעוצב עם Prettier                     |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | תיעוד Intlayer כמיומנויות סוכן AI (skills)                                       |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | שרת ה-MCP של Intlayer                                                            |
-| `intlayer init extension [--browser <chrome/firefox>]`                | פותחת את עמוד החנות של תוסף הדפדפן של Intlayer                                   |
-| `intlayer init cms`                                                   | מתחברת ל-Intlayer CMS דרך הדפדפן שלך ושומרת את האישורים ב-`.env`                 |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | אפליקציית שולחן העבודה או סטאק באירוח עצמי                                       |
+| פקודה                                                                          | מה היא מגדירה                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | מתקינה חבילות Intlayer חסרות ומעדכנת חבילות מיושנות                             |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | קובץ התצורה, TypeScript, `.gitignore` ו[הגדרת הפריימוורק](#הגדרת-הפריימוורק)    |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | מתקינה את ה-SDK של ספק ה-AI, מציגה את המודלים שלו ושומרת את מפתח ה-API ב-`.env` |
+| `intlayer init github-actions`                                                 | ה-workflows של GitHub Actions `fill` ו-`test`                                   |
+| `intlayer init vscode-extension`                                               | ממליצה על תוסף Intlayer ב-`.vscode/extensions.json`                             |
+| `intlayer init lsp`                                                            | שרת השפה של Intlayer ב-`.vscode/settings.json`                                  |
+| `intlayer init eslint`                                                         | כללי ה-lint של Intlayer (ESLint / oxlint), אם הפרויקט כבר משתמש ב-linter        |
+| `intlayer init prettier`                                                       | פלאגין ה-Prettier של Intlayer, אם הפרויקט כבר מעצב קוד עם Prettier              |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | התיעוד של Intlayer כ-skills לסוכני AI                                           |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | שרת ה-MCP של Intlayer                                                           |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | פותחת את דף החנות של תוסף הדפדפן של Intlayer                                    |
+| `intlayer init cms`                                                            | מחברת אותך ל-CMS של Intlayer דרך הדפדפן ושומרת את פרטי ההתחברות ב-`.env`        |
+| `intlayer init repository`                                                     | מחברת את מאגר ה-git שלך לפרויקט ה-CMS ומגדירה את הגדרות ה-build שלו, דרך הדפדפן |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | אפליקציית הדסקטופ או stack באירוח עצמי                                          |
 
-### מתוך סוכן AI או משימת CI
+### מסוכן AI או מ-job של CI
 
-למעטפת של סוכן AI אין טרמינל אינטראקטיבי, ולכן לא ניתן לענות על שאלות. השתמש בפקודת ברירת המחדל, ולאחר מכן בתת-הפקודות הדרושות לך:
+ל-shell של סוכן AI אין טרמינל, ולכן הוא לא יכול לענות על שאלות. השתמש בפקודת ברירת המחדל, ואחריה בפקודות המשנה שאתה צריך:
 
 ```bash
 npx intlayer init
@@ -120,115 +179,75 @@ npx intlayer init skills --platform Claude
 npx intlayer init mcp --platform Claude --transport stdio
 ```
 
-ללא טרמינל:
+בלי טרמינל:
 
-- `init skills` מתקינה את המיומנויות התואמות לסטאק שלך אלא אם כן `--skills` מוגדר (למשל `--skills Usage Content React`).
-- `init skills` ו-`init mcp` משתמשות בפלטפורמת ה-AI שזוהתה (Claude Code, Cursor, VS Code, Windsurf, …) אלא אם כן `--platform` מוגדר, ונכשלות עם רשימת הפלטפורמות כאשר אף אחת לא זוהתה.
-- `init mcp` משתמשת בתעבורת `stdio` אלא אם כן `--transport` מוגדר.
-- `init infra` דורשת את `--mode`, ו-`init extension` מדפיסה רק את הקישורים לחנות אלא אם כן `--browser` מוגדר.
+- `init skills` מתקינה את ה-skills שמתאימים ל-stack שלך, אלא אם הוגדר `--skills` (למשל `--skills Usage Content React`).
+- `init skills` ו-`init mcp` משתמשות בפלטפורמת ה-AI שזוהתה (Claude Code, Cursor, VS Code, Windsurf, …), אלא אם הוגדר `--platform`, ונכשלות עם רשימת הפלטפורמות אם לא זוהתה אף אחת.
+- `init mcp` משתמשת ב-transport `stdio`, אלא אם הוגדר `--transport`.
+- `init infra` דורשת `--mode`, ו-`init extension` רק מציגה את הקישורים לחנויות, אלא אם הוגדר `--browser`.
 
 שרת ה-MCP מוגדר תמיד בתוך הפרויקט (עבור Claude Code, ב-`.mcp.json`).
 
-## דוגמאות:
+## דוגמאות
 
-### אתחול בסיסי:
+```bash
+# הוספת השפה כקידומת לכל URL
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# קובץ .content.ts אחד לכל קומפוננטה, עם כל השפות
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# קטלוגי JSON מרכזיים שנכתבו בתחביר של i18next
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# חבילה בתוך monorepo
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-פקודה זו תאתחל את Intlayer בספרייה הנוכחית, תוך זיהוי אוטומטי של שורש הפרויקט.
-
-### אתחול עם שורש פרויקט מותאם אישית:
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./my-project
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./my-project
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./my-project
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./my-project
-```
-
-פקודה זו תאתחל את Intlayer בספרייה שצוינה.
-
-### אתחול ללא עדכון .gitignore:
-
-```bash packageManager="npm"
+# להשאיר את .gitignore כמו שהוא
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
-```
-
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
-
-פעולה זו תגדיר את כל קובצי התצורה אך לא תשנה את ה-`.gitignore` שלך.
-
-### הגדרת התשתית (אפליקציית שולחן עבודה או אירוח עצמי):
+### הגדרת התשתית (אפליקציית דסקטופ או אירוח עצמי)
 
 ```bash
 npx intlayer init infra
 ```
 
-מורידה ומריצה את תוכנית ההתקנה המקוונת (`https://intlayer.org/install.sh`, או `install.ps1` ב-Windows), ששואלת כיצד תרצה להריץ את Intlayer:
+מורידה ומריצה את המתקין המתארח (`https://intlayer.org/install.sh`, או `install.ps1` ב-Windows), ששואל איך ברצונך להריץ את Intlayer:
 
-- **Desktop app (אפליקציית שולחן עבודה)**: מתקינה את לוח הבקרה המקורי במחשב שלך, מחובר ל-Intlayer Cloud.
-- **All-in-one Docker**: לוח בקרה + API + MongoDB + Redis + MinIO בקונטיינר יחיד.
-- **Docker Compose**: קונטיינר אחד לכל שירות, לאירוח עצמי הניתן להרחבה.
+- **אפליקציית דסקטופ**: מתקינה את ה-dashboard הנייטיב במחשב שלך, מחובר ל-Intlayer Cloud.
+- **Docker הכול-באחד**: dashboard + API + MongoDB + Redis + MinIO בקונטיינר אחד.
+- **Docker Compose**: קונטיינר לכל שירות, לאירוח עצמי שניתן להרחבה.
 
-דלג על התפריט באמצעות `--mode`:
+דלג על התפריט עם `--mode`:
 
 ```bash
 npx intlayer init infra --mode compose
 ```
 
-אותו שלב מוצע על ידי `npx intlayer init --interactive`. עיין ב[מדריך `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/infra.md) עבור הגדרות תוכנית ההתקנה, וב[מדריך האירוח העצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) עבור מה שכל מצב מגדיר.
+ראה את [המדריך של `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/infra.md) להגדרות המתקין, ואת [מדריך האירוח העצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לדעת מה כל מצב מגדיר.
 
-- [מדריך `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/infra.md)
-- [מדריך אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
+## פלט לדוגמה
 
-## דוגמה לפלט:
+בפרויקט Vite + React:
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## הערות:
+## הערות
 
-- הפקודה היא אידמפוטנטית (idempotent), ניתן להריץ אותה מספר פעמים בבטחה. היא תדלג על שלבים שכבר הוגדרו.
-- אם קובץ תצורה כבר קיים, הוא לא יידרס.
-- קובצי תצורת TypeScript ללא מערך `include` (למשל, תצורות בסגנון פתרון עם הפניות) מדולגים.
-- הפקודה תסתיים עם שגיאה אם לא יימצא `package.json` בשורש הפרויקט.
+- הפקודה אידמפוטנטית: אפשר להריץ אותה שוב בבטחה, היא מדלגת על מה שכבר מוגדר.
+- קובץ תצורה קיים לעולם אינו נדרס.
+- קבצי `tsconfig.json` ללא מערך `include` (תצורות מסוג solution עם references) מדולגים.
+- הפקודה נכשלת עם שגיאה אם לא נמצא `package.json` בשורש הפרויקט.

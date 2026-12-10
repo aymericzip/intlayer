@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "מעבר מ-svelte-i18n ל-Intlayer"
 description: "העבירו אפליקציית Svelte או SvelteKit מ-svelte-i18n ל-Intlayer שלב אחר שלב. ה-stores ‏$_, ‏$date ו-$number ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/svelte-i18n."
@@ -70,7 +70,9 @@ Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/in
 ## מעבר מהיר
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
+
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -88,9 +90,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את `svelte-i18n` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-הפקודה מזהה את הסביבה שלכם ומתקינה את ה-packages הנדרשים, לדוגמה:
+- מתקינה את Intlayer, את המתאם `@intlayer/svelte-i18n` ואת הפלאגין `syncJSON`
+- מעבירה את `svelte-i18n` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- מוסיפה את `svelteI18nVitePlugin` ל-`vite.config.ts`
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
@@ -111,7 +132,7 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 > השאירו את `svelte-i18n` מותקן: הוא מספק את טיפוסי TypeScript.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 כוונו את התוסף `syncJSON` אל קובצי ההודעות הקיימים. עם קובץ אחד לכל namespace ‏(`src/locales/en/home.json`), כל קובץ הופך למילון:
 
@@ -140,7 +161,7 @@ export default config;
 > `$_('home.title')` מפוענח לשדה `title` של המילון `home`. אם אתם משתמשים בקובץ יחיד לכל locale ‏(`src/locales/en.json`) עם namespaces מקוננים, השתמשו במקום זאת ב-`source: ({ locale }) => \`./src/locales/${locale}.json\``: כל מפתח ברמה העליונה הופך למילון.
 
 </Step>
-<Step number={3} title="הוספת תוסף ה-Vite">
+<Step number={4} title="הוספת תוסף ה-Vite">
 
 `svelteI18nVitePlugin()` מריץ את ה-build של Intlayer ויוצר alias מ-`svelte-i18n` אל `@intlayer/svelte-i18n`, בלי שינוי בקובצי המקור.
 
@@ -157,7 +178,7 @@ export default defineConfig({
 > ב-SvelteKit, הוסיפו את `svelteI18nVitePlugin()` אחרי `sveltekit()` באותו מערך `plugins`.
 
 </Step>
-<Step number={4} title="פישוט הגדרת ה-i18n">
+<Step number={5} title="פישוט הגדרת ה-i18n">
 
 השאירו את `init()`, אבל הסירו את `register()` ו-`addMessages()`: ההודעות מגיעות מהמילונים של Intlayer.
 
@@ -191,7 +212,7 @@ init({
 ## מעבר מלא
 
 <Steps>
-<Step number={5} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
+<Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
 
 תוסף ה-Vite כבר מטפל ב-aliases. כדי להפוך את התלות למפורשת:
 
@@ -203,7 +224,7 @@ init({
 | `import { date, number } from 'svelte-i18n'` | `import { date, number } from '@intlayer/svelte-i18n'` |
 
 </Step>
-<Step number={6} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
+<Step number={7} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
 
 קומפוננטות חדשות יכולות להשתמש בתוכן נייטיב של Intlayer לצד קריאות svelte-i18n קיימות:
 
@@ -231,7 +252,7 @@ export default homeContent;
 ```
 
 </Step>
-<Step number={7} title="הפעלת תרגום מבוסס AI" isOptional={true}>
+<Step number={8} title="הפעלת תרגום מבוסס AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

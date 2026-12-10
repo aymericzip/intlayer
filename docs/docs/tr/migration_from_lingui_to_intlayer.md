@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Lingui'den Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım Lingui'den Intlayer'a taşıyın. Lingui makrolarınız, useLingui ve <Trans> çağrılarınız @intlayer/lingui compat adapter'ı ile çalışmaya devam eder."
@@ -71,7 +71,9 @@ Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düz
 ## Hızlı geçiş
 
 <Steps>
-<Step number={1} title="Bağımlılıkları kurun">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
+
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` flag'i isteğe bağlıdır. Bir yapay zeka ajanıysanız `intlayer-cli init` kullanın.
+Komut Lingui kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-Komut ortamınızı algılar ve gerekli package'ları kurar, örneğin:
+- Intlayer'ı, `@intlayer/lingui` adaptörünü ve `syncPO` (veya `syncJSON`) plugin'ini yükler
+- Lingui kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
+- mevcut mesaj dosyalarınızı gösteren `syncPO` (veya `syncJSON`) plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- Lingui Vite plugin'inin import'unu `@intlayer/lingui/plugin` adresine yönlendirir
+- route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
+
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: hızlı geçişi bitirmek için oluşturulan dosyaları kontrol edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > `@lingui/core`, `@lingui/react` ve makro plugin'inizi (`@lingui/babel-plugin-lingui-macro` veya `@lingui/swc-plugin`) kurulu tutun. Makrolar çalışmaya devam eder ve Lingui package'ları TypeScript tiplerini sağlar.
 
 </Step>
-<Step number={2} title="Intlayer'ı yapılandırın">
+<Step number={3} title="Intlayer'ı yapılandırın">
 
 Intlayer, Lingui kataloglarınızı tek doğruluk kaynağı olarak okur. Lingui'nin varsayılan yapısıyla (`src/locales/{locale}/messages.po`), `syncPO` plugin'ini bu dosyalara yönlendirin:
 
@@ -157,7 +178,7 @@ plugins: [
 > Açık mesaj id'leri kullanın (`t({ id: "hero.title", message: "Welcome" })` veya `<Trans id="hero.title">`). Kaynak metinden üretilen id'ler kataloglarda çözümlenmez.
 
 </Step>
-<Step number={3} title="Lingui Vite plugin'ini değiştirin">
+<Step number={4} title="Lingui Vite plugin'ini değiştirin">
 
 `@lingui/vite-plugin` yerine `@intlayer/lingui/plugin` kullanın. Binding `lingui()` olarak kalır: Intlayer build'ini çalıştırır ve `@lingui/core` ile `@lingui/react` için `@intlayer/lingui`'ye alias oluşturur; kaynak dosyalarınızda değişiklik gerekmez.
 
@@ -203,12 +224,12 @@ Locale değiştirme hâlâ `i18n.activate(locale)` üzerinden yapılır ve her `
 ## Tam geçiş
 
 <Steps>
-<Step number={4} title="Çalışma zamanında katalog yüklemeyi kaldırın" isOptional={true}>
+<Step number={5} title="Çalışma zamanında katalog yüklemeyi kaldırın" isOptional={true}>
 
 Mesajlar artık build sırasında derlenen Intlayer sözlüklerinden gelir. `i18n.load()` / `i18n.loadAndActivate()` çağrıları yalnızca fallback görevi görür ve geliştirme ortamında bir uyarı gösterir. Bunları `i18n.activate(locale)` ile değiştirin ve `lingui compile` adımını kaldırın. Yeni mesaj id'lerini toplamak için `lingui extract` komutunu koruyun.
 
 </Step>
-<Step number={5} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
+<Step number={6} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
 
 Vite plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getirmek için:
 
@@ -220,7 +241,7 @@ Vite plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getirmek
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
+<Step number={7} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
 
 Yeni bileşenler, mevcut Lingui çağrılarının yanında yerel Intlayer içeriğini kullanabilir:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
+<Step number={8} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

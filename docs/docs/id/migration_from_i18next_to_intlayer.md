@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari i18next ke Intlayer"
 description: "Migrasikan aplikasi JavaScript atau TypeScript dari i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/i18next agar tidak ada yang rusak."
@@ -94,9 +94,9 @@ Panduan ini mencakup **Strategi 1** terlebih dahulu (drop-in compat adapter), ke
 Langkah-langkah berikut adalah minimum yang diperlukan untuk menjalankan aplikasi `i18next` yang sudah ada di Intlayer tanpa perubahan kode sama sekali.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Install paket core Intlayer dan adapter kompatibilitas:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `i18next` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal Intlayer, adapter `@intlayer/i18next`, dan plugin `syncJSON`
+- memindahkan `i18next` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- menambahkan `i18nextVitePlugin` ke `vite.config.ts`
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan untuk menyelesaikan migrasi cepat.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Install paket core Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > Anda dapat menjaga `i18next` tetap terpasang, adapter kompatibilitas menggunakannya sebagai `devDependency` / `peerDependency` untuk tipe TypeScript.
 
 </Step>
-<Step number={2} title="Configure Intlayer">
+<Step number={3} title="Configure Intlayer">
 
 Perintah `intlayer init` membuat file `intlayer.config.ts` pemula. Perbarui untuk mencocokkan locale yang sudah ada dan arahkan plugin `syncJSON` ke file pesan Anda:
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** memetakan locale ke jalur file JSON-nya. **`location`** memberitahu Intlayer watcher folder mana yang harus dipantau untuk perubahan. Opsi `format: 'i18next'` memastikan bahwa placeholder seperti `{{name}}` diurai dengan benar.
 
 </Step>
-<Step number={3} title="Update Bundler Aliases (Optional)">
+<Step number={4} title="Update Bundler Aliases (Optional)">
 
 Jika Anda menggunakan bundler (Vite, Webpack, esbuild), Anda dapat menyuntikkan alias modul sehingga `import ... from 'i18next'` secara otomatis diselesaikan ke `@intlayer/i18next`. Ini menghilangkan kebutuhan untuk mengubah impor apa pun di codebase Anda secara manual.
 
@@ -199,7 +218,7 @@ Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil
 Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertahap. Mereka membuka akses ke rangkaian fitur Intlayer yang lengkap: editor visual, CMS, file konten yang diketik, terjemahan bertenaga AI, dan lainnya.
 
 <Steps>
-<Step number={4} title="Explicit import renaming (optional)" isOptional={true}>
+<Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
 Jika Anda lebih suka membuat dependensi eksplisit dalam file sumber Anda, atau jika Anda tidak menggunakan plugin bundler untuk alias imports, Anda dapat mengganti nama imports secara manual:
 
@@ -212,7 +231,7 @@ Jika Anda lebih suka membuat dependensi eksplisit dalam file sumber Anda, atau j
 Ini adalah **drop-in replacements**, tidak ada perubahan yang diperlukan pada call signatures, arguments, atau return types.
 
 </Step>
-<Step number={5} title="Enable AI-Powered Translation Automation" isOptional={true}>
+<Step number={6} title="Enable AI-Powered Translation Automation" isOptional={true}>
 
 Setelah Intlayer terhubung, gunakan CLI-nya untuk mengisi terjemahan yang hilang secara otomatis:
 

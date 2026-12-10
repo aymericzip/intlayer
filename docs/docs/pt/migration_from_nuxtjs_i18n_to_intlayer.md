@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrar do @nuxtjs/i18n para o Intlayer"
 description: "Migre um app Nuxt do @nuxtjs/i18n para o Intlayer passo a passo, começando pelo adaptador @intlayer/vue-i18n para não quebrar nada."
@@ -96,9 +96,9 @@ Este guia foca inicialmente em tratar a fundo a **Estratégia 1** (que aborda o 
 As etapas a seguir são o mínimo necessário para executar seu aplicativo Nuxt existente no Intlayer, sem fazer alterações no código de seus componentes.
 
 <Steps>
-<Step number={1} title="Instale as Dependências">
+<Step number={1} title="Configuração rápida com `intlayer init`">
 
-Instale o pacote principal do Intlayer e o adaptador de compatibilidade:
+Execute o comando `init` na raiz do seu projeto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> a flag `--interactive` é opcional. Use `intlayer-cli init` se você for um agente de IA.
+Ele detecta `@nuxtjs/i18n` e conecta o Intlayer por trás, sem alterar seus componentes:
 
-> Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
+- instala o Intlayer, o adaptador `@intlayer/nuxtjs-i18n` e o plugin `syncJSON`
+- move `@nuxtjs/i18n` para as `devDependencies`, já que o adaptador ocupa o lugar dela no bundle
+- cria o `intlayer.config.ts` com o plugin `syncJSON` apontando para os seus arquivos de mensagens existentes
+- adiciona o módulo `@intlayer/nuxtjs-i18n` ao `nuxt.config.ts`
+- mantém intactos suas rotas, providers e layouts
+
+Com `--interactive`, você também pode adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+
+> Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
+
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+
+- [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+Se você executou o `init`, os passos 2 a 4 já estão feitos: revise os arquivos gerados para concluir a migração rápida.
+
+</Step>
+<Step number={2} title="Instalar os pacotes do Intlayer">
+
+Instale o pacote principal do Intlayer e o adaptador de compatibilidade:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 > Fique a vontade para manter o `@nuxtjs/i18n` instalado e ativo seguramente ao longo de sua etapa de migração do código (estaremos desabilitando e varrendo o tal serviço brevemente na definição/configuração principal do Nuxt ali no passo adiante).
 
 </Step>
-<Step number={2} title="Configure o Intlayer">
+<Step number={3} title="Configure o Intlayer">
 
 O comando `intlayer init` cria um arquivo inicial `intlayer.config.ts`. Atualize-o para corresponder aos seus locales existentes e direcione o plugin `syncJSON` aos seus arquivos de mensagens:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** mapeia um locale para o caminho do arquivo JSON correspondente. **`location`** diz ao observador (watcher) do Intlayer qual pasta monitorar para alterações. A opção `format: 'vue-i18n'` garante que espaços reservados do `vue-i18n` sejam analisados corretamente.
 
 </Step>
-<Step number={3} title="Atualize a Configuração do Nuxt">
+<Step number={4} title="Atualize a Configuração do Nuxt">
 
 Troque a representação em tela que declarava antes como módulo o `@nuxtjs/i18n` para em seguida adicionar no seu `nuxt.config.ts` o módulo atual sendo `nuxt-intlayer`. Este plugin em si que pertence e constrói debaixo da base fornecida pelo sistema do Intlayer adiciona "em seus bastidores" injeções de reencaminhamentos automáticos via criação de aliases nos seus módulos com resultados que garantem e efetuam por onde ocorra declarações chamadas pelo `import { useI18n } from 'vue-i18n'` passem imperceptíveis e perfeitamente bem ao `@intlayer/vue-i18n`.
 
@@ -197,7 +216,7 @@ Isso é tudo para a migração rápida. Seu aplicativo Nuxt agora está executan
 As etapas a seguir são opcionais e podem ser feitas gradativamente. Elas desbloqueiam o conjunto completo das funcionalidades do Intlayer: editor visual, CMS, arquivos de conteúdo tipados, automação de tradução por IA e muito mais.
 
 <Steps>
-<Step number={4} title="Renomeie Explícitamente as Importações (Opcional)" isOptional={true}>
+<Step number={5} title="Renomeie Explícitamente as Importações (Opcional)" isOptional={true}>
 
 O plugin atrelado à ferramenta Intlayer engloba nativamente a estrutura e lida com base no nível central da máquina empacotadora a parte relacionada a aliases no projeto. Ainda assim, caso seu interesse prefira forçar como explícitos os caminhos para uso nas suas fontes internas ou dependências diretas de origem nativa em particular, lhe daremos opções fáceis manuais voltadas para isso:
 
@@ -208,7 +227,7 @@ O plugin atrelado à ferramenta Intlayer engloba nativamente a estrutura e lida 
 Essas são **substituições diretas** (drop-in), nenhuma alteração de assinaturas de chamadas, argumentos ou tipos de retorno é necessária.
 
 </Step>
-<Step number={5} title="Habilite a Automação de Tradução por IA" isOptional={true}>
+<Step number={6} title="Habilite a Automação de Tradução por IA" isOptional={true}>
 
 Com o Intlayer configurado, você pode usar a CLI para preencher traduções ausentes automaticamente:
 

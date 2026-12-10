@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Nuxt i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Nuxt: typowana treść per komponent, routing i wykrywanie locale, zlokalizowane meta tagi SEO i wielojęzyczna mapa witryny."
@@ -123,9 +123,9 @@ Więcej niż tylko rozwiązanie i18n, Intlayer zapewnia **samodzielny [edytor wi
 Zobacz [Szablon aplikacji](https://github.com/aymericzip/intlayer-nuxt-4-template) na GitHub.
 
 <Steps>
-<Step number={1} title="Zainstaluj zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zainstaluj niezbędne pakiety za pomocą npm:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- dodaje moduł `nuxt-intlayer` do `nuxt.config.ts`
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak locale ma wyglądać w URL i jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +197,7 @@ bun add --dev nuxt-intlayer
   Moduł Nuxt, który integruje Intlayer z aplikacjami Nuxt. Zapewnia automatyczną konfigurację, middleware do wykrywania lokalizacji, zarządzanie ciasteczkami oraz przekierowania URL.
 
 </Step>
-<Step number={2} title="Konfiguracja Twojego projektu">
+<Step number={3} title="Konfiguracja Twojego projektu">
 
 ### Architektura
 
@@ -233,7 +252,7 @@ export default config;
 - [dokumentacją konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Step>
-<Step number={3} title="Zintegruj Intlayer w swojej konfiguracji Nuxt">
+<Step number={4} title="Zintegruj Intlayer w swojej konfiguracji Nuxt">
 
 Dodaj moduł intlayer do swojej konfiguracji Nuxt:
 
@@ -249,7 +268,7 @@ export default defineNuxtConfig({
 > Moduł `nuxt-intlayer` automatycznie obsługuje integrację Intlayer z Nuxt. Konfiguruje budowanie deklaracji zawartości, monitoruje pliki w trybie deweloperskim, dostarcza middleware do wykrywania lokalizacji oraz zarządza lokalizowanym routingiem.
 
 </Step>
-<Step number={4} title="Zadeklaruj swoją zawartość">
+<Step number={5} title="Zadeklaruj swoją zawartość">
 
 Twórz i zarządzaj swoimi deklaracjami zawartości, aby przechowywać tłumaczenia:
 
@@ -287,7 +306,7 @@ export default content;
 - [dokumentacją deklaracji zawartości](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Wykorzystaj Intlayer w swoim kodzie">
+<Step number={6} title="Wykorzystaj Intlayer w swoim kodzie">
 
 Uzyskaj dostęp do swoich słowników zawartości w całej aplikacji Nuxt, korzystając z kompozycji `useIntlayer`:
 
@@ -357,7 +376,7 @@ Intlayer oferuje różne API do dostępu do Twojej zawartości:
   - Lub użyj `const { myContent } = useIntlayer("myContent");` oraz `{{ myContent}}` / `<myContent/>`, aby zdestrukturyzować zawartość.
 
 </Step>
-<Step number={6} title="Zmień język swojej zawartości" isOptional={true}>
+<Step number={7} title="Zmień język swojej zawartości" isOptional={true}>
 
 Aby zmienić język swojej zawartości, możesz użyć funkcji `setLocale` dostarczonej przez kompozycję `useLocale`. Funkcja ta pozwala ustawić lokalizację aplikacji i odpowiednio zaktualizować zawartość.
 
@@ -402,7 +421,7 @@ Następnie skonfiguruj swój plik `app.vue`, aby używać layoutów:
 ```
 
 </Step>
-<Step number={7} title="Dodaj lokalizowane routingi do swojej aplikacji" isOptional={true}>
+<Step number={8} title="Dodaj lokalizowane routingi do swojej aplikacji" isOptional={true}>
 
 Nuxt automatycznie obsługuje lokalizowane routingi podczas korzystania z modułu `nuxt-intlayer`. Tworzy to trasy dla każdego języka automatycznie na podstawie struktury katalogu stron.
 
@@ -477,7 +496,7 @@ Moduł `nuxt-intlayer` automatycznie:
 - Przekierowuje użytkowników do odpowiedniego zlokalizowanego URL
 
 </Step>
-<Step number={8} title="Tworzenie lokalizowanego komponentu Linków" isOptional={true}>
+<Step number={9} title="Tworzenie lokalizowanego komponentu Linków" isOptional={true}>
 
 Aby zapewnić, że nawigacja Twojej aplikacji respektuje bieżący język, możesz utworzyć niestandardowy komponent `Links`. Komponent ten automatycznie dodaje przedrostek z aktualnym językiem do wewnętrznych adresów URL, co jest niezbędne dla **SEO i odnajdywalności stron**.
 
@@ -546,7 +565,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - Historia przeglądarki działa poprawnie z URL-ami poprzedzonymi prefiksem języka
 
 </Step>
-<Step number={9} title="Obsługa Metadanych i SEO" isOptional={true}>
+<Step number={10} title="Obsługa Metadanych i SEO" isOptional={true}>
 
 Nuxt oferuje doskonałe możliwości SEO za pomocą kompozycji `useHead` (auto-importowanej). Możesz użyć Intlayer do obsługi lokalizowanych metadanych, korzystając z akcesora `.raw` lub `.value`, aby uzyskać prymitywną wartość łańcuchową:
 
@@ -799,12 +818,12 @@ Nie. Opcja `routing.mode` akceptuje `"prefix-no-default"` (domyślnie), `"prefix
 </Question>
 <Question title="Jak zarządzać metadanymi SEO i tagami hreflang w Nuxt?">
 
-Krok 9 to opisuje. Zlokalizowane metadane `useHead` pobierane są ze słowników, a `getMultilingualUrls` tworzy mapę linków alternatywnych `hreflang` dla wyszukiwarek.
+Krok 10 to opisuje. Zlokalizowane metadane `useHead` pobierane są ze słowników, a `getMultilingualUrls` tworzy mapę linków alternatywnych `hreflang` dla wyszukiwarek.
 
 </Question>
 <Question title="Jak zbudować przełącznik języka, który pozostaje na bieżącej stronie?">
 
-Użyj hooka `useLocale` dla aktywnego i dostępnych języków, a także zlokalizowanego komponentu linku z kroku 8, aby nawigacja pozostała na bieżącej trasie.
+Użyj hooka `useLocale` dla aktywnego i dostępnych języków, a także zlokalizowanego komponentu linku z kroku 9, aby nawigacja pozostała na bieżącej trasie.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć aplikację Nuxt za pomocą AI?">

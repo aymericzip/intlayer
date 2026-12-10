@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 3
 title: "בינאום (i18n) ב-Create React App: מדריך תרגום מלא"
 description: "הגדרת Intlayer בפרויקט Create React App: תוכן מוגדר טיפוסית לצד הרכיבים, בורר שפות ותרגומים הנטענים לפי שפה."
@@ -96,9 +96,9 @@ Intlayer מותאמת לפעול בצורה מושלמת עם React על ידי 
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית React
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer react-scripts-intlayer
@@ -149,7 +167,7 @@ bun add intlayer react-intlayer react-scripts-intlayer
   כוללת את הפקודות והתוספים של `react-scripts-intlayer` לשילוב Intlayer באפליקציות מבוססות Create React App. תוספים אלה מבוססים על [craco](https://craco.js.org/) וכוללים תצורה נוספת עבור הבאנדלר [Webpack](https://webpack.js.org/).
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 צרו קובץ הגדרות כדי להגדיר את שפות האפליקציה:
 
@@ -176,7 +194,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות ה-CRA שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות ה-CRA שלכם">
 
 שנו את הסקריפטים שלכם לשימוש ב-react-intlayer:
 
@@ -191,7 +209,7 @@ export default config;
 > הסקריפטים של `react-scripts-intlayer` מבוססים על [CRACO](https://craco.js.org/). תוכלו גם לממש הגדרה מותאמת אישית המבוססת על תוסף ה-craco של intlayer. [ראו דוגמה כאן](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלכם">
+<Step number={5} title="הצהרה על התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם לאחסון התרגומים:
 
@@ -248,7 +266,7 @@ export default appContent;
 > אם קובץ התוכן שלכם כולל קוד TSX, מומלץ לייבא `import React from "react";` בקובץ התוכן.
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלכם">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה:
 
@@ -300,7 +318,7 @@ export default App;
 - [תיעוד ה-Hook useIntlayer | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן, תוכלו להשתמש בפונקציה `setLocale` המסופקת על ידי ה-hook בשם `useLocale`. פונקציה זו מאפשרת לקבוע את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -324,7 +342,7 @@ const LocaleSwitcher = () => {
 - [תיעוד ה-Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם שפה לאפליקציה שלכם" isOptional={true}>
+<Step number={8} title="הוספת ניתוב מותאם שפה לאפליקציה שלכם" isOptional={true}>
 
 מטרת שלב זה היא ליצור נתיבים ייחודיים לכל שפה. הדבר שימושי עבור SEO וכתובות URL מותאמות למנועי חיפוש.
 דוגמה:
@@ -471,7 +489,7 @@ const App: FC = () => (
 ```
 
 </Step>
-<Step number={8} title="שינוי ה-URL בעת שינוי שפה" isOptional={true}>
+<Step number={9} title="שינוי ה-URL בעת שינוי שפה" isOptional={true}>
 
 כדי לשנות את ה-URL כאשר השפה משתנה, תוכלו להשתמש ב-prop בשם `onLocaleChange` המסופק על ידי ה-hook בשם `useLocale`. במקביל, ניתן להשתמש ב-hooks בשם `useLocation` ו-`useNavigate` מ-`react-router-dom` כדי לעדכן את נתיב ה-URL.
 
@@ -557,7 +575,7 @@ const LocaleSwitcher: FC = () => {
 - [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={9} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>
+<Step number={10} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>
 
 כאשר האפליקציה שלכם תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` בתגית `<html>` כדי שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
 
@@ -762,14 +780,14 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 </Question>
 <Question title="כיצד מגדירים ניתוב מותאם שפה בפרויקט Create React App?">
 
-שלבים 7 ו-8 עוסקים בנתיבים מותאמי שפה ובשכתוב ה-URL כאשר השפה משתנה. אם אינכם מעוניינים בשפה בנתיב, הגדירו את `routing.mode` ל-`"no-prefix"` או ל-`"search-params"`, והשפה תיפתר מעוגייה או מפרמטר שאילתה במקום זאת. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 8 ו-9 עוסקים בנתיבים מותאמי שפה ובשכתוב ה-URL כאשר השפה משתנה. אם אינכם מעוניינים בשפה בנתיב, הגדירו את `routing.mode` ל-`"no-prefix"` או ל-`"search-params"`, והשפה תיפתר מעוגייה או מפרמטר שאילתה במקום זאת. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד מטפלים במטא-דאטה עבור SEO באפליקציית React המרונדרת בצד הלקוח?">
 
-הגדירו את `lang` ו-`dir` באלמנט ה-`html` בהתאם לשפה הפעילה, כפי שמוצג בשלב 9, והפיקו חלופות `hreflang` עבור כל שפה מוצהרת באמצעות `getMultilingualUrls`, כולל `x-default`. מכיוון ש-Create React App מספקת מעטפת לקוח יחידה, עדיף להשתמש במערך המרונדר מראש (pre-rendered) או ברינדור שרת כגון [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md) או [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_react_router_v7.md) עבור דפים שחייבים להיסרק באופן אמין על ידי מנועי חיפוש.
+הגדירו את `lang` ו-`dir` באלמנט ה-`html` בהתאם לשפה הפעילה, כפי שמוצג בשלב 10, והפיקו חלופות `hreflang` עבור כל שפה מוצהרת באמצעות `getMultilingualUrls`, כולל `x-default`. מכיוון ש-Create React App מספקת מעטפת לקוח יחידה, עדיף להשתמש במערך המרונדר מראש (pre-rendered) או ברינדור שרת כגון [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md) או [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_react_router_v7.md) עבור דפים שחייבים להיסרק באופן אמין על ידי מנועי חיפוש.
 
 - [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md)
 - [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_react_router_v7.md)
@@ -777,7 +795,7 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 </Question>
 <Question title="כיצד תומכים בשפות הנכתבות מימין לשמאל כמו עברית או ערבית?">
 
-שלב 9 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שקושרים את `lang` ו-`dir` באלמנט השורש לפי השפה הפעילה ומאפשרים למאפיינים הלוגיים של ה-CSS לטפל בכל השאר.
+שלב 10 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שקושרים את `lang` ו-`dir` באלמנט השורש לפי השפה הפעילה ומאפשרים למאפיינים הלוגיים של ה-CSS לטפל בכל השאר.
 
 </Question>
 <Question title="כיצד מתרגמים את האפליקציה באופן אוטומטי באמצעות AI?">

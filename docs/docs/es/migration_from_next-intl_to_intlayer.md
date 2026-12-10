@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrar de next-intl a Intlayer"
 description: "Migra una app Next.js de next-intl a Intlayer paso a paso, empezando por el adaptador @intlayer/next-intl para no romper nada."
@@ -93,9 +93,9 @@ Con el tiempo puedes, opcionalmente, migrar archivos individuales al formato `.c
 Los siguientes pasos son el mínimo requerido para que tu aplicación `next-intl` existente funcione sobre Intlayer con cero cambios en el código.
 
 <Steps>
-<Step number={1} title="Instalar Dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes principales de Intlayer y el adaptador de compatibilidad `@intlayer/next-intl`:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta `next-intl` y conecta Intlayer detrás, sin cambiar tus componentes:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala Intlayer, el adaptador `@intlayer/next-intl` y el plugin `syncJSON`
+- mueve `next-intl` a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
+- crea `intlayer.config.ts` con el plugin `syncJSON` apuntando a tus archivos de mensajes existentes
+- envuelve `next.config.ts` con el plugin del adaptador
+- deja intactos tus rutas, providers y layouts
+
+Con `--interactive`, también puedes añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados para terminar la migración rápida.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes principales de Intlayer y el adaptador de compatibilidad `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > Conserva instalado `next-intl`, sigue siendo necesario para el **enrutamiento URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). El adaptador de compatibilidad **no** reemplaza la capa de enrutamiento.
 
 </Step>
-<Step number={2} title="Configurar Intlayer">
+<Step number={3} title="Configurar Intlayer">
 
 El comando `intlayer init` crea un archivo inicial `intlayer.config.ts`. Actualízalo para que coincida con tus idiomas existentes y apunta el plugin `syncJSON` a tus archivos de mensajes:
 
@@ -174,7 +193,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Añadir el Plugin de Intlayer a Next.js">
+<Step number={4} title="Añadir el Plugin de Intlayer a Next.js">
 
 Envuelve tu configuración existente de Next.js con `createNextIntlPlugin` desde `@intlayer/next-intl/plugin`. Este envoltorio compone `withIntlayer` **e** inyecta los alias `next-intl` → `@intlayer/next-intl` por ti:
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()` envuelve a `withIntlayer`, detecta automáticamente **Webpack** o **Turbopack**, vincula el monitoreo de contenido, compila los diccionarios y, lo más importante, **inyecta alias de módulos** para que tus llamadas existentes a `import … from 'next-intl'` sean redirigidas de forma transparente a `@intlayer/next-intl` en tiempo de compilación. La entrada de enrutamiento `next-intl/routing` sigue apuntando al paquete real. No se requieren cambios en los archivos de origen.
 >
-> ¿Prefieres usar el `withIntlayer` sencillo de `next-intlayer/server`? Compilará tus diccionarios, pero **no** añadirá los alias de `next-intl`, tendrías que renombrar las importaciones a `@intlayer/next-intl` manualmente (ver el Paso 4).
+> ¿Prefieres usar el `withIntlayer` sencillo de `next-intlayer/server`? Compilará tus diccionarios, pero **no** añadirá los alias de `next-intl`, tendrías que renombrar las importaciones a `@intlayer/next-intl` manualmente (ver el Paso 5).
 
 > **Ya no necesitas `getRequestConfig` o `loadMessages`.** Con `next-intl`, tenías que escribir un archivo `src/i18n.ts` que cargaba paquetes de mensajes JSON en cada solicitud a través de `getRequestConfig`. Intlayer compila todos los diccionarios **en tiempo de compilación**, por lo que no hay paso de carga en tiempo de ejecución. Puedes borrar ese archivo por completo (o mantener solo las partes de enrutamiento si aún utilizas `createNavigation`).
 
@@ -219,7 +238,7 @@ Eso es todo para la migración rápida. Tu aplicación ahora funciona sobre Intl
 Los pasos a continuación son opcionales y pueden hacerse incrementalmente. Desbloquean todas las funcionalidades de Intlayer: editor visual, CMS, archivos de contenido tipados, automatización de traducción con IA y más.
 
 <Steps>
-<Step number={4} title="Renombrar importaciones explícitamente (opcional)" isOptional={true}>
+<Step number={5} title="Renombrar importaciones explícitamente (opcional)" isOptional={true}>
 
 El contenedor `createNextIntlPlugin()` ya maneja el alias de `next-intl` → `@intlayer/next-intl` a nivel del empaquetador. Si prefieres hacer la dependencia explícita en tus archivos de origen (y usar el plugin `withIntlayer` regular en su lugar), puedes renombrar las importaciones manualmente:
 
@@ -245,7 +264,7 @@ El contenedor `createNextIntlPlugin()` ya maneja el alias de `next-intl` → `@i
 > De manera alternativa, puedes usar `defineRouting` de `@intlayer/next-intl/routing` que combina la configuración de idiomas de tu `intlayer.config.ts` automáticamente.
 
 </Step>
-<Step number={5} title="Activar la Automatización de Traducción con IA" isOptional={true}>
+<Step number={6} title="Activar la Automatización de Traducción con IA" isOptional={true}>
 
 Una vez que Intlayer esté configurado, puedes usar su CLI para llenar automáticamente las traducciones faltantes utilizando el LLM de tu elección:
 

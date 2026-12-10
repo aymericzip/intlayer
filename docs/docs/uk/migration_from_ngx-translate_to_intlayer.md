@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Міграція з ngx-translate на Intlayer"
 description: "Покроково перенесіть Angular-застосунок з ngx-translate на Intlayer. Pipe translate, директива translate і TranslateService продовжують працювати з compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -69,7 +72,9 @@ Intlayer надає self-hosted **[візуальний редактор](https:
 ## Швидка міграція
 
 <Steps>
-<Step number={1} title="Встановлення залежностей">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
+
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +92,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Прапорець `--interactive` необов'язковий. Використовуйте `intlayer-cli init`, якщо ви ШІ-агент.
+Вона знаходить `@ngx-translate/core` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-Команда визначає ваше середовище та встановлює потрібні packages, наприклад:
+- встановлює Intlayer, адаптер `@intlayer/ngx-translate` і плагін `syncJSON`
+- переносить `@ngx-translate/core` до `devDependencies`, бо адаптер займає її місце в бандлі
+- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- не чіпає ваші маршрути, провайдери та layouts
+
+З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2 і 3 уже виконано: перевірте створені файли, а потім переходьте до кроку 4.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +137,7 @@ bun add -D @angular-builders/custom-esbuild
 > Залиште `@ngx-translate/core` встановленим: він надає типи TypeScript. `@ngx-translate/http-loader` можна видалити.
 
 </Step>
-<Step number={2} title="Налаштування Intlayer">
+<Step number={3} title="Налаштування Intlayer">
 
 Вкажіть плагіну `syncJSON` ваші наявні файли перекладів. За одного файлу на namespace (`src/i18n/en/home.json`) кожен файл стає словником:
 
@@ -143,7 +166,7 @@ export default config;
 > `'home.title' | translate` розв'язується в поле `title` словника `home`. Якщо ви використовуєте один файл на локаль (`src/assets/i18n/en.json`) із вкладеними ключами, натомість вкажіть `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: кожен ключ верхнього рівня стає словником.
 
 </Step>
-<Step number={3} title="Додавання esbuild-плагіна">
+<Step number={4} title="Додавання esbuild-плагіна">
 
 Angular CLI приймає esbuild-плагіни через `@angular-builders/custom-esbuild`. Створіть файл плагінів:
 
@@ -177,7 +200,7 @@ export default [ngxTranslateEsbuildPlugin()];
 > Збираєте через Vite (Analog)? Натомість використовуйте `ngxTranslateVitePlugin()` з `@intlayer/ngx-translate/plugin`.
 
 </Step>
-<Step number={4} title="Видалення HTTP-завантажувача">
+<Step number={5} title="Видалення HTTP-завантажувача">
 
 Залиште `provideTranslateService()`, але приберіть опцію `loader`: повідомлення беруться зі словників Intlayer.
 
@@ -229,7 +252,7 @@ export class App {
 ## Повна міграція
 
 <Steps>
-<Step number={5} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
+<Step number={6} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
 
 esbuild-плагін уже налаштовує аліаси. Щоб зробити залежність явною:
 
@@ -240,7 +263,7 @@ esbuild-плагін уже налаштовує аліаси. Щоб зроби
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="Перенесення контенту у файли .content.ts" isOptional={true}>
+<Step number={7} title="Перенесення контенту у файли .content.ts" isOptional={true}>
 
 Нові компоненти можуть використовувати нативний контент Intlayer поруч із наявними викликами ngx-translate. Зареєструйте `provideIntlayer()` з `angular-intlayer` поруч із `provideTranslateService()` в `app.config.ts`, потім:
 
@@ -271,7 +294,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
+<Step number={8} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

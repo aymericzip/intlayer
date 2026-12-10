@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrer de react-i18next vers Intlayer"
 description: "Migrez une app React ou Next.js de react-i18next vers Intlayer pas à pas, en commençant par les adaptateurs de compatibilité pour ne rien casser."
@@ -96,9 +96,9 @@ Ce guide couvre d'abord la **Stratégie 1** (adaptateur de compatibilité prêt 
 Les étapes suivantes sont le minimum requis pour faire fonctionner votre application `react-i18next` existante sur Intlayer avec zéro changement de code.
 
 <Steps>
-<Step number={1} title="Installer les Dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les packages principaux d'Intlayer et les adaptateurs de compatibilité :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte `react-i18next` et branche Intlayer derrière, sans modifier vos composants :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe Intlayer, les adaptateurs `@intlayer/react-i18next` et `@intlayer/i18next` et le plugin `syncJSON`
+- déplace `react-i18next` dans les `devDependencies`, car l'adaptateur prend sa place dans le bundle
+- crée `intlayer.config.ts` avec le plugin `syncJSON` pointant vers vos fichiers de messages existants
+- ajoute le plugin de l'adaptateur à `vite.config.ts` ou `next.config.ts`
+- laisse vos routes, providers et layouts intacts
+
+Avec `--interactive`, vous pouvez aussi ajouter des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés pour terminer la migration rapide.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages principaux d'Intlayer et les adaptateurs de compatibilité :
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 > Vous pouvez garder `react-i18next` et `i18next` installés, les adaptateurs de compatibilité les utilisent comme `devDependencies` / `peerDependencies` optionnels pour les types TypeScript. Vous n'avez pas besoin de changer de peers dans `package.json`.
 
 </Step>
-<Step number={2} title="Configurer Intlayer">
+<Step number={3} title="Configurer Intlayer">
 
 La commande `intlayer init` crée un fichier `intlayer.config.ts` de démarrage. Mettez-le à jour pour qu'il corresponde à vos paramètres régionaux existants et pointez le plugin `syncJSON` sur vos fichiers de messages :
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** mappe un paramètre régional à son chemin de fichier JSON. **`location`** indique à l'observateur Intlayer quel dossier surveiller pour les modifications. L'option `format: 'i18next'` garantit que les espaces réservés comme `{{name}}` sont analysés correctement.
 
 </Step>
-<Step number={3} title="Ajouter le Plugin Intlayer à votre Bundler">
+<Step number={4} title="Ajouter le Plugin Intlayer à votre Bundler">
 
 Enveloppez votre configuration de bundler existante avec le plugin de compatibilité. Il compose le plugin Intlayer de base, configure la surveillance du contenu, et, point critique, **injecte des alias de module** afin que vos appels existants `import … from 'react-i18next'` (et `'i18next'`) soient redirigés de manière transparente vers `@intlayer/react-i18next` / `@intlayer/i18next` lors de la construction. Aucun changement de fichier source n'est nécessaire.
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `reactI18nextVitePlugin()` enveloppe le plugin `intlayer()` de `vite-intlayer` et ajoute les alias `react-i18next` / `i18next`. L'utilisation du simple plugin `intlayer()` de `vite-intlayer` compile les dictionnaires mais n'ajoute **pas** ces alias, vous devrez alors renommer les imports vers `@intlayer/*` manuellement (voir l'étape 4).
+> `reactI18nextVitePlugin()` enveloppe le plugin `intlayer()` de `vite-intlayer` et ajoute les alias `react-i18next` / `i18next`. L'utilisation du simple plugin `intlayer()` de `vite-intlayer` compile les dictionnaires mais n'ajoute **pas** ces alias, vous devrez alors renommer les imports vers `@intlayer/*` manuellement (voir l'étape 5).
 
 **Pour Next.js :**
 
@@ -238,7 +257,7 @@ C'est tout pour la migration rapide. Votre application fonctionne désormais sur
 Les étapes ci-dessous sont facultatives et peuvent être effectuées de manière incrémentielle. Elles débloquent l'ensemble des fonctionnalités d'Intlayer : éditeur visuel, CMS, fichiers de contenu typés, traduction alimentée par l'IA, et plus encore.
 
 <Steps>
-<Step number={4} title="Renommage explicite des imports (optionnel)" isOptional={true}>
+<Step number={5} title="Renommage explicite des imports (optionnel)" isOptional={true}>
 
 Les plugins Intlayer gèrent déjà l'aliassage au niveau du bundler. Si vous préférez rendre la dépendance explicite dans vos fichiers sources, vous pouvez renommer les imports manuellement :
 
@@ -262,7 +281,7 @@ Pour Next.js (`next-i18next`) :
 | `import { useTranslation } from 'next-i18next'`                                | `import { useTranslation } from '@intlayer/next-i18next'`         |
 
 </Step>
-<Step number={5} title="Activer l'automatisation de la traduction alimentée par l'IA" isOptional={true}>
+<Step number={6} title="Activer l'automatisation de la traduction alimentée par l'IA" isOptional={true}>
 
 Une fois Intlayer configuré, utilisez sa CLI pour remplir automatiquement les traductions manquantes :
 

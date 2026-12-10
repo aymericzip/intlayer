@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Міграція з react-intl (FormatJS) на Intlayer"
 description: "Покроково перенесіть React-застосунок з react-intl на Intlayer. useIntl, FormattedMessage і всі компоненти Formatted* продовжують працювати з compat adapter @intlayer/react-intl."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -71,7 +74,9 @@ Intlayer надає self-hosted **[візуальний редактор](https:
 ## Швидка міграція
 
 <Steps>
-<Step number={1} title="Встановлення залежностей">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
+
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +94,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Прапорець `--interactive` необов'язковий. Використовуйте `intlayer-cli init`, якщо ви ШІ-агент.
+Вона знаходить `react-intl` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-Команда визначає ваше середовище та встановлює потрібні packages, наприклад:
+- встановлює Intlayer, адаптер `@intlayer/react-intl` і плагін `syncJSON`
+- переносить `react-intl` до `devDependencies`, бо адаптер займає її місце в бандлі
+- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- додає `reactIntlVitePlugin` до `vite.config.ts`
+- не чіпає ваші маршрути, провайдери та layouts
+
+З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +136,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > Залиште `react-intl` встановленим: він надає типи TypeScript.
 
 </Step>
-<Step number={2} title="Налаштування Intlayer">
+<Step number={3} title="Налаштування Intlayer">
 
 Вкажіть плагіну `syncJSON` ваші наявні файли повідомлень. Каталоги react-intl є пласкими map з id через крапку:
 
@@ -150,7 +174,7 @@ export default config;
 > Перший сегмент кожного id (`home`) стає словником Intlayer, тож кожна сторінка завантажує лише потрібні їй словники. Коли Intlayer записує переклади назад, файл зберігає пласку структуру.
 
 </Step>
-<Step number={3} title="Додавання Vite-плагіна">
+<Step number={4} title="Додавання Vite-плагіна">
 
 `reactIntlVitePlugin()` запускає збірку Intlayer і створює аліас `react-intl` на `@intlayer/react-intl`, без змін у вихідних файлах.
 
@@ -164,10 +188,10 @@ export default defineConfig({
 });
 ```
 
-> Використовуєте інший бандлер? Перейменуйте імпорти на `@intlayer/react-intl` (див. крок 5) і використовуйте плагін Intlayer для вашого бандлера, наприклад `withIntlayer` з `next-intlayer` для Next.js.
+> Використовуєте інший бандлер? Перейменуйте імпорти на `@intlayer/react-intl` (див. крок 6) і використовуйте плагін Intlayer для вашого бандлера, наприклад `withIntlayer` з `next-intlayer` для Next.js.
 
 </Step>
-<Step number={4} title="Більше не передавайте повідомлення в IntlProvider">
+<Step number={5} title="Більше не передавайте повідомлення в IntlProvider">
 
 `IntlProvider` продовжує працювати, але повідомлення тепер завантажує Intlayer. Видаліть prop `messages` та імпорт каталогу:
 
@@ -207,7 +231,7 @@ export const Home = () => {
 ## Повна міграція
 
 <Steps>
-<Step number={5} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
+<Step number={6} title="Явне перейменування імпортів (необов'язково)" isOptional={true}>
 
 Vite-плагін уже налаштовує аліаси. Щоб зробити залежність явною:
 
@@ -220,7 +244,7 @@ Vite-плагін уже налаштовує аліаси. Щоб зробит�
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="Перенесення контенту у файли .content.ts" isOptional={true}>
+<Step number={7} title="Перенесення контенту у файли .content.ts" isOptional={true}>
 
 Нові компоненти можуть використовувати нативний контент Intlayer поруч із наявними викликами react-intl:
 
@@ -248,7 +272,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
+<Step number={8} title="Увімкнення перекладу за допомогою ШІ" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

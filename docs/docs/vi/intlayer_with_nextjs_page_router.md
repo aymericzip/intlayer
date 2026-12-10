@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n Next.js Pages Router: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong Pages Router của Next.js: route bản địa hóa với getStaticPaths, trang và component đã dịch, hreflang và sitemap."
@@ -128,9 +128,9 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 ## Hướng Dẫn Từng Bước Để Cài Đặt Intlayer Trong Ứng Dụng Next.js Sử Dụng Page Router
 
 <Steps>
-<Step number={1} title="Cài Đặt Các Phụ Thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng trình quản lý gói bạn ưa thích:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -148,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- bọc `next.config.ts` bằng `withIntlayer()`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -177,7 +196,7 @@ bun add intlayer next-intlayer
   Gói tích hợp Intlayer với Next.js. Nó cung cấp các context provider và hook cho quốc tế hóa trong Next.js. Ngoài ra, nó bao gồm plugin Next.js để tích hợp Intlayer với [Webpack](https://webpack.js.org/) hoặc [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), cũng như middleware để phát hiện ngôn ngữ ưu tiên của người dùng, quản lý cookie, và xử lý chuyển hướng URL.
 
 </Step>
-<Step number={2} title="Cấu hình Dự án của Bạn">
+<Step number={3} title="Cấu hình Dự án của Bạn">
 
 Tạo một tệp cấu hình để định nghĩa các ngôn ngữ được ứng dụng của bạn hỗ trợ:
 
@@ -204,7 +223,7 @@ export default config;
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer với cấu hình Next.js">
+<Step number={4} title="Tích hợp Intlayer với cấu hình Next.js">
 
 Chỉnh sửa cấu hình Next.js của bạn để tích hợp Intlayer:
 
@@ -231,7 +250,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="Cấu hình Middleware để Phát hiện Ngôn ngữ">
+<Step number={5} title="Cấu hình Middleware để Phát hiện Ngôn ngữ">
 
 Thiết lập middleware để tự động phát hiện và xử lý ngôn ngữ ưu tiên của người dùng:
 
@@ -251,7 +270,7 @@ export const config = {
 > Điều chỉnh tham số `matcher` để phù hợp với các route của ứng dụng bạn. Để biết thêm chi tiết, tham khảo tài liệu [Next.js về cấu hình matcher](https://nextjs.org/docs/app/building-your-application/routing/middleware).
 
 </Step>
-<Step number={5} title="Định nghĩa các Route Địa phương Động">
+<Step number={6} title="Định nghĩa các Route Địa phương Động">
 
 Triển khai routing động để phục vụ nội dung được địa phương hóa dựa trên ngôn ngữ của người dùng.
 
@@ -385,7 +404,7 @@ Triển khai routing động để phục vụ nội dung được địa phươ
 > `getStaticPaths` và `getStaticProps` đảm bảo rằng ứng dụng của bạn sẽ xây dựng trước các trang cần thiết cho tất cả các locale trong Next.js Page Router. Cách tiếp cận này giảm thiểu tính toán khi chạy và mang lại trải nghiệm người dùng tốt hơn. Để biết thêm chi tiết, hãy tham khảo tài liệu Next.js về [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) và [`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props).
 
 </Step>
-<Step number={6} title="Khai báo Nội dung của Bạn">
+<Step number={7} title="Khai báo Nội dung của Bạn">
 
 Tạo và quản lý các khai báo nội dung để lưu trữ các bản dịch.
 
@@ -443,7 +462,7 @@ export default homeContent;
 - [hướng dẫn khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Sử dụng Nội dung trong Mã của Bạn">
+<Step number={8} title="Sử dụng Nội dung trong Mã của Bạn">
 
 Truy cập các từ điển nội dung của bạn trong toàn bộ ứng dụng để hiển thị nội dung đã được dịch.
 
@@ -501,7 +520,7 @@ export const ComponentExample: FC = () => {
 - [Tài liệu Hook useIntlayer | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="Quốc tế hóa metadata của bạn" isOptional={true}>
+<Step number={9} title="Quốc tế hóa metadata của bạn" isOptional={true}>
 
 Trong trường hợp bạn muốn quốc tế hóa metadata, chẳng hạn như tiêu đề của trang, bạn có thể sử dụng hàm `getStaticProps` do Next.js Page Router cung cấp. Bên trong, bạn có thể lấy nội dung từ hàm `getIntlayer` để dịch metadata của bạn.
 
@@ -638,7 +657,7 @@ export default HomePage;
 > Tìm hiểu thêm về tối ưu hóa metadata [trong tài liệu chính thức của Next.js](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
+<Step number={10} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
 
 Để thay đổi ngôn ngữ nội dung trong Next.js, cách được khuyến nghị là sử dụng component `Link` để chuyển hướng người dùng đến trang được địa phương hóa phù hợp. Component `Link` cho phép tải trước trang, giúp tránh tải lại toàn bộ trang.
 
@@ -732,7 +751,7 @@ return (
 - [hook `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="Tạo một Thành phần Link Đa ngôn ngữ" isOptional={true}>
+<Step number={11} title="Tạo một Thành phần Link Đa ngôn ngữ" isOptional={true}>
 
 Để đảm bảo rằng điều hướng trong ứng dụng của bạn tôn trọng locale hiện tại, bạn có thể tạo một thành phần `Link` tùy chỉnh. Thành phần này tự động thêm tiền tố ngôn ngữ hiện tại vào các URL nội bộ, ví dụ, khi một người dùng nói tiếng Pháp nhấp vào liên kết đến trang "About", họ sẽ được chuyển hướng đến `/fr/about` thay vì `/about`.
 
@@ -802,7 +821,7 @@ Link.displayName = "Link";
 Bằng cách tích hợp component `Link` này trong toàn bộ ứng dụng của bạn, bạn duy trì trải nghiệm người dùng nhất quán và nhận biết ngôn ngữ đồng thời cải thiện SEO và khả năng sử dụng.
 
 </Step>
-<Step number={11} title="Tối ưu kích thước bundle của bạn" isOptional={true}>
+<Step number={12} title="Tối ưu kích thước bundle của bạn" isOptional={true}>
 
 Khi sử dụng `next-intlayer`, các từ điển được bao gồm trong bundle cho mỗi trang theo mặc định. Để tối ưu kích thước bundle, Intlayer cung cấp một plugin SWC tùy chọn thay thế thông minh các lệnh gọi `useIntlayer` bằng cách sử dụng macro. Điều này đảm bảo các từ điển chỉ được bao gồm trong bundle của những trang thực sự sử dụng chúng.
 
@@ -973,17 +992,17 @@ Không có gì ở đây buộc bạn phải chuyển đổi. Intlayer hỗ tr�
 </Question>
 <Question title="Cấu hình i18n tích hợp của Next.js có còn hoạt động với Pages Router không?">
 
-Có, và đó là điểm khác biệt chính so với App Router, nơi nó không được áp dụng. Nó cung cấp cho bạn tiền tố locale và phát hiện `Accept-Language` nhưng hoàn toàn không có lớp thông điệp, vì vậy nó giải quyết phần định tuyến và để việc dịch cho một thư viện. Bạn có thể giữ nó, hoặc để Intlayer đảm nhận cả định tuyến thông qua `routing.mode` và middleware ở bước 4.
+Có, và đó là điểm khác biệt chính so với App Router, nơi nó không được áp dụng. Nó cung cấp cho bạn tiền tố locale và phát hiện `Accept-Language` nhưng hoàn toàn không có lớp thông điệp, vì vậy nó giải quyết phần định tuyến và để việc dịch cho một thư viện. Bạn có thể giữ nó, hoặc để Intlayer đảm nhận cả định tuyến thông qua `routing.mode` và middleware ở bước 5.
 
 </Question>
 <Question title="Làm cách nào để thêm thẻ hreflang và metadata được bản địa hóa cho SEO?">
 
-Bước 8 đề cập đến điều này. Tạo các alternates bằng `getMultilingualUrls`, bao gồm cả mục `x-default`, và xuất chúng từ `next/head` trên mỗi trang để công cụ tìm kiếm phân phối đúng phiên bản ngôn ngữ.
+Bước 9 đề cập đến điều này. Tạo các alternates bằng `getMultilingualUrls`, bao gồm cả mục `x-default`, và xuất chúng từ `next/head` trên mỗi trang để công cụ tìm kiếm phân phối đúng phiên bản ngôn ngữ.
 
 </Question>
 <Question title="Làm cách nào để tạo component Link được bản địa hóa?">
 
-Bước 10 trình bày điều này. Component bao bọc `Link` của Next.js và chuyển href qua `getLocalizedUrl`, vì vậy một liên kết nội bộ được viết là `/about` sẽ trở thành `/fr/about` đối với khách truy cập tiếng Pháp mà bạn không cần lặp lại locale ở mọi nơi gọi.
+Bước 11 trình bày điều này. Component bao bọc `Link` của Next.js và chuyển href qua `getLocalizedUrl`, vì vậy một liên kết nội bộ được viết là `/about` sẽ trở thành `/fr/about` đối với khách truy cập tiếng Pháp mà bạn không cần lặp lại locale ở mọi nơi gọi.
 
 </Question>
 <Question title="Làm cách nào tôi có thể dịch ứng dụng tự động bằng AI?">

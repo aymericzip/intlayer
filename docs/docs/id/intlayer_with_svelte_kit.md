@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di SvelteKit: routing locale dengan hooks, konten terjemahan di fungsi load dan komponen, hreflang, dan sitemap."
@@ -161,9 +161,9 @@ Untuk memulai, buat proyek SvelteKit baru. Berikut adalah struktur akhir yang ak
 ```
 
 <Steps>
-<Step number={1} title="Instalasi Dependencies">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Instal paket yang diperlukan menggunakan npm:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin `intlayer()` ke `vite.config.ts`
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Plugin Vite untuk mengintegrasikan deklarasi konten dengan proses build.
 
 </Step>
-<Step number={2} title="Konfigurasi proyek Anda">
+<Step number={3} title="Konfigurasi proyek Anda">
 
 Buat file konfigurasi di root proyek Anda:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Integrasikan Intlayer dalam Konfigurasi Vite Anda">
+<Step number={4} title="Integrasikan Intlayer dalam Konfigurasi Vite Anda">
 
 Perbarui `vite.config.ts` Anda untuk menyertakan plugin Intlayer. Plugin ini menangani transpile file konten Anda.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Deklarasikan Konten Anda">
+<Step number={5} title="Deklarasikan Konten Anda">
 
 Buat file deklarasi konten Anda di mana saja dalam folder `src` Anda (misalnya, `src/lib/content` atau di samping komponen Anda). File-file ini mendefinisikan konten yang dapat diterjemahkan untuk aplikasi Anda menggunakan fungsi `t()` untuk setiap locale.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Gunakan Intlayer dalam Komponen Anda">
+<Step number={6} title="Gunakan Intlayer dalam Komponen Anda">
 
 Sekarang Anda dapat menggunakan fungsi `useIntlayer` di komponen Svelte apa pun. Fungsi ini mengembalikan sebuah reactive store yang secara otomatis diperbarui ketika lokal berubah. Fungsi akan secara otomatis menghormati lokal saat ini (baik selama SSR maupun navigasi sisi klien).
 
@@ -275,7 +294,7 @@ untuk mengakses nilai reaktifnya (misalnya, `$content.title`).
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" sesuai dengan key yang didefinisikan di Langkah 4
+  // "hero-section" sesuai dengan key yang didefinisikan di Langkah 5
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ untuk mengakses nilai reaktifnya (misalnya, `$content.title`).
 ```
 
 </Step>
-<Step number={6} title="Atur routing" isOptional={true}>
+<Step number={7} title="Atur routing" isOptional={true}>
 
 Langkah-langkah berikut menunjukkan cara mengatur routing berbasis locale di SvelteKit. Ini memungkinkan URL Anda menyertakan prefix locale (misalnya, `/en/about`, `/fr/about`) untuk SEO yang lebih baik dan pengalaman pengguna yang lebih baik.
 
@@ -316,7 +335,7 @@ Langkah-langkah berikut menunjukkan cara mengatur routing berbasis locale di Sve
 ```
 
 </Step>
-<Step number={7} title="Tangani Deteksi Locale di Server">
+<Step number={8} title="Tangani Deteksi Locale di Server">
 
 Di SvelteKit, server perlu mengetahui locale pengguna untuk merender konten yang benar selama SSR. Kita menggunakan `hooks.server.ts` untuk mendeteksi locale dari URL atau cookie.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Tautan Internasionalisasi" isOptional={true}>
+<Step number={9} title="Tautan Internasionalisasi" isOptional={true}>
 
 Untuk SEO, disarankan untuk menambahkan prefix locale pada rute Anda (misalnya, `/en/about`, `/fr/about`). Komponen ini secara otomatis menambahkan prefix locale saat ini pada setiap tautan.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // Menavigasi ke /en/about atau /fr/about tergantung locale
 ```
 
 </Step>
-<Step number={9} title="Pengalih Bahasa" isOptional={true}>
+<Step number={10} title="Pengalih Bahasa" isOptional={true}>
 
 Untuk memungkinkan pengguna mengganti bahasa, perbarui URL.
 
@@ -632,7 +651,7 @@ Untuk memungkinkan pengguna mengganti bahasa, perbarui URL.
 ```
 
 </Step>
-<Step number={10} title="Tambahkan proxy backend" isOptional={true}>
+<Step number={11} title="Tambahkan proxy backend" isOptional={true}>
 
 Untuk menambahkan proxy backend ke aplikasi SvelteKit Anda, Anda dapat menggunakan fungsi `intlayerProxy` yang disediakan oleh plugin `vite-intlayer`. Plugin ini akan secara otomatis mendeteksi locale terbaik untuk pengguna berdasarkan URL, cookie, dan preferensi bahasa browser.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Mengatur editor / CMS intlayer" isOptional={true}>
+<Step number={12} title="Mengatur editor / CMS intlayer" isOptional={true}>
 
 Untuk mengatur editor intlayer, Anda harus mengikuti [dokumentasi editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
 
@@ -691,7 +710,7 @@ Untuk dapat memvisualisasikan selector editor intlayer, Anda harus menggunakan s
 ```
 
 </Step>
-<Step number={12} title="Ekstrak konten komponen Anda" isOptional={true}>
+<Step number={13} title="Ekstrak konten komponen Anda" isOptional={true}>
 
 Jika Anda memiliki basis kode yang ada, mengubah ribuan file bisa memakan waktu lama.
 
@@ -888,19 +907,19 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server side rendering dan prerender di SvelteKit?">
 
-Ya. Langkah 7 membahas deteksi bahasa sisi server di `hooks.server.ts`, sehingga HTML pertama dikirimkan ke klien dalam keadaan sudah diterjemahkan.
+Ya. Langkah 8 membahas deteksi bahasa sisi server di `hooks.server.ts`, sehingga HTML pertama dikirimkan ke klien dalam keadaan sudah diterjemahkan.
 
 </Question>
 <Question title="Bagaimana cara mengatur rute dan tautan terlokalisasi?">
 
-Langkah 6 dan 8 membahas hal ini. Segmen locale di pohon rute ditambah `getLocalizedUrl` untuk tautan menjaga navigasi tetap dalam bahasa yang aktif, dan `routing.mode` menentukan apakah locale default diberi prefix atau tidak. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Langkah 7 dan 9 membahas hal ini. Segmen locale di pohon rute ditambah `getLocalizedUrl` untuk tautan menjaga navigasi tetap dalam bahasa yang aktif, dan `routing.mode` menentukan apakah locale default diberi prefix atau tidak. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa di Svelte?">
 
-Langkah 9 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif, daftar bahasa, dan fungsi setter untuk beralih sambil menyimpan pilihan.
+Langkah 10 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif, daftar bahasa, dan fungsi setter untuk beralih sambil menyimpan pilihan.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi SvelteKit secara otomatis dengan AI?">

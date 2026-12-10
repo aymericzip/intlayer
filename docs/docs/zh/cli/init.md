@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
-description: "运行 intlayer init 为现有项目添加 Intlayer：自动检测框架、安装依赖并写入配置文件。"
+description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
 keywords:
   - 初始化
   - CLI
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "补充框架设置、i18n 库检测、交互式问题和 init repository 的文档"
   - version: 9.8.1
     date: 2026-11-13
     changes: "init 也会注册 lint / Prettier 插件；新增 init ai；在 TanStack 路由中忽略 .content 文件"
@@ -39,79 +42,135 @@ author: aymericzip
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-`init` 命令会安装 Intlayer 依赖包并配置你的框架（配置文件、TypeScript、打包工具插件、中间件/代理、Provider）。这是开始使用 Intlayer 的推荐方式。
+`intlayer init` 将 Intlayer 添加到现有项目。它会检测你的框架、包管理器以及你已经在用的 i18n 库，然后安装依赖包并为你写好配置。完成后，按照对应框架的指南声明你的内容。
 
-其他内容（CI 工作流、AI 技能、MCP 服务器、编辑器工具、lint 规则、CMS、基础设施）均为可选：在 `--interactive` 清单中勾选，或运行对应的专用子命令（见下文）。
+其他一切（AI 翻译、CI workflows、代理 skills、MCP 服务器、编辑器工具、CMS、基础设施）都是可选的：在 [`--interactive` 的清单](#交互模式)中选择，或者运行对应的[子命令](#逐步配置)。
 
-## 别名：
+## 目录
 
-- `npx intlayer init`
+<TOC/>
 
-## 参数：
+## 它做了什么
 
-- `--project-root [projectRoot]` - 可选。指定项目的根目录。如果未提供，命令将从当前工作目录开始搜索项目根目录。
-- `--no-gitignore` - 可选。跳过自动更新 `.gitignore` 文件。如果设置了此标志，`.intlayer` 将不会添加到 `.gitignore` 中。
-- `--no-framework-setup` - 可选。只安装依赖包，不修改项目文件。
-- `--no-eslint` - 可选。不启用 Intlayer lint 规则。
-- `--no-prettier` - 可选。不添加 Intlayer Prettier 插件。
-- `--routing <routing>` - 可选。语言路由：`prefix-no-default`（默认）、`prefix-all`、`no-prefix`、`search-params` 或 `none`。
-- `--content <layout>` - 可选。内容声明方式：
-  - `multilingual` - `{fileName}.content.{ts,json}` 位于组件旁，所有语言在一个文件中（设置 `compiler.output`）。
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` 位于组件旁（设置 `compiler.output` 和 `dictionary.locale`）。
-  - `centralized` - 每种语言一个 `/locales/{locale}.{json,po}` 目录（添加 `syncJSON` / `syncPO` 插件）。
-  - `namespaces` - `/locales/{locale}/{namespace}.{json,po}` 目录（添加 `syncJSON` / `syncPO` 插件）。
-- `--content-format <format>` - 可选，与 `--content` 配合使用。`multilingual` / `per-locale` 使用 `ts` 或 `json`，`centralized` / `namespaces` 使用 `json` 或 `po`。默认为第一个。
-- `--message-format <format>` - 可选，与 JSON 格式的 `--content centralized` 或 `namespaces` 配合使用。目录的消息语法：`icu`（默认）、`i18next`、`vue-i18n` 或 `intlayer`。
-- `-i, --interactive` - 可选。从清单（依赖包、CI、技能、MCP、VS Code、LSP、lint、CMS、基础设施等）中选择配置步骤，而不是运行默认集合。需要终端：没有终端时（AI 代理、CI），命令会失败并列出应改为运行的子命令。
-- `--no-github-actions` - 可选。与 `--interactive` 一起使用时，即使已勾选也不会生成 GitHub Actions 工作流。
+在项目根目录运行时，`intlayer init` 会：
 
-## 工作原理：
+1. 为你的技术栈**安装依赖包**（如 `intlayer`、`react-intlayer`、`vite-intlayer`），并更新过时的 Intlayer 包。
+2. **创建配置文件**：`intlayer.config.ts`，在 JavaScript 项目中为 `intlayer.config.mjs`。已有的配置文件绝不会被覆盖。
+3. **配置 TypeScript**：将 Intlayer 类型（`.intlayer/**/*.ts`）添加到每个 `tsconfig.json`。
+4. **更新 `.gitignore`**：添加生成的 `.intlayer` 文件夹（用 `--no-gitignore` 跳过）。
+5. **接入你的框架**，参见[下表](#框架配置)。
+6. **注册 lint 和格式化插件**：如果项目使用 ESLint 或 oxlint 进行 lint，或使用 Prettier 格式化，它会安装 `eslint-plugin-intlayer` / `prettier-plugin-intlayer` 并添加到你的配置中。对于无法安全修改的配置，它会输出需要粘贴的 snippet。
 
-`init` 命令执行以下设置任务：
+生成的配置只声明了英语。在 `internationalization.locales` 中添加你的语言，参见[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
-1. **验证项目结构** - 确保您位于包含 `package.json` 文件的有效项目目录中。
-2. **安装依赖包** - 为你的技术栈安装缺失的 Intlayer 依赖包（如 `react-intlayer`、`vite-intlayer`），并升级过时的依赖包。
-3. **更新 `.gitignore`** - 将 `.intlayer` 添加到您的 `.gitignore` 文件中，以将生成的文件排除在版本控制之外（可以使用 `--no-gitignore` 跳过）。
-4. **配置 TypeScript** - 更新任何 `tsconfig.json` 文件以包含 Intlayer 类型定义 (`.intlayer/**/*.ts`)。
-5. **创建配置文件** - 使用默认设置生成 `intlayer.config.ts`（对于 TypeScript 项目）或 `intlayer.config.mjs`（对于 JavaScript 项目）。
-6. **更新打包工具 / 框架配置** - 将 Intlayer 插件添加到 Vite、Next.js、Nuxt、Astro 等配置中，并在框架支持时生成中间件/代理和 Provider。在 TanStack Start / Router 中设置 `routeFileIgnorePattern`，使 `routes/` 中的 `.content` 文件不会被当作路由。
-7. **lint 与格式化插件** - 当项目使用 ESLint / oxlint 或 Prettier 时，安装 `eslint-plugin-intlayer` / `prettier-plugin-intlayer`，并将其注册到 ESLint flat config、`.oxlintrc.json` 和 Prettier 配置中。无法安全编辑的配置会改为输出需要粘贴的代码片段。
+### 框架配置
+
+| 框架                                                                            | `init` 的改动                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                              | 用 `withIntlayer()` 包裹 `next.config.ts`，创建 `proxy.ts`（Next.js 16 之前为 `middleware.ts`），将页面移到 `app/[locale]` 下，并用 `IntlayerProvider` 包裹根 layout |
+| Next.js Pages Router                                                            | 用 `withIntlayer()` 包裹 `next.config.ts`                                                                                                                            |
+| TanStack Start (React)                                                          | 在 `vite.config.ts` 中添加 `intlayer()`，忽略 `routes/` 中的 `.content` 文件，将路由移到 `{-$locale}` 下，并用 `IntlayerProvider` 包裹根文档                         |
+| Vite 应用（React、Vue、Svelte、Solid、Preact、Lit、React Router、SvelteKit 等） | 在 `vite.config.ts` 中添加 `intlayer()` 插件，使用 TanStack Router 时忽略 `routes/` 中的 `.content` 文件                                                             |
+| Nuxt                                                                            | 在 `nuxt.config.ts` 中添加 `nuxt-intlayer` 模块                                                                                                                      |
+| Astro                                                                           | 在 `astro.config.mjs` 中添加 `intlayer()` 集成                                                                                                                       |
+| React Native / Expo                                                             | 在 `metro.config.js` 中添加 Intlayer 的 Metro 插件，或创建该文件                                                                                                     |
+| Express, Fastify, Hono, Elysia, NestJS                                          | 在服务器入口文件中注册 Intlayer 中间件                                                                                                                               |
+
+- 只有当 locale 是 URL 的一部分时（[路由](#选项) `prefix-no-default` 或 `prefix-all`），页面和路由才会移到 locale 段下。
+- 无法安全转换的代码保持不变：命令会输出需要手动添加的内容。
+- `--no-framework-setup` 只安装依赖包，不改动项目文件。
+
+### 从其他 i18n 库迁移
+
+如果项目已经在使用 i18n 库（i18next、react-i18next、next-intl、next-i18next、vue-i18n、`@nuxtjs/i18n`、react-intl、Lingui、svelte-i18n、ngx-translate 等），`init` 会改为在它背后接入 Intlayer：
+
+- 安装对应的 `@intlayer/*` 兼容适配器以及 `syncJSON`（或 `syncPO`）插件
+- 将原库移到 `devDependencies`，因为适配器在 bundle 中取代了它
+- 创建 `intlayer.config.ts`，包含检测到的语言，以及指向你消息文件的同步插件
+- 将适配器插件添加到 `vite.config.ts`、`next.config.ts` 或 `nuxt.config.ts`
+- 不改动你的路由、provider 和 layout
+
+你的翻译调用照常工作。参见各个库的[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。
+
+## 交互模式
+
+```bash
+npx intlayer init --interactive
+```
+
+`--interactive`（`-i`）让你选择要配置的内容：
+
+1. **配置步骤清单**，除 Chrome 扩展和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
+   - **Codebase**：依赖包、项目配置、AI 翻译、GitHub Actions workflows
+   - **DevTools**：VS Code 扩展、lint 规则、Prettier 插件、Chrome 扩展
+   - **编码助手**：AI skills、MCP 服务器、编辑器 LSP
+   - **CMS**：CMS 登录、git 仓库、基础设施（桌面应用或自托管）
+2. Web 应用的 **locale 路由**，与 `--routing` 相同。
+3. **你如何声明内容**，与 `--content` 相同：组织方式、格式，以及 JSON 目录的消息语法。
+
+检测到已有的 i18n 库时，会跳过路由和内容相关的问题，因为它会保留自己的路由和目录。
+
+`--interactive` 需要终端。没有终端时（AI 代理、CI 任务），命令会失败并列出应改为运行的[子命令](#逐步配置)。
+
+## 选项
+
+- `--project-root [projectRoot]`: 项目根目录。默认为从工作目录开始向上查找到的最近一个包含 `package.json` 的文件夹。
+- `-i, --interactive`: 从清单中选择配置步骤，参见[交互模式](#交互模式)。
+- `--routing <routing>`: locale 在 URL 中的呈现方式：
+  - `prefix-no-default` (默认): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`，locale 来自 cookie 或 header
+  - `search-params`: `/about?locale=fr`
+  - `none`: 没有 proxy，也没有 locale 段，由你自行管理 locale
+- `--content <layout>`: 你如何声明内容：
+  - `multilingual`: 组件旁的 `{fileName}.content.{ts,json}`，所有语言在一个文件中（设置 `compiler.output`）
+  - `per-locale`: 组件旁的 `{fileName}.{locale}.content.{ts,json}`（设置 `compiler.output` 和 `dictionary.locale`）
+  - `centralized`: 每种语言一个 `/locales/{locale}.{json,po}` 目录（添加 `syncJSON` / `syncPO` 插件）
+  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` 目录（添加 `syncJSON` / `syncPO` 插件）
+- `--content-format <format>`: 与 `--content` 一起使用。`multilingual` / `per-locale` 可选 `ts` 或 `json`，`centralized` / `namespaces` 可选 `json` 或 `po`。默认为前者。
+- `--message-format <format>`: 与 JSON 格式的 `--content centralized` 或 `namespaces` 一起使用。目录的消息语法：`icu`（默认）、`i18next`、`vue-i18n` 或 `intlayer`。
+- `--no-gitignore`: 不将 `.intlayer` 添加到 `.gitignore`。
+- `--no-framework-setup`: 只安装依赖包。
+- `--no-eslint`: 不启用 Intlayer 的 lint 规则。
+- `--no-prettier`: 不添加 Intlayer 的 Prettier 插件。
+- `--no-github-actions`: 与 `--interactive` 一起使用时，即使已勾选也不生成 GitHub Actions workflows。
 
 ## 逐步配置
 
-`--interactive` 清单中的每个步骤都有自己的子命令。以参数形式传入取值时，它们不会提出任何问题，因此可以放心地在 AI 代理或 CI 任务中运行。
+`--interactive` 清单中的每个步骤都有自己的子命令。当值通过 flags 传入时，它们不会提问，因此可以在 AI 代理或 CI 任务中运行。
 
-| 命令                                                                  | 配置内容                                                                  |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `intlayer init packages`                                              | 安装缺失的 Intlayer 依赖包并升级过时的依赖包                              |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | 配置文件、TypeScript、打包工具插件、中间件/代理、Provider 和 `.gitignore` |
-| `intlayer init github-actions`                                        | `fill` 和 `test` 两个 GitHub Actions 工作流                               |
-| `intlayer init vscode-extension`                                      | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展                         |
-| `intlayer init lsp`                                                   | `.vscode/settings.json` 中的 Intlayer 语言服务器                          |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | 安装 AI 提供商的 SDK，列出其模型，并将 API 密钥保存到 `.env`              |
-| `intlayer init eslint`                                                | 项目已使用 lint 时的 Intlayer lint 规则（ESLint / oxlint）                |
-| `intlayer init prettier`                                              | 当项目已使用 Prettier 格式化时，添加 Intlayer Prettier 插件               |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | 作为 AI 代理技能的 Intlayer 文档                                          |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | Intlayer MCP 服务器                                                       |
-| `intlayer init extension [--browser <chrome/firefox>]`                | 打开 Intlayer 浏览器扩展的商店页面                                        |
-| `intlayer init cms`                                                   | 通过浏览器登录 Intlayer CMS，并将凭据保存到 `.env`                        |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | 桌面应用或自托管技术栈                                                    |
+| 命令                                                                           | 配置内容                                                       |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `intlayer init packages`                                                       | 安装缺失的 Intlayer 包并更新过时的包                           |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 配置文件、TypeScript、`.gitignore` 以及[框架配置](#框架配置)   |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | 安装 AI 提供商的 SDK，列出其模型，并将 API key 保存到 `.env`   |
+| `intlayer init github-actions`                                                 | `fill` 和 `test` GitHub Actions workflows                      |
+| `intlayer init vscode-extension`                                               | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展              |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` 中的 Intlayer 语言服务器               |
+| `intlayer init eslint`                                                         | Intlayer lint 规则（ESLint / oxlint），前提是项目已在进行 lint |
+| `intlayer init prettier`                                                       | Intlayer Prettier 插件，前提是项目已在使用 Prettier 格式化     |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                     |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                            |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                             |
+| `intlayer init cms`                                                            | 通过浏览器登录 Intlayer CMS，并将凭据保存到 `.env`             |
+| `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 CMS 项目，并设置其构建参数     |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                         |
 
-### 在 AI 代理或 CI 任务中使用
+### 在 AI 代理或 CI 任务中运行
 
-AI 代理的 shell 没有终端，因此无法回答问题。请先运行默认命令，再运行你需要的子命令：
+AI 代理的 shell 没有终端，因此无法回答提示。先运行默认命令，再运行你需要的子命令：
 
 ```bash
 npx intlayer init
@@ -121,113 +180,73 @@ npx intlayer init mcp --platform Claude --transport stdio
 
 没有终端时：
 
-- 除非设置了 `--skills`，否则 `init skills` 会安装与你的技术栈匹配的技能（例如 `--skills Usage Content React`）。
-- 除非设置了 `--platform`，否则 `init skills` 和 `init mcp` 会使用检测到的 AI 平台（Claude Code、Cursor、VS Code、Windsurf 等）；如果未检测到任何平台，则会失败并列出可用平台。
-- 除非设置了 `--transport`，否则 `init mcp` 使用 `stdio` 传输方式。
-- `init infra` 必须指定 `--mode`；除非设置了 `--browser`，否则 `init extension` 只会输出商店链接。
+- 除非设置了 `--skills`（如 `--skills Usage Content React`），`init skills` 会安装与你的技术栈匹配的 skills。
+- 除非设置了 `--platform`，`init skills` 和 `init mcp` 会使用检测到的 AI 平台（Claude Code、Cursor、VS Code、Windsurf 等），如果一个都没检测到，则失败并列出可用平台。
+- 除非设置了 `--transport`，`init mcp` 使用 `stdio` 传输。
+- `init infra` 需要 `--mode`；除非设置了 `--browser`，`init extension` 只输出商店链接。
 
-MCP 服务器始终配置在项目内部（Claude Code 使用 `.mcp.json`）。
+MCP 服务器始终在项目内配置（对 Claude Code 而言在 `.mcp.json` 中）。
 
-## 示例：
+## 示例
 
-### 基础初始化：
+```bash
+# 为每个 URL 加上 locale 前缀
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# 每个组件一个 .content.ts 文件，包含所有语言
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# 使用 i18next 语法编写的集中式 JSON 目录
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# monorepo 中的一个包
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-这将在当前目录中初始化 Intlayer，并自动检测项目根目录。
-
-### 使用自定义项目根目录初始化：
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./my-project
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./my-project
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./my-project
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./my-project
-```
-
-这将在指定的目录中初始化 Intlayer。
-
-### 初始化而不更新 .gitignore：
-
-```bash packageManager="npm"
+# 保持 .gitignore 不变
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
-```
-
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
-
-这将设置所有配置文件，但不会修改您的 `.gitignore`。
-
-### 设置基础设施（桌面应用或自行托管）：
+### 配置基础设施（桌面应用或自托管）
 
 ```bash
 npx intlayer init infra
 ```
 
-下载并运行在线安装程序（macOS / Linux 上为 `https://intlayer.org/install.sh`，Windows 上为 `install.ps1`），它会询问您希望如何运行 Intlayer：
+下载并运行托管的安装程序（`https://intlayer.org/install.sh`，Windows 上为 `install.ps1`），它会询问你想如何运行 Intlayer：
 
-- **桌面应用** - 在您的机器上安装原生控制面板，连接到 Intlayer Cloud。
-- **多合一 Docker** - 在单个容器中包含控制面板 + API + MongoDB + Redis + MinIO。
-- **Docker Compose** - 每个服务一个容器，用于可扩展的自行托管。
+- **桌面应用**：在你的机器上安装原生 dashboard，并连接到 Intlayer Cloud。
+- **一体化 Docker**：dashboard + API + MongoDB + Redis + MinIO 在一个容器中。
+- **Docker Compose**：每个服务一个容器，适合可扩展的自托管。
 
-使用 `--mode` 跳过菜单：
+用 `--mode` 跳过菜单：
 
 ```bash
 npx intlayer init infra --mode compose
 ```
 
-`npx intlayer init --interactive` 也提供了相同的步骤。有关安装程序设置，请参阅 [`init infra` 参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/infra.md)，有关各模式设置的内容，请参阅[自行托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+安装程序的设置参见 [`init infra` 参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/infra.md)，各模式会配置哪些内容参见[自托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
-- [`init infra` 参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/infra.md)
-- [自行托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
+## 输出示例
 
-## 输出示例：
+在 Vite + React 项目中：
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## 注意事项：
+## 注意事项
 
-- 该命令是幂等的--您可以安全地多次运行它。已配置的步骤将被跳过。
-- 如果配置文件已存在，则不会被覆盖。
-- 不包含 `include` 数组的 TypeScript 配置（例如带有引用的 solution-style 配置）将被跳过。
-- 如果在项目根目录中未找到 `package.json`，该命令将报错退出。
+- 该命令是幂等的：可以放心地重复运行，已配置的部分会被跳过。
+- 已有的配置文件绝不会被覆盖。
+- 没有 `include` 数组的 `tsconfig.json` 文件（带 references 的 solution 风格配置）会被跳过。
+- 如果在项目根目录找不到 `package.json`，命令会报错退出。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - アプリを翻訳する完全ガイド"
 description: "SolidStart に Intlayer を導入：サーバーレンダリングされたロケールルーティング、リアクティブな翻訳コンテンツ、hreflang、多言語サイトマップ。"
@@ -125,9 +125,9 @@ Intlayer は、**コンポーネントレベルのコンテンツスコープ**�
 ## SolidStart アプリケーションで Intlayer をセットアップするためのステップバイステップガイド
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npm を使用して必要なパッケージをインストールします:
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例:
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `vite.config.ts` に `intlayer()` プラグインを追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -182,7 +201,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` は、単なるビルド時の懸念事項ではなく、サーバー側の懸念事項でもあります。SolidStart の Nitro サーバーが実行するリクエストハンドラーを提供します。`dependencies` に維持するのが安全なデフォルトです。コンパイルされた `.output` ディレクトリをデプロイし、Nitro がハンドラーをインライン化する場合にのみ、`devDependencies` に移動できます。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 アプリケーションの言語を設定するための設定ファイルを作成します:
 
@@ -220,7 +239,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Vite 設定への Intlayer の統合">
+<Step number={4} title="Vite 設定への Intlayer の統合">
 
 Intlayer プラグインを設定に追加します:
 
@@ -247,7 +266,7 @@ SolidStart は [Nitro](https://nitro.build) 上で動作し、`intlayer()` は�
 - ロケール Cookie はレスポンスに書き戻されます。
 
 </Step>
-<Step number={4} title="コンテンツの宣言">
+<Step number={5} title="コンテンツの宣言">
 
 翻訳を保存するためのコンテンツ宣言を作成および管理します:
 
@@ -322,7 +341,7 @@ export default homeContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="ローカライズされたルーティングの追加">
+<Step number={6} title="ローカライズされたルーティングの追加">
 
 このステップの目標は、各言語に独自の URL を与えることです。これは検索エンジンがインデックスを作成する対象となります。
 
@@ -365,7 +384,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > `'prefix-all'` ルーティングモードを使用する場合は `[[locale]]` の代わりに `[locale]` (必須) を推奨し、`'no-prefix'` や `'search-params'` の場合はセグメントを完全に削除します。
 
 </Step>
-<Step number={6} title="アプリケーションへのロケールの提供">
+<Step number={7} title="アプリケーションへのロケールの提供">
 
 URL はロケールの唯一の信頼できる情報源です。ミドルウェアはすでにリクエストをローカライズされたパスにリダイレクトしているため、ルートレイアウトでパスを読み取ることで、サーバーレンダリングとクライアントハイドレーションの一致が保たれ、クライアント側のナビゲーションごとに無料でロケールが更新されます。
 
@@ -415,7 +434,7 @@ export default function App() {
 > `IntlayerProvider` はその `locale` プロパティに反応するため、JSX 内でアクセサー呼び出し `locale()` を渡すだけで十分です。Solid はそれをゲッターにコンパイルし、URL が変更されるとツリー全体が新しい言語で再レンダリングされます。
 
 </Step>
-<Step number={7} title="サーバー上での HTML lang および dir 属性の設定">
+<Step number={8} title="サーバー上での HTML lang および dir 属性の設定">
 
 `<html>` エレメントは `Router` の外部にある `entry-server.tsx` によってレンダリングされます。代わりにリクエスト URL からロケールを読み取ります:
 
@@ -460,7 +479,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="ページでの Intlayer の活用">
+<Step number={9} title="ページでの Intlayer の活用">
 
 アプリケーション全体でコンテンツ辞書にアクセスします:
 
@@ -543,7 +562,7 @@ export default function Counter() {
 `plural()` はアクティブなロケールの `Intl.PluralRules` を介してカテゴリを選択するため、3 つ以上の複数形を持つ言語でも余分なコードなしで動作します。
 
 </Step>
-<Step number={9} title="ローカライズされた Link コンポーネントの作成">
+<Step number={10} title="ローカライズされた Link コンポーネントの作成">
 
 内部 URL に現在の言語のプレフィックスを自動的に付与するカスタム `Link` コンポーネントを作成します:
 
@@ -587,7 +606,7 @@ export const Nav: Component = () => {
 一度 `href="/about"` と記述するだけで、アクティブなロケールに応じて `/about`、`/fr/about`、または `/es/about` が生成されるようになります。ページ内のどこでも手動でプレフィックスを付ける必要はありません。
 
 </Step>
-<Step number={10} title="ロケールスイッチャーコンポーネントの作成">
+<Step number={11} title="ロケールスイッチャーコンポーネントの作成">
 
 スイッチャーを `<select>` ではなく**実際のアンカー**としてレンダリングします。現在のページの各言語が新しいタブで開くことができるクロール可能なリンクになり、JavaScript のみのコントロールでは提供できない利点が得られます。
 
@@ -660,7 +679,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="canonical および hreflang リンクの出力" isOptional={true}>
+<Step number={12} title="canonical および hreflang リンクの出力" isOptional={true}>
 
 `hreflang` アノテーションは、`/about`、`/fr/about`、`/es/about` が異なる言語での同じページであることを検索エンジンに伝えます。`getMultilingualUrls` はルーティングモードに従って、正規（ロケールなし）のパスからそれらを導出するため、何もハードコーディングされません:
 
@@ -729,7 +748,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="404 ページの管理" isOptional={true}>
+<Step number={13} title="404 ページの管理" isOptional={true}>
 
 `src/routes` のルートにあるスプラットルートは、ロケールセグメントに一致しなかったすべてのパスをキャッチします（`matchFilters` によって拒否された無効なロケールプレフィックスを含む）。ロケールはルートレイアウトを通じて URL から取得されるため、404 ページは訪問者の言語で表示されます:
 
@@ -760,7 +779,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | フランス語での `404` (`Page introuvable`)      |
 
 </Step>
-<Step number={13} title="多言語サイトマップの生成" isOptional={true}>
+<Step number={14} title="多言語サイトマップの生成" isOptional={true}>
 
 Intlayer のサイトマップジェネレーターは、各パスをロケールごとに 1 つのエントリに拡張し、それらの間に `xhtml:link` の代替を接続するため、ルートは正規のロケールなしパスをリストするだけで済みます。
 
@@ -830,7 +849,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="サーバー関数でのロケールの取得" isOptional={true}>
+<Step number={15} title="サーバー関数でのロケールの取得" isOptional={true}>
 
 サーバー関数または API ルートの内部から現在のロケールにアクセスしたい場合があります。
 
@@ -873,7 +892,7 @@ export default function Page() {
 > ここで `getLocale` だけに頼らないでください。ロケール Cookie は訪問者が積極的に言語を切り替えたときにのみ書き込まれるため、`/fr/...` への初回訪問はデフォルトロケールに解決されてしまいます。
 
 </Step>
-<Step number={15} title="コンポーネントのコンテンツの抽出" isOptional={true}>
+<Step number={16} title="コンポーネントのコンテンツの抽出" isOptional={true}>
 
 既存のコードベースがある場合、何千ものファイルを変換するには時間がかかることがあります。
 
@@ -940,7 +959,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> その後、ステップ 5 で説明した理由により、生成されたページのコンテンツファイルを `src/routes` の外に移動してください。
+> その後、ステップ 6 で説明した理由により、生成されたページのコンテンツファイルを `src/routes` の外に移動してください。
 
  </Tab>
  <Tab value='Babel コンパイラ'>
@@ -996,7 +1015,7 @@ bun run build # または bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="TypeScript の設定">
+<Step number={17} title="TypeScript の設定">
 
 Intlayer はモジュール拡張機能を使用して TypeScript のメリットを活かし、コードベースをより堅牢にします。
 
@@ -1047,7 +1066,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                      | `404` (フランス語)                    |
 | `GET /sitemap.xml`                         | `200`、多言語 XML サイトマップ        |
 
-ページをレンダリングする行は `vite dev` 下でもまったく同じように動作します。3 つのリダイレクト行は、自分でハンドラーをミドルウェアとして登録しない限り、構築されたサーバーにのみ適用されます（ステップ 3 を参照）。
+ページをレンダリングする行は `vite dev` 下でもまったく同じように動作します。3 つのリダイレクト行は、自分でハンドラーをミドルウェアとして登録しない限り、構築されたサーバーにのみ適用されます（ステップ 4 を参照）。
 
 > デブサーバーは Bun (`bun --bun vite dev`) ではなく Node (`vite dev`) で実行してください。SolidStart の SSR は現在、Bun ランタイム下で `Expected a Response object, but received 'NodeResponse'` で失敗します。これは Intlayer とは無関係で（プレーンなテンプレートでも再現します）、`vite build` ではなく開発サーバーにのみ影響します。
 
@@ -1146,7 +1165,7 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、カタログに文字列を 1 つずつコピーする代わりに diff をレビューできます。このガイドのステップ 15 でそれを説明しています。
+いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、カタログに文字列を 1 つずつコピーする代わりに diff をレビューできます。このガイドのステップ 16 でそれを説明しています。
 
 完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)はビルド時に同じことを行います。JSX、TSX、Vue、Svelte ソースを変更するたびにスキャンし、辞書を生成し、hot module replacement を通じて同期を保つため、手動で保守するキーはまったくありません。
 
@@ -1170,7 +1189,7 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="Intlayer は Solid Start サーバーサイドレンダリングで動作しますか？">
 
-はい。ステップ 6 はサーバー上でアプリケーションにロケールを提供し、ステップ 7 はそこで `lang` と `dir` 属性を設定するため、最初の HTML レスポンスはすでに正しい言語を含んでおり、これはクローラーとソーシャルプレビューボットが読むものです。
+はい。ステップ 7 はサーバー上でアプリケーションにロケールを提供し、ステップ 8 はそこで `lang` と `dir` 属性を設定するため、最初の HTML レスポンスはすでに正しい言語を含んでおり、これはクローラーとソーシャルプレビューボットが読むものです。
 
 </Question>
 <Question title="ロケールを変更するとアプリ全体が再レンダリングされますか？">
@@ -1180,12 +1199,12 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="canonical と hreflang リンクを追加するにはどうしますか？">
 
-ステップ 11 でカバーしています。`getMultilingualUrls` は宣言されたすべてのロケール（`x-default` を含む）の代替を構築し、ステップ 13 は同じデータを多言語サイトマップに供給するため、ページのすべての言語バージョンが他のバージョンにリンクします。
+ステップ 12 でカバーしています。`getMultilingualUrls` は宣言されたすべてのロケール（`x-default` を含む）の代替を構築し、ステップ 14 は同じデータを多言語サイトマップに供給するため、ページのすべての言語バージョンが他のバージョンにリンクします。
 
 </Question>
 <Question title="ローカライズされたルートで 404 ページを処理するにはどうしますか？">
 
-ステップ 12 でカバーしています。`validatePrefix` は URL のロケールセグメントが宣言されたロケールであるかどうかを判断するため、`/xx/about` はパスとして扱われて重複ページとしてインデックスされる代わりに、実際の 404 を返します。
+ステップ 13 でカバーしています。`validatePrefix` は URL のロケールセグメントが宣言されたロケールであるかどうかを判断するため、`/xx/about` はパスとして扱われて重複ページとしてインデックスされる代わりに、実際の 404 を返します。
 
 </Question>
 <Question title="URL にロケールを入れる必要がありますか？">
@@ -1197,7 +1216,7 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="サーバー関数でロケールを取得するにはどうしますか？">
 
-ステップ 14 でカバーしています。リクエストに対して解決されたロケールはサーバー関数内で利用可能なため、そこでフェッチされたデータは同じパスでローカライズでき、クライアントで再度翻訳される代わりになります。
+ステップ 15 でカバーしています。リクエストに対して解決されたロケールはサーバー関数内で利用可能なため、そこでフェッチされたデータは同じパスでローカライズでき、クライアントで再度翻訳される代わりになります。
 
 </Question>
 <Question title="AI でアプリを自動的に翻訳するにはどうしますか？">

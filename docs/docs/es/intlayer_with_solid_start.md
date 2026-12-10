@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en SolidStart: enrutamiento por locale renderizado en servidor, contenido traducido reactivo, hreflang y sitemap multilingüe."
@@ -125,9 +125,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual](ht
 ## Guía paso a paso para configurar Intlayer en una aplicación SolidStart
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios usando npm:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la marca `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará tu entorno e instalará los paquetes requeridos. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade el plugin `intlayer()` a `vite.config.ts`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -182,7 +201,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` es una preocupación del lado del servidor aquí, no solo en tiempo de compilación: suministra el controlador de solicitudes que ejecuta el servidor Nitro de SolidStart. Mantenerlo en `dependencies` es la opción segura predeterminada; solo puedes moverlo a `devDependencies` si despliegas el directorio `.output` compilado, en el que Nitro incluye el controlador en línea.
 
 </Step>
-<Step number={2} title="Configuración de tu proyecto">
+<Step number={3} title="Configuración de tu proyecto">
 
 Crea un archivo de configuración para configurar los idiomas de tu aplicación:
 
@@ -220,7 +239,7 @@ Con `prefix-no-default`, la locale predeterminada se sirve desde URL sin prefijo
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer en tu configuración de Vite">
+<Step number={4} title="Integrar Intlayer en tu configuración de Vite">
 
 Agrega el plugin Intlayer a tu configuración:
 
@@ -247,7 +266,7 @@ SolidStart se ejecuta en [Nitro](https://nitro.build), e `intlayer()` registra s
 - la cookie de locale se vuelve a escribir en la respuesta.
 
 </Step>
-<Step number={4} title="Declarar tu contenido">
+<Step number={5} title="Declarar tu contenido">
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
@@ -322,7 +341,7 @@ export default homeContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Agregar enrutamiento localizado">
+<Step number={6} title="Agregar enrutamiento localizado">
 
 El objetivo de este paso es darle a cada idioma su propia URL, que es lo que los motores de búsqueda indexan.
 
@@ -365,7 +384,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > Prefiere `[locale]` (requerido) sobre `[[locale]]` si usas el modo de enrutamiento `'prefix-all'`, y elimina el segmento por completo para `'no-prefix'` o `'search-params'`.
 
 </Step>
-<Step number={6} title="Proporcionar la locale a tu aplicación">
+<Step number={7} title="Proporcionar la locale a tu aplicación">
 
 La URL es la única fuente de verdad para la locale: el middleware ya ha redirigido la solicitud a su ruta localizada, por lo que leer la ruta en el layout raíz mantiene el renderizado del servidor y la hidratación del cliente de acuerdo, y hace que cada navegación del lado del cliente actualice la locale de forma gratuita.
 
@@ -415,7 +434,7 @@ export default function App() {
 > `IntlayerProvider` reacciona a su prop `locale`, por lo que pasar la llamada al accesador `locale()` dentro de JSX es suficiente: Solid lo compila en un getter y todo el árbol se vuelve a renderizar en el nuevo idioma cuando la URL cambia.
 
 </Step>
-<Step number={7} title="Establecer los atributos HTML lang y dir en el servidor">
+<Step number={8} title="Establecer los atributos HTML lang y dir en el servidor">
 
 El elemento `<html>` se renderiza mediante `entry-server.tsx`, fuera del `Router`. Lee la locale desde la URL de la solicitud en su lugar:
 
@@ -460,7 +479,7 @@ Los rastreadores ahora reciben el idioma correcto desde el primer byte:
 ```
 
 </Step>
-<Step number={8} title="Utilizar Intlayer en tus páginas">
+<Step number={9} title="Utilizar Intlayer en tus páginas">
 
 Accede a tus diccionarios de contenido en toda tu aplicación:
 
@@ -543,7 +562,7 @@ export default function Counter() {
 `plural()` selecciona la categoría a través de `Intl.PluralRules` para la locale activa, por lo que los idiomas con más de dos formas plurales funcionan sin código adicional.
 
 </Step>
-<Step number={9} title="Crear un componente Link localizado">
+<Step number={10} title="Crear un componente Link localizado">
 
 Crea un componente `Link` personalizado que agregue automáticamente un prefijo a las URL internas con el idioma actual:
 
@@ -587,7 +606,7 @@ export const Nav: Component = () => {
 Escribir `href="/about"` una vez ahora produce `/about`, `/fr/about` o `/es/about` según la locale activa; sin prefijos manuales en ninguna parte de tus páginas.
 
 </Step>
-<Step number={10} title="Crear un componente conmutador de locale">
+<Step number={11} title="Crear un componente conmutador de locale">
 
 Renderiza el conmutador como **anclas reales** en lugar de un `<select>`: cada idioma de la página actual se convierte en un enlace rastreable que se puede abrir en una nueva pestaña, algo que un control basado solo en JavaScript no puede ofrecer.
 
@@ -660,7 +679,7 @@ export const LocaleSwitcher: Component = () => {
 - [Documentación del hook useLocale | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="Emitir enlaces canónicos y hreflang" isOptional={true}>
+<Step number={12} title="Emitir enlaces canónicos y hreflang" isOptional={true}>
 
 Las anotaciones `hreflang` indican a los motores de búsqueda que `/about`, `/fr/about` y `/es/about` son la misma página en diferentes idiomas. `getMultilingualUrls` las deriva de la ruta canónica (sin locale), siguiendo tu modo de enrutamiento, de modo que nada está codificado de forma rígida:
 
@@ -729,7 +748,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="Gestionar páginas no encontradas" isOptional={true}>
+<Step number={13} title="Gestionar páginas no encontradas" isOptional={true}>
 
 Una ruta comodín (splat) en la raíz de `src/routes` captura cada ruta que el segmento de locale no coincidió, incluidos los prefijos de locale no válidos rechazados por `matchFilters`. Debido a que la locale todavía proviene de la URL a través del layout raíz, la página 404 se muestra en el idioma del visitante:
 
@@ -760,7 +779,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | `404` en francés (`Page introuvable`)    |
 
 </Step>
-<Step number={13} title="Generar un sitemap multilingüe" isOptional={true}>
+<Step number={14} title="Generar un sitemap multilingüe" isOptional={true}>
 
 El generador de sitemaps de Intlayer expande cada ruta en una entrada por locale y conecta las alternativas `xhtml:link` entre ellas, por lo que la ruta solo tiene que listar las rutas canónicas y sin locale.
 
@@ -830,7 +849,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="Recuperar la locale en tus funciones de servidor" isOptional={true}>
+<Step number={15} title="Recuperar la locale en tus funciones de servidor" isOptional={true}>
 
 Es posible que desees acceder a la locale actual desde dentro de una función de servidor o una ruta de API.
 
@@ -873,7 +892,7 @@ export default function Page() {
 > No te fíes únicamente de `getLocale` aquí: la cookie de locale solo se escribe una vez que un visitante cambia activamente de idioma, por lo que una primera visita a `/fr/...` se resolvería en la locale predeterminada.
 
 </Step>
-<Step number={15} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={16} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -940,7 +959,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> Mueve los archivos de contenido generados de tus páginas fuera de `src/routes` después, por la razón explicada en el paso 5.
+> Mueve los archivos de contenido generados de tus páginas fuera de `src/routes` después, por la razón explicada en el paso 6.
 
  </Tab>
  <Tab value="Compilador Babel">
@@ -996,7 +1015,7 @@ bun run build # O bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Configurar TypeScript">
+<Step number={17} title="Configurar TypeScript">
 
 Intlayer utiliza el aumento de módulos para aprovechar los beneficios de TypeScript y fortalecer tu base de código.
 
@@ -1047,7 +1066,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                   | `404` en francés                        |
 | `GET /sitemap.xml`                      | `200`, Sitemap XML multilingüe          |
 
-Las filas que renderizan una página se comportan de forma idéntica en `vite dev`. Las tres filas de redirección solo se aplican a un servidor compilado a menos que registres el controlador como un middleware tú mismo; consulta el paso 3.
+Las filas que renderizan una página se comportan de forma idéntica en `vite dev`. Las tres filas de redirección solo se aplican a un servidor compilado a menos que registres el controlador como un middleware tú mismo; consulta el paso 4.
 
 > Ejecuta el servidor dev en Node (`vite dev`) en lugar de Bun (`bun --bun vite dev`): el SSR de SolidStart falla actualmente bajo el tiempo de ejecución de Bun con `Expected a Response object, but received 'NodeResponse'`. Esto no está relacionado con Intlayer (se reproduce en la plantilla básica) y solo afecta al servidor dev, no a `vite build`.
 
@@ -1146,7 +1165,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 15 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 16 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
@@ -1170,7 +1189,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Intlayer funciona con el renderizado en el servidor de Solid Start?">
 
-Sí. El paso 6 proporciona el idioma a la aplicación en el servidor y el paso 7 establece allí los atributos `lang` y `dir`, así que la primera respuesta HTML ya lleva el idioma correcto, que es lo que leen los rastreadores y los bots de vista previa social.
+Sí. El paso 7 proporciona el idioma a la aplicación en el servidor y el paso 8 establece allí los atributos `lang` y `dir`, así que la primera respuesta HTML ya lleva el idioma correcto, que es lo que leen los rastreadores y los bots de vista previa social.
 
 </Question>
 <Question title="¿Cambiar el idioma vuelve a renderizar toda mi aplicación?">
@@ -1180,12 +1199,12 @@ No. El contenido se respalda con señales de Solid, así que cambiar de idioma a
 </Question>
 <Question title="¿Cómo añado enlaces canónicos y hreflang?">
 
-Lo cubre el paso 11. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, y el paso 13 introduce los mismos datos en un sitemap multilingüe para que cada versión de idioma de una página enlace con las demás.
+Lo cubre el paso 12. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, y el paso 14 introduce los mismos datos en un sitemap multilingüe para que cada versión de idioma de una página enlace con las demás.
 
 </Question>
 <Question title="¿Cómo gestiono las páginas 404 en rutas localizadas?">
 
-Lo cubre el paso 12. `validatePrefix` te indica si el segmento de idioma de la URL es un idioma declarado, así que `/xx/about` devuelve un 404 real en lugar de tratarse como una ruta e indexarse como una página duplicada.
+Lo cubre el paso 13. `validatePrefix` te indica si el segmento de idioma de la URL es un idioma declarado, así que `/xx/about` devuelve un 404 real en lugar de tratarse como una ruta e indexarse como una página duplicada.
 
 </Question>
 <Question title="¿Tengo que poner el idioma en la URL?">
@@ -1197,7 +1216,7 @@ No. `routing.mode` acepta `"prefix-no-default"` (el valor por defecto), `"prefix
 </Question>
 <Question title="¿Cómo obtengo el idioma en una función de servidor?">
 
-Lo cubre el paso 14. El idioma resuelto para la solicitud está disponible dentro de las funciones de servidor, así que los datos obtenidos allí pueden localizarse en la misma pasada en lugar de traducirse de nuevo en el cliente.
+Lo cubre el paso 15. El idioma resuelto para la solicitud está disponible dentro de las funciones de servidor, así que los datos obtenidos allí pueden localizarse en la misma pasada en lugar de traducirse de nuevo en el cliente.
 
 </Question>
 <Question title="¿Cómo traduzco la aplicación automáticamente con IA?">

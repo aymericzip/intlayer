@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | i18n के लिए स्वचालित सामग्री निष्कर्षण
 description: "Intlayer कंपाइलर से अपने कंपोनेंट से कंटेंट अपने आप निकालें, ताकि Vite, Next.js और अन्य में i18n तेज़ी से हो।"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive` से कंपाइलर सेटअप का संकेत ठीक किया गया"
   - version: 9.9.7
     date: 2026-12-02
     changes: "डिफ़ॉल्ट रूप से `description` एक्सट्रैक्ट करें, `extractAttributes`, `extractComponentProps` और `cache` जोड़ें, लोकेल बदलने के बाद मॉड्यूल-स्तर की स्ट्रिंग्स का दस्तावेज़ीकरण करें"
@@ -85,7 +88,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## उपयोग
 
-> कंपाइलर को जोड़ने का सबसे तेज़ तरीका इंटरैक्टिव सेटअप है: `npx intlayer init --interactive` चलाएं और **Compiler** चुनें। Next.js और Vite पर, `compiler.enabled` सेट होने और `compiler.output` पथ कॉन्फ़िगर होने पर यह अपने आप सक्रिय हो जाता है।
+> कंपाइलर जोड़ने का सबसे तेज़ तरीका `npx intlayer init --interactive` है: जब यह पूछे कि आप अपना कंटेंट कैसे डिक्लेयर करते हैं, तो `.content` फ़ाइलों वाला लेआउट (बहुभाषी या हर locale के लिए अलग) चुनें, और यह आपके लिए `compiler.output` सेट कर देगा। [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें। Next.js और Vite पर, `compiler.enabled` सेट होते ही और `compiler.output` पाथ कॉन्फ़िगर होते ही कंपाइलर अपने आप चालू हो जाता है।
 
 <Tabs>
  <Tab value='vite'>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrar de react-intl (FormatJS) a Intlayer"
 description: "Migra una aplicación React de react-intl a Intlayer paso a paso. Mantén funcionando useIntl, FormattedMessage y todos los componentes Formatted* con el compat adapter @intlayer/react-intl."
@@ -71,7 +71,9 @@ Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob
 ## Migración rápida
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
+
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> El flag `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta `react-intl` y conecta Intlayer detrás, sin cambiar tus componentes:
 
-El comando detecta tu entorno e instala los packages necesarios, por ejemplo:
+- instala Intlayer, el adaptador `@intlayer/react-intl` y el plugin `syncJSON`
+- mueve `react-intl` a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
+- crea `intlayer.config.ts` con el plugin `syncJSON` apuntando a tus archivos de mensajes existentes
+- añade `reactIntlVitePlugin` a `vite.config.ts`
+- deja intactos tus rutas, providers y layouts
+
+Con `--interactive`, también puedes añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes de Intlayer y el adaptador de compatibilidad:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > Mantén `react-intl` instalado: aporta los tipos de TypeScript.
 
 </Step>
-<Step number={2} title="Configurar Intlayer">
+<Step number={3} title="Configurar Intlayer">
 
 Apunta el plugin `syncJSON` a tus archivos de mensajes existentes. Los catálogos de react-intl son mapas planos de ids con puntos:
 
@@ -150,7 +171,7 @@ export default config;
 > El primer segmento de cada id (`home`) se convierte en un diccionario de Intlayer, así que cada página solo carga los diccionarios que usa. Cuando Intlayer escribe las traducciones de vuelta, el archivo mantiene su forma plana.
 
 </Step>
-<Step number={3} title="Añadir el plugin de Vite">
+<Step number={4} title="Añadir el plugin de Vite">
 
 `reactIntlVitePlugin()` ejecuta el build de Intlayer y crea un alias de `react-intl` hacia `@intlayer/react-intl`, sin cambios en tus archivos fuente.
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> ¿Usas otro bundler? Renombra los imports a `@intlayer/react-intl` (ver paso 5) y usa el plugin de Intlayer para tu bundler, por ejemplo `withIntlayer` de `next-intlayer` para Next.js.
+> ¿Usas otro bundler? Renombra los imports a `@intlayer/react-intl` (ver paso 6) y usa el plugin de Intlayer para tu bundler, por ejemplo `withIntlayer` de `next-intlayer` para Next.js.
 
 </Step>
-<Step number={4} title="Dejar de pasar mensajes a IntlProvider">
+<Step number={5} title="Dejar de pasar mensajes a IntlProvider">
 
 `IntlProvider` sigue funcionando, pero ahora Intlayer carga los mensajes. Elimina la prop `messages` y el import del catálogo:
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## Migración completa
 
 <Steps>
-<Step number={5} title="Renombrado explícito de imports (opcional)" isOptional={true}>
+<Step number={6} title="Renombrado explícito de imports (opcional)" isOptional={true}>
 
 El plugin de Vite ya gestiona los alias. Para hacer explícita la dependencia:
 
@@ -220,7 +241,7 @@ El plugin de Vite ya gestiona los alias. Para hacer explícita la dependencia:
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="Mover el contenido a archivos .content.ts" isOptional={true}>
+<Step number={7} title="Mover el contenido a archivos .content.ts" isOptional={true}>
 
 Los nuevos componentes pueden usar contenido nativo de Intlayer, junto a las llamadas de react-intl existentes:
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="Activar la traducción con IA" isOptional={true}>
+<Step number={8} title="Activar la traducción con IA" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

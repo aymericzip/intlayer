@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Svelte i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Svelte 应用中配置 Intlayer：通过 store 提供翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -123,9 +123,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 请参阅 GitHub 上的[应用模板](https://github.com/aymericzip/intlayer-vite-svelte-template)。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -178,7 +197,7 @@ bun add vite-intlayer --save-dev
   包含用于将 Intlayer 集成到 [Vite 打包工具](https://vite.dev/guide/why.html#why-bundle-for-production) 的 Vite 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
@@ -230,7 +249,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在您的 Vite 配置中集成 Intlayer">
+<Step number={4} title="在您的 Vite 配置中集成 Intlayer">
 
 将 intlayer 插件添加到您的配置中。
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > `intlayer()` Vite 插件用于将 Intlayer 集成到 Vite 中。它确保内容声明文件的构建，并在开发模式下监控这些文件。它在 Vite 应用中定义了 Intlayer 的环境变量。此外，它还提供别名以优化性能。
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建并管理您的内容声明以存储翻译：
 
@@ -293,7 +312,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在代码中使用 Intlayer">
+<Step number={6} title="在代码中使用 Intlayer">
 
 ```svelte fileName="src/App.svelte"
 <script>
@@ -320,7 +339,7 @@ export default appContent;
 - [提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
 </Step>
-<Step number={6} title="更改内容语言">
+<Step number={7} title="更改内容语言">
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -350,7 +369,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="渲染 Markdown 和 HTML" isOptional={true}>
+<Step number={8} title="渲染 Markdown 和 HTML" isOptional={true}>
 
 Intlayer 支持在 Svelte 中渲染 Markdown 和 HTML 内容。
 
@@ -394,7 +413,7 @@ Intlayer 支持在 Svelte 中渲染 Markdown 和 HTML 内容。
 > 你也可以通过 `$content.markdownContent.metadata.xxx` 属性访问你的 markdown front-matter 数据。
 
 </Step>
-<Step number={8} title="设置 intlayer 编辑器 / CMS">
+<Step number={9} title="设置 intlayer 编辑器 / CMS">
 
 要设置 intlayer 编辑器，你必须遵循 [intlayer 编辑器文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)。
 
@@ -405,7 +424,7 @@ Intlayer 支持在 Svelte 中渲染 Markdown 和 HTML 内容。
 - [intlayer CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
 
 </Step>
-<Step number={9} title="为你的应用程序添加本地化路由">
+<Step number={10} title="为你的应用程序添加本地化路由">
 
 为了在你的 Svelte 应用程序中处理本地化路由，你可以使用 `svelte-spa-router`，并结合 Intlayer 的 `localeFlatMap` 来为每个语言环境生成路由。
 
@@ -522,7 +541,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="当语言环境变化时更改 URL" isOptional={true}>
+<Step number={11} title="当语言环境变化时更改 URL" isOptional={true}>
 
 为了允许用户切换语言并相应地更新 URL，您可以创建一个 `LocaleSwitcher` 组件。该组件将使用来自 `intlayer` 的 `getLocalizedUrl` and 来自 `svelte-spa-router` 的 `push`。
 
@@ -559,7 +578,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={11} title="国际化链接" isOptional={true}>
+<Step number={12} title="国际化链接" isOptional={true}>
 
 为了利于 SEO，建议在路由前加上语言环境前缀（例如，`/about`，`/fr/about`）。
 
@@ -582,7 +601,7 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={12} title="提取组件内容" isOptional={true}>
+<Step number={13} title="提取组件内容" isOptional={true}>
 
 如果您有现有的代码库，转换数千个文件可能会非常耗时。
 
@@ -854,7 +873,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Svelte 生态�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 10 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 13 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -878,7 +897,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Svelte 生态�
 </Question>
 <Question title="如何在 Svelte 组件中使用翻译内容？">
 
-在组件中调用 `useIntlayer` 并读取返回的内容。该值是响应式的，因此更改语言环境会重新渲染使用它的组件，而无需重新加载页面。第 5 步展示了该组件，第 7 步介绍了渲染 Markdown 和 HTML 内容。
+在组件中调用 `useIntlayer` 并读取返回的内容。该值是响应式的，因此更改语言环境会重新渲染使用它的组件，而无需重新加载页面。第 6 步展示了该组件，第 8 步介绍了渲染 Markdown 和 HTML 内容。
 
 </Question>
 <Question title="Intlayer 是否支持 Vite 开发服务器和热重载？">
@@ -888,14 +907,14 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Svelte 生态�
 </Question>
 <Question title="如何设置支持语言环境的路由？">
 
-第 7 步和第 8 步介绍了本地化路由以及在语言环境变更时重写 URL，第 9 步介绍了国际化链接。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"`（从 Cookie、Header 或域名解析）或 `"search-params"`（`/about?locale=fr`）。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+第 10 步和第 11 步介绍了本地化路由以及在语言环境变更时重写 URL，第 12 步介绍了国际化链接。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"`（从 Cookie、Header 或域名解析）或 `"search-params"`（`/about?locale=fr`）。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何支持阿拉伯语或希伯来语等从右到左 (RTL) 的语言？">
 
-第 9 步对此进行了介绍。`getHTMLTextDir` 会为特定语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以根据当前活动的语言环境在根元素上绑定 `lang` 和 `dir`，让 CSS 逻辑属性处理布局反转。
+使用 `getHTMLTextDir`：它会为特定语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以根据当前活动的语言环境在根元素上绑定 `lang` 和 `dir`，让 CSS 逻辑属性处理布局反转。
 
 </Question>
 <Question title="如何在客户端渲染的 Vite 应用中处理 SEO 元数据？">

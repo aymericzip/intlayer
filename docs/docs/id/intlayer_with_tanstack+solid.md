@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n TanStack Start + Solid (1 & 2): panduan terjemahan lengkap"
 description: "Siapkan Intlayer di TanStack Start dengan Solid: parameter locale di rute, konten terjemahan reaktif, metadata head terlokalisasi, dan hreflang."
@@ -136,66 +136,12 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 
 Lihat [Templat Aplikasi](https://github.com/aymericzip/intlayer-tanstack-start-solid-template) di GitHub.
 
+Mulailah dari aplikasi TanStack Start yang sudah ada, atau buat aplikasi baru dengan [panduan quick start TanStack Start](https://tanstack.com/start/latest/docs/framework/solid/quick-start). Untuk Solid 2, TanStack Start dipublikasikan dengan tag `rc`: instal `@tanstack/solid-start@rc` dan `@tanstack/solid-router@rc`.
+
 <Steps>
-<Step number={1} title="Pembuatan Proyek">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Pertama, buat proyek TanStack Start baru mengikuti panduan [Memulai Proyek Baru](https://tanstack.com/start/latest/docs/framework/solid/quick-start) di situs web TanStack Start.
-
-<Tabs group="solid-version">
-<Tab label="Solid 2" value="solid-2">
-
-TanStack Start untuk Solid 2 dipublikasikan dengan tag `rc`:
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-npm install @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-pnpm add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-yarn add @solidjs/vite-plugin --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start@rc @tanstack/solid-router@rc solid-js @solidjs/web
-bun add @solidjs/vite-plugin --dev
-```
-
-</Tab>
-<Tab label="Solid 1" value="solid-1">
-
-```bash packageManager="npm"
-npm install @tanstack/solid-start @tanstack/solid-router solid-js@1
-npm install vite-plugin-solid --save-dev
-```
-
-```bash packageManager="pnpm"
-pnpm add @tanstack/solid-start @tanstack/solid-router solid-js@1
-pnpm add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="yarn"
-yarn add @tanstack/solid-start @tanstack/solid-router solid-js@1
-yarn add vite-plugin-solid --save-dev
-```
-
-```bash packageManager="bun"
-bun add @tanstack/solid-start @tanstack/solid-router solid-js@1
-bun add vite-plugin-solid --dev
-```
-
-</Tab>
-</Tabs>
-
-</Step>
-<Step number={2} title="Instal Paket Intlayer">
-
-Instal paket-paket yang diperlukan menggunakan pengelola paket pilihan Anda:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -213,9 +159,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin `intlayer()` ke `vite.config.ts` dan mencegah TanStack Router menganggap file `.content` sebagai route
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -1229,7 +1194,7 @@ bun run build # Atau bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Pre-render & Buat Sitemap">
+<Step number={17} title="Pre-render & Buat Sitemap">
 
 Intlayer dilengkapi dengan generator sitemap bawaan untuk membantu Anda membuat sitemap untuk aplikasi Anda dengan mudah. Ini menangani rute yang dilokalisasi dan menambahkan metadata yang diperlukan untuk mesin pencari.
 
@@ -1301,7 +1266,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="Konfigurasi TypeScript">
+<Step number={18} title="Konfigurasi TypeScript">
 
 Intlayer menggunakan module augmentation untuk mendapatkan manfaat TypeScript dan membuat basis kode Anda lebih kuat.
 
@@ -1445,7 +1410,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer menyediakan dukungan server side rendering dan SSG?">
 
-Ya. Konten diselesaikan saat SSR, dan langkah 16 membahas pembuatan dokumen statis untuk setiap bahasa.
+Ya. Konten diselesaikan saat SSR, dan langkah 17 membahas pembuatan dokumen statis untuk setiap bahasa.
 
 </Question>
 <Question title="Apakah pergantian bahasa me-render ulang seluruh aplikasi?">
@@ -1460,7 +1425,7 @@ Gunakan fungsi `generateSitemap` di rute `src/routes/sitemap[.]xml.ts`, yang men
 </Question>
 <Question title="Bagaimana cara menangani halaman 404 pada rute terlokalisasi?">
 
-Langkah 14 membahas hal ini. `validatePrefix` memvalidasi locale di URL, mengembalikan 404 untuk bahasa yang tidak dikenal.
+Langkah 15 membahas hal ini. `validatePrefix` memvalidasi locale di URL, mengembalikan 404 untuk bahasa yang tidak dikenal.
 
 </Question>
 <Question title="Apakah saya harus mencantumkan locale di URL?">
@@ -1472,7 +1437,7 @@ Tidak. `routing.mode` menerima `"prefix-no-default"` (default), `"prefix-all"`, 
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang mempertahankan rute saat ini?">
 
-Langkah 9 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif dan fungsi setter untuk mempertahankan path saat beralih.
+Langkah 10 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif dan fungsi setter untuk mempertahankan path saat beralih.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">

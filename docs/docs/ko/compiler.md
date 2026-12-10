@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive`를 사용한 컴파일러 설정 안내 수정"
   - version: 9.9.7
     date: 2026-12-02
     changes: "기본적으로 `description` 추출, `extractAttributes`, `extractComponentProps` 및 `cache` 추가, 로케일 전환 후 모듈 스코프 문자열 문서화"
@@ -85,7 +88,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 사용법
 
-> 컴파일러를 연결하는 가장 빠른 방법은 대화형 설정입니다. `npx intlayer init --interactive`를 실행하고 **Compiler**를 선택하세요. Next.js와 Vite에서는 `compiler.enabled`가 설정되고 `compiler.output` 경로가 구성되면 자동으로 활성화됩니다.
+> 컴파일러를 가장 빠르게 연결하는 방법은 `npx intlayer init --interactive`입니다. 콘텐츠 선언 방식을 물으면 `.content` 파일 구성(다국어 또는 로케일별)을 선택하세요. 그러면 `compiler.output`이 자동으로 설정됩니다. [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요. Next.js와 Vite에서는 `compiler.enabled`를 설정하고 `compiler.output` 경로를 지정하면 컴파일러가 자동으로 활성화됩니다.
 
 <Tabs>
  <Tab value='vite'>

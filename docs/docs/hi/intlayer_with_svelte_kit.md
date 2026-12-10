@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "SvelteKit में Intlayer सेट करें: hooks से लोकेल रूटिंग, load फ़ंक्शन और कंपोनेंट में अनुवादित कंटेंट, hreflang और साइटमैप।"
@@ -161,9 +161,9 @@ Intlayer को **बहुभाषी रूटिंग**, **SSR समर्
 ```
 
 <Steps>
-<Step number={1} title="Dependencies इंस्टॉल करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-npm का उपयोग करके आवश्यक पैकेज इंस्टॉल करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `vite.config.ts` में `intlayer()` प्लगइन जोड़ता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Vite प्लगइन जो content declarations को build प्रक्रिया के साथ एकीकृत करता है।
 
 </Step>
-<Step number={2} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
+<Step number={3} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
 
 अपने प्रोजेक्ट रूट में एक config फ़ाइल बनाएं:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
+<Step number={4} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
 अपने `vite.config.ts` को अपडेट करें ताकि इसमें Intlayer प्लगइन शामिल हो। यह प्लगइन आपकी content फ़ाइलों के transpilation को संभालता है।
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="अपनी सामग्री घोषित करें">
+<Step number={5} title="अपनी सामग्री घोषित करें">
 
 अपने `src` फ़ोल्डर में कहीं भी अपनी सामग्री घोषणा फ़ाइलें बनाएं (जैसे, `src/lib/content` या अपने components के साथ)। ये फ़ाइलें आपके एप्लिकेशन के लिए अनुवाद योग्य सामग्री को परिभाषित करती हैं, प्रत्येक locale के लिए `t()` फ़ंक्शन का उपयोग करके।
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="अपने Components में Intlayer का उपयोग करें">
+<Step number={6} title="अपने Components में Intlayer का उपयोग करें">
 
 अब आप किसी भी Svelte कंपोनेंट में `useIntlayer` फ़ंक्शन का उपयोग कर सकते हैं। यह एक रिएक्टिव स्टोर रिटर्न करता है जो जब लोकेल बदलता है तो स्वचालित रूप से अपडेट हो जाता है। फ़ंक्शन स्वचालित रूप से वर्तमान लोकेल को सम्मानित करता है (SSR और क्लाइंट-साइड नेविगेशन दोनों के दौरान)।
 
@@ -275,7 +294,7 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" वह key है जो चरण 4 में परिभाषित की गई है
+  // "hero-section" वह key है जो चरण 5 में परिभाषित की गई है
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="रूटिंग सेट करें" isOptional={true}>
+<Step number={7} title="रूटिंग सेट करें" isOptional={true}>
 
 निम्नलिखित चरण दिखाते हैं कि SvelteKit में locale-आधारित रूटिंग कैसे सेट करें। यह आपके URLs को locale प्रीफिक्स (जैसे, `/en/about`, `/fr/about`) शामिल करने की अनुमति देता है, जिससे SEO और उपयोगकर्ता अनुभव बेहतर होता है।
 
@@ -316,7 +335,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="सर्वर-साइड लोकल डिटेक्शन (हुक्स) को संभालें">
+<Step number={8} title="सर्वर-साइड लोकल डिटेक्शन (हुक्स) को संभालें">
 
 SvelteKit में, SSR के दौरान सही सामग्री प्रस्तुत करने के लिए सर्वर को उपयोगकर्ता की लोकल जानकारी जाननी होती है। हम URL या कुकीज़ से लोकल पता लगाने के लिए `hooks.server.ts` का उपयोग करते हैं।
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="अंतरराष्ट्रीयकृत लिंक" isOptional={true}>
+<Step number={9} title="अंतरराष्ट्रीयकृत लिंक" isOptional={true}>
 
 SEO के लिए, यह अनुशंसा की जाती है कि आप अपने routes को locale के साथ prefix करें (जैसे, `/en/about`, `/fr/about`)। यह component स्वचालित रूप से किसी भी लिंक के साथ वर्तमान locale को prefix करता है।
 
@@ -590,7 +609,7 @@ goto(localizedPath); // स्थानीय भाषा के अनुस�
 ```
 
 </Step>
-<Step number={9} title="भाषा स्विचर" isOptional={true}>
+<Step number={10} title="भाषा स्विचर" isOptional={true}>
 
 उपयोगकर्ताओं को भाषाएँ बदलने की अनुमति देने के लिए, URL को अपडेट करें।
 
@@ -632,7 +651,7 @@ goto(localizedPath); // स्थानीय भाषा के अनुस�
 ```
 
 </Step>
-<Step number={10} title="बैकएंड प्रॉक्सी जोड़ें" isOptional={true}>
+<Step number={11} title="बैकएंड प्रॉक्सी जोड़ें" isOptional={true}>
 
 अपने SvelteKit एप्लिकेशन में बैकएंड प्रॉक्सी जोड़ने के लिए, आप `vite-intlayer` प्लगइन द्वारा प्रदान किया गया `intlayerProxy` फ़ंक्शन उपयोग कर सकते हैं। यह प्लगइन URL, कुकीज़, और ब्राउज़र भाषा प्राथमिकताओं के आधार पर उपयोगकर्ता के लिए सबसे अच्छा locale स्वचालित रूप से पहचान लेगा।
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="intlayer संपादक / CMS सेट करें" isOptional={true}>
+<Step number={12} title="intlayer संपादक / CMS सेट करें" isOptional={true}>
 
 intlayer संपादक सेट करने के लिए, आपको [intlayer संपादक दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) का पालन करना होगा।
 
@@ -691,7 +710,7 @@ intlayer संपादक चयनकर्ता को विज़ुअ�
 ```
 
 </Step>
-<Step number={12} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
+<Step number={13} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
 यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
 
@@ -888,19 +907,19 @@ bun run build # या bun run dev
 </Question>
 <Question title="क्या Intlayer SvelteKit में सर्वर साइड रेंडरिंग और प्रीरेंडर के साथ काम करता है?">
 
-हाँ। चरण 7 `hooks.server.ts` में सर्वर-साइड भाषा का पता लगाने को कवर करता है, इसलिए क्लाइंट को भेजा जाने वाला पहला HTML पहले से ही पूरी तरह से अनुवादित होता है।
+हाँ। चरण 8 `hooks.server.ts` में सर्वर-साइड भाषा का पता लगाने को कवर करता है, इसलिए क्लाइंट को भेजा जाने वाला पहला HTML पहले से ही पूरी तरह से अनुवादित होता है।
 
 </Question>
 <Question title="स्थानीयकृत रूट और लिंक कैसे सेट करें?">
 
-चरण 6 और 8 इसे समझाते हैं। रूट ट्री में एक locale सेगमेंट और लिंक के लिए `getLocalizedUrl` नेविगेशन को सक्रिय भाषा में रखते हैं, और `routing.mode` तय करता है कि डिफ़ॉल्ट locale पर प्रीफ़िक्स लगेगा या नहीं। देखें [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
+चरण 7 और 9 इसे समझाते हैं। रूट ट्री में एक locale सेगमेंट और लिंक के लिए `getLocalizedUrl` नेविगेशन को सक्रिय भाषा में रखते हैं, और `routing.mode` तय करता है कि डिफ़ॉल्ट locale पर प्रीफ़िक्स लगेगा या नहीं। देखें [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Question>
 <Question title="Svelte में भाषा स्विचर कैसे बनाएं?">
 
-चरण 9 घटक को प्रदर्शित करता है। `useLocale` सक्रिय भाषा, भाषाओं की सूची और वरीयता को सहेजते हुए स्विच करने के लिए सेटर फ़ंक्शन प्रदान करता है।
+चरण 10 घटक को प्रदर्शित करता है। `useLocale` सक्रिय भाषा, भाषाओं की सूची और वरीयता को सहेजते हुए स्विच करने के लिए सेटर फ़ंक्शन प्रदान करता है।
 
 </Question>
 <Question title="AI के साथ SvelteKit ऐप का स्वचालित अनुवाद कैसे करें?">

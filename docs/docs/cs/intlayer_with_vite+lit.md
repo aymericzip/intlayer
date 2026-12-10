@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-20
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Vite + Lit. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -73,9 +73,9 @@ S Intlayer můžete:
 ## Průvodce krok za krokem k nastavení Intlayer v aplikaci Vite a Lit
 
 <Steps>
-<Step number={1} title="Instalace závislostí">
+<Step number={1} title="Rychlé nastavení pomocí `intlayer init`">
 
-Nainstalujte potřebné balíčky pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -93,9 +93,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná váš framework a správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer pro váš stack
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- přidá plugin `intlayer()` do `vite.config.ts`
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak se má locale zobrazovat v URL a jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, kroky 2 až 4 jsou hotové: zkontrolujte vygenerované soubory, přidejte své locale do `intlayer.config.ts` a pokračujte krokem 5.
+
+</Step>
+<Step number={2} title="Instalace balíčků Intlayer">
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -128,7 +147,7 @@ bun add vite-intlayer --dev
   Obsahuje plugin Vite pro integraci Intlayer s [bundlerem Vite](https://vite.dev/guide/why.html#why-bundle-for-production), stejně jako middleware pro detekci preferovaného jazyka uživatele, správu cookies a zpracování přesměrování URL.
 
 </Step>
-<Step number={2} title="Konfigurace vašeho projektu">
+<Step number={3} title="Konfigurace vašeho projektu">
 
 Vytvořte konfigurační soubor pro nastavení jazyků vaší aplikace:
 
@@ -155,7 +174,7 @@ export default config;
 - [dokumentace konfigurace](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/configuration.md)
 
 </Step>
-<Step number={3} title="Integrujte Intlayer do vaší konfigurace Vite">
+<Step number={4} title="Integrujte Intlayer do vaší konfigurace Vite">
 
 Přidejte plugin intlayer do své konfigurace.
 
@@ -178,7 +197,7 @@ export default defineConfig({
 > Plugin Vite `intlayer()` se používá k integraci Intlayer s Vite. Zajišťuje sestavení souborů s deklarací obsahu a sleduje je ve vývojovém režimu. Definuje proměnné prostředí Intlayer v rámci aplikace Vite. Navíc poskytuje aliasy pro optimalizaci výkonu.
 
 </Step>
-<Step number={4} title="Spuštění Intlayer ve vašem vstupním bodě">
+<Step number={5} title="Spuštění Intlayer ve vašem vstupním bodě">
 
 Zavolejte `installIntlayer()` **před** registrací jakýchkoli vlastních elementů, aby byl globální singleton jazyka připraven, když se první element připojí.
 
@@ -204,7 +223,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="Deklarujte svůj obsah">
+<Step number={6} title="Deklarujte svůj obsah">
 
 Vytvořte a spravujte své deklarace obsahu pro uložení překladů:
 
@@ -293,7 +312,7 @@ export default appContent;
 - [dokumentace deklarace obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Využijte Intlayer ve vašem LitElementu">
+<Step number={7} title="Využijte Intlayer ve vašem LitElementu">
 
 Použijte `useIntlayer` uvnitř `LitElement`. Vrací proxy `ReactiveController`, který automaticky spouští nové vykreslení pokaždé, když se změní aktivní jazyk - není vyžadováno žádné další nastavení.
 
@@ -339,7 +358,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="Změňte jazyk svého obsahu" isOptional={true}>
+<Step number={8} title="Změňte jazyk svého obsahu" isOptional={true}>
 
 Chcete-li změnit jazyk svého obsahu, použijte metodu `setLocale` vystavenou kontrolerem `useLocale`.
 
@@ -375,7 +394,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Renderování Markdownu a HTML obsahu" isOptional={true}>
+<Step number={9} title="Renderování Markdownu a HTML obsahu" isOptional={true}>
 
 Intlayer podporuje deklarace obsahu `md()` a `html()`. V Lit je zkompilovaný výstup vložen jako surové HTML prostřednictvím direktivy `unsafeHTML`.
 
@@ -426,7 +445,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` zavolá `toString()` na `IntlayerNode`, což vrátí surový řetězec Markdownu. Předejte ho do `compileMarkdown`, abyste získali HTML řetězec, a poté jej vyrenderujte pomocí direktivy `unsafeHTML` z Lit.
 
 </Step>
-<Step number={9} title="Přidejte lokalizované směrování do své aplikace" isOptional={true}>
+<Step number={10} title="Přidejte lokalizované směrování do své aplikace" isOptional={true}>
 
 Chcete-li vytvořit jedinečné trasy pro každý jazyk (užitečné pro SEO), můžete použít router na straně klienta spolu s pomocníky Intlayer `localeMap` / `localeFlatMap` a pluginem Vite `intlayerProxy` pro detekci jazyka na straně serveru.
 
@@ -444,7 +463,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Změňte URL, když se změní jazyk" isOptional={true}>
+<Step number={11} title="Změňte URL, když se změní jazyk" isOptional={true}>
 
 Chcete-li aktualizovat URL prohlížeče, když se změní jazyk, použijte `useRewriteURL` spolu s přepínačem jazyka:
 
@@ -483,7 +502,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="Přepínání atributů jazyka a směru HTML" isOptional={true}>
+<Step number={12} title="Přepínání atributů jazyka a směru HTML" isOptional={true}>
 
 Aktualizujte atributy `lang` a `dir` tagu `<html>`, aby odpovídaly aktuálnímu jazyku kvůli přístupnosti a SEO.
 
@@ -509,7 +528,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="Extrahuje obsah vašich komponent" isOptional={true}>
+<Step number={13} title="Extrahuje obsah vašich komponent" isOptional={true}>
 
 Pokud máte existující kódovou základnu, transformace tisíců souborů může být časově náročná.
 

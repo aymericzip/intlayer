@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Express i18n - 翻译你的应用的完整指南"
 description: "在 Express 中配置 Intlayer：通过中间件按请求检测语言，翻译 API 响应和错误信息，端到端类型安全。"
@@ -61,9 +61,9 @@ author: aymericzip
 
 See [Application Template](https://github.com/aymericzip/intlayer-express-template) on GitHub.
 
-### 安装
+### 使用 `intlayer init` 快速设置
 
-要开始使用 `express-intlayer`，请使用 npm 安装该包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -81,9 +81,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测 Express 和你的包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 在服务器入口文件中注册 Intlayer 中间件（`app.use(intlayer())`）
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，下面的安装和设置已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale。
+
+### 安装
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer express-intlayer

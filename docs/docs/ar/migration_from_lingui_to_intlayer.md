@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "الترحيل من Lingui إلى Intlayer"
 description: "رحّل تطبيق React من Lingui إلى Intlayer خطوة بخطوة. تستمر ماكروهات Lingui وuseLingui و<Trans> في العمل مع compat adapter ‏@intlayer/lingui."
@@ -71,7 +71,9 @@ author: aymericzip
 ## الترحيل السريع
 
 <Steps>
-<Step number={1} title="تثبيت الاعتماديات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
+
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> الخيار `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر Lingui ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-يكتشف الأمر بيئتك ويثبّت الحزم المطلوبة، على سبيل المثال:
+- يثبّت Intlayer والمحول `@intlayer/lingui` وإضافة `syncPO` (أو `syncJSON`)
+- ينقل Lingui إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` مع إضافة `syncPO` (أو `syncJSON`) التي تشير إلى ملفات الرسائل الموجودة لديك
+- يوجّه استيراد إضافة Vite الخاصة بـ Lingui إلى `@intlayer/lingui/plugin`
+- لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
+
+مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة لإنهاء الترحيل السريع.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > أبقِ `@lingui/core` و`@lingui/react` وإضافة الماكرو (`@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin`) مثبّتة. تستمر الماكروهات في العمل، وتوفر حزم Lingui أنواع TypeScript.
 
 </Step>
-<Step number={2} title="إعداد Intlayer">
+<Step number={3} title="إعداد Intlayer">
 
 يقرأ Intlayer كتالوجات Lingui بوصفها مصدر الحقيقة. مع البنية الافتراضية لـ Lingui (`src/locales/{locale}/messages.po`)، وجّه إضافة `syncPO` إليها:
 
@@ -157,7 +178,7 @@ plugins: [
 > استخدم معرّفات رسائل صريحة (`t({ id: "hero.title", message: "Welcome" })` أو `<Trans id="hero.title">`). لا تُحلّ المعرّفات المولّدة من النص المصدر مقابل الكتالوجات.
 
 </Step>
-<Step number={3} title="استبدال إضافة Vite الخاصة بـ Lingui">
+<Step number={4} title="استبدال إضافة Vite الخاصة بـ Lingui">
 
 استبدل `@lingui/vite-plugin` بـ `@intlayer/lingui/plugin`. يبقى الاسم `lingui()`: تشغّل الإضافة بناء Intlayer وتنشئ أسماء مستعارة من `@lingui/core` و`@lingui/react` إلى `@intlayer/lingui`، دون أي تغيير في ملفات المصدر.
 
@@ -203,12 +224,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## الترحيل الكامل
 
 <Steps>
-<Step number={4} title="إزالة تحميل الكتالوجات وقت التشغيل" isOptional={true}>
+<Step number={5} title="إزالة تحميل الكتالوجات وقت التشغيل" isOptional={true}>
 
 تأتي الرسائل الآن من قواميس Intlayer المُصرَّفة وقت البناء. تعمل استدعاءات `i18n.load()` / `i18n.loadAndActivate()` كـ fallback فقط وتعرض تحذيرًا في وضع التطوير. استبدلها بـ `i18n.activate(locale)` وأزل خطوة `lingui compile`. احتفظ بـ `lingui extract` لجمع معرّفات الرسائل الجديدة.
 
 </Step>
-<Step number={5} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
+<Step number={6} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
 
 تتولى إضافة Vite الأسماء المستعارة بالفعل. لجعل الاعتمادية صريحة:
 
@@ -220,7 +241,7 @@ export const Hero = ({ name }: { name: string }) => {
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
+<Step number={7} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
 
 يمكن للمكوّنات الجديدة استخدام محتوى Intlayer الأصلي جنبًا إلى جنب مع استدعاءات Lingui الحالية:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
+<Step number={8} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

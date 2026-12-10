@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "SvelteKit i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "SvelteKit'te Intlayer kurulumu: hooks ile locale yönlendirme, load fonksiyonlarında ve bileşenlerde çevrilmiş içerik, hreflang ve sitemap."
@@ -161,9 +161,9 @@ Başlamak için yeni bir SvelteKit projesi oluşturun. İşte oluşturacağımı
 ```
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Gerekli paketleri npm kullanarak yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -181,9 +181,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` plugin'ini `vite.config.ts` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -210,7 +229,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: İçerik bildirimlerini build süreciyle entegre eden Vite eklentisi.
 
 </Step>
-<Step number={2} title="Projenizin Yapılandırması">
+<Step number={3} title="Projenizin Yapılandırması">
 
 Proje kök dizininizde bir yapılandırma dosyası oluşturun:
 
@@ -228,7 +247,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Intlayer'ı Vite Konfigürasyonunuza Entegre Edin">
+<Step number={4} title="Intlayer'ı Vite Konfigürasyonunuza Entegre Edin">
 
 `vite.config.ts` dosyanızı, Intlayer eklentisini içerecek şekilde güncelleyin. Bu eklenti, içerik dosyalarınızın transpile edilmesini yönetir.
 
@@ -243,7 +262,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="İçeriğinizi Bildirin">
+<Step number={5} title="İçeriğinizi Bildirin">
 
 `src` klasörünüzde istediğiniz herhangi bir yerde içerik bildirim dosyalarınızı oluşturun (örneğin, `src/lib/content` veya bileşenlerinizin yanında). Bu dosyalar, uygulamanız için çevrilebilir içeriği her locale için `t()` fonksiyonunu kullanarak tanımlar.
 
@@ -265,7 +284,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Bileşenlerinizde Intlayer'ı Kullanın">
+<Step number={6} title="Bileşenlerinizde Intlayer'ı Kullanın">
 
 Artık herhangi bir Svelte bileşeninde `useIntlayer` fonksiyonunu kullanabilirsiniz. Yerel ayar değiştiğinde otomatik olarak güncellenen reaktif bir depo döndürür. Fonksiyon, mevcut yerel ayarı otomatik olarak saygıyla karşılayacaktır (hem SSR hem de istemci tarafı navigasyonda).
 
@@ -275,7 +294,7 @@ Artık herhangi bir Svelte bileşeninde `useIntlayer` fonksiyonunu kullanabilirs
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section", Adım 4'te tanımlanan key'e karşılık gelir
+  // "hero-section", Adım 5'te tanımlanan key'e karşılık gelir
   const content = useIntlayer("hero-section");
   const Title = $derived($content.title);
 </script>
@@ -291,7 +310,7 @@ Artık herhangi bir Svelte bileşeninde `useIntlayer` fonksiyonunu kullanabilirs
 ```
 
 </Step>
-<Step number={6} title="Yönlendirmeyi ayarlama" isOptional={true}>
+<Step number={7} title="Yönlendirmeyi ayarlama" isOptional={true}>
 
 Aşağıdaki adımlar, SvelteKit'te locale tabanlı yönlendirmeyi nasıl ayarlayacağınızı gösterir. Bu, URL'lerinizin locale önekini içermesine olanak tanır (örneğin, `/en/about`, `/fr/about`) ve böylece SEO ve kullanıcı deneyimini iyileştirir.
 
@@ -316,7 +335,7 @@ Aşağıdaki adımlar, SvelteKit'te locale tabanlı yönlendirmeyi nasıl ayarla
 ```
 
 </Step>
-<Step number={7} title="Sunucu Tarafı Dil Algılama (Hooks) İşlemi">
+<Step number={8} title="Sunucu Tarafı Dil Algılama (Hooks) İşlemi">
 
 SvelteKit'te, SSR sırasında doğru içeriği render etmek için sunucunun kullanıcının dilini bilmesi gerekir. URL veya çerezlerden dili algılamak için `hooks.server.ts` kullanılır.
 
@@ -554,7 +573,7 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Uluslararasılaştırılmış Bağlantılar" isOptional={true}>
+<Step number={9} title="Uluslararasılaştırılmış Bağlantılar" isOptional={true}>
 
 SEO için, rotalarınızı locale ile öneklemeniz önerilir (örneğin, `/en/about`, `/fr/about`). Bu bileşen, herhangi bir bağlantıyı otomatik olarak mevcut locale ile önekler.
 
@@ -590,7 +609,7 @@ goto(localizedPath); // Yerel dile bağlı olarak /en/about veya /fr/about adres
 ```
 
 </Step>
-<Step number={9} title="Dil Değiştirici" isOptional={true}>
+<Step number={10} title="Dil Değiştirici" isOptional={true}>
 
 Kullanıcıların dilleri değiştirmesine izin vermek için URL'yi güncelleyin.
 
@@ -632,7 +651,7 @@ Kullanıcıların dilleri değiştirmesine izin vermek için URL'yi güncelleyin
 ```
 
 </Step>
-<Step number={10} title="Backend proxy ekleme" isOptional={true}>
+<Step number={11} title="Backend proxy ekleme" isOptional={true}>
 
 SvelteKit uygulamanıza bir backend proxy eklemek için, `vite-intlayer` eklentisi tarafından sağlanan `intlayerProxy` fonksiyonunu kullanabilirsiniz. Bu eklenti, URL, çerezler ve tarayıcı dil tercihleri temelinde kullanıcı için en iyi yereli otomatik olarak algılar.
 
@@ -659,7 +678,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="intlayer editör / CMS kurulumu" isOptional={true}>
+<Step number={12} title="intlayer editör / CMS kurulumu" isOptional={true}>
 
 intlayer editörünü kurmak için, [intlayer editör dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) takip etmelisiniz.
 
@@ -691,7 +710,7 @@ intlayer editör seçicisini görselleştirebilmek için, intlayer içeriğinizd
 ```
 
 </Step>
-<Step number={12} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
+<Step number={13} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
 Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
 
@@ -888,19 +907,19 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer SvelteKit sunucu tarafı render ve ön render ile çalışır mı?">
 
-Evet. Adım 7 `hooks.server.ts` içinde sunucu tarafı dil algılamasını kapsar, böylece ilk HTML doğru dilde gönderilir.
+Evet. Adım 8 `hooks.server.ts` içinde sunucu tarafı dil algılamasını kapsar, böylece ilk HTML doğru dilde gönderilir.
 
 </Question>
 <Question title="Yerelleştirilmiş rotaları ve bağlantıları nasıl kurarım?">
 
-Adım 6 ve 8 bunu kapsar. Rota ağacındaki bir dil segmenti ile bağlantılar için `getLocalizedUrl` gezinmeyi aktif dilde tutar ve `routing.mode` varsayılan dilin önek alıp almayacağını belirler. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+Adım 7 ve 9 bunu kapsar. Rota ağacındaki bir dil segmenti ile bağlantılar için `getLocalizedUrl` gezinmeyi aktif dilde tutar ve `routing.mode` varsayılan dilin önek alıp almayacağını belirler. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Question>
 <Question title="Svelte'de bir dil değiştirici nasıl oluşturulur?">
 
-Adım 9 bileşeni gösterir. `useLocale` aktif dili, mevcut dilleri ve seçimi kaydeden ayarlayıcıyı sunar.
+Adım 10 bileşeni gösterir. `useLocale` aktif dili, mevcut dilleri ve seçimi kaydeden ayarlayıcıyı sunar.
 
 </Question>
 <Question title="SvelteKit uygulamasını AI ile otomatik olarak nasıl çeviririm?">

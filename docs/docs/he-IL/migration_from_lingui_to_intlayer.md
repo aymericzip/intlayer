@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "מעבר מ-Lingui ל-Intlayer"
 description: "העבירו אפליקציית React מ-Lingui ל-Intlayer שלב אחר שלב. המאקרואים של Lingui, ‏useLingui ו-<Trans> ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/lingui."
@@ -71,7 +71,9 @@ Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/in
 ## מעבר מהיר
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
+
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את Lingui ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-הפקודה מזהה את הסביבה שלכם ומתקינה את ה-packages הנדרשים, לדוגמה:
+- מתקינה את Intlayer, את המתאם `@intlayer/lingui` ואת הפלאגין `syncPO` (או `syncJSON`)
+- מעבירה את Lingui ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncPO` (או `syncJSON`) שמצביע על קובצי ההודעות הקיימים שלכם
+- מפנה את הייבוא של פלאגין ה-Vite של Lingui אל `@intlayer/lingui/plugin`
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו כדי להשלים את המיגרציה המהירה.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > השאירו מותקנים את `@lingui/core`, `@lingui/react` ואת תוסף המאקרו (`@lingui/babel-plugin-lingui-macro` או `@lingui/swc-plugin`). המאקרואים ממשיכים לרוץ, וה-packages של Lingui מספקים את טיפוסי TypeScript.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 Intlayer קוראת את הקטלוגים של Lingui כמקור האמת. במבנה ברירת המחדל של Lingui (`src/locales/{locale}/messages.po`), כוונו אליהם את התוסף `syncPO`:
 
@@ -157,7 +178,7 @@ plugins: [
 > השתמשו במזהי הודעה מפורשים (`t({ id: "hero.title", message: "Welcome" })` או `<Trans id="hero.title">`). מזהים שנוצרים מטקסט המקור אינם מפוענחים מול הקטלוגים.
 
 </Step>
-<Step number={3} title="החלפת תוסף ה-Vite של Lingui">
+<Step number={4} title="החלפת תוסף ה-Vite של Lingui">
 
 החליפו את `@lingui/vite-plugin` ב-`@intlayer/lingui/plugin`. השם נשאר `lingui()`: התוסף מריץ את ה-build של Intlayer ויוצר aliases מ-`@lingui/core` ו-`@lingui/react` אל `@intlayer/lingui`, בלי שינוי בקובצי המקור.
 
@@ -203,12 +224,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## מעבר מלא
 
 <Steps>
-<Step number={4} title="הסרת טעינת קטלוגים בזמן ריצה" isOptional={true}>
+<Step number={5} title="הסרת טעינת קטלוגים בזמן ריצה" isOptional={true}>
 
 ההודעות מגיעות כעת מהמילונים של Intlayer שמקומפלים בזמן ה-build. קריאות `i18n.load()` / `i18n.loadAndActivate()` משמשות רק כ-fallback ומציגות אזהרה בסביבת הפיתוח. החליפו אותן ב-`i18n.activate(locale)` והסירו את שלב `lingui compile`. השאירו את `lingui extract` לאיסוף מזהי הודעה חדשים.
 
 </Step>
-<Step number={5} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
+<Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
 
 תוסף ה-Vite כבר מטפל ב-aliases. כדי להפוך את התלות למפורשת:
 
@@ -220,7 +241,7 @@ export const Hero = ({ name }: { name: string }) => {
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
+<Step number={7} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
 
 קומפוננטות חדשות יכולות להשתמש בתוכן נייטיב של Intlayer לצד קריאות Lingui קיימות:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="הפעלת תרגום מבוסס AI" isOptional={true}>
+<Step number={8} title="הפעלת תרגום מבוסס AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

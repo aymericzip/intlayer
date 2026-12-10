@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "מעבר מ-ngx-translate ל-Intlayer"
 description: "העבירו אפליקציית Angular מ-ngx-translate ל-Intlayer שלב אחר שלב. ה-pipe ‏translate, הדירקטיבה translate ו-TranslateService ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/ngx-translate."
@@ -69,7 +69,9 @@ Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/in
 ## מעבר מהיר
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
+
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את `@ngx-translate/core` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-הפקודה מזהה את הסביבה שלכם ומתקינה את ה-packages הנדרשים, לדוגמה:
+- מתקינה את Intlayer, את המתאם `@intlayer/ngx-translate` ואת הפלאגין `syncJSON`
+- מעבירה את `@ngx-translate/core` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 4.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > השאירו את `@ngx-translate/core` מותקן: הוא מספק את טיפוסי TypeScript. אפשר להסיר את `@ngx-translate/http-loader`.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 כוונו את התוסף `syncJSON` אל קובצי התרגום הקיימים. עם קובץ אחד לכל namespace ‏(`src/i18n/en/home.json`), כל קובץ הופך למילון:
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` מפוענח לשדה `title` של המילון `home`. אם אתם משתמשים בקובץ יחיד לכל locale ‏(`src/assets/i18n/en.json`) עם מפתחות מקוננים, השתמשו במקום זאת ב-`source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: כל מפתח ברמה העליונה הופך למילון.
 
 </Step>
-<Step number={3} title="הוספת תוסף ה-esbuild">
+<Step number={4} title="הוספת תוסף ה-esbuild">
 
 ה-Angular CLI מקבל תוספי esbuild דרך `@angular-builders/custom-esbuild`. צרו קובץ תוספים:
 
@@ -177,7 +197,7 @@ export default [ngxTranslateEsbuildPlugin()];
 > בונים עם Vite ‏(Analog)? השתמשו במקום זאת ב-`ngxTranslateVitePlugin()` מתוך `@intlayer/ngx-translate/plugin`.
 
 </Step>
-<Step number={4} title="הסרת ה-HTTP loader">
+<Step number={5} title="הסרת ה-HTTP loader">
 
 השאירו את `provideTranslateService()`, אבל הסירו את האפשרות `loader`: ההודעות מגיעות מהמילונים של Intlayer.
 
@@ -229,7 +249,7 @@ export class App {
 ## מעבר מלא
 
 <Steps>
-<Step number={5} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
+<Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
 
 תוסף ה-esbuild כבר מטפל ב-aliases. כדי להפוך את התלות למפורשת:
 
@@ -240,7 +260,7 @@ export class App {
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
+<Step number={7} title="העברת התוכן לקובצי .content.ts" isOptional={true}>
 
 קומפוננטות חדשות יכולות להשתמש בתוכן נייטיב של Intlayer לצד קריאות ngx-translate קיימות. רשמו את `provideIntlayer()` מתוך `angular-intlayer` לצד `provideTranslateService()` ב-`app.config.ts`, ואז:
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="הפעלת תרגום מבוסס AI" isOptional={true}>
+<Step number={8} title="הפעלת תרגום מבוסס AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

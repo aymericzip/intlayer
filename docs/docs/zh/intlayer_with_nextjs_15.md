@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js 15 i18n - 翻译你的应用的完整指南"
 description: "在 Next.js 15 App Router 中配置 Intlayer：路由中间件、异步 params、Server 与 Client Components、本地化元数据和站点地图。"
@@ -132,9 +132,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 查看 GitHub 上的[应用程序模板](https://github.com/aymericzip/intlayer-next-15-template)。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装所需的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -152,9 +152,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 用 `withIntlayer()` 包裹 `next.config.ts`
+- 创建 `middleware.ts` 并用 `IntlayerProvider` 包裹你的 layout；当 locale 是 URL 的一部分时，把页面移到 `app/[locale]` 下
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -181,7 +201,7 @@ bun add intlayer next-intlayer
 该包将 Intlayer 与 Next.js 集成。它为 Next.js 国际化提供了上下文 Provider 和 Hook。此外，它还包括用于将 Intlayer 与 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 集成的 Next.js 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 Here is the final structure that we will make:
 
@@ -238,7 +258,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在你的 Next.js 配置中集成 Intlayer">
+<Step number={4} title="在你的 Next.js 配置中集成 Intlayer">
 
 配置你的 Next.js 以使用 Intlayer：
 
@@ -272,7 +292,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="定义动态本地化路由">
+<Step number={5} title="定义动态本地化路由">
 
 清空 `RootLayout` 中的所有内容，并替换为以下代码：
 
@@ -347,7 +367,7 @@ export default LocaleLayout;
 
 > `[locale]` 路径段用于定义语言环境。例如：`/en-US/about` 将对应 `en-US`，而 `/fr/about` 对应 `fr`。
 
-> 在此阶段，您会遇到错误：`Error: Missing <html> and <body> tags in the root layout.`。这是预期中的，因为 `/app/page.tsx` 文件不再使用，可以删除。取而代之的是，`[locale]` 路径段将激活 `/app/[locale]/page.tsx` 页面。因此，页面将通过浏览器中的路径如 `/en`、`/fr`、`/es` 访问。要将默认语言环境设置为根页面，请参考第7步中的 `middleware` 配置。
+> 在此阶段，您会遇到错误：`Error: Missing <html> and <body> tags in the root layout.`。这是预期中的，因为 `/app/page.tsx` 文件不再使用，可以删除。取而代之的是，`[locale]` 路径段将激活 `/app/[locale]/page.tsx` 页面。因此，页面将通过浏览器中的路径如 `/en`、`/fr`、`/es` 访问。要将默认语言环境设置为根页面，请参考第8步中的 `middleware` 配置。
 
 然后，在您的应用布局中实现 `generateStaticParams` 函数。
 
@@ -366,7 +386,7 @@ export default LocaleLayout;
 > Intlayer 与 `export const dynamic = 'force-static';` 配合使用，以确保为所有语言预构建页面。
 
 </Step>
-<Step number={5} title="声明您的内容">
+<Step number={6} title="声明您的内容">
 
 创建并管理您的内容声明以存储翻译：
 
@@ -416,7 +436,7 @@ export default pageContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="在代码中使用内容">
+<Step number={7} title="在代码中使用内容">
 
 在整个应用程序中访问您的内容字典：
 
@@ -575,7 +595,7 @@ export const ServerComponentExample: FC = () => {
 - [useIntlayer Hook 文档 | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={7} title="配置中间件以检测语言环境">
+<Step number={8} title="配置中间件以检测语言环境">
 
 设置中间件以检测用户的首选语言环境：
 
@@ -612,7 +632,7 @@ export const middleware = multipleMiddlewares([
 ```
 
 </Step>
-<Step number={8} title="元数据的国际化">
+<Step number={9} title="元数据的国际化">
 
 如果您想要对元数据进行国际化，例如页面标题，可以使用 Next.js 提供的 `generateMetadata` 函数。在该函数内部，您可以通过 `getIntlayer` 函数获取内容，从而翻译您的元数据。
 
@@ -716,7 +736,7 @@ export const generateMetadata = async ({
 > 了解有关元数据优化的更多信息，请参阅 [官方 Next.js 文档](https://nextjs.org/docs/app/building-your-application/optimizing/metadata)。
 
 </Step>
-<Step number={9} title="国际化您的 sitemap.xml 和 robots.txt">
+<Step number={10} title="国际化您的 sitemap.xml 和 robots.txt">
 
 要实现 `sitemap.xml` 和 `robots.txt` 的国际化，您可以使用 Intlayer 提供的 `getMultilingualUrls` 函数。该函数允许您为站点地图生成多语言 URL。
 
@@ -782,7 +802,7 @@ export default robots;
 > 了解有关网站地图优化的更多信息，请参阅[官方 Next.js 文档](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap)。了解有关 robots.txt 优化的更多信息，请参阅[官方 Next.js 文档](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots)。
 
 </Step>
-<Step number={10} title="更改内容语言">
+<Step number={11} title="更改内容语言">
 
 在 Next.js 中更改内容语言，推荐的方式是使用 `Link` 组件将用户重定向到相应的本地化页面。`Link` 组件支持页面预取，有助于避免完整页面重新加载。
 
@@ -875,7 +895,7 @@ return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button
 - [`getHTMLTextDir` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={11} title="创建本地化链接组件">
+<Step number={12} title="创建本地化链接组件">
 
 为了确保您的应用程序导航遵循当前的语言环境，您可以创建一个自定义的 `Link` 组件。该组件会自动为内部 URL 添加当前语言的前缀。例如，当讲法语的用户点击“关于”页面的链接时，他们会被重定向到 `/fr/about`，而不是 `/about`。
 
@@ -945,7 +965,7 @@ export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
 通过在您的应用程序中集成此 `Link` 组件，您可以保持一致且具有语言感知的用户体验，同时还受益于改进的 SEO 和可用性。
 
 </Step>
-<Step number={12} title="优化您的Bundle 大小">
+<Step number={13} title="优化您的Bundle 大小">
 
 使用 `next-intlayer` 时，字典默认包含在每个页面的包中。为了优化Bundle 大小，Intlayer 提供了一个可选的 SWC 插件，该插件通过宏智能地替换 `useIntlayer` 调用。这确保字典仅包含在实际使用它们的页面的包中。
 
@@ -971,7 +991,7 @@ export const myServerAction = async () => {
 > 这确保了根据可用的上下文选择最合适的语言区域。
 
 </Step>
-<Step number={13} title="优化您的 bundle 大小" isOptional={true}>
+<Step number={14} title="优化您的 bundle 大小" isOptional={true}>
 
 当使用 `next-intlayer` 时，默认情况下字典会为每个页面包含在 bundle 中。为了优化 bundle 大小，Intlayer 提供了一个可选的 SWC 插件，它可以智能地使用宏替换 `useIntlayer` 调用。这确保字典仅包含在实际使用它们的页面的 bundle 中。
 
@@ -1175,17 +1195,17 @@ Next.js 12、13、14、15 和 16。本指南涵盖 Next.js 15。对于 Next.js 1
 </Question>
 <Question title="如何添加 hreflang 标签和本地化 SEO 元数据？">
 
-第 8 步介绍了 `generateMetadata`，第 9 步介绍了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建 `alternates.languages` 映射（包括 `x-default` 项），确保搜索引擎提供正确的语言版本。
+第 9 步介绍了 `generateMetadata`，第 10 步介绍了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建 `alternates.languages` 映射（包括 `x-default` 项），确保搜索引擎提供正确的语言版本。
 
 </Question>
 <Question title="我需要中间件 (Middleware) 吗？">
 
-中间件负责检测访问者的语言环境并重定向到匹配的语言前缀，因此除非您自行处理语言路由，否则需要使用它。第 7 步展示了配置，包含排除 API 路由、静态资源和 `_next` 的 matcher 设置。
+中间件负责检测访问者的语言环境并重定向到匹配的语言前缀，因此除非您自行处理语言路由，否则需要使用它。第 8 步展示了配置，包含排除 API 路由、静态资源和 `_next` 的 matcher 设置。
 
 </Question>
 <Question title="如何构建本地化的 Link 组件？">
 
-第 11 步展示了具体实现。该组件封装了 Next.js 的 `Link`，并通过 `getLocalizedUrl` 处理 href，因此写为 `/about` 的内部链接会自动为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
+第 12 步展示了具体实现。该组件封装了 Next.js 的 `Link`，并通过 `getLocalizedUrl` 处理 href，因此写为 `/about` 的内部链接会自动为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

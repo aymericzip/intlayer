@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Di chuyển từ react-intl (FormatJS) sang Intlayer"
 description: "Di chuyển ứng dụng React từ react-intl sang Intlayer từng bước. Giữ cho useIntl, FormattedMessage và mọi component Formatted* tiếp tục hoạt động với compat adapter @intlayer/react-intl."
@@ -71,7 +71,9 @@ Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/ayme
 ## Di chuyển nhanh
 
 <Steps>
-<Step number={1} title="Cài đặt dependency">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
+
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` là tùy chọn. Hãy dùng `intlayer-cli init` nếu bạn là AI agent.
+Lệnh này phát hiện `react-intl` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-Lệnh này phát hiện môi trường của bạn và cài các package cần thiết, ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/react-intl` và plugin `syncJSON`
+- chuyển `react-intl` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- thêm `reactIntlVitePlugin` vào `vite.config.ts`
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > Giữ `react-intl` đã cài: nó cung cấp kiểu TypeScript.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Trỏ plugin `syncJSON` tới các file thông điệp hiện có. Catalog react-intl là các map phẳng gồm id có dấu chấm:
 
@@ -150,7 +171,7 @@ export default config;
 > Phân đoạn đầu tiên của mỗi id (`home`) trở thành một từ điển Intlayer, nên mỗi trang chỉ tải các từ điển nó dùng. Khi Intlayer ghi ngược bản dịch, file vẫn giữ cấu trúc phẳng.
 
 </Step>
-<Step number={3} title="Thêm plugin Vite">
+<Step number={4} title="Thêm plugin Vite">
 
 `reactIntlVitePlugin()` chạy build Intlayer và tạo alias `react-intl` sang `@intlayer/react-intl`, không cần thay đổi file nguồn.
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> Dùng bundler khác? Đổi tên import thành `@intlayer/react-intl` (xem bước 5) và dùng plugin Intlayer cho bundler của bạn, ví dụ `withIntlayer` từ `next-intlayer` cho Next.js.
+> Dùng bundler khác? Đổi tên import thành `@intlayer/react-intl` (xem bước 6) và dùng plugin Intlayer cho bundler của bạn, ví dụ `withIntlayer` từ `next-intlayer` cho Next.js.
 
 </Step>
-<Step number={4} title="Ngừng truyền thông điệp vào IntlProvider">
+<Step number={5} title="Ngừng truyền thông điệp vào IntlProvider">
 
 `IntlProvider` vẫn hoạt động, nhưng thông điệp giờ được Intlayer tải. Hãy xóa prop `messages` và import catalog:
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## Di chuyển hoàn toàn
 
 <Steps>
-<Step number={5} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
+<Step number={6} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
 
 Plugin Vite đã xử lý alias. Để thể hiện dependency một cách tường minh:
 
@@ -220,7 +241,7 @@ Plugin Vite đã xử lý alias. Để thể hiện dependency một cách tư�
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
+<Step number={7} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
 
 Các component mới có thể dùng nội dung Intlayer gốc, song song với các lời gọi react-intl hiện có:
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="Bật dịch bằng AI" isOptional={true}>
+<Step number={8} title="Bật dịch bằng AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

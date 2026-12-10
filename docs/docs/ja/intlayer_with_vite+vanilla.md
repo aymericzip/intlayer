@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Vanilla JS の i18n：翻訳の完全ガイド"
 description: "フレームワークなしの Vite アプリに Intlayer を導入：DOM を翻訳し、ロケールを切り替え、.content ファイルで型付きコンテンツを管理。"
@@ -114,9 +114,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 ## ViteおよびVanilla JSアプリケーションでIntlayerをセットアップするためのステップバイステップガイド
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-npmを使用して必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `vite.config.ts` に `intlayer()` プラグインを追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -168,7 +187,7 @@ bun add vite-intlayer --dev
   Intlayerを[Vite バンドラー](https://vite.dev/guide/why.html Japan#why-bundle-for-production)と統合するためのViteプラグイン、およびユーザーの優先言語の検出、クッキーの管理、URLリダイレクトの処理のためのミドルウェアが含まれています。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 ### アーキテクチャ
 
@@ -216,7 +235,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Vite設定へのIntlayerの統合">
+<Step number={4} title="Vite設定へのIntlayerの統合">
 
 設定にintlayerプラグインを追加します。
 
@@ -239,7 +258,7 @@ export default defineConfig({
 > `intlayer()` Viteプラグインは、IntlayerをViteと統合するために使用されます。コンテンツ宣言ファイルの構築を確実にし、開発モードでそれらを監視します。Viteアプリケーション内でIntlayer環境変数を定義します。さらに、パフォーマンスを最適化するためのエイリアスを提供します。
 
 </Step>
-<Step number={4} title="エントリーポイントでのIntlayerのブートストラップ">
+<Step number={5} title="エントリーポイントでのIntlayerのブートストラップ">
 
 グローバルな言語シングルトンの準備ができるように、コンテンツがレンダリングされる**前**に `installIntlayer()` を呼び出します。
 
@@ -265,7 +284,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="コンテンツの宣言">
+<Step number={6} title="コンテンツの宣言">
 
 翻訳を保存するためのコンテンツ宣言を作成および管理します。
 
@@ -346,7 +365,7 @@ export default appContent;
 - [コンテンツ宣言ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="JavaScriptでのIntlayerの使用">
+<Step number={7} title="JavaScriptでのIntlayerの使用">
 
 `vanilla-intlayer` は `react-intlayer` のサーフェスAPIを反映しています：`useIntlayer(key, locale?)` は翻訳されたコンテンツを直接返します。結果に対して `.onChange()` をチェーンして言語の変更を購読します（これはReactの再レンダリングと同じ明示的な効果を持ちます）。
 
@@ -383,7 +402,7 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```
 
 </Step>
-<Step number={7} title="コンテンツの言語を変更する" isOptional={true}>
+<Step number={8} title="コンテンツの言語を変更する" isOptional={true}>
 
 コンテンツの言語を変更するには、`useLocale` によって公開される `setLocale` 関数を使用します。
 
@@ -419,7 +438,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="MarkdownおよびHTMLコンテンツのレンダリング" isOptional={true}>
+<Step number={9} title="MarkdownおよびHTMLコンテンツのレンダリング" isOptional={true}>
 
 Intlayerは `md()` および `html()` コンテンツ宣言をサポートしています。Vanilla JSでは、コンパイルされた出力は `innerHTML` を介して生のHTMLとして挿入されます。
 
@@ -479,7 +498,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="アプリケーションへのローカライズされたルーティングの追加" isOptional={true}>
+<Step number={10} title="アプリケーションへのローカライズされたルーティングの追加" isOptional={true}>
 
 言語ごとにユニークなルートを作成するには（SEOに有用）、Vite設定で `intlayerProxy` を使用してサーバーサイドの言語検出を行うことができます。
 
@@ -507,7 +526,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="言語変更時のURL変更" isOptional={true}>
+<Step number={11} title="言語変更時のURL変更" isOptional={true}>
 
 言語が変更されたときにブラウザのURLを更新するには、Intlayerのインストール後に `useRewriteURL()` を呼び出します。
 
@@ -522,7 +541,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="HTML 言語属性とテキスト方向属性の切り替え" isOptional={true}>
+<Step number={12} title="HTML 言語属性とテキスト方向属性の切り替え" isOptional={true}>
 
 アクセシビリティとSEOのために、`<html>` タグの `lang` および `dir` 属性を現在の言語に合わせて更新します。
 
@@ -541,7 +560,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="言語ごとの辞書の遅延ロード" isOptional={true}>
+<Step number={13} title="言語ごとの辞書の遅延ロード" isOptional={true}>
 
 大規模なアプリの場合、各言語の辞書を独自のチャンクに分割したい場合があります。Viteの動的 `import()` と併せて `useDictionaryDynamic` を使用します：
 
@@ -565,7 +584,7 @@ const unsubscribe = useDictionaryDynamic(
 > 各言語のバンドルは、その言語がアクティブになったときにのみ取得され、結果はキャッシュされます。同じ言語へのその後の切り替えは瞬時に行われます。
 
 </Step>
-<Step number={13} title="コンポーネントのコンテンツの抽出" isOptional={true}>
+<Step number={14} title="コンポーネントのコンテンツの抽出" isOptional={true}>
 
 既存のコードベースがある場合、数千のファイルを変換するのは時間がかかる場合があります。
 
@@ -851,7 +870,7 @@ Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake 
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、カタログに文字列を 1 つずつコピーする代わりに、差分をレビューします。このガイドのステップ 13 でそれを説明しています。
+いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザーに見える文字列を抽出し、各コンポーネントの隣に `.content` ファイルを書き込むため、カタログに文字列を 1 つずつコピーする代わりに、差分をレビューします。このガイドのステップ 14 でそれを説明しています。
 
 完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)はビルド時に同じことを行います：JSX、TSX、Vue、Svelte ソースをすべての変更でスキャンし、辞書を生成し、hot module replacement を通じてそれらを同期に保つため、手動で保守するキーはまったくありません。
 
@@ -875,7 +894,7 @@ Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake 
 </Question>
 <Question title="Vanilla JS コンポーネントで翻訳されたコンテンツを使用するにはどうすればよいですか？">
 
-ステップ 4 が示すようにエントリーポイントで Intlayer をブートストラップし、`useIntlayer` でコンテンツを読み込み、DOM に書き込みます。フレームワークも仮想 DOM も関係ないため、ノードを更新するタイミングを決定します。ステップ 8 は Markdown と HTML コンテンツのレンダリングをカバーしています。
+ステップ 5 が示すようにエントリーポイントで Intlayer をブートストラップし、`useIntlayer` でコンテンツを読み込み、DOM に書き込みます。フレームワークも仮想 DOM も関係ないため、ノードを更新するタイミングを決定します。ステップ 9 は Markdown と HTML コンテンツのレンダリングをカバーしています。
 
 </Question>
 <Question title="Intlayer は Vite dev サーバーと hot reload で機能しますか？">
@@ -885,14 +904,14 @@ Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake 
 </Question>
 <Question title="ローカライズされたルーティングをセットアップするにはどうすればよいですか？">
 
-ステップ 9 と 10 はローカライズされたルートと、ロケール変更時の URL 書き直しをカバーしています。`routing.mode` は URL スキームを決定します：`"prefix-no-default"`（デフォルト、`/about` と `/fr/about`）、`"prefix-all"`、`"no-prefix"`（cookie、header、またはドメインから解決）、または `"search-params"`（`/about?locale=fr`）。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+ステップ 10 と 11 はローカライズされたルートと、ロケール変更時の URL 書き直しをカバーしています。`routing.mode` は URL スキームを決定します：`"prefix-no-default"`（デフォルト、`/about` と `/fr/about`）、`"prefix-all"`、`"no-prefix"`（cookie、header、またはドメインから解決）、または `"search-params"`（`/about?locale=fr`）。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Question>
 <Question title="アラビア語やヘブライ語などの右から左への言語をサポートするにはどうすればよいですか？">
 
-ステップ 11 でカバーしています。`getHTMLTextDir` はロケールに対して `ltr`、`rtl`、または `auto` を返すため、アクティブなロケールからルート要素に `lang` と `dir` をバインドし、CSS 論理プロパティに残りを処理させます。
+ステップ 12 でカバーしています。`getHTMLTextDir` はロケールに対して `ltr`、`rtl`、または `auto` を返すため、アクティブなロケールからルート要素に `lang` と `dir` をバインドし、CSS 論理プロパティに残りを処理させます。
 
 </Question>
 <Question title="クライアントレンダリングされた Vite アプリで SEO メタデータを処理するにはどうすればよいですか？">
@@ -921,7 +940,7 @@ Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake 
 </Question>
 <Question title="訪問者が必要な言語のみを読み込むことができますか？">
 
-はい。ステップ 12 はロケールごとに辞書を遅延読み込みすることをカバーしているため、初期ペイロードは 1 つの言語を運び、訪問者が切り替えた場合のみ他の言語が取得されます。[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)を参照してください。
+はい。ステップ 13 はロケールごとに辞書を遅延読み込みすることをカバーしているため、初期ペイロードは 1 つの言語を運び、訪問者が切り替えた場合のみ他の言語が取得されます。[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)を参照してください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 

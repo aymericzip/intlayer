@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n: vollständiger Übersetzungsleitfaden"
 description: "Intlayer in Expo und React Native einrichten: typisierte Inhalte pro Komponente, Erkennung der Gerätesprache, Sprachumschalter und Metro-Bundling."
@@ -116,11 +116,9 @@ Anstatt riesige JSON-Dateien in Ihre Seiten zu laden, laden Sie nur den erforder
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Abhängigkeiten installieren">
+<Step number={1} title="Schnelleinrichtung mit `intlayer init`">
 
-Siehe [Anwendungsvorlage](https://github.com/aymericzip/intlayer-react-native-template) auf GitHub.
-
-Installieren Sie aus Ihrem React Native-Projekt die folgenden Pakete:
+Führen Sie den Befehl `init` im Stammverzeichnis Ihres Projekts aus:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Das Flag `--interactive` ist optional. Verwenden Sie `intlayer-cli init`, wenn Sie ein KI-Agent sind.
+Er erkennt Ihr Framework und Ihren Paketmanager und führt dann Folgendes aus:
 
-> Dieser Befehl erkennt Ihre Umgebung und installiert die erforderlichen Pakete. Zum Beispiel:
+- installiert die Intlayer-Pakete für Ihren Stack
+- erstellt die Konfigurationsdatei `intlayer.config.ts`
+- fügt die Intlayer-Typen zu `tsconfig.json` und `.intlayer` zu `.gitignore` hinzu
+- fügt das Intlayer-Metro-Plugin zu `metro.config.js` hinzu und legt die Datei bei Bedarf an
+- registriert die Lint- und Prettier-Plugins von Intlayer, wenn Ihr Projekt ESLint, oxlint oder Prettier verwendet
+
+Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+
+> KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
+
+Der Befehl überspringt, was bereits eingerichtet ist, und kann daher gefahrlos erneut ausgeführt werden. Alle Optionen und Unterbefehle finden Sie in der [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md).
+
+- [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md)
+
+Wenn Sie `init` ausgeführt haben, sind die Schritte 2 bis 4 erledigt: Prüfen Sie die generierten Dateien, tragen Sie Ihre Locales in `intlayer.config.ts` ein und fahren Sie mit Schritt 5 fort.
+
+</Step>
+<Step number={2} title="Intlayer-Pakete installieren">
+
+Installieren Sie die Pakete mit Ihrem Paketmanager:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   React Native-Integration, die die Kontext-Provider und React-Hooks bereitstellt, die Sie zum Abrufen und Wechseln von Lokalisierungen verwenden, die React Native-Polyfills sowie das Metro-Plugin für die Integration von Intlayer mit dem React Native-Bundler. Alle Exporte aus `react-intlayer` werden erneut exportiert, sodass Sie in einer React Native-App nur dieses eine Paket benötigen.
 
 </Step>
-<Step number={2} title="Erstellen Sie eine Intlayer-Konfiguration">
+<Step number={3} title="Erstellen Sie eine Intlayer-Konfiguration">
 
 ### Architektur
 
@@ -225,7 +242,7 @@ Innerhalb dieser Konfiguration können Sie:
 - Siehe die [Intlayer Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md) für weitere Informationen.
 
 </Step>
-<Step number={3} title="Fügen Sie das Metro-Plugin hinzu">
+<Step number={4} title="Fügen Sie das Metro-Plugin hinzu">
 
 Metro ist ein Bundler für React Native. Es ist der Standard-Bundler für React Native-Projekte, die mit dem Befehl `react-native init` erstellt wurden. Um Intlayer mit Metro zu verwenden, müssen Sie das Plugin zu Ihrer `metro.config.js`-Datei hinzufügen:
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > Hinweis: `configMetroIntlayerSync` erlaubt es nicht, Intlayer-Wörterbücher beim Serverstart zu erstellen.
 
 </Step>
-<Step number={4} title="Fügen Sie den Intlayer-Provider hinzu">
+<Step number={5} title="Fügen Sie den Intlayer-Provider hinzu">
 
 Um die Benutzersprache in Ihrer gesamten Anwendung synchron zu halten, müssen Sie Ihre Root-Komponente mit der `IntlayerProvider`-Komponente aus `react-native-intlayer` umschließen.
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Deklarieren Sie Ihren Inhalt">
+<Step number={6} title="Deklarieren Sie Ihren Inhalt">
 
 Erstellen Sie **Content-Deklarations**-Dateien an beliebiger Stelle in Ihrem Projekt (häufig innerhalb von `src/`), unter Verwendung eines der von Intlayer unterstützten Dateiendungen:
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [Intlayer's Inhaltsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Verwenden Sie Intlayer in Ihren Komponenten">
+<Step number={7} title="Verwenden Sie Intlayer in Ihren Komponenten">
 
 Verwenden Sie den `useIntlayer` Hook in untergeordneten Komponenten, um lokalisierten Inhalt zu erhalten.
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [Extraktionsbefehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md)
 
 </Step>
-<Step number={7} title="Ändern der App-Sprache" isOptional={true}>
+<Step number={8} title="Ändern der App-Sprache" isOptional={true}>
 
 Um die Sprache innerhalb Ihrer Komponenten zu wechseln, können Sie die `setLocale`-Methode des `useLocale`-Hooks verwenden:
 
@@ -607,7 +624,7 @@ Fünf Bausteine, alle optional:
 </Question>
 <Question title="Funktioniert Intlayer mit Expo und dem Metro-Bundler?">
 
-Ja. Schritt 3 fügt das Metro-Plugin hinzu, das Ihre `.content.ts`-Dateien kompiliert und die Typen beim Speichern neu generiert, sodass Fast Refresh Inhaltsänderungen wie jede andere Quelländerung aufgreift. Es funktioniert sowohl in Expo Go als auch in Development Builds.
+Ja. Schritt 4 fügt das Metro-Plugin hinzu, das Ihre `.content.ts`-Dateien kompiliert und die Typen beim Speichern neu generiert, sodass Fast Refresh Inhaltsänderungen wie jede andere Quelländerung aufgreift. Es funktioniert sowohl in Expo Go als auch in Development Builds.
 
 </Question>
 <Question title="Wie erkenne ich die Gerätesprache?">
@@ -617,7 +634,7 @@ Lesen Sie sie aus `expo-localization` und übergeben Sie sie dem Intlayer-Provid
 </Question>
 <Question title="Wie ändere ich die App-Sprache zur Laufzeit?">
 
-Schritt 7 behandelt das. `useLocale` stellt die aktive Locale, die deklarierten Locales und einen Setter bereit, und die Komponenten, die Inhalte lesen, rendern sofort neu, sodass sich die Sprache ändert, ohne die App neu zu starten.
+Schritt 8 behandelt das. `useLocale` stellt die aktive Locale, die deklarierten Locales und einen Setter bereit, und die Komponenten, die Inhalte lesen, rendern sofort neu, sodass sich die Sprache ändert, ohne die App neu zu starten.
 
 </Question>
 <Question title="Wie unterstütze ich Rechts-nach-links-Sprachen wie Arabisch oder Hebräisch?">

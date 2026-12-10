@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n ve diğerlerinden Intlayer'a geçiş"
 description: "Mevcut bir uygulamayı çeviri çağrılarını yeniden yazmadan Intlayer'a taşıyın. Compat adapter'lar i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n ve ngx-translate API'sini korur."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init` komutunun neleri kurduğu açıklandı"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Tipli anahtarlar, sayfa başına sözlük yükleme, [CLI](https://github.com/aym
 
 ## Hızlı başlangıç
 
-Kütüphaneniz ne olursa olsun ilk adım aynıdır. `intlayer init` mevcut i18n kütüphanenizi algılar ve uygun adapter'ı kurar:
+Kütüphaneniz ne olursa olsun ilk adım aynıdır. `intlayer init` mevcut i18n kütüphanenizi algılar, uygun adapter'ı ve senkronizasyon plugin'ini yükler, mevcut mesaj dosyalarınızı gösteren `intlayer.config.ts` dosyasını oluşturur ve adapter plugin'ini bundler yapılandırmanıza ekler. Bileşenleriniz, route'larınız ve provider'larınız olduğu gibi kalır:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Ardından yukarıdaki listeden kütüphanenizin geçiş rehberini izleyin.
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Ardından sonucu kontrol etmek için yukarıdaki kütüphanenize ait geçiş rehberini izleyin. Tüm seçenekler için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
 ## Sıfırdan mı başlıyorsunuz?
 

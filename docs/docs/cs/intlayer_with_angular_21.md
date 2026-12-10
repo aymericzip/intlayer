@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Angular 22. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -82,9 +82,9 @@ S Intlayer můžete:
 Podívejte se na [šablonu aplikace](https://github.com/aymericzip/intlayer-angular-22-template) na GitHubu.
 
 <Steps>
-<Step number={1} title="Instalace závislostí">
+<Step number={1} title="Rychlé nastavení pomocí `intlayer init`">
 
-Nainstalujte potřebné balíčky pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -102,9 +102,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná váš framework a správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer pro váš stack
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak se má locale zobrazovat v URL a jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, kroky 2 a 3 jsou hotové: zkontrolujte vygenerované soubory, přidejte své locale do `intlayer.config.ts` a pokračujte krokem 4.
+
+</Step>
+<Step number={2} title="Instalace balíčků Intlayer">
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -137,7 +155,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Požadováno k přizpůsobení konfigurace esbuild v Angular CLI.
 
 </Step>
-<Step number={2} title="Konfigurace vašeho projektu">
+<Step number={3} title="Konfigurace vašeho projektu">
 
 Vytvořte konfigurační soubor k nastavení jazyků vaší aplikace:
 
@@ -164,7 +182,7 @@ export default config;
 - [dokumentaci ke konfiguraci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/configuration.md)
 
 </Step>
-<Step number={3} title="Integrace Intlayer do vaší konfigurace Angular">
+<Step number={4} title="Integrace Intlayer do vaší konfigurace Angular">
 
 K integraci Intlayer s Angular CLI je nutné použít vlastní builder. Tento průvodce předpokládá, že používáte Vite/esbuild (výchozí pro projekty Angular 22).
 
@@ -227,7 +245,7 @@ export default [intlayerEsbuildPlugin()];
 > Poté v `angular.json` nasměrujte na `"./esbuild.plugins.mjs"` místo `"./esbuild.plugins.ts"`.
 
 </Step>
-<Step number={4} title="Deklarace vašeho obsahu">
+<Step number={5} title="Deklarace vašeho obsahu">
 
 Vytvářejte a spravujte své deklarace obsahu pro uložení překladů:
 
@@ -280,7 +298,7 @@ export default appContent;
 - [dokumentaci k deklaraci obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Využití Intlayer ve vašem kódu">
+<Step number={6} title="Využití Intlayer ve vašem kódu">
 
 K využití funkcí internacionalizace Intlayer v celé vaší aplikaci Angular je třeba poskytnout Intlayer v konfiguraci aplikace.
 
@@ -329,7 +347,7 @@ A ve vaší šabloně:
 Obsah Intlayer je vrácen jako `Signal`, takže přístup k hodnotám získáte voláním signálu: `content().title`.
 
 </Step>
-<Step number={6} title="Změna jazyka vašeho obsahu" isOptional={true}>
+<Step number={7} title="Změna jazyka vašeho obsahu" isOptional={true}>
 
 K přepínání jazyka obsahu můžete použít funkci `setLocale`, kterou poskytuje `useLocale`. Umožňuje vám nastavit lokalizaci aplikace a odpovídajícím způsobem aktualizovat obsah.
 

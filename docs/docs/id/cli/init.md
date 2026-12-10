@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
-description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang ada: mendeteksi framework, memasang paket, dan menulis konfigurasi."
+description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
 keywords:
   - Inisialisasi
   - CLI
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Dokumentasi penyiapan framework, deteksi library i18n, pertanyaan interaktif, dan init repository"
   - version: 9.8.1
     date: 2026-11-13
     changes: "init juga mendaftarkan plugin lint / Prettier; menambahkan init ai; file .content diabaikan di rute TanStack"
@@ -39,79 +42,135 @@ author: aymericzip
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-Perintah `init` memasang paket Intlayer dan menyiapkan framework Anda (file konfigurasi, TypeScript, plugin bundler, middleware/proxy, provider). Ini cara yang disarankan untuk mulai menggunakan Intlayer.
+`intlayer init` menambahkan Intlayer ke proyek yang sudah ada. Perintah ini mendeteksi framework, package manager, dan library i18n yang sudah Anda gunakan, lalu memasang paket dan menulis setup untuk Anda. Setelah selesai, ikuti panduan framework Anda untuk mendeklarasikan konten.
 
-Selebihnya (workflow CI, skill AI, server MCP, alat editor, aturan lint, CMS, infrastruktur) bersifat opsional: pilih dari checklist `--interactive`, atau jalankan sub-perintah khususnya (lihat di bawah).
+Semua hal lainnya (terjemahan AI, workflow CI, skills untuk agen, server MCP, tool editor, CMS, infrastruktur) bersifat opsional: pilih dari [checklist `--interactive`](#mode-interaktif), atau jalankan [subperintah khususnya](#setup-satu-per-satu).
 
-## Alias:
+## Daftar isi
 
-- `npx intlayer init`
+<TOC/>
 
-## Argumen:
+## Apa yang dilakukannya
 
-- `--project-root [projectRoot]` - Opsional. Tentukan direktori akar proyek. Jika tidak disediakan, perintah akan mencari akar proyek mulai dari direktori kerja saat ini.
-- `--no-gitignore` - Opsional. Melewati pembaruan otomatis file `.gitignore`. Jika flag ini disetel, `.intlayer` tidak akan ditambahkan ke `.gitignore`.
-- `--no-framework-setup` - Opsional. Hanya memasang paket, tanpa mengubah file proyek.
-- `--no-eslint` - Opsional. Tidak mengaktifkan aturan lint Intlayer.
-- `--no-prettier` - Opsional. Tidak menambahkan plugin Prettier Intlayer.
-- `--routing <routing>` - Opsional. Routing locale: `prefix-no-default` (default), `prefix-all`, `no-prefix`, `search-params`, atau `none`.
-- `--content <layout>` - Opsional. Bagaimana konten dideklarasikan:
-  - `multilingual` - `{fileName}.content.{ts,json}` di samping komponen, setiap locale dalam satu file (menyetel `compiler.output`).
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` di samping komponen (menyetel `compiler.output` dan `dictionary.locale`).
-  - `centralized` - satu katalog `/locales/{locale}.{json,po}` per locale (menambahkan plugin `syncJSON` / `syncPO`).
-  - `namespaces` - katalog `/locales/{locale}/{namespace}.{json,po}` (menambahkan plugin `syncJSON` / `syncPO`).
-- `--content-format <format>` - Opsional, dengan `--content`. `ts` atau `json` untuk `multilingual` / `per-locale`, `json` atau `po` untuk `centralized` / `namespaces`. Default ke yang pertama.
-- `--message-format <format>` - Opsional, dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan dari katalog: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
-- `-i, --interactive` - Opsional. Pilih langkah penyiapan dari checklist (paket, CI, skill, MCP, VS Code, LSP, lint, CMS, infrastruktur, …) alih-alih set default. Membutuhkan terminal: tanpa terminal (agen AI, CI), perintah gagal dan menampilkan sub-perintah yang harus dijalankan sebagai gantinya.
-- `--no-github-actions` - Opsional. Dengan `--interactive`, tidak pernah membuat workflow GitHub Actions, meskipun dipilih.
+Saat dijalankan dari root proyek, `intlayer init`:
 
-## Apa yang dilakukan:
+1. **Memasang paket** untuk stack Anda (misalnya `intlayer`, `react-intlayer`, `vite-intlayer`) dan memperbarui paket Intlayer yang usang.
+2. **Membuat file konfigurasi**: `intlayer.config.ts`, atau `intlayer.config.mjs` di proyek JavaScript. File konfigurasi yang sudah ada tidak pernah ditimpa.
+3. **Mengonfigurasi TypeScript**: menambahkan tipe Intlayer (`.intlayer/**/*.ts`) ke setiap `tsconfig.json`.
+4. **Memperbarui `.gitignore`**: menambahkan folder hasil generate `.intlayer` (lewati dengan `--no-gitignore`).
+5. **Menghubungkan framework Anda**, lihat [tabel di bawah](#setup-framework).
+6. **Mendaftarkan plugin lint dan format**: jika proyek melakukan lint dengan ESLint atau oxlint, atau memformat dengan Prettier, perintah ini memasang `eslint-plugin-intlayer` / `prettier-plugin-intlayer` dan menambahkannya ke konfigurasi Anda. Untuk konfigurasi yang tidak bisa diedit dengan aman, perintah ini menampilkan snippet untuk ditempel.
 
-Perintah `init` melakukan tugas setup berikut:
+Konfigurasi yang dihasilkan hanya mendeklarasikan bahasa Inggris. Tambahkan locale Anda di `internationalization.locales`, lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
-1. **Memvalidasi struktur proyek** - Memastikan Anda berada di direktori proyek yang valid dengan file `package.json`.
-2. **Memasang paket** - Memasang paket Intlayer yang belum ada untuk stack Anda (mis. `react-intlayer`, `vite-intlayer`) dan memperbarui yang sudah usang.
-3. **Memperbarui `.gitignore`** - Menambahkan `.intlayer` ke file `.gitignore` Anda untuk mengecualikan file yang dihasilkan dari kontrol versi (dapat dilewati dengan `--no-gitignore`).
-4. **Mengonfigurasi TypeScript** - Memperbarui file `tsconfig.json` apa pun untuk menyertakan definisi tipe Intlayer (`.intlayer/**/*.ts`).
-5. **Membuat file konfigurasi** - Menghasilkan `intlayer.config.ts` (untuk proyek TypeScript) atau `intlayer.config.mjs` (untuk proyek JavaScript) dengan pengaturan default.
-6. **Memperbarui konfigurasi bundler / framework** - Menambahkan plugin Intlayer ke konfigurasi Vite, Next.js, Nuxt, Astro, …, serta membuat middleware/proxy dan provider jika framework mendukungnya. Pada TanStack Start / Router, mengatur `routeFileIgnorePattern` agar file `.content` di `routes/` tidak dianggap sebagai rute.
-7. **Plugin lint dan format** - Jika proyek menggunakan ESLint / oxlint atau Prettier, memasang `eslint-plugin-intlayer` / `prettier-plugin-intlayer` dan mendaftarkannya di config flat ESLint, `.oxlintrc.json`, dan config Prettier Anda. Config yang tidak dapat diubah dengan aman akan menampilkan cuplikan untuk ditempel.
+### Setup framework
 
-## Siapkan satu langkah sekaligus
+| Framework                                                                          | Yang diubah oleh `init`                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                                 | Membungkus `next.config.ts` dengan `withIntlayer()`, membuat `proxy.ts` (`middleware.ts` sebelum Next.js 16), memindahkan halaman Anda ke `app/[locale]`, dan membungkus layout root dengan `IntlayerProvider` |
+| Next.js Pages Router                                                               | Membungkus `next.config.ts` dengan `withIntlayer()`                                                                                                                                                            |
+| TanStack Start (React)                                                             | Menambahkan `intlayer()` ke `vite.config.ts`, mengabaikan file `.content` di `routes/`, memindahkan route Anda ke `{-$locale}`, dan membungkus dokumen root dengan `IntlayerProvider`                          |
+| Aplikasi Vite (React, Vue, Svelte, Solid, Preact, Lit, React Router, SvelteKit, …) | Menambahkan plugin `intlayer()` ke `vite.config.ts`, dan dengan TanStack Router mengabaikan file `.content` di `routes/`                                                                                       |
+| Nuxt                                                                               | Menambahkan modul `nuxt-intlayer` ke `nuxt.config.ts`                                                                                                                                                          |
+| Astro                                                                              | Menambahkan integrasi `intlayer()` ke `astro.config.mjs`                                                                                                                                                       |
+| React Native / Expo                                                                | Menambahkan plugin Metro Intlayer ke `metro.config.js`, atau membuat file tersebut                                                                                                                             |
+| Express, Fastify, Hono, Elysia, NestJS                                             | Mendaftarkan middleware Intlayer di file entry server Anda                                                                                                                                                     |
 
-Setiap langkah di checklist `--interactive` punya sub-perintah sendiri. Sub-perintah ini tidak bertanya apa pun jika nilainya diberikan sebagai flag, jadi aman dijalankan dari agen AI atau job CI.
+- Halaman dan route hanya dipindahkan ke bawah segmen locale jika locale menjadi bagian dari URL ([routing](#opsi) `prefix-no-default` atau `prefix-all`).
+- Kode yang tidak bisa diubah dengan aman dibiarkan apa adanya: perintah ini menampilkan apa yang perlu ditambahkan secara manual.
+- `--no-framework-setup` hanya memasang paket, tanpa menyentuh file proyek.
 
-| Perintah                                                              | Yang disiapkan                                                                             |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `intlayer init packages`                                              | Memasang paket Intlayer yang belum ada dan memperbarui yang usang                          |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | File konfigurasi, TypeScript, plugin bundler, middleware/proxy, provider, dan `.gitignore` |
-| `intlayer init github-actions`                                        | Workflow GitHub Actions `fill` dan `test`                                                  |
-| `intlayer init vscode-extension`                                      | Merekomendasikan ekstensi Intlayer di `.vscode/extensions.json`                            |
-| `intlayer init lsp`                                                   | Language server Intlayer di `.vscode/settings.json`                                        |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | Memasang SDK penyedia AI, menampilkan daftar modelnya, dan menyimpan API key di `.env`     |
-| `intlayer init eslint`                                                | Aturan lint Intlayer (ESLint / oxlint), jika proyek sudah memakai linter                   |
-| `intlayer init prettier`                                              | Plugin Prettier Intlayer, jika proyek sudah memformat dengan Prettier                      |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | Dokumentasi Intlayer sebagai skill untuk agen AI                                           |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | Server MCP Intlayer                                                                        |
-| `intlayer init extension [--browser <chrome/firefox>]`                | Membuka halaman store ekstensi browser Intlayer                                            |
-| `intlayer init cms`                                                   | Masuk ke Intlayer CMS lewat browser dan menyimpan kredensial di `.env`                     |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | Aplikasi desktop atau stack self-hosted                                                    |
+### Migrasi dari library i18n lain
+
+Jika proyek sudah menggunakan library i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` menghubungkan Intlayer di belakangnya:
+
+- memasang compat adapter `@intlayer/*` yang sesuai dan plugin `syncJSON` (atau `syncPO`)
+- memindahkan library asli ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan locale yang ditemukan dan plugin sinkronisasi yang mengarah ke file pesan Anda
+- menambahkan plugin adapter ke `vite.config.ts`, `next.config.ts`, atau `nuxt.config.ts`
+- membiarkan route, provider, dan layout Anda tetap utuh
+
+Pemanggilan terjemahan Anda tetap berjalan seperti biasa. Lihat [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md) untuk setiap library.
+
+## Mode interaktif
+
+```bash
+npx intlayer init --interactive
+```
+
+`--interactive` (`-i`) memungkinkan Anda memilih apa yang akan disiapkan:
+
+1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
+   - **Codebase**: paket, setup proyek, terjemahan AI, workflow GitHub Actions
+   - **DevTools**: ekstensi VS Code, aturan lint, plugin Prettier, ekstensi Chrome
+   - **Asisten coding**: AI skills, server MCP, LSP editor
+   - **CMS**: login CMS, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
+2. **Routing locale** untuk aplikasi web, seperti dengan `--routing`.
+3. **Cara Anda mendeklarasikan konten**, seperti dengan `--content`: tata letak, formatnya, dan untuk katalog JSON, sintaks pesan.
+
+Pertanyaan tentang routing dan konten dilewati jika library i18n yang sudah ada terdeteksi, karena library tersebut mempertahankan routing dan katalognya sendiri.
+
+`--interactive` membutuhkan terminal. Tanpa terminal (agen AI, job CI), perintah gagal dan menampilkan [subperintah](#setup-satu-per-satu) yang perlu dijalankan sebagai gantinya.
+
+## Opsi
+
+- `--project-root [projectRoot]`: root proyek. Default-nya adalah folder terdekat yang berisi `package.json`, dimulai dari direktori kerja.
+- `-i, --interactive`: pilih langkah setup dari checklist, lihat [Mode interaktif](#mode-interaktif).
+- `--routing <routing>`: bagaimana locale muncul di URL Anda:
+  - `prefix-no-default` (default): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`, locale berasal dari cookie atau header
+  - `search-params`: `/about?locale=fr`
+  - `none`: tanpa proxy dan tanpa segmen locale, Anda mengelola locale sendiri
+- `--content <layout>`: cara Anda mendeklarasikan konten:
+  - `multilingual`: `{fileName}.content.{ts,json}` di samping komponen, semua locale dalam satu file (mengatur `compiler.output`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` di samping komponen (mengatur `compiler.output` dan `dictionary.locale`)
+  - `centralized`: satu katalog `/locales/{locale}.{json,po}` per locale (menambahkan plugin `syncJSON` / `syncPO`)
+  - `namespaces`: katalog `/locales/{locale}/{namespace}.{json,po}` (menambahkan plugin `syncJSON` / `syncPO`)
+- `--content-format <format>`: dengan `--content`. `ts` atau `json` untuk `multilingual` / `per-locale`, `json` atau `po` untuk `centralized` / `namespaces`. Default-nya yang pertama.
+- `--message-format <format>`: dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan katalog: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
+- `--no-gitignore`: jangan tambahkan `.intlayer` ke `.gitignore`.
+- `--no-framework-setup`: hanya memasang paket.
+- `--no-eslint`: jangan aktifkan aturan lint Intlayer.
+- `--no-prettier`: jangan tambahkan plugin Prettier Intlayer.
+- `--no-github-actions`: dengan `--interactive`, jangan pernah membuat workflow GitHub Actions, meskipun terpilih.
+
+## Setup satu per satu
+
+Setiap langkah dalam checklist `--interactive` punya subperintah sendiri. Subperintah ini tidak menanyakan apa pun jika nilainya diberikan lewat flags, sehingga Anda bisa menjalankannya dari agen AI atau job CI.
+
+| Perintah                                                                       | Yang disiapkan                                                                                          |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Memasang paket Intlayer yang belum ada dan memperbarui yang usang                                       |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | File konfigurasi, TypeScript, `.gitignore`, dan [setup framework](#setup-framework)                     |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Memasang SDK penyedia AI, menampilkan daftar modelnya, dan menyimpan API key di `.env`                  |
+| `intlayer init github-actions`                                                 | Workflow GitHub Actions `fill` dan `test`                                                               |
+| `intlayer init vscode-extension`                                               | Merekomendasikan ekstensi Intlayer di `.vscode/extensions.json`                                         |
+| `intlayer init lsp`                                                            | Language server Intlayer di `.vscode/settings.json`                                                     |
+| `intlayer init eslint`                                                         | Aturan lint Intlayer (ESLint / oxlint), jika proyek sudah melakukan lint                                |
+| `intlayer init prettier`                                                       | Plugin Prettier Intlayer, jika proyek sudah memformat dengan Prettier                                   |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentasi Intlayer dalam bentuk skills untuk agen AI                                                  |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                     |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                         |
+| `intlayer init cms`                                                            | Login ke Intlayer CMS melalui browser Anda dan menyimpan kredensial di `.env`                           |
+| `intlayer init repository`                                                     | Menghubungkan repositori git Anda ke proyek CMS dan mengatur pengaturan build-nya, melalui browser Anda |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Aplikasi desktop atau stack self-hosted                                                                 |
 
 ### Dari agen AI atau job CI
 
-Shell agen AI tidak punya terminal, jadi pertanyaan tidak bisa dijawab. Gunakan perintah default, lalu sub-perintah yang Anda butuhkan:
+Shell agen AI tidak memiliki terminal, sehingga tidak bisa menjawab prompt. Gunakan perintah default, lalu subperintah yang Anda butuhkan:
 
 ```bash
 npx intlayer init
@@ -121,86 +180,43 @@ npx intlayer init mcp --platform Claude --transport stdio
 
 Tanpa terminal:
 
-- `init skills` memasang skill yang sesuai dengan stack Anda, kecuali `--skills` diatur (mis. `--skills Usage Content React`).
-- `init skills` dan `init mcp` memakai platform AI yang terdeteksi (Claude Code, Cursor, VS Code, Windsurf, …), kecuali `--platform` diatur, dan gagal dengan daftar platform jika tidak ada yang terdeteksi.
-- `init mcp` memakai transport `stdio`, kecuali `--transport` diatur.
-- `init infra` wajib memakai `--mode`, dan `init extension` hanya menampilkan tautan store, kecuali `--browser` diatur.
+- `init skills` memasang skills yang sesuai dengan stack Anda, kecuali `--skills` diatur (misalnya `--skills Usage Content React`).
+- `init skills` dan `init mcp` menggunakan platform AI yang terdeteksi (Claude Code, Cursor, VS Code, Windsurf, …), kecuali `--platform` diatur, dan gagal dengan daftar platform jika tidak ada yang terdeteksi.
+- `init mcp` menggunakan transport `stdio`, kecuali `--transport` diatur.
+- `init infra` membutuhkan `--mode`, dan `init extension` hanya menampilkan tautan store, kecuali `--browser` diatur.
 
 Server MCP selalu dikonfigurasi di dalam proyek (untuk Claude Code, di `.mcp.json`).
 
-## Contoh:
+## Contoh
 
-### Inisialisasi dasar:
+```bash
+# Menambahkan prefix locale ke setiap URL
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# Satu file .content.ts per komponen, berisi semua locale
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# Katalog JSON terpusat yang ditulis dengan sintaks i18next
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# Paket di dalam monorepo
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-Ini menginisialisasi Intlayer di direktori saat ini, mendeteksi akar proyek secara otomatis.
-
-### Inisialisasi dengan akar proyek khusus:
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./proyek-saya
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./proyek-saya
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./proyek-saya
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./proyek-saya
-```
-
-Ini menginisialisasi Intlayer di direktori yang ditentukan.
-
-### Inisialisasi tanpa memperbarui .gitignore:
-
-```bash packageManager="npm"
+# Biarkan .gitignore apa adanya
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
-```
-
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
-
-Ini akan menyiapkan semua file konfigurasi tetapi tidak akan memodifikasi `.gitignore` Anda.
-
-### Siapkan infrastruktur (aplikasi desktop atau self-hosting):
+### Menyiapkan infrastruktur (aplikasi desktop atau self-hosting)
 
 ```bash
 npx intlayer init infra
 ```
 
-Mengunduh dan menjalankan penginstal yang dihosting (`https://intlayer.org/install.sh`, atau `install.ps1` di Windows), yang menanyakan cara Anda ingin menjalankan Intlayer:
+Mengunduh dan menjalankan installer yang di-host (`https://intlayer.org/install.sh`, atau `install.ps1` di Windows), yang menanyakan bagaimana Anda ingin menjalankan Intlayer:
 
-- **Aplikasi desktop** - menginstal dasbor native di komputer Anda, terhubung ke Intlayer Cloud.
-- **All-in-one Docker** - dasbor + API + MongoDB + Redis + MinIO dalam satu wadah.
-- **Docker Compose** - satu wadah per layanan, untuk self-hosting yang skalabel.
+- **Aplikasi desktop**: memasang dashboard native di mesin Anda, terhubung ke Intlayer Cloud.
+- **Docker all-in-one**: dashboard + API + MongoDB + Redis + MinIO dalam satu container.
+- **Docker Compose**: satu container per layanan, untuk self-hosting yang bisa diskalakan.
 
 Lewati menu dengan `--mode`:
 
@@ -208,26 +224,29 @@ Lewati menu dengan `--mode`:
 npx intlayer init infra --mode compose
 ```
 
-Langkah yang sama ditawarkan oleh `npx intlayer init --interactive`. Lihat [referensi `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/infra.md) untuk pengaturan penginstal, dan [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) untuk apa yang disiapkan oleh setiap mode.
+Lihat [referensi `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/infra.md) untuk pengaturan installer, dan [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) untuk apa yang disiapkan oleh setiap mode.
 
-- [referensi `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/infra.md)
-- [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
+## Contoh output
 
-## Contoh Output:
+Di proyek Vite + React:
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## Catatan:
+## Catatan
 
-- Perintah ini idempotent - Anda dapat menjalankannya berkali-kali dengan aman. Langkah-langkah yang sudah dikonfigurasi akan dilewati.
-- Jika file konfigurasi sudah ada, file tersebut tidak akan ditimpa.
-- Konfigurasi TypeScript tanpa array `include` (misal: konfigurasi gaya solusi dengan referensi) akan dilewati.
-- Perintah akan keluar dengan kesalahan jika `package.json` tidak ditemukan di akar proyek.
+- Perintah ini idempotent: Anda bisa menjalankannya ulang dengan aman, perintah ini melewati apa yang sudah disiapkan.
+- File konfigurasi yang sudah ada tidak pernah ditimpa.
+- File `tsconfig.json` tanpa array `include` (konfigurasi bergaya solution dengan references) dilewati.
+- Perintah berhenti dengan error jika tidak ada `package.json` di root proyek.

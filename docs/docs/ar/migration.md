@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "الترحيل إلى Intlayer من i18next وnext-intl وreact-intl وLingui وvue-i18n وغيرها"
 description: "انقل تطبيقًا قائمًا إلى Intlayer دون إعادة كتابة استدعاءات الترجمة. تحافظ compat adapters على واجهة API الخاصة بـ i18next وreact-i18next وnext-intl وreact-intl وLingui وvue-i18n وsvelte-i18n وngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "شرح ما يُعدّه `intlayer init`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## البدء السريع
 
-أيًا كانت مكتبتك، الخطوة الأولى واحدة. يكتشف `intlayer init` مكتبة i18n الحالية ويثبّت الـ adapter المناسب:
+مهما كانت مكتبتك، الخطوة الأولى واحدة. يكتشف `intlayer init` مكتبة i18n الحالية لديك، ويثبّت الـ adapter وإضافة المزامنة المناسبين، وينشئ `intlayer.config.ts` مشيرًا إلى ملفات الرسائل الموجودة لديك، ويضيف إضافة الـ adapter إلى إعدادات الـ bundler. تبقى مكوناتك ومساراتك والـ providers كما هي:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-ثم اتبع دليل الترحيل الخاص بمكتبتك أعلاه.
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+ثم اتبع دليل الترحيل الخاص بمكتبتك أعلاه لمراجعة النتيجة. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
 ## تبدأ من الصفر؟
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n：完整翻译指南"
 description: "在 Expo 和 React Native 中配置 Intlayer：按组件的类型化内容、设备语言检测、语言切换器和 Metro 打包。"
@@ -116,11 +116,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-请参阅 GitHub 上的[应用模板](https://github.com/aymericzip/intlayer-react-native-template)。
-
-在您的 React Native 项目中，安装以下包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +136,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 Intlayer 的 Metro 插件添加到 `metro.config.js`，必要时创建该文件
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +184,7 @@ bun add intlayer react-native-intlayer
   React Native 集成，提供您将用于获取和切换语言环境的上下文 provider 和 React hook、React Native polyfill，以及将 Intlayer 与 React Native 打包器集成的 Metro 插件。它重新导出 `react-intlayer` 的所有内容，因此在 React Native 应用中只需要这一个包。
 
 </Step>
-<Step number={2} title="创建 Intlayer 配置">
+<Step number={3} title="创建 Intlayer 配置">
 
 ### 架构
 
@@ -225,7 +242,7 @@ export default config;
 - 请参阅 [Intlayer 配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md) 了解更多信息。
 
 </Step>
-<Step number={3} title="添加 Metro 插件">
+<Step number={4} title="添加 Metro 插件">
 
 Metro 是 React Native 的打包器。它是使用 `react-native init` 命令创建的 React Native 项目的默认打包器。要在 Metro 中使用 Intlayer，您需要将插件添加到 `metro.config.js` 文件中：
 
@@ -244,7 +261,7 @@ module.exports = (async () => {
 > 注意：`configMetroIntlayerSync` 不允许在服务器启动时构建 intlayer 字典
 
 </Step>
-<Step number={4} title="添加 Intlayer provider">
+<Step number={5} title="添加 Intlayer provider">
 
 为了在您的应用程序中保持用户语言的同步，您需要使用来自 `react-native-intlayer` 的 `IntlayerProvider` 组件包裹您的根组件。
 
@@ -274,7 +291,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="声明您的内容">
+<Step number={6} title="声明您的内容">
 
 在项目中任意位置（通常在 `src/` 目录中）创建**内容声明**文件，使用 Intlayer 支持的任何扩展格式：
 
@@ -349,7 +366,7 @@ export default homeScreenContent;
 - [Intlayer 内容文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="在组件中使用 Intlayer">
+<Step number={7} title="在组件中使用 Intlayer">
 
 在子组件中使用 `useIntlayer` hook 获取本地化内容。
 
@@ -404,7 +421,7 @@ export default HomeScreen;
 - [提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
 </Step>
-<Step number={7} title="更改应用程序语言环境" isOptional={true}>
+<Step number={8} title="更改应用程序语言环境" isOptional={true}>
 
 要在组件内部切换语言环境，可以使用 `useLocale` hook 的 `setLocale` 方法：
 
@@ -607,7 +624,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Intlayer 是否支持 Expo 和 Metro 打包器？">
 
-支持。第 3 步添加了 Metro 插件，该插件负责编译您的 `.content.ts` 文件并在保存时重新生成类型，因此 Fast Refresh 会像检测其他源码更改一样实时捕获内容修改。它在 Expo Go 和开发构建版本中均可正常使用。
+支持。第 4 步添加了 Metro 插件，该插件负责编译您的 `.content.ts` 文件并在保存时重新生成类型，因此 Fast Refresh 会像检测其他源码更改一样实时捕获内容修改。它在 Expo Go 和开发构建版本中均可正常使用。
 
 </Question>
 <Question title="如何检测设备系统语言？">
@@ -617,7 +634,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="如何在运行时更改应用语言？">
 
-第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及设置函数，读取内容的组件会立即重新渲染，因此无需重启应用程序即可生效。
+第 8 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及设置函数，读取内容的组件会立即重新渲染，因此无需重启应用程序即可生效。
 
 </Question>
 <Question title="如何支持阿拉伯语或希伯来语等从右到左 (RTL) 的语言？">

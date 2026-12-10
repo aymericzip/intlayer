@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Svelte i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro עם islands של Svelte: רכיבים מתורגמים, נתיבים מותאמי שפה ו-hreflang, עם תוכן בעל טיפוסיות לכל רכיב."
@@ -125,9 +125,9 @@ Intlayer מותאם לעבוד בצורה מושלמת עם Astro ומציע **�
 ראו את [תבנית האפליקציה (Application Template)](https://github.com/aymericzip/intlayer-astro-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות מנהל החבילות שלכם:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את האינטגרציה `intlayer()` ל-`astro.config.mjs`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
@@ -181,7 +200,7 @@ bun add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
   אינטגרציית Astro הרשמית המאפשרת שימוש ב-component islands של Svelte.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -232,7 +251,7 @@ export default config;
 - [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות ה-Astro שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות ה-Astro שלכם">
 
 הוסיפו את תוסף intlayer ואת אינטגרציית Svelte להגדרות שלכם.
 
@@ -254,7 +273,7 @@ export default defineConfig({
 > אינטגרציית `svelte()` מאפשרת שימוש ב-component islands של Svelte באמצעות `client:only="svelte"`.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלכם">
+<Step number={5} title="הצהרה על התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -283,7 +302,7 @@ export default appContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש בתוכן שלכם ב-Astro">
+<Step number={6} title="שימוש בתוכן שלכם ב-Astro">
 
 צרכו את המילונים שלכם בקובצי `.astro` באמצעות ההוקים המיוצאים מ-`astro-intlayer`. הם חולקים את אותן חתימות של קישורי ה-framework: `useIntlayer("key")` מחזיר את תוכן המילון ו-`useLocale()` את ה-locale הנוכחי, ללא צורך בהעברת ארגומנטים נוספים.
 
@@ -379,7 +398,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` או `no-prefix`:** אין צורך בתיקיית locale. ה-locale מנוהל באמצעות פרמטרי חיפוש (search parameters) או עוגיות.
 
 </Step>
-<Step number={6} title="יצירת רכיב ה-Svelte Island">
+<Step number={7} title="יצירת רכיב ה-Svelte Island">
 
 צרו את רכיב ה-island שעוטף את אפליקציית ה-Svelte שלכם. יש לקרוא ל-`setupIntlayer` עם ה-locale שזוהה בשרת לפני הגישה ל-store כלשהו.
 
@@ -426,16 +445,16 @@ const { title } = useIntlayer("app");
 > ה-prop `locale` מועבר מדף ה-Astro (לאחר שזוהה בשרת) ומשמש לאתחול `setupIntlayer`, מה שהופך אותו ל-locale ההתחלתי עבור כל ה-stores ברכיב.
 
 </Step>
-<Step number={7} title="הוספת בורר שפות (Locale Switcher)">
+<Step number={8} title="הוספת בורר שפות (Locale Switcher)">
 
-בורר השפות מוטמע ישירות ב-Svelte island (כפי שמוצג בשלב 6). הוא משתמש ב-`useLocale` מתוך `svelte-intlayer` ומנווט אל ה-URL המותאם לשפה כאשר המשתמש בוחר שפה חדשה:
+בורר השפות מוטמע ישירות ב-Svelte island (כפי שמוצג בשלב 7). הוא משתמש ב-`useLocale` מתוך `svelte-intlayer` ומנווט אל ה-URL המותאם לשפה כאשר המשתמש בוחר שפה חדשה:
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
   import { useLocale } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  // שימוש חוזר באותה הגדרת locale/setupIntlayer כמו בשלב 6 לעיל...
+  // שימוש חוזר באותה הגדרת locale/setupIntlayer כמו בשלב 7 לעיל...
 
   const {
     locale: currentLocale,
@@ -471,7 +490,7 @@ const { title } = useIntlayer("app");
 > שימוש ב-`onLocaleChange` לביצוע הפניה מחדש באמצעות `window.location.href` מבטיח מעבר ל-URL של השפה החדשה, ומאפשר ל-middleware של Intlayer לקבוע את עוגיית ה-locale ולזכור את העדפת המשתמש בביקורים עתידיים.
 
 </Step>
-<Step number={8} title="מפת אתר (Sitemap) ו-Robots.txt">
+<Step number={9} title="מפת אתר (Sitemap) ו-Robots.txt">
 
 Intlayer מספק כלי עזר ליצירת מפות אתר וקובצי robots.txt מותאמים לשפות באופן דינמי.
 
@@ -532,7 +551,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
+<Step number={10} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרה של אלפי קבצים עלולה לגזול זמן רב.
 
@@ -726,7 +745,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל רכיב, כך שתבדקו diff במקום להעתיק מחרוזות לקטלוג באופן ידני. שלב 15 במדריך זה מפרט את התהליך.
+לא. הריצו את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל רכיב, כך שתבדקו diff במקום להעתיק מחרוזות לקטלוג באופן ידני. שלב 10 במדריך זה מפרט את התהליך.
 
 עבור צינור עבודה (pipeline) אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין שום מפתחות לתחזק ידנית.
 
@@ -750,7 +769,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="האם אני זקוק לספריית i18n נפרדת בתוך ה-Svelte island שלי?">
 
-לא. `svelte-intlayer` קורא את אותם מילונים כמו צד ה-Astro, כך שאין צורך להתקין את `svelte-i18n` לצידו. שלב 6 מציג את רכיב ה-island המקבל את ה-locale הפעיל מהדף במקום לפענח אותו מחדש.
+לא. `svelte-intlayer` קורא את אותם מילונים כמו צד ה-Astro, כך שאין צורך להתקין את `svelte-i18n` לצידו. שלב 7 מציג את רכיב ה-island המקבל את ה-locale הפעיל מהדף במקום לפענח אותו מחדש.
 
 </Question>
 <Question title="כיצד ה-island יודע איזה locale הדף מרנדר?">
@@ -765,14 +784,14 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="כיצד להגדיר ניתוב מותאם שפה ובורר שפות?">
 
-שלב 7 מכסה את בורר השפות. ההגדרה `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` או `"search-params"`, וההגדרה `routing.domains` ממפה locale לדומיין ייעודי משלו. הפונקציה `getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהחלפת שפה משאירה את הקורא באותו הדף. עיינו ב-[מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלב 8 מכסה את בורר השפות. ההגדרה `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` או `"search-params"`, וההגדרה `routing.domains` ממפה locale לדומיין ייעודי משלו. הפונקציה `getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהחלפת שפה משאירה את הקורא באותו הדף. עיינו ב-[מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך הגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד ליצור מפת אתר מותאמת שפה ותגיות hreflang?">
 
-שלב 8 מכסה את `sitemap.xml` ואת `robots.txt`. הפונקציה `getMultilingualUrls` בונה את החלופות (alternates) עבור כל שפה מוצהרת, כולל `x-default`, שבו משתמשים מנועי חיפוש כדי להגיש את גרסת השפה הנכונה.
+שלב 9 מכסה את `sitemap.xml` ואת `robots.txt`. הפונקציה `getMultilingualUrls` בונה את החלופות (alternates) עבור כל שפה מוצהרת, כולל `x-default`, שבו משתמשים מנועי חיפוש כדי להגיש את גרסת השפה הנכונה.
 
 </Question>
 <Question title="כיצד לתרגם את האתר באופן אוטומטי באמצעות AI?">

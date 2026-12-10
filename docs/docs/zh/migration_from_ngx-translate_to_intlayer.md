@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "从 ngx-translate 迁移到 Intlayer"
 description: "分步将 Angular 应用从 ngx-translate 迁移到 Intlayer。借助 compat adapter @intlayer/ngx-translate，translate 管道、translate 指令和 TranslateService 照常工作。"
@@ -69,7 +69,9 @@ Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymeric
 ## 快速迁移
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
+
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 智能体，请使用 `intlayer-cli init`。
+它会检测 `@ngx-translate/core`，并在其背后接入 Intlayer，无需修改你的组件：
 
-该命令会检测你的环境并安装所需的 package，例如：
+- 安装 Intlayer、`@intlayer/ngx-translate` 适配器以及 `syncJSON` 插件
+- 将 `@ngx-translate/core` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，然后继续第 4 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 包和兼容适配器：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > 保留 `@ngx-translate/core`：它提供 TypeScript 类型。`@ngx-translate/http-loader` 可以移除。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 将 `syncJSON` 插件指向你现有的翻译文件。每个 namespace 一个文件（`src/i18n/en/home.json`）时，每个文件都会成为一个字典：
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/assets/i18n/en.json`）并带有嵌套键，请改用 `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``：每个顶层键都会成为一个字典。
 
 </Step>
-<Step number={3} title="添加 esbuild 插件">
+<Step number={4} title="添加 esbuild 插件">
 
 Angular CLI 通过 `@angular-builders/custom-esbuild` 支持 esbuild 插件。创建一个插件文件：
 
@@ -177,7 +197,7 @@ export default [ngxTranslateEsbuildPlugin()];
 > 使用 Vite（Analog）构建？请改用 `@intlayer/ngx-translate/plugin` 中的 `ngxTranslateVitePlugin()`。
 
 </Step>
-<Step number={4} title="移除 HTTP 加载器">
+<Step number={5} title="移除 HTTP 加载器">
 
 保留 `provideTranslateService()`，但去掉 `loader` 选项：消息来自 Intlayer 字典。
 
@@ -229,7 +249,7 @@ export class App {
 ## 完整迁移
 
 <Steps>
-<Step number={5} title="显式重命名 import（可选）" isOptional={true}>
+<Step number={6} title="显式重命名 import（可选）" isOptional={true}>
 
 esbuild 插件已经处理了别名。如需让依赖关系更明确：
 
@@ -240,7 +260,7 @@ esbuild 插件已经处理了别名。如需让依赖关系更明确：
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="将内容迁移到 .content.ts 文件" isOptional={true}>
+<Step number={7} title="将内容迁移到 .content.ts 文件" isOptional={true}>
 
 新组件可以在现有 ngx-translate 调用旁使用原生 Intlayer 内容。在 `app.config.ts` 中将 `angular-intlayer` 的 `provideIntlayer()` 注册在 `provideTranslateService()` 旁边，然后：
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="启用 AI 翻译" isOptional={true}>
+<Step number={8} title="启用 AI 翻译" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

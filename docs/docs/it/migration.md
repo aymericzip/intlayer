@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrare a Intlayer da i18next, next-intl, react-intl, Lingui, vue-i18n e altri"
 description: "Migra un'app esistente a Intlayer senza riscrivere le chiamate di traduzione. I compat adapter mantengono l'API di i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n e ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Descrizione di ciò che configura `intlayer init`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Ottieni chiavi tipizzate, caricamento dei dizionari per pagina, traduzione con I
 
 ## Avvio rapido
 
-Qualunque sia la tua libreria, il primo passo è lo stesso. `intlayer init` rileva la tua libreria i18n attuale e installa l'adapter corrispondente:
+Qualunque sia la tua libreria, il primo passo è lo stesso. `intlayer init` rileva la tua libreria i18n attuale, installa l'adapter e il plugin di sincronizzazione corrispondenti, crea `intlayer.config.ts` puntando ai tuoi file di messaggi esistenti e aggiunge il plugin dell'adapter alla configurazione del tuo bundler. Componenti, route e provider restano come sono:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Poi segui la guida alla migrazione della tua libreria qui sopra.
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Poi segui la guida di migrazione della tua libreria qui sopra per controllare il risultato. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
 
 ## Parti da zero?
 

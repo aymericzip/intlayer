@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - 翻译你的应用的完整指南"
 description: "在 Lynx 和 React 移动应用中配置 Intlayer：按组件的类型化内容、设备语言检测和语言切换器。"
@@ -94,9 +94,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-从你的 Lynx 项目中，安装以下包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测您的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 4 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   Lynx 集成，提供用于将 Intlayer 与 Lynx bundler 集成的插件。
 
 </Step>
-<Step number={2} title="创建 Intlayer 配置">
+<Step number={3} title="创建 Intlayer 配置">
 
 在您的项目根目录（或任何方便的位置）中，创建一个 **Intlayer 配置**文件。它可能如下所示：
 
@@ -176,7 +194,7 @@ export default config;
 - 有关更多信息，请参阅 [Intlayer 配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 </Step>
-<Step number={3} title="将 Intlayer 插件添加到 Lynx bundler">
+<Step number={4} title="将 Intlayer 插件添加到 Lynx bundler">
 
 要在 Lynx 中使用 Intlayer，您需要将插件添加到您的 `lynx.config.ts` 文件中：
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="添加 Intlayer 提供者">
+<Step number={5} title="添加 Intlayer 提供者">
 
 为了在您的应用程序中保持用户语言同步，您需要使用 `react-intlayer` 中的 `IntlayerProvider` 组件包装您的根组件。
 
@@ -220,7 +238,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="声明您的内容">
+<Step number={6} title="声明您的内容">
 
 在您的项目中的任何位置（通常在 `src/` 中）创建**内容声明**文件，使用 Intlayer 支持的任何扩展格式：
 
@@ -336,7 +354,7 @@ export default appContent;
 - [Intlayer 的内容文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="在您的组件中使用 Intlayer">
+<Step number={7} title="在您的组件中使用 Intlayer">
 
 在子组件中使用 `useIntlayer` hook 来获取本地化内容。
 
@@ -394,7 +412,7 @@ export const App = () => {
 > 在基于字符串的 props 中使用 `content.someKey` 时（例如，按钮的 `title` 或 `Text` 组件的 `children`），**调用 `content.someKey.value`** 来获取实际字符串。
 
 </Step>
-<Step number={7} title="更改应用语言环境" isOptional={true}>
+<Step number={8} title="更改应用语言环境" isOptional={true}>
 
 要从您的组件中切换语言环境，您可以使用 `useLocale` hook 的 `setLocale` 方法：
 

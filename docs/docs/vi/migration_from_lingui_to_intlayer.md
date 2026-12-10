@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Di chuyển từ Lingui sang Intlayer"
 description: "Di chuyển ứng dụng React từ Lingui sang Intlayer từng bước. Giữ cho macro Lingui, useLingui và <Trans> tiếp tục hoạt động với compat adapter @intlayer/lingui."
@@ -71,7 +71,9 @@ Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/ayme
 ## Di chuyển nhanh
 
 <Steps>
-<Step number={1} title="Cài đặt dependency">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
+
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` là tùy chọn. Hãy dùng `intlayer-cli init` nếu bạn là AI agent.
+Lệnh này phát hiện Lingui và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-Lệnh này phát hiện môi trường của bạn và cài các package cần thiết, ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/lingui` và plugin `syncPO` (hoặc `syncJSON`)
+- chuyển Lingui vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncPO` (hoặc `syncJSON`) trỏ tới các tệp thông điệp hiện có của bạn
+- trỏ import của plugin Vite của Lingui sang `@intlayer/lingui/plugin`
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo để hoàn thành việc di chuyển nhanh.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > Giữ nguyên `@lingui/core`, `@lingui/react` và plugin macro (`@lingui/babel-plugin-lingui-macro` hoặc `@lingui/swc-plugin`). Macro vẫn chạy, và các package Lingui cung cấp kiểu TypeScript.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Intlayer đọc các catalog Lingui như nguồn dữ liệu chuẩn. Với cấu trúc mặc định của Lingui (`src/locales/{locale}/messages.po`), hãy trỏ plugin `syncPO` tới chúng:
 
@@ -157,7 +178,7 @@ plugins: [
 > Hãy dùng id thông điệp tường minh (`t({ id: "hero.title", message: "Welcome" })` hoặc `<Trans id="hero.title">`). Các id được sinh từ văn bản nguồn sẽ không được tra trong catalog.
 
 </Step>
-<Step number={3} title="Thay plugin Vite của Lingui">
+<Step number={4} title="Thay plugin Vite của Lingui">
 
 Thay `@lingui/vite-plugin` bằng `@intlayer/lingui/plugin`. Binding vẫn là `lingui()`: plugin chạy build Intlayer và tạo alias `@lingui/core` và `@lingui/react` sang `@intlayer/lingui`, không cần thay đổi file nguồn.
 
@@ -203,12 +224,12 @@ Việc đổi locale vẫn thông qua `i18n.activate(locale)`, cập nhật mọ
 ## Di chuyển hoàn toàn
 
 <Steps>
-<Step number={4} title="Bỏ việc tải catalog lúc runtime" isOptional={true}>
+<Step number={5} title="Bỏ việc tải catalog lúc runtime" isOptional={true}>
 
 Thông điệp giờ đến từ các từ điển Intlayer được biên dịch lúc build. Các lời gọi `i18n.load()` / `i18n.loadAndActivate()` chỉ đóng vai trò fallback và hiển thị cảnh báo khi phát triển. Hãy thay chúng bằng `i18n.activate(locale)` và bỏ bước `lingui compile`. Giữ `lingui extract` để thu thập id thông điệp mới.
 
 </Step>
-<Step number={5} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
+<Step number={6} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
 
 Plugin Vite đã xử lý alias. Để thể hiện dependency một cách tường minh:
 
@@ -220,7 +241,7 @@ Plugin Vite đã xử lý alias. Để thể hiện dependency một cách tư�
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
+<Step number={7} title="Chuyển nội dung sang file .content.ts" isOptional={true}>
 
 Các component mới có thể dùng nội dung Intlayer gốc, song song với các lời gọi Lingui hiện có:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="Bật dịch bằng AI" isOptional={true}>
+<Step number={8} title="Bật dịch bằng AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Angular 22 i18n - আপনার অ্যাপ অনুবাদের সম্পূর্ণ গাইড"
 description: "আর i18next নয়। 2026 সালে Angular 22 অ্যাপ কে বহুভাষিক (i18n) করার গাইড। AI এজেন্ট দিয়ে অনুবাদ করুন এবং বান্ডেল সাইজ, SEO ও পারফরম্যান্স অপ্টিমাইজ করুন।"
@@ -81,9 +81,9 @@ Intlayer এর মাধ্যমে আপনি যা করতে পার
 
 GitHub এ [অ্যাপ্লিকেশন টেমপ্লেট](https://github.com/aymericzip/intlayer-angular-22-template) দেখুন।
 
-### ধাপ ১: ডিপেন্ডেন্সি ইন্সটল করুন
+### ধাপ ১: `intlayer init` দিয়ে দ্রুত সেটআপ
 
-npm ব্যবহার করে প্রয়োজনীয় প্যাকেজ ইন্সটল করুন:
+আপনার প্রজেক্টের রুটে `init` কমান্ডটি চালান:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -101,9 +101,26 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ফ্ল্যাগটি ঐচ্ছিক। আপনি যদি একজন AI এজেন্ট হন তবে `intlayer-cli init` ব্যবহার করুন।
+এটি আপনার ফ্রেমওয়ার্ক এবং প্যাকেজ ম্যানেজার শনাক্ত করে, তারপর:
 
-> এই কমান্ডটি আপনার এনভায়রনমেন্ট সনাক্ত করবে এবং প্রয়োজনীয় প্যাকেজগুলি ইনস্টল করবে। উদাহরণস্বরূপ:
+- আপনার stack-এর জন্য Intlayer প্যাকেজগুলো ইনস্টল করে
+- `intlayer.config.ts` কনফিগারেশন ফাইল তৈরি করে
+- Intlayer-এর টাইপগুলো `tsconfig.json`-এ এবং `.intlayer` ফোল্ডারটি `.gitignore`-এ যোগ করে
+- আপনার প্রজেক্ট ESLint, oxlint বা Prettier ব্যবহার করলে Intlayer-এর lint ও Prettier প্লাগইন রেজিস্টার করে
+
+`--interactive` দিলে এটি আরও জানতে চায় আপনার URL-এ লোকাল কীভাবে দেখাবে এবং আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং CMS।
+
+> AI এজেন্ট এবং CI job প্রশ্নের উত্তর দিতে পারে না: `--interactive` ছাড়া `npx intlayer init` চালান।
+
+যা আগে থেকেই সেট আপ করা আছে, কমান্ডটি তা এড়িয়ে যায়, তাই এটি আবার চালানো নিরাপদ। সব অপশন ও সাব-কমান্ডের জন্য [`init` কমান্ডের রেফারেন্স](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/init.md) দেখুন।
+
+- [`init` কমান্ডের রেফারেন্স](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/init.md)
+
+আপনি `init` চালিয়ে থাকলে ধাপ ২ এবং ৩ সম্পন্ন হয়েছে: তৈরি হওয়া ফাইলগুলো দেখে নিন এবং `intlayer.config.ts`-এ আপনার লোকালগুলো যোগ করুন, তারপর ধাপ ৪-এ যান।
+
+### ধাপ ২: Intlayer প্যাকেজ ইনস্টল করুন
+
+আপনার প্যাকেজ ম্যানেজার দিয়ে প্যাকেজগুলো ইনস্টল করুন:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
@@ -135,7 +152,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
 - **@angular-builders/custom-esbuild**
   Angular CLI এর esbuild কনফিগারেশন কাস্টমাইজ করার জন্য প্রয়োজন।
 
-### ধাপ ২: আপনার প্রজেক্টের কনফিগারেশন
+### ধাপ ৩: আপনার প্রজেক্টের কনফিগারেশন
 
 আপনার অ্যাপ্লিকেশনের ভাষা কনফিগার করার জন্য একটি কনফিগারেশন ফাইল তৈরি করুন:
 
@@ -161,7 +178,7 @@ export default config;
 
 - [কনফিগারেশন ডকুমেন্টেশন](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/configuration.md)
 
-### ধাপ ৩: আপনার Angular কনফিগারেশনে Intlayer একত্রিত করুন
+### ধাপ ৪: আপনার Angular কনফিগারেশনে Intlayer একত্রিত করুন
 
 Intlayer কে Angular CLI এর সাথে একত্রিত করতে আপনাকে একটি কাস্টম বিল্ডার ব্যবহার করতে হবে। এই গাইডটি ধরে নেয় যে আপনি Vite/esbuild ব্যবহার করছেন (Angular 22 প্রজেক্টের জন্য ডিফল্ট)।
 
@@ -223,7 +240,7 @@ export default [intlayerEsbuildPlugin()];
 >
 > তারপর `angular.json`-এ `"./esbuild.plugins.ts"`-এর পরিবর্তে `"./esbuild.plugins.mjs"` নির্দেশ করুন।
 
-### ধাপ ৪: আপনার কন্টেন্ট ডিক্লেয়ার করুন
+### ধাপ ৫: আপনার কন্টেন্ট ডিক্লেয়ার করুন
 
 অনুবাদ জমা করার জন্য আপনার কন্টেন্ট ডিক্লেরেশন তৈরি ও পরিচালনা করুন:
 
@@ -275,7 +292,7 @@ export default appContent;
 
 - [কন্টেন্ট ডিক্লেরেশন ডকুমেন্টেশন](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/dictionary/content_file.md)
 
-### ধাপ ৫: আপনার কোডে Intlayer ব্যবহার করুন
+### ধাপ ৬: আপনার কোডে Intlayer ব্যবহার করুন
 
 আপনার পুরো Angular অ্যাপ্লিকেশন জুড়ে Intlayer এর আন্তর্জাতিকীকরণ বৈশিষ্ট্যগুলো ব্যবহার করতে হলে অ্যাপ্লিকেশনের কনফিগারেশনে Intlayer প্রোভাইড করতে হবে।
 
@@ -323,7 +340,7 @@ export class AppComponent {
 
 Intlayer কন্টেন্ট একটি `Signal` হিসেবে ফেরত পাঠানো হয়, তাই আপনি সিগন্যাল কল করে মানগুলোতে অ্যাক্সেস করতে পারেন: `content().title`।
 
-### (ঐচ্ছিক) ধাপ ৬: আপনার কন্টেন্টের ভাষা পরিবর্তন করুন
+### (ঐচ্ছিক) ধাপ ৭: আপনার কন্টেন্টের ভাষা পরিবর্তন করুন
 
 আপনার কন্টেন্টের ভাষা পরিবর্তন করতে আপনি `useLocale` ফাংশন থেকে পাওয়া `setLocale` ফাংশনটি ব্যবহার করতে পারেন। এটি আপনাকে অ্যাপ্লিকেশনের লোকেল সেট করতে এবং সেই অনুযায়ী কন্টেন্ট আপডেট করতে দেয়।
 

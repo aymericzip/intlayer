@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "ngx-translate'den Intlayer'a geçiş"
 description: "Bir Angular uygulamasını adım adım ngx-translate'den Intlayer'a taşıyın. translate pipe'ı, translate direktifi ve TranslateService @intlayer/ngx-translate compat adapter'ı ile çalışmaya devam eder."
@@ -69,7 +69,9 @@ Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düz
 ## Hızlı geçiş
 
 <Steps>
-<Step number={1} title="Bağımlılıkları kurun">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
+
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` flag'i isteğe bağlıdır. Bir yapay zeka ajanıysanız `intlayer-cli init` kullanın.
+Komut `@ngx-translate/core` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-Komut ortamınızı algılar ve gerekli package'ları kurar, örneğin:
+- Intlayer'ı, `@intlayer/ngx-translate` adaptörünü ve `syncJSON` plugin'ini yükler
+- `@ngx-translate/core` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
+- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
+
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2. ve 3. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 4. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > `@ngx-translate/core` kurulu kalsın: TypeScript tiplerini sağlar. `@ngx-translate/http-loader` kaldırılabilir.
 
 </Step>
-<Step number={2} title="Intlayer'ı yapılandırın">
+<Step number={3} title="Intlayer'ı yapılandırın">
 
 `syncJSON` plugin'ini mevcut çeviri dosyalarınıza yönlendirin. Namespace başına bir dosya ile (`src/i18n/en/home.json`), her dosya bir sözlük olur:
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/assets/i18n/en.json`) ve iç içe anahtarlar kullanıyorsanız bunun yerine `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` kullanın: her üst düzey anahtar bir sözlük olur.
 
 </Step>
-<Step number={3} title="esbuild plugin'ini ekleyin">
+<Step number={4} title="esbuild plugin'ini ekleyin">
 
 Angular CLI, esbuild plugin'lerini `@angular-builders/custom-esbuild` aracılığıyla kabul eder. Bir plugin dosyası oluşturun:
 
@@ -177,7 +197,7 @@ Plugin, Intlayer build'ini çalıştırır ve `@ngx-translate/core`'u `@intlayer
 > Vite (Analog) ile mi build ediyorsunuz? Bunun yerine `@intlayer/ngx-translate/plugin` içindeki `ngxTranslateVitePlugin()` kullanın.
 
 </Step>
-<Step number={4} title="HTTP loader'ı kaldırın">
+<Step number={5} title="HTTP loader'ı kaldırın">
 
 `provideTranslateService()` kalsın, ancak `loader` seçeneğini kaldırın: mesajlar Intlayer sözlüklerinden gelir.
 
@@ -229,7 +249,7 @@ export class App {
 ## Tam geçiş
 
 <Steps>
-<Step number={5} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
+<Step number={6} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>
 
 esbuild plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getirmek için:
 
@@ -240,7 +260,7 @@ esbuild plugin'i alias'ları zaten yönetir. Bağımlılığı açık hale getir
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
+<Step number={7} title="İçeriği .content.ts dosyalarına taşıyın" isOptional={true}>
 
 Yeni bileşenler, mevcut ngx-translate çağrılarının yanında yerel Intlayer içeriğini kullanabilir. `app.config.ts` içinde `provideTranslateService()` yanına `angular-intlayer` içindeki `provideIntlayer()` öğesini kaydedin, ardından:
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
+<Step number={8} title="Yapay zeka destekli çeviriyi etkinleştirin" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

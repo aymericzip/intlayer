@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "react-intl（FormatJS）から Intlayer への移行"
 description: "React アプリを react-intl から Intlayer へ段階的に移行します。compat adapter @intlayer/react-intl により、useIntl、FormattedMessage、すべての Formatted* コンポーネントはそのまま動作します。"
@@ -71,7 +71,9 @@ Intlayer はセルフホスト可能な **[ビジュアルエディター](https
 ## クイック移行
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
+
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグは任意です。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`react-intl` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-このコマンドは環境を検出し、必要な package をインストールします。例:
+- Intlayer、`@intlayer/react-intl` アダプタ、`syncJSON` プラグインをインストールする
+- `react-intl` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `vite.config.ts` に `reactIntlVitePlugin` を追加する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 > `react-intl` はインストールしたままにしてください。TypeScript の型を提供します。
 
 </Step>
-<Step number={2} title="Intlayer の設定">
+<Step number={3} title="Intlayer の設定">
 
 `syncJSON` プラグインを既存のメッセージファイルに向けます。react-intl のカタログは、ドット区切りの id を持つフラットなマップです。
 
@@ -150,7 +171,7 @@ export default config;
 > 各 id の最初のセグメント（`home`）が Intlayer の辞書になるため、各ページは使用する辞書だけを読み込みます。Intlayer が翻訳を書き戻すときも、ファイルはフラットな形のまま保たれます。
 
 </Step>
-<Step number={3} title="Vite プラグインを追加する">
+<Step number={4} title="Vite プラグインを追加する">
 
 `reactIntlVitePlugin()` は Intlayer のビルドを実行し、`react-intl` を `@intlayer/react-intl` にエイリアスするため、ソースファイルの変更は不要です。
 
@@ -164,10 +185,10 @@ export default defineConfig({
 });
 ```
 
-> 別のバンドラーを使っていますか？ import を `@intlayer/react-intl` にリネームし（ステップ 5 を参照）、バンドラー用の Intlayer プラグインを使ってください。たとえば Next.js なら `next-intlayer` の `withIntlayer` です。
+> 別のバンドラーを使っていますか？ import を `@intlayer/react-intl` にリネームし（ステップ 6 を参照）、バンドラー用の Intlayer プラグインを使ってください。たとえば Next.js なら `next-intlayer` の `withIntlayer` です。
 
 </Step>
-<Step number={4} title="IntlProvider にメッセージを渡さない">
+<Step number={5} title="IntlProvider にメッセージを渡さない">
 
 `IntlProvider` は引き続き動作しますが、メッセージは Intlayer が読み込むようになりました。`messages` prop とカタログの import を削除してください。
 
@@ -207,7 +228,7 @@ export const Home = () => {
 ## 完全移行
 
 <Steps>
-<Step number={5} title="import の明示的なリネーム（任意）" isOptional={true}>
+<Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>
 
 エイリアスはすでに Vite プラグインが処理しています。依存関係を明示したい場合:
 
@@ -220,7 +241,7 @@ export const Home = () => {
 | `import { createIntl } from 'react-intl'`       | `import { createIntl } from '@intlayer/react-intl'`       |
 
 </Step>
-<Step number={6} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
+<Step number={7} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
 
 新しいコンポーネントでは、既存の react-intl の呼び出しと並行してネイティブの Intlayer コンテンツを使えます。
 
@@ -248,7 +269,7 @@ export const Home = () => {
 ```
 
 </Step>
-<Step number={7} title="AI による翻訳を有効にする" isOptional={true}>
+<Step number={8} title="AI による翻訳を有効にする" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

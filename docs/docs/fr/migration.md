@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrer vers Intlayer depuis i18next, next-intl, react-intl, Lingui, vue-i18n et plus"
 description: "Migrez une application existante vers Intlayer sans réécrire vos appels de traduction. Les compat adapters conservent l'API de i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n et ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Description de ce que configure `intlayer init`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Vous obtenez des clés typées, un chargement des dictionnaires par page, la tra
 
 ## Démarrage rapide
 
-Quelle que soit votre bibliothèque, la première étape est la même. `intlayer init` détecte votre bibliothèque i18n actuelle et installe l'adapter correspondant :
+Quelle que soit votre bibliothèque, la première étape est la même. `intlayer init` détecte votre bibliothèque i18n actuelle, installe l'adapter et le plugin de synchronisation correspondants, crée `intlayer.config.ts` pointant vers vos fichiers de messages existants et ajoute le plugin de l'adapter à la configuration de votre bundler. Vos composants, routes et providers restent tels quels :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Suivez ensuite le guide de migration de votre bibliothèque ci-dessus.
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+Suivez ensuite le guide de migration de votre bibliothèque ci-dessus pour vérifier le résultat. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
 
 ## Vous partez de zéro ?
 

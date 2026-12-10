@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-20
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Vanilla JS i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
 description: "اب i18next کی ضرورت نہیں۔ 2026 میں Vite + Vanilla JS ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
@@ -74,9 +74,9 @@ Intlayer کے ساتھ، آپ:
 ## Vite اور Vanilla JS ایپلی کیشن میں Intlayer ترتیب دینے کے لیے مرحلہ وار گائیڈ
 
 <Steps>
-<Step number={1} title="انحصار انسٹال کریں">
+<Step number={1} title="`intlayer init` کے ساتھ فوری سیٹ اپ">
 
-npm کا استعمال کرتے ہوئے ضروری پیکجز انسٹال کریں:
+اپنے پروجیکٹ کے روٹ میں `init` کمانڈ چلائیں:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -94,9 +94,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` فلیگ اختیاری ہے۔ اگر آپ AI ایجنٹ ہیں تو `intlayer-cli init` استعمال کریں۔
+یہ آپ کے فریم ورک اور پیکیج مینیجر کو پہچانتی ہے، پھر:
 
-> یہ کمانڈ آپ کے ماحول کا پتہ لگائے گی اور مطلوبہ پیکیجز انسٹال کرے گی۔ مثال کے طور پر:
+- آپ کے stack کے لیے Intlayer پیکجز انسٹال کرتی ہے
+- `intlayer.config.ts` کنفیگریشن فائل بناتی ہے
+- Intlayer کی ٹائپس کو `tsconfig.json` میں اور `.intlayer` کو `.gitignore` میں شامل کرتی ہے
+- `vite.config.ts` میں `intlayer()` پلگ ان شامل کرتی ہے
+- اگر آپ کا پروجیکٹ ESLint، oxlint یا Prettier استعمال کرتا ہے تو Intlayer کے lint اور Prettier پلگ انز رجسٹر کرتی ہے
+
+`--interactive` کے ساتھ، یہ یہ بھی پوچھتی ہے کہ locale آپ کے URLs میں کیسے ظاہر ہو اور آپ اپنا مواد کیسے declare کرتے ہیں، پھر آپ کو اختیاری ٹولز شامل کرنے دیتی ہے: AI ترجمہ، GitHub Actions workflows، ایجنٹ skills، MCP سرور، VS Code ایکسٹینشن اور CMS۔
+
+> AI ایجنٹس اور CI jobs سوالات کا جواب نہیں دے سکتے: `npx intlayer init` کو `--interactive` کے بغیر چلائیں۔
+
+یہ کمانڈ پہلے سے سیٹ چیزوں کو چھوڑ دیتی ہے، اس لیے اسے دوبارہ چلانا محفوظ ہے۔ تمام آپشنز اور سب کمانڈز کے لیے [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md) دیکھیں۔
+
+- [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md)
+
+اگر آپ نے `init` چلائی ہے تو مرحلہ 2 سے 4 تک مکمل ہو چکے ہیں: بنائی گئی فائلیں چیک کریں اور `intlayer.config.ts` میں اپنے locales شامل کریں، پھر مرحلہ 5 پر جائیں۔
+
+</Step>
+<Step number={2} title="Intlayer پیکجز انسٹال کریں">
+
+اپنے پیکیج مینیجر سے پیکجز انسٹال کریں:
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -128,7 +147,7 @@ bun add vite-intlayer --dev
   Intlayer کو [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) کے ساتھ مربوط کرنے کے لیے Vite پلگ ان، نیز صارف کے ترجیحی لوکل کا پتہ لگانے، کوکیز کو منظم کرنے اور URL ری ڈائرکشن کو سنبھالنے کے لیے مڈل ویئر شامل ہے۔
 
 </Step>
-<Step number={2} title="اپنے پروجیکٹ کی ترتیب">
+<Step number={3} title="اپنے پروجیکٹ کی ترتیب">
 
 اپنی ایپلی کیشن کی زبانیں ترتیب دینے کے لیے ایک کنفیگریشن فائل بنائیں:
 
@@ -155,7 +174,7 @@ export default config;
 - [کنفیگریشن دستاویزی معلومات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/configuration.md)
 
 </Step>
-<Step number={3} title="اپنی Vite کنفیگریشن میں Intlayer شامل کریں">
+<Step number={4} title="اپنی Vite کنفیگریشن میں Intlayer شامل کریں">
 
 اپنی کنفیگریشن میں intlayer پلگ ان شامل کریں۔
 
@@ -178,7 +197,7 @@ export default defineConfig({
 > `intlayer()` Vite پلگ ان Intlayer کو Vite کے ساتھ مربوط کرنے کے لیے استعمال ہوتا ہے۔ یہ مواد کے اعلان کی فائلوں کی تیاری کو یقینی بناتا ہے اور ترقیاتی موڈ میں ان پر نظر رکھتا ہے۔ یہ Vite ایپلی کیشن کے اندر Intlayer کے ماحولیاتی متغیرات کی تعریف کرتا ہے۔ مزید برآں، یہ کارکردگی کو بہتر بنانے کے لیے عرفی نام (aliases) فراہم کرتا ہے۔
 
 </Step>
-<Step number={4} title="اپنے انٹری پوائنٹ میں Intlayer بوٹسٹریپ کریں">
+<Step number={5} title="اپنے انٹری پوائنٹ میں Intlayer بوٹسٹریپ کریں">
 
 کسی بھی مواد کو رینڈر کرنے سے **پہلے** `installIntlayer()` کو کال کریں تاکہ عالمی لوکل سنگلٹن تیار ہو جائے۔
 
@@ -204,7 +223,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="اپنے مواد کا اعلان کریں">
+<Step number={6} title="اپنے مواد کا اعلان کریں">
 
 ترجموں کو محفوظ کرنے کے لیے اپنے مواد کے اعلانات بنائیں اور ان کا انتظام کریں:
 
@@ -285,7 +304,7 @@ export default appContent;
 - [مواد کے اعلان کی دستاویزی معلومات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="اپنے JavaScript میں Intlayer کا استعمال کریں">
+<Step number={7} title="اپنے JavaScript میں Intlayer کا استعمال کریں">
 
 `vanilla-intlayer` لائبریری `react-intlayer` کے سرفیس API کی عکاسی کرتی ہے: `useIntlayer(key, locale?)` براہ راست ترجمہ شدہ مواد واپس کرتا ہے۔ لوکل کی تبدیلیوں کو سبسکرائب کرنے کے لیے نتیجے پر `.onChange()` کو جوڑیں - جو کہ React ری رینڈر کا واضح متبادل ہے۔
 
@@ -322,7 +341,7 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```
 
 </Step>
-<Step number={7} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
+<Step number={8} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
 
 اپنے مواد کی زبان تبدیل کرنے کے لیے، `useLocale` کے فراہم کردہ `setLocale` فنکشن کا استعمال کریں۔
 
@@ -358,7 +377,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="مارک ڈاؤن اور HTML مواد رینڈر کریں" isOptional={true}>
+<Step number={9} title="مارک ڈاؤن اور HTML مواد رینڈر کریں" isOptional={true}>
 
 Intlayer `md()` اور `html()` مواد کے اعلانات کی حمایت کرتا ہے۔ Vanilla JS میں، کمپائل شدہ آؤٹ پٹ خام HTML کے طور پر `innerHTML` کے ذریعے داخل کیا جاتا ہے۔
 
@@ -418,7 +437,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="اپنی ایپلی کیشن میں مقامی راؤٹنگ (Localized Routing) شامل کریں" isOptional={true}>
+<Step number={10} title="اپنی ایپلی کیشن میں مقامی راؤٹنگ (Localized Routing) شامل کریں" isOptional={true}>
 
 ہر زبان کے لیے منفرد راستے بنانے کے لیے (SEO کے لیے مفید)، آپ سرور سائیڈ لوکل کی شناخت کے لیے اپنی Vite کنفیگریشن میں `intlayerProxy` استعمال کر سکتے ہیں۔
 
@@ -442,7 +461,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="لوکل کی تبدیلی پر URL تبدیل کریں" isOptional={true}>
+<Step number={11} title="لوکل کی تبدیلی پر URL تبدیل کریں" isOptional={true}>
 
 لوکل کی تبدیلی پر براؤزر URL کو اپ ڈیٹ کرنے کے لیے، Intlayer انسٹال کرنے کے بعد `useRewriteURL()` کو کال کریں:
 
@@ -457,7 +476,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="HTML لینگویج اور ڈائریکشن ایٹریبیوٹس تبدیل کریں" isOptional={true}>
+<Step number={12} title="HTML لینگویج اور ڈائریکشن ایٹریبیوٹس تبدیل کریں" isOptional={true}>
 
 رسائی (Accessibility) اور SEO کے لیے `<html>` ٹیگ کے `lang` اور `dir` ایٹریبیوٹس کو موجودہ لوکل کے مطابق اپ ڈیٹ کریں۔
 
@@ -476,7 +495,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="ہر لوکل کے لیے لغات لیزی لوڈ (Lazy-load) کریں" isOptional={true}>
+<Step number={13} title="ہر لوکل کے لیے لغات لیزی لوڈ (Lazy-load) کریں" isOptional={true}>
 
 بڑی ایپس کے لیے آپ ہر لوکل کی لغت کو اس کے اپنے ٹکڑے (chunk) میں تقسیم کرنا چاہیں گے۔ Vite کے متحرک `import()` کے ساتھ `useDictionaryDynamic` استعمال کریں:
 
@@ -500,7 +519,7 @@ const unsubscribe = useDictionaryDynamic(
 > ہر لوکل کا بنڈل صرف اس وقت حاصل کیا جاتا ہے جب وہ لوکل فعال ہو جائے اور نتیجہ کیش کر دیا جاتا ہے - اسی لوکل پر بعد کی تبدیلیاں فوری ہوتی ہیں۔
 
 </Step>
-<Step number={13} title="اپنے اجزاء سے مواد نکالیں" isOptional={true}>
+<Step number={14} title="اپنے اجزاء سے مواد نکالیں" isOptional={true}>
 
 اگر آپ کے پاس پہلے سے موجود کوڈ بیس ہے، تو ہزاروں فائلوں کو تبدیل کرنا وقت طلب ہو سکتا ہے۔
 

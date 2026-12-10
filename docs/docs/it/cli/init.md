@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-13
+updatedAt: 2026-12-09
 priority: 5
 title: "intlayer init: configurare Intlayer nel progetto"
-description: "Esegui intlayer init per aggiungere Intlayer a un progetto esistente: rileva il framework, installa i pacchetti e scrive la configurazione."
+description: "Esegui intlayer init per aggiungere Intlayer a un progetto esistente: rileva il tuo framework o la tua libreria i18n attuale, installa i pacchetti, scrive la configurazione e collega il tuo bundler."
 keywords:
   - Inizializza
   - CLI
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Documentati la configurazione dei framework, il rilevamento delle librerie i18n, le domande interattive e init repository"
   - version: 9.8.1
     date: 2026-11-13
     changes: "init registra anche i plugin di lint / Prettier; aggiunto init ai; i file .content vengono ignorati nelle route TanStack"
@@ -39,79 +42,135 @@ author: aymericzip
 npx intlayer init
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
 ```
 
-```bash packageManager="pnpm"
-pnpm intlayer init
+```bash packageManager="yarn"
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun x intlayer init
+bunx intlayer init
 ```
 
-Il comando `init` installa i pacchetti Intlayer e configura il tuo framework (file di configurazione, TypeScript, plugin del bundler, middleware/proxy, provider). È il modo consigliato per iniziare con Intlayer.
+`intlayer init` aggiunge Intlayer a un progetto esistente. Rileva il tuo framework, il tuo package manager e la libreria i18n che usi già, poi installa i pacchetti e scrive la configurazione per te. Al termine, segui la guida del tuo framework per dichiarare i tuoi contenuti.
 
-Tutto il resto (workflow di CI, skill IA, server MCP, strumenti dell'editor, regole di lint, CMS, infrastruttura) è facoltativo: sceglilo dalla checklist di `--interactive` oppure esegui il relativo sottocomando (vedi sotto).
+Tutto il resto (traduzione con IA, workflow di CI, skill per agenti, server MCP, strumenti per l'editor, CMS, infrastruttura) è opzionale: sceglilo dalla [checklist di `--interactive`](#modalita-interattiva) oppure esegui il suo [sottocomando dedicato](#configurare-un-passo-alla-volta).
 
-## Alias:
+## Indice
 
-- `npx intlayer init`
+<TOC/>
 
-## Argomenti:
+## Cosa fa
 
-- `--project-root [projectRoot]` - Opzionale. Specifica la directory principale del progetto. Se non fornita, il comando cercherà la radice del progetto a partire dalla directory di lavoro corrente.
-- `--no-gitignore` - Opzionale. Salta l'aggiornamento automatico del file `.gitignore`. Se questo flag è impostato, `.intlayer` non verrà aggiunto a `.gitignore`.
-- `--no-framework-setup` - Opzionale. Installa solo i pacchetti, senza modificare i file del progetto.
-- `--no-eslint` - Opzionale. Non attiva le regole di lint di Intlayer.
-- `--no-prettier` - Opzionale. Non aggiunge il plugin Prettier di Intlayer.
-- `--routing <routing>` - Opzionale. Routing delle lingue: `prefix-no-default` (predefinito), `prefix-all`, `no-prefix`, `search-params` o `none`.
-- `--content <layout>` - Opzionale. Come viene dichiarato il contenuto:
-  - `multilingual` - `{fileName}.content.{ts,json}` accanto al componente, tutte le lingue in un unico file (imposta `compiler.output`).
-  - `per-locale` - `{fileName}.{locale}.content.{ts,json}` accanto al componente (imposta `compiler.output` e `dictionary.locale`).
-  - `centralized` - un catalogo `/locales/{locale}.{json,po}` per lingua (aggiunge il plugin `syncJSON` / `syncPO`).
-  - `namespaces` - cataloghi `/locales/{locale}/{namespace}.{json,po}` (aggiunge il plugin `syncJSON` / `syncPO`).
-- `--content-format <format>` - Opzionale, con `--content`. `ts` o `json` per `multilingual` / `per-locale`, `json` o `po` per `centralized` / `namespaces`. Predefinito il primo.
-- `--message-format <format>` - Opzionale, con `--content centralized` o `namespaces` in JSON. Sintassi dei messaggi dei cataloghi: `icu` (predefinito), `i18next`, `vue-i18n` o `intlayer`.
-- `-i, --interactive` - Opzionale. Scegli i passaggi da una checklist (pacchetti, CI, skill, MCP, VS Code, LSP, lint, CMS, infrastruttura, …) invece dell'insieme predefinito. Richiede un terminale: senza (agente IA, CI), il comando fallisce ed elenca i sottocomandi da eseguire al suo posto.
-- `--no-github-actions` - Opzionale. Con `--interactive`, non crea mai i workflow di GitHub Actions, anche se selezionati.
+Eseguito dalla root del progetto, `intlayer init`:
 
-## Cosa fa:
+1. **Installa i pacchetti** per il tuo stack (ad es. `intlayer`, `react-intlayer`, `vite-intlayer`) e aggiorna i pacchetti Intlayer obsoleti.
+2. **Crea il file di configurazione**: `intlayer.config.ts`, oppure `intlayer.config.mjs` in un progetto JavaScript. Un file di configurazione esistente non viene mai sovrascritto.
+3. **Configura TypeScript**: aggiunge i tipi di Intlayer (`.intlayer/**/*.ts`) a ogni `tsconfig.json`.
+4. **Aggiorna `.gitignore`**: aggiunge la cartella generata `.intlayer` (saltalo con `--no-gitignore`).
+5. **Collega il tuo framework**, vedi la [tabella qui sotto](#configurazione-del-framework).
+6. **Registra i plugin di lint e formattazione**: se il progetto usa ESLint o oxlint, oppure formatta con Prettier, installa `eslint-plugin-intlayer` / `prettier-plugin-intlayer` e li aggiunge alla tua configurazione. Se non può modificare una configurazione in sicurezza, mostra lo snippet da incollare.
 
-Il comando `init` esegue le seguenti attività di configurazione:
+La configurazione generata dichiara solo l'inglese. Aggiungi le tue locale in `internationalization.locales`, vedi il [riferimento della configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
-1. **Valida la struttura del progetto** - Si assicura che tu sia in una directory di progetto valida con un file `package.json`.
-2. **Installa i pacchetti** - Installa i pacchetti Intlayer mancanti per il tuo stack (ad es. `react-intlayer`, `vite-intlayer`) e aggiorna quelli obsoleti.
-3. **Aggiorna `.gitignore`** - Aggiunge `.intlayer` al tuo file `.gitignore` per escludere i file generati dal controllo di versione (può essere saltato con `--no-gitignore`).
-4. **Configura TypeScript** - Aggiorna tutti i file `tsconfig.json` per includere le definizioni dei tipi Intlayer (`.intlayer/**/*.ts`).
-5. **Crea il file di configurazione** - Genera un `intlayer.config.ts` (per progetti TypeScript) o `intlayer.config.mjs` (per progetti JavaScript) con le impostazioni predefinite.
-6. **Aggiorna la configurazione del bundler / framework** - Aggiunge il plugin Intlayer alla configurazione di Vite, Next.js, Nuxt, Astro, …, e crea middleware/proxy e provider quando il framework lo supporta. Su TanStack Start / Router, imposta `routeFileIgnorePattern` in modo che i file `.content` in `routes/` non vengano trattati come route.
-7. **Plugin di lint e formattazione** - Se il progetto usa ESLint / oxlint o Prettier, installa `eslint-plugin-intlayer` / `prettier-plugin-intlayer` e li registra nella config flat di ESLint, in `.oxlintrc.json` e nella config di Prettier. Una config che non può essere modificata in sicurezza riceve invece lo snippet da incollare.
+### Configurazione del framework
 
-## Configurare un passaggio alla volta
+| Framework                                                                     | Cosa modifica `init`                                                                                                                                                                         |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js App Router                                                            | Avvolge `next.config.ts` con `withIntlayer()`, crea `proxy.ts` (`middleware.ts` prima di Next.js 16), sposta le tue pagine in `app/[locale]` e avvolge il layout root con `IntlayerProvider` |
+| Next.js Pages Router                                                          | Avvolge `next.config.ts` con `withIntlayer()`                                                                                                                                                |
+| TanStack Start (React)                                                        | Aggiunge `intlayer()` a `vite.config.ts`, ignora i file `.content` in `routes/`, sposta le tue route in `{-$locale}` e avvolge il documento root con `IntlayerProvider`                      |
+| App Vite (React, Vue, Svelte, Solid, Preact, Lit, React Router, SvelteKit, …) | Aggiunge il plugin `intlayer()` a `vite.config.ts` e, con TanStack Router, ignora i file `.content` in `routes/`                                                                             |
+| Nuxt                                                                          | Aggiunge il modulo `nuxt-intlayer` a `nuxt.config.ts`                                                                                                                                        |
+| Astro                                                                         | Aggiunge l'integrazione `intlayer()` a `astro.config.mjs`                                                                                                                                    |
+| React Native / Expo                                                           | Aggiunge il plugin Metro di Intlayer a `metro.config.js`, oppure crea il file                                                                                                                |
+| Express, Fastify, Hono, Elysia, NestJS                                        | Registra il middleware di Intlayer nel file di entry del tuo server                                                                                                                          |
 
-Ogni passaggio della checklist di `--interactive` ha il suo sottocomando. Non fanno domande quando i valori vengono passati come flag, quindi puoi eseguirli da un agente IA o da un job di CI.
+- Pagine e route vengono spostate sotto un segmento di locale solo quando la locale fa parte dell'URL ([routing](#opzioni) `prefix-no-default` o `prefix-all`).
+- Il codice che non può essere trasformato in sicurezza resta intatto: il comando mostra cosa aggiungere a mano.
+- `--no-framework-setup` installa solo i pacchetti, senza toccare i file del progetto.
 
-| Comando                                                               | Cosa configura                                                                                    |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                              | Installa i pacchetti Intlayer mancanti e aggiorna quelli obsoleti                                 |
-| `intlayer init project [--routing <routing>] [--content <layout>]`    | File di configurazione, TypeScript, plugin del bundler, middleware/proxy, provider e `.gitignore` |
-| `intlayer init github-actions`                                        | I workflow di GitHub Actions `fill` e `test`                                                      |
-| `intlayer init vscode-extension`                                      | Consiglia l'estensione Intlayer in `.vscode/extensions.json`                                      |
-| `intlayer init lsp`                                                   | Il language server di Intlayer in `.vscode/settings.json`                                         |
-| `intlayer init ai [--provider <provider>] [--model <model>]`          | Installa l'SDK del provider IA, elenca i suoi modelli e salva la chiave API in `.env`             |
-| `intlayer init eslint`                                                | Le regole di lint di Intlayer (ESLint / oxlint), se il progetto usa già un linter                 |
-| `intlayer init prettier`                                              | Il plugin Prettier di Intlayer, se il progetto formatta già con Prettier                          |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`   | La documentazione di Intlayer come skill per agenti IA                                            |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]` | Il server MCP di Intlayer                                                                         |
-| `intlayer init extension [--browser <chrome/firefox>]`                | Apre la pagina dello store dell'estensione browser di Intlayer                                    |
-| `intlayer init cms`                                                   | Accede al CMS Intlayer tramite il browser e salva le credenziali in `.env`                        |
-| `intlayer init infra --mode <desktop/docker/compose>`                 | L'app desktop o uno stack self-hosted                                                             |
+### Migrare da un'altra libreria i18n
+
+Se il progetto usa già una libreria i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` collega invece Intlayer dietro di essa:
+
+- installa l'adapter di compatibilità `@intlayer/*` corrispondente e il plugin `syncJSON` (o `syncPO`)
+- sposta la libreria originale nelle `devDependencies`, perché l'adapter ne prende il posto nel bundle
+- crea `intlayer.config.ts` con le locale trovate e il plugin di sincronizzazione che punta ai tuoi file di messaggi
+- aggiunge il plugin dell'adapter a `vite.config.ts`, `next.config.ts` o `nuxt.config.ts`
+- lascia intatti route, provider e layout
+
+Le tue chiamate di traduzione continuano a funzionare così come sono. Consulta la [guida alla migrazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration.md) di ogni libreria.
+
+## Modalità interattiva
+
+```bash
+npx intlayer init --interactive
+```
+
+`--interactive` (`-i`) ti permette di scegliere cosa configurare:
+
+1. **Una checklist dei passi di configurazione**, preselezionati tranne l'estensione Chrome e l'infrastruttura (lint e Prettier solo se il progetto li usa già):
+   - **Codebase**: pacchetti, configurazione del progetto, traduzione con IA, workflow GitHub Actions
+   - **DevTools**: estensione VS Code, regole di lint, plugin Prettier, estensione Chrome
+   - **Assistente di codice**: skill IA, server MCP, LSP dell'editor
+   - **CMS**: login al CMS, repository git, infrastruttura (app desktop o self-hosting)
+2. **Il routing per locale** delle app web, come con `--routing`.
+3. **Come dichiari i tuoi contenuti**, come con `--content`: l'organizzazione, il suo formato e, per i cataloghi JSON, la sintassi dei messaggi.
+
+Le domande su routing e contenuti vengono saltate quando viene rilevata una libreria i18n esistente, perché mantiene il proprio routing e i propri cataloghi.
+
+`--interactive` richiede un terminale. Senza (agente IA, job di CI), il comando fallisce ed elenca i [sottocomandi](#configurare-un-passo-alla-volta) da eseguire al suo posto.
+
+## Opzioni
+
+- `--project-root [projectRoot]`: la root del progetto. Per impostazione predefinita, la cartella più vicina con un `package.json`, a partire dalla directory di lavoro.
+- `-i, --interactive`: scegli i passi di configurazione da una checklist, vedi [Modalità interattiva](#modalita-interattiva).
+- `--routing <routing>`: come appare la locale nei tuoi URL:
+  - `prefix-no-default` (predefinito): `/about`, `/fr/about`
+  - `prefix-all`: `/en/about`, `/fr/about`
+  - `no-prefix`: `/about`, la locale arriva da un cookie o da un header
+  - `search-params`: `/about?locale=fr`
+  - `none`: nessun proxy e nessun segmento di locale, gestisci tu la locale
+- `--content <layout>`: come dichiari i tuoi contenuti:
+  - `multilingual`: `{fileName}.content.{ts,json}` accanto al componente, tutte le locale in un solo file (imposta `compiler.output`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` accanto al componente (imposta `compiler.output` e `dictionary.locale`)
+  - `centralized`: un catalogo `/locales/{locale}.{json,po}` per locale (aggiunge il plugin `syncJSON` / `syncPO`)
+  - `namespaces`: cataloghi `/locales/{locale}/{namespace}.{json,po}` (aggiunge il plugin `syncJSON` / `syncPO`)
+- `--content-format <format>`: con `--content`. `ts` o `json` per `multilingual` / `per-locale`, `json` o `po` per `centralized` / `namespaces`. Predefinito: il primo.
+- `--message-format <format>`: con `--content centralized` o `namespaces` in JSON. La sintassi dei messaggi dei cataloghi: `icu` (predefinito), `i18next`, `vue-i18n` o `intlayer`.
+- `--no-gitignore`: non aggiungere `.intlayer` a `.gitignore`.
+- `--no-framework-setup`: installa solo i pacchetti.
+- `--no-eslint`: non abilitare le regole di lint di Intlayer.
+- `--no-prettier`: non aggiungere il plugin Prettier di Intlayer.
+- `--no-github-actions`: con `--interactive`, non generare mai i workflow GitHub Actions, anche se selezionati.
+
+## Configurare un passo alla volta
+
+Ogni passo della checklist di `--interactive` ha il proprio sottocomando. Non fanno domande quando i loro valori sono passati come flag, quindi puoi eseguirli da un agente IA o da un job di CI.
+
+| Comando                                                                        | Cosa configura                                                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Installa i pacchetti Intlayer mancanti e aggiorna quelli obsoleti                                                   |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | File di configurazione, TypeScript, `.gitignore` e la [configurazione del framework](#configurazione-del-framework) |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installa l'SDK del provider IA, elenca i suoi modelli e salva la API key in `.env`                                  |
+| `intlayer init github-actions`                                                 | I workflow GitHub Actions `fill` e `test`                                                                           |
+| `intlayer init vscode-extension`                                               | Raccomanda l'estensione Intlayer in `.vscode/extensions.json`                                                       |
+| `intlayer init lsp`                                                            | Il language server di Intlayer in `.vscode/settings.json`                                                           |
+| `intlayer init eslint`                                                         | Le regole di lint di Intlayer (ESLint / oxlint), se il progetto usa già un linter                                   |
+| `intlayer init prettier`                                                       | Il plugin Prettier di Intlayer, se il progetto formatta già con Prettier                                            |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | La documentazione di Intlayer come skill per agenti IA                                                              |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Il server MCP di Intlayer                                                                                           |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Apre la pagina dello store dell'estensione browser di Intlayer                                                      |
+| `intlayer init cms`                                                            | Esegue il login al CMS di Intlayer dal tuo browser e salva le credenziali in `.env`                                 |
+| `intlayer init repository`                                                     | Collega il tuo repository git al progetto del CMS e imposta le sue impostazioni di build, dal tuo browser           |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | L'app desktop o uno stack self-hosted                                                                               |
 
 ### Da un agente IA o da un job di CI
 
-La shell di un agente IA non ha un terminale, quindi una domanda non può ricevere risposta. Usa il comando predefinito, poi i sottocomandi di cui hai bisogno:
+La shell di un agente IA non ha un terminale, quindi non può rispondere ai prompt. Usa il comando predefinito, poi i sottocomandi che ti servono:
 
 ```bash
 npx intlayer init
@@ -122,85 +181,42 @@ npx intlayer init mcp --platform Claude --transport stdio
 Senza terminale:
 
 - `init skills` installa le skill adatte al tuo stack, a meno che non sia impostato `--skills` (ad es. `--skills Usage Content React`).
-- `init skills` e `init mcp` usano la piattaforma IA rilevata (Claude Code, Cursor, VS Code, Windsurf, …), a meno che non sia impostato `--platform`, e falliscono con l'elenco delle piattaforme se non ne viene rilevata nessuna.
+- `init skills` e `init mcp` usano la piattaforma IA rilevata (Claude Code, Cursor, VS Code, Windsurf, …), a meno che non sia impostato `--platform`, e falliscono con l'elenco delle piattaforme se non ne rilevano nessuna.
 - `init mcp` usa il trasporto `stdio`, a meno che non sia impostato `--transport`.
-- `init infra` richiede `--mode`, e `init extension` mostra solo i link dello store, a meno che non sia impostato `--browser`.
+- `init infra` richiede `--mode`, e `init extension` mostra solo i link agli store, a meno che non sia impostato `--browser`.
 
 Il server MCP viene sempre configurato all'interno del progetto (per Claude Code, in `.mcp.json`).
 
-## Esempi:
+## Esempi
 
-### Inizializzazione di base:
+```bash
+# Aggiungere la locale come prefisso a ogni URL
+npx intlayer init --routing prefix-all
 
-```bash packageManager="npm"
-npx intlayer init
-```
+# Un file .content.ts per componente, con tutte le locale
+npx intlayer init --content multilingual --content-format ts
 
-```bash packageManager="yarn"
-yarn intlayer init
-```
+# Cataloghi JSON centralizzati scritti con la sintassi di i18next
+npx intlayer init --content centralized --message-format i18next
 
-```bash packageManager="pnpm"
-pnpm intlayer init
-```
+# Un pacchetto di un monorepo
+npx intlayer init --project-root ./apps/web
 
-```bash packageManager="bun"
-bun x intlayer init
-```
-
-Questo inizializzerà Intlayer nella directory corrente, rilevando automaticamente la radice del progetto.
-
-### Inizializzazione con radice del progetto personalizzata:
-
-```bash packageManager="npm"
-npx intlayer init --project-root ./mio-progetto
-```
-
-```bash packageManager="yarn"
-yarn intlayer init --project-root ./mio-progetto
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --project-root ./mio-progetto
-```
-
-```bash packageManager="bun"
-bun x intlayer init --project-root ./mio-progetto
-```
-
-Questo inizializzerà Intlayer nella directory specificata.
-
-### Inizializzazione senza aggiornare .gitignore:
-
-```bash packageManager="npm"
+# Lasciare .gitignore così com'è
 npx intlayer init --no-gitignore
 ```
 
-```bash packageManager="yarn"
-yarn intlayer init --no-gitignore
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init --no-gitignore
-```
-
-```bash packageManager="bun"
-bun x intlayer init --no-gitignore
-```
-
-Questo configurerà tutti i file di configurazione ma non modificherà il tuo `.gitignore`.
-
-### Configura l'infrastruttura (applicazione desktop o auto-hosting):
+### Configurare l'infrastruttura (app desktop o self-hosting)
 
 ```bash
 npx intlayer init infra
 ```
 
-Scarica ed esegue il programma di installazione ospitato (`https://intlayer.org/install.sh`, o `install.ps1` su Windows), che chiede come desideri eseguire Intlayer:
+Scarica ed esegue l'installer ospitato (`https://intlayer.org/install.sh`, oppure `install.ps1` su Windows), che ti chiede come vuoi eseguire Intlayer:
 
-- **Applicazione desktop** - installa la dashboard nativa sul tuo computer, connessa a Intlayer Cloud.
-- **Docker all-in-one** - dashboard + API + MongoDB + Redis + MinIO in un unico contenitore.
-- **Docker Compose** - un contenitore per servizio, per un auto-hosting scalabile.
+- **App desktop**: installa la dashboard nativa sulla tua macchina, collegata a Intlayer Cloud.
+- **Docker all-in-one**: dashboard + API + MongoDB + Redis + MinIO in un solo container.
+- **Docker Compose**: un container per servizio, per un self-hosting scalabile.
 
 Salta il menu con `--mode`:
 
@@ -208,26 +224,29 @@ Salta il menu con `--mode`:
 npx intlayer init infra --mode compose
 ```
 
-Lo stesso passaggio è offerto da `npx intlayer init --interactive`. Consulta il [riferimento `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/infra.md) per le impostazioni del programma di installazione e la [guida all'auto-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) per informazioni sulla configurazione di ciascuna modalità.
+Consulta il [riferimento di `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/infra.md) per le impostazioni dell'installer, e la [guida al self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) per sapere cosa configura ogni modalità.
 
-- [riferimento `init infra`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/infra.md)
-- [guida all'auto-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md)
+## Esempio di output
 
-## Esempio di output:
+In un progetto Vite + React:
 
 ```bash
 npx intlayer init
 Checking Intlayer configuration...
+Installing missing Intlayer dependencies...
+✓ Installed: intlayer, react-intlayer, vite-intlayer
 ✓ Added .intlayer to .gitignore
 ✓ Updated tsconfig.json to include intlayer types
 ✓ Created intlayer.config.ts
-✓ Injected import into vite.config.ts
+✓ Updated vite.config.ts to include Intlayer plugin
 ✓ Intlayer init setup complete.
+Next → Follow the instructions in the documentation to complete the setup:
+https://intlayer.org/doc/environment/vite-and-react
 ```
 
-## Note:
+## Note
 
-- Il comando è idempotente: puoi eseguirlo più volte in sicurezza. Salterà i passaggi già configurati.
-- Se esiste già un file di configurazione, non verrà sovrascritto.
-- I file di configurazione TypeScript senza un array `include` (ad esempio, configurazioni in stile soluzione con riferimenti) vengono saltati.
-- Il comando terminerà con un errore se non viene trovato alcun `package.json` nella radice del progetto.
+- Il comando è idempotente: puoi rieseguirlo senza rischi, salta ciò che è già configurato.
+- Un file di configurazione esistente non viene mai sovrascritto.
+- I file `tsconfig.json` senza array `include` (configurazioni di tipo solution con references) vengono saltati.
+- Il comando termina con un errore se nella root del progetto non viene trovato alcun `package.json`.

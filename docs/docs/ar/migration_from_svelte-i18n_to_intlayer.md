@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "الترحيل من svelte-i18n إلى Intlayer"
 description: "رحّل تطبيق Svelte أو SvelteKit من svelte-i18n إلى Intlayer خطوة بخطوة. تستمر مخازن $_ و$date و$number في العمل مع compat adapter ‏@intlayer/svelte-i18n."
@@ -70,7 +70,9 @@ author: aymericzip
 ## الترحيل السريع
 
 <Steps>
-<Step number={1} title="تثبيت الاعتماديات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
+
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -88,9 +90,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> الخيار `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر `svelte-i18n` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-يكتشف الأمر بيئتك ويثبّت الحزم المطلوبة، على سبيل المثال:
+- يثبّت Intlayer والمحول `@intlayer/svelte-i18n` وإضافة `syncJSON`
+- ينقل `svelte-i18n` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- يضيف `svelteI18nVitePlugin` إلى `vite.config.ts`
+- لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
+
+مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
@@ -111,7 +132,7 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 > أبقِ `svelte-i18n` مثبّتًا: فهو يوفر أنواع TypeScript.
 
 </Step>
-<Step number={2} title="إعداد Intlayer">
+<Step number={3} title="إعداد Intlayer">
 
 وجّه إضافة `syncJSON` إلى ملفات الرسائل الحالية. مع ملف واحد لكل namespace ‏(`src/locales/en/home.json`)، يصبح كل ملف قاموسًا:
 
@@ -140,7 +161,7 @@ export default config;
 > يُحلّ `$_('home.title')` إلى الحقل `title` من القاموس `home`. إذا كنت تستخدم ملفًا واحدًا لكل locale ‏(`src/locales/en.json`) مع namespaces متداخلة، فاستخدم بدلًا من ذلك `source: ({ locale }) => \`./src/locales/${locale}.json\``: يصبح كل مفتاح من المستوى الأعلى قاموسًا.
 
 </Step>
-<Step number={3} title="إضافة إضافة Vite">
+<Step number={4} title="إضافة إضافة Vite">
 
 تشغّل `svelteI18nVitePlugin()` بناء Intlayer وتنشئ اسمًا مستعارًا من `svelte-i18n` إلى `@intlayer/svelte-i18n`، دون أي تغيير في ملفات المصدر.
 
@@ -157,7 +178,7 @@ export default defineConfig({
 > في SvelteKit، أضف `svelteI18nVitePlugin()` بعد `sveltekit()` في مصفوفة `plugins` نفسها.
 
 </Step>
-<Step number={4} title="تبسيط إعداد i18n">
+<Step number={5} title="تبسيط إعداد i18n">
 
 أبقِ `init()`، لكن أزل `register()` و`addMessages()`: تأتي الرسائل من قواميس Intlayer.
 
@@ -191,7 +212,7 @@ init({
 ## الترحيل الكامل
 
 <Steps>
-<Step number={5} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
+<Step number={6} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
 
 تتولى إضافة Vite الأسماء المستعارة بالفعل. لجعل الاعتمادية صريحة:
 
@@ -203,7 +224,7 @@ init({
 | `import { date, number } from 'svelte-i18n'` | `import { date, number } from '@intlayer/svelte-i18n'` |
 
 </Step>
-<Step number={6} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
+<Step number={7} title="نقل المحتوى إلى ملفات .content.ts" isOptional={true}>
 
 يمكن للمكوّنات الجديدة استخدام محتوى Intlayer الأصلي جنبًا إلى جنب مع استدعاءات svelte-i18n الحالية:
 
@@ -231,7 +252,7 @@ export default homeContent;
 ```
 
 </Step>
-<Step number={7} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
+<Step number={8} title="تفعيل الترجمة بالذكاء الاصطناعي" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n: 완벽한 번역 가이드"
 description: "Expo와 React Native에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 기기 로케일 감지, 언어 전환기, Metro 번들링."
@@ -119,11 +119,9 @@ AI 제공업체 비용으로 원하는 LLM을 사용하여 CI/CD 파이프라인
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-react-native-template)을 참조하세요.
-
-React Native 프로젝트에서 다음 패키지들을 설치하세요:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `metro.config.js`에 Intlayer Metro 플러그인을 추가하며, 파일이 없으면 생성합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   로케일을 얻고 전환하기 위해 사용할 컨텍스트 프로바이더와 React 훅, React Native 폴리필, 그리고 Intlayer를 React Native 번들러와 통합하기 위한 Metro 플러그인을 제공하는 React Native 통합입니다. `react-intlayer`의 모든 것을 재내보내므로 React Native 앱에서는 이 단일 패키지만 필요합니다.
 
 </Step>
-<Step number={2} title="Intlayer 구성 생성">
+<Step number={3} title="Intlayer 구성 생성">
 
 ### 아키텍처
 
@@ -228,7 +245,7 @@ export default config;
 - 자세한 내용은 [Intlayer 구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 </Step>
-<Step number={3} title="Metro 플러그인 추가">
+<Step number={4} title="Metro 플러그인 추가">
 
 Metro는 React Native의 번들러입니다. `react-native init` 명령으로 생성된 React Native 프로젝트의 기본 번들러입니다. Intlayer를 Metro와 함께 사용하려면 `metro.config.js` 파일에 플러그인을 추가해야 합니다:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > 참고: `configMetroIntlayerSync`는 서버 시작 시 intlayer 사전 빌드를 허용하지 않습니다.
 
 </Step>
-<Step number={4} title="Intlayer 프로바이더 추가">
+<Step number={5} title="Intlayer 프로바이더 추가">
 
 애플리케이션 전체에서 사용자 언어를 동기화하려면 루트 컴포넌트를 `react-native-intlayer`의 `IntlayerProvider` 컴포넌트로 감싸야 합니다.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="콘텐츠 선언하기">
+<Step number={6} title="콘텐츠 선언하기">
 
 프로젝트 내 어디에서나(일반적으로 `src/` 내) **콘텐츠 선언** 파일을 생성하세요. Intlayer가 지원하는 확장자 형식을 사용할 수 있습니다:
 
@@ -352,7 +369,7 @@ export default homeScreenContent;
 - [Intlayer 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="컴포넌트에서 Intlayer 사용하기">
+<Step number={7} title="컴포넌트에서 Intlayer 사용하기">
 
 자식 컴포넌트에서 `useIntlayer` 훅을 사용하여 지역화된 콘텐츠를 가져오세요.
 
@@ -407,7 +424,7 @@ export default HomeScreen;
 - [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 
 </Step>
-<Step number={7} title="앱 로케일 변경하기" isOptional={true}>
+<Step number={8} title="앱 로케일 변경하기" isOptional={true}>
 
 컴포넌트 내에서 로케일을 전환하려면 `useLocale` 훅의 `setLocale` 메서드를 사용할 수 있습니다:
 
@@ -610,7 +627,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Intlayer는 Expo 및 Metro 번들러와 호환되나요?">
 
-네. 3단계에서 Metro 플러그인을 추가하면 `.content.ts` 파일을 컴파일하고 저장할 때마다 타입을 다시 생성하므로 소스 코드의 다른 변경 사항과 마찬가지로 Fast Refresh가 콘텐츠 수정을 즉시 반영합니다. Expo Go와 개발 빌드 모두에서 완벽하게 작동합니다.
+네. 4단계에서 Metro 플러그인을 추가하면 `.content.ts` 파일을 컴파일하고 저장할 때마다 타입을 다시 생성하므로 소스 코드의 다른 변경 사항과 마찬가지로 Fast Refresh가 콘텐츠 수정을 즉시 반영합니다. Expo Go와 개발 빌드 모두에서 완벽하게 작동합니다.
 
 </Question>
 <Question title="기기 언어는 어떻게 감지하나요?">
@@ -620,7 +637,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="런타임에 앱 언어를 어떻게 변경하나요?">
 
-7단계에서 다룹니다. `useLocale`은 활성 로케일, 선언된 로케일 및 setter를 노출하며, 콘텐츠를 읽는 컴포넌트가 즉시 다시 렌더링되므로 앱을 다시 시작할 필요 없이 언어가 전환됩니다.
+8단계에서 다룹니다. `useLocale`은 활성 로케일, 선언된 로케일 및 setter를 노출하며, 콘텐츠를 읽는 컴포넌트가 즉시 다시 렌더링되므로 앱을 다시 시작할 필요 없이 언어가 전환됩니다.
 
 </Question>
 <Question title="아랍어나 히브리어와 같은 RTL(우에서 좌로 쓰는) 언어는 어떻게 지원하나요?">

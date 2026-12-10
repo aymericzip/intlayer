@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Solid Start i18n - Complete guide to translate your app"
 description: "Set up Intlayer in SolidStart: server-rendered locale routing, reactive translated content, hreflang and a multilingual sitemap."
@@ -126,9 +126,9 @@ More than just an i18n solution, Intlayer provides an **self-hosted [visual edit
 ## Step-by-Step Guide to Set Up Intlayer in a SolidStart Application
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -146,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` plugin to `vite.config.ts`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -183,7 +202,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` is a server-side concern here, not only a build-time one: it supplies the request handler that SolidStart's Nitro server runs. Keeping it in `dependencies` is the safe default. You can move it to `devDependencies` only if you deploy the built `.output` directory, into which Nitro inlines the handler.
 
 </Step>
-<Step number={2} title="Configuration of your project">
+<Step number={3} title="Configuration of your project">
 
 Create a config file to configure the languages of your application:
 
@@ -221,7 +240,7 @@ With `prefix-no-default`, the default locale is served from unprefixed URLs:
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer in Your Vite Configuration">
+<Step number={4} title="Integrate Intlayer in Your Vite Configuration">
 
 Add the Intlayer plugin to your configuration:
 
@@ -248,7 +267,7 @@ SolidStart runs on [Nitro](https://nitro.build), and `intlayer()` registers its 
 - the locale cookie is written back on the response.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -323,7 +342,7 @@ export default homeContent;
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Add localized routing">
+<Step number={6} title="Add localized routing">
 
 The goal of this step is to give each language its own URL, which is what search engines index.
 
@@ -366,7 +385,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > Prefer `[locale]` (required) over `[[locale]]` if you use the `'prefix-all'` routing mode, and drop the segment entirely for `'no-prefix'` or `'search-params'`.
 
 </Step>
-<Step number={6} title="Provide the locale to your application">
+<Step number={7} title="Provide the locale to your application">
 
 The URL is the single source of truth for the locale: the middleware has already redirected the request to its localized path, so reading the path in the root layout keeps the server render and the client hydration in agreement, and makes every client-side navigation update the locale for free.
 
@@ -416,7 +435,7 @@ export default function App() {
 > `IntlayerProvider` reacts to its `locale` prop, so passing the accessor call `locale()` inside JSX is enough, Solid compiles it to a getter, and the whole tree re-renders in the new language when the URL changes.
 
 </Step>
-<Step number={7} title="Set the HTML lang and dir attributes on the server">
+<Step number={8} title="Set the HTML lang and dir attributes on the server">
 
 The `<html>` element is rendered by `entry-server.tsx`, outside the `Router`. Read the locale from the request URL instead:
 
@@ -461,7 +480,7 @@ Crawlers now receive the right language on the first byte:
 ```
 
 </Step>
-<Step number={8} title="Utilize Intlayer in Your Pages">
+<Step number={9} title="Utilize Intlayer in Your Pages">
 
 Access your content dictionaries throughout your application:
 
@@ -544,7 +563,7 @@ export default function Counter() {
 `plural()` selects the category through `Intl.PluralRules` for the active locale, so languages with more than two plural forms work without any extra code.
 
 </Step>
-<Step number={9} title="Create a Localized Link Component">
+<Step number={10} title="Create a Localized Link Component">
 
 Create a custom `Link` component that automatically prefixes internal URLs with the current language:
 
@@ -588,7 +607,7 @@ export const Nav: Component = () => {
 Writing `href="/about"` once now produces `/about`, `/fr/about` or `/es/about` depending on the active locale, no manual prefixing anywhere in your pages.
 
 </Step>
-<Step number={10} title="Create a Locale Switcher Component">
+<Step number={11} title="Create a Locale Switcher Component">
 
 Render the switcher as **real anchors** rather than a `<select>`: each language of the current page becomes a crawlable link that can be opened in a new tab, which a JavaScript-only control cannot offer.
 
@@ -661,7 +680,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="Emit canonical and hreflang links" isOptional={true}>
+<Step number={12} title="Emit canonical and hreflang links" isOptional={true}>
 
 `hreflang` annotations tell search engines that `/about`, `/fr/about` and `/es/about` are the same page in different languages. `getMultilingualUrls` derives them from the canonical (locale-free) path, following your routing mode, so nothing is hard-coded:
 
@@ -730,7 +749,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="Manage not found pages" isOptional={true}>
+<Step number={13} title="Manage not found pages" isOptional={true}>
 
 A splat route at the root of `src/routes` catches every path the locale segment did not match, including invalid locale prefixes rejected by `matchFilters`. Because the locale still comes from the URL through the root layout, the 404 page is displayed in the visitor's language:
 
@@ -761,7 +780,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | `404` in French (`Page introuvable`)   |
 
 </Step>
-<Step number={13} title="Generate a multilingual sitemap" isOptional={true}>
+<Step number={14} title="Generate a multilingual sitemap" isOptional={true}>
 
 Intlayer's sitemap generator expands every path into one entry per locale and wires the `xhtml:link` alternates between them, so the route only has to list the canonical, locale-free paths.
 
@@ -831,7 +850,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="Retrieve the locale in your server functions" isOptional={true}>
+<Step number={15} title="Retrieve the locale in your server functions" isOptional={true}>
 
 You may want to access the current locale from inside a server function or an API route.
 
@@ -874,7 +893,7 @@ export default function Page() {
 > Do not rely on `getLocale` alone here: the locale cookie is only written once a visitor actively switches language, so a first visit to `/fr/...` would resolve to the default locale.
 
 </Step>
-<Step number={15} title="Extract the content of your components" isOptional={true}>
+<Step number={16} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -941,7 +960,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> Move the generated content files of your pages out of `src/routes` afterwards, for the reason explained in step 5.
+> Move the generated content files of your pages out of `src/routes` afterwards, for the reason explained in step 6.
 
  </Tab>
  <Tab value='Babel compiler'>
@@ -997,7 +1016,7 @@ bun run build # Or bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Configure TypeScript">
+<Step number={17} title="Configure TypeScript">
 
 Intlayer uses module augmentation to get the benefits of TypeScript and make your codebase stronger.
 
@@ -1048,7 +1067,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                    | `404` in French                       |
 | `GET /sitemap.xml`                       | `200`, multilingual XML sitemap       |
 
-The rows that render a page behave identically under `vite dev`. The three redirect rows only apply to a built server unless you register the handler as a middleware yourself. See step 3.
+The rows that render a page behave identically under `vite dev`. The three redirect rows only apply to a built server unless you register the handler as a middleware yourself. See step 4.
 
 > Run the dev server on Node (`vite dev`) rather than on Bun (`bun --bun vite dev`): SolidStart's SSR currently fails under the Bun runtime with `Expected a Response object, but received 'NodeResponse'`. This is unrelated to Intlayer, it reproduces on the plain template, and only affects the dev server, not `vite build`.
 
@@ -1147,7 +1166,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 15 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 16 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -1171,7 +1190,7 @@ Five pieces, all optional:
 </Question>
 <Question title="Does Intlayer work with Solid Start server side rendering?">
 
-Yes. Step 6 provides the locale to the application on the server and step 7 sets the `lang` and `dir` attributes there, so the first HTML response already carries the right language, which is what crawlers and social preview bots read.
+Yes. Step 7 provides the locale to the application on the server and step 8 sets the `lang` and `dir` attributes there, so the first HTML response already carries the right language, which is what crawlers and social preview bots read.
 
 </Question>
 <Question title="Does changing the locale re-render my whole app?">
@@ -1181,12 +1200,12 @@ No. Content is backed by Solid signals, so switching language updates only the D
 </Question>
 <Question title="How do I add canonical and hreflang links?">
 
-Step 11 covers it. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, and step 13 feeds the same data into a multilingual sitemap so every language version of a page links to the others.
+Step 12 covers it. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, and step 14 feeds the same data into a multilingual sitemap so every language version of a page links to the others.
 
 </Question>
 <Question title="How do I handle 404 pages on localized routes?">
 
-Step 12 covers it. `validatePrefix` tells you whether the locale segment of the URL is a declared locale, so `/xx/about` returns a real 404 instead of being treated as a path and indexed as a duplicate page.
+Step 13 covers it. `validatePrefix` tells you whether the locale segment of the URL is a declared locale, so `/xx/about` returns a real 404 instead of being treated as a path and indexed as a duplicate page.
 
 </Question>
 <Question title="Do I have to put the locale in the URL?">
@@ -1198,7 +1217,7 @@ No. `routing.mode` accepts `"prefix-no-default"` (the default), `"prefix-all"`, 
 </Question>
 <Question title="How do I get the locale in a server function?">
 
-Step 14 covers it. The locale resolved for the request is available inside server functions, so data fetched there can be localized in the same pass instead of being translated again on the client.
+Step 15 covers it. The locale resolved for the request is available inside server functions, so data fetched there can be localized in the same pass instead of being translated again on the client.
 
 </Question>
 <Question title="How do I translate the app automatically with AI?">

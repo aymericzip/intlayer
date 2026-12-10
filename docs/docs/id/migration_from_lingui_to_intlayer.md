@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Migrasikan aplikasi React dari Lingui ke Intlayer langkah demi langkah. Macro Lingui, useLingui, dan <Trans> tetap berfungsi dengan compat adapter @intlayer/lingui."
@@ -71,7 +71,9 @@ Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/bl
 ## Migrasi cepat
 
 <Steps>
-<Step number={1} title="Instal dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
+
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi Lingui dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-Perintah ini mendeteksi lingkungan Anda dan menginstal package yang dibutuhkan, misalnya:
+- menginstal Intlayer, adapter `@intlayer/lingui`, dan plugin `syncPO` (atau `syncJSON`)
+- memindahkan Lingui ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncPO` (atau `syncJSON`) yang mengarah ke file pesan Anda yang sudah ada
+- mengarahkan import plugin Vite dari Lingui ke `@intlayer/lingui/plugin`
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan untuk menyelesaikan migrasi cepat.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > Biarkan `@lingui/core`, `@lingui/react`, dan plugin macro Anda (`@lingui/babel-plugin-lingui-macro` atau `@lingui/swc-plugin`) tetap terinstal. Macro tetap berjalan, dan package Lingui menyediakan tipe TypeScript.
 
 </Step>
-<Step number={2} title="Konfigurasi Intlayer">
+<Step number={3} title="Konfigurasi Intlayer">
 
 Intlayer membaca katalog Lingui Anda sebagai sumber kebenaran. Dengan struktur default Lingui (`src/locales/{locale}/messages.po`), arahkan plugin `syncPO` ke katalog tersebut:
 
@@ -157,7 +178,7 @@ plugins: [
 > Gunakan id pesan eksplisit (`t({ id: "hero.title", message: "Welcome" })` atau `<Trans id="hero.title">`). Id yang dihasilkan dari teks sumber tidak dicocokkan dengan katalog.
 
 </Step>
-<Step number={3} title="Ganti plugin Vite Lingui">
+<Step number={4} title="Ganti plugin Vite Lingui">
 
 Ganti `@lingui/vite-plugin` dengan `@intlayer/lingui/plugin`. Binding-nya tetap `lingui()`: plugin ini menjalankan build Intlayer dan membuat alias `@lingui/core` serta `@lingui/react` ke `@intlayer/lingui`, tanpa perubahan pada file sumber.
 
@@ -203,12 +224,12 @@ Pergantian locale tetap melalui `i18n.activate(locale)`, yang memperbarui setiap
 ## Migrasi penuh
 
 <Steps>
-<Step number={4} title="Hapus pemuatan katalog saat runtime" isOptional={true}>
+<Step number={5} title="Hapus pemuatan katalog saat runtime" isOptional={true}>
 
 Pesan kini berasal dari kamus Intlayer yang dikompilasi saat build. Pemanggilan `i18n.load()` / `i18n.loadAndActivate()` hanya berfungsi sebagai fallback dan menampilkan peringatan di mode development. Ganti dengan `i18n.activate(locale)` dan hapus langkah `lingui compile`. Pertahankan `lingui extract` untuk mengumpulkan id pesan baru.
 
 </Step>
-<Step number={5} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
+<Step number={6} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
 
 Plugin Vite sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
 
@@ -220,7 +241,7 @@ Plugin Vite sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="Pindahkan konten ke file .content.ts" isOptional={true}>
+<Step number={7} title="Pindahkan konten ke file .content.ts" isOptional={true}>
 
 Komponen baru dapat menggunakan konten Intlayer native, berdampingan dengan pemanggilan Lingui yang sudah ada:
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
+<Step number={8} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

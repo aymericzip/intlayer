@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "从 next-i18next 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-i18next 迁移到 Intlayer，先使用 @intlayer/next-i18next 适配器，确保不破坏现有代码。"
@@ -97,9 +97,9 @@ Intlayer 不仅仅是一个 i18n 解决方案，它还提供**自托管[可视�
 以下步骤是让现有 Next.js Pages Router 应用在 Intlayer 上运行所需的最少要求,无需对页面和组件进行任何代码更改。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-安装 Intlayer 核心包和兼容适配器:
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -117,9 +117,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理,请使用 `intlayer-cli init`。
+它会检测 `next-i18next`，并在其背后接入 Intlayer，无需修改你的组件：
 
-> 此命令将检测您的环境并安装所需的包。例如:
+- 安装 Intlayer、`@intlayer/next-i18next`、`@intlayer/react-i18next` 和 `@intlayer/i18next` 适配器以及 `syncJSON` 插件
+- 将 `next-i18next` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 用适配器插件包裹 `next.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 核心包和兼容适配器:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -140,7 +159,7 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 > 在迁移期间,您可以安全地保留 `next-i18next`、`react-i18next` 和 `i18next` 的安装,尽管在别名后您将删除它们。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 `intlayer init` 命令创建一个启动器 `intlayer.config.ts`。更新它以匹配您现有的语言环境,并将 `syncJSON` 插件指向您的 `next-i18next` 消息文件(通常在 `public/locales` 内):
 
@@ -174,7 +193,7 @@ export default config;
 > **`source`** 将语言环境和命名空间(`key`)映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 监听器监视哪个文件夹以获取更改。`format: 'i18next'` 选项确保正确解析 `next-i18next` 的占位符。
 
 </Step>
-<Step number={3} title="更新 Next.js 配置">
+<Step number={4} title="更新 Next.js 配置">
 
 使用来自 `@intlayer/next-i18next/plugin` 的 `createNextI18nPlugin` 包装现有的 `next.config.ts`(或 `.js`)。此包装器组合 `withIntlayer` **并且** 注入 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 别名,因此您现有的 `import { useTranslation } from 'next-i18next'` 调用在构建时透明地重定向。不需要更改源文件。
 
@@ -196,7 +215,7 @@ export default withIntlayer(nextConfig);
 
 > **您不再需要 `next-i18next.config.js`。** Intlayer 在**构建时**编译所有字典,无缝处理语言环境检测、路由和字典加载。
 >
-> 倾向于使用来自 `next-intlayer/server` 的简单 `withIntlayer`? 它编译您的字典但**不**添加 `next-i18next` / `react-i18next` / `i18next` 别名，您随后需要手动将导入重命名为 `@intlayer/*`(请参阅第 4 步)。
+> 倾向于使用来自 `next-intlayer/server` 的简单 `withIntlayer`? 它编译您的字典但**不**添加 `next-i18next` / `react-i18next` / `i18next` 别名，您随后需要手动将导入重命名为 `@intlayer/*`(请参阅第 5 步)。
 
 </Step>
 
@@ -222,7 +241,7 @@ export default withIntlayer(nextConfig);
 下面的步骤是可选的，可以逐步完成。它们解锁完整的 Intlayer 功能集：可视化编辑器、CMS、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
-<Step number={4} title="显式导入重命名（可选）" isOptional={true}>
+<Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
 Intlayer 插件已经在 bundler 级别处理别名。如果您更希望在源文件中明确依赖关系，可以手动重命名导入：
 
@@ -236,7 +255,7 @@ Intlayer 插件已经在 bundler 级别处理别名。如果您更希望在源�
 这些是**即插即用的无缝替代方案**，无需更改调用签名、参数或返回类型。
 
 </Step>
-<Step number={5} title="启用 AI 驱动的翻译自动化" isOptional={true}>
+<Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
 
 一旦 Intlayer 连接好，使用其 CLI 自动填充缺失的翻译：
 

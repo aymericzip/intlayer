@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -26,6 +26,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "תיקון ההנחיה להגדרת הקומפיילר עם `intlayer init --interactive`"
   - version: 9.9.7
     date: 2026-12-02
     changes: "חילוץ `description` כברירת מחדל, הוספת `extractAttributes`, `extractComponentProps` ו-`cache`, תיעוד מחרוזות ברמת המודול לאחר החלפת שפה"
@@ -89,7 +92,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## שימוש
 
-> הדרך המהירה ביותר לחבר את המהדר היא ההגדרה האינטראקטיבית: הרץ `npx intlayer init --interactive` ובחר ב-**Compiler**. ב-Next.js וב-Vite הוא מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר.
+> הדרך המהירה ביותר לחבר את הקומפיילר היא `npx intlayer init --interactive`: כשהיא שואלת איך אתם מצהירים על התוכן, בחרו מבנה עם קובצי `.content` (רב-לשוני או לפי locale) והיא תגדיר עבורכם את `compiler.output`. ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md). ב-Next.js וב-Vite, הקומפיילר מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר.
 
 <Tabs>
  <Tab value='vite'>

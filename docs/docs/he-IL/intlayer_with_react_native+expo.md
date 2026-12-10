@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 9
 title: "Expo + React Native i18n: מדריך תרגום מלא"
 description: "הגדירו את Intlayer ב-Expo ו-React Native: תוכן בעל טיפוסיות מלאה לכל רכיב, זיהוי שפת המכשיר, בורר שפות ואריזת Metro."
@@ -119,11 +119,9 @@ Intlayer מותאם לפעולה מושלמת עם React Native ו-Expo על י�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-ראו [תבנית אפליקציה](https://github.com/aymericzip/intlayer-react-native-template) ב-GitHub.
-
-מתוך פרויקט ה-React Native שלכם, התקינו את החבילות הבאות:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את פלאגין ה-Metro של Intlayer ל-`metro.config.js`, ויוצרת את הקובץ במידת הצורך
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   אינטגרציית React Native המספקת את ספקי ההקשר (context providers) וה-hooks של React שתשתמשו בהם לקבלת והחלפת שפות, את ה-polyfills של React Native, ואת תוסף Metro לשילוב Intlayer עם ה-bundler של React Native. החבילה מייצאת מחדש את כל התוכן מ-`react-intlayer`, כך שזו החבילה היחידה שתצטרכו באפליקציית React Native.
 
 </Step>
-<Step number={2} title="יצירת תצורת Intlayer">
+<Step number={3} title="יצירת תצורת Intlayer">
 
 ### ארכיטקטורה
 
@@ -228,7 +245,7 @@ export default config;
 - ראו את [תיעוד תצורת Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לפרטים נוספים.
 
 </Step>
-<Step number={3} title="הוספת תוסף Metro">
+<Step number={4} title="הוספת תוסף Metro">
 
 Metro הוא ה-bundler עבור React Native, ומהווה את ברירת המחדל בפרויקטים שנוצרו באמצעות הפקודה `react-native init`. כדי להשתמש ב-Intlayer עם Metro, עליכם להוסיף את התוסף לקובץ ה-`metro.config.js` שלכם:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > הערה: `configMetroIntlayerSync` אינה מאפשרת לבנות מילוני intlayer בעת הפעלת השרת.
 
 </Step>
-<Step number={4} title="הוספת ה-Provider של Intlayer">
+<Step number={5} title="הוספת ה-Provider של Intlayer">
 
 כדי לשמור על שפת המשתמש מסונכרנת ברחבי האפליקציה שלכם, עליכם לעטוף את רכיב השורש שלכם עם הרכיב `IntlayerProvider` מתוך `react-native-intlayer`.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="הצהרת התוכן שלכם">
+<Step number={6} title="הצהרת התוכן שלכם">
 
 צרו קובצי **הצהרת תוכן** בכל מקום בפרויקט שלכם (בדרך כלל בתוך `src/`), באמצעות כל אחד מפורמטי הסיומות ש-Intlayer תומך בהם:
 
@@ -346,7 +363,7 @@ export default homeScreenContent;
 - [תיעוד התוכן של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="שימוש ב-Intlayer ברכיבים שלכם">
+<Step number={7} title="שימוש ב-Intlayer ברכיבים שלכם">
 
 השתמשו ב-hook של `useIntlayer` ברכיבי צאצא כדי לקבל תוכן מתורגם.
 
@@ -401,7 +418,7 @@ export default HomeScreen;
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={7} title="שינוי שפת האפליקציה" isOptional={true}>
+<Step number={8} title="שינוי שפת האפליקציה" isOptional={true}>
 
 כדי להחליף שפות מתוך הרכיבים שלכם, תוכלו להשתמש במתודה `setLocale` של ה-hook ‏`useLocale`:
 
@@ -604,7 +621,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="האם Intlayer עובד עם Expo וה-bundler של Metro?">
 
-כן. שלב 3 מוסיף את תוסף Metro, אשר מקמפל את קובצי ה-`.content.ts` שלכם ומייצר מחדש את הטיפוסים בשמירה, כך ש-Fast Refresh קולט עריכות תוכן בדיוק כמו כל שינוי קוד מקור אחר. זה עובד הן ב-Expo Go והן ב-development builds.
+כן. שלב 4 מוסיף את תוסף Metro, אשר מקמפל את קובצי ה-`.content.ts` שלכם ומייצר מחדש את הטיפוסים בשמירה, כך ש-Fast Refresh קולט עריכות תוכן בדיוק כמו כל שינוי קוד מקור אחר. זה עובד הן ב-Expo Go והן ב-development builds.
 
 </Question>
 <Question title="כיצד מזהים את שפת המכשיר?">
@@ -614,7 +631,7 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="כיצד משנים את שפת האפליקציה בזמן ריצה?">
 
-שלב 7 מכסה זאת. `useLocale` חושף את השפה הפעילה, את השפות המוצהרות ופונקציית setter, והרכיבים שקוראים את התוכן מתרנדרים מחדש באופן מיידי, כך שהשפה משתנה מבלי להפעיל מחדש את האפליקציה.
+שלב 8 מכסה זאת. `useLocale` חושף את השפה הפעילה, את השפות המוצהרות ופונקציית setter, והרכיבים שקוראים את התוכן מתרנדרים מחדש באופן מיידי, כך שהשפה משתנה מבלי להפעיל מחדש את האפליקציה.
 
 </Question>
 <Question title="כיצד תומכים בשפות הנכתבות מימין לשמאל כמו ערבית או עברית?">

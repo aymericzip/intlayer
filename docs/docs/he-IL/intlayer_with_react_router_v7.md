@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 10
 title: "בינאום (i18n) ב-React Router v7 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-React Router v7: מקטעי נתיבים מותאמי שפה, loaders ורכיבים מתורגמים, hreflang ו-sitemap רב-לשוני."
@@ -147,9 +147,9 @@ Intlayer מותאמת לעבודה מושלמת עם React Router על ידי מ
 ראו את [תבנית ניתוב מבוסס הגדרות](https://github.com/aymericzip/intlayer-react-router-v7-template) או [תבנית נתיבים מבוססי מערכת קבצים](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות מנהל החבילות המועדף עליכם:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +167,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -204,7 +223,7 @@ bun add vite-intlayer --dev
   כוללת את תוסף Vite לשילוב Intlayer עם [הבאנדלר Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 <Tabs group="routing-type">
 <Tab label="ניתוב מבוסס הגדרות" value="config-based">
@@ -316,7 +335,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות ה-Vite שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות ה-Vite שלכם">
 
 הוסיפו את תוסף ה-intlayer לתצורה שלכם:
 
@@ -333,7 +352,7 @@ export default defineConfig({
 > תוסף ה-Vite בשם `intlayer()` משמש לשילוב Intlayer עם Vite. הוא דואג לבניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="הגדרת נתיבי React Router v7">
+<Step number={5} title="הגדרת נתיבי React Router v7">
 
 <Tabs group="routing-type">
 <Tab label="ניתוב מבוסס הגדרות" value="config-based">
@@ -375,7 +394,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="יצירת רכיבי פריסה (Layout Components)">
+<Step number={6} title="יצירת רכיבי פריסה (Layout Components)">
 
 הגדירו את פריסת השורש (root layout) ואת הפריסות הספציפיות לשפה:
 
@@ -430,7 +449,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="הצהרה על התוכן שלכם">
+<Step number={7} title="הצהרה על התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם לאחסון התרגומים:
 
@@ -479,7 +498,7 @@ export default pageContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="יצירת רכיבים מודעי שפה">
+<Step number={8} title="יצירת רכיבים מודעי שפה">
 
 צרו רכיב `LocalizedLink` עבור ניווט מודע לשפה:
 
@@ -541,7 +560,7 @@ export const useLocalizedNavigate = () => {
 ```
 
 </Step>
-<Step number={8} title="שימוש ב-Intlayer בדפים שלכם">
+<Step number={9} title="שימוש ב-Intlayer בדפים שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה:
 
@@ -654,7 +673,7 @@ export default function Page() {
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={9} title="יצירת רכיב בורר שפות (Locale Switcher)">
+<Step number={10} title="יצירת רכיב בורר שפות (Locale Switcher)">
 
 צרו רכיב המאפשר למשתמשים להחליף שפה:
 
@@ -783,7 +802,7 @@ export const LocaleSwitcher: FC = () => {
 - [תיעוד ה-Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="ניהול מאפייני HTML">
+<Step number={11} title="ניהול מאפייני HTML">
 
 צרו hook לניהול מאפייני lang ו-dir ב-HTML:
 
@@ -822,7 +841,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="הוספת Middleware">
+<Step number={12} title="הוספת Middleware">
 
 תוכלו גם להשתמש ב-`intlayerProxy` כדי להוסיף ניתוב צד-שרת לאפליקציה שלכם. תוסף זה יזהה אוטומטית את השפה הנוכחית על פי כתובת ה-URL ויגדיר את עוגיית השפה המתאימה. אם לא צוינה שפה, התוסף יקבע את השפה המתאימה ביותר על פי העדפות הדפדפן של המשתמש. אם לא זוהתה שפה, הוא יפנה לשפת ברירת המחדל.
 
@@ -851,7 +870,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
+<Step number={13} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -1080,7 +1099,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer תקרא את הרכיבים שלכם, תחלץ את המחרוזות המוצגות למשתמש ותכתוב קובץ `.content` לצד כל רכיב, כך שתסקרו diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מסביר זאת בפירוט.
+לא. הריצו `npx intlayer extract` ו-Intlayer תקרא את הרכיבים שלכם, תחלץ את המחרוזות המוצגות למשתמש ותכתוב קובץ `.content` לצד כל רכיב, כך שתסקרו diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מסביר זאת בפירוט.
 
 עבור תהליך אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין צורך לתחזק מפתחות ידנית כלל.
 

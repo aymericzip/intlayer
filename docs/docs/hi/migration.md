@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n और अन्य से Intlayer पर माइग्रेट करें"
 description: "ट्रांसलेशन कॉल्स को दोबारा लिखे बिना किसी मौजूदा ऐप को Intlayer पर ले जाएँ। compat adapters i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n और ngx-translate का API बनाए रखते हैं।"
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init` क्या सेट करता है, इसका विवरण"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## क्विक स्टार्ट
 
-आपकी लाइब्रेरी कोई भी हो, पहला कदम एक ही है। `intlayer init` आपकी मौजूदा i18n लाइब्रेरी पहचानता है और उससे मेल खाता adapter इंस्टॉल करता है:
+आपकी लाइब्रेरी चाहे जो भी हो, पहला कदम एक ही है। `intlayer init` आपकी मौजूदा i18n लाइब्रेरी को पहचानता है, सही adapter और sync प्लगइन इंस्टॉल करता है, आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करने वाला `intlayer.config.ts` बनाता है और आपके bundler कॉन्फ़िगरेशन में adapter प्लगइन जोड़ता है। आपके कंपोनेंट्स, routes और providers जैसे हैं वैसे ही रहते हैं:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-फिर ऊपर दी गई अपनी लाइब्रेरी की माइग्रेशन गाइड फ़ॉलो करें।
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+फिर नतीजा जाँचने के लिए ऊपर दी गई अपनी लाइब्रेरी की माइग्रेशन गाइड देखें। सभी विकल्पों के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
 ## शुरुआत से शुरू कर रहे हैं?
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "i18next から Intlayer への移行"
 description: "JavaScript や TypeScript のアプリを i18next から Intlayer へ段階的に移行。まず @intlayer/i18next アダプターで何も壊さずに始めます。"
@@ -94,9 +94,9 @@ author: aymericzip
 以下の手順は、コードを変更せずに既存の`i18next`アプリをIntlayer上で実行するために必要な最小限のステップです。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-Intlayerのコアパッケージと互換性アダプターをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`i18next` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- Intlayer、`@intlayer/i18next` アダプタ、`syncJSON` プラグインをインストールする
+- `i18next` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `vite.config.ts` に `i18nextVitePlugin` を追加する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認すれば、クイック移行は完了です。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayerのコアパッケージと互換性アダプターをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > `i18next`はインストールしたままにして構いません、互換性アダプターはこれをTypeScriptの型のための`devDependency` / `peerDependency`として使用します。
 
 </Step>
-<Step number={2} title="Intlayerの設定">
+<Step number={3} title="Intlayerの設定">
 
 `intlayer init`コマンドにより、初期の`intlayer.config.ts`ファイルが作成されます。既存のロケールに合わせて設定を更新し、`syncJSON`プラグインがメッセージファイルを指すようにします：
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`**はロケールをそのJSONファイルのパスにマッピングします。**`location`**はIntlayerウォッチャーに変更を監視するフォルダを指示します。`format: 'i18next'`オプションは、`{{name}}`のようなプレースホルダーが正しく解析されることを保証します。
 
 </Step>
-<Step number={3} title="バンドラエイリアスの更新（オプション）">
+<Step number={4} title="バンドラエイリアスの更新（オプション）">
 
 バンドラ（Vite、Webpack、esbuild）を使用している場合、モジュールエイリアスを注入して、`import ... from 'i18next'`が自動的に`@intlayer/i18next`に解決されるようにすることができます。これにより、コードベース全体のインポートを手動で変更する必要がなくなります。
 
@@ -199,7 +218,7 @@ export default defineConfig({
 以下のステップはオプションであり、段階的に行うことができます。これにより、ビジュアルエディタ、CMS、型付けされたコンテンツファイル、AIを利用した翻訳自動化など、Intlayerの全機能が解放されます。
 
 <Steps>
-<Step number={4} title="インポートの明示的な変更（オプション）" isOptional={true}>
+<Step number={5} title="インポートの明示的な変更（オプション）" isOptional={true}>
 
 ソースファイル内で依存関係を明示したい場合、またはインポートをエイリアス化するためのバンドラプラグインを使用しない場合は、手動でインポート名を変更できます：
 
@@ -212,7 +231,7 @@ export default defineConfig({
 これらは**ドロップインの置き換え**であり、呼び出しシグネチャ、引数、または戻り値の型を変更する必要はありません。
 
 </Step>
-<Step number={5} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
+<Step number={6} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
 
 Intlayerが設定されたら、CLIを使用して不足している翻訳を自動入力することができます：
 

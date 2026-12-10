@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-02
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "修正使用 `intlayer init --interactive` 设置编译器的提示"
   - version: 9.9.7
     date: 2026-12-02
     changes: "默认提取 `description`，新增 `extractAttributes`、`extractComponentProps` 和 `cache`，说明切换语言后模块级字符串的行为"
@@ -85,7 +88,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 使用方法
 
-> 接入编译器最快捷的方式是交互式设置：运行 `npx intlayer init --interactive` 并选择 **Compiler**。在 Next.js 和 Vite 中，一旦设置了 `compiler.enabled` 并配置了 `compiler.output` 路径，它就会自动激活。
+> 接入编译器最快的方式是 `npx intlayer init --interactive`：当它询问你如何声明内容时，选择使用 `.content` 文件的布局（多语言或按 locale 拆分），它就会为你设置 `compiler.output`。请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。在 Next.js 和 Vite 中，只要设置了 `compiler.enabled` 并配置了 `compiler.output` 路径，编译器就会自动启用。
 
 <Tabs>
  <Tab value='vite'>

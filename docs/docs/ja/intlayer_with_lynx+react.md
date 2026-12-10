@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 3
 title: "Lynx + React i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Lynx と React のモバイルアプリに Intlayer を導入：コンポーネント単位の型付きコンテンツ、端末ロケールの検出、言語切り替え。"
@@ -94,9 +94,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="依存関係をインストールする">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-Lynxプロジェクトから、以下のパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 4 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer lynx-intlayer
@@ -146,7 +164,7 @@ bun add intlayer react-intlayer lynx-intlayer
   IntlayerをLynxバンドラーと統合するためのプラグインを提供するLynx統合。
 
 </Step>
-<Step number={2} title="Intlayer設定を作成する">
+<Step number={3} title="Intlayer設定を作成する">
 
 プロジェクトのルート（または便利な場所）に**Intlayer設定**ファイルを作成します。以下のようになります：
 
@@ -176,7 +194,7 @@ export default config;
 - 詳細は[Intlayer設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
 
 </Step>
-<Step number={3} title="LynxバンドラーにIntlayerプラグインを追加する">
+<Step number={4} title="LynxバンドラーにIntlayerプラグインを追加する">
 
 LynxでIntlayerを使用するには、`lynx.config.ts`ファイルにプラグインを追加する必要があります：
 
@@ -193,7 +211,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Intlayerプロバイダーを追加する">
+<Step number={5} title="Intlayerプロバイダーを追加する">
 
 アプリケーション全体でユーザーの言語を同期させるには、`react-intlayer`の`IntlayerProvider`コンポーネントでルートコンポーネントをラップする必要があります。
 
@@ -220,7 +238,7 @@ if (import.meta.webpackHot) {
 ```
 
 </Step>
-<Step number={5} title="コンテンツを宣言する">
+<Step number={6} title="コンテンツを宣言する">
 
 プロジェクト内の任意の場所（通常は`src/`内）に**コンテンツ宣言**ファイルを作成します。Intlayerがサポートする任意の拡張形式を使用できます：
 
@@ -335,7 +353,7 @@ export default appContent;
 - [Intlayerのコンテンツドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="コンポーネントでIntlayerを使用する">
+<Step number={7} title="コンポーネントでIntlayerを使用する">
 
 子コンポーネントで`useIntlayer`フックを使用してローカライズされたコンテンツを取得します。
 
@@ -392,7 +410,7 @@ export const App = () => {
 > 文字列ベースのプロパティ（例: ボタンの`title`や`Text`コンポーネントの`children`）で`content.someKey`を使用する場合、**`content.someKey.value`を呼び出して実際の文字列を取得してください**。
 
 </Step>
-<Step number={7} title="アプリのロケールを変更する">
+<Step number={8} title="アプリのロケールを変更する">
 
 コンポーネント内からロケールを切り替えるには、`useLocale`フックの`setLocale`メソッドを使用します。
 

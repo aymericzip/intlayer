@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Next.js Pages Router i18n: מדריך תרגום מלא"
 description: "הגדירו את Intlayer ב-Next.js Pages Router: נתיבים מקומיים עם getStaticPaths, דפים ורכיבים מתורגמים, hreflang ו-sitemap."
@@ -128,9 +128,9 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית Next.js המשתמשת ב-Page Router
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות מנהל החבילות המועדף עליכם:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -148,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- עוטפת את `next.config.ts` ב-`withIntlayer()`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -177,7 +196,7 @@ bun add intlayer next-intlayer
   החבילה המשלבת את Intlayer עם Next.js. היא מספקת context providers ו-hooks עבור בינאום ב-Next.js. בנוסף, היא כוללת את הפלאגין של Next.js לשילוב Intlayer עם [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), כמו גם middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 צרו קובץ תצורה כדי להגדיר את השפות הנתמכות על ידי האפליקציה שלכם:
 
@@ -204,7 +223,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות Next.js">
+<Step number={4} title="שילוב Intlayer בהגדרות Next.js">
 
 ערכו את תצורת ה-Next.js שלכם כדי לשלב את Intlayer:
 
@@ -231,7 +250,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="הגדרת Middleware לזיהוי שפה">
+<Step number={5} title="הגדרת Middleware לזיהוי שפה">
 
 הגדירו middleware כדי לזהות ולטפל באופן אוטומטי בשפה המועדפת על המשתמש:
 
@@ -251,7 +270,7 @@ export const config = {
 > התאימו את הפרמטר `matcher` כך שיתאים לנתיבי האפליקציה שלכם. לפרטים נוספים, עיינו ב[תיעוד של Next.js לגבי הגדרת ה-matcher](https://nextjs.org/docs/app/building-your-application/routing/middleware).
 
 </Step>
-<Step number={5} title="הגדרת נתיבי שפה דינמיים">
+<Step number={6} title="הגדרת נתיבי שפה דינמיים">
 
 יישמו ניתוב דינמי כדי להגיש תוכן מותאם שפה על בסיס שפת המשתמש.
 
@@ -385,7 +404,7 @@ export const config = {
 > `getStaticPaths` ו-`getStaticProps` מבטיחים שהאפליקציה שלכם תבנה מראש את הדפים הנדרשים עבור כל השפות ב-Next.js Page Router. גישה זו מפחיתה את זמן החישוב בזמן ריצה ומובילה לחוויית משתמש משופרת. לפרטים נוספים, עיינו בתיעוד Next.js עבור [`getStaticPaths`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-paths) ו-[`getStaticProps`](https://nextjs.org/docs/pages/building-your-application/data-fetching/get-static-props).
 
 </Step>
-<Step number={6} title="הצהרת התוכן שלכם">
+<Step number={7} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים.
 
@@ -445,7 +464,7 @@ export default homeContent;
 - [מדריך הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="שימוש בתוכן בקוד שלכם">
+<Step number={8} title="שימוש בתוכן בקוד שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה כדי להציג תוכן מתורגם.
 
@@ -501,7 +520,7 @@ export const ComponentExample: FC = () => {
 - [תיעוד Hook ה-useIntlayer | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={8} title="בינאום המטא-דאטה שלכם" isOptional={true}>
+<Step number={9} title="בינאום המטא-דאטה שלכם" isOptional={true}>
 
 במקרה שבו ברצונכם לבצע בינאום למטא-דאטה שלכם, כגון כותרת הדף, תוכלו להשתמש בפונקציה `getStaticProps` המסופקת על ידי Next.js Page Router. בתוכה, תוכלו לשלוף את התוכן באמצעות הפונקציה `getIntlayer` כדי לתרגם את המטא-דאטה.
 
@@ -640,7 +659,7 @@ export default HomePage;
 > למידע נוסף אודות אופטימיזציית מטא-דאטה, [עיינו בתיעוד הרשמי של Next.js](https://nextjs.org/docs/pages/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={10} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלכם ב-Next.js, הדרך המומלצת היא להשתמש ברכיב `Link` כדי להפנות משתמשים לדף המקומי המתאים. רכיב `Link` מאפשר prefetching של הדף, מה שמסייע למנוע טעינה מלאה מחדש של הדף.
 
@@ -732,7 +751,7 @@ return (
 - [הפונקציה getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={10} title="יצירת רכיב Link מקומי" isOptional={true}>
+<Step number={11} title="יצירת רכיב Link מקומי" isOptional={true}>
 
 כדי להבטיח שהניווט באפליקציה שלכם יכבד את השפה הנוכחית, תוכלו ליצור רכיב `Link` מותאם אישית. רכיב זה מקדים באופן אוטומטי קישורים פנימיים עם קידומת השפה הנוכחית. לדוגמה, כאשר משתמש הדובר צרפתית לוחץ על קישור לדף "About", הוא מופנה ל-`/fr/about` במקום ל-`/about`.
 
@@ -802,7 +821,7 @@ Link.displayName = "Link";
 על ידי שילוב רכיב `Link` זה ברחבי האפליקציה שלכם, אתם שומרים על חוויית משתמש קוהרנטית ומודעת שפה, תוך הפקת תועלת משיפור ב-SEO ובשימושיות.
 
 </Step>
-<Step number={11} title="אופטימיזציה של גודל ה-Bundle" isOptional={true}>
+<Step number={12} title="אופטימיזציה של גודל ה-Bundle" isOptional={true}>
 
 בעת שימוש ב-`next-intlayer`, מילונים נכללים ב-bundle עבור כל דף כברירת מחדל. כדי למטב את גודל ה-bundle,‏ Intlayer מספק פלאגין SWC אופציונלי המחליף בתבונה קריאות `useIntlayer` באמצעות פקודות מאקרו. הדבר מבטיח שהמילונים ייכללו ב-bundles רק עבור דפים שבאמת משתמשים בהם.
 
@@ -973,17 +992,17 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="האם אפשרות ה-i18n המובנית של Next.js עדיין עובדת עם Pages Router?">
 
-כן, וזהו ההבדל העיקרי מה-App Router, שבו היא אינה חלה. היא מעניקה לכם קידומות שפה וזיהוי של `Accept-Language`, אך ללא שום שכבת הודעות, כך שהיא פותרת ניתוב ומשאירה את התרגום לספרייה. תוכלו להמשיך להשתמש בה, או לאפשר ל-Intlayer לנהל גם את הניתוב דרך `routing.mode` וה-middleware בשלב 4.
+כן, וזהו ההבדל העיקרי מה-App Router, שבו היא אינה חלה. היא מעניקה לכם קידומות שפה וזיהוי של `Accept-Language`, אך ללא שום שכבת הודעות, כך שהיא פותרת ניתוב ומשאירה את התרגום לספרייה. תוכלו להמשיך להשתמש בה, או לאפשר ל-Intlayer לנהל גם את הניתוב דרך `routing.mode` וה-middleware בשלב 5.
 
 </Question>
 <Question title="כיצד אוכל להוסיף תגיות hreflang ומטא-דאטה מותאם לשפות עבור SEO?">
 
-שלב 8 מכסה זאת. בנו את החלופות (alternates) עם `getMultilingualUrls`, כולל רשומת `x-default`, והוציאו אותן מתוך `next/head` בכל דף כך שמנועי חיפוש יגישו את גרסת השפה הנכונה.
+שלב 9 מכסה זאת. בנו את החלופות (alternates) עם `getMultilingualUrls`, כולל רשומת `x-default`, והוציאו אותן מתוך `next/head` בכל דף כך שמנועי חיפוש יגישו את גרסת השפה הנכונה.
 
 </Question>
 <Question title="כיצד אוכל לבנות רכיב Link מקומי?">
 
-שלב 10 מדגים זאת. הרכיב עוטף את ה-`Link` של Next.js ומעביר את ה-href דרך `getLocalizedUrl`, כך שקישור פנימי שנכתב כ-`/about` הופך ל-`/fr/about` עבור מבקר צרפתי מבלי שתצטרכו לחזור על השפה בכל מקום קריאה.
+שלב 11 מדגים זאת. הרכיב עוטף את ה-`Link` של Next.js ומעביר את ה-href דרך `getLocalizedUrl`, כך שקישור פנימי שנכתב כ-`/about` הופך ל-`/fr/about` עבור מבקר צרפתי מבלי שתצטרכו לחזור על השפה בכל מקום קריאה.
 
 </Question>
 <Question title="כיצד אוכל לתרגם את האפליקציה באופן אוטומטי באמצעות AI?">

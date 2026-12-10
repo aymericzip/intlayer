@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-06-25
+updatedAt: 2026-12-09
 priority: 9
 title: "i18n Expo + React Native: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong Expo và React Native: nội dung có kiểu theo component, nhận diện ngôn ngữ thiết bị, bộ chuyển ngôn ngữ và bundling bằng Metro."
@@ -119,11 +119,9 @@ Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải n�
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Cài đặt phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Xem [Mẫu ứng dụng](https://github.com/aymericzip/intlayer-react-native-template) trên GitHub.
-
-Từ dự án React Native của bạn, hãy cài đặt các gói sau:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là AI agent.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ tự động phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- thêm plugin Metro của Intlayer vào `metro.config.js`, tạo tệp này nếu cần
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +187,7 @@ bun add intlayer react-native-intlayer
   Tích hợp React Native cung cấp các context provider và React hook mà bạn sẽ dùng để lấy và chuyển đổi ngôn ngữ, các polyfill cho React Native, và plugin Metro để tích hợp Intlayer với bundler của React Native. Nó tái xuất tất cả mọi thứ từ `react-intlayer`, vì vậy bạn chỉ cần gói duy nhất này trong một ứng dụng React Native.
 
 </Step>
-<Step number={2} title="Tạo cấu hình Intlayer">
+<Step number={3} title="Tạo cấu hình Intlayer">
 
 ### Kiến trúc
 
@@ -228,7 +245,7 @@ Trong cấu hình này, bạn có thể:
 - Xem thêm tại [tài liệu cấu hình Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 </Step>
-<Step number={3} title="Thêm plugin Metro">
+<Step number={4} title="Thêm plugin Metro">
 
 Metro là một trình đóng gói (bundler) cho React Native. Đây là trình đóng gói mặc định cho các dự án React Native được tạo bằng lệnh `react-native init`. Để sử dụng Intlayer với Metro, bạn cần thêm plugin vào file `metro.config.js` của bạn:
 
@@ -247,7 +264,7 @@ module.exports = (async () => {
 > Lưu ý: `configMetroIntlayerSync` không cho phép xây dựng các từ điển intlayer khi khởi động server
 
 </Step>
-<Step number={4} title="Thêm Intlayer provider">
+<Step number={5} title="Thêm Intlayer provider">
 
 Để giữ đồng bộ ngôn ngữ người dùng trên toàn bộ ứng dụng của bạn, bạn cần bao bọc component gốc của bạn với component `IntlayerProvider` từ `react-native-intlayer`.
 
@@ -277,7 +294,7 @@ export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Khai báo Nội dung của Bạn">
+<Step number={6} title="Khai báo Nội dung của Bạn">
 
 Tạo các tệp **khai báo nội dung** ở bất kỳ đâu trong dự án của bạn (thường là trong thư mục `src/`), sử dụng bất kỳ định dạng phần mở rộng nào mà Intlayer hỗ trợ:
 
@@ -352,7 +369,7 @@ export default homeScreenContent;
 - [tài liệu nội dung của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Sử dụng Intlayer trong các Component của bạn">
+<Step number={7} title="Sử dụng Intlayer trong các Component của bạn">
 
 Sử dụng hook `useIntlayer` trong các component con để lấy nội dung đã được bản địa hóa.
 
@@ -407,7 +424,7 @@ export default HomeScreen;
 - [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
 </Step>
-<Step number={7} title="Thay đổi Ngôn ngữ Ứng dụng" isOptional={true}>
+<Step number={8} title="Thay đổi Ngôn ngữ Ứng dụng" isOptional={true}>
 
 Để chuyển đổi ngôn ngữ từ bên trong các component của bạn, bạn có thể sử dụng phương thức `setLocale` của hook `useLocale`:
 
@@ -610,7 +627,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Intlayer có hoạt động với Expo và bundler Metro không?">
 
-Có. Bước 3 thêm plugin Metro; khi lưu, các kiểu dữ liệu được cập nhật ngay lập tức để hỗ trợ Fast Refresh.
+Có. Bước 4 thêm plugin Metro; khi lưu, các kiểu dữ liệu được cập nhật ngay lập tức để hỗ trợ Fast Refresh.
 
 </Question>
 <Question title="Làm cách nào để phát hiện ngôn ngữ của thiết bị?">
@@ -620,7 +637,7 @@ Có. Bước 3 thêm plugin Metro; khi lưu, các kiểu dữ liệu được c�
 </Question>
 <Question title="Làm cách nào để thay đổi ngôn ngữ ứng dụng tại runtime?">
 
-Bước 7 giải thích điều này. Hook `useLocale` cung cấp locale hoạt động, danh sách ngôn ngữ và setter; các component re-render mà không cần khởi động lại ứng dụng.
+Bước 8 giải thích điều này. Hook `useLocale` cung cấp locale hoạt động, danh sách ngôn ngữ và setter; các component re-render mà không cần khởi động lại ứng dụng.
 
 </Question>
 <Question title="Làm cách nào để hỗ trợ các ngôn ngữ viết từ phải sang trái như tiếng Ả Rập hoặc tiếng Do Thái?">

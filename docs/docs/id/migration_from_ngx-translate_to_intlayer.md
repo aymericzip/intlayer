@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari ngx-translate ke Intlayer"
 description: "Migrasikan aplikasi Angular dari ngx-translate ke Intlayer langkah demi langkah. Pipe translate, directive translate, dan TranslateService tetap berfungsi dengan compat adapter @intlayer/ngx-translate."
@@ -69,7 +69,9 @@ Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/bl
 ## Migrasi cepat
 
 <Steps>
-<Step number={1} title="Instal dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
+
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -87,9 +89,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `@ngx-translate/core` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-Perintah ini mendeteksi lingkungan Anda dan menginstal package yang dibutuhkan, misalnya:
+- menginstal Intlayer, adapter `@intlayer/ngx-translate`, dan plugin `syncJSON`
+- memindahkan `@ngx-translate/core` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 dan 3 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 4.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
@@ -114,7 +134,7 @@ bun add -D @angular-builders/custom-esbuild
 > Biarkan `@ngx-translate/core` tetap terinstal: package ini menyediakan tipe TypeScript. `@ngx-translate/http-loader` dapat dihapus.
 
 </Step>
-<Step number={2} title="Konfigurasi Intlayer">
+<Step number={3} title="Konfigurasi Intlayer">
 
 Arahkan plugin `syncJSON` ke file terjemahan Anda yang sudah ada. Dengan satu file per namespace (`src/i18n/en/home.json`), setiap file menjadi sebuah kamus:
 
@@ -143,7 +163,7 @@ export default config;
 > `'home.title' | translate` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/assets/i18n/en.json`) dengan key bersarang, gunakan `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
 
 </Step>
-<Step number={3} title="Tambahkan plugin esbuild">
+<Step number={4} title="Tambahkan plugin esbuild">
 
 Angular CLI menerima plugin esbuild melalui `@angular-builders/custom-esbuild`. Buat file plugin:
 
@@ -177,7 +197,7 @@ Plugin ini menjalankan build Intlayer dan meresolve `@ngx-translate/core` ke `@i
 > Build dengan Vite (Analog)? Gunakan `ngxTranslateVitePlugin()` dari `@intlayer/ngx-translate/plugin` sebagai gantinya.
 
 </Step>
-<Step number={4} title="Hapus loader HTTP">
+<Step number={5} title="Hapus loader HTTP">
 
 Pertahankan `provideTranslateService()`, tetapi hapus opsi `loader`: pesan berasal dari kamus Intlayer.
 
@@ -229,7 +249,7 @@ export class App {
 ## Migrasi penuh
 
 <Steps>
-<Step number={5} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
+<Step number={6} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
 
 Plugin esbuild sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
 
@@ -240,7 +260,7 @@ Plugin esbuild sudah menangani alias. Untuk membuat dependensi menjadi eksplisit
 | `import { provideTranslateService } from '@ngx-translate/core'` | `import { provideTranslateService } from '@intlayer/ngx-translate'` |
 
 </Step>
-<Step number={6} title="Pindahkan konten ke file .content.ts" isOptional={true}>
+<Step number={7} title="Pindahkan konten ke file .content.ts" isOptional={true}>
 
 Komponen baru dapat menggunakan konten Intlayer native, berdampingan dengan pemanggilan ngx-translate yang sudah ada. Daftarkan `provideIntlayer()` dari `angular-intlayer` di samping `provideTranslateService()` di `app.config.ts`, lalu:
 
@@ -271,7 +291,7 @@ export class HomeComponent {
 ```
 
 </Step>
-<Step number={7} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
+<Step number={8} title="Aktifkan terjemahan berbasis AI" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

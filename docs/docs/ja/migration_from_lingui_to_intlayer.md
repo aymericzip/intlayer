@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Lingui から Intlayer への移行"
 description: "React アプリを Lingui から Intlayer へ段階的に移行します。compat adapter @intlayer/lingui により、Lingui のマクロ、useLingui、<Trans> はそのまま動作します。"
@@ -71,7 +71,9 @@ Intlayer はセルフホスト可能な **[ビジュアルエディター](https
 ## クイック移行
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
+
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -89,9 +91,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグは任意です。AI エージェントの場合は `intlayer-cli init` を使用してください。
+Lingui を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-このコマンドは環境を検出し、必要な package をインストールします。例:
+- Intlayer、`@intlayer/lingui` アダプタ、`syncPO`（または `syncJSON`） プラグインをインストールする
+- Lingui を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncPO`（または `syncJSON`） プラグイン付きで `intlayer.config.ts` を作成する
+- Lingui の Vite プラグインの import 先を `@intlayer/lingui/plugin` に変更する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認すれば、クイック移行は完了です。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
@@ -112,7 +133,7 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 > `@lingui/core`、`@lingui/react`、マクロプラグイン（`@lingui/babel-plugin-lingui-macro` または `@lingui/swc-plugin`）はインストールしたままにしてください。マクロは引き続き実行され、Lingui の package が TypeScript の型を提供します。
 
 </Step>
-<Step number={2} title="Intlayer の設定">
+<Step number={3} title="Intlayer の設定">
 
 Intlayer は Lingui のカタログを信頼できる唯一の情報源として読み込みます。Lingui のデフォルト構成（`src/locales/{locale}/messages.po`）の場合は、`syncPO` プラグインをそれらに向けます。
 
@@ -157,7 +178,7 @@ plugins: [
 > 明示的なメッセージ id（`t({ id: "hero.title", message: "Welcome" })` または `<Trans id="hero.title">`）を使用してください。ソーステキストから生成された id はカタログと照合されません。
 
 </Step>
-<Step number={3} title="Lingui の Vite プラグインを置き換える">
+<Step number={4} title="Lingui の Vite プラグインを置き換える">
 
 `@lingui/vite-plugin` を `@intlayer/lingui/plugin` に置き換えます。バインディングは `lingui()` のままです。Intlayer のビルドを実行し、`@lingui/core` と `@lingui/react` を `@intlayer/lingui` にエイリアスするため、ソースファイルの変更は不要です。
 
@@ -203,12 +224,12 @@ export const Hero = ({ name }: { name: string }) => {
 ## 完全移行
 
 <Steps>
-<Step number={4} title="ランタイムでのカタログ読み込みを削除する" isOptional={true}>
+<Step number={5} title="ランタイムでのカタログ読み込みを削除する" isOptional={true}>
 
 メッセージはビルド時にコンパイルされる Intlayer の辞書から提供されるようになりました。`i18n.load()` / `i18n.loadAndActivate()` の呼び出しはフォールバックとしてのみ機能し、開発時に警告を表示します。`i18n.activate(locale)` に置き換え、`lingui compile` の手順を削除してください。新しいメッセージ id の収集には `lingui extract` を引き続き使います。
 
 </Step>
-<Step number={5} title="import の明示的なリネーム（任意）" isOptional={true}>
+<Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>
 
 エイリアスはすでに Vite プラグインが処理しています。依存関係を明示したい場合:
 
@@ -220,7 +241,7 @@ export const Hero = ({ name }: { name: string }) => {
 | `import { useLingui, Trans } from '@lingui/react'` | `import { useLingui, Trans } from '@intlayer/lingui'` |
 
 </Step>
-<Step number={6} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
+<Step number={7} title="コンテンツを .content.ts ファイルに移す" isOptional={true}>
 
 新しいコンポーネントでは、既存の Lingui の呼び出しと並行してネイティブの Intlayer コンテンツを使えます。
 
@@ -248,7 +269,7 @@ export const Hero = () => {
 ```
 
 </Step>
-<Step number={7} title="AI による翻訳を有効にする" isOptional={true}>
+<Step number={8} title="AI による翻訳を有効にする" isOptional={true}>
 
 ```bash packageManager="npm"
 # Test for missing translations (add to CI)

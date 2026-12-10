@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "Astro + Vue i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Astro con islas Vue: componentes traducidos, rutas localizadas y hreflang, con contenido tipado por componente."
@@ -119,9 +119,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Consulta la [plantilla de aplicación](https://github.com/aymericzip/intlayer-astro-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios utilizando tu gestor de paquetes preferido:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +139,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade la integración `intlayer()` a `astro.config.mjs`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer vue vue-intlayer @astrojs/vue
@@ -175,7 +194,7 @@ bun add intlayer astro-intlayer vue vue-intlayer @astrojs/vue
   Integración oficial de Astro que permite el uso de islas (islands) de componentes Vue.
 
 </Step>
-<Step number={2} title="Configurar tu proyecto">
+<Step number={3} title="Configurar tu proyecto">
 
 ### Arquitectura
 
@@ -226,7 +245,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer en tu configuración de Astro">
+<Step number={4} title="Integrar Intlayer en tu configuración de Astro">
 
 Añade el plugin `intlayer` y la integración de Vue a tu configuración de Astro.
 
@@ -248,7 +267,7 @@ export default defineConfig({
 > La integración `vue()` permite usar islas de componentes Vue a través de `client:only="vue"`.
 
 </Step>
-<Step number={4} title="Declarar tu contenido">
+<Step number={5} title="Declarar tu contenido">
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
@@ -276,7 +295,7 @@ export default appContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Usar el contenido en Astro">
+<Step number={6} title="Usar el contenido en Astro">
 
 Consume tus diccionarios en archivos `.astro` con los hooks exportados por `astro-intlayer`. Comparten las firmas de `react-intlayer`: `useIntlayer("key")` devuelve el contenido de un diccionario y `useLocale()` el idioma actual, sin necesidad de pasar argumentos.
 
@@ -364,7 +383,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` o `no-prefix`:** no se necesitan directorios de idioma. El idioma se maneja a través de parámetros de consulta o cookies.
 
 </Step>
-<Step number={6} title="Crear un componente de isla de Vue">
+<Step number={7} title="Crear un componente de isla de Vue">
 
 Crea un componente de isla que envuelva tu aplicación Vue y reciba el idioma detectado por el servidor. Debes llamar a `installIntlayer` para registrar el plugin de Intlayer en la instancia de Vue antes de usar los composables.
 
@@ -424,16 +443,16 @@ const { title } = useIntlayer("app");
 > El atributo `locale` se pasa desde la página de Astro (detección en el servidor) y se usa para inicializar `installIntlayer`, lo que determina el idioma inicial para todos los composables dentro del árbol.
 
 </Step>
-<Step number={7} title="Añadir un selector de idioma">
+<Step number={8} title="Añadir un selector de idioma">
 
-La funcionalidad del selector de idioma está integrada directamente en la plantilla de la isla de Vue (véase el Paso 6 arriba). Utiliza el composable `useLocale` de `vue-intlayer` y navega a la URL localizada cuando el usuario selecciona un nuevo idioma:
+La funcionalidad del selector de idioma está integrada directamente en la plantilla de la isla de Vue (véase el Paso 7 arriba). Utiliza el composable `useLocale` de `vue-intlayer` y navega a la URL localizada cuando el usuario selecciona un nuevo idioma:
 
 ```vue fileName="src/components/vue/VueIsland.vue"
 <script setup lang="ts">
 import { useLocale } from "vue-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-// Reutilizar los mismos props/setup app como se muestra en el Paso 6...
+// Reutilizar los mismos props/setup app como se muestra en el Paso 7...
 
 const {
   locale: currentLocale,
@@ -473,7 +492,7 @@ const {
 > Usar `onLocaleChange` para redirigir mediante `window.location.href` asegura que se visite la nueva URL del idioma, lo que permite al middleware de Intlayer establecer la cookie de idioma e informar la preferencia del usuario en futuras visitas.
 
 </Step>
-<Step number={8} title="Sitemap y Robots.txt">
+<Step number={9} title="Sitemap y Robots.txt">
 
 Intlayer ofrece utilidades para crear dinámicamente tu sitemap localizado y tus archivos robots.txt.
 
@@ -534,7 +553,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={10} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -724,7 +743,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 15 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 10 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
@@ -748,7 +767,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Necesito una biblioteca de i18n aparte dentro de mi isla de Vue?">
 
-No. `vue-intlayer` lee los mismos diccionarios que el lado de Astro, así que no instalas `vue-i18n` junto a él. El paso 6 muestra el componente de la isla recibiendo el idioma activo desde la página en lugar de volver a resolverlo.
+No. `vue-intlayer` lee los mismos diccionarios que el lado de Astro, así que no instalas `vue-i18n` junto a él. El paso 7 muestra el componente de la isla recibiendo el idioma activo desde la página en lugar de volver a resolverlo.
 
 </Question>
 <Question title="¿Cómo sabe la isla qué idioma está renderizando la página?">
@@ -763,14 +782,14 @@ Sí para las partes de Astro, que se renderizan en tiempo de compilación, así 
 </Question>
 <Question title="¿Cómo configuro el enrutamiento localizado y un selector de idioma?">
 
-El paso 7 cubre el selector. `routing.mode` decide el esquema de URL: `"prefix-no-default"` (el valor por defecto, `/about` y `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, y `routing.domains` asigna un idioma a su propio dominio. `getLocalizedUrl` reescribe la ruta actual para que cambiar de idioma mantenga al lector en la misma página. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+El paso 8 cubre el selector. `routing.mode` decide el esquema de URL: `"prefix-no-default"` (el valor por defecto, `/about` y `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, y `routing.domains` asigna un idioma a su propio dominio. `getLocalizedUrl` reescribe la ruta actual para que cambiar de idioma mantenga al lector en la misma página. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Question>
 <Question title="¿Cómo genero un sitemap localizado y etiquetas hreflang?">
 
-El paso 8 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, que es lo que usan los motores de búsqueda para servir la versión de idioma correcta.
+El paso 9 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, que es lo que usan los motores de búsqueda para servir la versión de idioma correcta.
 
 </Question>
 <Question title="¿Cómo traduzco el sitio automáticamente con IA?">

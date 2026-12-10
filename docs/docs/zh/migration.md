@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "从 i18next、next-intl、react-intl、Lingui、vue-i18n 等迁移到 Intlayer"
 description: "无需重写翻译调用即可将现有应用迁移到 Intlayer。compat adapter 保留 i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n 和 ngx-translate 的 API。"
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "说明 `intlayer init` 会设置哪些内容"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ author: aymericzip
 
 ## 快速开始
 
-无论使用哪个库，第一步都相同。`intlayer init` 会检测你当前的 i18n 库并安装对应的 adapter：
+无论你使用哪个库，第一步都相同。`intlayer init` 会检测你当前的 i18n 库，安装对应的 adapter和同步插件，创建指向你现有消息文件的 `intlayer.config.ts`，并把 adapter 插件添加到你的打包工具配置中。你的组件、路由和 provider 保持不变：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-然后按照上方对应库的迁移指南操作。
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+然后按照上面对应库的迁移指南检查结果。所有选项请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
 ## 从零开始？
 

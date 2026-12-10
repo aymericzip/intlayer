@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi ke Intlayer dari i18next, next-intl, react-intl, Lingui, vue-i18n, dan lainnya"
 description: "Pindahkan aplikasi yang sudah ada ke Intlayer tanpa menulis ulang pemanggilan terjemahan. Compat adapter mempertahankan API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, dan ngx-translate."
@@ -19,6 +19,9 @@ slugs:
   - doc
   - migration
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Penjelasan tentang apa yang disiapkan oleh `intlayer init`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -56,7 +59,7 @@ Anda mendapatkan key bertipe, pemuatan kamus per halaman, terjemahan AI melalui 
 
 ## Mulai cepat
 
-Apa pun library Anda, langkah pertamanya sama. `intlayer init` mendeteksi library i18n Anda saat ini dan menginstal adapter yang sesuai:
+Apa pun library Anda, langkah pertamanya sama. `intlayer init` mendeteksi library i18n yang Anda gunakan, menginstal adapter dan plugin sinkronisasi yang sesuai, membuat `intlayer.config.ts` yang mengarah ke file pesan Anda yang sudah ada, dan menambahkan plugin adapter ke konfigurasi bundler Anda. Komponen, route, dan provider Anda tetap seperti semula:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,7 +77,11 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Lalu ikuti panduan migrasi untuk library Anda di atas.
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Lalu ikuti panduan migrasi untuk library Anda di atas untuk memeriksa hasilnya. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
 ## Mulai dari nol?
 

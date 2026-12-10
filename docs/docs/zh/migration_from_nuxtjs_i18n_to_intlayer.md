@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "从 @nuxtjs/i18n 迁移到 Intlayer"
 description: "逐步将 Nuxt 应用从 @nuxtjs/i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -96,9 +96,9 @@ Intlayer 不仅仅是一个 i18n 解决方案，它还提供**自托管的[可�
 以下步骤是使现有 Nuxt 应用在 Intlayer 上运行所需的最低要求，组件中无需任何代码更改。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-安装 Intlayer 核心包和兼容性适配器：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，使用 `intlayer-cli init`。
+它会检测 `@nuxtjs/i18n`，并在其背后接入 Intlayer，无需修改你的组件：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装 Intlayer、`@intlayer/nuxtjs-i18n` 适配器以及 `syncJSON` 插件
+- 将 `@nuxtjs/i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 将 `@intlayer/nuxtjs-i18n` 模块添加到 `nuxt.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 > 你可以在迁移期间安全地保持 `@nuxtjs/i18n` 已安装状态，尽管稍后你将从 Nuxt 配置中删除它。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 `intlayer init` 命令创建一个启动 `intlayer.config.ts`。更新它以匹配你现有的语言环境，并将 `syncJSON` 插件指向你的消息文件：
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** 将语言环境映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 观察器监控哪个文件夹以查找更改。`format: 'vue-i18n'` 选项确保占位符被正确解析以供 `vue-i18n` 使用。
 
 </Step>
-<Step number={3} title="更新 Nuxt 配置">
+<Step number={4} title="更新 Nuxt 配置">
 
 在 `nuxt.config.ts` 中用 `nuxt-intlayer` 替换 `@nuxtjs/i18n` 模块。Intlayer 插件自动注入模块别名，这意味着你现有的 `import { useI18n } from 'vue-i18n'` 调用被透明地重定向到 `@intlayer/vue-i18n`。
 
@@ -197,7 +216,7 @@ export default defineNuxtConfig({
 以下步骤是可选的，可以逐步完成。它们可以解锁 Intlayer 的完整功能集：可视编辑器、CMS、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
-<Step number={4} title="显式导入重命名（可选）" isOptional={true}>
+<Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
 Intlayer 插件已在 bundler 级别处理别名。如果你更希望在源文件中明确表示依赖关系，可以手动重命名导入：
 
@@ -208,7 +227,7 @@ Intlayer 插件已在 bundler 级别处理别名。如果你更希望在源文�
 这些是**即插即用的无缝替代方案**，不需要对调用签名、参数或返回类型进行任何更改。
 
 </Step>
-<Step number={5} title="启用 AI 驱动的翻译自动化" isOptional={true}>
+<Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
 
 设置好 Intlayer 后，使用其 CLI 自动填充缺失的翻译：
 

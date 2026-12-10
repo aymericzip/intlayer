@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-20
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
 description: "اب i18next کی ضرورت نہیں۔ 2026 میں Vite + Lit ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
@@ -73,9 +73,9 @@ Intlayer کے ساتھ، آپ:
 ## Vite اور Lit ایپلی کیشن میں Intlayer سیٹ کرنے کے لیے مرحلہ وار گائیڈ
 
 <Steps>
-<Step number={1} title="انحصار (Dependencies) انسٹال کریں">
+<Step number={1} title="`intlayer init` کے ساتھ فوری سیٹ اپ">
 
-npm کا استعمال کرتے ہوئے ضروری پیکجز انسٹال کریں:
+اپنے پروجیکٹ کے روٹ میں `init` کمانڈ چلائیں:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -93,9 +93,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` فلیگ اختیاری ہے۔ اگر آپ AI ایجنٹ ہیں تو `intlayer-cli init` استعمال کریں۔
+یہ آپ کے فریم ورک اور پیکیج مینیجر کو پہچانتی ہے، پھر:
 
-> یہ کمانڈ آپ کے ماحول کا پتہ لگائے گی اور مطلوبہ پیکیجز انسٹال کرے گی۔ مثال کے طور پر:
+- آپ کے stack کے لیے Intlayer پیکجز انسٹال کرتی ہے
+- `intlayer.config.ts` کنفیگریشن فائل بناتی ہے
+- Intlayer کی ٹائپس کو `tsconfig.json` میں اور `.intlayer` کو `.gitignore` میں شامل کرتی ہے
+- `vite.config.ts` میں `intlayer()` پلگ ان شامل کرتی ہے
+- اگر آپ کا پروجیکٹ ESLint، oxlint یا Prettier استعمال کرتا ہے تو Intlayer کے lint اور Prettier پلگ انز رجسٹر کرتی ہے
+
+`--interactive` کے ساتھ، یہ یہ بھی پوچھتی ہے کہ locale آپ کے URLs میں کیسے ظاہر ہو اور آپ اپنا مواد کیسے declare کرتے ہیں، پھر آپ کو اختیاری ٹولز شامل کرنے دیتی ہے: AI ترجمہ، GitHub Actions workflows، ایجنٹ skills، MCP سرور، VS Code ایکسٹینشن اور CMS۔
+
+> AI ایجنٹس اور CI jobs سوالات کا جواب نہیں دے سکتے: `npx intlayer init` کو `--interactive` کے بغیر چلائیں۔
+
+یہ کمانڈ پہلے سے سیٹ چیزوں کو چھوڑ دیتی ہے، اس لیے اسے دوبارہ چلانا محفوظ ہے۔ تمام آپشنز اور سب کمانڈز کے لیے [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md) دیکھیں۔
+
+- [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md)
+
+اگر آپ نے `init` چلائی ہے تو مرحلہ 2 سے 4 تک مکمل ہو چکے ہیں: بنائی گئی فائلیں چیک کریں اور `intlayer.config.ts` میں اپنے locales شامل کریں، پھر مرحلہ 5 پر جائیں۔
+
+</Step>
+<Step number={2} title="Intlayer پیکجز انسٹال کریں">
+
+اپنے پیکیج مینیجر سے پیکجز انسٹال کریں:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -128,7 +147,7 @@ bun add vite-intlayer --dev
   اس میں [Vite بنڈلر](https://vite.dev/guide/why.html#why-bundle-for-production) کے ساتھ Intlayer کو مربوط کرنے کے لیے Vite پلگ ان، نیز صارف کے پسندیدہ مقام کا پتہ لگانے، کوکیز کو منظم کرنے اور URL ری ڈائریکشن کو سنبھالنے کے لیے مڈل ویئر شامل ہے۔
 
 </Step>
-<Step number={2} title="اپنے پروجیکٹ کی کنفیگریشن">
+<Step number={3} title="اپنے پروجیکٹ کی کنفیگریشن">
 
 اپنی ایپلی کیشن کی زبانوں کو کنفیگر کرنے کے لیے ایک کنفیگ فائل بنائیں:
 
@@ -155,7 +174,7 @@ export default config;
 - [کنفیگریشن دستاویزات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/configuration.md)
 
 </Step>
-<Step number={3} title="اپنی Vite کنفیگریشن میں Intlayer کو مربوط کریں">
+<Step number={4} title="اپنی Vite کنفیگریشن میں Intlayer کو مربوط کریں">
 
 اپنی کنفیگریشن میں intlayer پلگ ان شامل کریں۔
 
@@ -178,7 +197,7 @@ export default defineConfig({
 > `intlayer()` Vite پلگ ان کا استعمال Intlayer کو Vite کے ساتھ مربوط کرنے کے لیے کیا جاتا ہے۔ یہ مواد کے اعلامیہ فائلوں کی تعمیر کو یقینی بناتا ہے اور ترقی کے موڈ میں ان کی نگرانی کرتا ہے۔ یہ Vite ایپلی کیشن کے اندر Intlayer ماحول کے تغیرات (environment variables) کی وضاحت کرتا ہے۔ مزید برآں، یہ کارکردگی کو بہتر کرنے کے لیے عرف (aliases) فراہم کرتا ہے۔
 
 </Step>
-<Step number={4} title="اپنے انٹری پوائنٹ میں Intlayer کو شروع کریں">
+<Step number={5} title="اپنے انٹری پوائنٹ میں Intlayer کو شروع کریں">
 
 کسی بھی حسب ضرورت اجزاء (custom elements) کے رجسٹر ہونے سے **پہلے** `installIntlayer()` کو کال کریں تاکہ پہلا جزو جڑتے وقت عالمی مقام کا سنگلٹن تیار ہو۔
 
@@ -204,7 +223,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="اپنے مواد کا اعلان کریں">
+<Step number={6} title="اپنے مواد کا اعلان کریں">
 
 ترجمہ محفوظ کرنے کے لیے اپنے مواد کے اعلانات بنائیں اور ان کا انتظام کریں:
 
@@ -293,7 +312,7 @@ export default appContent;
 - [مواد کے اعلامیہ کی دستاویزات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="اپنے LitElement میں Intlayer کا استعمال کریں">
+<Step number={7} title="اپنے LitElement میں Intlayer کا استعمال کریں">
 
 ایک `LitElement` کے اندر `useIntlayer` کا استعمال کریں۔ یہ ایک `ReactiveController` پراکسی واپس کرتا ہے جو فعال مقام تبدیل ہونے پر خود بخود دوبارہ رینڈرنگ شروع کر دیتا ہے - کسی اضافی سیٹ اپ کی ضرورت نہیں ہے۔
 
@@ -339,7 +358,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
+<Step number={8} title="اپنے مواد کی زبان تبدیل کریں" isOptional={true}>
 
 اپنے مواد کی زبان تبدیل کرنے کے لیے، `useLocale` کنٹرولر کے ذریعے فراہم کردہ `setLocale` طریقہ استعمال کریں۔
 
@@ -375,7 +394,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="مارک ڈاؤن اور HTML مواد رینڈر کریں" isOptional={true}>
+<Step number={9} title="مارک ڈاؤن اور HTML مواد رینڈر کریں" isOptional={true}>
 
 Intlayer `md()` اور `html()` مواد کے اعلانات کی حمایت کرتا ہے۔ Lit میں، مرتب شدہ آؤٹ پٹ کو `unsafeHTML` ہدایت کے ذریعے کچے HTML کے طور پر انجیکٹ کیا جاتا ہے۔
 
@@ -426,7 +445,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` `IntlayerNode` پر `toString()` کال کرتا ہے، جو کچا مارک ڈاؤن سٹرنگ واپس کرتا ہے۔ HTML سٹرنگ حاصل کرنے کے لیے اسے `compileMarkdown` پر منتقل کریں، پھر اسے Lit کی `unsafeHTML` ہدایت کے ساتھ رینڈر کریں۔
 
 </Step>
-<Step number={9} title="اپنی ایپلی کیشن میں مقامی روٹنگ شامل کریں" isOptional={true}>
+<Step number={10} title="اپنی ایپلی کیشن میں مقامی روٹنگ شامل کریں" isOptional={true}>
 
 ہر زبان کے لیے منفرد روٹس بنانے کے لیے (جو SEO کے لیے مفید ہے)، آپ Intlayer کے `localeMap` / `localeFlatMap` ہیلپرز کے ساتھ ایک کلائنٹ سائیڈ راؤٹر استعمال کر سکتے ہیں، اور سرور سائیڈ مقام کی نشاندہی کے لیے `intlayerProxy` Vite پلگ ان استعمال کر سکتے ہیں۔
 
@@ -444,7 +463,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="مقام تبدیل ہونے پر URL تبدیل کریں" isOptional={true}>
+<Step number={11} title="مقام تبدیل ہونے پر URL تبدیل کریں" isOptional={true}>
 
 مقام تبدیل ہونے پر براؤزر URL کو اپ ڈیٹ کرنے کے لیے مقام سوئچر کے ساتھ `useRewriteURL` استعمال کریں:
 
@@ -483,7 +502,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="HTML زبان اور سمت کے ایٹریبیوٹس تبدیل کریں" isOptional={true}>
+<Step number={12} title="HTML زبان اور سمت کے ایٹریبیوٹس تبدیل کریں" isOptional={true}>
 
 رسائی (accessibility) اور SEO کے لیے موجودہ مقام سے مطابقت رکھنے کے لیے `<html>` ٹیگ کے `lang` اور `dir` ایٹریبیوٹس کو اپ ڈیٹ کریں۔
 
@@ -509,7 +528,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="اپنے اجزاء کا مواد نکالیں" isOptional={true}>
+<Step number={13} title="اپنے اجزاء کا مواد نکالیں" isOptional={true}>
 
 اگر آپ کے پاس موجودہ کوڈ بیس ہے، تو ہزاروں فائلوں کو تبدیل کرنا وقت طلب ہو سکتا ہے۔
 
