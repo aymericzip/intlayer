@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternativa open source a Lokalise para localización"
-description: "Lokalise frente a Intlayer, un sistema de gestión de traducciones open source: flujo de trabajo, integración para desarrolladores, traducción con IA y precios."
+title: "Alternativa open source a Lokalise para apps JavaScript"
+description: "Lokalise ahora cobra por palabras procesadas, IA incluida. Intlayer es una alternativa open source para apps JS: self-hosted, tus propias claves de IA, contenido tipado."
 keywords:
-  - L10n
+  - alternativa a lokalise
+  - competidores de lokalise
+  - precios de lokalise
+  - alternativa open source a lokalise
   - TMS
-  - Lokalise
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,66 +19,123 @@ history:
     date: 2025-12-18
     changes: Versión inicial
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Una alternativa de L10n de código abierto a Lokalise (TMS)
+# Una alternativa open source a Lokalise para apps JavaScript
 
-## Tabla de contenidos
+Lokalise se hizo un nombre como el sistema de gestión de traducciones (TMS) que a los desarrolladores no les importaba usar: un editor limpio, una API sólida, un plugin de Figma y actualizaciones over-the-air para apps móviles. Para un equipo de producto que publica web, iOS y Android desde un mismo conjunto de claves, lo sigue haciendo bien.
+
+Lokalise ahora cobra por palabras procesadas, y la traducción con IA cuenta para ellas. Si la IA produce la mayoría de tus traducciones, pagas la tarifa por palabra de tu plan por un trabajo que cuesta mucho menos en el proveedor del modelo.
+
+## Índice
 
 <TOC/>
 
-## Sistema de gestión de traducciones
+## Respuesta corta
 
-Un Sistema de Gestión de Traducciones (TMS) es una plataforma de software diseñada para automatizar y agilizar el proceso de traducción y localización (L10n). Tradicionalmente, un TMS funciona como un hub centralizado donde se sube, organiza y se asigna contenido a traductores humanos. Gestiona flujos de trabajo, almacena memorias de traducción (para evitar volver a traducir la misma frase dos veces) y se encarga de la entrega de los archivos traducidos de vuelta a los desarrolladores o gestores de contenido.
+Quédate con Lokalise si:
 
-En esencia, un TMS ha sido históricamente el puente entre el código técnico (donde viven las cadenas) y los lingüistas humanos (que entienden la cultura).
+- publicas apps nativas de iOS y Android y dependes de las actualizaciones de strings over-the-air;
+- los diseñadores trabajan los textos en Figma antes de que los desarrolladores escriban código;
+- quieres una plataforma alojada, sin infraestructura que mantener.
 
-## Lokalise
+Mira Intlayer si:
 
-Lokalise es un actor importante en el panorama moderno de los TMS. Fundada en 2017, llegó para revolucionar el mercado al centrarse fuertemente en la experiencia del desarrollador (DX) y la integración de diseño. A diferencia de competidores más antiguos, Lokalise priorizó una interfaz de usuario elegante, APIs potentes e integraciones con herramientas como Figma y GitHub para reducir la fricción de mover archivos de un lado a otro.
+- tu producto es una app web hecha con React, Next.js, Vue, Nuxt, Svelte, Angular u otro framework JavaScript;
+- la IA hace la mayor parte de la traducción y lo que pagas es la cuota de palabras procesadas;
+- quieres el contenido tipado en la codebase, o necesitas alojarlo tú mismo.
 
-Construyó su éxito en ser el TMS "developer-friendly", automatizando la extracción e inserción de strings para liberar tiempo de ingeniería. Efectivamente resolvió el problema de la _localización continua_ para equipos tecnológicos de ritmo rápido que querían deshacerse de los correos con hojas de cálculo manuales.
+## Cómo cobra Lokalise ahora
 
-## Intlayer
+Los planes de Lokalise se basan en palabras procesadas, no en claves ni en asientos. Según su centro de ayuda, una palabra cuenta cuando una operación crea o actualiza contenido en el idioma base o en un idioma de destino, ya sea a mano, por importación, con IA o con traducción automática. Una clave borrada que se vuelve a importar cuenta otra vez.
 
-Intlayer es conocido principalmente como una solución de i18n, pero también integra un headless CMS. A diferencia de Lokalise, que actúa en gran medida como una herramienta externa de sincronización para tus strings, Intlayer vive más cerca de tu código. Controla toda la pila, from la capa de bundling hasta la entrega remota de contenido, resultando en un flujo de contenido más fluido y eficiente.
+Planes publicados en la página de precios de Lokalise el 10 de diciembre de 2026:
 
-## ¿Por qué han cambiado los paradigmas desde la IA?
+| Plan       | Precio        |
+| :--------- | :------------ |
+| Explorer   | 149 $/mes     |
+| Growth     | 379 $/mes     |
+| Advanced   | 1.049 $/mes   |
+| Enterprise | bajo consulta |
 
-Lokalise perfeccionó el lado "DevOps" de la localización, mover strings automáticamente. Sin embargo, la llegada de los Modelos de Lenguaje a Gran Escala (LLMs) ha cambiado fundamentalmente los paradigmas de la localización. El cuello de botella ya no es _mover_ los strings; es _generarlos_.
+Para un equipo que traduce primero con IA, cada cambio en el texto fuente que lanza una nueva pasada de IA vuelve a contar las palabras, y el precio de la traducción con IA sigue al plan, no al coste real del modelo.
 
-Con los LLMs, el coste de la traducción se ha desplomado y la velocidad ha aumentado exponencialmente. El papel del equipo de localización está cambiando de "gestionar traductores" a "gestionar contexto y revisión".
+## El mismo ciclo con Intlayer
 
-Aunque Lokalise ha añadido funciones de IA, sigue siendo fundamentalmente una plataforma diseñada para gestionar flujos de trabajo humanos y cobrar por asiento o por número de claves. En un mundo centrado en la IA, el valor reside en lo bien que puedas orquestar tus modelos de IA para generar contenido contextualizado, no solo en lo fácil que sea asignar una tarea a una agencia humana.
+<iframe title="Editor Visual + CMS para tu aplicación web: Intlayer explicado" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Hoy en día, el flujo de trabajo más eficiente es traducir y posicionar tus páginas globalmente usando IA primero. Luego, en una segunda fase, utilizas redactores humanos para optimizar contenido específico de alto tráfico y aumentar la conversión una vez que el producto ya está generando ingresos.
+Intlayer mantiene el ciclo dentro de tu repo y tu CI:
 
-## ¿Por qué Intlayer es una buena alternativa a Lokalise?
+- Cada componente tiene un archivo `.content.ts` o JSON con todos los locales. Los tipos se generan, así que `tsc` detecta una clave que falta y el build detecta un locale que falta.
+- `npx intlayer fill` envía solo los campos nuevos o modificados a tu proveedor (OpenAI, Anthropic, Mistral, Gemini) o a un modelo local mediante Ollama o LM Studio. Un archivo de journal registra lo que ya está traducido, así que un texto sin cambios nunca se envía dos veces.
+- Quienes no programan editan el texto en el editor visual, que funciona sobre tu app y escribe los cambios en los archivos de contenido. El CMS gestiona el contenido que debe cambiar sin deploy.
+- Puedes usar el cloud de Intlayer, o alojar tú mismo el CMS y el editor con Docker. La versión self-hosted es Apache-2.0, sin límite de asientos, palabras ni proyectos.
+- `intlayer scan` audita una página desplegada: `hreflang`, enlaces canónicos, `<html lang>` y contenido de otros locales que se cuela en el bundle JavaScript, algo que un TMS no revisa.
 
-Intlayer es una solución nacida en la era de la IA. Fue concebida con el principio de que la traducción en bruto es una commodity, pero el _contexto_ es el rey.
+- [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
+- [guía de self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
+- [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/scan.md)
 
-Lokalise suele ser criticada por sus niveles de precios elevados, que pueden volverse prohibitivos a medida que una startup escala. Intlayer adopta un enfoque diferente:
+## Lado a lado
 
-1.  **Eficiencia de costes:** No estás atado a un modelo de precios "por clave" o "por asiento" que penaliza el crecimiento. Con Intlayer, pagas por tu propia inferencia (BYO Key), lo que significa que tus costes escalan directamente con tu uso real, y no con los márgenes de la plataforma.
-2.  **Integración en el flujo de trabajo:** Mientras Lokalise requiere sincronizar archivos (incluso si es automático), Intlayer permite la definición de Contenido Declarativo directamente en tus archivos de componentes (React, Next.js, etc.). Esto mantiene el contexto justo al lado de la UI, reduciendo errores.
-3.  **Gestión visual:** Intlayer proporciona un editor visual que interactúa directamente con tu aplicación en ejecución, garantizando que las ediciones se realicen en un contexto visual completo; algo que a menudo está desconectado en las listas de archivos de los TMS tradicionales.
+|                        | Lokalise                                       | Intlayer                                    |
+| :--------------------- | :--------------------------------------------- | :------------------------------------------ |
+| Licencia               | Propietaria                                    | Apache-2.0, CMS y editor incluidos          |
+| Alojamiento            | Cloud de Lokalise                              | Self-hosted gratis, o cloud de Intlayer     |
+| Facturación            | Palabras procesadas, según el plan             | Gratis en self-hosted, factura de tu modelo |
+| Traducción con IA      | Integrada, cuenta como palabras procesadas     | Tu propia clave o un modelo local           |
+| Fuente de verdad       | Proyecto de Lokalise, sincronizado con el repo | El repo y, opcionalmente, el CMS            |
+| Tipado                 | Depende de tu librería i18n                    | Generado a partir del contenido             |
+| Herramientas de diseño | Plugin de Figma                                | Ninguna                                     |
+| Móvil                  | SDK de iOS y Android, over-the-air             | Solo React Native y Expo                    |
+| Plataformas            | Todas                                          | Solo frameworks JavaScript                  |
+| Auditoría i18n y SEO   | No                                             | `intlayer scan`, extensión de Chrome        |
 
-## Comparación lado a lado
+## Dónde se queda corto Intlayer
 
-| Funcionalidad           | Lokalise (Modern TMS)                                    | Intlayer (AI-Native)                                         |
-| :---------------------- | :------------------------------------------------------- | :----------------------------------------------------------- |
-| **Filosofía central**   | Automatización y L10n en etapa de diseño.                | Gestiona la lógica de contenido y la generación por IA.      |
-| **Modelo de precios**   | Por asiento / MAU / conteo de claves (alto costo).       | Paga por tu propia inferencia (BYO Key).                     |
-| **Integración**         | Sincronización vía API / plugins de Figma.               | Integración profunda con el código (declarativa).            |
-| **Actualizaciones**     | Retrasos en la sincronización / requiere creación de PR. | Sincronización instantánea con la codebase o la app en vivo. |
-| **Formatos de archivo** | Agnóstico (Móvil, Web, Documentos).                      | Web moderna (JSON, JS, TS).                                  |
-| **Pruebas**             | Flujo de revisión.                                       | CI / CLI / pruebas A/B.                                      |
-| **Hosting**             | SaaS (código cerrado).                                   | Open Source y autoalojable (Docker).                         |
+- Solo cubre frameworks JavaScript: nada de iOS ni Android nativos, ni de PHP, Ruby, Python, Java o .NET.
+- No hay integración con herramientas de diseño, así que los textos escritos en Figma hay que pasarlos a mano.
+- No hay memoria de traducción ni gestor de glosarios. La terminología y el tono van en el prompt `applicationContext`.
+- Alojarlo tú mismo requiere tiempo de mantenimiento. Si no quieres operar nada, usa la versión cloud o quédate en un TMS alojado.
 
-Intlayer ofrece una solución i18n completa y todo-en-uno que permite una integración profunda de tu contenido. Tu contenido remoto puede sincronizarse directamente con tu codebase o con tu aplicación en vivo. En comparación, Lokalise normalmente se basa en crear Pull Requests para actualizar el contenido en tu repo, lo que mantiene una separación entre el "content state" y el "application state".
+## Preguntas frecuentes
 
-Además, Intlayer puede utilizarse como Feature Flag o herramienta de A/B testing, lo que te permite probar dinámicamente distintas variaciones de contenido. Mientras Lokalise se centra en acertar con las palabras, Intlayer se centra en acertar con la _experiencia de usuario_ mediante la entrega dinámica de datos.
+<FAQ>
 
-Lokalise es excelente para aplicaciones móviles (iOS/Android) y flujos de trabajo centrados en el diseño. Sin embargo, para aplicaciones web modernas que usan frameworks como Next.js o React, el manejo nativo de `.js`, `.ts` y diccionarios JSON de Intlayer ofrece una experiencia de desarrollador (DX) superior con soporte completo de TypeScript para contenido, garantizando que nunca publiques una clave de traducción faltante de nuevo.
+<Question title="¿Qué conviene más a un equipo liderado por desarrolladores: una librería i18n open source o un TMS?">
 
-Finalmente, para quienes priorizan la soberanía y el control de los datos, Intlayer es open-source y puede ser self-hosted. Los archivos Docker están disponibles directamente en el repositorio, dándote la propiedad total de tu infraestructura de localización, un marcado contraste con el modelo SaaS cerrado de Lokalise.
+Para un equipo donde los desarrolladores escriben y revisan los textos, una librería con traducción con IA en la CLI suele ganar: una sola fuente de verdad, sin sincronización y con tipos en cada clave. Un TMS se justifica cuando quienes no programan traducen la mayor parte del contenido, o cuando el producto abarca plataformas que la librería no cubre.
+
+</Question>
+
+<Question title="¿Cuáles son los principales competidores de Lokalise?">
+
+TMS alojados: Crowdin, Phrase, Transifex, Smartling. Open source: Weblate bajo GPL, y Tolgee, que es open core. Para apps JavaScript que traducen con IA, Intlayer sustituye el TMS por una librería, una CLI y un CMS que puedes alojar tú.
+
+</Question>
+
+<Question title="¿Qué plataforma de traducción le conviene a una startup sin equipo de operaciones?">
+
+Una alojada. Con Intlayer eso significa la versión cloud, o solo la CLI: `fill` y `test` se ejecutan en tu CI actual sin servidor. Alojarlo tú es gratis, pero te hace responsable de copias de seguridad y actualizaciones.
+
+</Question>
+
+<Question title="¿Puedo migrar desde Lokalise sin reescribir mis componentes?">
+
+Sí. Descarga tus archivos de Lokalise y usa el adaptador de compatibilidad de tu librería (`react-i18next`, `next-intl`, `vue-i18n`, `react-intl`, Lingui) o el plugin de sincronización JSON. Tus componentes mantienen su API actual.
+
+- [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md)
+- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+
+</Question>
+
+</FAQ>
+
+## Para ir más lejos
+
+- [Alternativa a Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/crowdin.md)
+- [Alternativa a Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/phrase.md)
+- [Automatizar traducciones en CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/i18n_in_ci_cd_pipelines.md)
+- [Detectar traducciones que faltan](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/detecting_missing_translations.md)

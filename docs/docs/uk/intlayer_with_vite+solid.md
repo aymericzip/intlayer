@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у застосунку Vite і Solid: реактивний перекладений контент, перемикач мови, локалізовані маршрути й типізовані словники."
@@ -67,7 +67,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## Зміст
 
 <TOC/>
 
@@ -123,10 +123,6 @@ Intlayer оптимізовано для ідеальної роботи з Soli
 </AccordionGroup>
 
 ## Покроковий посібник з налаштування Intlayer у додатку на Vite і Solid
-
-## Зміст
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="Швидке налаштування з `intlayer init`">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-10
 priority: 8
 title: "Intlayer로 next-intl JSON 번역 자동화하기"
 description: Next.js 애플리케이션에서 향상된 국제화를 위해 Intlayer와 next-intl로 JSON 번역을 자동화하세요.
@@ -57,10 +57,6 @@ Intlayer는 훌륭한 독립형 i18n 솔루션을 제공하지만(자세한 내�
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
-
-## 목차
-
-<TOC/>
 
 ## next-intl과 함께 Intlayer 설정 단계별 가이드
 

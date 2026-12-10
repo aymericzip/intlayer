@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 10
 title: "Get Started with Intlayer: i18n for Any Framework"
 description: Discover how Intlayer works. See the steps used by Intlayer in your application. See what does the different packages do.
@@ -20,7 +20,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer Documentation
+# Documentation
 
 Welcome to the official Intlayer documentation! Here, you'll find everything you need to integrate, configure, and master Intlayer for all your internationalization (i18n) needs, whether you’re working with Next.js, React, Vite, Express, or another JavaScript environment.
 

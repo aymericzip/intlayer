@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2025-11-01
+updatedAt: 2026-12-10
 priority: 8
 title: "Automatiza las traducciones JSON de i18next con Intlayer"
 description: Automatiza tus traducciones JSON con Intlayer e i18next para una internacionalización mejorada en aplicaciones JavaScript.
@@ -65,10 +65,6 @@ Esta guía te muestra cómo aprovechar el sistema superior de declaración de co
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
-
-## Tabla de Contenidos
-
-<TOC/>
 
 ## Guía Paso a Paso para Configurar Intlayer con i18next
 

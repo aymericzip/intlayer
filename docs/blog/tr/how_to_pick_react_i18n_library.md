@@ -1,35 +1,44 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026'da Doğru React i18n Kütüphanesini Seçme Rehberi"
-description: "React i18n için karar rehberi: react-i18next, react-intl, Lingui, use-intl, Paraglide ve Intlayer'ı karşılaştırmadan önce yanıtlanması gereken sorular."
+title: "2027'de React İçin En İyi i18n Kütüphanesi: Nasıl Seçilir"
+description: "react-i18next, react-intl, use-intl, Lingui, Paraglide, Tolgee ve Intlayer; bundle boyutu, içerik sızıntısı, tip güvenliği ve RSC açısından benchmark verileriyle karşılaştırıldı."
 keywords:
+  - react için en iyi i18n kütüphanesi
   - react i18n
-  - react internationalization
+  - react uluslararasılaştırma
   - react-i18next
   - react-intl
   - Lingui
   - use-intl
   - Paraglide
   - Intlayer
-  - i18n kütüphane karşılaştırması
+  - react i18n kütüphaneleri karşılaştırması
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# Doğru React i18n kütüphanesi nasıl seçilir
-
-<iframe title="i18n hakkında her şey: Web uluslararasılaştırmasının tam rehberi" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# React için en iyi i18n kütüphanesi: 2027'de nasıl seçilir
 
 React yerleşik bir i18n primitive'i sunmaz. İlk gün seçtiğiniz kütüphane, çevirilerin nasıl saklanacağını, bundle'a nasıl ulaşacağını ve önümüzdeki birkaç yıl boyunca iş yükünün ne kadarının size kalacağını belirler. Çoğu ekip popülariteye göre seçim yapar, ardından 2.000 anahtara ulaştığında trade-off'ları keşfeder.
 
-Bu rehber tersi bir yaklaşım izler: önce projeniz hakkında birkaç soruyu yanıtlayın, ardından bu yanıtları uygun kütüphanelerle eşleştirin. Bu rehber düz React (Vite, React Router, TanStack Start) projelerine odaklanır. Next.js'in kendine has kısıtlamaları vardır ve bunlar [Next.js karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/next-i18next_vs_next-intl_vs_intlayer.md) yazısında ele alınmıştır.
+Bu rehber saf React'e (Vite, React Router, TanStack Start) odaklanır. Next.js'in kendi kısıtları vardır ve bunlar [Next.js karşılaştırmasında](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/next-i18next_vs_next-intl_vs_intlayer.md) ele alınır. Rakamlar, 5 Aralık 2026'da çalıştırılan [TanStack Start benchmark'ından](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md) gelir: her kütüphaneyle kurulmuş, 10 sayfalı ve 10 locale'li aynı uygulama.
 
 - [Next.js karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/next-i18next_vs_next-intl_vs_intlayer.md)
+- [TanStack Start benchmark'ı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md)
+
+## Kısa cevap
+
+Doğru kütüphane projenize bağlıdır. Bu varsayılan seçimler çoğu durumu kapsar.
+
+- **Zaten `react-i18next` kullanıyorsunuz ve çalışıyor**: onda kalın. En geniş ekosisteme ve internette en çok cevaba sahip. Namespace'leri, lazy loading'i ve key tiplerini kendiniz planlayın, çünkü hiçbiri varsayılan olarak açık değil.
+- **Çevirileriniz bir TMS'ten veya ajanstan ICU olarak geliyor**: `react-intl` veya `use-intl`. İkisi de ICU'yu doğal olarak okur.
+- **Sayfa başına en az JavaScript'i istiyor ve bir `extract` / `compile` adımını kabul ediyorsunuz**: Lingui. i18n'siz uygulamaya göre sayfa başına 4,5 KB ekledi, grubun en düşük değeri.
+- **Namespace'leri elle bölmeden tipli key'ler ve hiç fazla içerik istemiyorsunuz**: Intlayer. `importMode: "dynamic"` ile, hiçbir namespace çalışması yapmadan diğer sayfaların içeriğinde %0 ve diğer locale'lerin içeriğinde %0'a ulaşan tek kütüphaneydi.
 
 ## İçindekiler
 
@@ -102,26 +111,43 @@ Bu bir kütüphane özelliği değil, bir disiplin özelliğidir. `react-i18next
 
 ## Adaylar
 
-Kütüphane boyutları [TanStack Start benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md) çalışmasından alınmıştır: boş bir bileşende provider artı hook, bundling, tree-shaking ve minification sonrası, 10 sayfa ve 10 locale. İçerik ayrıca ölçülür.
-
-- [TanStack Start benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md)
+<iframe title="i18n hakkında her şey: Web uluslararasılaştırmasının tam rehberi" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![React i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Kütüphane               | Dalga        | İçerik modeli                                 | Tip güvenliği                      | Mesaj formatı                 | Kütüphane boyutu                                    |
-| :---------------------- | :----------- | :-------------------------------------------- | :--------------------------------- | :---------------------------- | :-------------------------------------------------- |
-| `react-i18next`         | Runtime      | Merkezi JSON, namespace'ler                   | 2/5 - Opt-in (`CustomTypeOptions`) | i18next (suffix çoğullar)     | ~18.4 kB                                            |
-| `react-intl` (FormatJS) | Runtime      | Merkezi JSON, ICU                             | 2/5 - Opt-in (extraction + union)  | ICU                           | ~15.3 kB                                            |
-| `use-intl`              | Server-first | Merkezi JSON, ICU                             | 2/5 - Opt-in (declaration merging) | ICU                           | ~14.1 kB                                            |
-| `@tolgee/react`         | Runtime      | Merkezi, bağlam içi (in-context) düzenleme    | 1/5 - Yok                          | ICU                           | ~11.1 kB                                            |
-| Lingui                  | Macro        | Kod içinde kaynak metin, derlenmiş kataloglar | 2/5 - İyi, derleyiciden gelir      | Makrolar ile ICU              | ~11.8 kB                                            |
-| Paraglide               | Compiler     | inlang projesi, üretilen fonksiyonlar         | 3.5/5 - Üretilmiş (Generated)      | Kendine ait                   | Sıfıra yakın (kod tabanında üretilen kod sayesinde) |
-| Intlayer                | Compiler     | Bileşen başına `.content.ts`                  | 5/5 - Üretilmiş, varsayılan açık   | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                                             |
+| Kütüphane               | İçerik modeli                              | Key tipleri                        | Mesaj formatı                 | Kütüphane boyutu (gzip) |
+| :---------------------- | :----------------------------------------- | :--------------------------------- | :---------------------------- | :---------------------- |
+| `react-i18next`         | Merkezi JSON, namespace'ler                | İsteğe bağlı (`CustomTypeOptions`) | i18next (son ekli çoğullar)   | 20,0 KB                 |
+| `react-intl` (FormatJS) | Merkezi JSON, ICU                          | İsteğe bağlı (çıkarma + union)     | ICU                           | 15,8 KB                 |
+| `@tolgee/react`         | Merkezi, in-context düzenleme              | Hayır                              | ICU                           | 13,8 KB                 |
+| `use-intl`              | Merkezi JSON, ICU                          | İsteğe bağlı (declaration merging) | ICU                           | 13,0 KB                 |
+| `react-intlayer`        | Bileşen başına `.content.ts`               | Üretilir, varsayılan olarak açık   | Intlayer (+ adaptörlerle ICU) | 4,8 KB                  |
+| Lingui                  | Koddaki kaynak metin, derlenmiş kataloglar | Derleyiciden                       | Macro'larla ICU               | 3,7 KB                  |
+| Paraglide               | Üretilmiş mesaj fonksiyonları              | Üretilir                           | Kendi formatı                 | 1,7 KB                  |
 
-> Rakamlar, benchmark sırasındaki sürümlerin anlık bir görüntüsüdür ve yeni sürümlerle değişebilir. Yalnızca boyuta göre karar vermeden önce benchmark'ı kendi uygulamanızda çalıştırın.
-> Tip güvenliği: 5/5; anahtarların, parametrelerin ve her locale'in, URL biçimlendirici ve yardımcılar (helpers) dahil olmak üzere manuel kurulum olmadan kontrol edildiği anlamına gelir.
+Kütüphane boyutu, boş bir bileşendeki provider ile hook'un bundling ve minification sonrası boyutudur. Tek başına pek bir şey söylemez: Paraglide'ın runtime'ı küçüktür çünkü kod repo'nuza üretilir. Kullanıcıların indirdiği şey kütüphane artı sayfanın içeriğidir ve sonraki tablo bunu ölçer.
 
-Tablonun göstermediği iki nokta var. `Paraglide`, kodları doğrudan deponuza (repo) ürettiği için neredeyse hiçbir kütüphane kodu içermez; bu da her commit öncesinde bir yeniden üretim adımı ve üretilen dosyalarda merge conflict'leri anlamına gelir. `Intlayer` ise bir bundler eklentisi (`vite-intlayer` veya eşdeğeri) gerektirir, bu nedenle build adımı olmayan bir kurulumda çalışamaz.
+### Bir sayfa gerçekte ne gönderir
+
+Aynı uygulama, sayfa başına ölçüldü. i18n'siz uygulama 117,3 KB JavaScript (gzip) ağırlığında. "Ek JS", her kütüphanenin dört yükleme stratejisi içinde ulaştığı en iyi sonuçtur. İki sızıntı sütunu, çoğu uygulamanın başladığı şekilde, namespace'siz dinamik yüklemeyi kullanır.
+
+| Kütüphane       | Sayfa başına ek JS (en iyi strateji) | Diğer sayfaların içeriği (namespace'siz) | Diğer locale'lerin içeriği (namespace'siz) |
+| :-------------- | :----------------------------------- | :--------------------------------------- | :----------------------------------------- |
+| Lingui          | +4,5 KB                              | %0                                       | %9,3                                       |
+| Intlayer        | +10,5 KB                             | %0                                       | %0                                         |
+| `use-intl`      | +13,2 KB                             | %89,8                                    | %0                                         |
+| Paraglide       | +13,6 KB                             | %0                                       | %49,7 (dinamik mod yok)                    |
+| `react-intl`    | +15,6 KB                             | %89,7                                    | %0                                         |
+| `@tolgee/react` | +17,8 KB                             | %90,0                                    | %0                                         |
+| `react-i18next` | +19,7 KB                             | %89,7                                    | %23,0                                      |
+
+Sürümler: `react-i18next` 18.0.3, `react-intl` 12.2.3, `use-intl` 4.15.1, `@tolgee/react` 7.4.0, Lingui 6.12.0, Paraglide 3.5.0, `react-intlayer` 9.10.0. [Ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main) her sayfayı ve her locale'i içerir.
+
+- [ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+`react-i18next`, `react-intl`, `use-intl` ve Tolgee'nin hepsi %0 sızıntıya ulaşır, ama ancak mesajları route başına namespace'lere bölüp lazy olarak yükledikten sonra. Lingui en az kodu gönderir. Intlayer iki eksende de %0'a ulaşır çünkü içerik zaten bileşen başına tanımlanmıştır. Paraglide'ın locale başına yüklemesi yoktur, bu yüzden 2 locale ile bir sayfadaki çevrilmiş metnin yarısı hiç gösterilmez.
+
+Tabloların göstermediği iki şey var. Paraglide repo'nuza kod üretir; bu, her commit'ten önce bir yeniden üretim adımı ve üretilmiş dosyalarda merge çakışmaları demektir. Intlayer ise bir bundler eklentisi gerektirir (`vite-intlayer` veya eşdeğeri), bu yüzden build adımı olmayan bir kurulumda çalışamaz.
 
 ## Commit etkinliği
 
@@ -149,12 +175,12 @@ Yapay zekâ asistanları bu etkiyi büyütür. `next-intl`, `i18next` ve `vue-i1
 </Accordion>
 <Accordion header="Çeviriler bir ajans veya ICU formatını destekleyen bir TMS'den geliyor">
 
-Katalog formatınız sizin yerinize belirlenmiştir. `react-intl` yerel olarak ICU destekler ve FormatJS extraction araçları bu pipeline için oluşturulmuştur. `use-intl` de ICU okur. `react-i18next`, ICU eklentisine ve aksi takdirde kendi çoğul anahtarlarına ihtiyaç duyar. Intlayer'ın ICU desteği henüz kısmi aşamadadır, bu nedenle bugün doğrudan ICU dizeleri alıyorsanız, bu özellik tamamlanana kadar bunu bir engel olarak değerlendirin.
+Katalog formatınız sizin yerinize belirlenmiştir. `react-intl` doğal olarak ICU kullanır ve FormatJS çıkarma araçları bu pipeline için yapılmıştır. `use-intl` de ICU okur. `react-i18next` ICU eklentisine ihtiyaç duyar, aksi hâlde kendi çoğul key'lerini kullanır. Intlayer, kataloglarınızı olduğu gibi bırakan `react-intl` ve `next-intl` adaptörleri üzerinden ICU okur. Kendi `.content.ts` formatı kendi çoğul sözdizimini kullanır, bu yüzden bir ICU pipeline'ı bir adaptörden geçmelidir.
 
 </Accordion>
 <Accordion header="Büyük uygulama, çok sayıda route, bundle bütçesi kritik">
 
-Sözleşmeye göre değil, varsayılan olarak kapsamlı (scoped) içeriği ve dinamik yüklemeyi tercih edin. `Lingui` ve `Paraglide` derleme yoluyla buna ulaşır. Intlayer, bileşen başına bildirimlerle buna ulaşır ve derleyici yalnızca bir route'un render ettiği içeriği gönderir. `react-i18next` veya `use-intl` ile namespace ve lazy-loading stratejisini ilk günden planlayın ve code review'larda zorunlu kılın, çünkü araçlar bunu otomatik olarak yapmayacaktır.
+Kapsamlı içeriği ve dinamik yüklemeyi gelenek olarak değil, varsayılan olarak tercih edin. `Lingui` buna derlemeyle ulaşır. Paraglide sayfaya göre böler ama locale'e göre bölmez. Intlayer buna bileşen başına tanımlarla ulaşır: bir route yalnızca bileşenlerinin kullandığı sözlükleri import eder. `react-i18next` veya `use-intl` ile namespace ve lazy loading stratejisini ilk günden planlayın ve review'da uygulatın, çünkü araçlar bunu yapmayacak.
 
 </Accordion>
 <Accordion header="Type güvenliği vazgeçilmezdir">
@@ -171,7 +197,7 @@ Zengin düğümler, bir dize döndüren `t()` fonksiyonunun yetersiz kaldığı 
 </Accordion>
 <Accordion header="Çeviriler AI tarafından üretilecek, geliştiriciler tarafından incelenecek">
 
-Bu durumda, içeri aktarılacak bir TMS bulunmadığından merkezi bir JSON artık bir gereklilik değildir. Birlikte konumlandırılmış içerik ve eksik locale'leri dolduran bir CLI en kısa yoldur. Intlayer'ın `fill` komutu kendi API anahtarınızla (OpenAI, Anthropic, Mistral, Gemini) çalışır ve yalnızca değişen kısımları çevirir. Paraglide ve Tolgee kendi planlarıyla barındırılan alternatifler sunar.
+O zaman merkezi bir JSON artık gerekli değildir, çünkü içine aktarılacak bir TMS yoktur. Bileşenin yanında duran içerik artı eksik locale'leri dolduran bir CLI daha kısa yoldur. Intlayer'ın `fill` komutu kendi API anahtarınızla (OpenAI, Anthropic, Mistral, Gemini) veya yerel bir modelle çalışır ve yalnızca değişeni çevirir. Tolgee ve Locize barındırılan AI çevirisi satar ve Paraglide'ın README'si artık aynı iş için General Translation'ı gösteriyor.
 
 </Accordion>
 <Accordion header="Daha sonra Next.js App Router'a geçebilirsiniz">
@@ -191,9 +217,9 @@ Her seçeneğin sınırları vardır, dürüst limitler:
 - **`react-intl`**: Ayrıntılı (verbose) DX (`useIntl()` ardından `formatMessage({ id })`), birçok düğüme bağlı global instance.
 - **`use-intl`**: Başlaması basit, optimize etmesi zahmetli. Namespace'ler, dinamik yükleme ve typelar bir araya geldiğinde geliştirmeyi oldukça yavaşlatır.
 - **`Lingui`**: Ekstra `extract` / `compile` derleme adımı, hem insanları hem de AI asistanlarını karıştıran birkaç örtüşen sözdizimi (`t()`, tagged template, `i18n.t()`, `<Trans>`).
-- **`Paraglide`**: Depoda üretilen dosyalar, React benchmark'ında tree-shaking etkili olmadı ve locale bir store yerine her düğümde depolamadan (storage) okunur.
+- **`Paraglide`**: repo'da üretilmiş dosyalar, her mesaj tüm locale'leriyle birlikte gönderilir ve locale bir store'dan okunmak yerine her çağrıda çözümlenir. Kasım 2026'dan beri proje General Translation'a aittir.
 - **`Tolgee`**: Anahtar typeları yok, alışması daha zor, öne çıkan satış noktası in-context düzenleme.
-- **`Intlayer`**: Zorunlu build eklentisi, daha küçük ekosistem, kısmi ICU desteği, içerik tasarım gereği kod tabanına yayıldığından bir çevirmen için tek bir JSON dışa aktarmak araç gerektirir.
+- **`Intlayer`**: zorunlu build eklentisi, daha küçük ekosistem, ICU yalnızca uyumluluk adaptörleri üzerinden, içerik tasarım gereği codebase'e dağılmıştır, bu yüzden bir çevirmen için tek bir JSON dışa aktarmak araç gerektirir.
 - **`gt-react`, `lingo.dev`**: Benchmark'ta önerilmedi: derlemede kota hataları, satıcı bağımlılığı (vendor lock-in) ve provider'ı zorla yeniden render etmeyi gerektiren reaktivite sorunları.
 
 ## Her seçeneğin kodda görünümü
@@ -545,13 +571,23 @@ Commitler, issue yanıt süreleri ve son minör sürümün bu yıl çıkıp çı
 
 **npm indirme sayılarına göre seçim yapmayın.**
 
-En çok indirilen kütüphane, 2026 React kod tabanına en uygun olan değil, ilk yayınlanan kütüphanedir. İndirmeler uyumu değil, geçmişi ölçer.
+En çok indirilen kütüphane, 2027 React kod tabanına en uygun olan değil, ilk yayınlanan kütüphanedir. İndirmeler uyumu değil, geçmişi ölçer.
 
 ![JavaScript i18n kütüphaneleri tier list](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Kütüphaneyi kimin finanse ettiğini ve ne sattıklarını sorun.**
 
-`i18next`, Locize tarafından desteklenmektedir. `next-intl` / `use-intl`, `vue-i18n`, `svelte-i18n` ve Lingui, Crowdin tarafından desteklenmektedir. Tolgee, Paraglide (inlang) ve Intlayer kendi platformlarını yürütmektedir. Geliri barındırılan çevirilerden gelen bir sağlayıcının, araç zinciriniz içinde çeviriyi ücretsiz hale getirmek için çok az nedeni vardır. Intlayer, kendi API anahtarınızla CLI üzerinden AI çevirisi sunan ve self-host edebileceğiniz bir CMS sağlayan tek seçenektir.
+Popüler i18n kütüphanelerinin çoğu, çeviri yönetimi satan bir şirket tarafından finanse ediliyor:
+
+- `i18next`: README'si Locize'ı "the official service by i18next's creators" olarak sunuyor ve `i18next-cli localize` yeni projeleri ona bağlıyor.
+- Lingui: README'de bir Crowdin partner logosu var ve en aktif ikinci committer'ı Crowdin'de engineering lead.
+- `next-intl` / `use-intl`: README, 4.15 sürümüne kadar Crowdin'i partner olarak gösteriyordu.
+- Paraglide: 16 Kasım 2026'da General Translation'a katıldı ve README'si artık mesaj dosyalarını çevirmek için GT'yi öneriyor.
+- Tolgee: kütüphane, Tolgee'nin kendi platformunun giriş kapısı.
+
+Maintainer'ların finansmana ihtiyacı var ve açık kaynağın çoğu sponsorlukla ayakta duruyor. Yine de bu roadmap'i şekillendiriyor: hosted word veya processed word başına ücret alan bir şirketin, toolchain'inizin içinde çeviriyi ücretsiz yapmak için pek bir nedeni yok. Intlayer kelime başına ücret almaz. `intlayer fill` modeli kendi anahtarınızla çağırır ve [self-host CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)'in koltuk, kelime veya proje sınırı yoktur.
+
+- [self-host CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 
 **AI agent kullanımına hazır mı?**
 
@@ -583,9 +619,21 @@ Kataloglar sadece büyür. Intlayer'ın derleme adımı kullanılmayan alanları
 
 <FAQ>
 
-<Question title="react-i18next 2026'da hâlâ iyi bir varsayılan seçenek mi?">
+<Question title="react-i18next 2027'da hâlâ iyi bir varsayılan seçenek mi?">
 
 Çoğu ekip için evet. En büyük ekosisteme ve internette en fazla yanıta sahiptir. Maliyetleri gerçektir ancak öngörülebilirdir: en ağır runtime, özel bir çoğul formatı, kendiniz kurup korumanız gereken type güvenliği ve scoping.
+
+</Question>
+
+<Question title="Hangi React i18n kütüphanesinin bundle'ı en küçük?">
+
+Aralık 2026 TanStack Start benchmark'ında sayfa başına en az JavaScript'i Lingui ekledi (i18n'siz uygulamaya göre +4,5 KB), ardından Intlayer (+10,5 KB), `use-intl` (+13,2 KB) ve Paraglide (+13,6 KB) geldi. En çok ekleyen `react-i18next` oldu (+19,7 KB). Bunlar en iyi durum rakamları: namespace'ler olmadan çoğu kütüphane diğer tüm sayfaların içeriğini de gönderir.
+
+</Question>
+
+<Question title="En çok kullanılan React i18n kütüphanesi hangisi?">
+
+npm indirmelerinde büyük farkla `react-i18next`. İndirmeler, yıllar önce yapılan seçimleri ve AI asistanlarının varsayılan olarak önerdiklerini yansıtır, bu yüzden yeni bir projeye uygunluk hakkında pek bir şey söylemez.
 
 </Question>
 
@@ -615,6 +663,8 @@ Dolaylı olarak. Crawler'ların gördüğü şey; yönlendirme, `hreflang`, `<ht
 
 ## Daha fazlası
 
+<iframe title="Vite ve React için en iyi i18n çözümü? Intlayer'ı keşfedin" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [i18n kütüphane benchmark'ı: bundle boyutu, sızıntı ve locale geçiş süreleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
 - [TanStack Start raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md)
 - [Özellik özellik: react-i18next vs react-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -624,6 +674,8 @@ Dolaylı olarak. Crawler'ların gördüğü şey; yönlendirme, `hreflang`, `<ht
 - [Bileşen bazlı vs merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
 - [Build zamanında bundle optimizasyonu nasıl çalışır](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 - [Vite + React uygulamasında i18n kurulumu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
+- [Paraglide General Translation'a katıldı, geçiş yapmalı mısınız?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/migrate_from_paraglide_to_intlayer.md)
+- [Crowdin'e açık kaynak alternatif](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/crowdin.md)
 
 Aynı rehber:
 

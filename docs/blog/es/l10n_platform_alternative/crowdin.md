@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternativa open source a Crowdin para localización"
-description: "Crowdin frente a Intlayer, un sistema de gestión de traducciones open source: flujo de trabajo, integración para desarrolladores, traducción con IA y precios."
+title: "Alternativa open source a Crowdin para apps JavaScript"
+description: "¿Buscas una alternativa más barata a Crowdin? Intlayer es open source, se autoaloja gratis y traduce con tus propias claves de IA. Precios, límites, migración."
 keywords:
-  - L10n
+  - alternativa a crowdin
+  - alternativas a crowdin
+  - alternativa open source a crowdin
+  - precios de crowdin
+  - crowdin vs lokalise
   - TMS
-  - Crowdin
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,67 +20,175 @@ history:
     date: 2025-12-18
     changes: Versión inicial
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Una alternativa Open-Source de L10N a Crowdin (TMS)
+# Una alternativa open source a Crowdin para apps JavaScript
+
+Crowdin es un TMS (translation management system) maduro. Lee casi cualquier formato de archivo, reúne una gran comunidad de traductores y es gratuito para proyectos open source públicos. Si localizas una app móvil, un backend PHP y un centro de ayuda en un mismo lugar, es difícil de reemplazar.
+
+Esta página cubre un caso más concreto: una app JavaScript o TypeScript en la que un modelo de IA produce ya la mayoría de las traducciones y los desarrolladores las revisan. Ahí, un TMS alojado añade un paso de sincronización, una factura por palabra y una segunda copia de tu contenido junto al código.
 
 ## Tabla de contenidos
 
 <TOC/>
 
-## Sistema de gestión de traducciones
+## Respuesta corta
 
-Un Sistema de Gestión de Traducción (TMS) es una plataforma de software diseñada para automatizar y optimizar el proceso de traducción y localización (L10n). Tradicionalmente, un TMS funciona como un hub centralizado donde se sube, organiza y asigna el contenido a traductores humanos. Gestiona flujos de trabajo, almacena memorias de traducción (para evitar traducir dos veces la misma frase) y se encarga de la entrega de los archivos traducidos de vuelta a los desarrolladores o gestores de contenido.
+Quédate con Crowdin si:
 
-En esencia, un TMS ha sido históricamente el puente entre el código técnico (donde residen las strings) y los lingüistas humanos (que entienden la cultura).
+- también traduces contenido que no es JavaScript: XML de Android, strings de iOS, PHP, documentos de Office;
+- traductores voluntarios o de agencia trabajan cada día en el editor de Crowdin;
+- tu proyecto es público y open source, así que el plan Free lo cubre.
 
-## Crowdin
+Mira Intlayer si:
 
-Crowdin es un veterano en este ámbito. Fundado en 2009, surgió en una época en la que el principal reto de la localización era la conectividad. Su misión era clara: poner en relación a copywriters, traductores y propietarios de proyectos de manera eficaz.
+- tu app funciona con React, Next.js, Vue, Nuxt, Svelte, Angular, Solid u otro framework JavaScript;
+- la IA hace la mayor parte de la traducción y prefieres pagar al proveedor del modelo antes que a una plataforma por palabra;
+- necesitas autoalojarte, o quieres el contenido tipado y revisado en la codebase.
 
-Durante más de una década, Crowdin ha sido el estándar de la industria para gestionar la localización. Resolvió el problema de la fragmentación permitiendo a los equipos subir archivos `.po`, `.xml` o `.yaml` y que los traductores trabajaran en ellos mediante una interfaz en la nube. Construyó su reputación en una sólida automatización de flujos de trabajo, permitiendo a las empresas escalar de un idioma a diez sin ahogarse en hojas de cálculo.
+## Cuánto cuesta Crowdin
 
-## Intlayer
+Crowdin factura por hosted words: las palabras de tus archivos fuente multiplicadas por el número de idiomas de destino. Un archivo de 500 palabras en un proyecto con 10 idiomas de destino consume 5.000 hosted words.
 
-Intlayer es conocido principalmente como una solución de i18n, pero también integra un CMS. A diferencia de Crowdin, que está limitado a actuar como un envoltorio alrededor de tu configuración de i18n existente, Intlayer controla toda la pila, desde la capa de bundling hasta la entrega remota de contenido, lo que resulta en un flujo de contenido más suave y eficiente.
+Planes publicados en la página de precios de Crowdin el 10 de diciembre de 2026:
 
-## ¿Por qué han cambiado los paradigmas desde la llegada de la IA?
+| Plan     | Precio (facturación anual) | Hosted words                                    |
+| :------- | :------------------------- | :---------------------------------------------- |
+| Free     | 0 $                        | 40.000, un proyecto privado, proyectos públicos |
+| Pro      | desde 75 $/mes             | 80.000                                          |
+| Team     | desde 450 $/mes            | 500.000                                         |
+| Business | bajo petición              | a medida                                        |
 
-Si bien Crowdin optimizó el flujo de trabajo humano, la llegada de los Modelos de Lenguaje a Gran Escala (LLMs) ha cambiado fundamentalmente los paradigmas de la localización. El rol del copywriter ya no es crear la traducción desde cero, sino revisar el contenido generado por IA.
+Una app con 8.000 palabras fuente en 10 idiomas ya llena el plan Pro, y cada nuevo locale vuelve a sumar todo el texto fuente.
 
-¿Por qué? Porque la IA es 1,000x más barata e infinitamente más rápida.
+## Crowdin y las bibliotecas i18n
 
-Sin embargo, hay una limitación. El copywriting no consiste solo en traducción; consiste en adaptar el mensaje a distintas culturas y contextos. No vendemos un iPhone a tu abuela de la misma manera que se lo vendemos a un ejecutivo empresarial chino. El tono, el lenguaje y los marcadores culturales deben ser diferentes.
+Crowdin financia buena parte del ecosistema i18n de JavaScript:
 
-Hoy en día, el flujo de trabajo más eficiente es traducir y posicionar tus páginas globalmente usando IA primero. Luego, en una segunda fase, utilizas copywriters humanos para optimizar contenidos concretos de alto tráfico y aumentar la conversión una vez que el producto ya esté generando ingresos.
+- `next-intl` mostraba a Crowdin como partner en su README hasta la versión 4.15;
+- el README de Lingui lleva un logo de partner de Crowdin, y su segundo committer más activo es engineering lead en Crowdin;
+- Crowdin patrocina al mantenedor de `vue-i18n` en GitHub.
 
-Aunque los ingresos de Crowdin, impulsados principalmente por sus soluciones heredadas bien probadas, siguen siendo sólidos, creo que el sector tradicional de la localización se verá gravemente afectado en un horizonte de 5 a 10 años. El modelo de pago por palabra o por asiento para una herramienta de gestión se está volviendo obsoleto.
+Crowdin no compró estos proyectos, y siguen bajo licencia MIT. Esa financiación los mantiene vivos, y también orienta su roadmap. Crowdin gana dinero con las palabras almacenadas y procesadas en su plataforma, así que una biblioteca que tradujera tu app gratis, dentro de tu repo y con tu propio modelo, competiría con su producto principal.
 
-## ¿Por qué Intlayer es una buena alternativa a Crowdin?
+Intlayer no vende nada por palabra. El comando `fill` llama al modelo con tu propia clave, y el CMS autoalojado es el mismo código que la versión cloud, sin límites.
 
-Intlayer es una solución nacida en la era de la IA. Fue arquitectada con el principio de que en 2026 la traducción cruda ya no posee un valor intrínseco. Es una commodity.
+## Qué hace Intlayer de otra forma
 
-Por lo tanto, Intlayer no se posiciona meramente como un TMS, sino como una solución de **Content Management** que integra de forma profunda un editor visual y lógica de internacionalización.
+<iframe title="Editor Visual + CMS para tu aplicación web: Intlayer explicado" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Con Intlayer, generas tus traducciones al costo de tus inferencias. No estás atado al modelo de precios de una plataforma; eliges el proveedor (OpenAI, Anthropic, Mistral, etc.), eliges el modelo y traduces vía CI (Integración Continua), CLI o directamente a través del CMS integrado. Desplaza el valor del acceso a traductores hacia la gestión del contexto.
+Intlayer empezó como biblioteca i18n y fue creciendo con un CMS alrededor. Las piezas que sustituyen a un TMS:
 
-## Comparación lado a lado
+- Cada componente declara su contenido en un archivo `.content.ts` o JSON junto a él. Los tipos se generan a partir de ese contenido, así que un locale que falta rompe el build, y no hay ningún proyecto remoto que sincronizar.
+- `npx intlayer fill` traduce los campos nuevos o modificados con tu propia clave de OpenAI, Anthropic, Mistral o Gemini, o con un modelo local mediante Ollama o LM Studio. Pagas directamente al proveedor.
+- El CMS y el editor visual se distribuyen como imágenes Docker, ya sea un contenedor todo en uno o un stack de Compose. Todo está bajo Apache-2.0, sin límite de asientos, palabras ni proyectos.
+- En el editor visual haces clic en un texto de tu app en ejecución y lo editas. El cambio se escribe en el archivo de contenido correcto y pasa por tu revisión habitual.
+- En CI, `intlayer test` lista las traducciones que faltan, e `intlayer scan` audita una página desplegada: `hreflang`, enlaces canónicos, `<html lang>` y cuánto contenido de otros locales viaja en el JavaScript.
+- Los adaptadores de compatibilidad mantienen las API de `next-intl`, `vue-i18n`, Lingui, `react-i18next` y `react-intl`, y tus archivos JSON o PO se quedan donde están.
 
-| Característica          | Crowdin (TMS heredado)                                         | Intlayer (nativo en IA)                                      |
-| :---------------------- | :------------------------------------------------------------- | :----------------------------------------------------------- |
-| **Filosofía principal** | Conecta humanos con strings.                                   | Gestiona la lógica de contenido y la generación por IA.      |
-| **Modelo de precios**   | Por asiento / nivel alojado.                                   | Paga por tus propias inferencias (BYO Key).                  |
-| **Integración**         | Intercambio basado en archivos (Subir/Descargar).              | Integración profunda con el código (Declarativa).            |
-| **Actualizaciones**     | A menudo requiere reconstrucciones CI/CD para desplegar texto. | Sincronización instantánea con la codebase o la app en vivo. |
-| **Formatos de archivo** | Diversos (.po, .xml, .yaml, etc.).                             | Web moderna (JSON, JS, TS).                                  |
-| **Pruebas**             | Limitadas.                                                     | CI / CLI.                                                    |
-| **Alojamiento**         | SaaS (principalmente).                                         | Open Source y autoalojable (Docker).                         |
-| **Alojamiento**         | SaaS (mayoritariamente).                                       | Open Source y autoalojable (Docker).                         |
+- [guía de autoalojamiento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
+- [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/scan.md)
+- [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md)
 
-Intlayer ofrece una solución i18n integral y todo en uno que permite una integración profunda de tu contenido. Tu contenido remoto puede sincronizarse directamente con tu codebase o con tu aplicación en vivo. En comparación, Crowdin a menudo exige reconstruir la aplicación en la canalización de CI/CD para actualizar el contenido, lo que genera fricción entre el equipo de traducción y el proceso de despliegue.
+## Lado a lado
 
-Además, Intlayer puede utilizarse como Feature Flag o como herramienta de A/B testing, permitiéndote probar distintas variaciones de contenido de forma dinámica, algo que las herramientas TMS estándar como Crowdin no soportan de forma nativa.
+|                      | Crowdin                                         | Intlayer                                 |
+| :------------------- | :---------------------------------------------- | :--------------------------------------- |
+| Licencia             | Plataforma propietaria, CLI y SDK open source   | Apache-2.0, CMS y editor incluidos       |
+| Alojamiento          | Cloud de Crowdin                                | Autoalojado gratis, o cloud de Intlayer  |
+| Facturación          | Hosted words, según el plan                     | Gratis autoalojado, factura de tu modelo |
+| Traducción con IA    | Integrada, según los planes de Crowdin          | Tu propia clave o un modelo local        |
+| Fuente de verdad     | Proyecto de Crowdin, sincronizado con el repo   | El repo y, opcionalmente, el CMS         |
+| Tipado               | Depende de tu biblioteca i18n                   | Generado a partir del contenido          |
+| Edición en contexto  | Sí                                              | Sí, escribe en los archivos de contenido |
+| Formatos de archivo  | Decenas: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown        |
+| Plataformas          | Cualquiera                                      | Solo frameworks JavaScript               |
+| Traductores humanos  | Marketplace de proveedores y comunidad          | Tus propios revisores                    |
+| Auditoría i18n y SEO | No                                              | `intlayer scan`, extensión de Chrome     |
 
-Crowdin admite una amplia gama de formatos de archivo, incluidos tipos legacy como `.po`, `.xml` y `.yaml`, lo que puede ser beneficioso para proyectos con flujos de trabajo establecidos o sistemas más antiguos. Intlayer, por el contrario, trabaja principalmente con formatos modernos orientados a la web, como `.json`, `.js` y `.ts`. Esto significa que Intlayer puede no ser compatible con todos los formatos legacy, lo cual es una consideración para los equipos que migran desde plataformas antiguas.
+## Dónde se queda corto Intlayer
 
-Finalmente, para quienes priorizan la soberanía y el control de los datos, Intlayer es open-source y puede ser autoalojado. Los archivos Docker están disponibles directamente en el repositorio, proporcionándole la propiedad total de su infraestructura de localización.
+- Solo cubre frameworks JavaScript. No hay soporte para PHP, Ruby, Python, Java, .NET, iOS nativo ni Android nativo. React Native y Expo sí están soportados.
+- No hay memoria de traducción, gestor de glosarios ni marketplace de proveedores. La terminología y el tono van en el prompt `applicationContext` de la configuración de IA.
+- Autoalojarse no cuesta nada en licencias, pero las copias de seguridad, las actualizaciones, el servidor de correo y la factura del modelo corren de tu cuenta.
+- El ecosistema es más pequeño. Crowdin tiene años de integraciones con herramientas de diseño, centros de ayuda y agencias de traducción.
+
+## Migrar desde Crowdin
+
+<Steps>
+<Step number={1} title="Descarga tus traducciones por última vez">
+
+Ejecuta `crowdin download` para que tu repo tenga la última versión de cada locale.
+
+</Step>
+<Step number={2} title="Mantén tu biblioteca actual">
+
+Instala el adaptador de compatibilidad de tu biblioteca, o el plugin de sincronización JSON o PO. Los componentes y los archivos de mensajes se quedan como están.
+
+- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md)
+
+</Step>
+<Step number={3} title="Traduce desde tu máquina y después desde la CI">
+
+Añade un proveedor de IA en `intlayer.config.ts`, ejecuta `npx intlayer fill` y revisa el diff. Después ejecuta el mismo comando en CI en cada pull request.
+
+- [guía de CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/CI_CD.md)
+
+</Step>
+<Step number={4} title="Dale un editor a quien no programa, si lo necesita">
+
+Inicia el editor visual para el contenido que gestionan los desarrolladores, o autoaloja el CMS para el contenido que gestiona un equipo de marketing.
+
+</Step>
+</Steps>
+
+<iframe title="Cómo automatizar tus traducciones JSON de next-intl usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Crowdin es open source?">
+
+No. La plataforma es propietaria. Su CLI y varios SDK son open source en GitHub, y los proyectos open source públicos pueden usar la plataforma gratis.
+
+</Question>
+
+<Question title="¿Existe una alternativa gratuita a Crowdin?">
+
+Para apps JavaScript, Intlayer autoalojado es gratis y sin límite de uso: solo pagas a tu proveedor de IA. Para cualquier formato de archivo, Weblate es un TMS totalmente open source bajo GPL, más cercano a cómo funciona Crowdin. Tolgee es open core: la mayor parte del código es Apache-2.0, y las funciones enterprise necesitan una clave de licencia.
+
+</Question>
+
+<Question title="¿Hay una alternativa más barata a Crowdin que use IA en lugar de traductores humanos?">
+
+Sí. Con Intlayer, la llamada a la IA va directamente de tu máquina o tu CI a tu proveedor, así que una traducción cuesta lo que el modelo cobra por los tokens, sin recargo por palabra.
+
+</Question>
+
+<Question title="¿Crowdin o Lokalise?">
+
+Ambos son TMS alojados que facturan por palabras, con un contador distinto. Crowdin cuenta hosted words, las palabras almacenadas por los idiomas de destino. Lokalise cuenta processed words, cada palabra creada o actualizada, incluso por IA o traducción automática. Un contenido estable favorece el modelo de Lokalise; las actualizaciones frecuentes favorecen el de Crowdin. Consulta la [alternativa a Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/Lokalise.md).
+
+- [alternativa a Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/Lokalise.md)
+
+</Question>
+
+<Question title="¿Puedo mantener next-intl, Lingui o vue-i18n?">
+
+Sí. Los adaptadores de compatibilidad mantienen su API, así que puedes adoptar primero la CLI, el editor y el CMS, y migrar los componentes más adelante si quieres.
+
+</Question>
+
+</FAQ>
+
+## Para ir más lejos
+
+- [Alternativa a Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/phrase.md)
+- [Alternativa a Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/Lokalise.md)
+- [Automatizar traducciones en CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/i18n_in_ci_cd_pipelines.md)
+- [CMS de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [La mejor biblioteca i18n para React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/how_to_pick_react_i18n_library.md)

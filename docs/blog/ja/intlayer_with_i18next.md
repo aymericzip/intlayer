@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2025-11-01
+updatedAt: 2026-12-10
 priority: 8
 title: "Intlayer で i18next の JSON 翻訳を自動化する"
 description: Intlayerとi18nextを使ってJavaScriptアプリケーションの国際化を強化するためにJSON翻訳を自動化する方法。
@@ -65,10 +65,6 @@ Intlayerは優れた単独のi18nソリューションを提供します（[Next
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
-
-## 目次
-
-<TOC/>
 
 ## Intlayerをi18nextとセットアップするステップバイステップガイド
 

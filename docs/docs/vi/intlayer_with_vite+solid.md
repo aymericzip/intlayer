@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Solid: nội dung dịch có tính phản ứng, bộ chuyển ngôn ngữ, route bản địa hóa và từ điển có kiểu."
@@ -67,7 +67,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## Mục Lục
 
 <TOC/>
 
@@ -123,10 +123,6 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 </AccordionGroup>
 
 ## Hướng Dẫn Từng Bước Cài Đặt Intlayer trong Ứng Dụng Vite và Solid
-
-## Mục Lục
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="Thiết lập nhanh với `intlayer init`">

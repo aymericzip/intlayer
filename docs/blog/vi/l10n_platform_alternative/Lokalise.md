@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Giải pháp mã nguồn mở thay thế Lokalise cho bản địa hóa"
-description: "So sánh Lokalise với Intlayer, hệ thống quản lý bản dịch mã nguồn mở: quy trình làm việc, tích hợp cho lập trình viên, dịch bằng AI và giá."
+title: "Giải pháp thay thế Lokalise mã nguồn mở cho ứng dụng JavaScript"
+description: "Lokalise giờ tính phí theo số từ đã xử lý, kể cả AI. Intlayer là giải pháp thay thế mã nguồn mở cho ứng dụng JS: tự host, khóa AI của riêng bạn, nội dung có kiểu."
 keywords:
-  - L10n
+  - thay thế lokalise
+  - đối thủ lokalise
+  - giá lokalise
+  - lokalise mã nguồn mở thay thế
   - TMS
-  - Lokalise
 slugs:
   - blog
   - l10n-platform-alternative
@@ -15,68 +17,125 @@ slugs:
 history:
   - version: 7.5.0
     date: 2025-12-18
-    changes: Initial version
+    changes: Phiên bản ban đầu
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Một lựa chọn mã nguồn mở L10N thay thế cho Lokalise (TMS)
+# Giải pháp thay thế Lokalise mã nguồn mở cho ứng dụng JavaScript
+
+Lokalise nổi tiếng là hệ thống quản lý bản dịch (TMS) mà lập trình viên không ngại dùng: trình biên tập gọn gàng, API vững chắc, plugin Figma, cập nhật over-the-air cho ứng dụng di động. Với một đội sản phẩm phát hành web, iOS và Android từ cùng một bộ key, nó vẫn làm tốt việc đó.
+
+Lokalise giờ tính phí theo processed words, và bản dịch AI cũng được tính vào. Nếu AI tạo ra phần lớn bản dịch của bạn, bạn đang trả đơn giá theo từ của gói cho một công việc rẻ hơn nhiều nếu trả thẳng cho nhà cung cấp mô hình.
 
 ## Mục lục
 
 <TOC/>
 
-## Hệ thống quản lý bản dịch
+## Trả lời ngắn
 
-Một Translation Management System (TMS) là một nền tảng phần mềm được thiết kế để tự động hóa và tinh gọn quy trình dịch và bản địa hóa (L10n). Truyền thống, một TMS đóng vai trò như một trung tâm tập trung nơi nội dung được tải lên, sắp xếp và phân công cho các dịch giả con người. Nó quản lý các workflow, lưu trữ translation memories (để tránh phải dịch lại cùng một câu hai lần), và xử lý việc gửi các tệp đã dịch trở lại cho các nhà phát triển hoặc quản lý nội dung.
+Hãy giữ Lokalise nếu:
 
-Về bản chất, TMS từ trước đến nay là cầu nối giữa mã kỹ thuật (nơi chứa các strings) và các chuyên gia ngôn ngữ con người (những người hiểu văn hóa).
+- bạn phát hành ứng dụng iOS và Android native và dựa vào cập nhật string over-the-air;
+- nhà thiết kế soạn nội dung trong Figma trước khi lập trình viên viết code;
+- bạn muốn một nền tảng được host sẵn, không phải vận hành hạ tầng.
 
-## Lokalise
+Hãy cân nhắc Intlayer nếu:
 
-Lokalise là một nhân tố quan trọng trong bối cảnh TMS hiện đại. Thành lập vào năm 2017, công ty này xuất hiện để làm xáo trộn thị trường bằng cách tập trung mạnh mẽ vào trải nghiệm nhà phát triển (DX) và tích hợp thiết kế. Không giống các đối thủ cũ hơn, Lokalise ưu tiên một giao diện người dùng (UI) mượt mà, các API mạnh mẽ, và tích hợp với các công cụ như Figma và GitHub để giảm bớt ma sát khi di chuyển tệp qua lại.
+- sản phẩm của bạn là ứng dụng web xây bằng React, Next.js, Vue, Nuxt, Svelte, Angular hoặc một framework JavaScript khác;
+- AI đảm nhận phần lớn việc dịch và thứ bạn thực sự trả tiền là hạn mức processed words;
+- bạn muốn nội dung có kiểu ngay trong codebase, hoặc cần tự host.
 
-Nó xây dựng thành công bằng cách là một TMS "thân thiện với nhà phát triển", tự động hóa việc trích xuất và chèn các strings để giải phóng thời gian cho kỹ sư. Nó đã giải quyết hiệu quả vấn đề _bản địa hóa liên tục_ cho các nhóm công nghệ phát triển nhanh muốn loại bỏ việc gửi email bảng tính thủ công.
+## Lokalise tính phí hiện nay ra sao
 
-## Intlayer
+Các gói của Lokalise dựa trên processed words, không dựa trên số key hay số ghế. Theo trung tâm trợ giúp của họ, một từ được tính khi một thao tác tạo hoặc cập nhật nội dung ở ngôn ngữ gốc hoặc ngôn ngữ đích, dù là thủ công, qua import, bằng AI hay bằng dịch máy. Một key đã xóa rồi import lại sẽ bị tính lần nữa.
 
-Intlayer được biết chủ yếu là một giải pháp i18n, nhưng nó cũng tích hợp một headless CMS. Không giống Lokalise, vốn hoạt động chủ yếu như một công cụ đồng bộ hóa bên ngoài cho các strings của bạn, Intlayer tồn tại gần hơn với mã nguồn của bạn. Nó kiểm soát toàn bộ stack, từ lớp bundling đến phân phối nội dung từ xa, dẫn đến một luồng nội dung mượt mà và hiệu quả hơn.
+Các gói trên trang giá của Lokalise ngày 10 tháng 12 năm 2026:
 
-## Tại sao các paradigms đã thay đổi kể từ khi có AI?
+| Gói        | Giá          |
+| :--------- | :----------- |
+| Explorer   | $149/tháng   |
+| Growth     | $379/tháng   |
+| Advanced   | $1.049/tháng |
+| Enterprise | theo yêu cầu |
 
-Lokalise đã hoàn thiện khía cạnh "DevOps" của bản địa hóa, tự động di chuyển các strings. Tuy nhiên, sự xuất hiện của các Mô hình Ngôn ngữ Lớn (Large Language Models - LLMs) đã thay đổi căn bản các paradigms của bản địa hóa. Điểm nghẽn giờ đây không còn là _di chuyển_ các strings; mà là _tạo ra_ chúng.
+Với một đội dịch bằng AI trước tiên, mỗi lần sửa văn bản nguồn kích hoạt một lượt AI mới đều tính lại số từ, và giá dịch AI đi theo gói chứ không theo chi phí thực của mô hình.
 
-Với các Mô hình Ngôn ngữ Lớn (LLMs), chi phí dịch thuật đã giảm mạnh, và tốc độ đã tăng lên một cách cấp số. Vai trò của đội ngũ bản địa hóa đang chuyển từ "quản lý dịch giả" sang "quản lý ngữ cảnh và rà soát."
+## Cùng vòng lặp đó với Intlayer
 
-Mặc dù Lokalise đã bổ sung các tính năng AI, về cơ bản nó vẫn là một nền tảng được thiết kế để quản lý quy trình làm việc của con người và tính phí theo số ghế (seat) hoặc số khóa (key). Trong một thế giới ưu tiên AI, giá trị nằm ở mức độ bạn có thể điều phối các mô hình AI để tạo ra nội dung nhận biết ngữ cảnh, chứ không chỉ ở việc bạn dễ dàng phân công tác vụ cho một agency con người như thế nào.
+<iframe title="Trình chỉnh sửa trực quan + CMS cho ứng dụng web của bạn: Giải thích Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Ngày nay, quy trình hiệu quả nhất là dùng AI trước để dịch và định vị các trang của bạn trên toàn cầu. Sau đó, ở giai đoạn hai, bạn sử dụng copywriter con người để tối ưu hóa các nội dung có lưu lượng truy cập cao nhằm tăng chuyển đổi khi sản phẩm đã bắt đầu tạo doanh thu.
+Intlayer giữ vòng lặp bên trong repo và CI của bạn:
 
-## Tại sao Intlayer là một lựa chọn thay thế tốt cho Lokalise?
+- Mỗi component có một tệp `.content.ts` hoặc JSON chứa tất cả locale. Kiểu được sinh tự động, nên `tsc` bắt được key thiếu và build bắt được locale thiếu.
+- `npx intlayer fill` chỉ gửi các trường mới hoặc đã thay đổi tới nhà cung cấp của bạn (OpenAI, Anthropic, Mistral, Gemini) hoặc tới mô hình cục bộ qua Ollama hay LM Studio. Một tệp journal ghi lại những gì đã được dịch, nên văn bản không đổi sẽ không bao giờ bị gửi hai lần.
+- Người không lập trình sửa văn bản trong trình chỉnh sửa trực quan, chạy ngay trên ứng dụng của bạn và ghi thay đổi lại vào tệp nội dung. CMS lo phần nội dung cần thay đổi mà không phải deploy.
+- Bạn có thể dùng cloud của Intlayer, hoặc tự host CMS và trình chỉnh sửa bằng Docker. Bản tự host dùng Apache-2.0, không giới hạn số ghế, số từ hay số dự án.
+- `intlayer scan` kiểm tra một trang đã deploy: `hreflang`, liên kết canonical, `<html lang>` và nội dung của các locale khác bị lọt vào bundle JavaScript. TMS không kiểm tra những điều này.
 
-Intlayer là một giải pháp sinh ra trong kỷ nguyên AI. Nó được kiến trúc theo nguyên tắc rằng bản dịch thô là một hàng hóa, nhưng _ngữ cảnh_ mới là vua.
+- [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md)
+- [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
+- [hướng dẫn tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
+- [lệnh scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/scan.md)
 
-Lokalise thường bị chỉ trích vì các bậc giá cao, có thể trở nên đắt đỏ đến mức không thể chấp nhận khi một startup mở rộng. Intlayer áp dụng một cách tiếp cận khác:
+## So sánh
 
-1.  **Hiệu quả Chi phí:** Bạn không bị ràng buộc vào mô hình định giá "per key" hoặc "per seat" vốn phạt sự tăng trưởng. Với Intlayer, bạn trả cho việc suy luận của riêng bạn (BYO Key), nghĩa là chi phí của bạn tỉ lệ trực tiếp với mức sử dụng thực tế, chứ không phải biên lợi nhuận của nền tảng.
-2.  **Tích hợp luồng công việc:** Trong khi Lokalise yêu cầu đồng bộ file (ngay cả khi đã tự động), Intlayer cho phép định nghĩa Declarative Content trực tiếp trong các file component của bạn (React, Next.js, v.v.). Điều này giữ ngữ cảnh ngay sát giao diện người dùng, giảm lỗi.
-3.  **Quản lý trực quan:** Intlayer cung cấp một trình chỉnh sửa trực quan tương tác trực tiếp với ứng dụng đang chạy của bạn, đảm bảo các chỉnh sửa được thực hiện trong đầy đủ bối cảnh trực quan, điều thường bị tách rời trong danh sách file của TMS truyền thống.
+|                      | Lokalise                              | Intlayer                                  |
+| :------------------- | :------------------------------------ | :---------------------------------------- |
+| Giấy phép            | Độc quyền                             | Apache-2.0, gồm cả CMS và trình chỉnh sửa |
+| Hosting              | Cloud của Lokalise                    | Tự host miễn phí, hoặc cloud của Intlayer |
+| Tính phí             | Processed words, theo gói             | Miễn phí khi tự host, chỉ trả phí mô hình |
+| Dịch bằng AI         | Tích hợp sẵn, tính là processed words | Khóa của bạn hoặc mô hình cục bộ          |
+| Nguồn sự thật        | Dự án Lokalise, đồng bộ với repo      | Repo, tùy chọn thêm CMS                   |
+| An toàn kiểu         | Tùy thư viện i18n bạn dùng            | Sinh ra từ nội dung                       |
+| Công cụ thiết kế     | Plugin Figma                          | Không có                                  |
+| Di động              | SDK iOS và Android, over-the-air      | Chỉ React Native và Expo                  |
+| Nền tảng             | Tất cả                                | Chỉ framework JavaScript                  |
+| Kiểm tra i18n và SEO | Không                                 | `intlayer scan`, tiện ích Chrome          |
 
-## So sánh song song
+## Điểm yếu của Intlayer
 
-| Feature              | Lokalise (TMS hiện đại)                   | Intlayer (AI-Native)                                  |
-| :------------------- | :---------------------------------------- | :---------------------------------------------------- |
-| **Triết lý cốt lõi** | Tự động hóa & L10n ở giai đoạn thiết kế.  | Quản lý logic nội dung & tạo nội dung bằng AI.        |
-| **Mô hình giá**      | Theo seat / MAU / số key (Chi phí cao).   | Trả cho inference của riêng bạn (BYO Key).            |
-| **Tích hợp**         | Đồng bộ dựa trên API / plugin Figma.      | Tích hợp sâu vào code (Declarative).                  |
-| **Cập nhật**         | Trì hoãn đồng bộ / cần tạo PR.            | Đồng bộ tức thì với codebase hoặc ứng dụng đang chạy. |
-| **Định dạng file**   | Không ràng buộc (Mobile, Web, Documents). | Web hiện đại (JSON, JS, TS).                          |
-| **Kiểm thử**         | Quy trình rà soát.                        | CI / CLI / Kiểm thử A/B.                              |
-| **Hosting**          | SaaS (Mã nguồn đóng).                     | Mã nguồn mở & Có thể tự lưu trữ (Docker).             |
+- Chỉ hỗ trợ framework JavaScript: không có iOS hay Android native, không có PHP, Ruby, Python, Java hay .NET.
+- Không tích hợp với công cụ thiết kế, nên nội dung viết trong Figma phải chuyển sang thủ công.
+- Không có bộ nhớ dịch hay trình quản lý thuật ngữ. Thuật ngữ và giọng văn được viết trong prompt `applicationContext`.
+- Tự host cần thời gian vận hành. Nếu bạn không muốn vận hành gì cả, hãy dùng bản cloud hoặc tiếp tục dùng một TMS được host.
 
-Intlayer cung cấp một giải pháp i18n đầy đủ, all-in-one cho phép tích hợp sâu nội dung của bạn. Nội dung từ xa của bạn có thể được đồng bộ trực tiếp với codebase hoặc với ứng dụng đang chạy của bạn. Ngược lại, Lokalise thường dựa vào việc tạo Pull Requests để cập nhật nội dung trong repo của bạn, điều này duy trì sự tách biệt giữa "content state" và "application state".
+## Câu hỏi thường gặp
 
-Hơn nữa, Intlayer có thể được sử dụng như một Feature Flag hoặc công cụ A/B testing, cho phép bạn thử nghiệm các biến thể nội dung khác nhau một cách động. Trong khi Lokalise tập trung vào việc đảm bảo từ ngữ chính xác, Intlayer tập trung vào việc tối ưu hóa _trải nghiệm người dùng_ thông qua việc phục vụ dữ liệu động.
+<FAQ>
 
-Lokalise rất phù hợp cho các ứng dụng di động (iOS/Android) và các quy trình làm việc do thiết kế dẫn dắt. Tuy nhiên, đối với các ứng dụng web hiện đại sử dụng các framework như Next.js hoặc React, khả năng xử lý bản địa của Intlayer với các định dạng `.js`, `.ts` và các từ điển JSON mang lại trải nghiệm nhà phát triển (DX) vượt trội với hỗ trợ TypeScript đầy đủ cho nội dung, đảm bảo bạn sẽ không bao giờ phát hành thiếu khóa dịch nữa.
+<Question title="Với một đội do lập trình viên dẫn dắt, thư viện i18n mã nguồn mở hay TMS tốt hơn?">
 
-Cuối cùng, đối với những người ưu tiên chủ quyền dữ liệu và quyền kiểm soát, Intlayer là mã nguồn mở và có thể được tự lưu trữ. Các file Docker có sẵn trực tiếp trong repository, cho phép bạn sở hữu hoàn toàn cơ sở hạ tầng localization của mình, tương phản rõ rệt với mô hình SaaS đóng của Lokalise.
+Với một đội mà lập trình viên viết và review nội dung, một thư viện có dịch AI ngay trong CLI thường thắng: một nguồn sự thật duy nhất, không cần đồng bộ, và mọi key đều có kiểu. TMS đáng dùng khi người không lập trình dịch phần lớn nội dung, hoặc khi sản phẩm trải trên các nền tảng mà thư viện không hỗ trợ.
+
+</Question>
+
+<Question title="Các đối thủ chính của Lokalise là ai?">
+
+TMS được host: Crowdin, Phrase, Transifex, Smartling. Mã nguồn mở: Weblate theo GPL, và Tolgee theo mô hình open core. Với ứng dụng JavaScript dịch bằng AI, Intlayer thay TMS bằng một thư viện, một CLI và một CMS có thể tự host.
+
+</Question>
+
+<Question title="Startup không có đội vận hành nên dùng nền tảng dịch nào?">
+
+Một nền tảng được host. Với Intlayer, đó là bản cloud, hoặc chỉ dùng CLI: `fill` và `test` chạy trong CI hiện có của bạn mà không cần máy chủ. Tự host miễn phí, nhưng khi đó sao lưu và nâng cấp là trách nhiệm của bạn.
+
+</Question>
+
+<Question title="Tôi có thể rời Lokalise mà không phải viết lại component không?">
+
+Có. Tải tệp của bạn từ Lokalise, rồi dùng adapter tương thích cho thư viện của bạn (`react-i18next`, `next-intl`, `vue-i18n`, `react-intl`, Lingui) hoặc plugin đồng bộ JSON. Component vẫn giữ nguyên API hiện tại.
+
+- [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md)
+- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+
+</Question>
+
+</FAQ>
+
+## Đọc thêm
+
+- [Giải pháp thay thế Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/crowdin.md)
+- [Giải pháp thay thế Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/phrase.md)
+- [Tự động hóa bản dịch trong CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_in_ci_cd_pipelines.md)
+- [Phát hiện bản dịch còn thiếu](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/detecting_missing_translations.md)

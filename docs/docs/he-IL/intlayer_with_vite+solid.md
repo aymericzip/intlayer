@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Solid: תוכן מתורגם ריאקטיבי, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
@@ -124,10 +124,6 @@ Intlayer מותאם לפעול בצורה מושלמת עם Solid על ידי מ
 </AccordionGroup>
 
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית Vite ו-Solid
-
-## תוכן עניינים
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="התקנה מהירה עם `intlayer init`">

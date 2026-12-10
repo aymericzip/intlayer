@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
 title: "أتمتة ترجمات JSON في next-intl باستخدام Intlayer"
 description: أتمتة ترجمات JSON الخاصة بك باستخدام Intlayer و next-intl لتعزيز التدويل في تطبيقات Next.js.
@@ -57,10 +57,6 @@ author: aymericzip
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
-
-## جدول المحتويات
-
-<TOC/>
 
 ## دليل خطوة بخطوة لإعداد Intlayer مع next-intl
 

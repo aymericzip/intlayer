@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans une app Vite et Solid : contenu traduit réactif, sélecteur de langue, routes localisées et dictionnaires typés."
@@ -123,10 +123,6 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 </AccordionGroup>
 
 ## Guide étape par étape pour configurer Intlayer dans une application Vite et Solid
-
-## Table des matières
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="Installation rapide avec `intlayer init`">

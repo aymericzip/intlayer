@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Solid app: reactive translated content, a locale switcher, localized routes and typed dictionaries."
@@ -124,10 +124,6 @@ More than just an i18n solution, Intlayer provides an **self-hosted [visual edit
 </AccordionGroup>
 
 ## Step-by-Step Guide to Set Up Intlayer in a Vite and Solid Application
-
-## Table of Contents
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="Quick Setup with `intlayer init`">

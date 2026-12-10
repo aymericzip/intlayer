@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
 title: "Otomatiskan terjemahan JSON next-intl dengan Intlayer"
 description: Otomatiskan terjemahan JSON Anda dengan Intlayer dan next-intl untuk peningkatan internasionalisasi dalam aplikasi Next.js.
@@ -58,10 +58,6 @@ Panduan ini menunjukkan cara memanfaatkan sistem deklarasi konten unggulan Intla
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
-
-## Daftar Isi
-
-<TOC/>
 
 ## Panduan Langkah demi Langkah untuk Mengatur Intlayer dengan next-intl
 

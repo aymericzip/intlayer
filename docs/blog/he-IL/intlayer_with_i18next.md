@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-11-03
+updatedAt: 2026-12-10
 priority: 8
 title: "אוטומציה של תרגומי i18next JSON באמצעות Intlayer"
 description: בצעו אוטומציה של תרגומי ה-JSON שלכם עם Intlayer ו-i18next לבינאום מתקדם ביישומי JavaScript.
@@ -80,10 +80,6 @@ Intlayer מציעה מגוון עשיר של **תכונות מתקדמות** ה�
 > כדי להבין מהיכן הגיעו ספריות אלו, קראו על ההיסטוריה של i18n ב-JavaScript.
 
 - [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
-
-## תוכן עניינים
-
-<TOC/>
 
 ## מדריך שלב אחר שלב להגדרת Intlayer עם i18next
 

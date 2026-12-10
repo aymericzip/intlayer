@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Solid 앱에 Intlayer 설정: 반응형 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -123,10 +123,6 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 </AccordionGroup>
 
 ## Vite 및 Solid 애플리케이션에서 Intlayer 설정 단계별 가이드
-
-## 목차
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="`intlayer init`으로 빠르게 설정하기">

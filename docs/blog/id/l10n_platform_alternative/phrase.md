@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternatif open source untuk Phrase dalam lokalisasi"
-description: "Phrase dibandingkan dengan Intlayer, sistem manajemen terjemahan open source: alur kerja, integrasi developer, terjemahan AI, dan harga."
+title: "Alternatif Phrase Strings Open Source untuk Aplikasi JS"
+description: "Perbandingan Phrase Strings dan Intlayer untuk aplikasi JavaScript: model harga, alur kerja developer, terjemahan AI dengan key Anda sendiri, self-hosting, dan batasannya."
 keywords:
-  - L10n
+  - alternatif phrase
+  - alternatif phrase strings
+  - alternatif memsource
+  - phrase tms
+  - tms open source
   - TMS
-  - Phrase
 slugs:
   - blog
   - l10n-platform-alternative
@@ -15,66 +18,131 @@ slugs:
 history:
   - version: 7.5.0
     date: 2025-12-18
-    changes: Initial version
+    changes: Versi awal
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 ---
 
-# Alternatif L10N Open-Source untuk Phrase (TMS)
+# Alternatif Phrase Strings open source untuk aplikasi JavaScript
+
+Phrase adalah dua produk di bawah satu merek. Memsource, sistem manajemen terjemahan (TMS) untuk dokumen, membeli Phrase, tool berbasis key untuk string perangkat lunak, pada Januari 2021. Kedua merek bergabung pada September 2022: Memsource menjadi Phrase TMS, dan produk aslinya menjadi Phrase Strings.
+
+Sejarah itu menjelaskan untuk siapa Phrase dibuat: tim lokalisasi yang menjalankan terjemahan sebagai departemen tersendiri, dengan agensi, translation memory, penilaian kualitas, dan workflow yang mencakup dokumen, aplikasi, dan konten marketing. Banyak tim sama sekali tidak seperti itu: beberapa developer merilis aplikasi JavaScript dan menerjemahkan sebagian besarnya dengan AI.
 
 ## Daftar isi
 
 <TOC/>
 
-## Sistem Manajemen Terjemahan
+## Jawaban singkat
 
-Sistem Manajemen Terjemahan (TMS) adalah platform perangkat lunak yang dirancang untuk mengotomatisasi dan menyederhanakan proses terjemahan dan lokalisasi (L10n). Secara tradisional, TMS berfungsi sebagai pusat terpadu di mana konten diunggah, diorganisir, dan ditugaskan kepada penerjemah manusia. Ia mengelola alur kerja, menyimpan memori terjemahan (untuk menghindari menerjemahkan kembali kalimat yang sama), dan menangani pengiriman berkas terjemahan kembali ke pengembang atau manajer konten.
+Tetap gunakan Phrase jika:
 
-Intinya, secara historis TMS adalah jembatan antara kode teknis (di mana string berada) dan ahli bahasa manusia (yang memahami konteks budaya).
+- tim lokalisasi mengelola agensi dan penerjemah freelance, dengan translation memory dan penilaian kualitas;
+- Anda menerjemahkan dokumen, file InDesign, atau subtitle selain aplikasi;
+- bagian pengadaan mensyaratkan vendor enterprise dengan SSO, log audit, dan kontrak dukungan.
 
-## Phrase (sebelumnya PhraseApp)
+Pertimbangkan Intlayer jika:
 
-Phrase adalah pemain besar dalam ranah lokalisasi perusahaan. Awalnya dikenal sebagai PhraseApp, ia telah berkembang pesat, terutama setelah merger dengan Memsource. Ia memposisikan dirinya sebagai Localization Suite yang komprehensif yang dirancang untuk lokalisasi perangkat lunak, menawarkan kapabilitas API yang kuat dan dukungan format yang luas.
+- developer bertanggung jawab atas terjemahan, dan tidak ada departemen lokalisasi yang perlu dilengkapi;
+- aplikasi Anda berjalan di React, Next.js, Vue, Nuxt, Svelte, Angular, atau framework JavaScript lain;
+- Anda ingin terjemahan AI ditagih oleh penyedia model Anda, dan punya opsi untuk self-host semuanya.
 
-Phrase dibangun untuk skala. Ini adalah pilihan utama bagi perusahaan besar yang perlu mengelola alur kerja yang kompleks, memori terjemahan yang sangat besar, dan proses penjaminan kualitas yang ketat di banyak tim berbeda. Kekuatan utamanya terletak pada kemampuannya untuk menangani tugas lokalisasi "heavy duty", menawarkan ekosistem all-in-one untuk baik string perangkat lunak maupun terjemahan dokumen.
+## Bagaimana Phrase menghasilkan uang
 
-## Intlayer
+Phrase menjual paketnya dalam tiga jalur: bisnis, developer dan desainer, serta freelancer dan LSP. Halaman harganya juga menjual terjemahan profesional melalui platform, mulai US$0,06 per kata (dicek pada 10 Desember 2026).
 
-Intlayer dikenal terutama sebagai solusi i18n, tetapi juga mengintegrasikan headless CMS. Berbeda dengan Phrase, yang berfungsi sebagai suite enterprise besar dan eksternal, Intlayer berperan sebagai lapisan yang gesit dan terintegrasi dengan kode. Ia mengendalikan seluruh stack, dari lapisan bundling hingga pengiriman konten jarak jauh, menghasilkan aliran konten yang lebih lancar dan efisien untuk aplikasi web modern.
+Itu bisnis yang wajar, dan platformnya dibangun di sekitarnya: draf AI, skor kualitas yang menandai segmen untuk direview manusia, dan vendor yang tinggal satu klik. Jika aplikasi Anda hanya butuh terjemahan AI yang direview oleh developer yang menulis fiturnya, Anda membayar pipeline yang tidak Anda pakai.
 
-## Mengapa paradigma berubah sejak munculnya AI?
+## Perbandingan alur kerja developer
 
-Phrase dibangun untuk menyelesaikan masalah dekade sebelumnya: mengelola tim besar penerjemah manusia dan menstandarisasi alur kerja di berbagai departemen perusahaan yang terfragmentasi. Ia unggul dalam tata kelola alur kerja.
+Di Phrase Strings, kode menyimpan key dan platform menyimpan teks. Siklus yang umum:
 
-Namun, hadirnya Model Bahasa Besar (LLMs) telah menggeser paradigma lokalisasi secara fundamental. Tantangannya bukan lagi "bagaimana kita mengelola 50 penerjemah?" melainkan "bagaimana kita memvalidasi konten yang dihasilkan AI secara efisien?"
+1. Developer menambahkan key ke file JSON atau YAML lalu mengirimnya dengan CLI Phrase atau sinkronisasi GitHub.
+2. Penerjemah atau AI mengisi locale lain di Phrase.
+3. Developer menarik kembali terjemahan sebelum rilis.
 
-Walaupun Phrase telah mengintegrasikan fitur AI, fitur tersebut sering kali ditempatkan di atas arsitektur warisan yang dirancang untuk alur kerja berpusat pada manusia dan seat-based licensing. Di era modern, friksi "pushing to TMS" dan "pulling from TMS" menjadi usang. Pengembang mengharapkan konten mengalir semudah kode.
+Dengan Intlayer, siklusnya tetap di dalam repo:
 
-Saat ini, alur kerja yang paling efisien adalah menerjemahkan dan memposisikan halaman Anda secara global menggunakan AI terlebih dahulu. Kemudian, pada fase kedua, Anda menggunakan copywriter manusia untuk mengoptimalkan konten spesifik bertrafik tinggi guna meningkatkan konversi setelah produk mulai menghasilkan pendapatan.
+1. Developer menulis komponen dan file `.content.ts`-nya, atau membiarkan `npx intlayer extract` mengambil string dari komponen.
+2. `npx intlayer fill` menerjemahkan locale yang hilang dengan key AI Anda sendiri.
+3. `npx intlayer test` menggagalkan CI jika masih ada locale yang hilang.
 
-## Mengapa Intlayer merupakan alternatif yang baik untuk Phrase?
+<iframe title="Cara mengotomatisasi terjemahan JSON next-intl Anda menggunakan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Intlayer adalah solusi yang lahir di era AI, dirancang khusus untuk ekosistem JavaScript/TypeScript modern. Ia menantang model enterprise berat dari Phrase dengan agilitas dan transparansi.
+Tanpa langkah sinkronisasi, tidak ada konflik antara repo dan platform, dan tidak ada rilis yang tertahan karena pull yang tidak dijalankan siapa pun. Non-developer tetap punya antarmuka: editor visual mengedit aplikasi yang sedang berjalan dan menulis kembali ke file konten, dan CMS mengedit konten yang berubah tanpa deploy.
 
-1.  **Transparansi Harga:** Phrase dikenal dengan harga Enterprise-nya, yang bisa tidak transparan dan mahal bagi perusahaan yang sedang berkembang. Intlayer memungkinkan Anda menggunakan kunci API Anda sendiri (OpenAI, Anthropic, dll.), memastikan Anda membayar tarif pasar untuk intelligence daripada markup pada langganan platform.
-2.  **Pengalaman Pengembang (DX):** Phrase sangat bergantung pada alat CLI dan panggilan API untuk menyinkronkan file. Intlayer terintegrasi langsung ke bundler dan runtime. Ini berarti definisi Anda bertipe ketat (TypeScript), dan kunci yang hilang terdeteksi saat kompilasi, bukan di produksi.
-3.  **Kecepatan ke Pasar:** Intlayer menghilangkan "kotak hitam" dari TMS. Anda tidak mengirim file ke luar dan menunggu mereka kembali. Anda menghasilkan terjemahan secara instan via AI di pipeline CI Anda atau lingkungan lokal, menjaga siklus pengembangan tetap singkat.
+- [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
+- [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md)
+- [perintah test](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/test.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
-## Perbandingan berdampingan
+## Perbandingan
 
-| Fitur             | Phrase (Enterprise TMS)                        | Intlayer (AI-Native)                               |
-| :---------------- | :--------------------------------------------- | :------------------------------------------------- |
-| **Filosofi Inti** | Tata Kelola & Alur Kerja Enterprise.           | Mengelola logika konten & generasi AI.             |
-| **Model Harga**   | Khusus Enterprise / Berbasis kursi (Tinggi).   | Bayar untuk inferensi Anda sendiri (BYO Key).      |
-| **Integrasi**     | Penggunaan API / CLI secara intensif.          | Integrasi kode mendalam (Deklaratif).              |
-| **Pembaruan**     | Perlu sinkronisasi / Bergantung pada pipeline. | Sinkron instan dengan codebase atau aplikasi live. |
-| **Format File**   | Sangat luas (Legacy & Dokumen).                | Web Modern (JSON, JS, TS).                         |
-| **Pengujian**     | Pemeriksaan QA / Langkah LQA.                  | CI / CLI / Pengujian A/B.                          |
-| **Hosting**       | SaaS (Murni Enterprise).                       | Open Source & Dapat di-host sendiri (Docker).      |
+|                        | Phrase Strings                             | Intlayer                                   |
+| :--------------------- | :----------------------------------------- | :----------------------------------------- |
+| Dibuat untuk           | Tim lokalisasi, agensi, perusahaan besar   | Developer yang merilis aplikasi JavaScript |
+| Lisensi                | Proprietary                                | Apache-2.0, termasuk CMS dan editor        |
+| Hosting                | Cloud Phrase                               | Self-host gratis, atau cloud Intlayer      |
+| Terjemahan AI          | Bawaan, dalam paket Phrase                 | Key Anda sendiri atau model lokal          |
+| Terjemahan manusia     | Dijual di platform, mulai US$0,06 per kata | Reviewer Anda sendiri                      |
+| Translation memory, QA | Ya                                         | Tidak                                      |
+| Sumber kebenaran       | Proyek Phrase, disinkronkan dengan repo    | Repo, opsional CMS                         |
+| Keamanan tipe          | Bergantung pada library i18n Anda          | Dihasilkan dari konten                     |
+| Agen AI                | Server MCP                                 | Server MCP, Agent Skills, LSP              |
+| Dokumen                | Ya, melalui Phrase TMS                     | Hanya Markdown (`intlayer doc translate`)  |
+| Platform               | Semua                                      | Hanya framework JavaScript                 |
+| Audit i18n dan SEO     | Tidak                                      | `intlayer scan`, ekstensi Chrome           |
 
-Intlayer menawarkan solusi i18n lengkap dan all-in-one yang memungkinkan integrasi mendalam terhadap konten Anda. Konten remote Anda dapat disinkronkan langsung dengan codebase atau aplikasi live Anda. Sebagai perbandingan, Phrase adalah dependency eksternal yang kuat tetapi kompleks yang sering kali memerlukan manajer lokalisasi khusus agar dapat beroperasi secara efektif.
+## Kekurangan Intlayer
 
-Selain itu, Intlayer dapat digunakan sebagai Feature Flag atau alat A/B testing, memungkinkan Anda menguji variasi konten yang berbeda secara dinamis. Phrase dirancang untuk memastikan konsistensi linguistik, sedangkan Intlayer membantu Anda mengoptimalkan konversi dan pengalaman pengguna melalui data dinamis.
+- Tidak ada satu pun tool yang diandalkan tim lokalisasi: tidak ada translation memory, pengelola glosarium, penilaian kualitas, atau manajemen vendor. Terminologi dan gaya bahasa ditulis di prompt `applicationContext`.
+- Markdown adalah satu-satunya format dokumen. Word, InDesign, dan subtitle tidak didukung.
+- Hanya mencakup framework JavaScript: tidak ada PHP, Ruby, Python, Java, .NET, iOS native, atau Android native. React Native dan Expo didukung.
+- Jika Anda self-host, backup, upgrade, dan biaya model menjadi tanggungan Anda.
 
-Sementara Phrase tak terbantahkan untuk kebutuhan perusahaan yang kompleks dan multi-format (mis. menerjemahkan PDF, subtitle, dan perangkat lunak secara bersamaan), Intlayer merupakan pilihan yang lebih baik bagi tim produk yang membangun aplikasi web dan menginginkan kepemilikan penuh, type safety, serta alur kerja modern berbasis AI tanpa beban overhead enterprise.
+## Apa saja yang termasuk "gratis"
 
-Terakhir, bagi mereka yang memprioritaskan kedaulatan data dan kontrol, Intlayer bersifat open-source dan dapat di-host sendiri. File Docker tersedia langsung di repositori, memberi Anda kepemilikan penuh atas infrastruktur lokalisasi Anda, sesuatu yang tidak mungkin dilakukan dengan ekosistem SaaS tertutup milik Phrase.
+Intlayer berlisensi Apache-2.0 dari ujung ke ujung: library, CLI, editor visual, backend CMS, dan dashboard. Dalam mode self-hosted, backend mematikan penagihan sepenuhnya: tanpa batas kursi, proyek, atau penyimpanan, dan AI berjalan dengan konfigurasi penyedia Anda sendiri. Cloud Intlayer yang di-host punya paket berbayar untuk tim yang tidak mau mengelola server.
+
+Anda tetap membayar dua hal: mesin tempat ia berjalan, dan token yang dipakai model Anda.
+
+- [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
+
+## Pertanyaan yang sering diajukan
+
+<FAQ>
+
+<Question title="Apakah Phrase sama dengan Memsource?">
+
+Memsource membeli Phrase pada Januari 2021, dan kedua merek bergabung pada September 2022. Memsource TMS menjadi Phrase TMS, dan produk Phrase yang asli menjadi Phrase Strings.
+
+</Question>
+
+<Question title="Apakah ada alternatif Phrase yang open source?">
+
+Untuk aplikasi JavaScript, Intlayer menggantikan Phrase Strings dan bisa di-self-host di bawah Apache-2.0. Untuk terjemahan dokumen dan workflow TMS klasik, Weblate sepenuhnya open source di bawah GPL. Tolgee bersifat open core: sebagian besar kodenya Apache-2.0, dan fitur enterprise membutuhkan license key.
+
+</Question>
+
+<Question title="Bisakah Intlayer diintegrasikan ke stack yang sudah ada?">
+
+Bisa, jika stack-nya JavaScript. Adaptor kompatibilitas mempertahankan API `next-intl`, `vue-i18n`, `react-i18next`, `react-intl`, dan Lingui, dan plugin sinkronisasi membiarkan file JSON atau PO Anda apa adanya.
+
+- [adaptor kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
+
+</Question>
+
+<Question title="Bisakah saya memakai Phrase dan Intlayer bersamaan?">
+
+Bisa. Intlayer dapat menulis kontennya ke file JSON atau PO, yang bisa diimpor oleh Phrase Strings. Anda bisa tetap memakai Phrase untuk dokumen marketing dan membiarkan developer mengelola aplikasi dengan Intlayer.
+
+</Question>
+
+</FAQ>
+
+## Bacaan lanjutan
+
+- [Alternatif Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/crowdin.md)
+- [Alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
+- [Mengotomatisasi terjemahan di CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_in_ci_cd_pipelines.md)
+- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Solid 应用中配置 Intlayer：响应式翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -123,10 +123,6 @@ Intlayer 不仅仅是一个 i18n 解决方案，它还提供 **自托管 [visual
 </AccordionGroup>
 
 ## Vite 和 Solid 应用程序中 Intlayer 的分步设置指南
-
-## 目录
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="使用 `intlayer init` 快速设置">

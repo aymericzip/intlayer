@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "تدويل Vite + Solid (1 & 2) - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وSolid: محتوى مترجم تفاعلي، ومبدّل لغة، ومسارات مترجمة، وقواميس مُنمَّطة."
@@ -123,10 +123,6 @@ author: aymericzip
 </AccordionGroup>
 
 ## دليل خطوة بخطوة لإعداد Intlayer في تطبيق Vite و Solid
-
-## جدول المحتويات
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="إعداد سريع باستخدام `intlayer init`">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-10
 priority: 10
 title: "מדריך התחלה עם Intlayer: בינאום (i18n) עבור כל Framework"
 description: גלו כיצד Intlayer פועל. ראו את השלבים ש-Intlayer מבצע באפליקציה שלכם ומה תפקידן של החבילות השונות.
@@ -20,7 +20,7 @@ history:
 author: aymericzip
 ---
 
-# תיעוד Intlayer
+# תיעוד
 
 ברוכים הבאים לתיעוד הרשמי של Intlayer! כאן תמצאו את כל מה שדרוש כדי לשלב, להגדיר ולשלוט ב-Intlayer עבור כל צורכי הבינאום (i18n) שלכם, בין אם אתם עובדים עם Next.js, React, Vite, Express או כל סביבת JavaScript אחרת.
 

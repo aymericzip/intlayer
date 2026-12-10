@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2025-11-01
+updatedAt: 2026-12-10
 priority: 8
 title: "Intlayer से i18next JSON अनुवाद स्वचालित करें"
 description: JavaScript अनुप्रयोगों में बेहतर अंतरराष्ट्रीयकरण के लिए Intlayer और i18next के साथ अपने JSON अनुवादों को स्वचालित करें।
@@ -65,10 +65,6 @@ author: aymericzip
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
-
-## सामग्री सूची
-
-<TOC/>
 
 ## i18next के साथ Intlayer सेट अप करने के लिए चरण-दर-चरण मार्गदर्शिका
 

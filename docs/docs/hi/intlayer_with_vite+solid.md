@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Solid ऐप में Intlayer सेट करें: रिएक्टिव अनुवादित कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और टाइप्ड डिक्शनरी।"
@@ -67,7 +67,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## विषय सूची
 
 <TOC/>
 
@@ -123,10 +123,6 @@ author: aymericzip
 </AccordionGroup>
 
 ## Vite और Solid एप्लिकेशन में Intlayer सेटअप करने के लिए चरण-दर-चरण मार्गदर्शिका
-
-## Table of Contents
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="`intlayer init` के साथ क्विक सेटअप">

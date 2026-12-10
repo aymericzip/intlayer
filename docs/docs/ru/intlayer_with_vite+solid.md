@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и Solid: реактивный переведённый контент, переключатель языка, локализованные маршруты и типизированные словари."
@@ -67,7 +67,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## Оглавление
 
 <TOC/>
 
@@ -123,10 +123,6 @@ Intlayer это больше, чем просто решение i18n. Он пр
 </AccordionGroup>
 
 ## Пошаговое руководство по настройке Intlayer в приложении на Vite и Solid
-
-## Table of Contents
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="Быстрая настройка с `intlayer init`">

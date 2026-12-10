@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-10
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Solid uygulamasında Intlayer kurulumu: reaktif çevrilmiş içerik, dil seçici, yerelleştirilmiş rotalar ve tipli sözlükler."
@@ -67,7 +67,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## İçindekiler
 
 <TOC/>
 
@@ -123,10 +123,6 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 </AccordionGroup>
 
 ## Vite ve Solid Uygulamasında Intlayer Kurulumu İçin Adım Adım Kılavuz
-
-## Table of Contents
-
-<TOC/>
 
 <Steps>
 <Step number={1} title="`intlayer init` ile hızlı kurulum">
