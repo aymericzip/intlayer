@@ -82,7 +82,7 @@
     "@intlayer/types": "workspace:*",
     "commander": "15.1.0",
     "enquirer": "2.4.1",
-    "eventsource": "5.1.5",
+    "eventsource": "5.1.7",
     "fast-glob": "3.3.3"
   },
   "devDependencies": {
@@ -92,7 +92,7 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "rimraf": "6.1.4",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },

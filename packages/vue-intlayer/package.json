@@ -125,16 +125,16 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "@vitejs/plugin-vue": "6.0.11",
+    "@vitejs/plugin-vue": "6.1.1",
     "ajv": "8.20.0",
     "fast-glob": "3.3.3",
     "rimraf": "6.1.4",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "6.0.3",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-dts": "5.1.2",
     "vitest": "5.1.2",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.1"
   },
   "peerDependencies": {
     "intlayer": "workspace:*",

@@ -73,14 +73,14 @@
     "typecheck": "tsc --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.115",
-    "@ai-sdk/openai": "4.0.130",
+    "@ai-sdk/anthropic": "4.0.119",
+    "@ai-sdk/openai": "4.0.133",
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@toon-format/toon": "4.4.0",
-    "ai": "7.1.1",
+    "ai": "7.1.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -89,7 +89,7 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "rimraf": "6.1.4",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },

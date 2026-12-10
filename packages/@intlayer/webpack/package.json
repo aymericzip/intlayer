@@ -90,11 +90,11 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "rimraf": "6.1.4",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "webpack": "5.113.0",
-    "webpack-dev-server": "6.1.0"
+    "webpack-dev-server": "6.2.1"
   },
   "peerDependencies": {
     "webpack": ">=5.0.0",

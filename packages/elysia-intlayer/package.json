@@ -88,7 +88,7 @@
     "@utils/tsdown-config": "workspace:*",
     "elysia": "1.4.32",
     "rimraf": "6.1.4",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
