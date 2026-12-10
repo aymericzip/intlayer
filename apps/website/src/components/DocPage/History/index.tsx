@@ -21,7 +21,7 @@ const CALENDAR_DAY_TIME_ZONE = 'UTC';
 type HistoryProps = {
   pageUrl: string;
   updatedAt: string;
-  baseUpdatedAt: string;
+  baseUpdatedAt?: string;
   history?: {
     version: string;
     date: string;
@@ -61,7 +61,7 @@ export const History: FC<HistoryProps> = ({
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"
         xAlign={xAlign}
       >
-        {isOutdated && (
+        {isOutdated && baseUpdatedAt && (
           <>
             <p>
               {message.before}{' '}

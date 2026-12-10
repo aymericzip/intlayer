@@ -1,7 +1,6 @@
 import { buildCreativeWorkJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getPrefix } from 'intlayer';
-import { DocHeader } from '~/components/DocPage/DocHeader/DocHeader';
 import { DocPageNavigation } from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
 import { DocumentationRender } from '~/components/DocPage/DocumentationRender';
 import { getAdjacentFaqEntries } from '~/components/FaqPage/faqData';
@@ -156,11 +155,10 @@ function FrequentQuestionPage() {
       activeTitle={frequentQuestionData.title}
       locale={Route.useLoaderData().locale}
     >
-      <DocHeader
-        {...frequentQuestionData}
-        history={frequentQuestionData.history ?? []}
-      />
-      <DocumentationRender codeStyleSheet={codeStyleSheet}>
+      <DocumentationRender
+        header={frequentQuestionData}
+        codeStyleSheet={codeStyleSheet}
+      >
         {blogParsed}
       </DocumentationRender>
       <DocPageNavigation prevDoc={prevDoc} nextDoc={nextDoc} />

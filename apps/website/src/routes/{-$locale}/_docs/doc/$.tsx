@@ -6,7 +6,6 @@ import {
 } from '@intlayer/design-system/structured-data';
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getLocalizedUrl } from 'intlayer';
-import { DocHeader } from '~/components/DocPage/DocHeader/DocHeader';
 import { DocPageLayout } from '~/components/DocPage/DocPageLayout';
 import {
   DocPageNavigation,
@@ -210,12 +209,8 @@ function DocumentationPage() {
 
   return (
     <DocPageLayout docData={navData} activeSlugs={slugs} locale={locale}>
-      <DocHeader
-        {...docData}
-        baseUpdatedAt={defaultDocData.updatedAt}
-        history={docData.history ?? []}
-      />
       <DocumentationRender
+        header={{ ...docData, baseUpdatedAt: defaultDocData.updatedAt }}
         key={Array.isArray(slugs) ? slugs.join('/') : (slugs ?? docData.url)}
         codeStyleSheet={codeStyleSheet}
       >

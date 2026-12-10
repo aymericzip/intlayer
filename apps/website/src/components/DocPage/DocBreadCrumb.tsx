@@ -1,7 +1,6 @@
-import {
-  Breadcrumb,
-  type BreadcrumbLink,
-  type BreadcrumbProps,
+import type {
+  BreadcrumbLink,
+  BreadcrumbProps,
 } from '@intlayer/design-system/breadcrumb';
 import {
   Website_Doc_Path,
@@ -9,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { getLocalizedUrl, type LocalesValues } from 'intlayer';
 import type { FC } from 'react';
+import { ArticleBreadcrumb } from './ArticleBreadcrumb';
 import { getDocSubSection } from './docData';
 import type { NavSection } from './types';
 
@@ -56,13 +56,6 @@ export const DocBreadCrumb: FC<DocBreadCrumbProps> = ({
   ];
 
   return (
-    <Breadcrumb
-      links={breadcrumbsLinks}
-      className="ms-3 mt-12 text-xs"
-      locale={locale}
-      size="xs"
-      color="text"
-      {...props}
-    />
+    <ArticleBreadcrumb links={breadcrumbsLinks} locale={locale} {...props} />
   );
 };

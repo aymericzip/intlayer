@@ -1,176 +1,75 @@
-import { Link } from '@intlayer/design-system/link';
 import { cn } from '@intlayer/design-system/utils';
+import { ArrowRight } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDocTitles } from '../DocPage/DocTitlesContext';
 import { useTitlesTree } from '../DocPage/useTitlesTree';
 
 type TableOfContentsProps = {
-  /** Array of heading levels to display (e.g., [2, 3, 4] for h2, h3, h4) */
+  /** Heading levels to list, in nesting order. */
   levels: number[];
-  /** Maximum depth of nested headings to show */
   maxDepth?: number;
-  /** Custom class name for styling */
   className?: string;
-  /** Content element ID to observe for headings */
   contentId?: string;
 };
 
-type HeadingChildren = Map<HTMLElement, HTMLElement[]>;
-type HeadingTexts = Map<HTMLElement, string>;
-
-type NavTitlesChildrenProps = {
-  headings: HTMLElement[];
-  childrenMap: HeadingChildren;
-  headingTexts: HeadingTexts;
-  depth: number;
-  maxDepth: number;
-};
-
-const NavTitlesChildren: FC<NavTitlesChildrenProps> = ({
-  headings,
-  childrenMap,
-  headingTexts,
-  depth,
-  maxDepth,
-}) => {
-  const { linkLabel } = useIntlayer('nav-titles');
-
-  if (depth >= maxDepth) return null;
-
-  return (
-    <ul
-      className={cn(
-        'my-2 flex flex-1 flex-col gap-2',
-        depth === 1 && 'ms-6',
-        depth === 2 && 'ms-8',
-        depth === 3 && 'ms-12',
-        depth === 4 && 'ms-16',
-        depth === 5 && 'ms-20',
-        depth === 6 && 'ms-24'
-      )}
-    >
-      {headings.map((heading) => {
-        const { id } = heading;
-        const title = headingTexts.get(heading) ?? '';
-        const subChildren = childrenMap.get(heading);
-        const hasChildren = subChildren && subChildren.length > 0;
-
-        if (title.length === 0) return <></>;
-
-        return (
-          <li key={id} className={cn('list-none')}>
-            <Link
-              href={`#${id}`}
-              label={`${linkLabel.value}: ${title}`}
-              color="text"
-              variant="hoverable"
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.getElementById(id);
-                if (element) {
-                  element.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                }
-                window.history.pushState(null, '', `#${id}`);
-              }}
-              className={cn(
-                'flex flex-1 items-center justify-between p-2 pe-4 text-base text-wrap transition-colors',
-                depth === 1 && 'text-sm text-text/65 dark:text-text/50',
-                depth === 2 && 'text-sm text-text/60 dark:text-text/45',
-                depth === 3 && 'text-sm text-text/50 dark:text-text/40',
-                depth === 4 && 'text-xs text-text/40 dark:text-text/35',
-                depth === 5 && 'text-xs text-text/30 dark:text-text/30',
-                depth === 6 && 'text-xs text-text/20 dark:text-text/20'
-              )}
-            >
-              {title}
-            </Link>
-            {hasChildren && (
-              <div className="border-s border-neutral/20">
-                <NavTitlesChildren
-                  headings={subChildren}
-                  childrenMap={childrenMap}
-                  headingTexts={headingTexts}
-                  depth={depth + 1}
-                  maxDepth={maxDepth}
-                />
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
-
+/** In-article outline with native fragment links and the current reading position. */
 export const TableOfContents: FC<TableOfContentsProps> = ({
   levels,
   maxDepth = 2,
   className,
   contentId = 'content',
 }) => {
-  const { linkLabel } = useIntlayer('nav-titles');
+  const { onThisPage } = useIntlayer('doc-page-layout');
+  const { activeParent, activeChild } = useDocTitles();
   const { topLevelHeadings, headingMap, headingTexts, isLoading } =
-    useTitlesTree({
-      levels,
-      contentId,
-    });
+    useTitlesTree({ levels, contentId });
 
-  if (isLoading || topLevelHeadings.length === 0) {
-    return null;
-  }
+  if (isLoading || !topLevelHeadings.length) return null;
+
+  const activeHeading =
+    activeChild &&
+    headingMap.has(activeChild) &&
+    (maxDepth > 1 || topLevelHeadings.includes(activeChild))
+      ? activeChild
+      : activeParent;
+
+  const renderHeadings = (headings: HTMLElement[], depth: number) => (
+    <ul className={cn(depth > 0 && 'ms-4 border-s border-foreground/15 ps-3')}>
+      {headings.map((heading) => {
+        const title = headingTexts.get(heading);
+        if (!title) return null;
+
+        const children = headingMap.get(heading);
+
+        return (
+          <li key={heading.id}>
+            <a
+              href={`#${heading.id}`}
+              aria-current={heading === activeHeading ? 'location' : undefined}
+              className={cn(
+                'group flex min-h-10 rtl-mirror-icons items-center justify-between gap-4 border-b border-foreground/15 py-2 leading-snug text-foreground/85 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-current:font-semibold aria-current:text-foreground',
+                depth > 0 && 'text-sm text-muted-foreground'
+              )}
+            >
+              <span>{title}</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground/50 transition-colors duration-300 group-hover:text-foreground group-aria-current:text-foreground"
+              />
+            </a>
+            {children?.length && depth + 1 < maxDepth
+              ? renderHeadings(children, depth + 1)
+              : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
-    <nav className={className}>
-      <ul className="flex flex-1 flex-col gap-3 pt-8 text-sm">
-        {topLevelHeadings.map((heading) => {
-          const { id } = heading;
-          const title = headingTexts.get(heading) ?? '';
-          const children = headingMap.get(heading);
-          const hasChildren = children && children.length > 0;
-
-          if (title.length === 0) return <></>;
-
-          return (
-            <li key={id} className="list-none">
-              <Link
-                href={`#${id}`}
-                label={`${linkLabel.value}: ${title}`}
-                color="text"
-                isPageSection
-                variant="hoverable"
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.getElementById(id);
-                  if (element) {
-                    element.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }
-                  window.history.pushState(null, '', `#${id}`);
-                }}
-                className="flex w-full items-center justify-between p-2 pe-4 text-base text-wrap text-muted-foreground transition-colors"
-              >
-                {title}
-              </Link>
-              {hasChildren && (
-                <div className="border-s border-neutral/20">
-                  <NavTitlesChildren
-                    headings={children}
-                    childrenMap={headingMap}
-                    headingTexts={headingTexts}
-                    depth={1}
-                    maxDepth={maxDepth}
-                  />
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label={onThisPage.value} className={cn('sm:mx-5', className)}>
+      {renderHeadings(topLevelHeadings, 0)}
     </nav>
   );
 };

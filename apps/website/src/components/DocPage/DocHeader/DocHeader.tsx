@@ -1,5 +1,4 @@
 import { Avatar } from '@intlayer/design-system/avatar';
-import { Container } from '@intlayer/design-system/container';
 import { Link } from '@intlayer/design-system/link';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
@@ -16,9 +15,9 @@ import {
 } from '@intlayer/design-system/social-networks';
 import type { AuthorProfile, DocMetadata } from '@intlayer/docs';
 import { getLocalizedUrl } from 'intlayer';
-import type { FC } from 'react';
+import { CalendarDays, Clock } from 'lucide-react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { toAbsoluteUrl } from '~/utils/seo';
 import { ApplicationShowcaseMessage } from '../ApplicationShowcaseMessage';
 import { ApplicationTemplateMessage } from '../ApplicationTemplateMessage';
 import { ContributionMessage } from '../ContributionMessage';
@@ -50,7 +49,7 @@ const getSocialIcon = (url: string, className?: string) => {
   return null;
 };
 
-type DocHeaderProps = Omit<DocMetadata, 'author'> & {
+export type DocHeaderProps = Omit<DocMetadata, 'author'> & {
   author?: AuthorProfile;
   baseUpdatedAt?: string;
   history?: {
@@ -60,7 +59,9 @@ type DocHeaderProps = Omit<DocMetadata, 'author'> & {
   }[];
 };
 
-export const DocHeader: FC<DocHeaderProps> = ({
+/** Article byline and title, followed by the sticky reading controls. */
+export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
+  children,
   author,
   updatedAt,
   createdAt,
@@ -82,88 +83,103 @@ export const DocHeader: FC<DocHeaderProps> = ({
     authorGithubLabel,
   } = useIntlayer('doc-header');
 
-  /**
-   * The author profile stores an absolute `intlayer.org` URL so the JSON-LD
-   * `Person.image` stays a resolvable absolute URI. Rendering re-roots it on the
-   * current deployment origin, which keeps the request same-origin — and
-   * therefore served with the immutable `/assets/**` cache headers — on
-   * localhost and on the `intlayer.cn` deployment alike.
-   */
-  const authorImageUrl = author?.image
-    ? toAbsoluteUrl(author.image)
-    : undefined;
+  // Author profiles use absolute URLs for structured data. The photo is a local asset.
+  const authorImageUrl = author?.image?.replace(/^https?:\/\/[^/]+/, '');
+
+  const authorIdentity = author && (
+    <>
+      <Avatar
+        src={authorImageUrl}
+        fullname={author.name}
+        alt={authorAvatarAlt({ author: author.name }).value}
+        size="sm"
+        className="shrink-0 overflow-hidden"
+      />
+      <span>{author.name}</span>
+    </>
+  );
+
+  const authorByline = author?.github ? (
+    <Link
+      label={authorGithubLabel({ author: author.name }).value}
+      href={`https://github.com/${author.github}`}
+      isExternalLink
+      variant="invisible-link"
+      className="inline-flex items-center gap-2 font-medium hover:underline"
+    >
+      {authorIdentity}
+    </Link>
+  ) : (
+    <span className="inline-flex items-center gap-2 font-medium">
+      {authorIdentity}
+    </span>
+  );
 
   return (
     <>
-      <header className="z-10 mx-auto mt-5 flex flex-col gap-2 px-4 py-2 text-xs">
-        <div className="flex items-center justify-between">
+      <header className="@container relative z-20 flex flex-col gap-5 pt-5 sm:gap-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs leading-5 text-foreground/80 @sm:text-sm">
           {author && (
-            <span className="flex items-center gap-2">
-              {authorLabel}:{' '}
-              {author.socialMedias && author.socialMedias.length > 0 ? (
+            <div className="@2xl:border-e @2xl:border-foreground/15 @2xl:pe-4">
+              <span className="sr-only">{authorLabel}: </span>
+              {author.socialMedias?.length ? (
                 <PopoverStatic identifier="author-social-medias">
-                  {author.github ? (
-                    <Link
-                      label={authorGithubLabel({ author: author.name }).value}
-                      href={`https://github.com/${author.github}`}
-                      className="flex items-center gap-2 text-muted-foreground"
-                    >
-                      <Avatar
-                        src={authorImageUrl}
-                        alt={authorAvatarAlt({ author: author.name }).value}
-                        size="sm"
-                        className="scale-70"
-                      />
-                      {author.name}
-                    </Link>
-                  ) : (
-                    <span className="text-muted-foreground">{author.name}</span>
-                  )}
+                  {authorByline}
                   <PopoverStatic.Detail
                     identifier="author-social-medias"
                     xAlign="start"
                     yAlign="below"
-                    className="flex w-auto min-w-0 flex-row gap-2 p-2 delay-200 group-hover/popover:delay-100"
+                    className="flex w-auto min-w-0 flex-row gap-2 p-2"
                   >
                     {author.socialMedias.map((url) => {
-                      const icon = getSocialIcon(
-                        url,
-                        'h-auto max-h-full max-w-full'
-                      );
-                      if (!icon) return null;
+                      const icon = getSocialIcon(url, 'size-5');
                       return (
-                        <Link
-                          key={url}
-                          href={url}
-                          label={`Go to ${url}`}
-                          className="max-h-5 max-w-5 shrink-0 transition-colors hover:text-primary"
-                        >
-                          {icon}
-                        </Link>
+                        icon && (
+                          <Link
+                            key={url}
+                            href={url}
+                            label={url}
+                            className="flex shrink-0 items-center text-muted-foreground hover:text-foreground"
+                          >
+                            {icon}
+                          </Link>
+                        )
                       );
                     })}
                   </PopoverStatic.Detail>
                 </PopoverStatic>
-              ) : author.github ? (
-                <Link
-                  label={authorGithubLabel({ author: author.name }).value}
-                  href={`https://github.com/${author.github}`}
-                  className="flex items-center gap-2 text-muted-foreground"
-                >
-                  <Avatar
-                    src={authorImageUrl}
-                    alt={authorAvatarAlt({ author: author.name }).value}
-                    size="sm"
-                    className="scale-70"
-                  />
-                  {author.name}
-                </Link>
               ) : (
-                <span className="text-muted-foreground">{author.name}</span>
+                authorByline
               )}
-            </span>
+            </div>
           )}
-          <div className="flex justify-end">
+          {(createdAt || updatedAt) && (
+            <div className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 overflow-x-clip @2xl:order-none @2xl:w-auto @2xl:gap-x-6">
+              {createdAt && (
+                <span className="inline-flex items-center gap-2">
+                  <CalendarDays
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                  {creationLabel}
+                  <time dateTime={createdAt} dir="ltr" className="tabular-nums">
+                    {createdAt}
+                  </time>
+                </span>
+              )}
+              {updatedAt && (
+                // The divider sits in the gap, outside the clipped row when this date wraps.
+                <span className="relative inline-flex items-center gap-2 before:absolute before:inset-y-0 before:-inset-s-2 before:w-px before:bg-foreground/20 @2xl:before:-inset-s-3">
+                  <Clock aria-hidden="true" className="size-4 shrink-0" />
+                  {lastUpdateLabel}
+                  <time dateTime={updatedAt} dir="ltr" className="tabular-nums">
+                    {updatedAt}
+                  </time>
+                </span>
+              )}
+            </div>
+          )}
+          <div className="ms-auto flex flex-wrap items-center justify-end text-muted-foreground">
             {applicationTemplate && (
               <ApplicationTemplateMessage
                 applicationTemplateUrl={applicationTemplate.replace(
@@ -194,8 +210,8 @@ export const DocHeader: FC<DocHeaderProps> = ({
 
             <History
               pageUrl={relativeUrl}
-              updatedAt={updatedAt as string}
-              baseUpdatedAt={baseUpdatedAt as string}
+              updatedAt={updatedAt}
+              baseUpdatedAt={baseUpdatedAt}
               history={history}
               xAlign="end"
             />
@@ -208,36 +224,15 @@ export const DocHeader: FC<DocHeaderProps> = ({
             />
           </div>
         </div>
-        <div className="flex w-full flex-row justify-between gap-4 py-2">
-          {createdAt && (
-            <span className="block">
-              {creationLabel}:
-              <span className="ms-2 text-muted-foreground">{createdAt}</span>
-            </span>
-          )}
-          {updatedAt && (
-            <span className="block">
-              {lastUpdateLabel}:
-              <span className="ms-2 text-muted-foreground">{updatedAt}</span>
-            </span>
-          )}
-        </div>
+        {children}
       </header>
-      <Container
-        roundedSize="4xl"
-        className="sticky top-4 z-10 mx-auto mt-5 flex max-w-3xl flex-col gap-2 border px-4 py-2 md:top-10"
-      >
-        <div className="flex w-full min-w-0 flex-row items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 flex-row items-center justify-start">
-            <ScrollWellAndTitle />
-          </div>
-          <div className="flex shrink-0 flex-row items-center justify-end gap-4">
-            <CopyMarkdownMessage
-              markdownUrl={`${getLocalizedUrl(relativeUrl, locale)}.md`}
-            />
-          </div>
-        </div>
-      </Container>
+      <div className="sticky top-4 z-10 -mx-1.5 mt-6 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-foreground/20 bg-card/95 ps-4 pe-2 text-muted-foreground backdrop-blur-sm md:top-6">
+        <ScrollWellAndTitle />
+        <CopyMarkdownMessage
+          key={relativeUrl + locale}
+          markdownUrl={`${getLocalizedUrl(relativeUrl, locale)}.md`}
+        />
+      </div>
     </>
   );
 };

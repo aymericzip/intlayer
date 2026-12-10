@@ -1,4 +1,3 @@
-import { Breadcrumb } from '@intlayer/design-system/breadcrumb';
 import {
   Website_Doc_Path,
   Website_FrequentQuestions_Path,
@@ -11,6 +10,7 @@ import { DocPageLayoutShell } from '~/components/DocPage/DocPageLayoutShell';
 import { useFrameworkFilter } from '~/components/DocPage/FrameworkFilter';
 import { NavDrawer } from '~/components/DocPage/NavDrawer';
 import { NavListContent } from '~/components/DocPage/NavListContent';
+import { ArticleBreadcrumb } from '../DocPage/ArticleBreadcrumb';
 import { buildFaqNavSection, type FaqRecord } from './faqData';
 
 type FaqPageLayoutProps = {
@@ -73,7 +73,7 @@ export const FaqPageLayout: FC<FaqPageLayoutProps> = ({
     <DocPageLayoutShell
       nav={<FaqNavList faqRecord={faqRecord} activeSlugs={activeSlugs} />}
       breadcrumb={
-        <Breadcrumb
+        <ArticleBreadcrumb
           links={[
             {
               text: h1.value,
@@ -81,10 +81,7 @@ export const FaqPageLayout: FC<FaqPageLayoutProps> = ({
             },
             ...(activeTitle ? [{ text: activeTitle }] : []),
           ]}
-          className="ms-3 mt-12 text-xs"
           locale={locale}
-          size="xs"
-          color="neutral"
         />
       }
       displayAsideNavigation={displayAsideNavigation}
