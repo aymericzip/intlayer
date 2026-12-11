@@ -123,7 +123,7 @@
     "svelte": "5.60.2",
     "tsdown": "0.23.10",
     "typescript": "7.0.2",
-    "vscode-languageclient": "11.0.1"
+    "vscode-languageclient": "12.0.0"
   },
   "optionalDependencies": {
     "@oxc-parser/binding-darwin-arm64": "0.162.0",
