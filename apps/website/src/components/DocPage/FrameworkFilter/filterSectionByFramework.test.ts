@@ -251,6 +251,47 @@ describe('filterSectionByFramework', () => {
     ]);
   });
 
+  it('keeps the parent above promoted children with integer-like keys', () => {
+    const tree: Record<string, Node> = {
+      environment: {
+        title: 'Environment',
+        subSections: {
+          nextjs: {
+            title: 'Next.js',
+            default: {},
+            frameworks: ['nextjs', 'react'],
+            subSections: {
+              15: { title: 'Next.js 15', default: {} },
+              14: { title: 'Next.js 14', default: {} },
+              'next-with-Page-Router': { title: 'Page Router', default: {} },
+            },
+          },
+          angular: {
+            title: 'Angular',
+            default: {},
+            frameworks: ['angular'],
+            subSections: {
+              19: { title: 'Angular 19', default: {} },
+              analog: { title: 'Analog', default: {} },
+            },
+          },
+        },
+      },
+    };
+
+    expect(
+      keysOf(
+        filterSectionByFramework(tree, ['nextjs']).environment.subSections!
+      )
+    ).toEqual(['nextjs', 'nextjs-14', 'nextjs-15', 'next-with-Page-Router']);
+
+    expect(
+      keysOf(
+        filterSectionByFramework(tree, ['angular']).environment.subSections!
+      )
+    ).toEqual(['angular', 'angular-19', 'analog']);
+  });
+
   it('moves all subsections to top level when a category without default is the only item shown', () => {
     const tree: Record<string, Node> = {
       environment: {

@@ -391,7 +391,7 @@ const SectionTitle = ({ className, ...props }: ComponentProps<'h2'>) => (
   <H2
     isClickable
     className={cn(
-      'mt-4 mb-0 scroll-mt-16 text-2xl leading-tight font-semibold tracking-tight text-foreground after:opacity-0 sm:text-[2rem]',
+      'mb-0 scroll-mt-16 text-2xl leading-tight font-semibold tracking-tight text-foreground after:opacity-0 sm:text-[2rem]',
       className
     )}
     {...props}
@@ -402,7 +402,7 @@ const SubsectionTitle = ({ className, ...props }: ComponentProps<'h3'>) => (
   <H3
     isClickable
     className={cn(
-      'mt-2 mb-0 scroll-mt-16 text-xl leading-snug font-semibold tracking-tight text-foreground after:opacity-0 sm:text-2xl',
+      'mb-0 scroll-mt-16 text-xl leading-snug font-semibold tracking-tight text-foreground after:opacity-0 sm:text-2xl',
       className
     )}
     {...props}
@@ -437,6 +437,13 @@ const ArticleHeaderContext = createContext<DocHeaderProps | undefined>(
   undefined
 );
 
+/**
+ * Extra space around top-level headings, added to the block gap. Direct children
+ * only: headings nested in `Steps`, tabs or accordions keep their own spacing.
+ */
+const ARTICLE_HEADING_SPACING =
+  '[&>h2]:mt-24 [&>h2]:mb-4 [&>h3]:mt-14 [&>h3]:mb-2 [&>h4]:mt-8 [&>:is(h2,h3,h4):first-child]:mt-0';
+
 /** Place the authored H1 above the reading bar while retaining its inline markup and anchor. */
 const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
   children,
@@ -457,7 +464,10 @@ const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
         </DocHeader>
       )}
       <div
-        className="flex flex-col gap-5 py-8 text-base leading-7 text-foreground/50"
+        className={cn(
+          'flex flex-col gap-5 py-8 text-base leading-7 text-foreground/50',
+          ARTICLE_HEADING_SPACING
+        )}
         {...props}
       >
         {blocks ? blocks.filter((block) => block !== title) : children}

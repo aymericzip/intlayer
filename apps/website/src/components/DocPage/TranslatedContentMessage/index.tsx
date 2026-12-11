@@ -1,3 +1,4 @@
+import { Button } from '@intlayer/design-system/button';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { getLocalizedUrl } from 'intlayer';
 import { Languages } from 'lucide-react';
@@ -23,9 +24,15 @@ export const TranslatedContentMessage: FC<TranslatedContentMessageProps> = ({
 
   return (
     <Popover identifier="language">
-      <div className="flex p-2">
-        <Languages className="size-4" size={24} />
-      </div>
+      <Button
+        label={message.value}
+        Icon={Languages}
+        variant="hoverable"
+        size="custom"
+        color="text"
+        className="p-2"
+        iconClassName="size-4"
+      />
       <Popover.Detail
         identifier="language"
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"

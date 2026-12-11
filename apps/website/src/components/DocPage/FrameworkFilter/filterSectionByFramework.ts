@@ -6,6 +6,30 @@ export type FrameworkFilterableNode<Node> = {
   subSections?: Record<string, Node>;
 };
 
+/** Matches keys a plain object enumerates before all others (array indices). */
+const ARRAY_INDEX_KEY_PATTERN = /^(0|[1-9]\d*)$/;
+
+/**
+ * Lists a section's children so they can be promoted into its parent's map.
+ *
+ * Integer-like keys (`14`) are enumerated before every other key of a plain
+ * object, so a promoted `14` would jump above the section it came from.
+ * Prefixing them with the parent key (`nextjs-14`) keeps the declared order.
+ *
+ * @param parentKey - Key of the section whose children are promoted.
+ * @param subSections - Children to promote.
+ */
+const getPromotedEntries = <Node>(
+  parentKey: string,
+  subSections: Record<string, Node>
+): [string, Node][] =>
+  Object.entries(subSections).map(([childKey, child]) => [
+    ARRAY_INDEX_KEY_PATTERN.test(childKey)
+      ? `${parentKey}-${childKey}`
+      : childKey,
+    child,
+  ]);
+
 /**
  * Recursively filters a section map, hiding nodes that don't match the active
  * framework filter. Sub-sections are also filtered.
@@ -47,7 +71,8 @@ export const filterSectionByFramework = <
       // 1. Skip non-matching section, but promote its children that might match
       if (!matches) {
         return data.subSections
-          ? Object.entries(
+          ? getPromotedEntries(
+              key,
               filterSectionByFramework(
                 data.subSections,
                 filter,
@@ -90,7 +115,7 @@ export const filterSectionByFramework = <
         filteredSubSections &&
         Object.keys(filteredSubSections).length === 1
       ) {
-        return Object.entries(filteredSubSections);
+        return getPromotedEntries(key, filteredSubSections);
       }
 
       // Rule B: When there is only the default and another single section, keep both at top level
@@ -102,7 +127,7 @@ export const filterSectionByFramework = <
       ) {
         return [
           [key, { ...dataWithFrameworks, subSections: undefined }],
-          ...Object.entries(filteredSubSections),
+          ...getPromotedEntries(key, filteredSubSections),
         ];
       }
 
@@ -122,13 +147,13 @@ export const filterSectionByFramework = <
 
       if (data.subSections) {
         if (!data.default) {
-          return Object.entries(data.subSections);
+          return getPromotedEntries(key, data.subSections);
         }
 
         if (matchesExplicitly) {
           return [
             [key, { ...data, subSections: undefined }],
-            ...Object.entries(data.subSections),
+            ...getPromotedEntries(key, data.subSections),
           ];
         }
       }

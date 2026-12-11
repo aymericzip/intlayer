@@ -1,3 +1,4 @@
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
@@ -53,9 +54,15 @@ export const History: FC<HistoryProps> = ({
 
   return (
     <Popover identifier="outdated-translation">
-      <div className={cn('flex p-2', isOutdated && 'text-warning')}>
-        <Clock className="size-4" />
-      </div>
+      <Button
+        label={versionHistory.title.value}
+        Icon={Clock}
+        variant="hoverable"
+        size="custom"
+        color={isOutdated ? 'custom' : 'text'}
+        className={cn('p-2', isOutdated && 'text-warning')}
+        iconClassName="size-4"
+      />
       <Popover.Detail
         identifier="outdated-translation"
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"
