@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -108,21 +108,21 @@ Everything runs inside the single `intlayer/cms-all` container, supervised by [s
       (1-node RS)              minio:9001
 ```
 
-| Service     | Host port(s)                  | Purpose                                                  |
-| ----------- | ----------------------------- | -------------------------------------------------------- |
-| **app**     | `3000`                        | Dashboard (CMS UI)                                       |
-| **backend** | `3100`                        | REST API (`/health` endpoint)                            |
-| **mongo**   | internal                      | MongoDB 8, single-node replica set `rs0`                 |
-| **redis**   | internal                      | Job queues (BullMQ) and caching                          |
-| **minio**   | `9000` (S3), `9001` (console) | S3-compatible object storage for avatars and screenshots |
-| **mailpit** | `8025`                        | Mail catcher for trials, off unless `MAIL_CATCHER=true`  |
+| Service     | Host port(s)     | Purpose                                                  |
+| ----------- | ---------------- | -------------------------------------------------------- |
+| **app**     | `3000`           | Dashboard (CMS UI)                                       |
+| **backend** | `3100`           | REST API (`/health` endpoint)                            |
+| **mongo**   | internal         | MongoDB 8, single-node replica set `rs0`                 |
+| **redis**   | internal         | Job queues (BullMQ) and caching                          |
+| **minio**   | `9001` (console) | S3-compatible object storage for avatars and screenshots |
+| **mailpit** | `8025`           | Mail catcher for trials, off unless `MAIL_CATCHER=true`  |
 
-Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own.
+Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own. The browser never reaches MinIO: avatars, screenshots and assets are loaded from the API (`BACKEND_URL/s3/…`).
 
 ### Prerequisites
 
 - **Docker** ≥ 24: the installer offers to install it (via [get.docker.com](https://get.docker.com) on Linux, Homebrew on macOS). On Windows, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 backend) first.
-- Ports `3000`, `3100`, `9000` and `9001` free on the host. MinIO `9000` must stay reachable by the browser, which loads assets straight from `S3_PUBLIC_URL`.
+- Ports `3000`, `3100` and `9001` free on the host.
 - A mailer: a [Resend](https://resend.com) API key or an SMTP relay. For a trial, the [built-in mail catcher](#global-mailer) can replace it.
 
 ### 1. Install
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 The installer asks for (press Enter to accept a suggestion, every answer can be changed in the file later):
 
-- **The domain** Intlayer is served on. Leave it empty to stay on `localhost`. With a domain such as `example.org`, it suggests `https://cms.example.org` for the dashboard, `https://back.example.org` for the API and `https://s3.example.org/intlayer` for the object storage, and writes `DOMAIN`, `APP_URL`, `BACKEND_URL` and `S3_PUBLIC_URL`. See [Custom domain](#custom-domain) for what follows.
+- **The domain** Intlayer is served on. Leave it empty to stay on `localhost`. With a domain such as `example.org`, it suggests `https://cms.example.org` for the dashboard and `https://back.example.org` for the API, and writes `DOMAIN`, `APP_URL` and `BACKEND_URL`. See [Custom domain](#custom-domain) for what follows.
 - **The mailer**: Resend (API key) or an SMTP relay (host, port, credentials), plus the sender address. This can be skipped and done by hand later.
 - An optional **OpenAI API key** for the AI features.
 
@@ -246,14 +246,14 @@ One container per service on a private Compose network. The dashboard and the AP
 | `mongo`      | `mongo:8`               | Single-node replica set `rs0`, initiated by its own healthcheck           |
 | `redis`      | `redis:8-alpine`        | Queues and caching, append-only persistence                               |
 | `minio`      | `quay.io/minio/minio`   | S3 storage on `:9000`, console on `:9001`                                 |
-| `minio-init` | `quay.io/minio/mc`      | One-shot: creates the bucket and its anonymous-download policy            |
+| `minio-init` | `quay.io/minio/mc`      | One-shot: creates the private bucket                                      |
 
 Data is kept in the `intlayer_mongo-data`, `intlayer_redis-data` and `intlayer_minio-data` volumes. The service wiring (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, the internal backend URL used by server-side rendering) is fixed in the compose file and takes precedence over `.env`, which only carries secrets and optional integrations.
 
 ### Prerequisites
 
 - **Docker** ≥ 24 with the Compose plugin: the installer offers to install it on Linux and macOS. On Windows, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 backend) first.
-- Ports `3000`, `3100`, `9000` and `9001` free on the host.
+- Ports `3000`, `3100` and `9001` free on the host.
 - A mailer: a [Resend](https://resend.com) API key or an SMTP relay.
 
 ### 1. Install
@@ -391,7 +391,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> The port variables only change the **host** side of the mapping. The published images have `http://localhost:3000`, `http://localhost:3100` and `http://localhost:9000` compiled into the dashboard bundle, so remapping them leaves the browser pointing at the old ports. Keep the defaults unless you build your own images, see [Limitations](#limitations).
+> The port variables only change the **host** side of the mapping. The published images have `http://localhost:3000` and `http://localhost:3100` compiled into the dashboard bundle, so remapping them leaves the browser pointing at the old ports. Keep the defaults unless you build your own images, see [Limitations](#limitations).
 
 ## First-run setup
 
@@ -419,7 +419,7 @@ Both Docker modes read the same file (`intlayer.env` for the container, `.env` f
 
 ### Fixed by the deployment
 
-These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology. `DOMAIN`, `APP_URL`, `BACKEND_URL` and `S3_PUBLIC_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
+These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology. `DOMAIN`, `APP_URL` and `BACKEND_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -440,7 +440,7 @@ The Compose `app` service additionally receives `INTLAYER_BACKEND_INTERNAL_URL=h
 
 The backend reads its public URLs at runtime, but the dashboard has them **compiled in**: the published `intlayer/cms-frontend` and `intlayer/cms-all` images only work on `http://localhost:3000`. Serving Intlayer on your own domain therefore takes two things, both prepared by the installer when you answer the domain question:
 
-1. **Four variables in the env file**, read by the backend (cookies, email links, OAuth callbacks, asset URLs) and used as build args by `docker-compose.build.yml`:
+1. **Three variables in the env file**, read by the backend (cookies, email links, OAuth callbacks, asset URLs) and used as build args by `docker-compose.build.yml`:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
@@ -464,7 +464,7 @@ The backend reads its public URLs at runtime, but the dashboard has them **compi
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Then put a reverse proxy with TLS in front of the container: `cms.example.org` → port `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. The three hosts must share the `DOMAIN` suffix, since the session cookie is scoped to it.
+Then put a reverse proxy with TLS in front of the container: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Both hosts must share the `DOMAIN` suffix, since the session cookie is scoped to it.
 
 ### Optional (features degrade gracefully when absent)
 
@@ -600,7 +600,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Limitations
 
-- **A custom domain means a rebuild.** All browser-facing `VITE_*` URLs are inlined into the dashboard at build time, and the published images (and the desktop app) ship with `localhost` / Intlayer Cloud values. Out of the box the dashboard must be accessed at `http://localhost:3000`, the API at `:3100` and MinIO at `:9000`; remapping the host ports has the same effect. The installer wires everything for a rebuild from the repository when you give it a domain (see [Custom domain](#custom-domain)), but the build itself takes several minutes. Pointing the desktop app at a self-hosted backend is not supported.
+- **A custom domain means a rebuild.** All browser-facing `VITE_*` URLs are inlined into the dashboard at build time, and the published images (and the desktop app) ship with `localhost` / Intlayer Cloud values. Out of the box the dashboard must be accessed at `http://localhost:3000` and the API at `:3100`; remapping the host ports has the same effect. The installer wires everything for a rebuild from the repository when you give it a domain (see [Custom domain](#custom-domain)), but the build itself takes several minutes. Pointing the desktop app at a self-hosted backend is not supported.
 - **Email requires a working mailer.** First-run setup enforces email verification, so either `RESEND_API_KEY` or an [SMTP relay](#global-mailer) (`MAIL_SMTP_*`) must be configured. After the first admin signs in, each organization can also configure its own SMTP or Resend mailer from the dashboard. For a trial, the all-in-one image can capture emails with its [built-in mail catcher](#global-mailer) instead.
 - **The desktop app needs Node.js** on the machine to start its embedded server.
 - **No documentation assistant.** The AI doc assistant of intlayer.org (`/api/ai/ask`, `/api/search/doc`) relies on ~130 MB of pre-computed documentation embeddings that the self-host images do not ship; those two routes are not registered in self-hosted mode. The dashboard's own AI features (translation, audit, autocomplete, chat) are unaffected and only need `OPENAI_API_KEY`.

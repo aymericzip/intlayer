@@ -48,7 +48,6 @@ $EnvFile = if ($env:INTLAYER_ENV_FILE) { $env:INTLAYER_ENV_FILE } else { '.\intl
 
 $AppPort = if ($env:INTLAYER_APP_PORT) { $env:INTLAYER_APP_PORT } else { '3000' }
 $ApiPort = if ($env:INTLAYER_API_PORT) { $env:INTLAYER_API_PORT } else { '3100' }
-$S3Port = if ($env:INTLAYER_S3_PORT) { $env:INTLAYER_S3_PORT } else { '9000' }
 $ConsolePort = if ($env:INTLAYER_CONSOLE_PORT) { $env:INTLAYER_CONSOLE_PORT } else { '9001' }
 
 # compose
@@ -65,7 +64,6 @@ $CustomImage = if ($env:INTLAYER_CUSTOM_IMAGE) { $env:INTLAYER_CUSTOM_IMAGE } el
 $PublicDomain = ''
 $PublicAppUrl = ''
 $PublicBackendUrl = ''
-$PublicS3Url = ''
 $MailerConfigured = $false
 # Compose expands `$VAR` inside .env values (`$$` is a literal `$`);
 # `docker run --env-file` does not. Set per mode before writing the file.
@@ -186,12 +184,6 @@ function Set-EnvValue([string] $Target, [string] $Key, [string] $Value) {
   [IO.File]::WriteAllText($Target, ($content -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
 }
 
-# "https://s3.example.org/intlayer" → "https://s3.example.org"
-function Get-UrlOrigin([string] $Url) {
-  if ($Url -match '^([a-z]+://[^/]+)') { return $Matches[1] }
-  return ($Url -split '/')[0]
-}
-
 # Reduces "https://www.example.org/" to "example.org". Empty for localhost,
 # which is the template default.
 function Get-NormalizedDomain([string] $Domain) {
@@ -219,18 +211,17 @@ function Set-EnvFileAnswers([string] $Target) {
 
 "@
 
-  # --- Domain: the dashboard, the API and the object storage each get a host.
+  # --- Domain: the dashboard and the API each get a host (the API also serves
+  # the uploaded files).
   $script:PublicDomain = Get-NormalizedDomain (Read-Answer 'Domain Intlayer will be served on (empty = localhost only)')
 
   if ($PublicDomain) {
     $script:PublicAppUrl = Read-Answer 'Dashboard URL' "https://cms.$PublicDomain"
     $script:PublicBackendUrl = Read-Answer 'API URL' "https://back.$PublicDomain"
-    $script:PublicS3Url = Read-Answer 'Object storage public URL (browser-facing MinIO)' "https://s3.$PublicDomain/intlayer"
 
     Set-EnvValue $Target 'DOMAIN' $PublicDomain
     Set-EnvValue $Target 'APP_URL' $PublicAppUrl
     Set-EnvValue $Target 'BACKEND_URL' $PublicBackendUrl
-    Set-EnvValue $Target 'S3_PUBLIC_URL' $PublicS3Url
   }
 
   # --- Mailer: first-run setup verifies the first account by email.
@@ -320,7 +311,6 @@ function Write-CustomDomainNotice {
 
        $PublicAppUrl  →  port $AppPort
        $PublicBackendUrl  →  port $ApiPort
-       $(Get-UrlOrigin $PublicS3Url)  →  port $S3Port
 
 "@
 }
@@ -417,7 +407,6 @@ $MailerReminder
          --restart unless-stopped ``
          -p ${AppPort}:3000 ``
          -p ${ApiPort}:3100 ``
-         -p ${S3Port}:9000 ``
          -p ${ConsolePort}:9001 ``
          -v ${DataVolume}:/data ``
          --env-file $EnvFile ``

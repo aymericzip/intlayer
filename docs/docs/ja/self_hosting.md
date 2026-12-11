@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Docker で Intlayer をセルフホストする"
 description: "デスクトップアプリ、オールインワンの Docker コンテナ、Docker Compose スタックとして、クラウドアカウントなしで自前のインフラ上で Intlayer を運用します。"
@@ -108,21 +108,21 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| サービス    | ホストポート                     | 用途                                                             |
-| ----------- | -------------------------------- | ---------------------------------------------------------------- |
-| **app**     | `3000`                           | ダッシュボード（CMS UI）                                         |
-| **backend** | `3100`                           | REST API（`/health` エンドポイント）                             |
-| **mongo**   | 内部                             | MongoDB 8、シングルノードレプリカセット `rs0`                    |
-| **redis**   | 内部                             | ジョブキュー（BullMQ）およびキャッシング                         |
-| **minio**   | `9000` (S3), `9001` (コンソール) | アバターやスクリーンショット用の S3 互換オブジェクトストレージ   |
-| **mailpit** | `8025`                           | 試用向けのメールキャッチャー。`MAIL_CATCHER=true` の場合のみ有効 |
+| サービス    | ホストポート        | 用途                                                             |
+| ----------- | ------------------- | ---------------------------------------------------------------- |
+| **app**     | `3000`              | ダッシュボード（CMS UI）                                         |
+| **backend** | `3100`              | REST API（`/health` エンドポイント）                             |
+| **mongo**   | 内部                | MongoDB 8、シングルノードレプリカセット `rs0`                    |
+| **redis**   | 内部                | ジョブキュー（BullMQ）およびキャッシング                         |
+| **minio**   | `9001` (コンソール) | アバターやスクリーンショット用の S3 互換オブジェクトストレージ   |
+| **mailpit** | `8025`              | 試用向けのメールキャッチャー。`MAIL_CATCHER=true` の場合のみ有効 |
 
-起動順序は s6 の依存関係（`mongod` → replica-set 初期化、`minio` → バケット作成、その後 `backend`、最後に `app`）によって管理され、終了時にサービスが再起動するため、初回起動時も自動的に復旧します。
+起動順序は s6 の依存関係（`mongod` → replica-set 初期化、`minio` → バケット作成、その後 `backend`、最後に `app`）によって管理され、終了時にサービスが再起動するため、初回起動時も自動的に復旧します。ブラウザが MinIO に直接アクセスすることはありません。アバター、スクリーンショット、アセットは API（`BACKEND_URL/s3/…`）から読み込まれます。
 
 ### 前提条件
 
 - **Docker** ≥ 24: インストーラーがインストールを提案します（Linux では [get.docker.com](https://get.docker.com)、macOS では Homebrew 経由）。Windows では、まず [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)（WSL 2 バックエンド）をインストールしてください。
-- ホスト上でポート `3000`、`3100`、`9000`、`9001` が空いていること。MinIO `9000` は、ブラウザが `S3_PUBLIC_URL` から直接アセットを読み込むため、ブラウザから到達可能である必要があります。
+- ホスト上でポート `3000`、`3100`、`9001` が空いていること。
 - メーラー: [Resend](https://resend.com) API キーまたは SMTP リレー。試用であれば、[組み込みのメールキャッチャー](#グローバルメーラー) で代用できます。
 
 ### 1. インストール
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 インストーラーは次の項目を尋ねます（Enter を押すと提案値を受け入れます。どの回答も後からファイルで変更できます）:
 
-- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://cms.example.org`、API に `https://back.example.org`、オブジェクトストレージに `https://s3.example.org/intlayer` を提案し、`DOMAIN`、`APP_URL`、`BACKEND_URL`、`S3_PUBLIC_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
+- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://cms.example.org`、API に `https://back.example.org` を提案し、`DOMAIN`、`APP_URL`、`BACKEND_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
 - **メーラー**: Resend（API キー）または SMTP リレー（ホスト、ポート、認証情報）と送信元アドレス。この項目はスキップして後から手動で設定できます。
 - AI 機能用の任意の **OpenAI API キー**。
 
@@ -246,14 +246,14 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 | `mongo`      | `mongo:8`               | 自身のヘルスチェックによって初期化されるシングルノードレプリカセット `rs0` |
 | `redis`      | `redis:8-alpine`        | キューおよびキャッシング、追記専用（append-only）永続化                    |
 | `minio`      | `quay.io/minio/minio`   | `:9000` の S3 ストレージ、`:9001` のコンソール                             |
-| `minio-init` | `quay.io/minio/mc`      | ワンショット: バケットとその匿名ダウンロードポリシーを作成                 |
+| `minio-init` | `quay.io/minio/mc`      | ワンショット: 非公開バケットを作成                                         |
 
 データは `intlayer_mongo-data`、`intlayer_redis-data`、`intlayer_minio-data` の各ボリュームに保存されます。サービスの接続設定（`MONGODB_URI`、`REDIS_URL`、`S3_ENDPOINT`、サーバーサイドレンダリング用の内部バックエンド URL）は compose ファイルに固定されており、シークレットとオプションの統合のみを保持する `.env` よりも優先されます。
 
 ### 前提条件
 
 - **Docker** ≥ 24（Compose プラグイン付き）: インストーラーが Linux および macOS 上でインストールを提案します。Windows では、まず [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)（WSL 2 バックエンド）をインストールしてください。
-- ホスト上でポート `3000`、`3100`、`9000`、`9001` が空いていること。
+- ホスト上でポート `3000`、`3100`、`9001` が空いていること。
 - メーラー: [Resend](https://resend.com) API キーまたは SMTP リレー。
 
 ### 1. インストール
@@ -391,7 +391,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> ポート変数はマッピングの **ホスト** 側のみを変更します。公開されているイメージには `http://localhost:3000`、`http://localhost:3100`、`http://localhost:9000` がダッシュボードバンドルにコンパイルされているため、独自のイメージをビルドしない限りデフォルトを維持してください。[制限事項](#制限事項) を参照してください。
+> ポート変数はマッピングの **ホスト** 側のみを変更します。公開されているイメージには `http://localhost:3000`、`http://localhost:3100` がダッシュボードバンドルにコンパイルされているため、独自のイメージをビルドしない限りデフォルトを維持してください。[制限事項](#制限事項) を参照してください。
 
 ## 初回セットアップ
 
@@ -419,7 +419,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### デプロイによって固定
 
-これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。ただし `DOMAIN`、`APP_URL`、`BACKEND_URL`、`S3_PUBLIC_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
+これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。ただし `DOMAIN`、`APP_URL`、`BACKEND_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -440,7 +440,7 @@ Compose の `app` サービスは追加で `INTLAYER_BACKEND_INTERNAL_URL=http:/
 
 バックエンドは公開 URL を実行時に読み込みますが、ダッシュボードではそれらが**コンパイル時に組み込まれて**います。公開されている `intlayer/cms-frontend` および `intlayer/cms-all` イメージは `http://localhost:3000` でしか動作しません。そのため、独自のドメインで Intlayer を提供するには次の2つが必要です。どちらも、ドメインの質問に回答するとインストーラーが準備します:
 
-1. **env ファイル内の4つの変数**。バックエンドが読み込み（Cookie、メールのリンク、OAuth コールバック、アセット URL）、`docker-compose.build.yml` がビルド引数として使用します:
+1. **env ファイル内の3つの変数**。バックエンドが読み込み（Cookie、メールのリンク、OAuth コールバック、アセット URL）、`docker-compose.build.yml` がビルド引数として使用します:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
@@ -464,7 +464,7 @@ Compose の `app` サービスは追加で `INTLAYER_BACKEND_INTERNAL_URL=http:/
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-次に、TLS 対応のリバースプロキシをコンテナの前に配置します: `cms.example.org` → ポート `3000`、`back.example.org` → `3100`、`s3.example.org` → `9000`。セッション Cookie のスコープが `DOMAIN` に限定されるため、3つのホストはこのサフィックスを共有する必要があります。
+次に、TLS 対応のリバースプロキシをコンテナの前に配置します: `cms.example.org` → ポート `3000`、`back.example.org` → `3100`。セッション Cookie のスコープが `DOMAIN` に限定されるため、2つのホストはこのサフィックスを共有する必要があります。
 
 ### オプション（設定しない場合でも機能は正常にフォールバックします）
 
@@ -600,7 +600,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 制限事項
 
-- **カスタムドメインにはリビルドが必要。** ブラウザ向けのすべての `VITE_*` URL はビルド時にダッシュボードに組み込まれ、公開イメージ（およびデスクトップアプリ）には `localhost` / Intlayer Cloud の値が設定されています。初期状態では、ダッシュボードは `http://localhost:3000`、API は `:3100`、MinIO は `:9000` でアクセスする必要があり、ホストポートを再マッピングしても同じ結果になります。ドメインを指定すると、インストーラーはリポジトリからのリビルドに必要なものをすべて準備しますが（[カスタムドメイン](#カスタムドメイン) を参照）、ビルド自体には数分かかります。デスクトップアプリをセルフホストバックエンドに向けることはサポートされていません。
+- **カスタムドメインにはリビルドが必要。** ブラウザ向けのすべての `VITE_*` URL はビルド時にダッシュボードに組み込まれ、公開イメージ（およびデスクトップアプリ）には `localhost` / Intlayer Cloud の値が設定されています。初期状態では、ダッシュボードは `http://localhost:3000`、API は `:3100` でアクセスする必要があり、ホストポートを再マッピングしても同じ結果になります。ドメインを指定すると、インストーラーはリポジトリからのリビルドに必要なものをすべて準備しますが（[カスタムドメイン](#カスタムドメイン) を参照）、ビルド自体には数分かかります。デスクトップアプリをセルフホストバックエンドに向けることはサポートされていません。
 - **メール送信には機能するメーラーが必要です。** 初回セットアップではメール確認が必須となるため、`RESEND_API_KEY` または [SMTP リレー](#グローバルメーラー) (`MAIL_SMTP_*`) のいずれかを構成する必要があります。最初の管理者がサインインした後、各組織はダッシュボードから独自の SMTP または Resend メーラーを構成することもできます。試用であれば、オールインワンイメージの [組み込みのメールキャッチャー](#グローバルメーラー) でメールを代わりにキャプチャできます。
 - **デスクトップアプリは組み込みサーバーを起動するためにマシン上に Node.js を必要とします。**
 - **ドキュメントアシスタントなし。** intlayer.org の AI ドキュメントアシスタント（`/api/ai/ask`、`/api/search/doc`）は、セルフホストイメージに含まれていない約 130 MB の事前計算済みドキュメント埋め込みに依存しているため、セルフホストモードではこの2つのルートは登録されません。ダッシュボード自体の AI 機能（翻訳、監査、オートコンプリート、チャット）には影響がなく、`OPENAI_API_KEY` のみが必要です。

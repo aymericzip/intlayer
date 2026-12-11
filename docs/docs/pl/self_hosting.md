@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Własny hosting Intlayer w Dockerze"
 description: "Uruchamiaj Intlayer na własnej infrastrukturze: aplikacja desktopowa, kontener Docker all-in-one lub stos Docker Compose, bez konta w chmurze."
@@ -108,21 +108,21 @@ Wszystko działa wewnątrz pojedynczego kontenera `intlayer/cms-all`, nadzorowan
       (1-node RS)              minio:9001
 ```
 
-| Usługa      | Port(y) hosta                 | Przeznaczenie                                               |
-| ----------- | ----------------------------- | ----------------------------------------------------------- |
-| **app**     | `3000`                        | Pulpit nawigacyjny (interfejs CMS)                          |
-| **backend** | `3100`                        | REST API (punkt końcowy `/health`)                          |
-| **mongo**   | wewnętrzny                    | MongoDB 8, jedno-węzłowy zestaw replik `rs0`                |
-| **redis**   | wewnętrzny                    | Kolejki zadań (BullMQ) i buforowanie                        |
-| **minio**   | `9000` (S3), `9001` (konsola) | Magazyn obiektów zgodny z S3 dla awatarów i zrzutów ekranu  |
-| **mailpit** | `8025`                        | Mail catcher do testów, aktywny tylko z `MAIL_CATCHER=true` |
+| Usługa      | Port(y) hosta    | Przeznaczenie                                               |
+| ----------- | ---------------- | ----------------------------------------------------------- |
+| **app**     | `3000`           | Pulpit nawigacyjny (interfejs CMS)                          |
+| **backend** | `3100`           | REST API (punkt końcowy `/health`)                          |
+| **mongo**   | wewnętrzny       | MongoDB 8, jedno-węzłowy zestaw replik `rs0`                |
+| **redis**   | wewnętrzny       | Kolejki zadań (BullMQ) i buforowanie                        |
+| **minio**   | `9001` (konsola) | Magazyn obiektów zgodny z S3 dla awatarów i zrzutów ekranu  |
+| **mailpit** | `8025`           | Mail catcher do testów, aktywny tylko z `MAIL_CATCHER=true` |
 
-Kolejność uruchamiania jest wymuszana przez zależności s6 (`mongod` → init replica-set, `minio` → utworzenie zasobnika, następnie `backend`, a potem `app`), a usługi restartują się po zakończeniu, dzięki czemu pierwszy rozruch naprawia się samoczynnie.
+Kolejność uruchamiania jest wymuszana przez zależności s6 (`mongod` → init replica-set, `minio` → utworzenie zasobnika, następnie `backend`, a potem `app`), a usługi restartują się po zakończeniu, dzięki czemu pierwszy rozruch naprawia się samoczynnie. Przeglądarka nigdy nie łączy się z MinIO: awatary, zrzuty ekranu i assety są ładowane przez API (`BACKEND_URL/s3/…`).
 
 ### Wymagania wstępne
 
 - **Docker** ≥ 24: instalator oferuje jego instalację (przez [get.docker.com](https://get.docker.com) w systemie Linux, Homebrew w macOS). W systemie Windows najpierw zainstaluj [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2).
-- Wolne porty `3000`, `3100`, `9000` i `9001` na hoście. MinIO `9000` musi być dostępne dla przeglądarki, która ładuje zasoby bezpośrednio z `S3_PUBLIC_URL`.
+- Wolne porty `3000`, `3100` i `9001` na hoście.
 - Mailer: klucz API [Resend](https://resend.com) lub przekaźnik SMTP. Do testów może go zastąpić [wbudowany mail catcher](#globalny-mailer).
 
 ### 1. Instalacja
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Instalator pyta o (naciśnij Enter, aby zaakceptować sugestię; każdą odpowiedź można później zmienić w pliku):
 
-- **Domenę**, pod którą serwowany jest Intlayer. Pozostaw puste, aby zostać przy `localhost`. Dla domeny takiej jak `example.org` proponuje `https://cms.example.org` dla pulpitu nawigacyjnego, `https://back.example.org` dla API oraz `https://s3.example.org/intlayer` dla magazynu obiektów, a następnie zapisuje `DOMAIN`, `APP_URL`, `BACKEND_URL` i `S3_PUBLIC_URL`. Dalsze kroki opisano w sekcji [Domena niestandardowa](#domena-niestandardowa).
+- **Domenę**, pod którą serwowany jest Intlayer. Pozostaw puste, aby zostać przy `localhost`. Dla domeny takiej jak `example.org` proponuje `https://cms.example.org` dla pulpitu nawigacyjnego oraz `https://back.example.org` dla API, a następnie zapisuje `DOMAIN`, `APP_URL` i `BACKEND_URL`. Dalsze kroki opisano w sekcji [Domena niestandardowa](#domena-niestandardowa).
 - **Mailer**: Resend (klucz API) lub przekaźnik SMTP (host, port, dane uwierzytelniające) oraz adres nadawcy. Ten krok można pominąć i wykonać ręcznie później.
 - Opcjonalny **klucz API OpenAI** dla funkcji AI.
 
@@ -246,14 +246,14 @@ Jeden kontener na usługę w prywatnej sieci Compose. Pulpit nawigacyjny i API k
 | `mongo`      | `mongo:8`               | Jedno-węzłowy zestaw replik `rs0`, inicjalizowany przez własny healthcheck |
 | `redis`      | `redis:8-alpine`        | Kolejki i buforowanie, trwałość append-only                                |
 | `minio`      | `quay.io/minio/minio`   | Pamięć S3 na `:9000`, konsola na `:9001`                                   |
-| `minio-init` | `quay.io/minio/mc`      | Pojedyncze uruchomienie: tworzy zasobnik i politykę anonimowego pobierania |
+| `minio-init` | `quay.io/minio/mc`      | Pojedyncze uruchomienie: tworzy prywatny zasobnik                          |
 
 Dane są przechowywane w wolumenach `intlayer_mongo-data`, `intlayer_redis-data` oraz `intlayer_minio-data`. Połączenia między usługami (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, wewnętrzny adres URL backendu używany przez SSR) są ustalone w pliku compose i mają pierwszeństwo przed `.env`, który zawiera tylko sekrety i opcjonalne integracje.
 
 ### Wymagania wstępne
 
 - **Docker** ≥ 24 z wtyczką Compose: instalator oferuje jego instalację w systemach Linux i macOS. W systemie Windows najpierw zainstaluj [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2).
-- Wolne porty `3000`, `3100`, `9000` i `9001` na hoście.
+- Wolne porty `3000`, `3100` i `9001` na hoście.
 - Mailer: klucz API [Resend](https://resend.com) lub przekaźnik SMTP.
 
 ### 1. Instalacja
@@ -391,7 +391,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`      | oba       | Kontekst budowania używany, gdy niestandardowa domena wymaga przebudowy |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom`  | docker    | Tag obrazu all-in-one zbudowanego dla niestandardowej domeny            |
 
-> Zmienne portów zmieniają wyłącznie stronę **hosta** w mapowaniu. Opublikowane obrazy mają wartości `http://localhost:3000`, `http://localhost:3100` oraz `http://localhost:9000` skompilowane w pakiecie pulpitu, więc zachowaj wartości domyślne, chyba że budujesz własne obrazy, zobacz [Ograniczenia](#ograniczenia).
+> Zmienne portów zmieniają wyłącznie stronę **hosta** w mapowaniu. Opublikowane obrazy mają wartości `http://localhost:3000` oraz `http://localhost:3100` skompilowane w pakiecie pulpitu, więc zachowaj wartości domyślne, chyba że budujesz własne obrazy, zobacz [Ograniczenia](#ograniczenia).
 
 ## Pierwsza konfiguracja
 
@@ -419,7 +419,7 @@ Oba tryby Dockera odczytują ten sam plik (`intlayer.env` dla kontenera, `.env` 
 
 ### Ustalane przez wdrożenie
 
-Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii. Wyjątkiem są `DOMAIN`, `APP_URL`, `BACKEND_URL` i `S3_PUBLIC_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
+Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii. Wyjątkiem są `DOMAIN`, `APP_URL` i `BACKEND_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
 
 | Zmienna            | All-in-one                                          | Docker Compose            | Opis                                                                               |
 | ------------------ | --------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
@@ -440,7 +440,7 @@ Usługa Compose `app` otrzymuje dodatkowo `INTLAYER_BACKEND_INTERNAL_URL=http://
 
 Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit nawigacyjny ma je **wkompilowane**: opublikowane obrazy `intlayer/cms-frontend` i `intlayer/cms-all` działają tylko pod `http://localhost:3000`. Udostępnienie Intlayer we własnej domenie wymaga więc dwóch rzeczy, które instalator przygotowuje, gdy odpowiesz na pytanie o domenę:
 
-1. **Cztery zmienne w pliku env**, odczytywane przez backend (ciasteczka, linki w e-mailach, callbacki OAuth, adresy URL zasobów) i używane jako argumenty budowania przez `docker-compose.build.yml`:
+1. **Trzy zmienne w pliku env**, odczytywane przez backend (ciasteczka, linki w e-mailach, callbacki OAuth, adresy URL zasobów) i używane jako argumenty budowania przez `docker-compose.build.yml`:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # domena ciasteczek, nadrzędna dla poniższych hostów
@@ -464,7 +464,7 @@ Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit naw
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Następnie umieść przed kontenerem reverse proxy z TLS: `cms.example.org` → port `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. Trzy hosty muszą mieć wspólny sufiks `DOMAIN`, ponieważ ciasteczko sesji jest do niego ograniczone.
+Następnie umieść przed kontenerem reverse proxy z TLS: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Oba hosty muszą mieć wspólny sufiks `DOMAIN`, ponieważ ciasteczko sesji jest do niego ograniczone.
 
 ### Opcjonalne (funkcje działają poprawnie w stopniu ograniczonym przy ich braku)
 
@@ -600,7 +600,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Ograniczenia
 
-- **Domena niestandardowa oznacza ponowne zbudowanie.** Wszystkie adresy URL `VITE_*` widoczne dla przeglądarki są wbudowane w pulpit nawigacyjny podczas kompilacji, a opublikowane obrazy (i aplikacja desktopowa) są dostarczane z wartościami `localhost` / Intlayer Cloud. Domyślnie dostęp do pulpitu nawigacyjnego musi odbywać się pod adresem `http://localhost:3000`, do API pod `:3100`, a do MinIO pod `:9000`; remapowanie portów hosta daje ten sam efekt. Gdy podasz domenę, instalator przygotowuje wszystko do ponownego zbudowania z repozytorium (zobacz [Domena niestandardowa](#domena-niestandardowa)), ale samo budowanie trwa kilka minut. Wskazywanie aplikacji desktopowej na własny backend nie jest obsługiwane.
+- **Domena niestandardowa oznacza ponowne zbudowanie.** Wszystkie adresy URL `VITE_*` widoczne dla przeglądarki są wbudowane w pulpit nawigacyjny podczas kompilacji, a opublikowane obrazy (i aplikacja desktopowa) są dostarczane z wartościami `localhost` / Intlayer Cloud. Domyślnie dostęp do pulpitu nawigacyjnego musi odbywać się pod adresem `http://localhost:3000`, a do API pod `:3100`; remapowanie portów hosta daje ten sam efekt. Gdy podasz domenę, instalator przygotowuje wszystko do ponownego zbudowania z repozytorium (zobacz [Domena niestandardowa](#domena-niestandardowa)), ale samo budowanie trwa kilka minut. Wskazywanie aplikacji desktopowej na własny backend nie jest obsługiwane.
 - **Wysyłanie e-maili wymaga działającego mailera.** Pierwsza konfiguracja wymusza weryfikację e-mail, dlatego należy skonfigurować `RESEND_API_KEY` lub [przekaźnik SMTP](#globalny-mailer) (`MAIL_SMTP_*`). Po zalogowaniu się pierwszego administratora każda organizacja może również skonfigurować własny mailer SMTP lub Resend z poziomu pulpitu nawigacyjnego. Do testów obraz all-in-one może zamiast tego przechwytywać e-maile za pomocą [wbudowanego mail catchera](#globalny-mailer).
 - **Aplikacja desktopowa wymaga środowiska Node.js** na komputerze do uruchomienia wbudowanego serwera.
 - **Brak asystenta dokumentacji.** Asystent AI dokumentacji intlayer.org (`/api/ai/ask`, `/api/search/doc`) opiera się na ok. 130 MB wstępnie obliczonych embeddingów dokumentacji, których obrazy self-hosted nie zawierają; te dwie trasy nie są rejestrowane w trybie self-hosted. Własne funkcje AI pulpitu nawigacyjnego (tłumaczenie, audyt, autouzupełnianie, czat) nie są tym objęte i wymagają jedynie `OPENAI_API_KEY`.

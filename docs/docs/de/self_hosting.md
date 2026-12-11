@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Intlayer mit Docker selbst hosten"
 description: "Betreiben Sie Intlayer auf eigener Infrastruktur: als Desktop-App, All-in-one-Docker-Container oder Docker-Compose-Stack, ohne Cloud-Konto."
@@ -108,21 +108,21 @@ Alles läuft im einzelnen `intlayer/cms-all`-Container, überwacht von [s6-overl
       (1-node RS)              minio:9001
 ```
 
-| Dienst      | Host-Port(s)                  | Zweck                                                     |
-| ----------- | ----------------------------- | --------------------------------------------------------- |
-| **app**     | `3000`                        | Dashboard (CMS-Benutzeroberfläche)                        |
-| **backend** | `3100`                        | REST-API (`/health`-Endpunkt)                             |
-| **mongo**   | intern                        | MongoDB 8, Single-Node-Replica-Set `rs0`                  |
-| **redis**   | intern                        | Job-Warteschlangen (BullMQ) und Caching                   |
-| **minio**   | `9000` (S3), `9001` (Konsole) | S3-kompatibler Objektspeicher für Avatare und Screenshots |
-| **mailpit** | `8025`                        | Mail-Catcher für Tests, nur aktiv mit `MAIL_CATCHER=true` |
+| Dienst      | Host-Port(s)     | Zweck                                                     |
+| ----------- | ---------------- | --------------------------------------------------------- |
+| **app**     | `3000`           | Dashboard (CMS-Benutzeroberfläche)                        |
+| **backend** | `3100`           | REST-API (`/health`-Endpunkt)                             |
+| **mongo**   | intern           | MongoDB 8, Single-Node-Replica-Set `rs0`                  |
+| **redis**   | intern           | Job-Warteschlangen (BullMQ) und Caching                   |
+| **minio**   | `9001` (Konsole) | S3-kompatibler Objektspeicher für Avatare und Screenshots |
+| **mailpit** | `8025`           | Mail-Catcher für Tests, nur aktiv mit `MAIL_CATCHER=true` |
 
-Die Startreihenfolge wird durch s6-Abhängigkeiten gesteuert (`mongod` → Replica-Set-Init, `minio` → Bucket-Erstellung, dann `backend`, dann `app`), und Dienste starten bei Beendigung neu, sodass der erste Start sich von selbst erholt.
+Die Startreihenfolge wird durch s6-Abhängigkeiten gesteuert (`mongod` → Replica-Set-Init, `minio` → Bucket-Erstellung, dann `backend`, dann `app`), und Dienste starten bei Beendigung neu, sodass der erste Start sich von selbst erholt. Der Browser greift nie direkt auf MinIO zu: Avatare, Screenshots und Assets werden über die API geladen (`BACKEND_URL/s3/…`).
 
 ### Voraussetzungen
 
 - **Docker** ≥ 24: Das Installationsprogramm bietet die Installation an (über [get.docker.com](https://get.docker.com) unter Linux, Homebrew unter macOS). Installieren Sie unter Windows zuerst [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2-Backend).
-- Ports `3000`, `3100`, `9000` und `9001` auf dem Host frei. MinIO `9000` muss für den Browser erreichbar bleiben, da Assets direkt von `S3_PUBLIC_URL` geladen werden.
+- Ports `3000`, `3100` und `9001` auf dem Host frei.
 - Ein Mailer: Ein [Resend](https://resend.com)-API-Schlüssel oder ein SMTP-Relay. Zum Ausprobieren kann der [integrierte Mail-Catcher](#globaler-mailer) ihn ersetzen.
 
 ### 1. Installation
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Das Installationsprogramm fragt nach (drücken Sie Enter, um einen Vorschlag zu übernehmen; jede Antwort kann später in der Datei geändert werden):
 
-- **Der Domain**, unter der Intlayer bereitgestellt wird. Leer lassen, um bei `localhost` zu bleiben. Bei einer Domain wie `example.org` schlägt es `https://cms.example.org` für das Dashboard, `https://back.example.org` für die API und `https://s3.example.org/intlayer` für den Objektspeicher vor und schreibt `DOMAIN`, `APP_URL`, `BACKEND_URL` und `S3_PUBLIC_URL`. Siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain) für die weiteren Schritte.
+- **Der Domain**, unter der Intlayer bereitgestellt wird. Leer lassen, um bei `localhost` zu bleiben. Bei einer Domain wie `example.org` schlägt es `https://cms.example.org` für das Dashboard und `https://back.example.org` für die API vor und schreibt `DOMAIN`, `APP_URL` und `BACKEND_URL`. Siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain) für die weiteren Schritte.
 - **Dem Mailer**: Resend (API-Schlüssel) oder ein SMTP-Relay (Host, Port, Zugangsdaten) sowie die Absenderadresse. Dieser Schritt kann übersprungen und später von Hand erledigt werden.
 - Einem optionalen **OpenAI-API-Schlüssel** für die KI-Funktionen.
 
@@ -239,21 +239,21 @@ Ein Container pro Dienst in einem privaten Compose-Netzwerk. Das Dashboard und d
      (1-node RS)                     minio:9001
 ```
 
-| Dienst       | Image                   | Rolle                                                                                 |
-| ------------ | ----------------------- | ------------------------------------------------------------------------------------- |
-| `app`        | `intlayer/cms-frontend` | Dashboard auf `:3000`; wartet, bis das Backend gesund ist                             |
-| `backend`    | `intlayer/cms-backend`  | API auf `:3100` mit Chromium; wartet auf Mongo, Redis und den MinIO-Bucket            |
-| `mongo`      | `mongo:8`               | Single-Node-Replica-Set `rs0`, initialisiert durch eigenen Healthcheck                |
-| `redis`      | `redis:8-alpine`        | Warteschlangen und Caching, Append-Only-Persistenz                                    |
-| `minio`      | `quay.io/minio/minio`   | S3-Speicher auf `:9000`, Konsole auf `:9001`                                          |
-| `minio-init` | `quay.io/minio/mc`      | Einmalige Ausführung: Erstellt den Bucket und dessen Richtlinie für anonyme Downloads |
+| Dienst       | Image                   | Rolle                                                                      |
+| ------------ | ----------------------- | -------------------------------------------------------------------------- |
+| `app`        | `intlayer/cms-frontend` | Dashboard auf `:3000`; wartet, bis das Backend gesund ist                  |
+| `backend`    | `intlayer/cms-backend`  | API auf `:3100` mit Chromium; wartet auf Mongo, Redis und den MinIO-Bucket |
+| `mongo`      | `mongo:8`               | Single-Node-Replica-Set `rs0`, initialisiert durch eigenen Healthcheck     |
+| `redis`      | `redis:8-alpine`        | Warteschlangen und Caching, Append-Only-Persistenz                         |
+| `minio`      | `quay.io/minio/minio`   | S3-Speicher auf `:9000`, Konsole auf `:9001`                               |
+| `minio-init` | `quay.io/minio/mc`      | Einmalige Ausführung: Erstellt den privaten Bucket                         |
 
 Die Daten werden in den Volumes `intlayer_mongo-data`, `intlayer_redis-data` und `intlayer_minio-data` gespeichert. Die Dienstverbindungen (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, die interne Backend-URL für serverseitiges Rendering) sind in der Compose-Datei festgelegt und haben Vorrang vor `.env`, das nur Secrets und optionale Integrationen enthält.
 
 ### Voraussetzungen
 
 - **Docker** ≥ 24 mit dem Compose-Plugin: Das Installationsprogramm bietet die Installation unter Linux und macOS an. Installieren Sie unter Windows zuerst [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2-Backend).
-- Ports `3000`, `3100`, `9000` und `9001` auf dem Host frei.
+- Ports `3000`, `3100` und `9001` auf dem Host frei.
 - Ein Mailer: Ein [Resend](https://resend.com)-API-Schlüssel oder ein SMTP-Relay.
 
 ### 1. Installation
@@ -391,7 +391,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> Die Portvariablen ändern nur die **Host**-Seite des Mappings. Die veröffentlichten Images haben `http://localhost:3000`, `http://localhost:3100` und `http://localhost:9000` im Dashboard-Bundle kompiliert. Behalten Sie die Standardwerte bei, es sei denn, Sie erstellen eigene Images, siehe [Einschränkungen](#einschrankungen).
+> Die Portvariablen ändern nur die **Host**-Seite des Mappings. Die veröffentlichten Images haben `http://localhost:3000` und `http://localhost:3100` im Dashboard-Bundle kompiliert. Behalten Sie die Standardwerte bei, es sei denn, Sie erstellen eigene Images, siehe [Einschränkungen](#einschrankungen).
 
 ## Ersteinrichtung
 
@@ -419,7 +419,7 @@ Beide Docker-Modi lesen dieselbe Datei (`intlayer.env` für den Container, `.env
 
 ### Durch das Deployment festgelegt
 
-Diese werden durch das Image (All-in-One) oder die Compose-Datei gesetzt und müssen nur bei einer nicht standardmäßigen Topologie überschrieben werden. `DOMAIN`, `APP_URL`, `BACKEND_URL` und `S3_PUBLIC_URL` sind die Ausnahme: In der env-Datei gesetzt, haben sie in beiden Modi Vorrang (siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain)).
+Diese werden durch das Image (All-in-One) oder die Compose-Datei gesetzt und müssen nur bei einer nicht standardmäßigen Topologie überschrieben werden. `DOMAIN`, `APP_URL` und `BACKEND_URL` sind die Ausnahme: In der env-Datei gesetzt, haben sie in beiden Modi Vorrang (siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -440,7 +440,7 @@ Der Compose-Dienst `app` erhält zusätzlich `INTLAYER_BACKEND_INTERNAL_URL=http
 
 Das Backend liest seine öffentlichen URLs zur Laufzeit, das Dashboard hat sie jedoch **einkompiliert**: Die veröffentlichten Images `intlayer/cms-frontend` und `intlayer/cms-all` funktionieren nur unter `http://localhost:3000`. Um Intlayer unter Ihrer eigenen Domain bereitzustellen, braucht es daher zwei Dinge, die beide vom Installationsprogramm vorbereitet werden, wenn Sie die Domain-Frage beantworten:
 
-1. **Vier Variablen in der env-Datei**, die vom Backend gelesen werden (Cookies, E-Mail-Links, OAuth-Callbacks, Asset-URLs) und von `docker-compose.build.yml` als Build-Argumente verwendet werden:
+1. **Drei Variablen in der env-Datei**, die vom Backend gelesen werden (Cookies, E-Mail-Links, OAuth-Callbacks, Asset-URLs) und von `docker-compose.build.yml` als Build-Argumente verwendet werden:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
@@ -464,7 +464,7 @@ Das Backend liest seine öffentlichen URLs zur Laufzeit, das Dashboard hat sie j
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Stellen Sie anschließend einen Reverse Proxy mit TLS vor den Container: `cms.example.org` → Port `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. Die drei Hosts müssen das `DOMAIN`-Suffix teilen, da das Session-Cookie darauf beschränkt ist.
+Stellen Sie anschließend einen Reverse Proxy mit TLS vor den Container: `cms.example.org` → Port `3000`, `back.example.org` → `3100`. Beide Hosts müssen das `DOMAIN`-Suffix teilen, da das Session-Cookie darauf beschränkt ist.
 
 ### Optional (Funktionen fallen ohne sie sauber aus)
 
@@ -600,7 +600,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Einschränkungen
 
-- **Eine benutzerdefinierte Domain erfordert einen Rebuild.** Alle für den Browser sichtbaren `VITE_*`-URLs sind während des Builds in das Dashboard eingebunden, und die veröffentlichten Images (sowie die Desktop-App) werden mit `localhost` / Intlayer Cloud-Werten ausgeliefert. Standardmäßig muss auf das Dashboard unter `http://localhost:3000`, die API unter `:3100` und MinIO unter `:9000` zugegriffen werden; ein Remapping der Host-Ports hat denselben Effekt. Das Installationsprogramm bereitet alles für einen Rebuild aus dem Repository vor, wenn Sie ihm eine Domain angeben (siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain)), der Build selbst dauert jedoch mehrere Minuten. Das Ausrichten der Desktop-App auf ein selbst gehostetes Backend wird nicht unterstützt.
+- **Eine benutzerdefinierte Domain erfordert einen Rebuild.** Alle für den Browser sichtbaren `VITE_*`-URLs sind während des Builds in das Dashboard eingebunden, und die veröffentlichten Images (sowie die Desktop-App) werden mit `localhost` / Intlayer Cloud-Werten ausgeliefert. Standardmäßig muss auf das Dashboard unter `http://localhost:3000` und die API unter `:3100` zugegriffen werden; ein Remapping der Host-Ports hat denselben Effekt. Das Installationsprogramm bereitet alles für einen Rebuild aus dem Repository vor, wenn Sie ihm eine Domain angeben (siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain)), der Build selbst dauert jedoch mehrere Minuten. Das Ausrichten der Desktop-App auf ein selbst gehostetes Backend wird nicht unterstützt.
 - **E-Mail erfordert einen funktionierenden Mailer.** Die Ersteinrichtung erzwingt die E-Mail-Verifizierung, daher muss entweder `RESEND_API_KEY` oder ein [SMTP-Relay](#globaler-mailer) (`MAIL_SMTP_*`) konfiguriert werden. Nachdem sich der erste Admin angemeldet hat, kann jede Organisation auch ihren eigenen SMTP- oder Resend-Mailer im Dashboard konfigurieren. Zum Ausprobieren kann das All-in-One-Image E-Mails stattdessen mit seinem [integrierten Mail-Catcher](#globaler-mailer) abfangen.
 - **Die Desktop-App benötigt Node.js** auf dem Computer, um ihren eingebetteten Server zu starten.
 - **Kein Dokumentationsassistent.** Der KI-Dokumentationsassistent von intlayer.org (`/api/ai/ask`, `/api/search/doc`) basiert auf ca. 130 MB vorberechneter Dokumentations-Embeddings, die die Self-Host-Images nicht mitliefern; diese beiden Routen werden im selbst gehosteten Modus nicht registriert. Die eigenen KI-Funktionen des Dashboards (Übersetzung, Audit, Autovervollständigung, Chat) sind nicht betroffen und benötigen nur `OPENAI_API_KEY`.

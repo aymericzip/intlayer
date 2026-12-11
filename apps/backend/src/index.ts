@@ -55,6 +55,7 @@ import {
 import { projectRoute, projectRouter } from '@routes/project.routes';
 import { publicRoute, publicRouter } from '@routes/public.routes';
 import { reviewerRoute, reviewerRouter } from '@routes/reviewer.routes';
+import { s3Route, s3Router } from '@routes/s3.routes';
 import { searchRoute, searchRouter } from '@routes/search.routes';
 import {
   showcaseProjectRoute,
@@ -78,6 +79,7 @@ import { isSelfHosted } from '@utils/isSelfHosted';
 import { connectDB } from '@utils/mongoDB/connectDB';
 import { ipLimiter } from '@utils/rateLimiter';
 import { connectRedis } from '@utils/redis/connectRedis';
+import { rewriteS3UrlsOnSend } from '@utils/s3/s3Url';
 // Webhooks
 import { stripeWebhook } from '@webhooks/stripe.webhook';
 // Libraries
@@ -122,6 +124,10 @@ const startServer = async () => {
 
   // CORS
   await app.register(fastifyCors, corsOptions);
+
+  // Bucket URLs stay stored as they are and are renamed to the backend's
+  // `/s3` route on the way out (before compression)
+  app.addHook('onSend', rewriteS3UrlsOnSend);
 
   // Compression
   await app.register(fastifyCompress);
@@ -383,6 +389,7 @@ const startServer = async () => {
   await app.register(translationRouter, { prefix: translateRoute });
   await app.register(auditRouter, { prefix: auditRoute });
   await app.register(assetRouter, { prefix: assetRoute });
+  await app.register(s3Router, { prefix: s3Route });
 
   if (!isSelfHosted()) {
     await app.register(searchRouter, { prefix: searchRoute });

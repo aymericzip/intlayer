@@ -1,9 +1,10 @@
 #!/command/with-contenv bash
-# MinIO — S3-compatible storage. Bound to 0.0.0.0 because browsers load avatars /
-# screenshots directly from S3_PUBLIC_URL (e.g. http://localhost:9000/intlayer/...).
+# MinIO — S3-compatible storage. The S3 API listens on loopback only: browsers
+# load the uploaded files through the backend (BACKEND_URL/s3/...). The
+# console stays reachable on :9001.
 source /etc/s6-overlay/scripts/s3-credentials.sh
 export MINIO_ROOT_USER="${S3_ACCESS_KEY_ID}"
 export MINIO_ROOT_PASSWORD="${S3_SECRET_ACCESS_KEY}"
 exec minio server /data/minio \
-  --address ":9000" \
+  --address "127.0.0.1:9000" \
   --console-address ":9001"

@@ -44,7 +44,6 @@ ENV_FILE="${INTLAYER_ENV_FILE:-./intlayer.env}"
 
 APP_PORT="${INTLAYER_APP_PORT:-3000}"
 API_PORT="${INTLAYER_API_PORT:-3100}"
-S3_PORT="${INTLAYER_S3_PORT:-9000}"
 CONSOLE_PORT="${INTLAYER_CONSOLE_PORT:-9001}"
 
 # compose
@@ -59,7 +58,6 @@ CUSTOM_IMAGE="${INTLAYER_CUSTOM_IMAGE:-intlayer/cms-all:custom}"
 PUBLIC_DOMAIN=""
 PUBLIC_APP_URL=""
 PUBLIC_BACKEND_URL=""
-PUBLIC_S3_URL=""
 MAILER_CONFIGURED=0
 # Compose expands `$VAR` inside .env values (`$$` is a literal `$`);
 # `docker run --env-file` does not. Set per mode before writing the file.
@@ -237,14 +235,6 @@ set_env() {
   ' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
 }
 
-# "https://s3.example.org/intlayer" → "https://s3.example.org"
-url_origin() {
-  case "$1" in
-    *://*) printf '%s://' "${1%%://*}"; rest="${1#*://}"; printf '%s' "${rest%%/*}" ;;
-    *) printf '%s' "${1%%/*}" ;;
-  esac
-}
-
 # Reduces "https://www.example.org/" to "example.org". Prints nothing for
 # localhost, which is the template default.
 normalize_domain() {
@@ -272,18 +262,17 @@ configure_env_file() {
 
 EOF
 
-  # --- Domain: the dashboard, the API and the object storage each get a host.
+  # --- Domain: the dashboard and the API each get a host (the API also serves
+  # the uploaded files).
   PUBLIC_DOMAIN="$(normalize_domain "$(prompt 'Domain Intlayer will be served on (empty = localhost only)')")"
 
   if [ -n "$PUBLIC_DOMAIN" ]; then
     PUBLIC_APP_URL="$(prompt 'Dashboard URL' "https://cms.${PUBLIC_DOMAIN}")"
     PUBLIC_BACKEND_URL="$(prompt 'API URL' "https://back.${PUBLIC_DOMAIN}")"
-    PUBLIC_S3_URL="$(prompt 'Object storage public URL (browser-facing MinIO)' "https://s3.${PUBLIC_DOMAIN}/intlayer")"
 
     set_env "$target" DOMAIN "$PUBLIC_DOMAIN"
     set_env "$target" APP_URL "$PUBLIC_APP_URL"
     set_env "$target" BACKEND_URL "$PUBLIC_BACKEND_URL"
-    set_env "$target" S3_PUBLIC_URL "$PUBLIC_S3_URL"
   fi
 
   # --- Mailer: first-run setup verifies the first account by email.
@@ -377,7 +366,6 @@ print_custom_domain_notice() {
 
        ${PUBLIC_APP_URL}  →  port ${APP_PORT}
        ${PUBLIC_BACKEND_URL}  →  port ${API_PORT}
-       $(url_origin "$PUBLIC_S3_URL")  →  port ${S3_PORT}
 
 EOF
 }
@@ -488,7 +476,6 @@ run_docker() {
          --build-arg VITE_SITE_URL=${PUBLIC_APP_URL} \\
          --build-arg VITE_IDE_URL=${PUBLIC_APP_URL} \\
          --build-arg VITE_BACKEND_URL=${PUBLIC_BACKEND_URL} \\
-         --build-arg VITE_S3_PUBLIC_URL=${PUBLIC_S3_URL} \\
          -t ${IMAGE} \\
          ${REPOSITORY_BUILD_CONTEXT}
 
@@ -515,7 +502,6 @@ EOF
          --restart unless-stopped \\
          -p ${APP_PORT}:3000 \\
          -p ${API_PORT}:3100 \\
-         -p ${S3_PORT}:9000 \\
          -p ${CONSOLE_PORT}:9001 \\
          -v ${DATA_VOLUME}:/data \\
          --env-file ${ENV_FILE} \\

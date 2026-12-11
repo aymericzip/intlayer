@@ -106,6 +106,9 @@
       "showcaseProject": [
         "./dist/types/showcaseProject.d.ts"
       ],
+      "s3": [
+        "./dist/types/s3.d.ts"
+      ],
       "stripe": [
         "./dist/types/stripe.d.ts"
       ],
@@ -238,6 +241,11 @@
       "types": "./dist/types/showcaseProject.d.ts",
       "require": "./dist/cjs/showcaseProject.cjs",
       "import": "./dist/esm/showcaseProject.mjs"
+    },
+    "./s3": {
+      "types": "./dist/types/s3.d.ts",
+      "require": "./dist/cjs/s3.cjs",
+      "import": "./dist/esm/s3.mjs"
     },
     "./stripe": {
       "types": "./dist/types/stripe.d.ts",

@@ -39,11 +39,9 @@ The `app-builder` / `backend-builder` stages are shared, so the three builds hit
 the same BuildKit cache and compile each app once.
 
 > The browser-facing `VITE_*` values are inlined at **build time** and default to
-> `localhost`. Pass `--build-arg VITE_BACKEND_URL=… VITE_SITE_URL=… VITE_DOMAIN=…
-> VITE_S3_PUBLIC_URL=…` to target another host (the last one lets the dashboard's
-> CSP load images from an `http` object storage). `docker-compose.build.yml` does
-> it from `DOMAIN` / `APP_URL` / `BACKEND_URL` / `S3_PUBLIC_URL` in `.env`, and
-> accepts the repository URL as build
+> `localhost`. Pass `--build-arg VITE_BACKEND_URL=… VITE_SITE_URL=… VITE_DOMAIN=…`
+> to target another host. `docker-compose.build.yml` does it from `DOMAIN` /
+> `APP_URL` / `BACKEND_URL` in `.env`, and accepts the repository URL as build
 > context (`INTLAYER_BUILD_CONTEXT`) so no checkout is needed — see
 > [Limitations](#limitations).
 
@@ -53,7 +51,7 @@ the same BuildKit cache and compile each app once.
 cp .env.template intlayer.env      # fill in the secrets and a mailer
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all
@@ -84,7 +82,7 @@ To try the instance without a mail provider, set `MAIL_CATCHER=true` in
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 -p 8025:8025 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 -p 8025:8025 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all
@@ -109,7 +107,7 @@ docker compose up -d
 ```
 
 Services: `app`, `backend`, `mongo` (single-node replica set, initiated by its own
-healthcheck), `redis`, `minio` + `minio-init` (bucket + anonymous download policy).
+healthcheck), `redis`, `minio` + `minio-init` (creates the private bucket).
 Data lives in the `mongo-data`, `redis-data` and `minio-data` volumes.
 
 The service wiring (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`…) is fixed in the
@@ -134,12 +132,12 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 | ---- | ----------------------------------------------------- |
 | 3000 | Dashboard (app)                                       |
 | 3100 | API (backend)                                         |
-| 9000 | MinIO S3 endpoint                                     |
 | 9001 | MinIO console                                         |
 | 8025 | Mailpit web UI (all-in-one, `MAIL_CATCHER=true` only) |
 
-MinIO `9000` must be reachable by the browser — avatars and screenshots are loaded
-straight from `S3_PUBLIC_URL`.
+The MinIO S3 API (`9000`) stays internal: the backend serves the uploaded files
+(avatars, screenshots, assets) at `BACKEND_URL/s3/…`, so the browser only
+needs to reach the API.
 
 ## Configuration
 
@@ -152,7 +150,7 @@ straight from `S3_PUBLIC_URL`.
   emails instead of sending them: see
   [Built-in mail catcher](#built-in-mail-catcher-mailpit).
 - **External datastores:** `MONGODB_URI` (any `mongodb://` or `mongodb+srv://`
-  string), `REDIS_URL`, `S3_ENDPOINT` / `S3_PUBLIC_URL` / `S3_ACCESS_KEY_ID`.
+  string), `REDIS_URL`, `S3_ENDPOINT` / `S3_BUCKET_NAME` / `S3_ACCESS_KEY_ID`.
 - **Optional features (blank ⇒ disabled):** `OPENAI_API_KEY`, OAuth
   (`GITHUB_*`, `GOOGLE_*`, …).
 
@@ -165,7 +163,7 @@ images and disable the cloud-only features (billing, marketplace, analytics).
   inlined at build time with `localhost` values, so the dashboard must be reached
   at `http://localhost:3000`. Serving it on a public domain requires rebuilding
   the images with the target URLs as build args. The backend side is runtime:
-  `DOMAIN`, `APP_URL`, `BACKEND_URL` and `S3_PUBLIC_URL` in the env file
+  `DOMAIN`, `APP_URL` and `BACKEND_URL` in the env file
   override the localhost defaults in both modes, and the installer writes them
   (plus the build wiring) when asked for a domain.
 - **Email delivery must work** before the first admin can sign in, or the

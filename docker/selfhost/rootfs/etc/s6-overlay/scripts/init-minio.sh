@@ -1,6 +1,6 @@
 #!/command/with-contenv bash
-# One-shot: wait for MinIO, then create the bucket and grant anonymous download so
-# avatars / screenshots are publicly readable via S3_PUBLIC_URL. Idempotent.
+# One-shot: wait for MinIO, then create the bucket. It stays private: the
+# backend reads the files with its credentials and serves them. Idempotent.
 set -euo pipefail
 source /etc/s6-overlay/scripts/s3-credentials.sh
 
@@ -11,6 +11,5 @@ done
 
 mc alias set local http://127.0.0.1:9000 "${S3_ACCESS_KEY_ID}" "${S3_SECRET_ACCESS_KEY}"
 mc mb --ignore-existing "local/${S3_BUCKET_NAME}"
-mc anonymous set download "local/${S3_BUCKET_NAME}"
 
 echo "[init-minio] bucket '${S3_BUCKET_NAME}' ready."

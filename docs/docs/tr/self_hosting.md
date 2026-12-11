@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Intlayer'ı Docker ile kendiniz barındırın"
 description: "Intlayer'ı kendi altyapınızda çalıştırın: masaüstü uygulaması, hepsi bir arada Docker konteyneri veya Docker Compose, bulut hesabı gerekmez."
@@ -109,21 +109,21 @@ Her şey [s6-overlay](https://github.com/just-containers/s6-overlay) tarafından
       (1-node RS)              minio:9001
 ```
 
-| Hizmet      | Ana Bilgisayar Port(lar)ı    | Amaç                                                               |
-| ----------- | ---------------------------- | ------------------------------------------------------------------ |
-| **app**     | `3000`                       | Kontrol paneli (CMS kullanıcı arayüzü)                             |
-| **backend** | `3100`                       | REST API (`/health` uç noktası)                                    |
-| **mongo**   | dahili                       | MongoDB 8, tek düğümlü replika seti `rs0`                          |
-| **redis**   | dahili                       | İş kuyrukları (BullMQ) ve önbellekleme                             |
-| **minio**   | `9000` (S3), `9001` (konsol) | Avatarlar ve ekran görüntüleri için S3 uyumlu nesne depolama       |
-| **mailpit** | `8025`                       | Denemeler için mail catcher, yalnızca `MAIL_CATCHER=true` ile açık |
+| Hizmet      | Ana Bilgisayar Port(lar)ı | Amaç                                                               |
+| ----------- | ------------------------- | ------------------------------------------------------------------ |
+| **app**     | `3000`                    | Kontrol paneli (CMS kullanıcı arayüzü)                             |
+| **backend** | `3100`                    | REST API (`/health` uç noktası)                                    |
+| **mongo**   | dahili                    | MongoDB 8, tek düğümlü replika seti `rs0`                          |
+| **redis**   | dahili                    | İş kuyrukları (BullMQ) ve önbellekleme                             |
+| **minio**   | `9001` (konsol)           | Avatarlar ve ekran görüntüleri için S3 uyumlu nesne depolama       |
+| **mailpit** | `8025`                    | Denemeler için mail catcher, yalnızca `MAIL_CATCHER=true` ile açık |
 
-Önyükleme sırası s6 bağımlılıkları tarafından yönetilir (`mongod` → replika seti başlatma, `minio` → demet oluşturma, ardından `backend`, ardından `app`) ve hizmetler sonlandığında yeniden başlatılır, böylece ilk önyükleme kendi kendini toparlar.
+Önyükleme sırası s6 bağımlılıkları tarafından yönetilir (`mongod` → replika seti başlatma, `minio` → demet oluşturma, ardından `backend`, ardından `app`) ve hizmetler sonlandığında yeniden başlatılır, böylece ilk önyükleme kendi kendini toparlar. Tarayıcı MinIO'ya hiçbir zaman doğrudan erişmez: avatarlar, ekran görüntüleri ve asset'ler API üzerinden yüklenir (`BACKEND_URL/s3/…`).
 
 ### Önkoşullar
 
 - **Docker** ≥ 24: Yükleyici kurulumu önerir (Linux'ta [get.docker.com](https://get.docker.com), macOS'ta Homebrew). Windows'ta önce [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 arka ucu) kurun.
-- Ana bilgisayarda `3000`, `3100`, `9000` ve `9001` portları boş olmalıdır. Tarayıcı varlıkları doğrudan `S3_PUBLIC_URL` adresinden yüklediğinden MinIO `9000` portu tarayıcı tarafından erişilebilir kalmalıdır.
+- Ana bilgisayarda `3000`, `3100` ve `9001` portları boş olmalıdır.
 - Bir e-posta göndericisi (mailer): [Resend](https://resend.com) API anahtarı veya bir SMTP geçişi. Deneme için [yerleşik mail catcher](#genel-e-posta-gondericisi-%28mailer%29) bunun yerine kullanılabilir.
 
 ### 1. Yükleme
@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Yükleyici şunları sorar (bir öneriyi kabul etmek için Enter'a basın; her yanıt daha sonra dosyada değiştirilebilir):
 
-- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://cms.example.org`, API için `https://back.example.org` ve nesne depolama için `https://s3.example.org/intlayer` önerir ve `DOMAIN`, `APP_URL`, `BACKEND_URL` ile `S3_PUBLIC_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
+- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://cms.example.org` ve API için `https://back.example.org` önerir ve `DOMAIN`, `APP_URL` ile `BACKEND_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
 - **E-posta göndericisi**: Resend (API anahtarı) veya bir SMTP rölesi (ana bilgisayar, port, kimlik bilgileri) ile gönderen adresi. Bu adım atlanıp daha sonra elle yapılabilir.
 - Yapay zeka özellikleri için isteğe bağlı bir **OpenAI API anahtarı**.
 
@@ -247,14 +247,14 @@ Güncellemek için yükleyiciyi tekrar çalıştırın (en son imajı çeker ve 
 | `mongo`      | `mongo:8`               | Kendi durum kontrolü ile başlatılan tek düğümlü replika seti `rs0`         |
 | `redis`      | `redis:8-alpine`        | Kuyruklar ve önbellekleme, yalnızca eklemeli (append-only) kalıcılık       |
 | `minio`      | `quay.io/minio/minio`   | `:9000` portunda S3 depolama, `:9001` portunda konsol                      |
-| `minio-init` | `quay.io/minio/mc`      | Tek seferlik: demeti ve anonim indirme politikasını oluşturur              |
+| `minio-init` | `quay.io/minio/mc`      | Tek seferlik: özel demeti oluşturur                                        |
 
 Veriler `intlayer_mongo-data`, `intlayer_redis-data` ve `intlayer_minio-data` birimlerinde depolanır. Hizmet bağlantıları (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, sunucu tarafı işleme için dahili arka uç URL'si) compose dosyasında tanımlıdır ve yalnızca gizli anahtarları ve isteğe bağlı entegrasyonları barındıran `.env` dosyasına göre önceliklidir.
 
 ### Önkoşullar
 
 - **Docker** ≥ 24 (Compose eklentisiyle birlikte): Yükleyici Linux ve macOS'ta kurulumu önerir. Windows'ta önce [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 arka ucu) kurun.
-- Ana bilgisayarda `3000`, `3100`, `9000` ve `9001` portları boş olmalıdır.
+- Ana bilgisayarda `3000`, `3100` ve `9001` portları boş olmalıdır.
 - Bir e-posta göndericisi: [Resend](https://resend.com) API anahtarı veya bir SMTP geçişi.
 
 ### 1. Yükleme
@@ -392,7 +392,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> Port değişkenleri yalnızca eşlemenin **ana bilgisayar** tarafını değiştirir. Yayınlanan imajlarda kontrol paneli paketine `http://localhost:3000`, `http://localhost:3100` ve `http://localhost:9000` derlenmiştir; bu nedenle kendi imajınızı derlemediğiniz sürece varsayılan değerleri koruyun, bkz. [Sınırlamalar](#sınırlamalar).
+> Port değişkenleri yalnızca eşlemenin **ana bilgisayar** tarafını değiştirir. Yayınlanan imajlarda kontrol paneli paketine `http://localhost:3000` ve `http://localhost:3100` derlenmiştir; bu nedenle kendi imajınızı derlemediğiniz sürece varsayılan değerleri koruyun, bkz. [Sınırlamalar](#sınırlamalar).
 
 ## İlk Çalıştırma Kurulumu
 
@@ -420,7 +420,7 @@ Her iki Docker modu da [`docker/selfhost/.env.template`](https://github.com/ayme
 
 ### Dağıtım Tarafından Sabitlenmiş
 
-Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir. `DOMAIN`, `APP_URL`, `BACKEND_URL` ve `S3_PUBLIC_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
+Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir. `DOMAIN`, `APP_URL` ve `BACKEND_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -441,7 +441,7 @@ Compose `app` hizmeti ek olarak `INTLAYER_BACKEND_INTERNAL_URL=http://backend:31
 
 Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde bunlar **derleme sırasında gömülüdür**: yayınlanan `intlayer/cms-frontend` ve `intlayer/cms-all` imajları yalnızca `http://localhost:3000` üzerinde çalışır. Bu nedenle Intlayer'ı kendi alan adınızda sunmak iki şey gerektirir; alan adı sorusunu yanıtladığınızda yükleyici her ikisini de hazırlar:
 
-1. **env dosyasında dört değişken**; arka uç tarafından okunur (çerezler, e-posta bağlantıları, OAuth geri çağrıları, varlık URL'leri) ve `docker-compose.build.yml` tarafından derleme argümanları olarak kullanılır:
+1. **env dosyasında üç değişken**; arka uç tarafından okunur (çerezler, e-posta bağlantıları, OAuth geri çağrıları, varlık URL'leri) ve `docker-compose.build.yml` tarafından derleme argümanları olarak kullanılır:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
@@ -465,7 +465,7 @@ Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde b
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Ardından kapsayıcının önüne TLS'li bir ters proxy koyun: `cms.example.org` → port `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. Oturum çerezi `DOMAIN` ile sınırlı olduğundan, üç ana bilgisayar bu soneki paylaşmalıdır.
+Ardından kapsayıcının önüne TLS'li bir ters proxy koyun: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Oturum çerezi `DOMAIN` ile sınırlı olduğundan, iki ana bilgisayar bu soneki paylaşmalıdır.
 
 ### İsteğe Bağlı (ayarlanmadığında özellikler sorunsuz bir şekilde devre dışı kalır)
 
@@ -601,7 +601,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Sınırlamalar
 
-- **Özel alan adı yeniden derleme demektir.** Tarayıcıya yönelik tüm `VITE_*` URL'leri derleme sırasında kontrol paneline dahil edilir ve yayınlanan imajlar (ve masaüstü uygulaması) `localhost` / Intlayer Cloud değerleriyle yapılandırılmıştır. Varsayılan olarak kontrol paneline `http://localhost:3000`, API'ye `:3100` ve MinIO'ya `:9000` üzerinden erişilmelidir; ana bilgisayar portlarını yeniden eşlemek de aynı etkiyi yaratır. Bir alan adı verdiğinizde yükleyici, depodan yeniden derleme için her şeyi hazırlar (bkz. [Özel alan adı](#ozel-alan-adı)), ancak derlemenin kendisi birkaç dakika sürer. Masaüstü uygulamasını kendi kendine barındırılan bir arka uca yönlendirmek desteklenmez.
+- **Özel alan adı yeniden derleme demektir.** Tarayıcıya yönelik tüm `VITE_*` URL'leri derleme sırasında kontrol paneline dahil edilir ve yayınlanan imajlar (ve masaüstü uygulaması) `localhost` / Intlayer Cloud değerleriyle yapılandırılmıştır. Varsayılan olarak kontrol paneline `http://localhost:3000` ve API'ye `:3100` üzerinden erişilmelidir; ana bilgisayar portlarını yeniden eşlemek de aynı etkiyi yaratır. Bir alan adı verdiğinizde yükleyici, depodan yeniden derleme için her şeyi hazırlar (bkz. [Özel alan adı](#ozel-alan-adı)), ancak derlemenin kendisi birkaç dakika sürer. Masaüstü uygulamasını kendi kendine barındırılan bir arka uca yönlendirmek desteklenmez.
 - **E-posta gönderimi çalışan bir gönderici gerektirir.** İlk çalıştırma kurulumunda e-posta doğrulaması zorunlu olduğundan `RESEND_API_KEY` veya bir [SMTP geçişi](#genel-e-posta-gondericisi-%28mailer%29) (`MAIL_SMTP_*`) yapılandırılmalıdır. İlk yönetici oturum açtıktan sonra kuruluşlar kontrol panelinden kendi SMTP veya Resend göndericilerini de yapılandırabilir. Deneme için hepsi-bir-arada imajı, e-postaları bunun yerine [yerleşik mail catcher](#genel-e-posta-gondericisi-%28mailer%29) ile yakalayabilir.
 - **Masaüstü uygulaması yerleşik sunucuyu başlatmak için makinede Node.js gerektirir.**
 - **Dokümantasyon asistanı yok.** intlayer.org'un yapay zeka dokümantasyon asistanı (`/api/ai/ask`, `/api/search/doc`), kendi kendine barındırma imajlarında bulunmayan yaklaşık 130 MB önceden hesaplanmış dokümantasyon embedding'lerine dayanır; bu iki rota kendi kendine barındırılan modda kaydedilmez. Kontrol panelinin kendi yapay zeka özellikleri (çeviri, denetim, otomatik tamamlama, sohbet) etkilenmez ve yalnızca `OPENAI_API_KEY` gerektirir.

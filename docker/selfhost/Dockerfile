@@ -126,8 +126,6 @@ ARG VITE_BACKEND_URL=http://localhost:3100
 ARG VITE_DOMAIN=localhost
 ARG VITE_SITE_URL=http://localhost:3000
 ARG VITE_IDE_URL=http://localhost:3000
-# Browser-facing S3 URL (S3_PUBLIC_URL of the backend), allowed by the CSP
-ARG VITE_S3_PUBLIC_URL=http://localhost:9000/intlayer
 # Self-hosted mode: disables cloud-only features (Stripe billing, pricing pages,
 # reviewer marketplace, PostHog/Ahrefs analytics). Vite inlines it into the bundle.
 ARG VITE_SELF_HOSTED=true
@@ -135,7 +133,6 @@ ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 ENV VITE_DOMAIN=${VITE_DOMAIN}
 ENV VITE_SITE_URL=${VITE_SITE_URL}
 ENV VITE_IDE_URL=${VITE_IDE_URL}
-ENV VITE_S3_PUBLIC_URL=${VITE_S3_PUBLIC_URL}
 ENV VITE_SELF_HOSTED=${VITE_SELF_HOSTED}
 
 COPY \
@@ -348,7 +345,8 @@ ENV PUPPETEER_CACHE_DIR=/root/.cache/puppeteer
 # single-node replica set; point it at an external cluster to leave that unused.
 # The S3 credentials are not baked in: scripts/s3-credentials.sh defaults
 # S3_ACCESS_KEY_ID and generates S3_SECRET_ACCESS_KEY into /data on first boot
-# unless one is passed with -e / --env-file.
+# unless one is passed with -e / --env-file. S3_PUBLIC_URL is only the prefix of
+# the stored file URLs: responses rename it to BACKEND_URL/s3/...
 ENV NODE_ENV=production \
     VITE_SELF_HOSTED=true \
     SELF_HOSTED=true \
@@ -410,9 +408,10 @@ RUN set -eux; \
 # Persist datastores across container recreation
 VOLUME ["/data"]
 
-# app (3000), api (3100), minio S3 (9000), minio console (9001),
-# mailpit web UI (8025, only with MAIL_CATCHER=true)
-EXPOSE 3000 3100 9000 9001 8025
+# app (3000), api (3100), minio console (9001), mailpit web UI (8025, only
+# with MAIL_CATCHER=true). The S3 API (9000) stays internal: the backend
+# serves the uploaded files.
+EXPOSE 3000 3100 9001 8025
 
 # Wait longer than a normal service: first boot initiates the replica set,
 # creates the bucket, then boots two bun servers.

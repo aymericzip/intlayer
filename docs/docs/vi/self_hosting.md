@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-06
+updatedAt: 2026-12-11
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -109,21 +109,21 @@ Mọi thứ chạy bên trong một container `intlayer/cms-all` duy nhất, đ�
       (1-node RS)              minio:9001
 ```
 
-| Dịch vụ     | Cổng máy chủ                  | Mục đích                                                               |
-| ----------- | ----------------------------- | ---------------------------------------------------------------------- |
-| **app**     | `3000`                        | Bảng điều khiển (Giao diện người dùng CMS)                             |
-| **backend** | `3100`                        | REST API (endpoint `/health`)                                          |
-| **mongo**   | nội bộ                        | MongoDB 8, replica-set nút đơn `rs0`                                   |
-| **redis**   | nội bộ                        | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                 |
-| **minio**   | `9000` (S3), `9001` (console) | Lưu trữ đối tượng tương thích S3 cho ảnh đại diện và ảnh chụp màn hình |
-| **mailpit** | `8025`                        | Mail catcher để dùng thử, chỉ bật với `MAIL_CATCHER=true`              |
+| Dịch vụ     | Cổng máy chủ     | Mục đích                                                               |
+| ----------- | ---------------- | ---------------------------------------------------------------------- |
+| **app**     | `3000`           | Bảng điều khiển (Giao diện người dùng CMS)                             |
+| **backend** | `3100`           | REST API (endpoint `/health`)                                          |
+| **mongo**   | nội bộ           | MongoDB 8, replica-set nút đơn `rs0`                                   |
+| **redis**   | nội bộ           | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                 |
+| **minio**   | `9001` (console) | Lưu trữ đối tượng tương thích S3 cho ảnh đại diện và ảnh chụp màn hình |
+| **mailpit** | `8025`           | Mail catcher để dùng thử, chỉ bật với `MAIL_CATCHER=true`              |
 
-Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mongod` → khởi tạo replica-set, `minio` → tạo bucket, sau đó là `backend`, rồi đến `app`), và các dịch vụ sẽ tự khởi động lại khi kết thúc, do đó lần khởi động đầu tiên sẽ tự phục hồi.
+Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mongod` → khởi tạo replica-set, `minio` → tạo bucket, sau đó là `backend`, rồi đến `app`), và các dịch vụ sẽ tự khởi động lại khi kết thúc, do đó lần khởi động đầu tiên sẽ tự phục hồi. Trình duyệt không bao giờ truy cập trực tiếp MinIO: avatar, ảnh chụp màn hình và asset được tải từ API (`BACKEND_URL/s3/…`).
 
 ### Điều kiện tiên quyết
 
 - **Docker** ≥ 24: Trình cài đặt đề xuất cài đặt nó (qua [get.docker.com](https://get.docker.com) trên Linux, Homebrew trên macOS). Trên Windows, trước tiên hãy cài đặt [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2).
-- Các cổng `3000`, `3100`, `9000`, và `9001` còn trống trên máy chủ. Cổng MinIO `9000` phải duy trì khả năng truy cập từ trình duyệt vì tài nguyên được tải trực tiếp từ `S3_PUBLIC_URL`.
+- Các cổng `3000`, `3100`, và `9001` còn trống trên máy chủ.
 - Trình gửi thư (mailer): Khóa API [Resend](https://resend.com) hoặc relay SMTP. Khi dùng thử, [mail catcher tích hợp](#trinh-gui-thu-toan-cuc-%28mailer%29) có thể thay thế.
 
 ### 1. Cài đặt
@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Trình cài đặt sẽ hỏi (nhấn Enter để chấp nhận giá trị gợi ý; mọi câu trả lời đều có thể thay đổi trong tệp sau này):
 
-- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://cms.example.org` cho bảng điều khiển, `https://back.example.org` cho API và `https://s3.example.org/intlayer` cho kho lưu trữ đối tượng, rồi ghi `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
+- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://cms.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi `DOMAIN`, `APP_URL` và `BACKEND_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
 - **Trình gửi thư**: Resend (khóa API) hoặc SMTP relay (máy chủ, cổng, thông tin xác thực), cùng với địa chỉ người gửi. Bước này có thể bỏ qua và thực hiện thủ công sau.
 - **Khóa API OpenAI** tùy chọn cho các tính năng AI.
 
@@ -247,14 +247,14 @@ Một container cho mỗi dịch vụ trên mạng Compose riêng tư. Bảng đ
 | `mongo`      | `mongo:8`               | Replica-set nút đơn `rs0`, được khởi tạo bởi chính healthcheck của nó |
 | `redis`      | `redis:8-alpine`        | Hàng đợi và bộ nhớ đệm, lưu trữ liên tục chỉ nối thêm (append-only)   |
 | `minio`      | `quay.io/minio/minio`   | Lưu trữ S3 trên `:9000`, console trên `:9001`                         |
-| `minio-init` | `quay.io/minio/mc`      | Chạy một lần: tạo bucket và chính sách tải xuống ẩn danh              |
+| `minio-init` | `quay.io/minio/mc`      | Chạy một lần: tạo bucket riêng tư                                     |
 
 Dữ liệu được lưu trữ trong các volume `intlayer_mongo-data`, `intlayer_redis-data` và `intlayer_minio-data`. Các kết nối dịch vụ (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, URL backend nội bộ cho render phía máy chủ) được gắn cố định trong tệp compose và được ưu tiên hơn tệp `.env` (chỉ chứa các secret và tích hợp tùy chọn).
 
 ### Điều kiện tiên quyết
 
 - **Docker** ≥ 24 với plugin Compose: Trình cài đặt đề xuất cài đặt nó trên Linux và macOS. Trên Windows, trước tiên hãy cài đặt [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2) terlebih dahulu.
-- Các cổng `3000`, `3100`, `9000` và `9001` còn trống trên máy chủ.
+- Các cổng `3000`, `3100` và `9001` còn trống trên máy chủ.
 - Trình gửi thư: Khóa API [Resend](https://resend.com) hoặc relay SMTP.
 
 ### 1. Cài đặt
@@ -392,7 +392,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> Các biến cổng chỉ thay đổi phía **máy chủ** của ánh xạ. Các hình ảnh đã xuất bản có `http://localhost:3000`, `http://localhost:3100`, `http://localhost:9000` được biên dịch sẵn vào gói bảng điều khiển, vì vậy hãy giữ nguyên các giá trị mặc định trừ khi bạn tự xây dựng hình ảnh, xem [Giới hạn](#gioi-han).
+> Các biến cổng chỉ thay đổi phía **máy chủ** của ánh xạ. Các hình ảnh đã xuất bản có `http://localhost:3000`, `http://localhost:3100` được biên dịch sẵn vào gói bảng điều khiển, vì vậy hãy giữ nguyên các giá trị mặc định trừ khi bạn tự xây dựng hình ảnh, xem [Giới hạn](#gioi-han).
 
 ## Thiết lập lần đầu
 
@@ -420,7 +420,7 @@ Cả hai chế độ Docker đều đọc cùng một tệp (tệp `intlayer.env
 
 ### Được cố định bởi việc triển khai
 
-Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `APP_URL`, `BACKEND_URL` và `S3_PUBLIC_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
+Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `APP_URL` và `BACKEND_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -441,7 +441,7 @@ Dịch vụ Compose `app` nhận thêm `INTLAYER_BACKEND_INTERNAL_URL=http://bac
 
 Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều khiển đã **biên dịch sẵn** chúng: các hình ảnh đã xuất bản `intlayer/cms-frontend` và `intlayer/cms-all` chỉ hoạt động trên `http://localhost:3000`. Vì vậy, phục vụ Intlayer trên tên miền của riêng bạn cần hai thứ, cả hai đều được trình cài đặt chuẩn bị khi bạn trả lời câu hỏi về tên miền:
 
-1. **Bốn biến trong tệp env**, được backend đọc (cookie, liên kết email, callback OAuth, URL tài nguyên) và được `docker-compose.build.yml` dùng làm đối số build:
+1. **Ba biến trong tệp env**, được backend đọc (cookie, liên kết email, callback OAuth, URL tài nguyên) và được `docker-compose.build.yml` dùng làm đối số build:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
@@ -465,7 +465,7 @@ Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều k
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Sau đó đặt một reverse proxy có TLS phía trước container: `cms.example.org` → cổng `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. Ba máy chủ phải có chung hậu tố `DOMAIN`, vì cookie phiên được giới hạn trong phạm vi đó.
+Sau đó đặt một reverse proxy có TLS phía trước container: `cms.example.org` → cổng `3000`, `back.example.org` → `3100`. Hai máy chủ phải có chung hậu tố `DOMAIN`, vì cookie phiên được giới hạn trong phạm vi đó.
 
 ### Tùy chọn (các tính năng sẽ giảm cấp nhẹ nhàng khi không được đặt)
 
@@ -601,7 +601,7 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Giới hạn
 
-- **Tên miền tùy chỉnh đồng nghĩa với việc build lại.** Tất cả các URL `VITE_*` hướng đến trình duyệt đều được nhúng sẵn vào bảng điều khiển tại thời điểm xây dựng, và các hình ảnh đã xuất bản (cùng với ứng dụng desktop) có sẵn các giá trị `localhost` / Intlayer Cloud. Mặc định, bảng điều khiển phải được truy cập tại `http://localhost:3000`, API tại `:3100` và MinIO tại `:9000`; ánh xạ lại cổng của máy chủ cũng có tác dụng tương tự. Trình cài đặt chuẩn bị mọi thứ để build lại từ kho lưu trữ khi bạn cung cấp tên miền (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)), nhưng bản thân quá trình build mất vài phút. Việc trỏ ứng dụng desktop đến backend tự lưu trữ không được hỗ trợ.
+- **Tên miền tùy chỉnh đồng nghĩa với việc build lại.** Tất cả các URL `VITE_*` hướng đến trình duyệt đều được nhúng sẵn vào bảng điều khiển tại thời điểm xây dựng, và các hình ảnh đã xuất bản (cùng với ứng dụng desktop) có sẵn các giá trị `localhost` / Intlayer Cloud. Mặc định, bảng điều khiển phải được truy cập tại `http://localhost:3000` và API tại `:3100`; ánh xạ lại cổng của máy chủ cũng có tác dụng tương tự. Trình cài đặt chuẩn bị mọi thứ để build lại từ kho lưu trữ khi bạn cung cấp tên miền (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)), nhưng bản thân quá trình build mất vài phút. Việc trỏ ứng dụng desktop đến backend tự lưu trữ không được hỗ trợ.
 - **Gửi thư yêu cầu một mailer hoạt động.** Thiết lập lần đầu bắt buộc phải xác minh email, vì vậy phải định cấu hình `RESEND_API_KEY` hoặc một [relay SMTP](#trinh-gui-thu-toan-cuc-%28mailer%29) (`MAIL_SMTP_*`). Sau khi quản trị viên đầu tiên đăng nhập, các tổ chức cũng có thể cấu hình mailer SMTP hoặc Resend riêng của họ từ bảng điều khiển. Khi dùng thử, image all-in-one có thể bắt email bằng [mail catcher tích hợp](#trinh-gui-thu-toan-cuc-%28mailer%29) thay vào đó.
 - **Ứng dụng desktop yêu cầu Node.js trên máy để khởi động máy chủ nhúng.**
 - **Không có trợ lý tài liệu.** Trợ lý tài liệu AI của intlayer.org (`/api/ai/ask`, `/api/search/doc`) dựa trên khoảng 130 MB embedding tài liệu được tính toán trước mà các hình ảnh tự lưu trữ không đi kèm; hai route này không được đăng ký ở chế độ tự lưu trữ. Các tính năng AI riêng của bảng điều khiển (dịch, kiểm tra, tự động hoàn thành, chat) không bị ảnh hưởng và chỉ cần `OPENAI_API_KEY`.
