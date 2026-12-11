@@ -101,7 +101,7 @@
     "svelte": "5.60.2",
     "svelte-check": "4.7.9",
     "tsdown": "0.23.10",
-    "typescript": "5.9.3",
+    "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },
