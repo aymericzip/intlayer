@@ -457,7 +457,7 @@ const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
         </DocHeader>
       )}
       <div
-        className="flex flex-col gap-5 py-8 text-base leading-7 text-foreground/80"
+        className="flex flex-col gap-5 py-8 text-base leading-7 text-foreground/50"
         {...props}
       >
         {blocks ? blocks.filter((block) => block !== title) : children}
