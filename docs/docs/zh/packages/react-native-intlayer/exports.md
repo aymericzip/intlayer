@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-11
 priority: 5
 title: react-native-intlayer 包文档
 description: 为 Intlayer 提供的 React Native 支持，包含 provider、hook、polyfill 和 Metro 配置。
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 这些内容从 `react-intlayer` 重新导出，因此您可以直接从 `react-native-intlayer` 导入：
 
-| 导出                                                                                                              | 说明                     |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `useIntlayer`                                                                                                     | 访问字典键的本地化内容。 |
-| `useLocale`                                                                                                       | 读取和更改当前语言环境。 |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | 以多种方式加载字典内容。 |
-| `useI18n`                                                                                                         | 兼容 i18next 的 hook。   |
-| `t`                                                                                                               | 内联翻译助手。           |
-| `getIntlayer`, `getDictionary`                                                                                    | 命令式内容获取器。       |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | 语言环境持久化助手。     |
+| 导出                                                                            | 说明                                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `useIntlayer`                                                                   | 访问字典键的本地化内容。                                     |
+| `useLocale`                                                                     | 读取和更改当前语言环境。                                     |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | 以多种方式加载字典内容。                                     |
+| `useI18n`                                                                       | 兼容 i18next 的 hook。                                       |
+| `useIntl`                                                                       | 绑定当前语言环境的 `Intl` 对象，用于格式化数字、日期和列表。 |
+| `t`                                                                             | 内联翻译助手。                                               |
+| `getIntlayer`, `getDictionary`                                                  | 命令式内容获取器。                                           |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | 语言环境持久化助手。                                         |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> 当您导入 `IntlayerProvider` 时，polyfill 会自动应用。仅当您需要在 provider 挂载之前使用 polyfill 时，才需要手动调用 `intlayerPolyfill`。
+> 当您导入 `react-native-intlayer` 时，polyfill 会自动应用。
 
 ### 格式化工具
 

@@ -1,30 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "Wie man 2026 die richtige Svelte i18n-Bibliothek auswählt"
-description: "Ein Entscheidungsleitfaden für Svelte- und SvelteKit-i18n: die Fragen vor dem Vergleich von svelte-i18n, Paraglide, typesafe-i18n, wuchale und Intlayer."
+title: "Svelte und SvelteKit i18n: Die beste Bibliothek 2027"
+description: "svelte-i18n, Paraglide, Tolgee, wuchale und Intlayer im Vergleich für Svelte 5 und SvelteKit: Bundle-Größe, Leakage, Schlüsseltypen und SSR, mit Benchmark-Daten."
 keywords:
+  - beste svelte i18n bibliothek
   - svelte i18n
   - sveltekit i18n
   - svelte internationalisierung
+  - svelte lokalisierung
   - svelte-i18n
   - Paraglide
+  - Tolgee
   - typesafe-i18n
   - wuchale
   - Intlayer
-  - i18n bibliotheken vergleich
+  - svelte i18n bibliotheken vergleich
 slugs:
   - blog
   - how-to-pick-svelte-i18n-library
 author: aymericzip
 ---
 
-# Wie man die richtige Svelte i18n-Bibliothek auswählt
+# Die beste Svelte-i18n-Bibliothek für SvelteKit und Vite: So wählen Sie 2027
 
-Svelte liefert von Haus aus nichts für i18n mit. Kein `$t`, keine Locale-Primitive, kein Nachrichtenformat. Jede Option ist eine Drittanbieter-Lösung, und das Svelte-Ökosystem ist der Ort, an dem Compile-Time-i18n am weitesten vorangetrieben wurde. Daher unterscheiden sich die Kandidaten stärker voneinander als in React oder Vue.
+Svelte liefert nichts für i18n mit. Kein `$t`, keine Locale-Primitive, kein Nachrichtenformat. Jede Option ist eine Drittanbieter-Lösung, und im Svelte-Ökosystem ist Compile-Time-i18n am weitesten fortgeschritten. Daher unterscheiden sich die Kandidaten stärker voneinander als bei React oder Vue.
 
-Dieser Leitfaden listet die Fragen auf, die Sie zuerst beantworten sollten, und ordnet die Antworten anschließend `svelte-i18n`, Paraglide, `typesafe-i18n`, `wuchale` und Intlayer zu, sowohl für Vite + Svelte als auch für SvelteKit.
+Dieser Leitfaden behandelt Vite + Svelte und SvelteKit. Die Zahlen stammen aus dem [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md) vom 5. Dezember 2026: dieselbe Vite + Svelte App mit 10 Seiten und 10 Locales, gebaut mit jeder Bibliothek.
+
+- [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)
+
+## Kurze Antwort
+
+Diese Standardempfehlungen decken die meisten Projekte ab.
+
+- **Sie betreiben eine Vite SPA mit `svelte-i18n`, und sie funktioniert**: Behalten Sie sie. Es ist die am besten dokumentierte Option und liest ICU. Allerdings wird jeder Locale-Katalog komplett ausgeliefert: Im Benchmark gehörten 90 % der übersetzten Texte einer Seite zu anderen Seiten.
+- **Sie nutzen SvelteKit**: Wählen Sie eine Bibliothek, die die Locale pro Request hält und nicht in einem Store auf Modulebene. Paraglide und Intlayer erledigen das. Mit `svelte-i18n` verdrahten Sie es selbst (siehe den Abschnitt zu SvelteKit unten).
+- **Ihre Übersetzungen kommen als ICU aus einem TMS oder von einer Agentur**: `svelte-i18n`, oder Tolgee, wenn Sie In-Context-Editing möchten. Beide lesen ICU nativ.
+- **Sie möchten die kleinste Runtime und akzeptieren generierte Dateien im Repo**: Paraglide. Die Bibliothek wiegt 1,8 KB, aber jede Locale einer Nachricht wird mit der Seite ausgeliefert.
+- **Sie möchten typisierte Schlüssel und möglichst wenig JavaScript pro Seite, ohne generierte Dateien im Repo**: Intlayer. Im dynamischen Modus fügte es gegenüber der App ohne i18n 11,2 KB pro Seite hinzu, der niedrigste Wert im Feld.
 
 ## Inhaltsverzeichnis
 
@@ -32,152 +47,165 @@ Dieser Leitfaden listet die Fragen auf, die Sie zuerst beantworten sollten, und 
 
 ## Sechs Fragen vor dem Vergleich von Bibliotheken
 
-1. **Vite SPA oder SvelteKit?** In einer SPA ist ein Store auf Modulebene korrekt: ein Tab, ein Benutzer, eine Locale. Unter SvelteKit wird dasselbe Singleton über gleichzeitige Anfragen auf dem Server geteilt, und Anfrage B rendert in der Sprache von Anfrage A. Die Bibliothek bietet Ihnen entweder ein Per-Request-Modell (Context, `locals`) oder überlässt dies Ihnen.
-2. **Wer schreibt die Übersetzungen?** Entwickler, ein TMS, eine Agentur, die ICU-Strings liefert, oder eine KI-Pipeline. `svelte-i18n` versteht ICU. Paraglide und `typesafe-i18n` nutzen eine eigene Syntax. Passen Sie die Wahl an Ihre Übersetzungsquelle an.
-3. **Wie viele Sprachen und Seiten?** Zwei Sprachen und fünf Seiten können alles auf einmal ausliefern. Zehn Sprachen und vierzig Routen können das nicht, und der Unterschied zwischen Runtime-Katalogen und kompilierten Nachrichten wird zum Hauptkostenfaktor.
-4. **Benötigen Sie Typen für Schlüssel?** `$_("cart.totl")` ist ein Laufzeitfehler in `svelte-i18n`. Compile-Time-Bibliotheken machen daraus konstruktionsbedingt einen Typfehler.
-5. **Svelte 4 Stores oder Svelte 5 Runes?** Runes ändern die Syntax des Locale-State, nicht das Problem des geteilten Zustands. Aber `$state` in einer `.ts`-Datei kompiliert zu einer einfachen Variable, sodass die Runtime der Bibliothek Rune-kompatibel sein muss, wenn Sie Svelte 5 nutzen.
-6. **Können Sie mit generierten Dateien im Repo leben?** Paraglide und `typesafe-i18n` generieren beide JavaScript oder TypeScript in Ihren Quellbaum. Einige Teams stört das nicht, andere erhalten Merge-Konflikte bei jedem parallelen Branch.
+1. **Vite SPA oder SvelteKit?** In einer SPA ist ein Store auf Modulebene in Ordnung. Unter SvelteKit wird er zwischen Server-Requests geteilt, und das verändert die Auswahl (siehe den Abschnitt zu SvelteKit).
+2. **Wer schreibt die Übersetzungen?** Entwickler, ein TMS, eine Agentur, die ICU-Strings liefert, oder eine KI-Pipeline. `svelte-i18n` und Tolgee sprechen ICU. Paraglide und `typesafe-i18n` verwenden eine eigene Syntax. Richten Sie sich nach dem Lieferanten.
+3. **Wie viele Locales und Seiten?** Zwei Locales und fünf Seiten können alles ausliefern. Zehn Locales und vierzig Routen können das nicht, und der Unterschied zwischen Runtime-Katalogen und kompilierten Nachrichten wird zum Hauptkostenfaktor.
+4. **Brauchen Sie Typen für Schlüssel?** `$_("cart.totl")` ist in `svelte-i18n` ein Laufzeitfehler. Compile-Time-Bibliotheken machen daraus konstruktionsbedingt einen Typfehler.
+5. **Svelte-4-Stores oder Svelte-5-Runes?** Runes ändern die Syntax des Locale-State, nicht das Problem des geteilten Zustands. Aber `$state` in einer `.ts`-Datei kompiliert zu einer einfachen Variable, daher muss die Runtime der Bibliothek Runes unterstützen, wenn Sie Svelte 5 verwenden.
+6. **Können Sie mit generierten Dateien im Repo leben?** Paraglide und `typesafe-i18n` generieren beide JavaScript oder TypeScript in Ihren Quellbaum. Manche Teams stört das nicht, andere bekommen bei jedem parallelen Branch Merge-Konflikte.
 
-Schreiben Sie die Antworten auf. Alles Folgende bezieht sich darauf.
+Schreiben Sie die Antworten auf. Alles Weitere bezieht sich darauf.
 
 ## Die Landschaft auf einen Blick
 
-Svelte i18n entstand später als Lösungen für React oder Vue und übersprang die ersten Entwicklungsstufen direkt hin zu Compile-Time-Ansätzen.
+Svelte-i18n kam später als bei React oder Vue und sprang direkt zu den Compile-Time-Wellen.
 
-![Geschichte der JavaScript i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
+![Geschichte der JavaScript-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="Laufzeit-Wörterbücher (2019 bis 2020): svelte-i18n, sveltekit-i18n">
+<Accordion header="Runtime-Dictionaries (2019 bis 2020): svelte-i18n, sveltekit-i18n">
 
-JSON-Kataloge, ICU im Browser über `intl-messageformat` geparst, Locale in Stores auf Modulebene (`$locale`, `$_`). Am weitesten verbreitet, gut dokumentiert, SSR-Anbindung liegt bei Ihnen.
+JSON-Kataloge, ICU wird im Browser über `intl-messageformat` geparst, die Locale liegt in Stores auf Modulebene (`$locale`, `$_`). Am weitesten verbreitet, gut dokumentiert, die SSR-Anbindung ist Ihre Sache.
 
 </Accordion>
 <Accordion header="Generierte Typen (2020 bis 2022): typesafe-i18n">
 
-Ein Generator überwacht Ihre Kataloge und erzeugt typisierte Accessoren (`$LL.cart.total()`). Solides Modell, generierte Dateien im Repo, und das Repository wurde in letzter Zeit wenig gepflegt.
+Ein Generator beobachtet Ihre Kataloge und erzeugt typisierte Accessoren (`$LL.cart.total()`). Solides Modell, generierte Dateien im Repo, und im Repository hat sich zuletzt wenig bewegt.
 
 </Accordion>
-<Accordion header="Compiler und kolokalisierter Inhalt (2022 bis 2026): Paraglide, wuchale, Intlayer">
+<Accordion header="Compiler und kolokalisierte Inhalte (2022 bis 2026): Paraglide, wuchale, Intlayer">
 
-Paraglide kompiliert jede Nachricht zu einer exportierten Funktion, sodass der Bundler per Tree-Shaking entfernt, was eine Route niemals aufruft. `wuchale` extrahiert Strings beim Build aus dem Markup. Intlayer deklariert Inhalte pro Komponente und generiert Typen sowie Pro-Komponenten-Wörterbücher.
+Paraglide kompiliert jede Nachricht zu einer exportierten Funktion, sodass der Bundler per Tree-Shaking entfernt, was eine Route nie aufruft. `wuchale` extrahiert Strings beim Build aus dem Markup. Intlayer deklariert Inhalte pro Komponente und generiert Typen und Dictionaries pro Komponente.
 
 </Accordion>
 </AccordionGroup>
 
-Die [Geschichte von JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md) behandelt jede Welle im Detail.
+Die [Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md) behandelt jede Welle im Detail.
 
-- [Geschichte von JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+- [Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
 
 ## Die wichtigste Entscheidung: Wo Inhalte liegen und wann sie laden
 
-Zwei strukturelle Entscheidungen erklären den Großteil der Bundle-Unterschiede zwischen den Setups:
+Zwei strukturelle Entscheidungen erklären den größten Teil des Bundle-Unterschieds zwischen den Setups:
 
-- **Zentralisierter oder abgegrenzter (scoped) Inhalt.** Eine `locales/en.json` für die gesamte App oder eine Deklaration pro Komponente.
-- **Statischer oder dynamischer Import.** Alles beim Start geladen oder die aktive Locale (und idealerweise die aktive Route) bei Bedarf nachgeladen.
+- **Zentralisierte oder gescopte Inhalte.** Eine `locales/en.json` für die ganze App oder eine Deklaration pro Komponente.
+- **Statischer oder dynamischer Import.** Alles beim Start oder die aktive Locale (und idealerweise die aktive Route) bei Bedarf nachgeladen.
 
-Die Grafik schätzt den Payload für eine theoretische App von 1 bis 10 Seiten, übersetzt in 1 bis 10 Sprachen, mit etwa 30 KB Text pro Seite.
+Die Grafik schätzt die Payload für eine theoretische App mit 1 bis 10 Seiten, übersetzt in 1 bis 10 Locales, mit etwa 30 KB Text pro Seite.
 
-![Theoretischer Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`svelte-i18n` liegt standardmäßig oben links: `register("fr", () => import("./fr.json"))` ermöglicht dynamisches Laden pro Locale, aber ein Locale-Katalog ist ein einzelnes Objekt und sein Laden lädt die Texte jeder Seite. Paraglide ist der interessante Fall: Weil jede Nachricht ein eigener Export ist, liefert Tree-Shaking die Seiten-Achse automatisch mit, und der [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md) bestätigt, dass dies unter Vite + Svelte wie beworben funktioniert (in den React- und Next.js-Benchmarks war dies nicht der Fall). Intlayer erreicht dieselbe Ecke durch deklarative Inhalte pro Komponente.
+`svelte-i18n` liegt standardmäßig oben links: `register("fr", () => import("./fr.json"))` liefert dynamisches Laden pro Locale, aber ein Locale-Katalog ist ein einziges Objekt, und wer ihn lädt, lädt die Texte aller Seiten. Paraglide geht den umgekehrten Weg: Jede Nachricht ist ein eigener Export, daher entfernt Tree-Shaking die Seitenachse, aber es gibt kein Laden pro Locale. Intlayer behandelt die Seitenachse über Deklarationen pro Komponente und die Locale-Achse über dynamische Imports.
 
-- [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)
+Wenn Ihre Antwort auf Frage 3 „viele Seiten“ lautete, gewichten Sie diesen Abschnitt stärker als jede API-Vorliebe. Der Beitrag [i18n pro Komponente vs. zentralisiert](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md) behandelt die Wartungsseite desselben Kompromisses.
 
-Wenn Ihre Antwort auf Frage 3 "viele Seiten" war, gewichten Sie diesen Abschnitt höher als jede API-Präferenz. Der Beitrag [Per-Komponente vs. Zentralisiertes i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md) behandelt die Wartungsseite desselben Kompromisses.
-
-- [Per-Komponente vs. Zentralisiertes i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md)
+- [i18n pro Komponente vs. zentralisiert](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md)
 
 ## Die Kandidaten
 
-Die Bibliotheksgrößen stammen aus dem [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md): Store plus Accessor in einer leeren Komponente nach Bundling, Tree-Shaking und Minifizierung bei einer App mit 10 Seiten und 10 Sprachen. Der Inhalt wird separat gemessen.
+![Ökosystem der Svelte-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-- [Svelte-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)
+| Bibliothek        | Content-Modell                       | Schlüsseltypen                 | Nachrichtenformat             | Bibliotheksgröße (gzip) |
+| :---------------- | :----------------------------------- | :----------------------------- | :---------------------------- | :---------------------- |
+| `svelte-i18n`     | JSON-Kataloge pro Locale             | Nein (handgeschriebene Union)  | ICU                           | 16,6 KB                 |
+| `@tolgee/svelte`  | Zentral, In-Context-Editing          | Nein                           | ICU                           | 13,0 KB                 |
+| `svelte-intlayer` | `.content.ts` neben der Komponente   | Generiert, standardmäßig aktiv | Intlayer (+ ICU über Adapter) | 3,8 KB                  |
+| Paraglide         | Generierte Nachrichtenfunktionen     | Generiert                      | Eigenes                       | 1,8 KB                  |
+| `wuchale`         | Beim Build aus dem Markup extrahiert | Nicht nötig (keine Schlüssel)  | Eigenes                       | Nicht gemessen          |
+| `typesafe-i18n`   | Generierte TS-Module                 | Generiert                      | Eigenes                       | Nicht im Benchmark      |
 
-![Svelte i18n-Bibliotheken-Ökosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+Die Bibliotheksgröße umfasst den Store plus den Accessor in einer leeren Komponente, nach Bundling und Minifizierung. Für sich allein sagt sie wenig aus: Die Runtime von Paraglide ist klein, weil der Code in Ihr Repo generiert wird. Was Nutzer herunterladen, ist die Bibliothek plus die Inhalte der Seite, und genau das misst die nächste Tabelle.
 
-| Bibliothek      | Nachrichten liegen in                | Locale-State                               | Typsicherheit             | Nachrichtenformat             | Per-Route-Splitting  | Bibliotheksgröße                                |
-| :-------------- | :----------------------------------- | :----------------------------------------- | :------------------------ | :---------------------------- | :------------------- | :---------------------------------------------- |
-| `svelte-i18n`   | JSON-Kataloge pro Sprache            | Svelte-Store auf Modulebene                | 2/5 - Manuelle Union      | ICU                           | Nein                 | ~16,6 kB                                        |
-| `typesafe-i18n` | Generierte TS-Module                 | Store-Adapter                              | 4/5 - Generiert           | Eigenes                       | Partiell             | Gering                                          |
-| Paraglide       | inlang-Projekt, kompiliert zu Funkt. | Pro Aufruf aus Cookie, URL/Storage gelesen | 3.5/5 - Generiert         | Eigenes                       | Ja, via Tree-Shaking | Nahezu null (durch generierten Code im Projekt) |
-| `wuchale`       | Aus Markup beim Build extrahiert     | Store                                      | N/A (keine Schlüssel)     | Eigenes                       | Ja                   | ~30,7 kB                                        |
-| Intlayer        | `.content.ts` neben der Komponente   | Context plus Store, Rune-kompatibel        | 5/5 - Generiert, Standard | Intlayer (+ ICU, i18next, PO) | Ja, pro Komponente   | ~3,6 kB                                         |
+### Was eine Seite tatsächlich ausliefert
 
-> Die Zahlen sind eine Momentaufnahme der Benchmark-Versionen. Führen Sie den Benchmark für Ihre eigene Anwendung aus, bevor Sie sich allein aufgrund der Größe entscheiden.
-> Typsicherheit: 5/5 bedeutet, dass Schlüssel, Parameter und jede Locale ohne manuelle Einrichtung geprüft werden, einschließlich URL-Formatierer und Helfer.
+Dieselbe App, pro Seite gemessen. Die App ohne i18n wiegt 31,5 KB JavaScript (gzip). „Zusätzliches JS“ ist das beste Ergebnis, das jede Bibliothek über vier Ladestrategien erreicht hat. Die Leakage-Spalten verwenden dynamisches Laden ohne Namespaces oder den einzigen Modus, den eine Bibliothek unterstützt.
 
-Paraglides Bibliotheksgröße von nahezu null ist konstruktionsbedingt: Die Runtime wird direkt in Ihr Repository generiert. Intlayer benötigt `vite-intlayer`, weshalb es nicht ohne Build-Schritt ausgeführt werden kann.
+| Bibliothek       | Zusätzliches JS pro Seite (beste Strategie) | Inhalte anderer Seiten | Inhalte anderer Locales         |
+| :--------------- | :------------------------------------------ | :--------------------- | :------------------------------ |
+| Intlayer         | +11,2 KB                                    | 58,7 %                 | 19,3 %                          |
+| `@tolgee/svelte` | +17,5 KB                                    | 90,0 %                 | 0 %                             |
+| `svelte-i18n`    | +24,4 KB                                    | 90,0 %                 | 23,1 %                          |
+| Paraglide        | +29,4 KB                                    | 63,1 %                 | 50,0 % (kein dynamischer Modus) |
+| `wuchale`        | +46,8 KB                                    | 89,8 %                 | Nicht gemessen                  |
+
+Versionen: `svelte-i18n` 4.0.1, `@tolgee/svelte` 7.4.0, Paraglide 3.5.0, `wuchale` 0.26.7, `svelte-intlayer` 9.10.0. Tolgee, `svelte-i18n` und `wuchale` haben in einigen Modi nur Teilergebnisse. Die [Rohdaten](https://github.com/intlayer-org/benchmark-i18n/tree/main) enthalten jede Seite und jede Locale.
+
+- [Rohdaten](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+Lesen Sie die Spalte zu anderen Seiten im Verhältnis zu einem Sockelwert: Die App ohne i18n kommt bereits auf 61,6 %, weil diese Vite SPA das Markup aller Seiten zusammen bundelt. Intlayer und Paraglide bleiben auf diesem Sockel und fügen also fast nichts von anderen Seiten hinzu. Katalogbasierte Bibliotheken gehen auf 90 %. Auf der Locale-Achse lag nur Tolgee bei 0 %, und Paraglide liefert jede Locale jeder Nachricht aus.
+
+Die Tabellen lassen Workflow-Kosten außen vor. Paraglide generiert Code in Ihr Repo, das heißt ein Regenerierungsschritt vor jedem Commit und Merge-Konflikte bei generierten Dateien. Intlayer erfordert ein Bundler-Plugin (`vite-intlayer`) und kann daher nicht in einem Setup ohne Build laufen.
+
+## SvelteKit-i18n: eine Locale pro Request
+
+In einer Vite SPA ist ein Store auf Modulebene korrekt: ein Tab, ein Nutzer, eine Locale. Unter SvelteKit läuft dasselbe Modul auf dem Server für jeden Besucher, sodass eine während eines Requests gesetzte Locale vom nächsten gelesen wird, und Request B rendert in der Sprache von Request A. Der Bug zeigt sich nur bei gleichzeitigem Traffic, deshalb gelangt er meist bis in die Produktion.
+
+Was jeder Kandidat dagegen tut:
+
+- **`svelte-i18n`**: Der Store liegt auf Modulebene. Sie lesen die Locale in `hooks.server.ts`, reichen sie über `locals` und `load` weiter und setzen sie dann selbst mit `setContext`.
+- **Paraglide**: bringt eine SvelteKit-Integration mit, die das Routing übernimmt, und liest die Locale bei jedem Nachrichtenaufruf statt aus einem geteilten Store.
+- **Intlayer**: ein optionales Routensegment `[[locale=locale]]`, Locale-Erkennung aus Headern und Cookies in `hooks.server.ts` und `setupIntlayer(data.locale)` im Root-Layout, das die Locale in den Context legt. Der [SvelteKit-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md) geht jede Datei durch.
+
+- [SvelteKit-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md)
+
+Klären Sie zwei Routing-Fragen, bevor Sie die Bibliothek wählen: ob die Standard-Locale ein Präfix bekommt (`/en/about` oder `/about`) und woher der erste Request die Locale liest (URL, Cookie oder `Accept-Language`). Beides zählt für SEO mehr als die Bibliothek selbst.
 
 ## Commit-Aktivität
 
-Commits zeigen, wie viel Arbeit in ein Projekt fließt. Ein Monorepo zählt jedes Paket, das es veröffentlicht. Lies die Zahl daher als Signal für Aktivität, nicht für Qualität.
+Commits zeigen, wie viel Arbeit in jedes Projekt fließt. Monorepos zählen jedes Package, das sie ausliefern. Lesen Sie die Zahl also als Zeichen von Aktivität, nicht von Qualität.
 
-<GithubCommits repositories="kaisermann/svelte-i18n,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
+<GithubCommits repositories="kaisermann/svelte-i18n,tolgee/tolgee-js,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
 
 ## npm-Downloads
 
-<NpmDownloads packages="svelte-i18n,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
+<NpmDownloads packages="svelte-i18n,@tolgee/svelte,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
 
-Downloads belohnen die ältesten Lösungen, nicht die besten. Eine vor Jahren veröffentlichte Bibliothek wird weiterhin von jedem Projekt installiert, das sie damals gewählt hat, von jedem CI-Lauf und von jedem Paket, das davon abhängt. Die Zahl misst Trägheit mehr als eine bewusste Wahl.
-
-KI-Assistenten verstärken diesen Effekt. `next-intl`, `i18next` und `vue-i18n` sind im Code, mit dem sie trainiert wurden, allgegenwärtig, also schlagen sie diese standardmäßig vor, ohne Alternativen zu vergleichen. Jeder Vorschlag erzeugt Downloads, die den nächsten Vorschlag verstärken. Vergleichen Sie anhand des Benchmarks, nicht anhand der Downloadzahlen.
+Downloads messen Trägheit. Eine Bibliothek, die vor Jahren erschienen ist, wird weiterhin von jedem Projekt installiert, das sie damals gewählt hat, und zwar bei jedem CI-Lauf. Außerdem schlagen KI-Assistenten die Bibliotheken vor, die sie im Training am häufigsten gesehen haben, was weitere Downloads bringt.
 
 ## Ordnen Sie Ihre Antworten einer Bibliothek zu
 
 <AccordionGroup>
 <Accordion header="Vite SPA, kleines Team, wenige Sprachen">
 
-`svelte-i18n`. Es ist die am besten dokumentierte Option, `$_` liest sich natürlich im Markup, und `register` plus `waitLocale()` deckt Lazy Loading pro Locale ab. Schützen Sie den First Paint über `isLoading`, da sonst unformatierte Schlüssel aufblitzen. Wenn die App später serverseitig erweitert werden könnte, legen Sie die Locale vom ersten Tag an in den Svelte-Context, anstatt sich auf den Modul-Store zu verlassen; das kostet jetzt nichts und verhindert später Fehler in Produktion.
-
-</Accordion>
-<Accordion header="SvelteKit mit Locale-Routing und SSR">
-
-Das Problem des geteilten Zustands entscheidet hier. `svelte-i18n` funktioniert unter SvelteKit, aber das Per-Request-Setup (`hooks.server.ts`, `locals`, `load`, dann `setContext`) müssen Sie selbst schreiben, was fehleranfällig ist. Paraglide bietet eine SvelteKit-Integration, die das Routing übernimmt und die Locale pro Aufruf liest, wodurch das Singleton-Problem umgangen wird. Intlayer setzt die Locale aus `load`-Daten in den Context. Der [SvelteKit i18n-Beitrag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md) erklärt die Entscheidung zwischen `[[lang]]` und `reroute`, die Sie vor der Wahl der Bibliothek treffen sollten.
-
-- [SvelteKit i18n-Beitrag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md)
+`svelte-i18n`. Es ist die am besten dokumentierte Option, `$_` liest sich im Markup natürlich, und `register` plus `waitLocale()` decken Lazy Loading pro Locale ab. Blockieren Sie den ersten Paint mit `isLoading`, sonst blitzen rohe Schlüssel auf. Falls die App später einen Server bekommen könnte, legen Sie die Locale von Anfang an in den Svelte-Context, statt sich auf den Modul-Store zu verlassen. Das kostet jetzt nichts und erspart später einen Bug, der nur in Produktion auftritt.
 
 </Accordion>
 <Accordion header="Übersetzungen stammen von einem TMS oder einer Agentur, die ICU liefert">
 
-`svelte-i18n` unterstützt ICU nativ über `intl-messageformat` und bindet die meisten Anbieter direkt an. Paraglide und `typesafe-i18n` nutzen eine eigene Syntax und erfordern Konvertierungen. Die ICU-Unterstützung von Intlayer ist partiell; wenn Sie heute ICU-Strings erhalten, ist dies ein Blocker.
-
-</Accordion>
-<Accordion header="Bundle-Größe ist die wichtigste Anforderung">
-
-Compile-Time. Paraglides Tree-Shaking funktioniert unter Vite + Svelte und die Bibliothekskosten liegen nahe null. Intlayers Pro-Komponenten-Wörterbücher erzielen dasselbe Ergebnis ohne generierte Dateien im Repo. `svelte-i18n` liefert den ICU-Parser plus den gesamten Katalog aus und landet im Benchmark vor jeglichem Inhalt bei etwa dem 4,5-fachen von `svelte-intlayer`.
+`svelte-i18n` ist über `intl-messageformat` ICU-nativ und lässt sich daher direkt an die meisten Anbieter anbinden. Tolgee liest ebenfalls ICU. Paraglide und `typesafe-i18n` verwenden eine eigene Syntax und brauchen eine Konvertierung. Intlayer liest ICU über seinen `svelte-i18n`-Adapter, der Ihre Kataloge unverändert lässt. Sein eigenes `.content.ts`-Format nutzt eine eigene Plural-Syntax, eine ICU-Pipeline sollte also über den Adapter laufen.
 
 </Accordion>
 <Accordion header="Typsicherheit ist nicht verhandelbar">
 
-Jede Lösung außer einem einfachen `svelte-i18n`-Setup, bei dem die einzige Typisierung eine manuell geschriebene Union ist, die sofort vom JSON abweicht. `typesafe-i18n`, Paraglide und Intlayer generieren Typen direkt aus dem Inhalt. Prüfen Sie die Repository-Aktivität von `typesafe-i18n`, bevor Sie eine Codebase darauf aufbauen. Der Beitrag zur [Erkennung fehlender Übersetzungen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/detecting_missing_translations.md) vergleicht, was die Bibliotheken zur Build-Zeit abfangen.
+Alles außer einem reinen `svelte-i18n`-Setup, bei dem die einzige Typisierung eine handgeschriebene Union ist, die sofort vom JSON abweicht. `typesafe-i18n`, Paraglide und Intlayer generieren alle Typen aus den Inhalten. Prüfen Sie die Repository-Aktivität von `typesafe-i18n`, bevor Sie eine Codebase darauf festlegen. Der Beitrag [Fehlende Übersetzungen erkennen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/detecting_missing_translations.md) vergleicht, was jede Bibliothek zur Build-Zeit abfängt.
 
-- [Erkennung fehlender Übersetzungen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/detecting_missing_translations.md)
+- [Fehlende Übersetzungen erkennen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/detecting_missing_translations.md)
 
 </Accordion>
 <Accordion header="Sie möchten keine generierten Dateien im Repo">
 
-Das schließt Paraglide und `typesafe-i18n` aus. `svelte-i18n` und Intlayer belassen ihre Ausgaben in `node_modules` oder einem Build-Verzeichnis; bei Intlayer sind die `.content.ts`-Dateien handgeschriebener Quellcode, während die kompilierten Wörterbücher und Typen in `.intlayer/` liegen und ignoriert werden.
+Damit fallen Paraglide und `typesafe-i18n` weg. `svelte-i18n` und Intlayer halten ihre Ausgabe in `node_modules` oder einem Build-Verzeichnis. Bei Intlayer sind die `.content.ts`-Dateien handgeschriebener Quellcode, die kompilierten Dictionaries und Typen liegen in `.intlayer/` und werden ignoriert.
 
 </Accordion>
 <Accordion header="Übersetzungen werden durch KI erstellt">
 
-In diesem Fall gibt es keinen Abnehmer mehr für zentrales JSON, der dessen Verwendung rechtfertigt. Kolokalisierter Inhalt plus eine CLI, die fehlende Sprachen auffüllt, ist der kürzere Weg. Der `fill`-Befehl von Intlayer nutzt Ihren eigenen API-Schlüssel (OpenAI, Anthropic, Mistral, Gemini) und übersetzt nur geänderte Inhalte erneut. Das inlang-Ökosystem von Paraglide bietet gehostete Äquivalente mit eigenen Preisplänen an.
+Dann rechtfertigt kein Abnehmer mehr das zentrale JSON. Kolokalisierte Inhalte plus eine CLI, die fehlende Locales auffüllt, sind der kürzere Weg. Der Befehl `fill` von Intlayer läuft mit Ihrem eigenen API-Schlüssel (OpenAI, Anthropic, Mistral, Gemini) oder einem lokalen Modell und übersetzt nur, was sich geändert hat. Tolgee verkauft gehostete KI-Übersetzung, und das README von Paraglide verweist für dieselbe Aufgabe inzwischen auf General Translation.
 
 </Accordion>
 </AccordionGroup>
 
-## Wo die Schwachstellen der einzelnen Bibliotheken liegen
+## Wo jede Bibliothek Schwächen hat
 
-- **`svelte-i18n`**: schwerstes Paket der Auswahl, keine Schlüssel-Typen, kein Per-Route-Splitting, Store auf Modulebene, der unter SvelteKit über Anfragen hinweg Daten leakt, sofern Sie Context nicht selbst anbinden.
-- **`typesafe-i18n`**: ein Watcher-Prozess, generierte Dateien im Repo und ein Repository, das in letzter Zeit wenig Aktivität zeigt.
-- **Paraglide**: generierte Dateien im Repo, die vor jedem Push neu generiert werden müssen, Merge-Konflikte auf parallelen Branches, und die Locale wird bei jedem Nachrichtenaufruf aus Cookie oder Storage statt aus einem Store gelesen, was bei einem Sprachwechsel Mehraufwand bedeutet.
-- **`wuchale`**: interessanter Extraktionsansatz, aber noch in einem frühen Stadium. Der React-Benchmark stieß auf Reaktivitätsprobleme, die erzwungene Provider-Re-Renders erforderten, und die Dokumentation ist knapp.
-- **Intlayer**: verpflichtendes Build-Plugin, kleineres Ökosystem, partielle ICU-Unterstützung und Inhalte, die per Design über die Codebase verteilt sind, sodass der Export einer einzelnen JSON-Datei für Übersetzer zusätzliches Tooling erfordert.
+- **`svelte-i18n`**: schwerste Runtime im Feld, keine Schlüsseltypen, keine Aufteilung pro Seite und ein Store auf Modulebene, der unter SvelteKit zwischen Requests leakt, sofern Sie den Context nicht selbst verdrahten.
+- **Tolgee**: keine Schlüsseltypen, keine Aufteilung pro Seite (90 % Inhalte anderer Seiten), In-Context-Editing ist das Verkaufsargument.
+- **`typesafe-i18n`**: ein Watcher-Prozess, generierte Dateien im Repo und ein Repository, in dem sich zuletzt wenig bewegt hat.
+- **Paraglide**: generierte Dateien, die ins Repo committet und vor jedem Push neu generiert werden, Merge-Konflikte bei parallelen Branches, jede Locale einer Nachricht wird mit ausgeliefert, und die Locale wird bei jedem Aufruf aufgelöst statt aus einem Store gelesen. Seit November 2026 gehört das Projekt zu General Translation.
+- **`wuchale`**: interessante Extraktionsidee, noch in einem frühen Stadium. Nur Teilergebnisse im Svelte-Benchmark, Reaktivitätsprobleme im React-Benchmark und dünne Dokumentation.
+- **Intlayer**: verpflichtendes Build-Plugin, kleineres Ökosystem, ICU nur über den Adapter und Inhalte, die konzeptbedingt über die Codebase verteilt sind, sodass der Export eines einzelnen JSON für einen Übersetzer Tooling braucht. Im dynamischen Modus fand der Benchmark trotzdem 19,3 % Inhalte aus anderen Locales auf einer Seite.
 
-## Wie die Optionen im Code aussehen
+## Wie jede Option im Code aussieht
 
-Die gleiche Komponente, eine Warenkorb-Zusammenfassung mit Titel und Pluralform, umgesetzt mit jedem Kandidaten. Der interessante Teil ist nicht das Markup, sondern wo der Inhalt liegt, wie die Locale gespeichert wird und was die Typprüfung weiß.
+Dieselbe Komponente, eine Warenkorb-Zusammenfassung mit einem Titel und einem Plural, mit jedem Kandidaten geschrieben. Vergleichen Sie, wo die Inhalte liegen, wie die Locale gespeichert wird und was der Type-Checker weiß.
 
 <Tabs defaultTab="svelte-i18n">
   <Tab label="svelte-i18n" value="svelte-i18n">
@@ -207,18 +235,6 @@ Die gleiche Komponente, eine Warenkorb-Zusammenfassung mit Titel und Pluralform,
 ```
 
   </Tab>
-  <Tab value="es" label="Spanisch">
-
-```json fileName="src/locales/es.json"
-{
-  "cart": {
-    "title": "Tu carrito",
-    "items": "{count, plural, one {# artículo} other {# artículos}}"
-  }
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -234,7 +250,7 @@ Die gleiche Komponente, eine Warenkorb-Zusammenfassung mit Titel und Pluralform,
 </section>
 ```
 
-ICU über `intl-messageformat`, Locale in einem Store auf Modulebene. `$_` akzeptiert jeden beliebigen String; die einzige Typisierung ist eine manuell geschriebene Union.
+ICU über `intl-messageformat`, Locale in einem Store auf Modulebene. `$_` akzeptiert jeden beliebigen String, die einzige Typisierung ist eine Union, die Sie von Hand schreiben.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -260,16 +276,6 @@ ICU über `intl-messageformat`, Locale in einem Store auf Modulebene. `$_` akzep
 ```
 
   </Tab>
-  <Tab value="es" label="Spanisch">
-
-```json fileName="messages/es.json"
-{
-  "cart_title": "Tu carrito",
-  "cart_items": "{count} artículos"
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -285,7 +291,7 @@ ICU über `intl-messageformat`, Locale in einem Store auf Modulebene. `$_` akzep
 </section>
 ```
 
-Jede Nachricht ist eine generierte, typisierte Funktion, die per Tree-Shaking entfernt wird, wenn sie ungenutzt bleibt. Der Ordner `paraglide/` wird in Ihrem Repo generiert, und die Locale wird pro Aufruf statt aus einem Store gelesen.
+Jede Nachricht ist eine generierte, typisierte Funktion, die per Tree-Shaking entfernt wird, wenn sie nie aufgerufen wird. Der Ordner `paraglide/` wird in Ihr Repo generiert, und die Locale wird pro Aufruf gelesen statt aus einem Store.
 
   </Tab>
   <Tab label="typesafe-i18n" value="typesafe-i18n">
@@ -323,22 +329,6 @@ export default fr;
 ```
 
   </Tab>
-  <Tab value="es" label="Spanisch">
-
-```ts fileName="src/i18n/es/index.ts"
-import type { Translation } from "../i18n-types";
-
-const es = {
-  cart: {
-    title: "Tu carrito",
-    items: "{count} artículo{{s}}",
-  },
-} satisfies Translation;
-
-export default es;
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -354,7 +344,7 @@ export default es;
 </section>
 ```
 
-Typisierte Accessoren, generiert durch einen Watcher-Prozess. Das Modell ist solide; die generierten Dateien liegen im Repo und das Projekt war in letzter Zeit ruhig.
+Typisierte Accessoren, die ein Watcher-Prozess generiert. Das Modell ist solide, die generierten Dateien liegen im Repo, und um das Projekt ist es zuletzt still geworden.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -365,17 +355,11 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({
-      de: "Ihr Warenkorb",
-      en: "Your cart",
-      fr: "Votre panier",
-      es: "Tu carrito",
-    }),
+    title: t({ de: "Ihr Warenkorb", en: "Your cart", fr: "Votre panier" }),
     items: t({
       de: plural({ one: "{{count}} Artikel", other: "{{count}} Artikel" }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
-      es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
     }),
   },
 } satisfies Dictionary;
@@ -397,84 +381,82 @@ export default cartSummaryContent;
 </section>
 ```
 
-Alle Sprachen in einer Datei neben der Komponente. `useIntlayer` gibt einen lesbaren Store zurück, sodass `$content` die gewohnte Auto-Subscription ist, und die Locale wird im Context gehalten (SSR-sicher) statt in einem Modul-Singleton.
+Alle Locales in einer Datei neben der Komponente. `useIntlayer` gibt einen Readable Store zurück, sodass `$content` die bekannte Auto-Subscription ist, und die Locale wird im Context gehalten (SSR-sicher) statt in einem Modul-Singleton.
 
   </Tab>
 </Tabs>
 
-Nutzen Sie bereits `svelte-i18n`? Der [`@intlayer/svelte-i18n` Compat-Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md) versieht das Paket auf Bundler-Ebene mit einem Alias, sodass `$_`, `$date`, `$number` und Ihre flachen Schlüssel weiterhin funktionieren, während Intlayer die Inhalte bereitstellt.
+Sie nutzen bereits `svelte-i18n`? Der [Compat-Adapter `@intlayer/svelte-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md) setzt auf Bundler-Ebene einen Alias für das Package, sodass `$_`, `$date`, `$number` und Ihre flachen Schlüssel weiter funktionieren, während Intlayer die Inhalte liefert.
 
-- [`@intlayer/svelte-i18n` Compat-Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md)
+- [Compat-Adapter `@intlayer/svelte-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md)
 
-## Vor Ihrer endgültigen Entscheidung
+## Bevor Sie sich festlegen
 
-Eine Feature-Tabelle zeigt, was eine Bibliothek heute leistet. Die folgenden Punkte zeigen, wie sich der Alltag damit anfühlt.
+**Prüfen Sie die Aktivität im Repository.**
 
-**Überprüfen Sie die Aktivität im Repository.**
+Commits, Reaktionszeit bei Issues und ob das letzte Minor-Release in diesem Jahr erschienen ist. Ein solides Design ohne Maintainer ist eine vorprogrammierte Migration.
 
-Commits, Antwortzeiten bei Issues und ob das letzte Minor-Release in diesem Jahr stattfand. Ein solides Konzept ohne aktiven Maintainer ist eine vorprogrammierte Migration.
+**Wählen Sie nicht nach npm-Downloads.**
 
-**Wählen Sie nicht rein nach npm-Downloadzahlen.**
+Die am häufigsten installierte Bibliothek ist die, die zuerst erschienen ist, nicht die, die zu einer Svelte-Codebase im Jahr 2027 passt. Downloads messen Historie, nicht Eignung.
 
-Die am häufigsten installierte Bibliothek ist diejenige, die zuerst veröffentlicht wurde, nicht zwingend diejenige, die zu einer Svelte-Codebase im Jahr 2026 passt. Downloadzahlen spiegeln Historie wider, nicht Passgenauigkeit.
+![Tier-Liste der JavaScript-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-![Tier-Liste der JavaScript i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+**Fragen Sie, wer den Maintainer bezahlt und was verkauft wird.**
 
-**Hinterfragen Sie, wer die Maintainer finanziert und was verkauft wird.**
+Zwei der Svelte-Kandidaten führen zu einem Unternehmen, das Übersetzungen verkauft:
 
-`svelte-i18n` wird von Crowdin unterstützt, genau wie `next-intl` und `vue-i18n`. `i18next` wird von Locize unterstützt. Tolgee, Paraglide (inlang) und Intlayer betreiben jeweils eine eigene Plattform. Ein Anbieter, dessen Umsatz auf gehosteter Übersetzung basiert, hat wenig Interesse daran, Übersetzungen innerhalb Ihrer eigenen Toolchain kostenlos zu machen. Intlayer ist die einzige Option im Feld, die KI-Übersetzungen über die CLI mit Ihrem eigenen API-Schlüssel bereitstellt sowie ein CMS bietet, das Sie selbst hosten können.
+- Paraglide: ist am 16. November 2026 zu General Translation gewechselt, und sein README empfiehlt inzwischen GT für die Übersetzung von Nachrichtendateien.
+- Tolgee: Die Bibliothek ist der Einstieg in Tolgees eigene Plattform.
 
-**Ist die Lösung bereit für KI-Agenten?**
+Maintainer brauchen Finanzierung, und die meiste Open Source überlebt durch Sponsoring. Trotzdem prägt es die Roadmap: Ein Unternehmen, das pro gehostetem oder pro verarbeitetem Wort abrechnet, hat wenig Grund, Übersetzung innerhalb Ihrer Toolchain kostenlos zu machen. Intlayer rechnet nicht pro Wort ab. `intlayer fill` ruft das Modell mit Ihrem eigenen Schlüssel auf, und das [selbst gehostete CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) hat kein Limit für Seats, Wörter oder Projekte.
 
-Agenten haben nach wie vor Schwierigkeiten mit i18n: Sie vergessen Sprachen, erfinden Schlüssel und vermischen Nachrichtensyntaxen. Bietet die Bibliothek [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md) oder einen [MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md), damit der Agent Inhalte auflisten, auffüllen und testen kann? Und ist das Laden von Inhalten standardmäßig optimiert, oder muss vierteljährlich jemand Namespaces und Lazy-Imports manuell überprüfen?
+- [Selbst gehostetes CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)
+
+**Ist es bereit für KI-Agenten?**
+
+Agenten tun sich mit i18n weiterhin schwer: Sie vergessen Locales, erfinden Schlüssel und mischen Nachrichtensyntaxen. Liefert die Bibliothek [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md) oder einen [MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md) mit, damit der Agent Inhalte auflisten, auffüllen und testen kann? Und ist das Laden von Inhalten standardmäßig optimiert, oder muss jemand jedes Quartal Namespaces und Lazy Imports überprüfen?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)
 - [MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)
 
-**Typsicherheit out of the box.**
-
-Nicht "kann mit zusätzlichem Konfigurationsaufwand typisiert werden", sondern "ein falscher Schlüssel lässt `tsc` bei einer Neuinstallation fehlschlagen". Prüfen Sie das Verhalten bei einem Schlüssel, der nicht existiert, sowie bei einer Sprache, in der eine Übersetzung fehlt.
-
 **Erkennung ungenutzter Inhalte.**
 
-Kataloge wachsen meist nur an. Der Build von Intlayer bereinigt ungenutzte Felder und protokolliert diese (`build.purge`). Paraglide erreicht dies durch seine Architektur, da eine nicht aufgerufene Nachrichtenfunktion dem Tree-Shaking zum Opfer fällt. Alle anderen Optionen überlassen das Aufräumen Ihnen.
+Kataloge wachsen nur. Der Build von Intlayer entfernt ungenutzte Felder und protokolliert sie (`build.purge`). Paraglide erreicht das durch seine Architektur, da eine nie aufgerufene Nachrichtenfunktion per Tree-Shaking entfernt wird. Bei allen anderen bleibt das Aufräumen an Ihnen hängen.
 
 **Developer Experience.**
 
-Einrichtungszeit bis zum ersten übersetzten String, ein [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md) oder eine [VS Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md), die Übersetzungen beim Hovern anzeigt und zur Deklaration springt, eine [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md) zum Befüllen, Testen und Pushen, ein [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) oder Extraktor, der hartkodierte Strings aus Ihren Komponenten zieht, damit Sie nicht jeden String Schlüssel für Schlüssel verwalten müssen, sowie eine Möglichkeit für Nicht-Entwickler, Inhalte über einen [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) oder ein [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) ohne Pull Request zu bearbeiten.
+Zeit bis zum ersten übersetzten String, Editor-Unterstützung ([VS-Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md) mit Hover und Go-to-Definition), ein [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md), der fest kodierte Strings aus Ihren Komponenten zieht, und eine Möglichkeit für Nicht-Entwickler, Inhalte ohne Pull Request zu bearbeiten ([visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)).
 
-- [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)
-- [VS Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
-- [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
+- [VS-Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md)
-- [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 
-## Häufig gestellte Fragen (FAQ)
+## Häufig gestellte Fragen
 
 <FAQ>
 
-<Question title="Ist svelte-i18n 2026 immer noch ein guter Standard?">
+<Question title="Ist svelte-i18n 2027 noch die richtige Standardwahl?">
 
-Für eine Vite SPA mit einem kleinen Katalog: Ja. Es ist die am besten dokumentierte Option und ICU-Kompatibilität ist vielen Teams wichtig. Unter SvelteKit oder ab einigen Dutzend Seiten summieren sich die Nachteile (keine Typen, kein Scoping, geteilter Store).
-
-</Question>
-
-<Question title="Funktioniert Paraglides Tree-Shaking wirklich?">
-
-Unter Vite + Svelte: Ja, der Benchmark bestätigt dies. Unter React mit TanStack Start oder Next.js griff es im selben Benchmark nicht. Prüfen Sie dies in Ihrem eigenen Stack, anstatt sich blind auf eines der Ergebnisse zu verlassen.
+Für eine Vite SPA mit kleinem Katalog: ja. Es ist die am besten dokumentierte Option, und ICU-Kompatibilität ist vielen Teams wichtig. Unter SvelteKit oder ab einigen Dutzend Seiten summieren sich die Kosten (keine Typen, kein Scoping, geteilter Store).
 
 </Question>
 
-<Question title="Ändern Runes die Wahl der richtigen Bibliothek?">
+<Question title="Welche Svelte-i18n-Bibliothek ist sicher für SSR mit SvelteKit?">
 
-Sie ändern die Syntax Ihres eigenen Locale-State, nicht das Problem des geteilten Zustands. Entscheidend ist, ob die Runtime der Bibliothek unter Svelte 5 Rune-kompatibel ist und ob sie Context anstelle eines Modul-Stores verwendet. Prüfen Sie beides.
+Eine, die die Locale pro Request hält: Paraglide löst sie bei jedem Aufruf auf, Intlayer hält sie im Svelte-Context. `svelte-i18n` funktioniert auch, sobald Sie die Locale selbst über `locals`, `load` und `setContext` weiterreichen.
+
+</Question>
+
+<Question title="Funktioniert das Tree-Shaking von Paraglide wirklich?">
+
+Für Seiten ja: Im Benchmark fügte Paraglide fast nichts von anderen Seiten hinzu. Nach Locale teilt es nicht auf, daher wird jede Locale einer Nachricht mit der Seite ausgeliefert. Prüfen Sie beides in Ihrem eigenen Stack.
 
 </Question>
 
 <Question title="Beeinflusst die Wahl der Bibliothek das SEO?">
 
-Indirekt. Was Crawler sehen, hängt von Routing, `hreflang`, `<html lang>` und davon ab, ob Texte im serverseitig gerenderten HTML vorhanden sind. Siehe den [hreflang-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/hreflang_guide_multilingual_seo.md).
+Indirekt. Für Crawler zählen Routing, `hreflang`, `<html lang>` und ob der Text im serverseitig gerenderten HTML steht. Siehe den [hreflang-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/hreflang_guide_multilingual_seo.md).
 
 - [hreflang-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/hreflang_guide_multilingual_seo.md)
 
@@ -484,16 +466,16 @@ Indirekt. Was Crawler sehen, hängt von Routing, `hreflang`, `<html lang>` und d
 
 ## Weiterführende Links
 
-- [Svelte i18n-Benchmark: Bundle-Größe, Leakage und Sprachwechsel-Timings](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)
-- [Drop-in `@intlayer/svelte-i18n` Compat-Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md)
-- [Die Geschichte von JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
-- [Compiler vs. deklarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/compiler_vs_declarative_i18n.md)
-- [Per-Komponente vs. Zentralisiertes i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md)
-- [Wie Bundle-Optimierung zur Build-Zeit funktioniert](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
-- [i18n in einer Vite + Svelte-App einrichten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_vite+svelte.md)
+- [Svelte-i18n-Benchmark: Bundle-Größe, Leakage und Timings beim Sprachwechsel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)
+- [Drop-in-Compat-Adapter für `svelte-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md)
+- [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+- [Compiler vs. deklaratives i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/compiler_vs_declarative_i18n.md)
+- [i18n pro Komponente vs. zentralisiert](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/per-component_vs_centralized_i18n.md)
+- [Wie die Bundle-Optimierung zur Build-Zeit funktioniert](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
+- [i18n in einer Vite + Svelte App einrichten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_vite+svelte.md)
 - [SvelteKit-App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md)
 
-Der gleiche Leitfaden für
+Derselbe Leitfaden für
 
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/how_to_pick_react_i18n_library.md)
 - [Vue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/how_to_pick_vue_i18n_library.md)

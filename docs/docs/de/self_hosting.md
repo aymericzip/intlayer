@@ -175,7 +175,7 @@ Dies ist der vom Installationsprogramm ausgegebene Befehl (bei einer benutzerdef
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -187,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -235,7 +235,7 @@ Ein Container pro Dienst in einem privaten Compose-Netzwerk. Das Dashboard und d
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -329,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` behalten ihre Bedeutung gegenüber jedem S3-kompatiblen Anbieter.
@@ -386,7 +385,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker     | Named volume mounted at `/data`                            |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker     | Host port for the dashboard                                |
 | `INTLAYER_API_PORT`       | `3100`                    | docker     | Host port for the API                                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker     | Host port for the MinIO S3 API                             |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker     | Host port for the MinIO console                            |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose    | Where `docker-compose.yml` and `.env` are written          |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | both       | Git ref the compose file and env template are fetched from |
@@ -423,19 +421,18 @@ Beide Docker-Modi lesen dieselbe Datei (`intlayer.env` für den Container, `.env
 
 Diese werden durch das Image (All-in-One) oder die Compose-Datei gesetzt und müssen nur bei einer nicht standardmäßigen Topologie überschrieben werden. `DOMAIN`, `APP_URL`, `BACKEND_URL` und `S3_PUBLIC_URL` sind die Ausnahme: In der env-Datei gesetzt, haben sie in beiden Modi Vorrang (siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain)).
 
-| Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | Public URL of the dashboard                                                   |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | Public URL of the backend API                                                 |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Cookie domain                                                                 |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                         |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-to-server)                                                      |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | Public URL for browser asset loading                                          |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Bucket name                                                                   |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | MinIO access key                                                              |
+| Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
+| ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                         |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-to-server)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
 Der Compose-Dienst `app` erhält zusätzlich `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: Der Browser erreicht die API über `localhost:3100`, aber das serverseitige Rendering läuft innerhalb des Compose-Netzwerks und muss den Dienstnamen verwenden.
 
@@ -449,7 +446,6 @@ Das Backend liest seine öffentlichen URLs zur Laufzeit, das Dashboard hat sie j
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **Ein mit diesen URLs gebautes Dashboard-Image.** Docker baut es direkt aus dem Repository, ohne Checkout:

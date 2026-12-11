@@ -1,115 +1,141 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-11-03
+updatedAt: 2026-12-10
 priority: 8
-title: "כיצד לבחור את ספריית ה-i18n הנכונה ל-Vue ב-2026"
-description: "מדריך החלטה ל-i18n ב-Vue וב-Nuxt: השאלות שיש לענות עליהן לפני שמשווים בין vue-i18n, @nuxtjs/i18n, fluent-vue, Paraglide ו-Intlayer."
+title: "i18n ב-Vue וב-Nuxt: הספרייה הטובה ביותר ב-2027"
+description: "vue-i18n, ‏@nuxtjs/i18n, ‏fluent-vue, ‏Tolgee, ‏Paraglide ו-Intlayer בהשוואה ל-Vue 3 ול-Nuxt: גודל bundle, טיפוסים למפתחות ו-SSR, עם נתוני benchmark."
 keywords:
+  - ספריית i18n הטובה ביותר ל-vue
   - vue i18n
+  - nuxt i18n
+  - vue 3 i18n
   - בינאום vue
   - vue-i18n
-  - nuxt i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - השוואת ספריות i18n
+  - השוואת ספריות i18n ל-vue
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# כיצד לבחור את ספריית ה-i18n הנכונה ל-Vue
+# ספריית ה-i18n הטובה ביותר ל-Vue ול-Nuxt: איך לבחור ב-2027
 
-"Vue i18n" הוא גם מונח כללי וגם שמה של הספרייה שכמעט כולם מתקינים. זהו מצב נוח אך גם מטעה: `vue-i18n` היא ברירת מחדל טובה, אך היא אינה האפשרות היחידה, והשאלות שאמורות להניע את הבחירה (SSR או לא, כמה עמודים קיימים, מי כותב את התרגומים) נשאלות לעיתים נדירות לפני שמריצים `npm install`.
+"Vue i18n" הוא גם מונח כללי וגם השם של הספרייה שכמעט כולם מתקינים. `vue-i18n` היא ברירת מחדל טובה, אבל היא לא האפשרות היחידה, והשאלות שצריכות להכתיב את הבחירה (SSR או לא, כמה דפים, מי כותב את התרגומים) כמעט אף פעם לא נשאלות לפני `npm install`.
 
-מדריך זה שואל את השאלות הללו תחילה, ולאחר מכן מתאים את התשובות לספריות המתאימות ביותר, עבור Vite + Vue ועבור Nuxt.
+המדריך הזה מכסה את Vite + Vue 3 ואת Nuxt. המספרים מגיעים מה-[benchmark של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md) שהורץ ב-5 בדצמבר 2026: אותה אפליקציית Vite + Vue של 10 דפים, שנבנתה עם כל אחת מהספריות.
 
-## תוכן העניינים
+- [ה-benchmark של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
+
+## התשובה הקצרה
+
+ברירות המחדל האלה מכסות את רוב הפרויקטים ב-Vue וב-Nuxt.
+
+- **אפליקציית Vite + Vue 3 עם מעט לוקאלים**: `vue-i18n` במצב Composition API, עם `@intlify/unplugin-vue-i18n` ל-build מסוג runtime-only. יש לה האקוסיסטם הגדול ביותר, ובגודל כזה מספיק לטעון כל לוקאל בעצלות עם `import()`.
+- **אפליקציית Nuxt שצריכה נתיבים לפי לוקאל, `hreflang` ותגיות SEO**: `@nuxtjs/i18n`. המודול עוטף את `vue-i18n` ומטפל בניתוב, בזיהוי השפה ובתגיות ה-head בלי לכתוב קוד.
+- **התרגומים שלכם מגיעים כ-ICU מ-TMS או מסוכנות תרגום**: Tolgee קוראת ICU באופן מובנה. ‏`vue-i18n` משתמשת בתחביר ריבוי משלה וצריכה message compiler מותאם כדי לקרוא ICU.
+- **אתם רוצים מפתחות עם טיפוסים בלי לתחזק סכמה**: Paraglide או Intlayer. שתיהן מג'נרטות את הטיפוסים מהתוכן.
+- **התוכן שלכם חורג מתוויות UI (markdown, קישורים בתוך משפטים) או מתורגם על ידי AI**: Intlayer. צמתי התוכן שלה מקבלים markdown ו-HTML, ו-`intlayer fill` מתרגם את הלוקאלים החסרים עם מפתח ה-API שלכם.
+
+## תוכן עניינים
 
 <TOC/>
 
-## שש שאלות שיש לענות עליהן לפני שמשווים בין ספריות
+## שש שאלות לענות עליהן לפני שמשווים ספריות
 
-1. **Vite SPA או Nuxt?** ב-SPA, עלות הקטלוג היא בעיה של גודל חבילת ה-JS. ב-Nuxt זו גם בעיה של משקל ה-HTML, מכיוון שההודעות עוברות סריאליזציה לתוך ה-state של ה-SSR ועוברות הידרציה. מסיבה זו, רוב הדיווחים בנוסח "vue-i18n איטית" מגיעים מאפליקציות Nuxt.
-2. **מי כותב את התרגומים?** מפתחים, מערכת TMS, סוכנות המספקת מחרוזות בפורמט ICU, או צינור אוטומטי של AI. הספרייה `vue-i18n` משתמשת בתחביר ריבוי משלה המופרד בתווי pipe (`|`), ולא ב-ICU. עובדה זו קריטית אם המחרוזות מגיעות מגורם חיצוני.
-3. **כמה שפות ועמודים יש באפליקציה?** שתי שפות וחמישה עמודים יכולים לטעון הכל מראש. עשר שפות וארבעים נתיבים לא יכולים, ואסטרטגיית הטעינה הופכת לעלות המרכזית.
-4. **האם אתם זקוקים לטיפוסים על מפתחות (Types on keys)?** קריאה ל-`t("cart.totl")` תעבור קומפילציה ב-`vue-i18n` אלא אם תעבירו טיפוס גנרי של סכמת הודעות, וסכמה זו מתנגשת לעיתים קרובות עם קטלוגים בטעינה מושהית (lazy).
-5. **מה מכיל התוכן?** תוויות ממשק בלבד, או מסמכי Markdown, קישורים בתוך משפטים ובלוקים מותאמים לכל שפה. תוכן עשיר הוא המקום שבו פונקציית `t()` המחזירה מחרוזת הופכת למסורבלת.
-6. **האם CSP מהווה אילוץ?** גרסת הבנייה המוגדרת כברירת מחדל ב-`vue-i18n` מקמפלת הודעות בדפדפן באמצעות `new Function`. גרסאות זמן ריצה בלבד (Runtime-only) דורשות את `@intlify/unplugin-vue-i18n` לצורך קומפילציה מקדימה בזמן בנייה.
+1. **SPA של Vite + Vue 3 או Nuxt?** ב-SPA, עלות הקטלוג היא בעיה של ה-bundle של ה-JS. ב-Nuxt היא גם בעיה של ה-payload של ה-HTML, כי ההודעות עוברות סריאליזציה לתוך ה-state של ה-SSR ועוברות hydration. מהסיבה הזו רוב הדיווחים בנוסח "vue-i18n איטית" מגיעים מאפליקציות Nuxt.
+2. **מי כותב את התרגומים?** מפתחים, TMS, סוכנות שמספקת סטרינגים ב-ICU, או pipeline של AI. ‏`vue-i18n` משתמשת בתחביר ריבוי משלה שמופרד ב-pipe, לא ב-ICU. זה משנה אם הסטרינגים מגיעים מבחוץ.
+3. **כמה לוקאלים ודפים?** שני לוקאלים וחמישה דפים יכולים לשלוח הכול. עשרה לוקאלים וארבעים נתיבים לא יכולים, ואסטרטגיית הטעינה הופכת לעלות המרכזית.
+4. **צריכים טיפוסים על המפתחות?** `t("cart.totl")` מתקמפל ב-`vue-i18n` אלא אם אתם מעבירים generic של סכמת הודעות, והסכמה הזו מתנגשת עם קטלוגים שנטענים בעצלות.
+5. **מה התוכן מכיל?** תוויות UI בלבד, או markdown, קישורים בתוך משפטים ובלוקים לכל לוקאל. בתוכן עשיר, `t()` שמחזירה סטרינג נעשית מסורבלת.
+6. **האם CSP הוא אילוץ?** ה-build ברירת המחדל של `vue-i18n` מקמפל הודעות בדפדפן עם `new Function`. ‏builds מסוג runtime-only צריכים את `@intlify/unplugin-vue-i18n` כדי לקמפל מראש בזמן ה-build.
 
-רשמו לעצמכם את התשובות. כל הניתוח שלהלן מתייחס אליהן ישירות.
+רשמו את התשובות. כל מה שבהמשך מתייחס אליהן.
 
-## תמונת המצב הכוללת
+## תמונת המצב במבט אחד
 
-באקוסיסטם של Vue יש פחות ספריות i18n מאשר ב-React, והן מגיעות מגלים ארכיטקטוניים שונים.
+לאקוסיסטם של Vue יש פחות ספריות i18n מאשר ל-React, והן מגיעות מגלים ארכיטקטוניים שונים.
 
-![היסטוריית ספריות בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
+![ההיסטוריה של ספריות i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="מילוני זמן ריצה (2015 עד 2019): vue-i18n, @nuxt/i18n">
+<Accordion header="מילונים בזמן ריצה (2015 עד 2019): vue-i18n, ‏@nuxt/i18n">
 
-`vue-i18n` הופיעה ב-2015 ומשמשת כברירת המחדל מאז. החבילה `@nuxt/i18n` עוטפת אותה עם ניתוב שפות, תגיות SEO וטעינה מושהית לפי שפה. הודעות מקומפלות לפונקציות רינדור, בזמן בנייה אם מוסיפים את ה-unplugin, או ישירות בדפדפן בכל מקרה אחר.
+`vue-i18n` הופיעה ב-2015 ומאז היא ברירת המחדל. ‏`@nuxt/i18n` עוטף אותה עם ניתוב לפי לוקאל, תגיות SEO וטעינה עצלה לכל לוקאל. ההודעות מתקמפלות לפונקציות render, בזמן ה-build אם מוסיפים את ה-unplugin, ובדפדפן אחרת.
 
 </Accordion>
 <Accordion header="פורמטים חלופיים (2020): fluent-vue">
 
-קובצי `.ftl` של Mozilla Fluent הביאו עמם תחביר הודעות נוח יותר עם וריאציות תלויות-דקדוק. ללא טיפוסים על מפתחות, ותוסף ה-Vite טוען את כל השפות לתוך כל עמוד.
+קובצי `.ftl` של Mozilla Fluent הביאו תחביר הודעות ידידותי יותר, עם וריאנטים שמתחשבים בדקדוק. אין טיפוסים למפתחות, ופלאגין ה-Vite טוען את כל הלוקאלים לכל דף.
 
 </Accordion>
-<Accordion header="מהדרים ותוכן המוצב בצמוד לרכיבים (2024 עד 2026): Paraglide, Intlayer">
+<Accordion header="קומפיילר ותוכן לצד הקוד (2024 עד 2026): Paraglide, ‏Intlayer">
 
-Paraglide מייצרת פונקציה אחת לכל הודעה ומאפשרת לכלי ה-bundling להסיר את השאר ב-tree-shaking. הספרייה Intlayer מצהירה על תוכן ברמת הרכיב בקובצי `.content.ts`, מייצרת טיפוסים, ושולחת אך ורק את מה שנתיב מסוים מרנדר.
+Paraglide מג'נרטת פונקציה אחת לכל הודעה ומשאירה ל-bundler לבצע tree-shaking לשאר. ‏Intlayer מצהירה על התוכן לכל קומפוננטה בקובצי `.content.ts` ומג'נרטת ממנו טיפוסים.
 
 </Accordion>
 </AccordionGroup>
 
-המאמר על [ההיסטוריה של בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md) סוקר כל גל בהרחבה.
+[ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md) מתארת כל גל בפירוט.
 
-- [ההיסטוריה של בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+- [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
-## ההחלטה החשובה ביותר: היכן התוכן שמור ומתי הוא נטען
+## ההחלטה החשובה ביותר: איפה התוכן נמצא ומתי הוא נטען
 
-שתי בחירות מבניות מסבירות את מרבית ההבדלים בגודל ה-bundle בין ההגדרות השונות:
+שתי בחירות מבניות מסבירות את רוב ההבדל ב-bundle בין ההגדרות:
 
-- **תוכן מרוכז או מתוחם (Scoped):** קובץ `locales/en.json` יחיד לכל האפליקציה, או הצהרה אחת לכל רכיב.
-- **ייבוא סטטי או דינמי:** הכל נטען עם הפעלת האפליקציה, או שהשפה הפעילה (ובאופן אידיאלי גם הנתיב הפעיל) נמשכים לפי דרישה.
+- **תוכן מרוכז או מוגבל לקומפוננטה.** קובץ `locales/en.json` אחד לכל האפליקציה, או הצהרה אחת לכל קומפוננטה.
+- **import סטטי או דינמי.** הכול בעלייה, או הלוקאל הפעיל (ובאופן אידיאלי גם הנתיב הפעיל) נטען לפי דרישה.
 
-התרשים מעריך את גודל המידע של אפליקציה תיאורטית בעלת 1 עד 10 עמודים, המתורגמת ל-1 עד 10 שפות, עם כ-30 KB של טקסט לכל עמוד.
+הגרף מעריך את ה-payload עבור אפליקציה תיאורטית של 1 עד 10 דפים, שמתורגמת ל-1 עד 10 לוקאלים, עם כ-30 KB טקסט לכל דף.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-הספרייה `vue-i18n` תומכת בציר הדינמי: שימוש ב-`setLocaleMessage` לאחר קריאת `import()` מאפשר להפסיק לשלוח תשע שפות שאיש אינו קורא. מה שהיא אינה מספקת הוא את ציר העמודים. קטלוג שפה הוא אובייקט יחיד, וטעינתו טוענת את הטקסט של כל העמודים באפליקציה. באפליקציית SPA איש אינו מבחין בכך. ב-Nuxt, עם `@nuxtjs/i18n` ומעל לעשרה עמודים, כל נתיב נושא את המחרוזות של כל שאר הנתיבים פעמיים: בתוך מקטע ה-JS ובתוך ה-payload של ה-SSR.
+`vue-i18n` תומכת בציר הדינמי: `setLocaleMessage` אחרי `import()` אומר שאתם מפסיקים לשלוח תשעה לוקאלים שאף אחד לא קורא. מה שהיא לא נותנת לכם הוא ציר הדפים. קטלוג לוקאל הוא אובייקט אחד, וטעינה שלו טוענת את הטקסטים של כל הדפים. ב-SPA אף אחד לא שם לב. ב-Nuxt, עם `@nuxtjs/i18n` ויותר מעשרה דפים, כל נתיב נושא את הסטרינגים של כל שאר הנתיבים, פעמיים: ב-chunk של ה-JS וב-payload של ה-SSR.
 
-מבחן הביצועים של [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md) מודד זאת כ"דליפה מנתיבים אחרים" ו"דליפה משפות אחרות". אם תשובתכם לשאלה 3 הייתה "עמודים רבים", סעיף זה גובר על כל העדפת API. המאמר על [i18n ברמת הרכיב לעומת מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md) עוסק בהשלכות התחזוקה של פשרה זו.
+[ה-benchmark של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md) מודד את זה כ"זליגה מנתיבים אחרים" וכ"זליגה מלוקאלים אחרים". אם התשובה שלכם לשאלה 3 הייתה "הרבה דפים", תנו לחלק הזה משקל גדול יותר מכל העדפת API. הפוסט [i18n לפי קומפוננטה לעומת i18n מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md) מכסה את צד התחזוקה של אותה פשרה.
 
-- [השוואת ביצועים ב-Vue (Vue benchmark)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
-- [i18n ברמת הרכיב לעומת מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)
+- [ה-benchmark של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
+- [i18n לפי קומפוננטה לעומת i18n מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)
 
 ## הספריות המועמדות
 
-גדלי הספריות מבוססים על תוצאות ה-[Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md): תוסף יחד עם composable בתוך רכיב ריק, לאחר bundling, tree-shaking ו-minification, באפליקציה של 10 עמודים ו-10 שפות. התוכן נמדד בנפרד.
+![האקוסיסטם של ספריות i18n ל-Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-- [דוח Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
+| ספרייה         | מודל התוכן                                                  | טיפוסים למפתחות               | פורמט הודעות                            | גודל הספרייה (gzip)    |
+| :------------- | :---------------------------------------------------------- | :---------------------------- | :-------------------------------------- | :--------------------- |
+| Paraglide      | פונקציות הודעה מג'ונרטות                                    | מג'ונרטים                     | משלה                                    | 59.2 KB                |
+| `fluent-vue`   | קובצי `.ftl` ‏(Mozilla Fluent)                               | לא                            | Fluent                                  | 29.5 KB                |
+| `vue-i18n`     | קטלוגים מרכזיים לכל לוקאל, בלוקי `<i18n>` אופציונליים ב-SFC | אופציונליים (generic של סכמה) | משלה (ריבוי עם pipe)                    | 27.3 KB                |
+| `@nuxtjs/i18n` | כמו `vue-i18n`, ועוד ניתוב ותגיות SEO                       | כמו `vue-i18n`                | כמו `vue-i18n`                          | `vue-i18n` ועוד המודול |
+| `@tolgee/vue`  | מרכזי, עריכה בהקשר                                          | לא                            | ICU                                     | 13.7 KB                |
+| `vue-intlayer` | `.content.ts` לכל קומפוננטה                                 | מג'ונרטים, פעילים כברירת מחדל | Intlayer (+ ICU, ‏vue-i18n דרך `format`) | 5.3 KB                 |
 
-![אקוסיסטם ספריות i18n ב-Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+גודל הספרייה הוא הפלאגין יחד עם ה-composable בקומפוננטה ריקה, אחרי bundling ו-minification. קראו את המספר של Paraglide בזהירות: הקוד שלה מג'ונרט לתוך ה-repo שלכם, כך שהגבול בין ספרייה לתוכן לא עובר באותו מקום כמו אצל האחרות.
 
-| ספרייה         | מודל תוכן                                                  | בטיחות טיפוסים (Type safety)      | פורמט הודעות                        | פיצול לפי נתיב   | גודל ספרייה                          |
-| :------------- | :--------------------------------------------------------- | :-------------------------------- | :---------------------------------- | :--------------- | :----------------------------------- |
-| `vue-i18n`     | קטלוגים מרכזיים לפי שפה, בלוקים אופציונליים `<i18n>` ב-SFC | 2/5 - בהגדרה ידנית דרך טיפוס גנרי | פורמט עצמאי (ריבוי בתו pipe)        | לא               | ~24.3 kB                             |
-| `@nuxtjs/i18n` | זהה ל-`vue-i18n`, בתוספת ניתוב ותגיות SEO                  | 2/5 - זהה                         | זהה                                 | לא, לפי שפה בלבד | ~24.3 kB                             |
-| `fluent-vue`   | קובצי `.ftl` (Mozilla Fluent)                              | 1/5 - ללא                         | Fluent                              | לא               | ~29.7 kB                             |
-| Paraglide      | פרויקט inlang, פונקציות נוצרות אוטומטית                    | 3.5/5 - נוצרת אוטומטית            | פורמט עצמאי                         | דרך tree-shaking | קרוב לאפס (בשל קוד שנוצר בתוך המאגר) |
-| Intlayer       | קובץ `.content.ts` אחד לכל רכיב                            | 5/5 - נוצרת, פעילה כברירת מחדל    | Intlayer (+ ICU, i18next, vue-i18n) | כן, ברמת הרכיב   | ~3.9 kB                              |
+גרסאות: `vue-i18n` 11.4.25, ‏`fluent-vue` 3.8.3, ‏`@tolgee/vue` 7.4.0, ‏Paraglide 3.5.0, ‏`vue-intlayer` 9.10.0. ‏`@nuxtjs/i18n` לא נכלל ב-benchmark.
 
-> המספרים מייצגים תמונת מצב בגרסאות שנבדקו במבחן ההשוואה. הריצו את הבדיקה על האפליקציה שלכם לפני קבלת החלטה על סמך גודל בלבד.
-> בטיחות טיפוסים: ציון 5/5 מעיד על כך שמפתחות, פרמטרים וכל שפה נבדקים ללא צורך בהגדרה ידנית, כולל מעצבי כתובות URL וכלי עזר.
+### מה דף שולח בפועל
 
-גודל הספרייה האפסי כמעט של Paraglide נובע מעצם המבנה שלה: קוד זמן הריצה נוצר ישירות בתוך מאגר הקוד שלכם, מה שמחייב שלב יצירה מחדש לפני כל push וגורר קונפליקטים במיזוגים. Intlayer זקוקה לתוסף `vite-intlayer` (או למודול Nuxt), ולכן אינה יכולה לפעול ללא שלב בנייה.
+גודל הספרייה לבדו לא אומר הרבה. מה שהמשתמשים מורידים הוא הספרייה ועוד התוכן של הדף. באותה הרצה, האפליקציה בלי i18n טוענת 43.4 KB של JavaScript לכל דף ‏(gzip).
 
-## פעילות Commits
+- **`vue-i18n`**: ‏65.3 KB לדף עם namespaces לכל נתיב וטעינה דינמית, ו-0% תוכן מדפים אחרים או מלוקאלים אחרים. בלי namespaces, ‏90% מהתוכן המתורגם ב-bundle של דף שייך לדפים אחרים.
+- **`@tolgee/vue`**: ‏60.8 KB עם טעינה דינמית. התוכן מלוקאלים אחרים יורד ל-0%, התוכן מדפים אחרים נשאר ב-90%.
+- **`fluent-vue`**: ‏174.0 KB בהגדרת ברירת המחדל שלה, כל לוקאל וכל דף בכל bundle, הדף הכבד ביותר בהרצה.
+- **Intlayer**: ה-build הדינמי שלה נמדד זהה ל-build הסטטי, ‏141.4 KB כשכל הדפים וכל הלוקאלים ב-bundle, בכל ארבע הגרסאות שנבדקו מאז ספטמבר. ה-benchmark עוד לא אישר פיצול לפי נתיב ב-Vue, אז מדדו את זה על האפליקציה שלכם.
+- **Paraglide**: הרצה לא מלאה, אין נתון ברמת הדף.
 
-כמות ה-commits משקפת כמה מאמץ פיתוח מושקע בכל פרויקט. מונו-ריפו סופר כל חבילה שהוא משחרר, לכן יש לקרוא את המספר כאינדיקציה לפעילות שוטפת ולא בהכרח כמדד איכות.
+כמה מאפליקציות ה-Vue רצו רק באופן חלקי, ו-[התוצאות הגולמיות](https://github.com/intlayer-org/benchmark-i18n/tree/main) מסמנות את זה לכל מדד.
+
+- [התוצאות הגולמיות](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+## פעילות commits
+
+ה-commits מראים כמה עבודה נכנסת לכל פרויקט. ‏monorepos סופרים כל package שהם מפרסמים, אז קראו את המספר כסימן לפעילות, לא לאיכות.
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -117,65 +143,72 @@ Paraglide מייצרת פונקציה אחת לכל הודעה ומאפשרת ל
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-נתוני הורדות מתגמלים פתרונות ותיקים ולא בהכרח את הטובים ביותר. ספרייה ששוחררה לפני שנים עדיין מותקנת על ידי כל פרויקט שבחר בה בעבר, בכל הרצת CI ועל ידי כל חבילה שתלויה בה. הכמות משקפת אינרציה ולא בהכרח בחירה עדכנית.
+ההורדות מתגמלות את הפתרונות הוותיקים ביותר, לא את הטובים ביותר. ספרייה שיצאה לפני שנים עדיין מותקנת על ידי כל פרויקט שבחר בה אז, בכל הרצת CI ועל ידי כל package שתלוי בה. המספר מודד אינרציה יותר מבחירה חדשה. עוזרי AI מוסיפים לזה: הם מציעים את `vue-i18n` כברירת מחדל כי היא ממלאת את הקוד שעליו הם אומנו.
 
-עוזרי AI מעצימים את האפקט. ספריות כמו `next-intl`, `i18next` ו-`vue-i18n` נפוצות בכל הקוד שעליו אומנו המודלים, ולכן הם מציעים אותן כברירת מחדל מבלי להשוות חלופות. כל הצעה מובילה להורדות נוספות, שמזינות את ההמלצה הבאה. מומלץ להשוות על פי תוצאות ה-benchmark ולא על פי מדדי הורדות.
-
-## התאימו את התשובות שלכם לספרייה
+## התאמת התשובות שלכם לספרייה
 
 <AccordionGroup>
-<Accordion header="Vite SPA, צוות קטן, מעט שפות">
+<Accordion header="SPA של Vite, צוות קטן, מעט לוקאלים">
 
-`vue-i18n` במצב Composition (`legacy: false`), עם `@intlify/unplugin-vue-i18n` כך שתשלחו חבילת זמן ריצה בלבד (runtime-only). טענו שפות בהשהיה באמצעות `import()`. הגדרה זו מכסה את מרבית האפליקציות הקטנות והתשובות בקהילה זמינות בכל מקום. בלוקי `<i18n>` ברכיבי SFC מציבים את ההודעות בצמוד לרכיב, מה שמסייע מאוד, אך כלי החילוץ ומערכות ה-TMS סביבם דלים יותר מאשר סביב קטלוגי JSON, לכן החליטו מראש באיזה פורמט הצוות ישתמש.
-
-</Accordion>
-<Accordion header="Nuxt עם ניתוב שפות, מפת אתר (sitemap) ו-hreflang">
-
-`@nuxtjs/i18n` מספקת את אסטרטגיית הניתוב, תגיות ה-`hreflang` וזיהוי השפה ללא צורך בכתיבת קוד מיוחד, וזה כשלעצמו מצדיק את הבחירה בה לאתרי תוכן עם עמודים בודדים. המגבלה שלה טמונה בקטלוג לפי שפה: מעבר לעשרה עמודים לערך, ה-payload של ה-SSR נושא את הטקסטים של כל הנתיבים. אם זה המצב אצלכם, חברו ידנית את `vue-i18n` עם הודעות לפי נתיב, או עברו לתוכן מתוחם. המדריך על [בינאום ב-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nuxt.md) מלווה את בחירת אסטרטגיית הניתוב תחילה.
-
-- [מדריך בינאום ב-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nuxt.md)
+`vue-i18n` במצב Composition ‏(`legacy: false`), עם `@intlify/unplugin-vue-i18n` ל-build מסוג runtime-only ולוקאלים שנטענים בעצלות עם `import()`. בלוקי `<i18n>` ב-SFC שמים את ההודעות לצד הקומפוננטה, אבל ה-tooling לחילוץ ול-TMS סביבם דל יותר מאשר סביב קטלוגי JSON, אז החליטו מוקדם במה הצוות משתמש.
 
 </Accordion>
-<Accordion header="התרגומים מגיעים מ-TMS או מסוכנות המספקת ICU">
+<Accordion header="התרגומים מגיעים מ-TMS או מסוכנות שמספקת ICU">
 
-תחביר הריבוי של `vue-i18n` (לדוגמה `"no item | one item | {count} items"`) אינו תואם ל-ICU ואינו נייד. יש לעדכן את המתרגמים על כך מראש, וייצוא ממערכת TMS לא ייצר תחביר זה מעצמו. הסכימו על הפורמט לפני יצירת הקטלוג הראשון, או בחרו בספרייה שהפורמט שלה תואם לספק התוכן שלכם. התמיכה של Intlayer ב-ICU היא חלקית, לכן אם אתם מקבלים מחרוזות ICU כיום, התייחסו לכך כאל חסם.
-
-</Accordion>
-<Accordion header="אפליקציה גדולה, נתיבים מרובים, תקציב קפדני ל-bundle או ל-SSR">
-
-העדיפו תוכן מתוחם המקומפל בזמן הבנייה. Paraglide מגיעה לכך באמצעות tree-shaking, הפועל כמובטח ב-Vite. הספרייה Intlayer מגיעה לכך באמצעות הצהרות ברמת הרכיב ושולחת אך ורק את מה שהנתיב מרנדר. עם `vue-i18n` תוכלו לפצל הודעות לפי נתיב באופן ידני, אך שום דבר אינו כופה זאת, ורכיב משותף המייבא namespace גלובלי מבטל בשקט את הפיצול.
+תחביר הריבוי של `vue-i18n` ‏(`"no item | one item | {count} items"`) הוא לא ICU והוא לא נייד. ייצוא מ-TMS לא ייצר אותו, וצריך להסביר אותו למתרגמים. ‏`vue-i18n` יכולה לקרוא ICU דרך message compiler מותאם, Tolgee קוראת אותו באופן מובנה, ו-Intlayer קוראת סטרינגים של ICU או של `vue-i18n` דרך האפשרות `format` שלה. הסכימו על הפורמט לפני שהקטלוג הראשון נוצר.
 
 </Accordion>
-<Accordion header="בטיחות טיפוסים (Type safety) היא דרישת חובה">
+<Accordion header="אפליקציה גדולה, הרבה נתיבים, תקציב ל-bundle או ל-payload של ה-SSR">
 
-ניתן להגדיר טיפוסים ב-`vue-i18n` על ידי העברת טיפוס גנרי של סכמה לפונקציה `createI18n`. זה עובד, אך נשבר ברגע שקטלוגים נטענים בהשהיה, מכיוון שהסכמה מתארת הודעות שאולי טרם נטענו. אם אינכם רוצים לתחזק זאת, בחרו בספרייה שהטיפוסים שלה נוצרים ישירות מתוך התוכן: Paraglide או Intlayer. המאמר על [זיהוי תרגומים חסרים](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/detecting_missing_translations.md) משווה מה כל כלי תופס בזמן הבנייה.
+תכננו תוכן מוגבל לקומפוננטה וטעינה דינמית מהיום הראשון. ‏`vue-i18n` הגיעה ל-0% זליגה ב-benchmark, אבל רק עם namespaces לכל נתיב שאתם מגדירים ידנית, ושום דבר לא אוכף אותם: קומפוננטה משותפת שמייבאת namespace גלובלי מבטלת את הפיצול בשקט. ‏Intlayer מצהירה על התוכן לכל קומפוננטה כך שנתיב מייבא רק את המילונים שהוא משתמש בהם, אף שה-benchmark של Vue עוד לא אישר את זה. ‏Paraglide נשענת על tree-shaking של פונקציות מג'ונרטות ואין לה טעינה לפי לוקאל.
+
+</Accordion>
+<Accordion header="בטיחות טיפוסים היא דרישה שאין עליה ויכוח">
+
+אפשר להוסיף טיפוסים ל-`vue-i18n` על ידי העברת generic של סכמה ל-`createI18n`. זה עובד, וזה נשבר ברגע שהקטלוגים נטענים בעצלות, כי הסכמה מתארת הודעות שאולי עוד לא נטענו. אם אתם לא רוצים לתחזק את זה, בחרו ספרייה שהטיפוסים שלה מג'ונרטים מהתוכן: Paraglide או Intlayer. הפוסט [זיהוי תרגומים חסרים](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/detecting_missing_translations.md) משווה מה כל אחת תופסת בזמן ה-build.
 
 - [זיהוי תרגומים חסרים](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="התוכן מורכב יותר מסתם תוויות ממשק פשוטות">
+<Accordion header="התוכן הוא יותר מתוויות UI">
 
-עמודי Markdown, משפטים עם רכיב `<RouterLink>` באמצע, רכיבים ייעודיים לכל שפה. הספרייה `vue-i18n` כוללת את `<i18n-t>` לאינטרפולציית רכיבים, שעובד אך מסורבל למדי. צמתי התוכן של Intlayer מקבלים Markdown, HTML ואובייקטים מקוננים ישירות, מה שמתאים הרבה יותר לאפליקציות עתירות תוכן.
+דפי markdown, משפטים עם `<RouterLink>` באמצע, קומפוננטות לכל לוקאל. ל-`vue-i18n` יש `<i18n-t>` לאינטרפולציה של קומפוננטות, שעובד אבל מסורבל. צמתי התוכן של Intlayer מקבלים markdown, ‏HTML ואובייקטים מקוננים ישירות, וזה מתאים יותר כשהאפליקציה עתירת תוכן.
 
 </Accordion>
-<Accordion header="התרגומים ייווצרו באמצעות AI">
+<Accordion header="התרגומים ייוצרו על ידי AI">
 
-במקרה כזה, לקובץ JSON מרכזי אין עוד צורך ממשי שמצדיק אותו. תוכן המוצב בצמוד לרכיבים בליווי כלי CLI שמשלים שפות חסרות מספקים את הנתיב הקצר ביותר. פקודת ה-`fill` של Intlayer פועלת מול מפתח ה-API האישי שלכם (OpenAI, Anthropic, Mistral, Gemini) ומתרגמת מחדש רק את מה שהשתנה.
+במקרה כזה ל-JSON המרוכז לא נשאר צרכן שמצדיק אותו. תוכן לצד הקוד יחד עם CLI שממלא את הלוקאלים החסרים הוא הדרך הקצרה יותר. הפקודה `fill` של Intlayer רצה עם מפתח API משלכם (OpenAI, ‏Anthropic, ‏Mistral, ‏Gemini) ומתרגמת מחדש רק את מה שהשתנה.
 
 </Accordion>
 </AccordionGroup>
 
-## היכן כל ספרייה מתקשה
+## Nuxt i18n: מה מוסיף @nuxtjs/i18n
 
-- **`vue-i18n`**: הכבדה ביותר בקבוצה, פורמט ריבוי עצמאי, טיפוסים מוגדרים ידנית ושבירים בעת טעינה מושהית, ללא תיחום לפי נתיב, ומפתחות מתים מצטברים בשקט. השארת `legacy: true` באפליקציית Vue 3 משאירה את שכבת התאימות של Vue 2 ומבטלת את הטיפוסיות של `useI18n()`.
-- **`@nuxtjs/i18n`**: יורשת את כל המגבלות שלעיל, ובנוסף ה-payload של ה-SSR נושא את המחרוזות של כל עמוד ברגע שעוברים תריסר נתיבים.
-- **`fluent-vue`**: תחביר הודעות אלגנטי, ללא טיפוסים על מפתחות, ותוסף ה-Vite טוען את כל התוכן בכל השפות לתוך כל עמוד. הכבדה ביותר במבחן הביצועים.
-- **Paraglide**: קבצים הנוצרים ישירות בתוך המאגר, יצירה מחדש לפני כל push, והשפה נקראת מעוגייה או אחסון בכל קריאת הודעה במקום מתוך reactive store, מה שגורר פעולות מיותרות בהחלפת שפה.
-- **Intlayer**: מחייבת תוסף בנייה, אקוסיסטם קטן יותר, תמיכת ICU חלקית, ותוכן המפוזר בבסיס הקוד מעצם התכנון, כך שייצוא JSON בודד למתרגם דורש שימוש בכלי עזר.
+`@nuxtjs/i18n` הוא `vue-i18n` ועוד מה שאתר Nuxt צריך סביבו:
 
-## כיצד כל אפשרות נראית בקוד
+- נתיבים לפי לוקאל: אסטרטגיית ניתוב (`prefix`, ‏`prefix_except_default`, ‏`prefix_and_default` או `no_prefix`) ו-helpers כמו `useLocalePath`, ‏`useSwitchLocalePath` ו-`<NuxtLinkLocale>`.
+- זיהוי שפה מהדפדפן, שנשמר בעוגייה.
+- תגיות SEO: ‏`useLocaleHead` מוציא קישורי `hreflang`, ‏`og:locale` ו-`<html lang>`.
+- קובצי לוקאל שנטענים לפי לוקאל, במקום כולם בעלייה.
 
-אותו רכיב בדיוק, סיכום עגלת קניות עם כותרת וצורת ריבוי, כתוב בכל אחת מהספריות. החלק המעניין אינו התבנית עצמה, אלא המקום שבו התוכן נשמר ומה ש-`vue-tsc` יודע עליו.
+זה לבד מצדיק את המודול לאתר תוכן עם קומץ דפים. הוא חולק את המגבלה של `vue-i18n`: קטלוג מכסה לוקאל שלם, כך שמעבר לעשרה דפים בערך ה-payload של ה-SSR נושא את הטקסטים של כל הנתיבים. כדי לפצל אותו צריך לחבר ידנית הודעות לכל נתיב, או לעבור לתוכן מוגבל לקומפוננטה.
+
+כדי לשמור על ה-API של `@nuxtjs/i18n` בזמן ש-Intlayer מגישה את התוכן, [מתאם התאימות `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/nuxtjs-i18n.md) משכפל את ה-composables של הניתוב שלו. [המדריך ל-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nuxt.md) מכסה התקנה מאפס.
+
+- [מתאם התאימות `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/nuxtjs-i18n.md)
+- [המדריך ל-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nuxt.md)
+
+## איפה כל ספרייה נופלת
+
+- **`vue-i18n`**: ‏runtime כבד, פורמט ריבוי משלה, טיפוסים אופציונליים ושבירים עם טעינה עצלה, אין הגבלה לפי נתיב כברירת מחדל, ומפתחות מתים מצטברים בשקט. השארת `legacy: true` באפליקציית Vue 3 שומרת את שכבת התאימות ל-Vue 2 ומאבדת את הטיפוסים של `useI18n()`.
+- **`fluent-vue`**: תחביר הודעות נעים, אין טיפוסים למפתחות, והגדרת ה-Vite ברירת המחדל מאגדת כל שפה לתוך כל דף.
+- **`@tolgee/vue`**: אין טיפוסים למפתחות, ועריכה בהקשר היא הסיבה העיקרית לבחור בה.
+- **Paraglide**: קבצים מג'ונרטים שעושים להם commit ל-repo ומג'נרטים אותם מחדש לפני כל push, והלוקאל נפתר בכל קריאה להודעה במקום להיקרא מ-store ריאקטיבי. הפרויקט הצטרף ל-General Translation בנובמבר 2026.
+- **Intlayer**: פלאגין build חובה, אקוסיסטם קטן יותר, התחביר המקורי שלה הוא לא ICU (‏ICU עובר דרך האפשרות `format` או דרך מתאמי התאימות), פיצול לפי נתיב שעוד לא אושר ב-benchmark של Vue, ותוכן שמפוזר ב-codebase מעצם התכנון, כך שייצוא JSON אחד למתרגם דורש tooling.
+
+## איך כל אפשרות נראית בקוד
+
+אותה קומפוננטה, סיכום עגלת קניות עם כותרת וריבוי, כתובה עם כל אחת מהמועמדות. החלק המעניין הוא לא ה-template, אלא איפה התוכן נמצא ומה `vue-tsc` יודע עליו.
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-ריבוי מופרד ב-pipe הוא הפורמט העצמאי של vue-i18n ולא ICU. הפונקציה `t` מקבלת כל מחרוזת אלא אם תעבירו טיפוס גנרי של סכמת הודעות ל-`createI18n`.
+ריבוי שמופרד ב-pipe הוא הפורמט של vue-i18n עצמה, לא ICU, ו-`{count}` הוא אינטרפולציה עם שם. ה-templates יכולים לקרוא גם ל-`$t` הגלובלי. ‏`t` מקבל כל סטרינג, אלא אם אתם מעבירים generic של סכמת הודעות ל-`createI18n`.
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -292,7 +325,7 @@ const { $t } = useFluent();
 </template>
 ```
 
-התחביר של Fluent מתמודד היטב עם צורות ריבוי ושינויים דקדוקיים. מזהי ההודעות הם מחרוזות ללא טיפוסים, ותוסף ה-Vite כולל את כל השפות בתוך כל עמוד.
+התחביר של Fluent מטפל היטב בריבוי ובווריאנטים דקדוקיים. מזהי ההודעות הם סטרינגים בלי טיפוסים, ופלאגין ה-Vite מאגד כל לוקאל לתוך כל דף.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -345,7 +378,7 @@ const props = defineProps<{ count: number }>();
 </template>
 ```
 
-כל הודעה היא פונקציה מוגדרת טיפוסים שנוצרת אוטומטית, כך שמפתח חסר מהווה שגיאת ייבוא (import error). התיקייה `paraglide/` נוצרת בתוך המאגר שלכם ומיוצרת מחדש בכל שינוי.
+כל הודעה היא פונקציה מג'ונרטת עם טיפוסים, כך שמפתח חסר הוא שגיאת import. התיקייה `paraglide/` מג'ונרטת לתוך ה-repo שלכם ומג'ונרטת מחדש בכל שינוי.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -357,11 +390,13 @@ const cartSummaryContent = {
   key: "cart-summary",
   content: {
     title: t({
+      "he-IL": "העגלה שלכם",
       en: "Your cart",
       fr: "Votre panier",
       es: "Tu carrito",
     }),
     items: t({
+      "he-IL": plural({ one: "פריט אחד", other: "{{count}} פריטים" }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
       es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
@@ -388,108 +423,113 @@ const { title, items } = useIntlayer("cart-summary");
 </template>
 ```
 
-כל השפות נשמרות בקובץ יחיד בצמוד לרכיב. טיפוסים נוצרים בזמן בנייה, כך ש-`title` מושלם אוטומטית ושגיאת כתיב תכשיל את `vue-tsc`. התגית `<title />` מרנדרת צומת שהעורך הוויזואלי יכול להתמקד בו; התחביר `{{ items(props.count) }}` מחזיר את המחרוזת הפשוטה.
+כל הלוקאלים בקובץ אחד לצד הקומפוננטה. הטיפוסים מג'ונרטים בזמן ה-build, כך ש-`title` מקבל השלמה אוטומטית ושגיאת הקלדה מכשילה את `vue-tsc`. ‏`<title />` מרנדר node שהעורך הוויזואלי יכול לסמן; `{{ items(props.count) }}` מחזיר את הסטרינג הפשוט.
 
   </Tab>
 </Tabs>
 
-כבר משתמשים ב-`vue-i18n`? [מתאם התאימות של `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/vue-i18n.md) מספק כינוי (alias) לחבילה ברמת ה-bundler, כך ש-`useI18n()`, `$t`, ריבוי מבוסס pipe וההוראה `v-t` ממשיכים לפעול בזמן ש-Intlayer מגישה את התוכן. [מדריך ההגירה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_vue-i18n_to_intlayer.md) מכסה את שלבי המעבר מהמתאם לאחר מכן, וקיים גם [מדריך ייעודי ל-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_nuxtjs_i18n_to_intlayer.md).
+כבר עובדים עם `vue-i18n`? [מתאם התאימות `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/vue-i18n.md) מגדיר alias ל-package ברמת ה-bundler, כך ש-`useI18n()`, ‏`$t`, ריבוי עם pipe ו-`v-t` ממשיכים לעבוד בזמן ש-Intlayer מגישה את התוכן. [מדריך המיגרציה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_vue-i18n_to_intlayer.md) מסביר איך לעזוב את המתאם בהמשך, ויש גם [מדריך ייעודי ל-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_nuxtjs_i18n_to_intlayer.md).
 
-- [מתאם תאימות עבור `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/vue-i18n.md)
-- [מדריך הגירה מ-vue-i18n ל-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_vue-i18n_to_intlayer.md)
-- [מדריך הגירה מ-@nuxtjs/i18n ל-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_nuxtjs_i18n_to_intlayer.md)
+- [מתאם התאימות `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/vue-i18n.md)
+- [מדריך המיגרציה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_vue-i18n_to_intlayer.md)
+- [מדריך ייעודי ל-Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_nuxtjs_i18n_to_intlayer.md)
 
-## נקודות למחשבה לפני שמתחייבים
+## לפני שמתחייבים
 
-טבלת תכונות מציגה מה הספרייה יודעת לעשות כיום. הנקודות הבאות ממחישות כיצד תיראה שגרת החיים איתה.
+טבלת פיצ'רים אומרת לכם מה ספרייה עושה היום. הנקודות האלה אומרות לכם איך יהיה לחיות איתה.
 
-**בדקו את פעילות המאגר (Repository Activity).**
+**בדקו את הפעילות ב-repository.**
 
-כמות commits, זמן מענה ל-issues, והאם גרסת ה-minor האחרונה שוחררה השנה. תכנון מעולה ללא מתחזק פעיל הוא הגירה שמחכה לקרות.
-
-**אל תבחרו לפי כמות ההורדות ב-npm.**
-
-הספרייה המותקנת ביותר היא זו ששוחררה ראשונה, לא זו שהכי מתאימה לבסיס קוד של Vue ב-2026. הורדות מודדות היסטוריה, לא התאמה.
+commits, זמן התגובה ל-issues, והאם גרסת ה-minor האחרונה יצאה השנה. תכנון טוב בלי מתחזק הוא מיגרציה שמחכה לקרות.
 
 ![דירוג ספריות i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-**שאלו מי מממן את המתחזק, ומה הוא מוכר.**
+**שאלו מי משלם למתחזק, ומה הוא מוכר.**
 
-הספרייה `vue-i18n` נתמכת על ידי Crowdin, בדומה ל-`next-intl` ו-`svelte-i18n`. הספרייה `i18next` נתמכת על ידי Locize. הספריות Tolgee, Paraglide (inlang) ו-Intlayer מפעילות כל אחת פלטפורמה משלה. לספק שרווחיו מבוססים על אחסון תרגומים בענן יש אינטרס נמוך מאוד לספק תרגום חינמי ישירות בתוך כלי הפיתוח שלכם. Intlayer היא היחידה בקבוצה שמספקת תרגום AI דרך ה-CLI עם מפתח API אישי שלכם, ומערכת CMS שניתן לארח עצמאית.
+כמה מספריות ה-i18n של Vue קשורות לחברה שמוכרת ניהול תרגומים:
 
-**האם הספרייה מוכנה לסוכני AI (AI Agents)?**
+- `vue-i18n`: ‏Crowdin נותנת חסות ב-GitHub למתחזק שלה.
+- `@tolgee/vue`: הספרייה היא נקודת הכניסה לפלטפורמה של Tolgee עצמה.
+- Paraglide: הצטרפה ל-General Translation ב-16 בנובמבר 2026, וה-README שלה ממליץ עכשיו על GT לתרגום קובצי ההודעות.
 
-סוכנים מתקשים לעיתים קרובות עם i18n: הם שוכחים שפות, ממציאים מפתחות ומערבבים תחבירי הודעות. האם הספרייה מספקת [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md) או [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) כך שהסוכן יוכל לרשום, למלא ולבדוק תוכן? והאם טעינת התוכן ממוטבת כברירת מחדל, או שמישהו יצטרך לבדוק namespaces וטעינות מושהות מדי רבעון?
+מתחזקים צריכים מימון, וחסות היא הדרך שבה רוב הקוד הפתוח שורד. ובכל זאת היא משפיעה על ה-roadmap: לחברה שגובה לפי מילה מתארחת או לפי מילה מעובדת אין הרבה סיבות להפוך את התרגום לחינמי בתוך ה-toolchain שלכם. ‏Intlayer לא גובה לפי מילה. `intlayer fill` קורא למודל עם המפתח שלכם, ול-[CMS בהתקנה עצמית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) אין מגבלת מושבים, מילים או פרויקטים.
 
-- [כישורי סוכן (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)
+- [CMS בהתקנה עצמית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
+
+**האם היא מוכנה לסוכני AI?**
+
+סוכנים עדיין מתקשים עם i18n: הם שוכחים לוקאלים, ממציאים מפתחות ומערבבים תחבירי הודעות. האם הספרייה מגיעה עם [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md) או עם [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) כדי שהסוכן יוכל להציג, למלא ולבדוק תוכן? והאם טעינת התוכן ממוטבת כברירת מחדל, או שמישהו צריך לעבור על namespaces ו-imports עצלים בכל רבעון?
+
+- [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)
 - [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
 
-**בטיחות טיפוסים (Type safety) מהקופסה.**
+**זיהוי תוכן שלא בשימוש.**
 
-לא "יכולה לתמוך בטיפוסים עם הגדרות נוספות", אלא "מפתח שגוי מכשיל את `tsc` בהתקנה חדשה". בדקו מה קורה עם מפתח שאינו קיים, ועם שפה שחסר בה תרגום אחד.
+קטלוגים רק גדלים. ה-build של Intlayer מסיר שדות שלא בשימוש ומתעד אותם בלוג (`build.purge`). ‏Paraglide מגיעה לשם דרך הארכיטקטורה, כי פונקציית הודעה שאף אחד לא קורא לה עוברת tree-shaking. כל השאר משאירות לכם את הניקוי.
 
-**זיהוי תוכן שאינו בשימוש.**
+**חוויית מפתח.**
 
-קטלוגים נוטים רק לגדול. תהליך הבנייה של Intlayer מנקה שדות שאינם בשימוש ומתעד אותם (`build.purge`). הספרייה Paraglide משיגה זאת באופן מבני, מכיוון שפונקציית הודעה שאינה נקראת מוסרת ב-tree-shaking. כל שאר הספריות משאירות את הניקוי לאחריותכם.
+חפשו [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) או [הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) שמציגים תרגומים ב-hover, ‏[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) למילוי ולבדיקה של תוכן, [קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) שמחלץ סטרינגים מקודדים, ודרך שבה מי שאינם מפתחים יכולים לערוך תוכן ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)) בלי pull request.
 
-**חוויית פיתוח (DX).**
-
-זמן הגדרה עד למחרוזת המתורגמת הראשונה, תמיכת [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) או [תוסף VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) המציג את התרגום בריחוף (hover) ומקפיץ להצהרה, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) למילוי, בדיקה ודחיפת תוכן, [מהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) או מחלץ המוציא מחרוזות מקודדות מתוך הרכיבים כדי שלא תנהלו כל מחרוזת מפתח-אחר-מפתח, ואפשרות לאנשי תוכן שאינם מפתחים לערוך תוכן ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)) ללא צורך ב-pull request.
-
-- [שרת שפה (LSP)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
-- [תוסף VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
-- [ממשק CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
-- [מהדר (Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
+- [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
+- [הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
+- [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
+- [קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [מערכת CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
 
 ## שאלות נפוצות
 
 <FAQ>
 
-<Question title="האם vue-i18n היא עדיין ברירת המחדל הנכונה ב-2026?">
+<Question title="האם vue-i18n היא עדיין ברירת המחדל הנכונה ב-2027?">
 
-עבור רוב אפליקציות ה-Vue, כן. האקוסיסטם שלה הוא הגדול ביותר, התיעוד מקיף מאוד, והעלויות שלה צפויות: סביבת זמן ריצה כבדה, פורמט ריבוי ייחודי, ותיחום לפי נתיבים שעליכם לבנות ולהגן עליו בעצמכם.
-
-</Question>
-
-<Question title="האם כדאי להשתמש ב-@nuxtjs/i18n או לחבר את vue-i18n ידנית ב-Nuxt?">
-
-השתמשו במודול הרשמי אלא אם הניתוב שלכם חריג במיוחד או שהאפליקציה כוללת עמודים בודדים בלבד. חיבור ידני מחייב בנייה עצמאית של נתיבי שפה, middleware, תגיות `hreflang` ומפת אתר (sitemap), וכל אלה מורכבים מכפי שהם נראים בתחילה.
+עבור רוב אפליקציות ה-Vue, כן. האקוסיסטם הוא הגדול ביותר, התיעוד מקיף, והעלויות צפויות: ‏runtime כבד, פורמט ריבוי משלה, והגבלה לפי נתיב שאתם צריכים לבנות ולשמור עליה בעצמכם.
 
 </Question>
 
-<Question title="האם אני זקוק לספרייה מבוססת מהדר?">
+<Question title="איזו גרסה של vue-i18n עובדת עם Vue 3?">
 
-רק אם גודל ה-bundle, משקל ה-SSR payload, טיפוסים הנוצרים אוטומטית או בדיקות מפתחות חסרים בזמן בנייה הם דרישות ממשיות. המאמר על [i18n מבוסס מהדר לעומת דקלרטיבי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md) מסביר מה מהדרים מעניקים והיכן הם עלולים לטעות.
+גרסה 9 ומעלה מיועדות ל-Vue 3, גרסה 8 היא ל-Vue 2. ב-Vue 3, השתמשו ב-Composition API ‏(`legacy: false`) וב-`useI18n()` בתוך `<script setup>`.
 
-- [i18n מבוסס מהדר לעומת דקלרטיבי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)
+</Question>
+
+<Question title="האם להשתמש ב-@nuxtjs/i18n או לחבר את vue-i18n ידנית ב-Nuxt?">
+
+השתמשו במודול, אלא אם הניתוב שלכם חריג או שיש לאפליקציה מעט דפים. חיבור ידני פירושו לבנות מחדש בעצמכם את נתיבי הלוקאל, ה-middleware, ה-`hreflang` וה-sitemap, והם מסובכים יותר ממה שהם נראים.
+
+</Question>
+
+<Question title="האם אתם צריכים ספרייה מבוססת קומפיילר?">
+
+רק אם גודל ה-bundle, ה-payload של ה-SSR, טיפוסים מג'ונרטים או בדיקת מפתחות חסרים בזמן ה-build הם דרישות אמיתיות. הפוסט [i18n מבוסס קומפיילר לעומת i18n הצהרתי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md) מסביר מה קומפיילרים נותנים לכם ואיפה הם יכולים לטעות.
+
+- [i18n מבוסס קומפיילר לעומת i18n הצהרתי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)
 
 </Question>
 
 <Question title="האם בחירת הספרייה משפיעה על SEO?">
 
-באופן עקיף. מה שזחלנים רואים תלוי בניתוב, ב-`hreflang`, בתגית `<html lang>` ובשאלה האם הטקסט נכלל ב-HTML שמרונדר בשרת. עיינו ב-[מדריך hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/hreflang_guide_multilingual_seo.md).
+בעקיפין. לסורקים חשובים הניתוב, ה-`hreflang`, ה-`<html lang>` והאם הטקסט נמצא ב-HTML שמרונדר בשרת. ראו את [מדריך ה-hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/hreflang_guide_multilingual_seo.md).
 
-- [מדריך hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/hreflang_guide_multilingual_seo.md)
+- [מדריך ה-hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/hreflang_guide_multilingual_seo.md)
 
 </Question>
 
 </FAQ>
 
-## קריאה נוספת
+## להמשך קריאה
 
-- [השוואת ביצועים ב-Vue: גודל bundle, דליפות וזמני החלפת שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
-- [vue-i18n לעומת Intlayer, תכונה אחר תכונה](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/vue-i18n_vs_intlayer.md)
-- [השוואת ביצועים: vue-i18n לעומת Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/vue-i18n_vs_intlayer.md)
+- [ה-benchmark של i18n ב-Vue: גודל bundle, זליגה וזמני החלפת לוקאל](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
+- [vue-i18n לעומת Intlayer, פיצ'ר אחר פיצ'ר](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/vue-i18n_vs_intlayer.md)
 - [האם vue-i18n מיושנת?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_vue-i18n_outdated.md)
-- [ההיסטוריה של בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
-- [i18n מבוסס מהדר לעומת דקלרטיבי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)
-- [i18n ברמת הרכיב לעומת מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)
+- [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+- [i18n מבוסס קומפיילר לעומת i18n הצהרתי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)
+- [i18n לפי קומפוננטה לעומת i18n מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)
 - [הגדרת i18n באפליקציית Vite + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+vue.md)
 - [אפליקציית Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nuxt.md)
 
-מדריכים מקבילים עבור
+אותו מדריך עבור
 
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_pick_react_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_pick_svelte_i18n_library.md)

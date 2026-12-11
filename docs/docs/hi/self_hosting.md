@@ -175,7 +175,7 @@ npx intlayer init infra --mode docker
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -187,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -235,7 +235,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -329,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` किसी भी S3-संगत प्रदाता के खिलाफ काम करते हैं।
@@ -386,7 +385,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker     | Named volume mounted at `/data`                            |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker     | Host port for the dashboard                                |
 | `INTLAYER_API_PORT`       | `3100`                    | docker     | Host port for the API                                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker     | Host port for the MinIO S3 API                             |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker     | Host port for the MinIO console                            |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose    | Where `docker-compose.yml` and `.env` are written          |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | both       | Git ref the compose file and env template are fetched from |
@@ -423,19 +421,18 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ये इमेज (ऑल-इन-वन) या compose फ़ाइल द्वारा सेट किए जाते हैं, और इन्हें केवल गैर-मानक टोपोलॉजी के लिए ओवरराइड करने की आवश्यकता होती है। `DOMAIN`, `APP_URL`, `BACKEND_URL` और `S3_PUBLIC_URL` इसके अपवाद हैं: env फ़ाइल में सेट होने पर, ये दोनों मोड में प्राथमिकता लेते हैं ([कस्टम डोमेन](#कस्टम-डोमेन) देखें)।
 
-| Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | Public URL of the dashboard                                                   |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | Public URL of the backend API                                                 |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Cookie domain                                                                 |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                         |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-to-server)                                                      |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | Public URL for browser asset loading                                          |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Bucket name                                                                   |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | MinIO access key                                                              |
+| Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
+| ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                         |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-to-server)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
 Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100` प्राप्त करती है: ब्राउज़र `localhost:3100` पर API तक पहुँचता है, लेकिन सर्वर-साइड रेंडरिंग Compose नेटवर्क के अंदर चलती है और इसलिए इसे सेवा नाम का उपयोग करना चाहिए।
 
@@ -449,7 +446,6 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **उन URL के साथ बनाई गई डैशबोर्ड इमेज।** Docker इसे सीधे रिपॉजिटरी से बनाता है, क्लोन की आवश्यकता नहीं:

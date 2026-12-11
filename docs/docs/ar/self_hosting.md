@@ -175,7 +175,7 @@ npx intlayer init infra --mode docker
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -187,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -235,7 +235,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -329,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 تعمل المتغيرات `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` بشكل مباشر مع أي مزود متوافق مع S3.
@@ -386,7 +385,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker    | وحدة تخزين مسماة (named volume) مثبتة عند `/data`         |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker    | منفذ المضيف للوحة التحكم                                  |
 | `INTLAYER_API_PORT`       | `3100`                    | docker    | منفذ المضيف لواجهة برمجة التطبيقات (API)                  |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker    | Host port for the MinIO S3 API                            |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker    | منفذ المضيف (Host port) لوحدة تحكم MinIO                  |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose   | Where `docker-compose.yml` and `.env` are written         |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | both      | مرجع Git الذي يتم جلب ملف compose وقالب البيئة منه        |
@@ -423,19 +421,18 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 يتم تعيين هذه المتغيرات بواسطة الصورة (الشاملة) أو بواسطة ملف compose، ولا تحتاج إلى تجاوز إلا في حالة بنية غير قياسية. تُستثنى من ذلك `DOMAIN` و `APP_URL` و `BACKEND_URL` و `S3_PUBLIC_URL`: عند تعيينها في ملف env، تكون لها الأولوية في كلا الوضعين (انظر [النطاق المخصص](#النطاق-المخصص)).
 
-| المتغير            | الكل في واحد (All-in-one)                           | Docker Compose                   | الوصف                                                                       |
-| ------------------ | --------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | منفذ استماع الواجهة الخلفية                                                 |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | Public URL of the dashboard                                                 |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | Public URL of the backend API                                               |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | نطاق ملفات تعريف الارتباط (Cookie domain)                                    |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Disables the cloud-only API endpoints (billing, subscriptions, marketplace) |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | سلسلة اتصال MongoDB، تعمل أي مجموعة `mongodb://` أو `mongodb+srv://`        |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                       |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-to-server)                                                    |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | Public URL for browser asset loading                                        |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Bucket name                                                                 |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | مفتاح الوصول لـ MinIO                                                       |
+| المتغير            | الكل في واحد (All-in-one)                           | Docker Compose            | الوصف                                                                       |
+| ------------------ | --------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | منفذ استماع الواجهة الخلفية                                                 |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                 |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                               |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | نطاق ملفات تعريف الارتباط (Cookie domain)                                    |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace) |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | سلسلة اتصال MongoDB، تعمل أي مجموعة `mongodb://` أو `mongodb+srv://`        |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                       |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-to-server)                                                    |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                 |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | مفتاح الوصول لـ MinIO                                                       |
 
 تتلقى خدمة `app` في Compose أيضًا `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: يصل المتصفح إلى واجهة برمجة التطبيقات على `localhost:3100`، ولكن العرض من جانب الخادم يتم داخل شبكة Compose ولذلك يجب استخدام اسم الخدمة.
 
@@ -449,7 +446,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **صورة للوحة التحكم مبنية بهذه العناوين.** يبنيها Docker مباشرة من المستودع، دون الحاجة إلى استنساخ:

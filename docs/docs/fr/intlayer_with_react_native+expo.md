@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "i18n Expo + React Native : guide complet de traduction"
 description: "Configurez Intlayer dans Expo et React Native : contenu typé par composant, détection de la locale de l'appareil, sélecteur de langue et bundling Metro."
@@ -21,9 +21,6 @@ history:
   - version: 9.0.0
     date: 2026-06-25
     changes: "Importer les providers et les hooks directement depuis react-native-intlayer ; react-intlayer n'est plus nécessaire en tant que dépendance directe"
-  - version: 8.9.0
-    date: 2026-05-04
-    changes: "Mettre à jour l'utilisation de l'API useIntlayer de Solid pour un accès direct aux propriétés"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Ajouter la commande init"
@@ -111,11 +108,6 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 - [CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
 
 </Accordion>
-<Accordion header="Taille du bundle">
-
-Au lieu de charger de lourds fichiers JSON dans vos pages, ne chargez que le contenu strictement nécessaire. Intlayer vous aide à **réduire la taille de votre bundle et de vos vues jusqu'à 50 %**.
-
-</Accordion>
 </AccordionGroup>
 
 <Steps>
@@ -195,16 +187,14 @@ Dans cette architecture, `react-native-intlayer` fournit le `IntlayerProvider` r
 
 ```bash
 .
-├── app
-│   ├── (tabs)
-│   │   ├── _layout.tsx
-│   │   ├── explore.tsx
+├── src
+│   ├── app
+│   │   ├── _layout.tsx               # Root layout with IntlayerProvider
 │   │   └── index.tsx
-│   ├── +not-found.tsx
-│   └── _layout.tsx                   # Root layout with IntlayerProvider
-├── components
-│   ├── LocaleSwitcher.content.ts
-│   └── LocaleSwitcher.tsx
+│   └── components
+│       ├── HomeScreen.content.ts
+│       ├── HomeScreen.tsx
+│       └── LocaleSwitcher.tsx
 ├── app.json
 ├── intlayer.config.ts
 ├── metro.config.js
@@ -247,7 +237,7 @@ Dans cette configuration, vous pouvez :
 </Step>
 <Step number={4} title="Ajouter le plugin Metro">
 
-Metro est un bundler pour React Native. C'est le bundler par défaut pour les projets React Native créés avec la commande `react-native init`. Pour utiliser Intlayer avec Metro, vous devez ajouter le plugin dans votre fichier `metro.config.js` :
+Metro est le bundler d'Expo et de React Native. Ajoutez le plugin Intlayer à votre `metro.config.js` :
 
 ```js fileName="metro.config.js"
 const { getDefaultConfig } = require("expo/metro-config");
@@ -260,8 +250,9 @@ module.exports = (async () => {
 })();
 ```
 
-> Note : `configMetroIntlayer` est une fonction asynchrone. Utilisez `configMetroIntlayerSync` à la place si vous souhaitez l'utiliser de manière synchrone, ou éviter une IIFE (Immediately Invoked Function Expression).
-> Note : `configMetroIntlayerSync` ne permet pas de construire les dictionnaires intlayer au démarrage du serveur
+> `configMetroIntlayer` renvoie une promesse, car il génère les dictionnaires au démarrage de Metro. `configMetroIntlayerSync` saute cette étape : ne l'utilisez que si vous lancez `npx intlayer build` avant Metro.
+
+> Metro ne régénère pas les dictionnaires quand un fichier `.content` change. Pendant le développement, gardez `npx intlayer watch` lancé dans un second terminal.
 
 </Step>
 <Step number={5} title="Ajouter le fournisseur Intlayer">
@@ -270,25 +261,25 @@ Pour garder synchronisée la langue de l'utilisateur dans toute votre applicatio
 
 > Importez toujours depuis `react-native-intlayer`. Son `IntlayerProvider` inclut des polyfills pour l'API web utilisée par Intlayer, et le package ré-exporte tous les hooks et utilitaires de `react-intlayer`.
 
-De plus, vous devez ajouter la fonction `intlayerPolyfill` à votre fichier `index.js` pour vous assurer qu'Intlayer puisse fonctionner correctement.
+La langue de l'appareil est lue avec `expo-localization` :
 
-```tsx fileName="app/_layout.tsx" codeFormat={["typescript", "esm"]}
-import { Stack } from "expo-router";
+```bash
+npx expo install expo-localization
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
 import { getLocales } from "expo-localization";
-import { IntlayerProvider } from "react-native-intlayer";
+import { Stack } from "expo-router";
 import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
 
 const getDeviceLocale = () => getLocales()[0]?.languageTag;
 
-const RootLayout: FC = () => {
-  return (
-    <IntlayerProvider defaultLocale={getDeviceLocale()}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </IntlayerProvider>
-  );
-};
+const RootLayout: FC = () => (
+  <IntlayerProvider defaultLocale={getDeviceLocale()}>
+    <Stack />
+  </IntlayerProvider>
+);
 
 export default RootLayout;
 ```
@@ -306,7 +297,6 @@ Créez des fichiers de **déclaration de contenu** n'importe où dans votre proj
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -322,15 +312,9 @@ Créez des fichiers de **déclaration de contenu** n'importe où dans votre proj
 >
 > Placez vos déclarations dans un répertoire en dehors de `app/` (par exemple `content/` ou `src/content/`). Intlayer découvre les fichiers `.content.*` n'importe où dans le projet et les dictionnaires sont référencés par leur `key`, donc aucune modification d'importation n'est nécessaire. En natif, ce n'est pas requis (le `blockList` de Metro les cache déjà), mais l'utilisation d'un répertoire autre que `app/` permet aux deux plateformes de fonctionner.
 
-Exemple (TypeScript avec des nœuds TSX pour React Native) :
+Exemple :
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
-
-/**
- * Dictionnaire de contenu pour notre domaine "app"
- */
+```typescript fileName="src/components/HomeScreen.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const homeScreenContent = {
@@ -347,10 +331,10 @@ const homeScreenContent = {
 export default homeScreenContent;
 ```
 
-```json fileName="src/app.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/HomeScreen.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "app",
+  "key": "home-screen",
   "content": {
     "title": {
       "nodeType": "translation",
@@ -375,48 +359,39 @@ Utilisez le hook `useIntlayer` dans les composants enfants pour obtenir du conte
 
 ### Exemple
 
-```tsx fileName="app/(tabs)/index.tsx" codeFormat={["typescript", "esm"]}
-import { Image, StyleSheet, Platform } from "react-native";
-import { useIntlayer } from "react-native-intlayer";
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+```tsx fileName="src/components/HomeScreen.tsx" codeFormat={["typescript", "esm"]}
 import { type FC } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useIntlayer } from "react-native-intlayer";
 
-const HomeScreen = (): FC => {
-  const { title, steps } = useIntlayer("home-screen");
+export const HomeScreen: FC = () => {
+  const { title } = useIntlayer("home-screen");
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">{title}</ThemedText>
-        <HelloWave />
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
+  container: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
   },
 });
-
-export default HomeScreen;
 ```
 
-> Lors de l'utilisation de `content.someKey` dans des props basées sur des chaînes (par exemple, le `title` d'un bouton ou les `children` d'un composant `Text`), **appelez `content.someKey.value`** pour obtenir la chaîne réelle.
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+export { HomeScreen as default } from "@/components/HomeScreen";
+```
+
+> `Text` affiche le contenu tel quel. Les props qui n'acceptent qu'une string, comme `placeholder`, `accessibilityLabel` ou le `title` d'un `Button`, ont besoin de `.value`, par exemple `accessibilityLabel={title.value}`.
 
 > Si votre application existe déjà, vous pouvez utiliser le [Compilateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md), ainsi que la [commande d'extraction](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/extract.md), pour transformer des milliers de composants en une seconde.
 
@@ -479,6 +454,55 @@ Cela déclenche un nouveau rendu de tous les composants qui utilisent le contenu
 
 - [documentation de `useLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/react-intlayer/useLocale.md)
 
+> Sur iOS et Android, `getLocaleName` renvoie le code de la locale (`fr`) tant que vous n'avez pas ajouté les polyfills de la section Débogage.
+
+### Conserver la locale après un redémarrage
+
+Sur iOS et Android, la locale choisie avec `setLocale` est gardée en mémoire et se perd au redémarrage de l'application. Pour la conserver, stockez-la, par exemple avec AsyncStorage, et repassez-la au provider :
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import { type FC, useEffect, useState } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const LOCALE_STORAGE_KEY = "locale";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  const [locale, setLocale] = useState<string>();
+
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((storedLocale) => {
+      if (storedLocale) setLocale(storedLocale);
+    });
+  }, []);
+
+  const saveLocale = (newLocale: string) => {
+    setLocale(newLocale);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
+  };
+
+  return (
+    <IntlayerProvider
+      locale={locale}
+      defaultLocale={getDeviceLocale()}
+      setLocale={saveLocale}
+    >
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
 </Step>
 
 </Steps>
@@ -512,7 +536,7 @@ Pour éviter de committer les fichiers générés automatiquement par Intlayer, 
 .intlayer
 ```
 
-### Extension VS Code
+## Extension VS Code
 
 Pour améliorer votre expérience de développement avec Intlayer, vous pouvez installer l'**extension officielle Intlayer pour VS Code**.
 
@@ -529,6 +553,34 @@ Pour plus de détails sur l'utilisation de l'extension, consultez la [documentat
 
 - [documentation de l'extension VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/vs_code_extension.md)
 
+## Débogage
+
+Checklist :
+
+- Utilisez les dernières versions de `intlayer` et `react-native-intlayer`.
+- Hermes, le moteur JavaScript de React Native, n'implémente ni `Intl.DisplayNames` ni `Intl.ListFormat`. Sans eux, `getLocaleName` renvoie le code de la locale (`fr` au lieu de `Français`). Installez les polyfills FormatJS :
+
+```bash
+npx expo install @formatjs/intl-getcanonicallocales @formatjs/intl-locale @formatjs/intl-displaynames @formatjs/intl-listformat
+```
+
+Puis importez-les en haut de `src/app/_layout.tsx`, avec les données de chaque locale déclarée :
+
+```ts fileName="src/app/_layout.tsx"
+import "@formatjs/intl-getcanonicallocales/polyfill";
+import "@formatjs/intl-locale/polyfill";
+import "@formatjs/intl-displaynames/polyfill";
+import "@formatjs/intl-displaynames/locale-data/en";
+import "@formatjs/intl-displaynames/locale-data/fr";
+import "@formatjs/intl-displaynames/locale-data/es";
+import "@formatjs/intl-listformat/polyfill";
+import "@formatjs/intl-listformat/locale-data/en";
+import "@formatjs/intl-listformat/locale-data/fr";
+import "@formatjs/intl-listformat/locale-data/es";
+```
+
+- Vérifiez votre configuration Metro (resolver aliases, asset plugins, chemins `tsconfig`) si les modules ne se résolvent pas.
+
 ## Aller plus loin
 
 - [Éditeur Visuel Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
@@ -536,32 +588,6 @@ Pour plus de détails sur l'utilisation de l'extension, consultez la [documentat
 - [CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)
 
 Profitez de la création de vos applications **React Native** avec une i18n pleinement optimisée grâce à **Intlayer** !
-
-### Débogage
-
-React Native peut être moins stable que React Web, donc faites particulièrement attention à l'alignement des versions.
-
-Intlayer cible principalement l'API Web Intl ; sur React Native, vous devez inclure les polyfills appropriés.
-
-Checklist :
-
-- Utilisez les dernières versions de `intlayer` et `react-native-intlayer`.
-- Activez le polyfill Intlayer.
-- Si vous utilisez `getLocaleName` ou d'autres utilitaires basés sur l'API Intl, importez ces polyfills tôt (par exemple dans `index.js` ou `App.tsx`) :
-
-```ts
-import "intl";
-import "@formatjs/intl-getcanonicallocales/polyfill";
-import "@formatjs/intl-locale/polyfill";
-import "@formatjs/intl-pluralrules/polyfill";
-import "@formatjs/intl-displaynames/polyfill";
-import "@formatjs/intl-listformat/polyfill";
-import "@formatjs/intl-numberformat/polyfill";
-import "@formatjs/intl-relativetimeformat/polyfill";
-import "@formatjs/intl-datetimeformat/polyfill";
-```
-
-- Vérifiez votre configuration Metro (resolver aliases, asset plugins, chemins `tsconfig`) si les modules ne se résolvent pas.
 
 ## Questions fréquentes
 
@@ -571,16 +597,16 @@ import "@formatjs/intl-datetimeformat/polyfill";
 
 - **`i18n-js`** associé à `expo-localization` : l'association historique, un simple objet de messages sans typage.
 - **`react-i18next`** : le standard de l'écosystème React, avec des espaces de noms JSON chargés à l'exécution.
-- **`Intlayer`** : contenu déclaré à côté de chaque composant et compilé par le plugin Metro au moment du build, entièrement typé, avec traduction par IA, un éditeur visuel et un CMS.
+- **`Intlayer`** : la solution la plus avancée. Le contenu est déclaré n'importe où dans votre codebase ([à côté de chaque composant ou centralisé](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/per-component_vs_centralized_i18n.md)) et compilé par le plugin Metro au moment du build, entièrement typé, avec traduction par IA, un éditeur visuel et un CMS.
 
-Sur mobile, l'argument de la taille est plus fort que sur le web, car tout est inclus dans le bundle de l'application plutôt que récupéré par page. Compiler le contenu par composant garde les langues inutilisées et les clés inutilisées hors du bundle. Voir [pourquoi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/interest_of_intlayer.md).
+Sur mobile, tout le contenu est embarqué dans le binaire de l'application. Déclaré à côté de son composant, le contenu disparaît avec la fonctionnalité quand vous la supprimez, et les clés typées détectent une clé erronée à la compilation. Voir [pourquoi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/interest_of_intlayer.md).
 
 - [pourquoi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/interest_of_intlayer.md)
 
 </Question>
 <Question title="Quel poids l'i18n ajoute-t-elle à la taille du bundle de mon application ?">
 
-Bien moins qu'un catalogue d'exécution, ce qui compte plus sur mobile que sur le web car tout est inclus dans le bundle de l'application plutôt que récupéré par page. Le plugin Metro résout les appels `useIntlayer` vers les entrées exactes qu'un composant utilise, si bien que les clés inutilisées et les langues inutilisées n'atteignent jamais le binaire. Mesuré face aux alternatives habituelles, Intlayer réduit la taille du bundle jusqu'à 50 %. Voir l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md).
+Votre contenu est embarqué dans le binaire de l'application, comme avec tout catalogue : chaque dictionnaire, dans chaque locale déclarée dans `intlayer.config.ts`. L'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) qui retire les clés et les locales inutilisées sur le web ne s'applique pas encore avec Metro, donc déclarez uniquement les locales que vous livrez.
 
 - [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md)
 
@@ -627,12 +653,12 @@ Cinq éléments, tous optionnels :
 </Question>
 <Question title="Intlayer fonctionne-t-il avec Expo et le bundler Metro ?">
 
-Oui. L'étape 4 ajoute le plugin Metro, qui compile vos fichiers `.content.ts` et régénère les types à l'enregistrement, si bien que Fast Refresh prend en compte les modifications de contenu comme n'importe quel autre changement de source. Il fonctionne à la fois dans Expo Go et dans les builds de développement.
+Oui. L'étape 4 ajoute le plugin Metro, qui génère vos dictionnaires au démarrage de Metro. Metro ne les régénère pas quand un fichier `.content` change, donc gardez `npx intlayer watch` lancé pendant le développement. Il fonctionne à la fois dans Expo Go et dans les builds de développement.
 
 </Question>
 <Question title="Comment détecter la langue de l'appareil ?">
 
-Lisez-la depuis `expo-localization` et transmettez-la au provider Intlayer comme locale initiale, puis persistez le choix explicite de l'utilisateur. Intlayer se replie sur votre locale par défaut lorsque la langue de l'appareil ne fait pas partie des locales déclarées, si bien que l'application n'affiche jamais une chaîne vide.
+Lisez-la depuis `expo-localization` et transmettez-la à `IntlayerProvider` comme `defaultLocale`, comme à l'étape 5. Un tag comme `en-US` est résolu en `en`, et une langue que vous ne déclarez pas se replie sur votre locale par défaut. L'étape 8 montre comment conserver le choix de l'utilisateur après un redémarrage.
 
 </Question>
 <Question title="Comment changer la langue de l'application à l'exécution ?">

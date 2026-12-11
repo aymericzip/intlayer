@@ -1,16 +1,18 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 9
-title: "i18n cho Next.js 16 với next-intl: hướng dẫn cài đặt App Router"
-description: "Thiết lập next-intl từng bước trong ứng dụng Next.js 16 App Router: định tuyến theo locale, tải thông điệp theo từng trang, component phía server và client, và metadata SEO."
+title: "next-intl trên Next.js 16: hướng dẫn cài đặt App Router"
+description: "Cài đặt next-intl trong Next.js 16 từng bước: getRequestConfig, định tuyến locale với proxy.ts, NextIntlClientProvider, useTranslations vs getTranslations, SEO."
 keywords:
   - next-intl
-  - Internationalization
-  - Blog
-  - Next.js
-  - JavaScript
-  - React
+  - next-intl Next.js 16
+  - next-intl proxy.ts
+  - NextIntlClientProvider
+  - useTranslations
+  - getTranslations
+  - Next.js i18n
+  - quốc tế hóa
 slugs:
   - blog
   - nextjs-internationalization-using-next-intl
@@ -18,142 +20,46 @@ applicationTemplate: https://github.com/aymericzip/next-intl-template
 history:
   - version: 7.0.0
     date: 2025-11-01
-    changes: Phiên bản đầu tiên
+    changes: Initial version
 author: aymericzip
 ---
 
-# Cách quốc tế hóa ứng dụng Next.js của bạn bằng next-intl vào năm 2026
+# Cách cài đặt next-intl trong Next.js 16 (App Router)
+
+`next-intl` là một thư viện i18n được xây dựng cho Next.js App Router. Nó xử lý định tuyến theo locale, ICU message và bản dịch trong cả Server Component lẫn Client Component.
+
+Hướng dẫn này cài đặt nó trong một ứng dụng Next.js 16 với code của [template next-intl](https://github.com/aymericzip/next-intl-template) (Next.js 16, next-intl 4). Vẫn đang chọn thư viện? Hãy đọc [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md) trước.
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
 
 ## Mục lục
 
 <TOC/>
 
-## next-intl là gì?
+## Bắt đầu nhanh
 
-**next-intl** là một thư viện quốc tế hóa (i18n) phổ biến được thiết kế đặc biệt cho Next.js App Router. Nó cung cấp một cách liền mạch để xây dựng các ứng dụng Next.js đa ngôn ngữ với hỗ trợ TypeScript xuất sắc và các tối ưu hóa tích hợp sẵn.
+1. Cài đặt package `next-intl` từ npm.
+2. Tạo `src/i18n.ts` chứa các locale, request config (`getRequestConfig`) và các helper định tuyến.
+3. Đăng ký file đó trong `next.config.ts` bằng `createNextIntlPlugin("./src/i18n.ts")`.
+4. Export middleware của next-intl từ `src/proxy.ts`. Next.js 16 thay `middleware.ts` bằng `proxy.ts`.
+5. Chuyển các route vào `app/[locale]`, gọi `setRequestLocale` trong layout và bọc các Client Component trong `NextIntlClientProvider`.
 
-> Nếu bạn muốn, bạn cũng có thể tham khảo [hướng dẫn next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_using_next-i18next.md), hoặc sử dụng trực tiếp [Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md).
-
-- [hướng dẫn next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_using_next-i18next.md)
-- [Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md)
-
-> Xem so sánh tại [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md).
-
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
-
-> Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
-
-- [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
-
-## Benchmark nói gì về next-intl trên Next.js
-
-Trước khi triển khai bản dịch, việc hiểu hồ sơ hiệu năng của `next-intl` là rất quan trọng. [Benchmark i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md) đánh giá cùng một ứng dụng Next.js 10 trang, 10 locale trên nhiều cấu hình và thư viện khác nhau để đo kích thước bundle thực tế, mức rò rỉ chuỗi và chi phí hydration.
-
-- [Benchmark i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
-
-<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
-
-<ClickToOpenIframe
-  src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
-  width="100%"
-  height="600px"
-  style="border:none;"
-/>
-
-Số liệu chính của `next-intl` trên Next.js (gzip):
-
-| Cấu hình                          | Kích thước thư viện | JS trung bình mỗi trang | Rò rỉ locale khác | Rò rỉ trang khác |
-| :-------------------------------- | ------------------: | ----------------------: | ----------------: | ---------------: |
-| Cơ sở (không i18n)                |                   - |                141.0 KB |              0.0% |             0.0% |
-| `next-intl`                       |             14.7 KB |                153.6 KB |              4.2% |            89.8% |
-| `@intlayer/next-intl` (compat)    |              8.0 KB |                148.7 KB |              0.0% |             0.0% |
-| `next-intlayer` (Intlayer native) |              5.5 KB |                141.3 KB |              0.0% |             0.0% |
-
-Điều cần ghi nhớ:
-
-- **Tránh các catalog message toàn cục:** Trong các cấu hình tiêu chuẩn nơi mọi message được tải trong root layout, ~89.8% nội dung đã dịch gửi tới trình duyệt thuộc về các trang khác. Dùng `pick(messages, ['namespace'])` cho mỗi route sẽ loại bỏ rò rỉ này, nhưng cần bảo trì thủ công.
-- **Trọng lượng runtime:** Runtime của `next-intl` thêm ~14.7 KB gzip vào mỗi trang. Với các ứng dụng `next-intl` hiện có, compat adapter [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md) giữ nguyên các hook (`useTranslations`, `useFormatter`, v.v.) đồng thời giảm kích thước runtime xuống ~8.0 KB với 0% rò rỉ. [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/exports.md) native còn giảm tiếp xuống 5.5 KB.
-
-> Xem toàn bộ dữ liệu: [báo cáo benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md), và [repository benchmark](https://github.com/intlayer-org/benchmark-i18n).
-
-- [báo cáo benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
-
-## So sánh tính năng trên Next.js
-
-So sánh `next-intl` với `next-i18next` và Intlayer về các tính năng mà một dự án Next.js App Router thường cần:
-
-| Tính năng                                | `next-intlayer` (Intlayer)                                  | `next-intl`                                                     | `next-i18next`                                   |
-| ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
-| **Bản dịch gần component**               | ✅ Nội dung đặt cùng từng component                         | ❌ JSON tập trung                                               | ❌ JSON tập trung                                |
-| **Tích hợp TypeScript**                  | ✅ Kiểu nghiêm ngặt được tự động sinh                       | ✅ Tốt, qua augmentation `AppConfig`                            | ⚠️ Cơ bản                                        |
-| **Phát hiện bản dịch thiếu**             | ✅ Lỗi TypeScript và cảnh báo khi build                     | ⚠️ Fallback khi runtime                                         | ⚠️ Fallback khi runtime                          |
-| **Nội dung phong phú (JSX, Markdown)**   | ✅ Hỗ trợ trực tiếp                                         | ⚠️ Tag qua `t.rich`, không có Markdown                          | ⚠️ Tag qua `<Trans>`                             |
-| **Dịch bằng AI**                         | ✅ Provider và API key của riêng bạn, kèm ngữ cảnh ứng dụng | ❌ Không                                                        | ❌ Không                                         |
-| **Trình chỉnh sửa trực quan / CMS**      | ✅ Trình chỉnh sửa trực quan cục bộ + CMS tùy chọn          | ❌ Qua nền tảng bên ngoài                                       | ❌ Qua nền tảng bên ngoài                        |
-| **Routing bản địa hóa**                  | ✅ Tích hợp sẵn (Next.js và Vite)                           | ✅ Segment `[locale]` tích hợp sẵn                              | ✅ Tích hợp sẵn                                  |
-| **Số nhiều**                             | ✅ Dựa trên enumeration                                     | ✅ ICU                                                          | ✅ Dựa trên hậu tố (`_one`, `_other`)            |
-| **Định dạng (ngày, số, tiền tệ)**        | ✅ Formatter dựa trên `Intl`                                | ✅ `useFormatter`                                               | ✅ Dựa trên `Intl`                               |
-| **Định dạng nội dung**                   | ✅ `.ts`, `.tsx`, `.js`, `.json`, `.md`, `.yaml`            | ✅ `.json`, `.js`, `.ts`                                        | ⚠️ `.json`                                       |
-| **ICU MessageFormat**                    | ✅ Qua `format: "icu"`                                      | ✅ Native                                                       | ⚠️ Qua `i18next-icu`                             |
-| **Helper SEO (hreflang, sitemap)**       | ✅ Helper cho metadata, sitemap và robots.txt               | ✅ Tốt                                                          | ✅ Tốt                                           |
-| **Server Components**                    | ✅ Truy cập trực tiếp trong mọi Server Component            | ⚠️ Truyền `t` hoặc `await getTranslations()` cho từng component | ⚠️ Truyền `t` xuống cây component                |
-| **Tree-shaking theo component**          | ✅ Tại thời điểm build (Babel / SWC)                        | ⚠️ Thủ công, với `pick()` cho mỗi route                         | ⚠️ Thủ công, với namespace cho mỗi route         |
-| **Lazy loading**                         | ✅ Theo locale và theo dictionary                           | ✅ Theo locale, namespace quản lý thủ công                      | ✅ Theo locale, namespace quản lý thủ công       |
-| **Kích thước runtime (gzip, benchmark)** | 4.9 KB                                                      | 14.7 KB                                                         | 19.7 KB                                          |
-| **Bản dịch thiếu trong CI**              | ✅ `npx intlayer test`                                      | ⚠️ Không tích hợp sẵn                                           | ⚠️ Không tích hợp sẵn, `saveMissing` khi runtime |
-| **Hệ sinh thái / cộng đồng**             | ⚠️ Nhỏ hơn, phát triển nhanh                                | ✅ Lớn                                                          | ✅ Rất lớn                                       |
-
-> Kích thước runtime lấy từ [benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md). Để xem phân tích chi tiết, hãy đọc [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md).
-
-- [benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
-
-## Các thực hành bạn nên tuân theo
-
-Trước khi chúng ta đi vào phần triển khai, đây là một số thực hành bạn nên tuân theo:
-
-- **Đặt thuộc tính `lang` và `dir` cho HTML**  
-  Trong layout của bạn, tính toán `dir` bằng cách sử dụng `getLocaleDirection(locale)` và đặt `<html lang={locale} dir={dir}>` để đảm bảo khả năng truy cập và SEO đúng cách.
-- **Phân tách thông điệp theo namespace**  
-  Tổ chức các file JSON theo từng locale và namespace (ví dụ: `common.json`, `about.json`) để chỉ tải những gì bạn cần.
-- **Giảm thiểu payload cho client**  
-  Trên các trang, chỉ gửi các namespace cần thiết tới `NextIntlClientProvider` (ví dụ: `pick(messages, ['common', 'about'])`).
-- **Ưu tiên các trang tĩnh**  
-  Sử dụng trang tĩnh càng nhiều càng tốt để cải thiện hiệu suất và SEO.
-- **I18n trong các component phía server**  
-  Các server components, như các trang hoặc tất cả các components không được đánh dấu là `client` là các thành phần tĩnh và có thể được pre-render tại thời điểm build. Vì vậy, chúng ta sẽ phải truyền các hàm dịch sang chúng dưới dạng props.
-- **Thiết lập các kiểu TypeScript**  
-  Cho các locales của bạn để đảm bảo an toàn kiểu trong toàn bộ ứng dụng.
-- **Proxy cho việc chuyển hướng**  
-  Sử dụng proxy để xử lý phát hiện locale và routing, đồng thời chuyển hướng người dùng đến URL có tiền tố locale phù hợp.
-- **Quốc tế hóa metadata, sitemap, robots.txt của bạn**  
-  Quốc tế hóa metadata, sitemap, robots.txt bằng cách sử dụng hàm `generateMetadata` do Next.js cung cấp để đảm bảo các công cụ tìm kiếm có thể khám phá tốt hơn ở tất cả các locales.
-- **Địa phương hóa các liên kết**  
-  Localize Links sử dụng component `Link` để chuyển hướng người dùng đến URL có tiền tố locale phù hợp. Điều này rất quan trọng để đảm bảo các trang của bạn được khám phá trong tất cả các locales.
-- **Tự động hóa kiểm thử và dịch thuật**  
-  Tự động hóa kiểm thử và dịch thuật giúp tiết kiệm thời gian duy trì ứng dụng đa ngôn ngữ của bạn.
-
-> Xem tài liệu của chúng tôi liệt kê tất cả những gì bạn cần biết về quốc tế hóa và SEO: [Internationalization (i18n) with next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/internationalization_and_SEO.md).
-
-- [Internationalization (i18n) with next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/internationalization_and_SEO.md)
-
-## Hướng Dẫn Từng Bước Để Thiết Lập next-intl Trong Ứng Dụng Next.js
+## Cài đặt từng bước
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - Cách quốc tế hóa ứng dụng của bạn sử dụng Intlayer"
+  title="Demo CodeSandbox - Cách quốc tế hóa ứng dụng của bạn bằng Intlayer"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
   loading="lazy"
 />
 
-> Xem [Application Template](https://github.com/aymericzip/next-intl-template) trên GitHub.
-
-Dưới đây là cấu trúc dự án mà chúng ta sẽ tạo:
+Cấu trúc dự án:
 
 ```bash
 .
 ├── global.ts
+├── next.config.ts
 ├── locales
 │   ├── en
 │   │  ├── common.json
@@ -164,13 +70,13 @@ Dưới đây là cấu trúc dự án mà chúng ta sẽ tạo:
 │   └── es
 │      ├── common.json
 │      └── about.json
-└── src # Src là tùy chọn
+└── src
+    ├── i18n.ts
     ├── proxy.ts
     ├── app
-    │   ├── i18n.ts
     │   └── [locale]
     │       ├── layout.tsx
-    │       ├── (home) # / (Nhóm Route để không làm lộn xộn tất cả các trang với tài nguyên home)
+    │       ├── (home) # / (Route Group, tách tài nguyên của trang chủ khỏi các trang khác)
     │       │   ├── layout.tsx
     │       │   └── page.tsx
     │       └── about # /about
@@ -182,9 +88,7 @@ Dưới đây là cấu trúc dự án mà chúng ta sẽ tạo:
 ```
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
-
-Cài đặt các gói cần thiết sử dụng npm:
+<Step number={1} title="Cài đặt next-intl">
 
 ```bash packageManager="npm"
 npm install next-intl
@@ -198,51 +102,41 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
-- **next-intl**: Thư viện quốc tế hóa cốt lõi cho Next.js App Router cung cấp các hook, hàm server và provider client để quản lý bản dịch.
-
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={2} title="Tạo request config với getRequestConfig">
 
-Tạo một tệp cấu hình định nghĩa các ngôn ngữ được hỗ trợ và thiết lập cấu hình yêu cầu của next-intl. Tệp này đóng vai trò là nguồn duy nhất cho thiết lập i18n của bạn và đảm bảo an toàn kiểu trong toàn bộ ứng dụng của bạn.
-
-Việc tập trung cấu hình ngôn ngữ giúp tránh sự không nhất quán và làm cho việc thêm hoặc loại bỏ ngôn ngữ trong tương lai trở nên dễ dàng hơn. Hàm `getRequestConfig` chạy trên mỗi yêu cầu và chỉ tải các bản dịch cần thiết cho từng trang, cho phép phân tách mã và giảm kích thước gói.
+`src/i18n.ts` chứa các locale, hàm tải message và các helper định tuyến. Default export của nó là request config: next-intl gọi hàm này ở mỗi request để lấy locale và các message mà Server Component có thể đọc.
 
 ```tsx fileName="src/i18n.ts"
 import { notFound } from "next/navigation";
 import createMiddleware from "next-intl/middleware";
 import { createNavigation } from "next-intl/navigation";
 
-// Định nghĩa các ngôn ngữ được hỗ trợ với an toàn kiểu
 export const locales = ["en", "fr", "es"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
 export function isRTL(locale: Locale | (string & {})) {
-  // Kiểm tra xem ngôn ngữ có phải là ngôn ngữ viết từ phải sang trái không
   return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
 }
 
-// Tải các thông điệp một cách động theo từng ngôn ngữ để hỗ trợ phân tách mã
-// Promise.all tải các namespace song song để cải thiện hiệu suất
+// Các file JSON của mỗi locale trở thành một chunk riêng
 async function loadMessages(locale: Locale) {
-  // Chỉ tải các namespace mà layout/các trang của bạn cần
   const [common, home, about] = await Promise.all([
     import(`../locales/${locale}/common.json`).then((m) => m.default),
     import(`../locales/${locale}/home.json`).then((m) => m.default),
     import(`../locales/${locale}/about.json`).then((m) => m.default),
-    // ... Các tệp JSON trong tương lai nên được thêm vào đây
   ]);
 
   return { common, home, about } as const;
 }
 
-// Trợ giúp để tạo URL có địa phương hóa (ví dụ: /about so với /fr/about)
+// Tạo URL đã bản địa hóa: /about cho locale mặc định, /fr/about cho các locale khác
 export function localizedPath(locale: string, path: string) {
   return locale === defaultLocale ? path : `/${locale}${path}`;
 }
 
-// getRequestConfig chạy trên mỗi yêu cầu và cung cấp các thông điệp cho các thành phần server
-// Đây là nơi next-intl tích hợp với server-side rendering của Next.js
+// Request config: chạy ở mỗi request
 export default async function getRequestConfig({
   requestLocale,
 }: {
@@ -270,117 +164,94 @@ export function getCookie(locale: Locale) {
 const routingOptions = {
   locales,
   defaultLocale,
-  localePrefix: "as-needed", // Thay đổi route /en/... thành /...
-  // Tùy chọn: các đường dẫn có địa phương hóa
+  localePrefix: "as-needed", // /about thay vì /en/about
+  // Tùy chọn: pathname đã bản địa hóa
   // pathnames: {
   //   '/': '/',
   //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  //   '/blog/[slug]': '/blog/[slug]'
   // }
-  //  localeDetection: true, // ngăn chặn chuyển hướng "/" -> "/en" dựa trên cookie
 } as const;
 
+// Link, redirect, usePathname và useRouter có nhận biết locale
 export const { Link, redirect, usePathname, useRouter, getPathname } =
   createNavigation(routingOptions);
 
 export const proxy = createMiddleware(routingOptions);
 ```
 
+> Các phiên bản next-intl hiện tại đánh dấu `requestLocale` và `setRequestLocale` là deprecated, thay bằng `next/root-params` của Next.js. Cả hai vẫn hoạt động, và template vẫn dùng chúng.
+
 </Step>
-<Step number={3} title="Định nghĩa các route địa phương động">
+<Step number={3} title="Đăng ký plugin trong next.config.ts">
 
-Thiết lập định tuyến động cho các locale bằng cách tạo thư mục `[locale]` trong thư mục app của bạn. Điều này cho phép Next.js xử lý định tuyến dựa trên locale, trong đó mỗi locale trở thành một phân đoạn URL (ví dụ: `/en/about`, `/fr/about`).
+Plugin cho next-intl biết request config nằm ở đâu. Nếu không truyền đường dẫn, nó sẽ tìm `i18n/request.ts` hoặc `src/i18n/request.ts`.
 
-Sử dụng các route động cho phép Next.js tạo các trang tĩnh cho tất cả các locale trong thời gian build, cải thiện hiệu suất và SEO. Thành phần layout thiết lập các thuộc tính HTML `lang` và `dir` dựa trên locale, điều này rất quan trọng cho khả năng truy cập và hiểu biết của công cụ tìm kiếm.
+```ts fileName="next.config.ts"
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
+
+const nextConfig: NextConfig = {};
+
+export default withNextIntl(nextConfig);
+```
+
+</Step>
+<Step number={4} title="Định tuyến locale với proxy.ts (createMiddleware)">
+
+Next.js 16 đánh dấu `middleware.ts` là deprecated và thay bằng `proxy.ts`. File này phải export một hàm tên `proxy` hoặc một default function. `proxy` được export từ `src/i18n.ts` đến từ `createMiddleware`. Nó lấy locale từ tiền tố URL, sau đó từ cookie `NEXT_LOCALE`, rồi header `Accept-Language`, cuối cùng là locale mặc định, và định tuyến request đến locale đó. Trên Next.js 15, hãy đặt cùng đoạn code này trong `middleware.ts`.
+
+```ts fileName="src/proxy.ts"
+import { proxy } from "@/i18n";
+
+export default proxy;
+
+export const config = {
+  // Bỏ qua các route API, phần nội bộ của Next.js và các file có phần mở rộng
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
+};
+```
+
+</Step>
+<Step number={5} title="Thêm layout [locale]">
+
+Mọi route đều nằm trong `app/[locale]`, nên mỗi locale có một segment URL riêng (`/about`, `/fr/about`). Layout đặt `lang` và `dir` trên `<html>` và pre-render mọi locale.
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { locales } from "@/i18n";
-import { getLocaleDirection, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
+import { isRTL, locales } from "@/i18n";
 
-// Tạo trước các trang tĩnh cho tất cả các locale trong thời gian build (SSG)
-// Điều này cải thiện hiệu suất và SEO
+// Pre-render mọi locale lúc build
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
   params,
 }: {
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  // Trong Next.js App Router, params là một Promise (có thể await)
-  // Điều này cho phép các phân đoạn route động được giải quyết bất đồng bộ
   const { locale } = await params;
 
-  // Quan trọng: setRequestLocale thông báo cho next-intl biết locale nào sẽ được sử dụng cho yêu cầu này
-  // Nếu không có điều này, getTranslations() sẽ không biết locale nào để sử dụng trong các component server
+  // Cho getTranslations() biết locale nào được dùng khi render tĩnh
   setRequestLocale(locale);
 
-  // Lấy hướng văn bản (LTR/RTL) để render HTML đúng cách
-  const dir = getLocaleDirection(locale);
-
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
       <body>{children}</body>
     </html>
   );
 }
 ```
 
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
-
-export default async function AboutPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // Các thông điệp được tải phía server. Chỉ đẩy những gì cần thiết cho client.
-  // Điều này giảm thiểu kích thước gói JavaScript gửi đến trình duyệt
-  const messages = await getMessages();
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  // Dịch/định dạng chỉ chạy phía server
-  // Những cái này chạy trên server và có thể được truyền dưới dạng props cho các component
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
-  return (
-    // NextIntlClientProvider làm cho các bản dịch có sẵn cho các component phía client
-    // Chỉ truyền những namespace mà các component client của bạn thực sự sử dụng
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
-    </NextIntlClientProvider>
-  );
-}
-```
-
 </Step>
-<Step number={4} title="Tạo Các Tệp Dịch Thuật Của Bạn">
+<Step number={6} title="Tạo các file dịch">
 
-Tạo các tệp JSON cho từng locale và namespace. Cấu trúc này cho phép bạn tổ chức các bản dịch một cách hợp lý và chỉ tải những gì bạn cần cho mỗi trang.
-
-Việc tổ chức bản dịch theo namespace (ví dụ: `common.json`, `about.json`) giúp tách mã và giảm kích thước gói. Bạn chỉ tải các bản dịch cần thiết cho mỗi trang, cải thiện hiệu suất.
+Mỗi locale và mỗi namespace có một file JSON riêng, để mỗi trang chỉ tải những gì nó dùng.
 
 <Tabs group="locale">
  <Tab value='en' label='Tiếng Anh'>
@@ -437,76 +308,79 @@ Việc tổ chức bản dịch theo namespace (ví dụ: `common.json`, `about.
 </Tabs>
 
 </Step>
-<Step number={5} title="Sử Dụng Bản Dịch Trong Các Trang Của Bạn">
+<Step number={7} title="Chỉ gửi các message cần thiết với NextIntlClientProvider">
 
-Tạo một component trang tải bản dịch trên server và truyền chúng cho cả component server và client. Điều này đảm bảo bản dịch được tải trước khi render và ngăn chặn hiện tượng nhấp nháy nội dung.
+Client Component đọc message từ `NextIntlClientProvider`. Khi provider được render từ một Server Component và bạn bỏ qua `messages`, nó sẽ lấy message từ request config, nghĩa là mọi namespace đều được gửi xuống trình duyệt. Thay vào đó, hãy truyền một tập con bằng `pick`. Server Component không cần provider.
 
-Việc tải bản dịch phía server cải thiện SEO và ngăn chặn FOUC (Flash of Untranslated Content). Bằng cách sử dụng `pick` để chỉ gửi các namespace cần thiết cho client provider, chúng ta giảm thiểu kích thước bundle JavaScript gửi đến trình duyệt.
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
+```tsx fileName="src/app/[locale]/about/layout.tsx"
 import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 
-export default async function AboutPage({
+export default async function AboutLayout({
+  children,
   params,
 }: {
+  children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-
-  // Các thông điệp được tải phía server. Chỉ gửi những gì cần thiết cho client.
-  // Điều này giúp giảm kích thước gói JavaScript gửi đến trình duyệt
   const messages = await getMessages();
+
+  // Chỉ các namespace mà Client Component của route này sử dụng
   const clientMessages = pick(messages, ["common", "about"]);
 
-  // Dịch/định dạng chỉ chạy phía server
-  // Những phần này chạy trên server và có thể được truyền dưới dạng props cho các component
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
   return (
-    // NextIntlClientProvider làm cho các bản dịch có sẵn cho các component phía client
-    // Chỉ truyền các namespace mà các component client của bạn thực sự sử dụng
     <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
+      {children}
     </NextIntlClientProvider>
   );
 }
 ```
 
 </Step>
-<Step number={6} title="Sử dụng bản dịch trong các component phía client">
+<Step number={8} title="useTranslations vs getTranslations">
 
-Các component phía client có thể sử dụng các hook `useTranslations` và `useFormatter` để truy cập các bản dịch và các hàm định dạng. Các hook này đọc dữ liệu từ ngữ cảnh `NextIntlClientProvider`.
+Hai API này trả về cùng một hàm `t`. Hãy dùng API phù hợp với component:
 
-Các component phía client cần các hook của React để truy cập bản dịch. Các hook `useTranslations` và `useFormatter` tích hợp liền mạch với next-intl và cung cấp các cập nhật phản ứng khi locale thay đổi.
+- `getTranslations` (từ `next-intl/server`) là async. Dùng nó trong các Server Component async như page và layout, trong `generateMetadata` và trong Server Action.
+- `useTranslations` (từ `next-intl`) là một hook. Dùng nó trong Client Component nằm bên trong `NextIntlClientProvider`, và trong các Server Component không async.
 
-> Đừng quên thêm các namespace cần thiết vào các thông điệp client của trang (chỉ bao gồm các namespace mà các component phía client thực sự cần).
+`getFormatter` và `useFormatter` cũng chia theo cách tương tự.
+
+```tsx fileName="src/app/[locale]/about/page.tsx"
+import { getFormatter, getTranslations } from "next-intl/server";
+import ClientComponent from "@/components/ClientComponent";
+import ServerComponent from "@/components/ServerComponent";
+
+export default async function AboutPage() {
+  const tAbout = await getTranslations("about");
+  const tCounter = await getTranslations("about.counter");
+  const format = await getFormatter();
+
+  return (
+    <main>
+      <h1>{tAbout("title")}</h1>
+      <ClientComponent />
+      <ServerComponent
+        formattedCount={format.number(0)}
+        label={tCounter("label")}
+        increment={tCounter("increment")}
+      />
+    </main>
+  );
+}
+```
 
 ```tsx fileName="src/components/ClientComponent.tsx"
 "use client";
 
-import React, { useState } from "react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 
 const ClientComponent = () => {
-  // Phạm vi trực tiếp tới đối tượng lồng nhau
-  // useTranslations/useFormatter là các hook đọc từ ngữ cảnh NextIntlClientProvider
-  // Chúng chỉ hoạt động nếu component được bao bọc trong NextIntlClientProvider
+  // Đọc từ NextIntlClientProvider, giới hạn trong một key lồng nhau
   const t = useTranslations("about.counter");
   const format = useFormatter();
   const [count, setCount] = useState(0);
@@ -514,28 +388,18 @@ const ClientComponent = () => {
   return (
     <div>
       <p>{format.number(count)}</p>
-      <button
-        aria-label={t("label")}
-        onClick={() => setCount((count) => count + 1)}
-      >
+      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
         {t("increment")}
       </button>
     </div>
   );
 };
+
+export default ClientComponent;
 ```
 
-</Step>
-<Step number={7} title="Sử dụng Bản dịch trong các Server Components">
-
-Các server component không thể sử dụng React hooks, vì vậy chúng nhận các bản dịch và hàm định dạng thông qua props từ các component cha. Cách tiếp cận này giữ cho các server component đồng bộ và cho phép chúng được lồng bên trong các client component.
-
-Các component server có thể được lồng bên trong các ranh giới client cần phải đồng bộ. Bằng cách truyền các chuỗi đã dịch và các giá trị đã định dạng dưới dạng props, chúng ta tránh các thao tác bất đồng bộ và đảm bảo việc render đúng cách. Tính toán trước các bản dịch và định dạng trong component trang cha.
-
 ```tsx fileName="src/components/ServerComponent.tsx"
-// Các component server được lồng bên trong các component client phải đồng bộ
-// React không thể tuần tự hóa các hàm async qua ranh giới server/client
-// Giải pháp: tính toán trước các bản dịch/định dạng trong component cha và truyền dưới dạng props
+// Nhận các strings đã dịch, nên không cần import next-intl
 type ServerComponentProps = {
   formattedCount: string;
   label: string;
@@ -546,22 +410,22 @@ const ServerComponent = ({
   formattedCount,
   label,
   increment,
-}: ServerComponentProps) => {
-  return (
-    <div>
-      <p>{formattedCount}</p>
-      <button aria-label={label}>{increment}</button>
-    </div>
-  );
-};
+}: ServerComponentProps) => (
+  <div>
+    <p>{formattedCount}</p>
+    <button aria-label={label}>{increment}</button>
+  </div>
+);
+
+export default ServerComponent;
 ```
 
-> Trong trang/layout của bạn, sử dụng `getTranslations` và `getFormatter` từ `next-intl/server` để tính trước các bản dịch và định dạng, sau đó truyền chúng dưới dạng props cho các component server.
+Template truyền strings dưới dạng props cho `ServerComponent`. Vì component này không async, nó cũng có thể tự gọi `useTranslations("about.counter")`.
 
 </Step>
-<Step number={8} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
+<Step number={9} title="Thêm bộ chuyển ngôn ngữ và link đã bản địa hóa" isOptional={true}>
 
-Để thay đổi ngôn ngữ nội dung với next-intl, hãy render các liên kết nhận biết locale trỏ đến cùng một pathname trong khi chuyển đổi locale. Provider sẽ tự động viết lại URL, vì vậy bạn chỉ cần nhắm mục tiêu đến route hiện tại.
+Bộ chuyển ngôn ngữ trỏ đến cùng đường dẫn ở một locale khác và lưu lựa chọn vào cookie `NEXT_LOCALE`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 "use client";
@@ -580,17 +444,11 @@ const getLocaleLabel = (locale: Locale): string => {
   }
 };
 
-const localeFlags: Record<Locale, string> = {
-  en: "🇬🇧",
-  fr: "🇫🇷",
-  es: "🇪🇸",
-};
-
 export default function LocaleSwitcher() {
   const activeLocale = useLocale();
   const pathname = usePathname();
 
-  // Loại bỏ tiền tố locale khỏi pathname để lấy đường dẫn cơ sở
+  // Bỏ tiền tố locale để lấy đường dẫn gốc
   const getBasePath = (path: string) => {
     for (const locale of locales) {
       if (path.startsWith(`/${locale}`)) {
@@ -604,88 +462,73 @@ export default function LocaleSwitcher() {
 
   return (
     <nav aria-label="Bộ chọn ngôn ngữ">
-      <div>
-        {(locales as readonly Locale[]).map((locale) => {
-          const isActive = locale === activeLocale;
-          // Xây dựng href dựa trên việc có phải là locale mặc định hay không
-          const href =
-            locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-          return (
-            <Link
-              key={locale}
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => {
-                document.cookie = getCookie(locale);
-              }}
-            >
-              <span>{localeFlags[locale]}</span>
-              <span>{getLocaleLabel(locale)}</span>
-              <span>{locale.toUpperCase()}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {(locales as readonly Locale[]).map((locale) => {
+        const href =
+          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
+        return (
+          <Link
+            key={locale}
+            href={href}
+            aria-current={locale === activeLocale ? "page" : undefined}
+            onClick={() => {
+              document.cookie = getCookie(locale);
+            }}
+          >
+            {getLocaleLabel(locale)}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 ```
 
-</Step>
-<Step number={9} title="Sử dụng component Link đã được bản địa hóa" isOptional={true}>
+Với các link bên trong trang, hãy dùng `Link` được trả về bởi `createNavigation` trong `src/i18n.ts`. Nó tự thêm tiền tố của locale đang hoạt động:
 
-`next-intl` cung cấp một gói con `next-intl/navigation` chứa một component link đã được bản địa hóa, tự động áp dụng locale đang hoạt động. Chúng tôi đã trích xuất sẵn cho bạn trong file `@/i18n`, vì vậy bạn có thể sử dụng như sau:
-
-```tsx fileName="src/components/MyComponent.tsx"
+```tsx fileName="src/components/AboutLink.tsx"
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n";
 
-return <Link href="/about">t("about.title")</Link>;
+export const AboutLink = () => {
+  const t = useTranslations("about");
+
+  return <Link href="/about">{t("title")}</Link>;
+};
 ```
 
 </Step>
-<Step number={10} title="Truy cập locale đang hoạt động bên trong Server Actions" isOptional={true}>
+<Step number={10} title="Đọc locale trong Server Action" isOptional={true}>
 
-Server Actions có thể đọc locale hiện tại bằng cách sử dụng `next-intl/server`. Điều này hữu ích cho việc gửi email bản địa hóa hoặc lưu trữ tùy chọn ngôn ngữ cùng với dữ liệu được gửi lên.
+`getLocale` từ `next-intl/server` hoạt động trong Server Action và Route Handler, ví dụ để chọn template email.
 
-```ts fileName="src/app/actions/get-current-locale.ts"
+```ts fileName="src/app/actions/contact.ts"
 "use server";
 
 import { getLocale } from "next-intl/server";
 
-export async function getCurrentLocale() {
-  return getLocale();
-}
-
 export async function handleContactForm(formData: FormData) {
-  const locale = await getCurrentLocale();
+  const locale = await getLocale();
 
-  // Sử dụng locale để chọn mẫu, nhãn phân tích, v.v.
-  console.log(`Đã nhận biểu mẫu liên hệ từ locale ${locale}`);
+  console.log(`Contact form received in locale ${locale}`);
 }
 ```
 
-> `getLocale` đọc locale được thiết lập bởi proxy `next-intl`, vì vậy nó hoạt động ở bất kỳ đâu trên server: Route Handlers, Server Actions và edge functions.
-
 </Step>
-<Step number={11} title="Quốc tế hóa Metadata của bạn" isOptional={true}>
+<Step number={11} title="Bản địa hóa metadata, sitemap và robots.txt" isOptional={true}>
 
-Việc dịch nội dung là quan trọng, nhưng mục tiêu chính của quốc tế hóa là làm cho trang web của bạn trở nên dễ thấy hơn với thế giới. I18n là một đòn bẩy tuyệt vời để cải thiện khả năng hiển thị trang web của bạn thông qua SEO đúng cách.
-
-Metadata được quốc tế hóa đúng cách giúp các công cụ tìm kiếm hiểu được những ngôn ngữ nào có sẵn trên các trang của bạn. Điều này bao gồm việc thiết lập các thẻ meta hreflang, dịch tiêu đề và mô tả, cũng như đảm bảo các URL chuẩn (canonical) được thiết lập chính xác cho từng ngôn ngữ.
+Công cụ tìm kiếm cần tiêu đề và mô tả đã dịch, cùng các alternate `hreflang` trỏ đến mọi phiên bản locale của trang.
 
 ```tsx fileName="src/app/[locale]/about/layout.tsx"
 import type { Metadata } from "next";
-import { locales, defaultLocale, localizedPath } from "@/i18n";
 import { getTranslations } from "next-intl/server";
+import { locales, localizedPath } from "@/i18n";
 
-// generateMetadata chạy cho mỗi locale, tạo metadata thân thiện với SEO
-// Điều này giúp các công cụ tìm kiếm hiểu các phiên bản ngôn ngữ thay thế
 export async function generateMetadata({
   params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = params;
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
 
   const url = "/about";
@@ -703,15 +546,10 @@ export async function generateMetadata({
   };
 }
 
-// ... Phần còn lại của mã trang
+// ... AboutLayout từ bước 7
 ```
 
-</Step>
-<Step number={12} title="Quốc tế hóa Sitemap của bạn" isOptional={true}>
-
-Tạo một sitemap bao gồm tất cả các phiên bản ngôn ngữ (locale) của các trang của bạn. Điều này giúp các công cụ tìm kiếm khám phá và lập chỉ mục tất cả các phiên bản ngôn ngữ của nội dung của bạn.
-
-Một sitemap được quốc tế hóa đúng cách đảm bảo các công cụ tìm kiếm có thể tìm thấy và lập chỉ mục tất cả các phiên bản ngôn ngữ của các trang của bạn. Điều này cải thiện khả năng hiển thị trong kết quả tìm kiếm quốc tế.
+Sitemap liệt kê mỗi trang một lần, với các phiên bản locale làm alternate:
 
 ```tsx fileName="src/app/sitemap.ts"
 import type { MetadataRoute } from "next";
@@ -722,106 +560,55 @@ const origin = "https://example.com";
 const formatterLocalizedPath = (locale: string, path: string) =>
   locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
 
-/**
- * Lấy bản đồ tất cả các locale và các đường dẫn được địa phương hóa tương ứng
- *
- * Ví dụ kết quả:
- * {
- *   "en": "https://example.com",
- *   "fr": "https://example.com/fr",
- *   "es": "https://example.com/es",
- *   "x-default": "https://example.com"
- * }
- */
+// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
 const getLocalizedMap = (path: string) =>
   Object.fromEntries([
     ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
     ["x-default", formatterLocalizedPath(defaultLocale, path)],
   ]);
 
-// Tạo sitemap với tất cả các biến thể ngôn ngữ để cải thiện SEO
-// Trường alternates thông báo cho các công cụ tìm kiếm về các phiên bản ngôn ngữ
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: formatterLocalizedPath(defaultLocale, "/"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1.0,
-      alternates: { languages: getLocalizedMap("/") },
-    },
-    {
-      url: formatterLocalizedPath(defaultLocale, "/about"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: { languages: getLocalizedMap("/about") },
-    },
-  ];
+  return ["/", "/about"].map((path) => ({
+    url: formatterLocalizedPath(defaultLocale, path),
+    lastModified: new Date(),
+    alternates: { languages: getLocalizedMap(path) },
+  }));
 }
 ```
 
-</Step>
-<Step number={13} title="Quốc tế hóa tệp robots.txt của bạn" isOptional={true}>
-
-Tạo một tệp robots.txt xử lý đúng tất cả các phiên bản ngôn ngữ của các tuyến đường được bảo vệ của bạn. Điều này đảm bảo rằng các công cụ tìm kiếm không lập chỉ mục các trang quản trị hoặc bảng điều khiển bằng bất kỳ ngôn ngữ nào.
-
-Cấu hình đúng tệp robots.txt cho tất cả các ngôn ngữ giúp ngăn các công cụ tìm kiếm lập chỉ mục các trang nhạy cảm khi các tuyến đường của bạn khác nhau cho từng ngôn ngữ.
+`robots.txt` phải chặn các route riêng tư ở mọi locale, không chỉ ở locale mặc định:
 
 ```tsx fileName="src/app/robots.ts"
 import type { MetadataRoute } from "next";
-import { locales, defaultLocale } from "@/i18n";
+import { defaultLocale, locales } from "@/i18n";
 
 const origin = "https://example.com";
-// Tạo các đường dẫn cho tất cả các ngôn ngữ (ví dụ: /admin, /fr/admin, /es/admin)
+
+// /admin, /fr/admin, /es/admin
 const withAllLocales = (path: string) => [
   path,
   ...locales
     .filter((locale) => locale !== defaultLocale)
-    .map((locale) => "/" + locale + path),
+    .map((locale) => `/${locale}${path}`),
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = [
-    ...withAllLocales("/dashboard"),
-    ...withAllLocales("/admin"),
-  ];
-
   return {
-    rules: { userAgent: "*", allow: ["/"], disallow },
+    rules: {
+      userAgent: "*",
+      allow: ["/"],
+      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
+    },
     host: origin,
-    sitemap: origin + "/sitemap.xml",
+    sitemap: `${origin}/sitemap.xml`,
   };
 }
 ```
 
 </Step>
-<Step number={14} title="Thiết lập Proxy cho Định tuyến Locale" isOptional={true}>
+<Step number={12} title="Định kiểu cho key" isOptional={true}>
 
-Tạo một proxy để tự động phát hiện locale ưu tiên của người dùng và chuyển hướng họ đến URL có tiền tố locale phù hợp. next-intl cung cấp một hàm proxy tiện lợi xử lý việc này một cách tự động.
-
-Proxy đảm bảo rằng người dùng sẽ được tự động chuyển hướng đến ngôn ngữ ưu tiên của họ khi truy cập trang web của bạn. Nó cũng lưu lại sở thích của người dùng cho các lần truy cập sau, cải thiện trải nghiệm người dùng.
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-// Middleware chạy trước các route, xử lý phát hiện locale và định tuyến
-// localeDetection: true sử dụng header Accept-Language để tự động phát hiện locale
-export default proxy;
-
-export const config = {
-  // Bỏ qua API, các phần nội bộ của Next và tài nguyên tĩnh
-  // Regex: khớp tất cả các route ngoại trừ những route bắt đầu bằng api, _next hoặc chứa dấu chấm (file)
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
-
-</Step>
-<Step number={15} title="Thiết lập kiểu TypeScript cho Locale" isOptional={true}>
-
-Thiết lập TypeScript sẽ giúp bạn có tính năng tự động hoàn thành và an toàn kiểu cho các khóa của bạn.
-
-Để làm điều đó, bạn có thể tạo một file global.ts trong thư mục gốc dự án của bạn và thêm đoạn mã sau:
+Mở rộng `AppConfig` của next-intl để có autocomplete và lỗi kiểu trên các key:
 
 ```ts fileName="global.ts"
 import type { locales } from "@/i18n";
@@ -830,7 +617,6 @@ type Messages = {
   common: typeof import("./locales/en/common.json");
   home: typeof import("./locales/en/home.json");
   about: typeof import("./locales/en/about.json");
-  // ... Các file JSON trong tương lai cũng nên được thêm vào đây
 };
 
 declare module "next-intl" {
@@ -841,44 +627,77 @@ declare module "next-intl" {
 }
 ```
 
-Đoạn mã này sẽ sử dụng Module Augmentation để thêm locales và messages vào kiểu AppConfig của next-intl.
+Mỗi file JSON mới đều phải được thêm vào `loadMessages` và vào kiểu này.
 
 </Step>
-<Step number={16} title="Tự động hóa bản dịch của bạn bằng Intlayer" isOptional={true}>
-
-Intlayer là một thư viện **miễn phí** và **mã nguồn mở** được thiết kế để hỗ trợ quá trình bản địa hóa trong ứng dụng của bạn. Trong khi next-intl xử lý việc tải và quản lý bản dịch, Intlayer giúp tự động hóa quy trình làm việc bản dịch.
-
-Quản lý bản dịch thủ công có thể tốn nhiều thời gian và dễ xảy ra lỗi. Intlayer tự động hóa việc kiểm tra, tạo và quản lý bản dịch, giúp bạn tiết kiệm thời gian và đảm bảo tính nhất quán trên toàn bộ ứng dụng của bạn.
-
-Intlayer sẽ cho phép bạn:
-
-- **Khai báo nội dung của bạn ở bất cứ đâu bạn muốn trong codebase**
-  Intlayer cho phép khai báo nội dung của bạn ở bất cứ đâu bạn muốn trong codebase bằng cách sử dụng các file `.content.{ts|js|json}`. Điều này sẽ giúp tổ chức nội dung tốt hơn, đảm bảo khả năng đọc và bảo trì codebase hiệu quả hơn.
-
-- **Kiểm tra các bản dịch còn thiếu**
-  Intlayer cung cấp các hàm kiểm thử có thể được tích hợp vào pipeline CI/CD của bạn hoặc trong các bài kiểm thử đơn vị. Tìm hiểu thêm về [kiểm thử bản dịch của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/testing.md).
-
-- **Tự động hóa bản dịch của bạn**,
-  Intlayer cung cấp một CLI và một tiện ích mở rộng VSCode để tự động hóa bản dịch của bạn. Nó có thể được tích hợp vào pipeline CI/CD của bạn. Tìm hiểu thêm về [tự động hóa bản dịch của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
-  Bạn có thể sử dụng **khóa API riêng của bạn và nhà cung cấp AI mà bạn chọn**. Nó cũng cung cấp bản dịch nhận biết ngữ cảnh, xem thêm [tự động điền nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md).
-
-- **Kết nối nội dung bên ngoài**
-  Intlayer cho phép bạn kết nối nội dung của mình với một hệ thống quản lý nội dung (CMS) bên ngoài. Để lấy nội dung đó một cách tối ưu và chèn vào các tài nguyên JSON của bạn. Tìm hiểu thêm về [lấy nội dung bên ngoài](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/function_fetching.md).
-
-- **Trình chỉnh sửa trực quan**  
-  Intlayer cung cấp một trình chỉnh sửa trực quan miễn phí để chỉnh sửa nội dung của bạn bằng trình chỉnh sửa trực quan. Tìm hiểu thêm về [chỉnh sửa trực quan bản dịch của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md).
-
-Và còn nhiều hơn thế nữa. Để khám phá tất cả các tính năng mà Intlayer cung cấp, vui lòng tham khảo [Lợi ích của tài liệu Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
-
-- [Lợi ích của tài liệu Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
-
-Để xem benchmark hiệu năng và so sánh chi tiết, tham khảo:
-
-- [Báo cáo Benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
-- [Bộ Benchmark i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md)
-- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-intl_vs_intlayer-next-intl.md)
-- [Compat Adapter @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md)
-
-</Step>
-
 </Steps>
+
+## Benchmark nói gì về next-intl
+
+[Benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md) build cùng một ứng dụng 10 trang, 10 locale với từng cấu hình (`next-intl` 4.14.2) và đo những gì được gửi xuống trình duyệt.
+
+- [Benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
+
+<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
+
+Số liệu chính (gzip):
+
+| Cấu hình                       | Kích thước thư viện | JS trung bình mỗi trang | Rò rỉ locale khác | Rò rỉ trang khác |
+| :----------------------------- | ------------------: | ----------------------: | ----------------: | ---------------: |
+| Cơ bản (không i18n)            |                   - |                141.0 KB |              0.0% |             0.0% |
+| `next-intl`                    |             14.7 KB |                153.6 KB |              4.2% |            89.8% |
+| `@intlayer/next-intl` (compat) |              8.0 KB |                148.7 KB |              0.0% |             0.0% |
+| `next-intlayer` (Intlayer gốc) |              5.5 KB |                141.3 KB |              0.0% |             0.0% |
+
+- Khi mọi message được tải trong một layout dùng chung, khoảng 89.8% nội dung đã dịch gửi xuống trình duyệt thuộc về các trang khác. Một `pick` theo từng route (bước 7) loại bỏ phần này, nhưng bạn phải tự cập nhật danh sách namespace bằng tay.
+- Runtime của `next-intl` thêm khoảng 14.7 KB vào mỗi trang.
+
+> Nếu bạn đang dùng next-intl, compat adapter [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md) giữ nguyên `useTranslations`, `getTranslations`, `useFormatter` và `next-intl/navigation`, và thay thế runtime bên dưới. Nó cần `npx intlayer init` và một plugin trong `next.config.ts`. Trong benchmark, nó nặng 8.0 KB với 0% rò rỉ.
+
+- [Compat adapter `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md)
+
+## Câu hỏi thường gặp
+
+<FAQ>
+
+<Question title="next-intl có hoạt động với Next.js 16 và proxy.ts không?">
+
+Có. Next.js 16 đánh dấu `middleware.ts` là deprecated và thay bằng `proxy.ts`. Hãy export middleware được tạo bởi `createMiddleware` từ `src/proxy.ts`, dưới dạng default export hoặc một hàm tên `proxy`, và giữ nguyên `matcher`.
+
+</Question>
+
+<Question title="Tôi có cần NextIntlClientProvider không?">
+
+Chỉ cần cho các Client Component gọi hook của next-intl như `useTranslations` hoặc `useFormatter`. Server Component đọc trực tiếp request config. Khi được render từ một Server Component mà không có prop `messages`, provider sẽ chuyển tiếp mọi message của request, vì vậy hãy truyền một `pick` gồm các namespace bạn dùng.
+
+</Question>
+
+<Question title="Nên dùng useTranslations hay getTranslations?">
+
+`getTranslations` trong Server Component async, `generateMetadata` và Server Action. `useTranslations` trong Client Component và trong các Server Component không async.
+
+</Question>
+
+<Question title="Làm sao để chỉ tải các message mà một trang cần?">
+
+Tách JSON thành các namespace, rồi chỉ truyền các namespace mà route sử dụng vào `NextIntlClientProvider` bằng `pick`. Nếu không làm vậy, benchmark cho thấy khoảng 89.8% nội dung gửi xuống trình duyệt thuộc về các trang khác.
+
+</Question>
+
+<Question title="next-intl hay next-i18next?">
+
+Cả hai đều hoạt động với App Router. next-intl dùng ICU message, next-i18next dùng định dạng và plugin của i18next. Bài so sánh [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md) đề cập đến kích thước bundle, kiểu dữ liệu và Server Component.
+
+</Question>
+
+</FAQ>
+
+## Tìm hiểu thêm
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
+- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-intl_vs_intlayer-next-intl.md)
+- [Cài đặt next-i18next trong Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_using_next-i18next.md)
+- [Intlayer với Next.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md)
+- [Quốc tế hóa và SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/internationalization_and_SEO.md)
+- [Bộ benchmark i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md)
+- [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)

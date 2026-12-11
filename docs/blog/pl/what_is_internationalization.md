@@ -1,22 +1,22 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 9
-title: "Czym jest internacjonalizacja (i18n)? Znaczenie i wyzwania"
-description: "Co oznacza i18n? Dowiedz się, czym jest internacjonalizacja, dlaczego skraca się ją do i18n, czym różni się od lokalizacji (l10n) i jakie wyzwania niesie jej wdrożenie."
+title: "Znaczenie i18n: czym jest internacjonalizacja? (vs l10n)"
+description: "i18n to skrót od internationalization: i, 18 liter, n. Co obejmuje, czym różni się od l10n, g11n i t9n, z przykładami kodu i typowymi pułapkami."
 keywords:
   - i18n znaczenie
   - co oznacza i18n
+  - czym jest i18n
   - i18n
+  - i18n vs l10n
+  - l10n
   - internacjonalizacja
   - lokalizacja
   - blog
   - tworzenie stron internetowych
   - wielojęzyczność
-  - SEO
-  - Next.js
   - JavaScript
-  - React
 slugs:
   - blog
   - what-is-internationalization
@@ -24,7 +24,9 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us
 ---
 
-# Czym jest internacjonalizacja (i18n)? Znaczenie, definicja i wyzwania
+# Znaczenie i18n: czym jest internacjonalizacja i czym różni się od l10n
+
+**i18n** to skrót od internationalization (internacjonalizacja): pierwsza litera i, ostatnia litera n i 18 liter pomiędzy nimi. Oznacza budowanie oprogramowania tak, aby można je było dostosować do dowolnego języka i regionu (teksty, daty, liczby, waluty, kierunek tekstu) bez zmiany jego kodu.
 
 <iframe title="Wszystko o i18n: kompletny przewodnik po internacjonalizacji stron" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -34,168 +36,155 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us
 
 ## Co oznacza i18n?
 
-Jeśli zajmujesz się tworzeniem oprogramowania, projektowaniem stron internetowych lub marketingiem cyfrowym, prawdopodobnie spotkałeś się z terminem **i18n**. Prawdziwe **znaczenie i18n** to po prostu numeronim słowa **internationalization** (internacjonalizacja).
+"i18n" to numeronim: słowo skrócone do pierwszej litery, liczby pominiętych liter i ostatniej litery. Programiści go używają, bo pełne słowo długo się pisze. Inne popularne numeronimy to l10n (localization, lokalizacja) i a11y (accessibility, dostępność).
 
-Ale dlaczego "i18n"? Skrót powstaje poprzez wzięcie pierwszej litery słowa "internationalization" (**i**), ostatniej litery (**n**) i policzenie liczby liter pomiędzy nimi (**18**). Konwencja ta jest często stosowana w branży technologicznej do skracania długich, uciążliwych terminów (innym powszechnym przykładem jest **l10n** dla lokalizacji - localization).
+W praktyce zinternacjonalizowana aplikacja trzyma teksty i formaty poza kodem. Zamiast etykiety zakodowanej na sztywno:
 
-## Definicja internacjonalizacji (i18n)
-
-**Internacjonalizacja**, często skracana do **i18n**, to proces projektowania i przygotowywania aplikacji do obsługi wielu języków, kultur oraz regionalnych konwencji **bez** konieczności wprowadzania istotnych zmian w kodzie źródłowym. Nazwa i18n pochodzi od faktu, że pomiędzy literą **i** a literą **n** w słowie „internationalization” znajduje się 18 liter.
-
-Zrozumienie znaczenia i18n wykracza poza samą wiedzę o tym, co oznacza ten akronim. Chodzi o rozpoznanie zasad architektonicznych, które za nim stoją. Gdy projekt jest odpowiednio „zinternacjonalizowany”, oznacza to, że programiści oddzielili treść od kodu.
-
-Zamiast wpisywać tekst bezpośrednio w aplikacji w ten sposób:
-
-```javascript
-<button>Wyślij</button>
+```jsx
+<button>Submit</button>
 ```
 
-Aplikacja gotowa na i18n używa kluczy tłumaczeniowych lub zmiennych:
+komponent odczytuje klucz, a aplikacja ładuje odpowiedni słownik dla języka użytkownika:
 
-```javascript
+```jsx
 <button>{t("submit_button")}</button>
 ```
 
-Zapewnia to, że aplikacja może dynamicznie ładować odpowiedni słownik językowy (np. angielski, hiszpański, japoński) w oparciu o preferencje użytkownika, bez konieczności ponownego pisania komponentu.
+Aby dodać japoński, dodajesz japoński słownik, a komponent zostaje bez zmian.
 
-## Dlaczego i18n jest ważne
+## i18n vs l10n, g11n i t9n
 
-### SEO
+| Termin | Skrót od             | Co obejmuje                                                                                                          | Przykład                                                                     |
+| :----- | :------------------- | :------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| i18n   | internationalization | Przygotowanie kodu na dowolny locale: wyodrębnione stringi, formatowanie zależne od locale, układ od prawej do lewej | Zastąpienie `<button>Submit</button>` przez `t("submit_button")`             |
+| l10n   | localization         | Dostosowanie produktu do jednego locale: przetłumaczone teksty, lokalne formaty, obrazy, treści prawne               | Wydanie wersji francuskiej z "Envoyer" i datami w formacie dzień/miesiąc/rok |
+| g11n   | globalization        | Ogólna strategia sprzedaży na kilku rynkach, łącząca i18n i l10n                                                     | Decyzja o wejściu do Niemiec i Japonii, a potem wykonanie pracy dla obu      |
+| t9n    | translation          | Przekład tekstu z jednego języka na inny. To tylko część l10n                                                        | Przetłumaczenie "Submit" na "Envoyer"                                        |
 
-Internacjonalizacja odgrywa kluczową rolę w poprawie optymalizacji strony pod kątem wyszukiwarek internetowych (SEO). Wyszukiwarki takie jak Google i Bing analizują język oraz kulturową adekwatność Twoich treści, aby określić ich pozycję w wynikach wyszukiwania. Dostosowując swoją stronę do obsługi wielu języków i regionalnych formatów, możesz znacząco zwiększyć jej widoczność w wynikach wyszukiwania. To nie tylko przyciąga szerszą publiczność, ale także pomaga Twojej stronie osiągać wyższe pozycje, ponieważ wyszukiwarki doceniają wysiłek włożony w dostosowanie się do różnorodnej grupy użytkowników.
+i18n robi się raz, głównie po stronie programistów. l10n powtarza się dla każdego nowego locale, często robią to tłumacze. Pomyśl o i18n jak o budowie samochodu, w którym kierownica może być po dowolnej stronie, a o l10n jak o przeniesieniu kierownicy na prawą stronę, aby sprzedać samochód w Wielkiej Brytanii.
 
-### Globalny zasięg
+## Jak i18n wygląda w kodzie
 
-Równie ważny jest globalny zasięg, jaki oferuje internacjonalizacja. Usuwając bariery językowe i projektując aplikację tak, aby wspierała różne normy kulturowe, otwierasz drzwi dla milionów potencjalnych użytkowników na całym świecie. Dostarczanie zlokalizowanych treści i interfejsów użytkownika wyróżnia Twój produkt na tle konkurencji, która może oferować wsparcie tylko dla ograniczonej liczby języków. Takie inkluzywne podejście sprawia, że użytkownicy czują się zauważeni i docenieni, niezależnie od miejsca zamieszkania, co ostatecznie poszerza rynek Twojego produktu i zwiększa jego konkurencyjność na globalnym rynku.
+Minimalna wersja, bez żadnej biblioteki:
 
-### Doświadczenie użytkownika
+```js
+const messages = {
+  en: { greeting: "Hello, {name}!" },
+  fr: { greeting: "Bonjour, {name} !" },
+};
 
-Kolejną istotną korzyścią internacjonalizacji (i18n) jest poprawa doświadczenia użytkownika. Użytkownicy zazwyczaj czują się bardziej komfortowo i są bardziej związani z oprogramowaniem, które komunikuje się w ich ojczystym języku oraz respektuje lokalne konwencje, takie jak formaty dat, waluty czy jednostki miar. To spersonalizowane doświadczenie jest kluczowe dla budowania zaufania i satysfakcji, sprzyjając długoterminowemu utrzymaniu użytkowników. Gdy użytkownicy mogą płynnie nawigować i rozumieć aplikację, są bardziej skłonni do głębokiego zaangażowania, co toruje drogę do pozytywnych opinii, poleceń i trwałego wzrostu.
+const t = (locale, key, params = {}) =>
+  messages[locale][key].replace(/\{(\w+)\}/g, (_, name) => params[name]);
 
-## Internacjonalizacja (i18n) a lokalizacja (l10n)
+t("fr", "greeting", { name: "Ada" }); // "Bonjour, Ada !"
 
-**Internacjonalizacja (i18n)** to proces projektowania produktu w taki sposób, aby mógł łatwo obsługiwać wiele języków i różnice regionalne. Na przykład, jeśli tworzysz stronę internetową z myślą o internacjonalizacji, zapewniasz, że pola tekstowe obsługują różne zestawy znaków, daty są wyświetlane zgodnie z lokalnymi formatami, a układy dostosowują się do rozszerzenia tekstu podczas tłumaczenia na inne języki.
+new Intl.DateTimeFormat("fr-FR").format(new Date(2026, 11, 25)); // "25/12/2026"
+new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
+  1000.5
+); // "1.000,50 €"
+```
 
-**Lokalizacja (l10n)** to prace wykonywane po internacjonalizacji. Polegają one na tłumaczeniu treści oraz dostosowywaniu szczegółów kulturowych do potrzeb konkretnej grupy odbiorców. Na przykład, gdy strona internetowa została już zinternacjonalizowana, możesz ją zlokalizować dla użytkowników francuskich, tłumacząc cały tekst, zmieniając format daty na dzień/miesiąc/rok, a nawet dostosowując obrazy lub ikony, aby lepiej odpowiadały normom kulturowym Francji.
+Prawdziwe aplikacje potrzebują więcej: liczby mnogiej, lazy loadingu per strona i per locale, typowanych kluczy, routingu z locale. Tym zajmują się biblioteki i18n. Aby wybrać jedną dla swojego stacku:
 
-Podsumowując, internacjonalizacja przygotowuje Twój produkt do użytku globalnego, podczas gdy lokalizacja dostosowuje go do konkretnego rynku.
+- [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_react_i18n_library.md)
+- [Vue i Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_vue_i18n_library.md)
+- [Svelte i SvelteKit](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_svelte_i18n_library.md)
+- [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_solid_i18n_library.md)
+- [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/next-i18next_vs_next-intl_vs_intlayer.md)
+- [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
 
-Pomyśl o **i18n** jak o budowie samochodu, w którym kierownicę można przenieść na lewą lub prawą stronę. **l10n** to sama czynność przeniesienia kierownicy na prawą stronę w celu sprzedaży samochodu w Wielkiej Brytanii.
+## Co powinno być zinternacjonalizowane?
 
-## Typowe błędne przekonania na temat znaczenia i18n
+1. Teksty: nagłówki, treść, przyciski, placeholdery.
+2. Komunikaty o błędach: "Invalid email address" po francusku staje się "Adresse e-mail non valide".
+3. E-maile i powiadomienia: reset hasła, potwierdzenia zamówień, powiadomienia push.
+4. Etykiety dostępności: tekst `alt` i wartości `aria-label`, aby czytniki ekranu mówiły w języku użytkownika.
+5. Liczby: "1,000.50" w USA, "1.000,50" w Niemczech.
+6. Waluty: zmienia się symbol, jego pozycja i separatory ("$1,000.50" vs "1.000,50 €"). Przeliczanie samej kwoty to decyzja cenowa, która leży poza i18n.
+7. Jednostki: 68°F dla użytkowników z USA, 20°C dla większości pozostałych.
+8. Kierunek tekstu: arabski i hebrajski czyta się od prawej do lewej, więc układ musi zostać odwrócony.
+9. Daty i godziny: "12/25/2026, 3:00 PM" w USA, "25/12/2026 15:00" we Francji.
+10. Strefy czasowe: webinar o 15:00 EST to 20:00 GMT dla widza w Londynie.
 
-1. **"i18n oznacza tylko tłumaczenie."**
-   Chociaż tłumaczenie jest dużą częścią końcowego rezultatu, prawdziwe znaczenie i18n obejmuje formatowanie, reguły liczby mnogiej, kierunek tekstu i gotowość architektoniczną.
-2. **"Możemy dodać i18n później."**
-   Dostosowanie aplikacji do internacjonalizacji po fakcie jest niezwykle trudne. Zakodowane na sztywno ciągi znaków, sztywne komponenty interfejsu użytkownika i niekompatybilne formaty dat mogą prowadzić do ogromnego długu technicznego. Planowanie i18n od samego początku jest fundamentalną najlepszą praktyką.
+## Dlaczego i18n ma znaczenie
 
-## Co powinno być zinternacjonalizowane na stronie internetowej?
+Osoby, które nie czytają po angielsku, mogą korzystać z Twojego produktu tylko wtedy, gdy mówi on w ich języku, a daty, ceny i jednostki w ich własnym formacie łatwiej odczytać poprawnie. Wyszukiwarki mogą też pozycjonować każdą wersję językową na jej własnym rynku, pod warunkiem że adresy URL, tagi `hreflang` i `<html lang>` są ustawione poprawnie. Zobacz [SEO i i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/internationalization_and_SEO.md) oraz [przewodnik po hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/hreflang_guide_multilingual_seo.md).
 
-1. **Treść tekstowa:** Wszystkie elementy pisane, takie jak nagłówki, tekst główny i przyciski, muszą być przetłumaczone. Na przykład tytuł „Welcome to our website” powinien stać się „Bienvenido a nuestro sitio web” dla hiszpańskojęzycznych odbiorców.
-
-2. **Komunikaty o błędach:** Jasne i zwięzłe powiadomienia o błędach są niezbędne. Jeśli błąd formularza mówi „Invalid email address”, powinien być przetłumaczony na francuski jako „Adresse e-mail non valide”, aby pomóc użytkownikom zrozumieć problem.
-
-3. **E-maile i powiadomienia:** Automatyczne komunikaty, w tym resetowanie hasła czy potwierdzenia zamówień, muszą być zlokalizowane. E-mail potwierdzający zamówienie może zwracać się do użytkownika „Dear Customer” po angielsku i „Cher(e) client(e)” po francusku, odpowiednio do odbiorcy.
-
-4. **Etykiety dostępności:** Etykiety i tekst alternatywny dla obrazów muszą być przetłumaczone, aby technologie wspomagające działały poprawnie. Obraz z tekstem alternatywnym „Smiling child playing” powinien zostać dostosowany do „Enfant souriant qui joue” po francusku.
-
-5. **Numeracja:** Różne regiony stosują różne formaty liczb. Podczas gdy **„1,000.50”** działa w lokalizacjach anglojęzycznych, wiele formatów europejskich wymaga **„1.000,50,”** co sprawia, że lokalna adaptacja jest ważna.
-
-6. **Waluta:** Wyświetlaj ceny, używając odpowiednich symboli i formatów dla danej lokalizacji. Na przykład przedmiot wyceniony na **„$99.99”** w Stanach Zjednoczonych powinien zostać przeliczony na **„€97.10”** przy kierowaniu do klientów europejskich.
-
-7. **Jednostki miary:** Jednostki takie jak temperatura, odległość i objętość powinny być wyświetlane zgodnie z lokalnymi preferencjami. Na przykład aplikacja pogodowa może pokazywać **„68°F”** dla użytkowników amerykańskich, ale **„20°C”** dla innych.
-
-8. **Kierunek tekstu:** Kolejność czytania i układ powinny być dostosowane do języków o różnych kierunkach pisma. Strona internetowa w języku angielskim (od lewej do prawej) musi zmienić wyrównanie podczas lokalizacji na arabski, który czyta się od prawej do lewej.
-
-9. **Data i czas:** Formatowanie różni się w zależności od regionu. Wydarzenie wyświetlane jako **„12/25/2025 o 15:00”** w USA może wymagać pokazania jako **„25/12/2025 o 15:00”** w innych miejscach, aby uniknąć nieporozumień.
-
-10. **Strefa czasowa**: Dostosowanie do lokalnych stref czasowych zapewnia, że treści wrażliwe na czas, takie jak **harmonogramy wydarzeń, czasy dostaw czy godziny obsługi klienta**, są prezentowane dokładnie. Na przykład, webinar online zaplanowany na **"15:00 EST"** powinien być przeliczony na odpowiadający lokalny czas, taki jak **"20:00 GMT"** dla użytkowników w Wielkiej Brytanii.
-
-Ten zwięzły przegląd obejmuje główne elementy, które powinny być internacjonalizowane, zapewniając, że treści są dostępne, kulturowo odpowiednie i łatwe do zrozumienia dla globalnej publiczności.
+- [SEO i i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/internationalization_and_SEO.md)
+- [Przewodnik po hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/hreflang_guide_multilingual_seo.md)
 
 ## Typowe wyzwania i18n
 
 ![ilustracja problemów i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
 
-- **utrzymanie**
-- **utrzymanie**  
-  Każda aktualizacja strony musi być odzwierciedlona we wszystkich językach, co wymaga efektywnych procesów pracy i starannej koordynacji, aby zapewnić spójność we wszystkich wersjach.
+- Utrzymanie: każda zmiana treści musi trafić do każdego języka, inaczej wersje się rozjeżdżają.
+- Konkatenacja stringów: `"Hello, " + username + "!"` psuje się w językach o innym szyku zdania. Używaj placeholderów, takich jak `Hello, {username}!`.
+- Liczba mnoga: angielski ma dwie formy, arabski sześć, japoński jedną. Używaj ICU MessageFormat albo API liczby mnogiej swojej biblioteki. Zobacz [format komunikatów ICU](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/icu_message_format.md).
+- Długość tekstu: niemieckie stringi często są dłuższe od angielskich, więc przyciski o stałej szerokości się przepełniają.
+- Kodowanie: używaj wszędzie UTF-8, inaczej alfabety niełacińskie zamieniają się w krzaczki.
+- Zmiana języka: użytkownicy oczekują, że zmienią język bez przeładowania aplikacji i ponownego logowania.
+- Obsługa RTL (od prawej do lewej): dodanie RTL na późnym etapie oznacza przebudowę układu.
+- Znaczenie kulturowe: ikony, kolory i gesty nie wszędzie znaczą to samo.
 
-- **Łączenie łańcuchów znaków**  
-  Unikaj konstruowania komunikatów takich jak `"Hello, " + username + "!"`, ponieważ kolejność słów może się różnić w zależności od języka; zamiast tego używaj symboli zastępczych, takich jak `Hello, {username}!`, aby uwzględnić różnice językowe.
+- [Format komunikatów ICU](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/icu_message_format.md)
 
-- **Pluralizacja**  
-  Różne języki mają różne zasady liczby mnogiej, czasem z wieloma formami. Wykorzystanie bibliotek takich jak ICU MessageFormat może uprościć obsługę tych złożoności pluralizacji.
+## Dobre praktyki
 
-- **UI i długość tekstu**  
-  Niektóre języki, na przykład niemiecki, mają tendencję do dłuższych tekstów niż angielski. Może to zaburzać układ, jeśli projekt nie jest elastyczny, dlatego kluczowe jest stosowanie responsywnego designu.
+- Planuj i18n od pierwszego commita. Dodawanie go później oznacza polowanie na zakodowane na sztywno stringi w całym codebase.
+- Używaj biblioteki. Liczba mnoga, interpolacja i formatowanie to rozwiązane problemy.
+- Nie zostawiaj w komponentach żadnego tekstu zakodowanego na sztywno. Może to wymuszać reguła lintera.
+- Do dat, liczb, walut i list używaj API `Intl` zamiast formatować ręcznie. Zobacz [formatowanie dat, godzin i liczb](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/date_time_number_formatting_locales.md).
+- Wyłapuj brakujące tłumaczenia w CI, zanim dotrą do użytkowników. Zobacz [wykrywanie brakujących tłumaczeń](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/detecting_missing_translations.md).
+- Daj tłumaczom kontekst: zrzuty ekranu, edytor wizualny albo środowisko podglądu zapobiegają tłumaczeniom, które nie pasują do UI.
 
-- **Kodowanie znaków**  
-  Używanie odpowiedniego kodowania znaków (takiego jak UTF-8) jest kluczowe dla poprawnego wyświetlania różnych alfabetów i symboli, zapobiegając błędnej interpretacji lub zniekształceniu tekstu.
+- [Formatowanie dat, godzin i liczb](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/date_time_number_formatting_locales.md)
+- [Wykrywanie brakujących tłumaczeń](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/detecting_missing_translations.md)
 
-- **Sztywne układy**  
-  Komponenty UI o stałym rozmiarze mogą nie dostosowywać się dobrze do dłuższych tłumaczeń, co prowadzi do przepełnienia tekstu. Elastyczny, responsywny układ pomaga złagodzić ten problem.
+## Pliki tłumaczeń czy CMS
 
-- **Dynamiczna zmiana języka**  
-  Użytkownicy oczekują możliwości zmiany języka bez konieczności ponownego uruchamiania aplikacji lub ponownej autoryzacji. Ta funkcja wymaga płynnej, dobrze zaplanowanej implementacji w architekturze.
+Na blogu lub stronie marketingowej CMS, taki jak WordPress, Wix czy Drupal, zwykle obsługuje wiele języków od ręki. W aplikacji z logiką biznesową treści zazwyczaj żyją w plikach tłumaczeń wewnątrz codebase, zarządzanych przez bibliotekę i18n.
 
-- **Wsparcie kierunku języka**  
-  Pomijanie wsparcia dla języków pisanych od prawej do lewej (RTL) może później powodować poważne wyzwania związane z przebudową interfejsu. Najlepiej planować kompatybilność RTL od samego początku.
+Pliki tłumaczeń mają jedną wadę: zmiana treści wymaga zmiany w kodzie i deployu. Przeniesienie treści do headless CMS rozwiązuje ten problem, ale niesie własne koszty:
 
-- **Wrażliwość kulturowa**
-- Ikony, kolory i symbole mogą mieć różne znaczenia w różnych kulturach. Ważne jest, aby dostosować treści wizualne i tekstowe, aby szanować lokalne niuanse kulturowe.
+- Nie każdy CMS dobrze obsługuje wiele języków, więc mnożą się wtyczki i obejścia.
+- Locale konfiguruje się dwa razy: raz w CMS, raz w aplikacji.
+- Treści podzielone między CMS a kod trudniej utrzymać w spójności.
+- Płatne plany CMS i dodatki i18n kosztują.
 
-## Najlepsze praktyki wdrażania i18n
+Wybieraj w zależności od tego, kto edytuje treści. Jeśli programiści, pliki w repozytorium wystarczą. Jeśli zespół contentowy, zaplanuj CMS albo edytor połączony z Twoimi plikami tłumaczeń.
 
-- **Planuj wcześnie**  
-  Zintegruj internacjonalizację na samym początku swojego projektu. Zajmowanie się i18n na wczesnym etapie jest mniej kosztowne i prostsze niż dokonywanie poprawek później, co zapewnia płynniejszy proces rozwoju od samego startu.
+## Najczęściej zadawane pytania
 
-- **Skorzystaj z uznanego frameworka i18n**  
-  Nie wymyślaj koła na nowo. Niezależnie od tego, czy używasz React, Vue, Next.js czy czystego JavaScriptu, istnieją specjalne biblioteki i18n zaprojektowane do obsługi ciężkich zadań (takich jak liczba mnoga i interpolacja).
+<FAQ>
 
-- **Wyodrębnij cały tekst skierowany do użytkownika**  
-  Upewnij się, że w komponentach interfejsu użytkownika nie ma zakodowanego na sztywno tekstu.
+<Question title="Od czego jest skrót i18n?">
 
-- **Automatyzuj zarządzanie tłumaczeniami**  
-  Wykorzystaj usługi tłumaczeń wspierane przez AI, takie jak te oferowane przez Intlayer, aby efektywnie zarządzać swoimi tłumaczeniami. Dzięki automatyzacji, gdy publikujesz nowy artykuł, wszystkie tłumaczenia są tworzone automatycznie, oszczędzając czas i redukując błędy ręczne.
+Od internationalization (internacjonalizacja). "18" zastępuje 18 liter między pierwszym "i" a ostatnim "n".
 
-- **Korzystanie z edytora wizualnego**  
-  Wdrożenie edytora wizualnego, który pomaga tłumaczom zobaczyć treść w jej rzeczywistym kontekście interfejsu użytkownika. Narzędzia takie jak edytor wizualny Intlayer minimalizują błędy i nieporozumienia, zapewniając, że tłumaczenia są dokładne i odzwierciedlają ostateczny projekt.
+</Question>
 
-- **Ponowne wykorzystanie tłumaczeń**  
-  Organizuj pliki tłumaczeń tak, aby mogły być ponownie wykorzystywane na wielu stronach internetowych lub aplikacjach. Na przykład, jeśli masz wielojęzyczny stopkę lub nagłówek, utwórz dedykowane pliki tłumaczeń, aby wspólne elementy mogły być łatwo stosowane we wszystkich projektach.
+<Question title="Jak się wymawia i18n?">
 
-## Słownik lokalizacyjny a eksternalizacja treści CMS
+Zwykle czyta się to "i-osiemnaście-n" (po angielsku "i-eighteen-n"). Niektórzy po prostu mówią "internacjonalizacja".
 
-Podczas tworzenia strony internetowej, **System Zarządzania Treścią (CMS) taki jak WordPress, Wix czy Drupal zazwyczaj oferuje lepszą utrzymanie**. Szczególnie dla blogów lub stron docelowych, ze względu na ich zintegrowane funkcje i18n.
+</Question>
 
-Jednak w przypadku aplikacji złożonych funkcjonalnie lub z rozbudowaną logiką biznesową, **CMS może okazać się zbyt mało elastyczny i może być konieczne rozważenie użycia biblioteki i18n**.
+<Question title="Jaka jest różnica między i18n a l10n?">
 
-**Problemem wielu bibliotek i18n jest to, że często wymagają one zakodowania tłumaczeń bezpośrednio w bazie kodu**. Oznacza to, że jeśli menedżer treści chce zaktualizować tłumaczenie, musi zmodyfikować kod i przebudować aplikację. Aby złagodzić ten problem, pojawiły się narzędzia określane jako "Git-based CMS" lub "i18n CMS", które wspierają menedżerów treści. Mimo to, **nawet te rozwiązania zazwyczaj wymagają aktualizacji bazy kodu i przebudowy aplikacji po wprowadzeniu zmian w treści**.
+i18n przygotowuje kod do obsługi dowolnego locale. l10n (lokalizacja) dostosowuje produkt do jednego konkretnego locale: tłumaczy teksty i stosuje lokalne formaty.
 
-Biorąc pod uwagę te wyzwania, często wybiera się headless CMS do eksternalizacji treści i usprawnienia zarządzania tłumaczeniami. Jednakże istnieją zauważalne wady korzystania z CMS do internacjonalizacji:
+</Question>
 
-- **Nie wszystkie CMS oferują funkcje i18n:** Niektóre popularne platformy CMS nie posiadają zaawansowanych możliwości internacjonalizacji, co zmusza do poszukiwania dodatkowych wtyczek lub obejść.
-- **Podwójna konfiguracja:** Zarządzanie tłumaczeniami często wymaga konfiguracji zarówno w CMS, jak i w kodzie aplikacji, co prowadzi do powielania pracy i potencjalnych niespójności.
-- **Trudne w utrzymaniu:** Gdy tłumaczenia są rozproszone między CMS a kodem, utrzymanie spójnego i wolnego od błędów systemu może z czasem stać się wyzwaniem.
-- **Koszt licencji:** Platformy CMS premium lub dodatkowe narzędzia i18n mogą generować dodatkowe koszty licencyjne, które nie zawsze są możliwe do udźwignięcia w każdym projekcie.
+<Question title="Czy i18n to to samo co tłumaczenie?">
 
-Ważne jest, aby wybrać odpowiednie narzędzie do swoich potrzeb i zaplanować strategię internacjonalizacji od samego początku. **Intlayer oferuje przekonujące rozwiązanie, łącząc deklarację treści lokalnych z headless CMS ściśle zintegrowanym, zapewniając to, co najlepsze z obu światów.**
+Nie. Tłumaczenie (t9n) dotyczy tylko tekstu. i18n obejmuje też liczbę mnogą, daty, liczby, waluty, kierunek tekstu i strukturę kodu, która pozwala to wszystko podmieniać.
 
-### Wybór biblioteki i18n dla danej technologii
+</Question>
 
-Jeśli szukasz odpowiedniej biblioteki i18n dla swojego stacku, zapoznaj się z poniższymi przewodnikami:
+<Question title="Czy można dodać i18n do istniejącej aplikacji później?">
 
-- [Jak wybrać bibliotekę i18n dla React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_react_i18n_library.md)
-- [Jak wybrać bibliotekę i18n dla Vue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_vue_i18n_library.md)
-- [Jak wybrać bibliotekę i18n dla Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_svelte_i18n_library.md)
-- [Jak wybrać bibliotekę i18n dla Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_pick_solid_i18n_library.md)
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/next-i18next_vs_next-intl_vs_intlayer.md)
+Tak, ale kosztuje to więcej niż uwzględnienie go od początku: trzeba znaleźć i wyodrębnić każdy string zakodowany na sztywno, a układy zbudowane pod jeden język często wymagają przeróbek pod dłuższe teksty lub pisma od prawej do lewej.
 
-## Podsumowanie
+</Question>
 
-**Znaczenie i18n** to fundamentalna koncepcja dla każdego nowoczesnego biznesu cyfrowego dążącego do globalnego wpływu. To coś więcej niż tylko osobliwy skrót techniczny od „internacjonalizacji” – i18n reprezentuje architekturę techniczną wymaganą do płynnego dostosowania oprogramowania do różnych języków, kultur i standardów regionalnych.
-
-Internacjonalizacja (i18n) to coś więcej niż tylko techniczne zadanie; to **strategiczna inwestycja**, która pozwala Twojemu oprogramowaniu dosłownie mówić językiem Twoich użytkowników. Poprzez abstrakcję elementów specyficznych dla lokalizacji, uwzględnianie różnic językowych i kulturowych oraz planowanie przyszłej ekspansji, dajesz swojemu produktowi możliwość rozwoju na globalnym rynku.
-
-Niezależnie od tego, czy tworzysz aplikację mobilną, platformę SaaS, czy narzędzie korporacyjne, **i18n zapewnia, że Twój produkt może się dostosować i przemówić do użytkowników z całego świata**, bez konieczności ciągłego przepisywania kodu. Wykorzystując najlepsze praktyki, solidne frameworki i ciągłe strategie lokalizacyjne, deweloperzy i zespoły produktowe mogą dostarczać **naprawdę globalne** doświadczenia oprogramowania.
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: Документация пакета react-native-intlayer
 description: Поддержка React Native для Intlayer, предоставляющая провайдеры, хуки, полифилы и конфигурацию Metro.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Они реэкспортируются из `react-intlayer`, поэтому вы можете импортировать их напрямую из `react-native-intlayer`:
 
-| Экспорт                                                                                                           | Описание                                            |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Доступ к локализованному контенту по ключу словаря. |
-| `useLocale`                                                                                                       | Чтение и изменение текущей локали.                  |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Загрузка содержимого словаря различными способами.  |
-| `useI18n`                                                                                                         | Совместимый с i18next хук.                          |
-| `t`                                                                                                               | Вспомогательная функция для встроенного перевода.   |
-| `getIntlayer`, `getDictionary`                                                                                    | Императивные геттеры контента.                      |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Вспомогательные функции для сохранения локали.      |
+| Экспорт                                                                         | Описание                                                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Доступ к локализованному контенту по ключу словаря.                           |
+| `useLocale`                                                                     | Чтение и изменение текущей локали.                                            |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Загрузка содержимого словаря различными способами.                            |
+| `useI18n`                                                                       | Совместимый с i18next хук.                                                    |
+| `useIntl`                                                                       | Объект `Intl`, привязанный к локали, для форматирования чисел, дат и списков. |
+| `t`                                                                             | Вспомогательная функция для встроенного перевода.                             |
+| `getIntlayer`, `getDictionary`                                                  | Императивные геттеры контента.                                                |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Вспомогательные функции для сохранения локали.                                |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Полифил применяется автоматически при импорте `IntlayerProvider`. Вызывайте `intlayerPolyfill` вручную только если вам нужны полифилы до монтирования провайдера.
+> Полифил применяется автоматически при импорте `react-native-intlayer`.
 
 ### Форматтеры
 

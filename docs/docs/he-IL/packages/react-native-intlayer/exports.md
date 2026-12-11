@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-11
 priority: 5
 title: תיעוד חבילת react-native-intlayer
 description: תמיכת React Native עבור Intlayer, המספקת ספקים, הוקים, polyfills ותצורת Metro.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 אלה מיוצאים מחדש מ-`react-intlayer`, כך שתוכל לייבא אותם ישירות מ-`react-native-intlayer`:
 
-| ייצוא                                                                                                             | תיאור                              |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `useIntlayer`                                                                                                     | גישה לתוכן מתורגם עבור מפתח מילון. |
-| `useLocale`                                                                                                       | קריאה ושינוי של השפה הנוכחית.      |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | טעינת תוכן מילון בדרכים שונות.     |
-| `useI18n`                                                                                                         | הוק תואם i18next.                  |
-| `t`                                                                                                               | כלי עזר לתרגום מוטבע (inline).     |
-| `getIntlayer`, `getDictionary`                                                                                    | Getters אימפרטיביים לתוכן.         |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | כלי עזר לשמירה מתמשכת של השפה.     |
+| ייצוא                                                                           | תיאור                                                              |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `useIntlayer`                                                                   | גישה לתוכן מתורגם עבור מפתח מילון.                                 |
+| `useLocale`                                                                     | קריאה ושינוי של השפה הנוכחית.                                      |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | טעינת תוכן מילון בדרכים שונות.                                     |
+| `useI18n`                                                                       | הוק תואם i18next.                                                  |
+| `useIntl`                                                                       | אובייקט `Intl` הקשור לשפה הנוכחית, לעיצוב מספרים, תאריכים ורשימות. |
+| `t`                                                                             | כלי עזר לתרגום מוטבע (inline).                                     |
+| `getIntlayer`, `getDictionary`                                                  | Getters אימפרטיביים לתוכן.                                         |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | כלי עזר לשמירה מתמשכת של השפה.                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> ה-polyfill מוחל אוטומטית בעת ייבוא `IntlayerProvider`. קרא ל-`intlayerPolyfill` ידנית רק אם אתה זקוק ל-polyfills לפני טעינת הספק (mount).
+> ה-polyfill מוחל אוטומטית בעת ייבוא `react-native-intlayer`.
 
 ### מעצבי פורמט (Formatters)
 

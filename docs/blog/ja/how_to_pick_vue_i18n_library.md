@@ -1,29 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026年に最適なVue i18nライブラリの選び方"
-description: "Vue と Nuxt の i18n を選ぶための判断ガイド。vue-i18n、@nuxtjs/i18n、fluent-vue、Paraglide、Intlayer を比較する前に答えるべき問い。"
+title: "2027年のベストVue i18n・Nuxt i18nライブラリ"
+description: "Vue 3とNuxt向けにvue-i18n、@nuxtjs/i18n、fluent-vue、Tolgee、Paraglide、Intlayerを比較：バンドルサイズ、キーの型、SSRをベンチマークデータで解説。"
 keywords:
+  - vue i18n ライブラリ おすすめ
   - vue i18n
+  - nuxt i18n
+  - vue 3 i18n
   - vue 国際化
   - vue-i18n
-  - nuxt i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - i18n ライブラリ 比較
+  - vue i18n ライブラリ比較
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# 最適なVue i18nライブラリの選び方
+# Vue i18nとNuxt i18nの最適なライブラリ：2027年の選び方
 
-「Vue i18n」は一般的な用語であると同時に、ほぼすべての人が最初にインストールするライブラリの名前でもあります。これは便利である反面、誤解を招きやすい点でもあります。`vue-i18n` は優れたデフォルトの選択肢ですが、唯一の選択肢ではありません。また、選択の基準となるべき問い（SSRを使用するかどうか、ページ数、誰が翻訳を作成するかなど）は、`npm install` を実行する前に十分に検討されないことがよくあります。
+「Vue i18n」は一般的な用語であると同時に、ほぼ誰もがインストールするライブラリの名前でもあります。`vue-i18n`は優れたデフォルトですが、唯一の選択肢ではありません。そして本来選択を左右すべき問い（SSRを使うか、ページ数はいくつか、誰が翻訳を書くか）が、`npm install`の前に問われることはめったにありません。
 
-本ガイドでは、まずこれらの検討すべき質問を整理し、その回答をもとに素のVite + VueおよびNuxtに最適なライブラリをマッピングします。
+このガイドではVite + Vue 3とNuxtを扱います。数値は2026年12月5日に実施した[Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)のもので、10ページの同じVite + Vueアプリを各ライブラリで構築しています。
+
+- [Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
+
+## 結論から
+
+ほとんどのVueとNuxtのプロジェクトは、次の基準でカバーできます。
+
+- **ロケールが少ないVite + Vue 3アプリ**：Composition APIモードの`vue-i18n`に、ランタイム専用ビルドのための`@intlify/unplugin-vue-i18n`を組み合わせます。エコシステムが最も大きく、この規模なら`import()`で各ロケールを遅延読み込みすれば十分です。
+- **ローカライズされたルート、`hreflang`、SEOタグが必要なNuxtアプリ**：`@nuxtjs/i18n`。`vue-i18n`をラップし、ルーティング、言語検出、headタグをコードなしで処理します。
+- **翻訳がTMSや翻訳会社からICU形式で届く**：TolgeeはICUをネイティブに読み取ります。`vue-i18n`は独自の複数形構文を使い、ICUにはカスタムのメッセージコンパイラが必要です。
+- **スキーマをメンテナンスせずに型付きキーがほしい**：ParaglideかIntlayer。どちらもコンテンツから型を生成します。
+- **コンテンツがUIラベルにとどまらない（markdown、文中のリンク）、またはAIで翻訳する**：Intlayer。コンテンツノードはmarkdownとHTMLを受け付け、`intlayer fill`は自分のAPIキーで足りないロケールを翻訳します。
 
 ## 目次
 
@@ -31,85 +47,95 @@ author: aymericzip
 
 ## ライブラリを比較する前に答えるべき6つの質問
 
-1. **Vite SPAか、それともNuxtか？** SPAの場合、カタログのコストはJSバンドルの問題にとどまります。Nuxtの場合はHTMLペイロードの問題にもなります。メッセージがSSRステートにシリアライズされてハイドレーションされるためです。「vue-i18nが遅い」という報告の多くは、この理由からNuxtアプリケーションで発生しています。
-2. **誰が翻訳を作成するか？** 開発者、TMS、ICU文字列を提供する翻訳会社、あるいはAIパイプラインか。`vue-i18n` はICUではなく独自のパイプ区切り複数形構文を使用します。外部から文字列を受け取る場合、この違いが重要になります。
-3. **ロケール数とページ数はどのくらいか？** 2ロケール・5ページ程度であれば、すべてを一度に配信しても問題ありません。しかし、10ロケール・40ルートになるとそうはいかず、読み込み戦略が主なコスト要因になります。
-4. **キーの型安全性が必要か？** `vue-i18n` では、メッセージスキーマのジェネリクスを渡さない限り `t("cart.totl")` のようなタイポもコンパイルが通ってしまいます。また、そのスキーマは遅延ロードされるカタログと競合しがちです。
-5. **コンテンツに何が含まれるか？** UIラベルのみか、それともMarkdown、文章内のリンク、ロケールごとのブロックが含まれるか。リッチコンテンツを扱う場合、`t()` が単なる文字列を返す仕様は扱いづらくなります。
-6. **CSP（コンテンツセキュリティポリシー）の制約はあるか？** デフォルトの `vue-i18n` ビルドはブラウザ上で `new Function` を使用してメッセージをコンパイルします。ランタイム専用ビルドを使用するには、ビルド時に事前コンパイルを行う `@intlify/unplugin-vue-i18n` が必要です。
+1. **Vite + Vue 3のSPAか、Nuxtか？** SPAではカタログのコストはJSバンドルの問題です。Nuxtでは、メッセージがSSRの状態にシリアライズされてハイドレートされるため、HTMLペイロードの問題にもなります。「vue-i18nが遅い」という報告の大半は、この理由でNuxtアプリから来ています。
+2. **誰が翻訳を書くのか？** 開発者、TMS、ICU形式の文字列を納品する翻訳会社、あるいはAIパイプライン。`vue-i18n`はICUではなく、パイプ区切りの独自の複数形構文を使います。文字列が外部から来る場合、これは重要です。
+3. **ロケール数とページ数は？** 2ロケール・5ページなら、すべてをまとめて配信できます。10ロケール・40ルートではそうはいかず、読み込み戦略が最大のコストになります。
+4. **キーに型が必要か？** `vue-i18n`では、メッセージスキーマのジェネリクスを渡さない限り`t("cart.totl")`はコンパイルが通ってしまいます。しかもそのスキーマは、遅延読み込みされるカタログと相性がよくありません。
+5. **コンテンツには何が含まれるか？** UIラベルだけか、それともmarkdown、文中のリンク、ロケールごとのブロックか。リッチなコンテンツでは、文字列を返す`t()`は扱いにくくなります。
+6. **CSPは制約になるか？** `vue-i18n`のデフォルトのビルドは、ブラウザで`new Function`を使ってメッセージをコンパイルします。ランタイム専用ビルドでは、ビルド時にプリコンパイルするための`@intlify/unplugin-vue-i18n`が必要です。
 
-これらの回答を書き留めておきましょう。以降の内容はすべてこれらに基づいて展開されます。
+答えを書き出しておきましょう。以下の内容はすべてこれらの答えを前提にしています。
 
-## 全体像を一目で把握する
+## 1枚の図で見る全体像
 
-Vueエコシステムのi18nライブラリはReactよりも数が少なく、それぞれ異なるアーキテクチャの世代から生まれています。
+VueのエコシステムはReactよりi18nライブラリが少なく、それぞれ異なるアーキテクチャの世代から生まれています。
 
 ![JavaScript i18nライブラリの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="ランタイム辞書方式（2015年〜2019年）: vue-i18n, @nuxt/i18n">
+<Accordion header="ランタイム辞書（2015〜2019年）：vue-i18n、@nuxt/i18n">
 
-`vue-i18n` は2015年に登場し、それ以来デフォルトの地位を維持してきました。`@nuxt/i18n` はそれをラップし、ロケールルーティング、SEOタグ、ロケールごとの遅延ロード機能を提供します。メッセージはレンダリング関数にコンパイルされ、unpluginを追加した場合はビルド時に、それ以外の場合はブラウザ上でコンパイルされます。
-
-</Accordion>
-<Accordion header="代替フォーマット（2020年）: fluent-vue">
-
-Mozilla Fluentの `.ftl` ファイルにより、文法に応じた柔軟なバリアントを持つ扱いやすいメッセージ構文がもたらされました。キーの型定義はなく、Viteプラグインはすべてのロケールをすべてのページに読み込みます。
+`vue-i18n`は2015年に登場し、それ以来デフォルトであり続けています。`@nuxt/i18n`はそれをラップし、ロケールルーティング、SEOタグ、ロケールごとの遅延読み込みを加えます。メッセージはレンダー関数にコンパイルされます。unpluginを追加すればビルド時に、そうでなければブラウザで行われます。
 
 </Accordion>
-<Accordion header="コンパイラおよびコロケーションコンテンツ方式（2024年〜2026年）: Paraglide, Intlayer">
+<Accordion header="代替フォーマット（2020年）：fluent-vue">
 
-Paraglideはメッセージごとに1つの関数を生成し、残りはバンドラーのTree-shakingに任せます。Intlayerは `.content.ts` ファイルでコンポーネントごとにコンテンツを宣言し、型を自動生成して、そのルートがレンダリングするものだけを配信します。
+Mozilla Fluentの`.ftl`ファイルは、文法に応じたバリアントを持つ、より扱いやすいメッセージ構文をもたらしました。キーの型はなく、Viteプラグインはすべてのロケールをすべてのページに読み込みます。
+
+</Accordion>
+<Accordion header="コンパイラとコロケーションされたコンテンツ（2024〜2026年）：Paraglide、Intlayer">
+
+Paraglideはメッセージごとに1つの関数を生成し、残りはバンドラーのtree-shakingに任せます。Intlayerはコンポーネントごとに`.content.ts`ファイルでコンテンツを宣言し、そこから型を生成します。
 
 </Accordion>
 </AccordionGroup>
 
-各世代の詳細については、[JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)で解説しています。
+[JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)では、各世代を詳しく取り上げています。
 
 - [JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
-## 最も重要な決定: コンテンツの配置場所と読み込みタイミング
+## 最も重要な判断：コンテンツをどこに置き、いつ読み込むか
 
-構成の違いによるバンドルサイズの差の大部分は、主に2つの構造的選択によって生じます。
+構成間のバンドルの差の大部分は、2つの構造上の選択で説明できます：
 
-- **集中管理か、スコープ化されたコンテンツか。** アプリ全体で1つの `locales/en.json` を使うか、コンポーネントごとに宣言するか。
-- **静的インポートか、動的インポートか。** 起動時にすべて読み込むか、アクティブなロケール（および理想的にはアクティブなルート）をオンデマンドで取得するか。
+- **集中管理か、スコープ化か。** アプリ全体で1つの`locales/en.json`か、コンポーネントごとに1つの宣言か。
+- **静的importか、動的importか。** 起動時にすべてを読み込むか、アクティブなロケール（理想的にはアクティブなルートも）を必要に応じて取得するか。
 
-下のグラフは、ページあたり約30 KBのテキストを持ち、1〜10ページ、1〜10ロケールに翻訳された理論上のアプリにおけるペイロードの推定値です。
+このグラフは、1〜10ページ、1〜10ロケールに翻訳され、1ページあたり約30 KBのテキストを持つ理論上のアプリのペイロードを見積もったものです。
 
-![アーキテクチャ別の理論的コンテンツ漏洩](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`vue-i18n` は動的インポートの軸をサポートしています。`import()` の後に `setLocaleMessage` を実行すれば、誰も読まない残り9ロケールの配信を停止できます。しかし、ページ単位の軸は提供されません。ロケールカタログは1つのオブジェクトであるため、それを読み込むとすべてのページのコピーが読み込まれます。SPAでは気づきにくいですが、Nuxtで `@nuxtjs/i18n` を使い10ページを超えると、各ルートが他のすべてのルートの文字列をJSチャンク内とSSRペイロード内の2回抱え込むことになります。
+`vue-i18n`は動的の軸に対応しています。`import()`のあとに`setLocaleMessage`を使えば、誰も読まない9つのロケールを配信せずに済みます。ただし、ページの軸は提供されません。ロケールのカタログは1つのオブジェクトなので、それを読み込むとすべてのページの文言が読み込まれます。SPAでは誰も気づきません。Nuxtで`@nuxtjs/i18n`を使い、ページが10を超えると、すべてのルートが他のすべてのルートの文字列を2回運ぶことになります。JSチャンクとSSRペイロードの両方でです。
 
-[Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)では、これを「他ルートからの漏洩」および「他ロケールからの漏洩」として測定しています。質問3の回答が「ページ数が多い」だった場合、このセクションはAPIの好み以上に重要な要素となります。[コンポーネント単位 vs 集中管理 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)の記事では、同じトレードオフのメンテナンス面について詳しく説明しています。
-
-- [Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
-- [コンポーネント単位 vs 集中管理 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
-
-## 候補となるライブラリ
-
-ライブラリのサイズは、10ページ・10ロケールのアプリを対象に、バンドル、Tree-shaking、Minify後の空コンポーネント内のプラグイン＋Composableを測定した[Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)の数値です。コンテンツ自体は別途測定されています。
+[Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)は、これを「他ルートからの漏れ」と「他ロケールからの漏れ」として計測しています。質問3の答えが「ページが多い」なら、このセクションはAPIの好みよりも重要です。[コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)の記事では、同じトレードオフをメンテナンスの面から取り上げています。
 
 - [Vueベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
+- [コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
+
+## 候補
 
 ![Vue i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| ライブラリ     | コンテンツモデル                                            | 型安全性                                 | メッセージフォーマット              | ルート単位の分割           | ライブラリサイズ                                 |
-| :------------- | :---------------------------------------------------------- | :--------------------------------------- | :---------------------------------- | :------------------------- | :----------------------------------------------- |
-| `vue-i18n`     | ロケールごとの中央カタログ、SFCの `<i18n>` ブロック（任意） | 2/5 , スキーマジェネリクス（オプトイン） | 独自（パイプ区切り複数形）          | 不可                       | ~24.3 kB                                         |
-| `@nuxtjs/i18n` | `vue-i18n` と同様＋ルーティングおよびSEOタグ                | 2/5 , 同様                               | 同様                                | 不可（ロケール単位のみ）   | ~24.3 kB                                         |
-| `fluent-vue`   | `.ftl` ファイル（Mozilla Fluent）                           | 1/5 , なし                               | Fluent                              | 不可                       | ~29.7 kB                                         |
-| Paraglide      | inlangプロジェクト、生成された関数                          | 3.5/5 , 生成される                       | 独自                                | Tree-shaking経由           | ほぼゼロ（コードベースに生成されるコードのため） |
-| Intlayer       | コンポーネントごとに1つの `.content.ts`                     | 5/5 , 生成される（デフォルトで有効）     | Intlayer (+ ICU, i18next, vue-i18n) | 可能（コンポーネント単位） | ~3.9 kB                                          |
+| ライブラリ     | コンテンツモデル                                                  | キーの型                             | メッセージフォーマット                  | ライブラリサイズ（gzip） |
+| :------------- | :---------------------------------------------------------------- | :----------------------------------- | :-------------------------------------- | :----------------------- |
+| Paraglide      | 生成されたメッセージ関数                                          | 生成                                 | 独自                                    | 59.2 KB                  |
+| `fluent-vue`   | `.ftl`ファイル（Mozilla Fluent）                                  | なし                                 | Fluent                                  | 29.5 KB                  |
+| `vue-i18n`     | ロケールごとの集中管理カタログ、オプションでSFCの`<i18n>`ブロック | オプトイン（スキーマのジェネリクス） | 独自（パイプ区切りの複数形）            | 27.3 KB                  |
+| `@nuxtjs/i18n` | `vue-i18n`と同じ、加えてルーティングとSEOタグ                     | `vue-i18n`と同じ                     | `vue-i18n`と同じ                        | `vue-i18n`＋モジュール   |
+| `@tolgee/vue`  | 集中管理、インコンテキスト編集                                    | なし                                 | ICU                                     | 13.7 KB                  |
+| `vue-intlayer` | コンポーネントごとの`.content.ts`                                 | 生成、デフォルトで有効               | Intlayer（`format`経由でICU、vue-i18n） | 5.3 KB                   |
 
-> 数値はベンチマーク実施時のバージョンのスナップショットです。サイズだけで判断せず、ご自身のアプリで実際に測定することをおすすめします。
-> 型安全性：5/5は、URLフォーマッターやヘルパーを含め、キー・パラメータ・すべてのロケールが手動設定なしに検証されることを意味します。
+ライブラリサイズは、空のコンポーネント内のプラグインとcomposableを、バンドルとminify後に計測したものです。Paraglideの数値は注意して読んでください。コードがリポジトリ内に生成されるため、ライブラリとコンテンツの境界が他とは異なります。
 
-Paraglideのライブラリサイズがほぼゼロなのは設計によるものです。ランタイムがリポジトリ内に生成されるため、push前の再生成ステップが必要となり、生成ファイルでのマージコンフリクトが発生する可能性があります。Intlayerには `vite-intlayer`（またはNuxtモジュール）が必要なため、ビルドステップなしで実行することはできません。
+バージョン：`vue-i18n` 11.4.25、`fluent-vue` 3.8.3、`@tolgee/vue` 7.4.0、Paraglide 3.5.0、`vue-intlayer` 9.10.0。`@nuxtjs/i18n`はベンチマークに含まれていません。
+
+### ページが実際に配信するもの
+
+ライブラリサイズ単体ではあまり意味がありません。ユーザーがダウンロードするのは、ライブラリとページのコンテンツの合計です。同じ計測で、i18nなしのアプリはページあたり43.4 KBのJavaScript（gzip）を読み込みます。
+
+- **`vue-i18n`**：ルートごとの名前空間と動的読み込みでページあたり65.3 KB、他ページ・他ロケールのコンテンツは0%。名前空間なしでは、ページのバンドル内の翻訳コンテンツの90%が他のページのものです。
+- **`@tolgee/vue`**：動的読み込みで60.8 KB。他ロケールは0%に下がりますが、他ページは90%のままです。
+- **`fluent-vue`**：デフォルトの構成で174.0 KB。すべてのロケールとすべてのページが各バンドルに含まれ、今回の計測で最も重いページでした。
+- **Intlayer**：dynamicビルドの計測値はstaticビルドと同じで、すべてのページとロケールがバンドルされた141.4 KBでした。9月以降にテストした4つのリリースすべてで同じ結果です。ベンチマークではVueでのルートごとの分割はまだ確認されていないので、自分のアプリで計測してください。
+- **Paraglide**：計測が不完全で、ページ単位の数値はありません。
+
+いくつかのVueアプリは部分的にしか実行されておらず、[生の結果](https://github.com/intlayer-org/benchmark-i18n/tree/main)ではそれを指標ごとに示しています。
+
+- [生の結果](https://github.com/intlayer-org/benchmark-i18n/tree/main)
 
 ## コミット数
 
-コミット数は、各プロジェクトにどれだけの作業が注がれているかを示します。モノレポは公開するすべてのパッケージを含むため、この数値は品質ではなく活動量の指標として読んでください。
+コミット数は、各プロジェクトにどれだけの作業が注がれているかを示します。モノレポは配布するすべてのパッケージをカウントするので、品質ではなく開発の活発さの目安として読んでください。
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -117,65 +143,72 @@ Paraglideのライブラリサイズがほぼゼロなのは設計によるも�
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-ダウンロード数が評価するのは最良のソリューションではなく、最も古いソリューションです。何年も前に公開されたライブラリは、当時それを選んだすべてのプロジェクト、すべての CI 実行、それに依存するすべてのパッケージによって今もインストールされ続けます。この数値は新たな選択よりも惰性を表しています。
+ダウンロード数が報いるのは最も古いソリューションであって、最良のものではありません。何年も前にリリースされたライブラリは、当時それを選んだすべてのプロジェクト、すべてのCIの実行、それに依存するすべてのパッケージによって今もインストールされています。この数字は、新たな選択よりも惰性を測っています。AIアシスタントもこれを押し上げます。学習したコードに溢れているため、デフォルトで`vue-i18n`を提案するからです。
 
-AI アシスタントはこの効果をさらに強めます。`next-intl`、`i18next`、`vue-i18n` は学習元のコードに大量に含まれているため、AI は代替手段を比較することなく、それらをデフォルトで提案します。提案のたびにダウンロード数が増え、それが次の提案を後押しします。ダウンロード数ではなく、ベンチマークで比較してください。
-
-## 回答をライブラリとマッチングする
+## 答えに合ったライブラリを選ぶ
 
 <AccordionGroup>
-<Accordion header="Vite SPA、少人数のチーム、ロケール数が少ない場合">
+<Accordion header="Vite SPA、小規模なチーム、少ないロケール">
 
-Compositionモード（`legacy: false`）の `vue-i18n` に `@intlify/unplugin-vue-i18n` を組み合わせ、ランタイム専用ビルドを配信します。`import()` を使用してロケールを遅延ロードします。これによりほとんどの小規模アプリをカバーでき、コミュニティの知見も豊富です。SFCの `<i18n>` ブロックはメッセージをコンポーネントと同じ場所に配置するのに役立ちますが、JSONカタログと比べて抽出ツールやTMS連携が少ないため、どちらを採用するかはチームで早期に決定しておきましょう。
-
-</Accordion>
-<Accordion header="ロケールルーティング、サイトマップ、hreflangを必要とするNuxtの場合">
-
-`@nuxtjs/i18n` を使えば、ルーティング戦略、`hreflang` タグ、ロケール検出をコードなしで実現できるため、数ページのコンテンツサイトであればこれだけで採用する価値があります。制限となるのはロケール単位のカタログです。10ページ程度を超えると、SSRペイロードにすべてのルートのコピーが含まれるようになります。その場合は、`vue-i18n` を手動でルートごとに設定するか、スコープ化されたコンテンツに移行することを検討してください。[Nuxt i18nの記事](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)では、まずルーティング戦略の選択について説明しています。
-
-- [Nuxt i18nの記事](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)
+Compositionモード（`legacy: false`）の`vue-i18n`に、ランタイム専用ビルドのための`@intlify/unplugin-vue-i18n`と、`import()`によるロケールの遅延読み込みを組み合わせます。SFCの`<i18n>`ブロックを使うとメッセージをコンポーネントと同じ場所に置けますが、その周辺の抽出ツールやTMSツールはJSONカタログに比べて手薄なので、チームでどちらを使うかを早めに決めましょう。
 
 </Accordion>
-<Accordion header="翻訳がTMSまたはICUを提供する翻訳会社から届く場合">
+<Accordion header="翻訳がTMSや翻訳会社からICU形式で届く">
 
-`vue-i18n` の複数形構文（`"no item | one item | {count} items"`）はICUではなく、移植性がありません。翻訳者に仕様を伝える必要があり、TMSのエクスポートでもそのまま生成されない場合があります。最初のカタログを作成する前にフォーマットを取り決めるか、ベンダーと一致するフォーマットを持つライブラリを選択してください。IntlayerのICUサポートは部分的なため、現在ICU文字列を受け取っている場合はその点にも留意が必要です。
-
-</Accordion>
-<Accordion header="大規模アプリ、多数のルート、バンドルまたはSSRペイロードの予算が厳しい場合">
-
-ビルド時にコンパイルされるスコープ化されたコンテンツを選択するのが適しています。ParaglideはTree-shakingによってこれを実現し、Vite上で期待通りに動作します。Intlayerはコンポーネントごとの宣言によってこれを実現し、ルートがレンダリングするものだけを配信します。`vue-i18n` でも手動でメッセージをルートごとに分割できますが、強制力はなく、共有コンポーネントがグローバル名前空間をインポートすると容易に崩れてしまいます。
+`vue-i18n`の複数形構文（`"no item | one item | {count} items"`）はICUではなく、移植性もありません。TMSのエクスポートではこの形式は生成されず、翻訳者にも説明が必要です。`vue-i18n`はカスタムのメッセージコンパイラを使えばICUを読み取れます。Tolgeeはネイティブに読み取り、Intlayerは`format`オプションでICUや`vue-i18n`の文字列を読み取ります。最初のカタログができる前に、フォーマットを決めておきましょう。
 
 </Accordion>
-<Accordion header="型安全性が必須条件である場合">
+<Accordion header="大規模なアプリ、多数のルート、バンドルやSSRペイロードの予算がある">
 
-`vue-i18n` は `createI18n` にスキーマジェネリクスを渡すことで型付けが可能です。動作はしますが、カタログが遅延ロードされた瞬間に破綻します。スキーマがまだ存在しないメッセージまで記述してしまうためです。その保守を避けたい場合は、ParaglideやIntlayerのようにコンテンツから型が自動生成されるライブラリを選択してください。[翻訳漏れの検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)の記事では、各ライブラリがビルド時に何をキャッチできるかを比較しています。
+スコープ化されたコンテンツと動的読み込みを、最初から計画しましょう。ベンチマークで`vue-i18n`は漏れ0%を達成しましたが、それは手作業で設定したルートごとの名前空間があってこそで、それを強制する仕組みはありません。グローバルな名前空間をimportする共有コンポーネントが1つあるだけで、分割は気づかないうちに崩れます。Intlayerはコンポーネントごとにコンテンツを宣言するので、ルートは使う辞書だけをimportします。ただしVueベンチマークではまだ確認されていません。Paraglideは生成された関数のtree-shakingに頼っており、ロケールごとの読み込みはありません。
+
+</Accordion>
+<Accordion header="型安全性は譲れない">
+
+`vue-i18n`は、`createI18n`にスキーマのジェネリクスを渡せば型を付けられます。これは機能しますが、カタログを遅延読み込みした途端に破綻します。スキーマが、まだ存在しないかもしれないメッセージを記述しているからです。それをメンテナンスしたくないなら、コンテンツから型が生成されるライブラリ、ParaglideかIntlayerを選びましょう。[翻訳漏れの検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)の記事では、それぞれがビルド時に何を検出するかを比較しています。
 
 - [翻訳漏れの検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="コンテンツがUIラベルにとどまらない場合">
+<Accordion header="コンテンツがUIラベルにとどまらない">
 
-Markdownページ、文中に `<RouterLink>` が入る文章、ロケールごとのコンポーネントなどがある場合です。`vue-i18n` にはコンポーネント補間のための `<i18n-t>` があり、機能はしますが冗長になりがちです。IntlayerのコンテンツノードはMarkdown、HTML、ネストされたオブジェクトを直接扱えるため、コンテンツ量の多いアプリに適しています。
+markdownのページ、途中に`<RouterLink>`を含む文、ロケールごとのコンポーネント。`vue-i18n`にはコンポーネント補間用の`<i18n-t>`があり、機能はしますが冗長です。Intlayerのコンテンツノードはmarkdown、HTML、ネストされたオブジェクトを直接受け付けるので、コンテンツの多いアプリに向いています。
 
 </Accordion>
-<Accordion header="翻訳をAIで生成する場合">
+<Accordion header="翻訳はAIで作成する">
 
-この場合、集中管理されたJSONを維持する理由はほとんどありません。コンポーネントと同じ場所に配置されたコンテンツと、不足しているロケールを補完するCLIを組み合わせるのが最短のアプローチです。Intlayerの `fill` コマンドは自身のAPIキー（OpenAI、Anthropic、Mistral、Gemini）を使用して実行され、変更された部分のみを再翻訳します。
+その場合、集中管理されたJSONを正当化する利用者はもういません。コロケーションされたコンテンツと、足りないロケールを埋めるCLIの組み合わせのほうが近道です。Intlayerの`fill`コマンドは自分のAPIキー（OpenAI、Anthropic、Mistral、Gemini）で動作し、変更された部分だけを再翻訳します。
 
 </Accordion>
 </AccordionGroup>
 
-## 各ライブラリの注意点・弱点
+## Nuxt i18n：@nuxtjs/i18nが追加するもの
 
-- **`vue-i18n`**: 候補の中で最も重く、独自の複数形フォーマットを持ち、型定義はオプトインかつ遅延ロード時に壊れやすく、ルート単位のスコープ化がなく、使われていないキーが静かに蓄積します。Vue 3アプリで `legacy: true` のままにするとVue 2互換レイヤーが維持され、`useI18n()` の型安全性が失われます。
-- **`@nuxtjs/i18n`**: 上記のすべてを引き継ぎ、十数ルートを超えるとSSRペイロードが全ページの文字列を抱え込みます。
-- **`fluent-vue`**: 優れたメッセージ構文を持つものの、キーの型定義はなく、Viteプラグインが全言語の全コンテンツを全ページに読み込みます。ベンチマークで最も重い結果となっています。
-- **Paraglide**: 生成されたファイルをリポジトリにコミットする必要があり、push前の再生成が必要で、ロケールがリアクティブなストアからではなくメッセージ呼び出しごとにクッキーやストレージから読み取られるため、ロケール変更時の処理コストがかかります。
-- **Intlayer**: ビルドプラグインが必須で、エコシステムが比較的小さく、ICUサポートが部分的であり、設計上コンテンツがコードベース全体に分散しているため、翻訳者向けに1つのJSONをエクスポートするには専用のツールが必要です。
+`@nuxtjs/i18n`は、`vue-i18n`にNuxtサイトが必要とするものを加えたものです：
+
+- ローカライズされたルート：ルーティング戦略（`prefix`、`prefix_except_default`、`prefix_and_default`、`no_prefix`）と、`useLocalePath`、`useSwitchLocalePath`、`<NuxtLinkLocale>`などのヘルパー。
+- ブラウザからの言語検出と、cookieへの保存。
+- SEOタグ：`useLocaleHead`が`hreflang`リンク、`og:locale`、`<html lang>`を出力します。
+- 起動時にすべてを読み込むのではなく、ロケールごとに読み込まれるロケールファイル。
+
+ページ数が少ないコンテンツサイトなら、これだけでモジュールを使う理由になります。ただし`vue-i18n`と同じ限界があります。カタログはロケール全体をカバーするので、ページが10を超えたあたりから、SSRペイロードにすべてのルートの文言が含まれるようになります。これを分割するには、ルートごとのメッセージを手作業で組み込むか、スコープ化されたコンテンツに移行する必要があります。
+
+`@nuxtjs/i18n`のAPIを維持したままIntlayerでコンテンツを提供したい場合は、[`@intlayer/nuxt-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/nuxtjs-i18n.md)がそのルーティング用composableを再現します。新規のセットアップは[Nuxtガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)で扱っています。
+
+- [`@intlayer/nuxt-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/nuxtjs-i18n.md)
+- [Nuxtガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)
+
+## 各ライブラリの弱点
+
+- **`vue-i18n`**：重いランタイム、独自の複数形フォーマット、オプトインで遅延読み込みに弱い型、デフォルトではルートごとのスコープなし、使われないキーが静かに溜まっていくこと。Vue 3アプリで`legacy: true`のままにしておくと、Vue 2の互換レイヤーが残り、`useI18n()`の型付けが失われます。
+- **`fluent-vue`**：メッセージ構文は優れていますが、キーの型がなく、デフォルトのVite構成ではすべての言語がすべてのページにバンドルされます。
+- **`@tolgee/vue`**：キーの型がなく、選ぶ主な理由はインコンテキスト編集です。
+- **Paraglide**：リポジトリにコミットされる生成ファイル、pushのたびの再生成、そしてロケールがリアクティブなストアから読まれるのではなく、メッセージを呼び出すたびに解決されること。プロジェクトは2026年11月にGeneral Translationに参加しました。
+- **Intlayer**：ビルドプラグインが必須、エコシステムが小さい、ネイティブの構文はICUではない（ICUは`format`オプションかcompatアダプター経由）、Vueベンチマークではルートごとの分割がまだ確認されていない、そして設計上コンテンツがcodebase全体に分散するため、翻訳者に1つのJSONをエクスポートするにはツールが必要です。
 
 ## 各選択肢のコード例
 
-タイトルと複数形を含む同じカートサマリーコンポーネントを、各候補で実装した例です。注目すべきはテンプレートではなく、コンテンツがどこに置かれ、`vue-tsc` がそれをどのように認識するかです。
+同じコンポーネント（タイトルと複数形を持つカートの概要）を、各候補で書いたものです。注目すべきはテンプレートではなく、コンテンツがどこに置かれ、`vue-tsc`がそれについて何を把握しているかです。
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-パイプ区切りの複数形はvue-i18n独自のフォーマットであり、ICUではありません。`createI18n` にメッセージスキーマのジェネリクスを渡さない限り、`t` は任意の文字列を受け付けます。
+パイプ区切りの複数形はICUではなくvue-i18n独自のフォーマットで、`{count}`は名前付きの補間です。テンプレートからはグローバルな`$t`も呼び出せます。`createI18n`にメッセージスキーマのジェネリクスを渡さない限り、`t`はどんな文字列でも受け付けます。
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -292,7 +325,7 @@ const { $t } = useFluent();
 </template>
 ```
 
-Fluentの構文は複数形や文法バリアントをうまく処理します。メッセージIDは型付けされていない文字列であり、Viteプラグインはすべてのロケールをすべてのページにバンドルします。
+Fluentの構文は、複数形や文法上のバリアントをうまく扱えます。メッセージIDは型のない文字列で、Viteプラグインはすべてのロケールをすべてのページにバンドルします。
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -345,7 +378,7 @@ const props = defineProps<{ count: number }>();
 </template>
 ```
 
-すべてのメッセージが生成された型付き関数であるため、キーが存在しない場合はインポートエラーになります。`paraglide/` フォルダはリポジトリ内に生成され、変更のたびに再生成されます。
+すべてのメッセージは生成された型付きの関数なので、キーがなければimportエラーになります。`paraglide/`フォルダはリポジトリ内に生成され、変更のたびに再生成されます。
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -356,8 +389,17 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({ en: "Your cart", fr: "Votre panier", es: "Tu carrito" }),
+    title: t({
+      ja: "ショッピングカート",
+      en: "Your cart",
+      fr: "Votre panier",
+      es: "Tu carrito",
+    }),
     items: t({
+      ja: plural({
+        one: "{{count}}個のアイテム",
+        other: "{{count}}個のアイテム",
+      }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
       es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
@@ -384,88 +426,94 @@ const { title, items } = useIntlayer("cart-summary");
 </template>
 ```
 
-すべてのロケールがコンポーネントの隣の1つのファイルに収まります。型はビルド時に生成されるため、`title` は自動補完され、タイポは `vue-tsc` でエラーになります。`<title />` はビジュアルエディタが対象にできるノードをレンダリングし、`{{ items(props.count) }}` は通常の文字列を返します。
+すべてのロケールがコンポーネントの隣の1つのファイルにまとまっています。型はビルド時に生成されるので、`title`は自動補完され、タイプミスは`vue-tsc`でエラーになります。`<title />`はビジュアルエディターが対象にできるノードをレンダリングし、`{{ items(props.count) }}`はプレーンな文字列を返します。
 
   </Tab>
 </Tabs>
 
-すでに `vue-i18n` をお使いですか？[`@intlayer/vue-i18n` 互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/vue-i18n.md)はバンドラーレベルでパッケージをエイリアス化するため、Intlayerがコンテンツを提供しながら、`useI18n()`、`$t`、パイプ複数形、`v-t` をそのまま使い続けることができます。その後のアダプターからの完全移行については[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_vue-i18n_to_intlayer.md)で説明しており、[Nuxt専用の移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_nuxtjs_i18n_to_intlayer.md)も用意されています。
+すでに`vue-i18n`を使っていますか？[`@intlayer/vue-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/vue-i18n.md)はバンドラーのレベルでパッケージをエイリアスするので、`useI18n()`、`$t`、パイプ区切りの複数形、`v-t`はそのまま動作し、コンテンツはIntlayerが提供します。その後アダプターから移行する方法は[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_vue-i18n_to_intlayer.md)で扱っており、[Nuxt向けのガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_nuxtjs_i18n_to_intlayer.md)もあります。
 
-- [`@intlayer/vue-i18n` 互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/vue-i18n.md)
+- [`@intlayer/vue-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/vue-i18n.md)
 - [移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_vue-i18n_to_intlayer.md)
-- [Nuxt専用の移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_nuxtjs_i18n_to_intlayer.md)
+- [Nuxt向けのガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_nuxtjs_i18n_to_intlayer.md)
 
-## 採用を決める前のチェックポイント
+## 採用を決める前に
 
-機能比較表はライブラリが現在何ができるかを示しますが、以下のポイントは実際に運用したときの体験を示します。
+機能比較表からわかるのは、ライブラリが今日何をするかです。以下のポイントからは、それと付き合っていくのがどういうことかがわかります。
 
-**リポジトリのアクティビティを確認する。**
+**リポジトリの開発状況を確認する。**
 
-コミット頻度、Issueへの対応速度、最新のマイナーリリースが今年行われたかどうかを確認してください。メンテナーのいない優れた設計は、いずれ移行作業を強いられることになります。
+コミット、issueへの応答時間、そして直近のマイナーリリースが今年かどうか。設計が堅実でもメンテナーがいなければ、いずれ移行が待っています。
 
-**npmのダウンロード数だけで選ばない。**
+![JavaScript i18nライブラリのティアリスト](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-最も多くインストールされているライブラリは、最初にリリースされたものであり、必ずしも2026年のVueコードベースに最も適したものであるとは限りません。ダウンロード数は歴史を測る指標であり、現在の適合度を示すものではありません。
+**誰がメンテナーにお金を払い、何を売っているのかを確認する。**
 
-![JavaScript i18nライブラリのランク表](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+Vueのi18nライブラリのいくつかは、翻訳管理を販売する企業と結びついています：
 
-**誰がメンテナーに出資し、何を販売しているかを確認する。**
+- `vue-i18n`：CrowdinがメンテナーのGitHubスポンサーです。
+- `@tolgee/vue`：ライブラリはTolgee自身のプラットフォームへの入り口です。
+- Paraglide：2026年11月16日にGeneral Translationに参加し、READMEは現在、メッセージファイルの翻訳にGTを推奨しています。
 
-`vue-i18n` は、`next-intl` や `svelte-i18n` と同様にCrowdinの支援を受けています。`i18next` はLocizeの支援を受けています。Tolgee、Paraglide（inlang）、Intlayerはそれぞれ独自のプラットフォームを運営しています。ホスト型翻訳サービスを主な収益源とするベンダーは、ツールチェーン内での無料翻訳を促進する動機が薄くなります。Intlayerはこの中で唯一、自身のAPIキーを使用したCLI経由のAI翻訳と、セルフホスト可能なCMSを提供しています。
+メンテナーには資金が必要で、スポンサーシップはほとんどのオープンソースが生き残る手段です。それでもロードマップには影響します。ホスティングした単語数や処理した単語数で課金する企業には、ツールチェーン内での翻訳を無料にする理由がほとんどありません。Intlayerは単語単位で課金しません。`intlayer fill`は自分のキーでモデルを呼び出し、[セルフホストのCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)にはシート数、単語数、プロジェクト数の制限がありません。
+
+- [セルフホストのCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 
 **AIエージェントに対応しているか？**
 
-エージェントは依然としてi18nの扱いに苦戦します。ロケールの記述漏れ、キーの捏造、メッセージ構文の混同などが起きがちです。そのライブラリは、エージェントがコンテンツを一覧取得、補完、テストできるように[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)や[MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)を提供していますか？また、コンテンツの読み込みはデフォルトで最適化されていますか、それとも四半期ごとに名前空間や遅延インポートを見直す必要がありますか？
+エージェントはいまだにi18nが苦手です。ロケールを忘れ、キーを捏造し、メッセージの構文を混在させます。そのライブラリは、エージェントがコンテンツを一覧・補完・テストできるように、[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)や[MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)を提供していますか？また、コンテンツの読み込みはデフォルトで最適化されていますか、それとも四半期ごとに誰かが名前空間と遅延importを見直す必要がありますか？
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)
 - [MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
 
-**導入直後からの型安全性。**
-
-「追加の設定で型付けできる」ではなく、「新規インストール状態で存在しないキーを指定すると `tsc` が失敗する」かどうかです。存在しないキーを指定した場合や、1つの翻訳が欠落しているロケールがある場合に何が起きるかを確認してください。
-
 **未使用コンテンツの検出。**
 
-カタログは増え続ける一方です。Intlayerのビルドは未使用のフィールドをパージしてログを出力します（`build.purge`）。Paraglideは呼び出されないメッセージ関数がTree-shakingされるため、アーキテクチャ的にこれに対処します。それ以外のライブラリでは、不要なキーの整理は手動で行う必要があります。
+カタログは増える一方です。Intlayerのビルドは未使用のフィールドを削除してログに出力します（`build.purge`）。Paraglideはアーキテクチャによってそれを実現しており、呼び出されないメッセージ関数はtree-shakingで取り除かれます。それ以外のライブラリでは、掃除は自分で行うことになります。
 
-**開発者体験（DX）。**
+**開発者体験。**
 
-最初の翻訳文字列までのセットアップ時間、ホバー時に翻訳を表示して宣言にジャンプできる[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)または[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、補完・テスト・pushを行うための[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)、コンポーネント内のハードコードされた文字列を抽出してキーごとに管理する手間をなくす[コンパイラー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)や抽出ツール、そして開発者以外がPull Requestなしでコンテンツを編集できる手段（[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)や[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)）が用意されているかを確認してください。
+ホバーで翻訳を表示する[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)や[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、コンテンツを補完・テストする[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)、ハードコードされた文字列を抽出する[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)、そして開発者以外がpull requestなしでコンテンツを編集できる手段（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)や[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)）があるかを確認しましょう。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
-- [コンパイラー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
-- [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
+- [コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
+- [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
 
 ## よくある質問
 
 <FAQ>
 
-<Question title="2026年でもvue-i18nは依然として適切なデフォルトの選択肢ですか？">
+<Question title="2027年でもvue-i18nはデフォルトの選択肢として適切ですか？">
 
-ほとんどのVueアプリにおいては「はい」です。エコシステムが最も大きく、ドキュメントも充実しており、コストも予測可能です。重いランタイム、独自の複数形フォーマット、手動で構築・維持が必要なルート単位のスコープ化などがそのコストにあたります。
+ほとんどのVueアプリでは、適切です。エコシステムは最も大きく、ドキュメントは充実しており、コストも予測できます。重いランタイム、独自の複数形フォーマット、そして自分で構築して守り続けなければならないルートごとのスコープです。
 
 </Question>
 
-<Question title="Nuxtでは@nuxtjs/i18nを使うべきですか、それともvue-i18nを手動で設定すべきですか？">
+<Question title="Vue 3で動作するvue-i18nのバージョンは？">
 
-ルーティングが特殊な場合やページ数がごく少ない場合を除き、モジュールを使用してください。手動で構築する場合、ロケールルート、ミドルウェア、`hreflang`、サイトマップを自前で再構築する必要があり、これらは見た目以上に複雑です。
+バージョン9以降がVue 3向けで、バージョン8はVue 2向けです。Vue 3では、Composition API（`legacy: false`）と`<script setup>`内の`useI18n()`を使ってください。
+
+</Question>
+
+<Question title="Nuxtでは@nuxtjs/i18nを使うべきですか、それともvue-i18nを手動で組み込むべきですか？">
+
+ルーティングが特殊な場合やページ数が少ない場合を除き、モジュールを使いましょう。手動で組み込むと、ロケールルート、ミドルウェア、`hreflang`、sitemapを自分で作り直すことになり、それらは見た目以上に手間がかかります。
 
 </Question>
 
 <Question title="コンパイラベースのライブラリは必要ですか？">
 
-バンドルサイズ、SSRペイロード、生成される型、ビルド時のキー欠落チェックが実際の要件である場合にのみ必要です。[コンパイラ vs 宣言的 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)の記事では、コンパイラがもたらすメリットと注意すべき点について解説しています。
+バンドルサイズ、SSRペイロード、生成された型、ビルド時のキー欠落チェックが実際の要件である場合に限ります。[コンパイラ vs 宣言的i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)の記事では、コンパイラが何をもたらし、どこで誤りうるかを説明しています。
 
-- [コンパイラ vs 宣言的 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
+- [コンパイラ vs 宣言的i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
 
 </Question>
 
 <Question title="ライブラリの選択はSEOに影響しますか？">
 
-間接的に影響します。クローラーはルーティング、`hreflang`、`<html lang>`、およびサーバーレンダリングされたHTML内にテキストが存在するかどうかを評価します。詳細は[hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)を参照してください。
+間接的に影響します。クローラーが気にするのは、ルーティング、`hreflang`、`<html lang>`、そしてテキストがサーバーでレンダリングされたHTMLに含まれているかどうかです。[hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)を参照してください。
 
 - [hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)
 
@@ -475,17 +523,16 @@ const { title, items } = useIntlayer("cart-summary");
 
 ## さらに詳しく
 
-- [Vue i18n ベンチマーク: バンドルサイズ、漏洩、ロケール切り替え時間](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
-- [vue-i18n vs Intlayer 機能別徹底比較](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/vue-i18n_vs_intlayer.md)
-- [vue-i18n vs Intlayer ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/vue-i18n_vs_intlayer.md)
+- [Vue i18nベンチマーク：バンドルサイズ、漏れ、ロケール切り替えの所要時間](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
+- [vue-i18n vs Intlayer：機能ごとの比較](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/vue-i18n_vs_intlayer.md)
 - [vue-i18nは時代遅れか？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/is_vue-i18n_outdated.md)
 - [JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
-- [コンパイラ vs 宣言的 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
-- [コンポーネント単位 vs 集中管理 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
+- [コンパイラ vs 宣言的i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
+- [コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
 - [Vite + Vueアプリでi18nをセットアップする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+vue.md)
-- [Nuxtアプリでのセットアップ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)
+- [Nuxtアプリ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nuxt.md)
 
-他フレームワーク向けガイド:
+同じガイドの別フレームワーク版
 
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_react_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_svelte_i18n_library.md)

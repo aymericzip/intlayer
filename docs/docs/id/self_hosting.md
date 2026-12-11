@@ -175,7 +175,7 @@ Ini adalah perintah eksekusi yang dicetak oleh penginstal (dengan domain kustom,
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -187,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -235,7 +235,7 @@ Satu kontainer per layanan di jaringan Compose privat. Dasbor dan API menggunaka
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -329,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` berfungsi langsung terhadap penyedia mana pun yang kompatibel dengan S3.
@@ -386,7 +385,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker        | Volume bernama yang dipasang di `/data`                                |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker        | Port host untuk dasbor                                                 |
 | `INTLAYER_API_PORT`       | `3100`                    | docker        | Port host untuk API                                                    |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker        | Port host untuk API MinIO S3                                           |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker        | Port host untuk konsol MinIO                                           |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose       | Lokasi penulisan `docker-compose.yml` dan `.env`                       |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | keduanya      | Git ref tempat file compose dan template env diambil                   |
@@ -423,19 +421,18 @@ Kedua mode Docker membaca file yang sama (berupa `intlayer.env` untuk kontainer 
 
 Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `APP_URL`, `BACKEND_URL`, dan `S3_PUBLIC_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
 
-| Variabel           | All-in-one                                          | Docker Compose                   | Deskripsi                                                                     |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Port listening backend                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | URL publik dasbor                                                             |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | URL publik REST API backend                                                   |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Domain cookie                                                                 |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Menonaktifkan endpoint API khusus cloud (billing, langganan, marketplace)     |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | Connection string MongoDB, klaster `mongodb://` atau `mongodb+srv://` apa pun |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                         |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-ke-server)                                                      |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | URL publik untuk pemuatan aset di browser                                     |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Nama bucket                                                                   |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | Kunci akses MinIO                                                             |
+| Variabel           | All-in-one                                          | Docker Compose            | Deskripsi                                                                     |
+| ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Port listening backend                                                        |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | URL publik dasbor                                                             |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | URL publik REST API backend                                                   |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Domain cookie                                                                 |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Menonaktifkan endpoint API khusus cloud (billing, langganan, marketplace)     |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | Connection string MongoDB, klaster `mongodb://` atau `mongodb+srv://` apa pun |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                         |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-ke-server)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nama bucket                                                                   |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Kunci akses MinIO                                                             |
 
 Layanan Compose `app` juga menerima `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: browser menjangkau API di `localhost:3100`, tetapi rendering sisi server berjalan di dalam jaringan Compose sehingga harus menggunakan nama layanan.
 
@@ -449,7 +446,6 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **Image dasbor yang dibuat dengan URL tersebut.** Docker membuatnya langsung dari repositori, tanpa perlu kloning:

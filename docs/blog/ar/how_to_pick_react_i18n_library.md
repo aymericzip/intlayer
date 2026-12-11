@@ -1,10 +1,11 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "كيفية اختيار مكتبة React i18n المناسبة في عام 2026"
-description: "دليل لاختيار i18n في React: الأسئلة التي يجب الإجابة عنها قبل مقارنة react-i18next وreact-intl وLingui وuse-intl وParaglide وIntlayer."
+title: "أفضل مكتبة i18n لـ React في 2027: كيف تختار"
+description: "مقارنة بين react-i18next و react-intl و use-intl و Lingui و Paraglide و Tolgee و Intlayer من حيث حجم الحزمة وتسرب المحتوى وأمان الأنواع ودعم RSC، مع بيانات اختبار الأداء."
 keywords:
+  - أفضل مكتبة i18n لـ react
   - react i18n
   - react internationalization
   - react-i18next
@@ -13,23 +14,31 @@ keywords:
   - use-intl
   - Paraglide
   - Intlayer
-  - مقارنة مكتبات i18n
+  - مقارنة مكتبات react i18n
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# كيفية اختيار مكتبة React i18n المناسبة
-
-<iframe title="كل شيء عن i18n: الدليل الكامل لتدويل الويب" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# أفضل مكتبة i18n لـ React: كيف تختار في 2027
 
 لا توفر React أي عنصر أولي (primitive) مدمج للتدويل (i18n). المكتبة التي تختارها من اليوم الأول تحدد كيفية تخزين الترجمات، وكيفية وصولها إلى الحزمة (bundle)، ومقدار العمل اليدوي الذي سيبقى على عاتقك للسنوات القليلة القادمة. تختار معظم الفرق بناءً على الشعبية فقط، ثم تكتشف التنازلات المعمارية عند الوصول إلى 2,000 مفتاح.
 
-يسلك هذا الدليل الاتجاه المعاكس: أجب عن بعض الأسئلة حول مشروعك أولاً، ثم طابق الإجابات مع المكتبات المناسبة. يركز هذا الدليل على تطبيقات React البسيطة (Vite و React Router و TanStack Start). لدى Next.js قيودها الخاصة، والتي تم تناولها في [مقارنة Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/next-i18next_vs_next-intl_vs_intlayer.md).
+يركز هذا الدليل على تطبيقات React البسيطة (Vite و React Router و TanStack Start). لدى Next.js قيودها الخاصة، والتي تم تناولها في [مقارنة Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/next-i18next_vs_next-intl_vs_intlayer.md). الأرقام مأخوذة من [اختبار أداء TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md) الذي أُجري في 5 ديسمبر 2026: التطبيق نفسه المكون من 10 صفحات و10 لغات، مبني بكل مكتبة على حدة.
 
 - [مقارنة Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/next-i18next_vs_next-intl_vs_intlayer.md)
+- [اختبار أداء TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md)
+
+## الإجابة المختصرة
+
+المكتبة المناسبة تعتمد على مشروعك. هذه الخيارات الافتراضية تغطي معظم الحالات.
+
+- **تستخدم `react-i18next` بالفعل وهي تعمل جيداً**: احتفظ بها. لديها أكبر نظام بيئي وأكبر عدد من الإجابات على الإنترنت. خطط بنفسك للـ namespaces والتحميل الكسول (lazy loading) وأنواع المفاتيح، لأن أياً منها غير مفعّل افتراضياً.
+- **تصلك الترجمات بصيغة ICU من TMS أو وكالة**: `react-intl` أو `use-intl`. كلتاهما تقرأ ICU بشكل أصلي.
+- **تريد أقل قدر من JavaScript في كل صفحة وتقبل خطوة `extract` / `compile`**: Lingui. أضافت 4.5 KB لكل صفحة مقارنة بالتطبيق بدون i18n، وهو الأقل في المجموعة.
+- **تريد مفاتيح مُنمَّطة ومحتوى بلا تسرب دون تقسيم الـ namespaces يدوياً**: Intlayer. مع `importMode: "dynamic"`، كانت المكتبة الوحيدة التي حققت 0% من محتوى الصفحات الأخرى و0% من محتوى اللغات الأخرى دون أي عمل على الـ namespaces.
 
 ## جدول المحتويات
 
@@ -104,26 +113,43 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 ## الخيارات المرشحة
 
-أحجام المكتبات مأخوذة من [اختبار أداء TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md): الـ provider بالإضافة إلى الـ hook في مكون فارغ، بعد التجميع والـ tree-shaking والـ minification، لـ 10 صفحات و10 لغات. يتم قياس المحتوى بشكل منفصل.
-
-- [اختبار أداء TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md)
+<iframe title="كل شيء عن i18n: الدليل الكامل لتدويل الويب" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![النظام البيئي لمكتبات React i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| المكتبة                 | الموجة      | نموذج المحتوى                         | أمان الأنواع                         | تنسيق الرسائل                 | حجم المكتبة                                      |
-| :---------------------- | :---------- | :------------------------------------ | :---------------------------------- | :---------------------------- | :----------------------------------------------- |
-| `react-i18next`         | وقت التشغيل | JSON مركزي، namespaces                | 2/5 - اختياري (`CustomTypeOptions`) | i18next (لواحق الجمع)         | ~18.4 kB                                         |
-| `react-intl` (FormatJS) | وقت التشغيل | JSON مركزي، ICU                       | 2/5 - اختياري (استخراج + union)     | ICU                           | ~15.3 kB                                         |
-| `use-intl`              | الخادم أولاً  | JSON مركزي، ICU                       | 2/5 - اختياري (دمج التصريحات)       | ICU                           | ~14.1 kB                                         |
-| `@tolgee/react`         | وقت التشغيل | مركزي، تحرير مباشر في السياق          | 1/5 - لا                             | ICU                           | ~11.1 kB                                         |
-| Lingui                  | ماكرو       | النص المصدري في الكود، كتالوجات مجمعة | 2/5 - جيد، من المترجم               | ICU عبر الماكرو               | ~11.8 kB                                         |
-| Paraglide               | مترجم       | مشروع inlang، دوال مولدة              | 3.5/5 - مُولد                        | خاص                           | يقارب الصفر (بسبب الكود المولَّد داخل قاعدة الكود) |
-| Intlayer                | مترجم       | `.content.ts` لكل مكون                | 5/5 - مُولد، مفعّل افتراضياً           | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                                          |
+| المكتبة                 | نموذج المحتوى                         | أنواع المفاتيح                | تنسيق الرسائل                | حجم المكتبة (gzip) |
+| :---------------------- | :------------------------------------ | :---------------------------- | :--------------------------- | :----------------- |
+| `react-i18next`         | JSON مركزي، namespaces                | اختياري (`CustomTypeOptions`) | i18next (لواحق الجمع)        | 20.0 KB            |
+| `react-intl` (FormatJS) | JSON مركزي، ICU                       | اختياري (استخراج + union)     | ICU                          | 15.8 KB            |
+| `@tolgee/react`         | مركزي، تحرير مباشر في السياق          | لا                             | ICU                          | 13.8 KB            |
+| `use-intl`              | JSON مركزي، ICU                       | اختياري (دمج التصريحات)       | ICU                          | 13.0 KB            |
+| `react-intlayer`        | `.content.ts` لكل مكون                | مُولدة، مفعّلة افتراضياً         | Intlayer (+ ICU عبر المحوّلات) | 4.8 KB             |
+| Lingui                  | النص المصدري في الكود، كتالوجات مجمعة | من المترجم                    | ICU عبر الماكرو              | 3.7 KB             |
+| Paraglide               | دوال رسائل مولدة                      | مُولدة                         | خاص                          | 1.7 KB             |
 
-> الأرقام تمثل لقطة لإصدارات benchmark وتتغير مع التحديثات. قم بتشغيل اختبار الأداء على تطبيقك الخاص قبل اتخاذ القرار بناءً على الحجم وحده.
-> أمان الأنواع: 5/5 يعني أن المفاتيح والمعاملات وكل لغة يتم التحقق منها دون إعداد يدوي، بما في ذلك منسق العناوين (URL formatter) والدوال المساعدة (helpers).
+حجم المكتبة هو الـ provider مع الـ hook داخل مكون فارغ، بعد التجميع والـ minification. هذا الرقم وحده لا يقول الكثير: وقت تشغيل Paraglide صغير لأن الكود يُولَّد داخل مستودعك. ما يحمّله المستخدمون فعلياً هو المكتبة مضافاً إليها محتوى الصفحة، وهذا ما يقيسه الجدول التالي.
 
-أمران لا يظهرهما الجدول: لا تشحن `Paraglide` أي مكتبة تقريباً لأنها تولد الكود داخل مستودعك، مما يعني خطوة إعادة توليد قبل كل commit وتعارضات دمج (merge conflicts) محتملة في الملفات المولدة. كما تتطلب `Intlayer` إضافة أداة تجميع (`vite-intlayer` أو ما يعادلها)، لذا لا يمكن تشغيلها في بيئة بدون أدوات بناء (no-build setup).
+### ما تشحنه الصفحة فعلياً
+
+التطبيق نفسه، مقاساً لكل صفحة. يبلغ حجم JavaScript للتطبيق بدون i18n نحو 117.3 KB (gzip). "JS الإضافي" هو أفضل نتيجة حققتها كل مكتبة عبر أربع استراتيجيات تحميل. يعتمد عمودا التسرب على التحميل الديناميكي بدون namespaces، وهي الطريقة التي تبدأ بها معظم التطبيقات.
+
+| المكتبة         | JS الإضافي لكل صفحة (أفضل استراتيجية) | محتوى الصفحات الأخرى (بدون namespaces) | محتوى اللغات الأخرى (بدون namespaces) |
+| :-------------- | :----------------------------------- | :------------------------------------ | :----------------------------------- |
+| Lingui          | +4.5 KB                              | 0%                                    | 9.3%                                 |
+| Intlayer        | +10.5 KB                             | 0%                                    | 0%                                   |
+| `use-intl`      | +13.2 KB                             | 89.8%                                 | 0%                                   |
+| Paraglide       | +13.6 KB                             | 0%                                    | 49.7% (لا يوجد وضع ديناميكي)          |
+| `react-intl`    | +15.6 KB                             | 89.7%                                 | 0%                                   |
+| `@tolgee/react` | +17.8 KB                             | 90.0%                                 | 0%                                   |
+| `react-i18next` | +19.7 KB                             | 89.7%                                 | 23.0%                                |
+
+الإصدارات: `react-i18next` 18.0.3، `react-intl` 12.2.3، `use-intl` 4.15.1، `@tolgee/react` 7.4.0، Lingui 6.12.0، Paraglide 3.5.0، `react-intlayer` 9.10.0. تتضمن [النتائج الخام](https://github.com/intlayer-org/benchmark-i18n/tree/main) كل صفحة وكل لغة.
+
+- [النتائج الخام](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+تصل كل من `react-i18next` و `react-intl` و `use-intl` و Tolgee إلى تسرب 0%، ولكن فقط بعد تقسيم الرسائل إلى namespaces لكل مسار وتحميلها بشكل كسول. تشحن Lingui أقل قدر من الكود. تصل Intlayer إلى 0% على المحورين لأن المحتوى مُصرَّح به أصلاً لكل مكون. لا تدعم Paraglide التحميل حسب اللغة، لذا مع لغتين لا يُعرض أبداً نصف النص المترجم الموجود في الصفحة.
+
+أمران لا تظهرهما الجداول: تولّد Paraglide الكود داخل مستودعك، مما يعني خطوة إعادة توليد قبل كل commit وتعارضات دمج (merge conflicts) في الملفات المولدة. كما تتطلب Intlayer إضافة أداة تجميع (`vite-intlayer` أو ما يعادلها)، لذا لا يمكن تشغيلها في بيئة بدون أدوات بناء (no-build setup).
 
 ## نشاط الالتزامات (commits)
 
@@ -151,12 +177,12 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 </Accordion>
 <Accordion header="الترجمات تأتي من وكالة أو TMS يدعم ICU">
 
-تنسيق الكتالوج محدد مسبقاً لك. تدعم `react-intl` تنسيق ICU بشكل أصلي وأدوات استخراج FormatJS مبنية لهذا المسار. تقرأ `use-intl` صيغة ICU أيضاً. تحتاج `react-i18next` إلى إضافة ICU ومفاتيح الجمع الخاصة بها بخلاف ذلك. دعم Intlayer لـ ICU لا يزال جزئياً، لذا إذا كنت تتلقى نصوص ICU اليوم، فاعتبر ذلك عائقاً حتى اكتمال الدعم.
+تنسيق الكتالوج محدد مسبقاً لك. تدعم `react-intl` تنسيق ICU بشكل أصلي وأدوات استخراج FormatJS مبنية لهذا المسار. تقرأ `use-intl` صيغة ICU أيضاً. تحتاج `react-i18next` إلى إضافة ICU ومفاتيح الجمع الخاصة بها بخلاف ذلك. تقرأ Intlayer صيغة ICU عبر محوّلَي `react-intl` و `next-intl`، اللذين يحافظان على كتالوجاتك كما هي. أما تنسيق `.content.ts` الخاص بها فيستخدم صيغة جمع خاصة، لذا يجب أن يمر مسار ICU عبر محوّل.
 
 </Accordion>
 <Accordion header="تطبيق كبير، مسارات متعددة، وميزانية الحزمة مهمة">
 
-فضل المحتوى محدد النطاق والتحميل الديناميكي افتراضياً، وليس بمجرد اتفاق عرفي. تحقق `Lingui` و `Paraglide` ذلك عبر التجميع. وتحقق Intlayer ذلك عبر التصريحات المخصصة لكل مكون، حيث يشحن المترجم فقط ما يعرضه المسار. مع `react-i18next` أو `use-intl`، خطط لاستراتيجية الـ namespace والتحميل الكسول (lazy loading) من اليوم الأول وافرضها في مراجعة الكود، لأن الأدوات لن تفرضها تلقائياً.
+فضل المحتوى محدد النطاق والتحميل الديناميكي افتراضياً، وليس بمجرد اتفاق عرفي. تحقق `Lingui` ذلك عبر التجميع. تقسّم Paraglide حسب الصفحة لكن ليس حسب اللغة. وتحقق Intlayer ذلك عبر التصريحات المخصصة لكل مكون: لا يستورد المسار إلا القواميس التي تستخدمها مكوناته. مع `react-i18next` أو `use-intl`، خطط لاستراتيجية الـ namespace والتحميل الكسول (lazy loading) من اليوم الأول وافرضها في مراجعة الكود، لأن الأدوات لن تفرضها تلقائياً.
 
 </Accordion>
 <Accordion header="أمان الأنواع (Type safety) غير قابل للتفاوض">
@@ -173,7 +199,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 </Accordion>
 <Accordion header="سيتم إنشاء الترجمات بواسطة الذكاء الاصطناعي ومراجعتها بواسطة المطورين">
 
-عندها لا يعد ملف JSON المركزي شرطاً لازماً، لعدم وجود نظام TMS للاستيراد إليه. المحتوى المشترك في نفس المكان (Colocated content) مع أداة CLI تملأ اللغات المفقودة هو المسار الأقصر. يعمل أمر `fill` في Intlayer باستخدام مفتاح API الخاص بك (OpenAI و Anthropic و Mistral و Gemini) ويترجم فقط ما تم تغييره. تقدم Paraglide و Tolgee حلولاً مستضافة مماثلة مع خطط أسعار خاصة بهما.
+عندها لا يعد ملف JSON المركزي شرطاً لازماً، لعدم وجود نظام TMS للاستيراد إليه. المحتوى المشترك في نفس المكان (Colocated content) مع أداة CLI تملأ اللغات المفقودة هو المسار الأقصر. يعمل أمر `fill` في Intlayer باستخدام مفتاح API الخاص بك (OpenAI و Anthropic و Mistral و Gemini) أو نموذج محلي، ويترجم فقط ما تم تغييره. تبيع Tolgee و Locize ترجمة مستضافة بالذكاء الاصطناعي، وأصبح ملف README الخاص بـ Paraglide يوجّه إلى General Translation للمهمة نفسها.
 
 </Accordion>
 <Accordion header="قد تنتقل إلى Next.js App Router لاحقاً">
@@ -193,9 +219,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 - **`react-intl`**: تجربة مطور مطولة (`useIntl()` ثم `formatMessage({ id })`)، ومثيل عام مرتبط بعدة عقد.
 - **`use-intl`**: سهلة في البداية، وصعبة في التحسين. الـ namespaces والتحميل الديناميكي والأنواع معاً تبطئ عملية التطوير كثيراً.
 - **`Lingui`**: خطوة بناء إضافية لـ `extract` و `compile`، وعدة صيغ متداخلة (`t()`، القوالب ذات العلامات، `i18n.t()`، `<Trans>`) تربك كلاً من المطورين ومساعدي الذكاء الاصطناعي.
-- **`Paraglide`**: ملفات مولدة داخل المستودع، لم يدخل الـ tree-shaking حيز التنفيذ الكامل في اختبار React، ويتم قراءة اللغة من التخزين في كل عقدة بدلاً من قراءتها من المخزن المركزي.
+- **`Paraglide`**: ملفات مولدة داخل المستودع، كل رسالة تُشحن مع جميع لغاتها، ويتم تحديد اللغة عند كل استدعاء بدلاً من قراءتها من المخزن (store). منذ نوفمبر 2026 أصبح المشروع تابعاً لـ General Translation.
 - **`Tolgee`**: لا توجد أنواع للمفاتيح، إعداد أصعب، والتحرير المباشر داخل السياق هو نقطة البيع الأساسية.
-- **`Intlayer`**: إضافة بناء إلزامية، نظام بيئي أصغر، دعم جزئي لـ ICU، وتوزيع المحتوى عبر قاعدة الكود يعني أن تصدير ملف JSON واحد للمترجم يتطلب أدوات إضافية.
+- **`Intlayer`**: إضافة بناء إلزامية، نظام بيئي أصغر، دعم ICU عبر محوّلات التوافق فقط، وتوزيع المحتوى عبر قاعدة الكود يعني أن تصدير ملف JSON واحد للمترجم يتطلب أدوات إضافية.
 - **`gt-react`, `lingo.dev`**: غير موصى بهما في اختبار الأداء: أخطاء حصص الاستخدام (quota) أثناء البناء، والارتباط بمزود معين (vendor lock-in)، ومشاكل تفاعلية تطلبت إجبار الـ provider على إعادة التصيير.
 
 ## كيف يبدو كل خيار في الكود
@@ -547,13 +573,23 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 **لا تختر بناءً على عدد تنزيلات npm فقط.**
 
-المكتبة الأكثر تثبيتاً هي أول مكتبة ظهرت، وليست بالضرورة المكتبة التي تناسب كود React في عام 2026. تقيس التنزيلات التاريخ وليس الملاءمة الحالية.
+المكتبة الأكثر تثبيتاً هي أول مكتبة ظهرت، وليست بالضرورة المكتبة التي تناسب كود React في عام 2027. تقيس التنزيلات التاريخ وليس الملاءمة الحالية.
 
 ![تصنيف مكتبات JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **اسأل من يدعم مسؤول الصيانة، وماذا يبيعون.**
 
-تحظى `i18next` بدعم من Locize. وتدعم Crowdin كلاً من `next-intl` / `use-intl` و `vue-i18n` و `svelte-i18n` و Lingui. تدير كل من Tolgee و Paraglide (inlang) و Intlayer منصتها الخاصة. المزود الذي يعتمد دخله على الترجمة المستضافة لديه القليل من الدوافع لجعل الترجمة مجانية داخل سلسلة أدواتك. تعد Intlayer الوحيدة في المجموعة التي توفر ترجمة بالذكاء الاصطناعي عبر الـ CLI باستخدام مفتاح API الخاص بك، مع نظام إدارة محتوى (CMS) يمكنك استضافته ذاتياً.
+تموّل معظمَ مكتبات i18n الشائعة شركةٌ تبيع خدمات إدارة الترجمة:
+
+- `i18next`: يقدّم ملف README الخاص بها Locize على أنها "the official service by i18next's creators"، ويربط الأمر `i18next-cli localize` المشاريع الجديدة بها.
+- Lingui: يحمل ملف README شعار Crowdin كشريك، وثاني أكثر المساهمين نشاطاً في الـ commits هو قائد هندسي في Crowdin.
+- `next-intl` / `use-intl`: كان ملف README يعرض Crowdin كشريك حتى الإصدار 4.15.
+- Paraglide: انضمت إلى General Translation في 16 نوفمبر 2026، وأصبح ملف README يوصي بـ GT لترجمة ملفات الرسائل.
+- Tolgee: المكتبة هي بوابة الدخول إلى منصة Tolgee الخاصة.
+
+يحتاج المشرفون على المشاريع إلى التمويل، والرعاية هي الطريقة التي يستمر بها معظم المصدر المفتوح. لكنها تؤثر مع ذلك على خارطة الطريق (roadmap): الشركة التي تحاسب على كل كلمة مستضافة أو كل كلمة معالَجة لديها القليل من الدوافع لجعل الترجمة مجانية داخل سلسلة أدواتك. لا تفرض Intlayer رسوماً على الكلمة. يستدعي `intlayer fill` النموذج بمفتاحك الخاص، و[نظام CMS المستضاف ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) لا يفرض أي حد على المقاعد أو الكلمات أو المشاريع.
+
+- [نظام CMS المستضاف ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
 
 **هل المكتبة جاهزة لوكلاء الذكاء الاصطناعي (AI agents)؟**
 
@@ -585,9 +621,21 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 <FAQ>
 
-<Question title="هل لا تزال react-i18next خياراً افتراضياً جيداً في عام 2026؟">
+<Question title="هل لا تزال react-i18next خياراً افتراضياً جيداً في عام 2027؟">
 
 نعم لمعظم الفرق. تمتلك أكبر نظام بيئي وأكبر عدد من الإجابات على الإنترنت. تكاليفها حقيقية ولكن يمكن التنبؤ بها: أثقل وقت تشغيل، وتنسيق جمع مخصص، وأمان الأنواع وتحديد النطاق الذي يجب عليك إعداده وحمايته بنفسك.
+
+</Question>
+
+<Question title="ما مكتبة React i18n ذات الحزمة الأصغر؟">
+
+في اختبار أداء TanStack Start لشهر ديسمبر 2026، أضافت Lingui أقل قدر من JavaScript لكل صفحة (+4.5 KB فوق التطبيق بدون i18n)، تليها Intlayer (+10.5 KB) ثم `use-intl` (+13.2 KB) ثم Paraglide (+13.6 KB). وكانت `react-i18next` الأكثر إضافة (+19.7 KB). هذه أرقام أفضل الحالات: بدون namespaces، تشحن معظم المكتبات أيضاً محتوى جميع الصفحات الأخرى.
+
+</Question>
+
+<Question title="ما مكتبة React i18n الأكثر استخداماً؟">
+
+`react-i18next`، بفارق كبير في عدد تنزيلات npm. تعكس التنزيلات ما تم اختياره قبل سنوات وما يقترحه مساعدو الذكاء الاصطناعي افتراضياً، لذا فهي لا تقول الكثير عن مدى ملاءمتها لمشروع جديد.
 
 </Question>
 
@@ -617,6 +665,8 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 ## للمزيد من التفاصيل
 
+<iframe title="أفضل حل للترجمة الدولية لـ Vite و React؟ اكتشف Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [اختبار أداء مكتبات i18n: حجم الحزمة والتسريب وتوقيت تبديل اللغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md)
 - [تقرير TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md)
 - [react-i18next مقابل react-intl مقابل Intlayer، ميزة بميزة](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -626,6 +676,8 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 - [الـ i18n لكل مكون مقابل المركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md)
 - [كيف يعمل تحسين الحزمة في وقت البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
 - [إعداد i18n في تطبيق Vite + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
+- [استحوذت GT على Paraglide: هل يجب أن تهاجر؟](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/migrate_from_paraglide_to_intlayer.md)
+- [بديل مفتوح المصدر لـ Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/crowdin.md)
 
 نفس الدليل لكل من
 

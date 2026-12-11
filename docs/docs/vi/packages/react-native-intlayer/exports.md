@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: Tài liệu gói react-native-intlayer
 description: Hỗ trợ React Native cho Intlayer, cung cấp provider, hook, polyfill và cấu hình Metro.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Các mục này được tái xuất từ `react-intlayer`, vì vậy bạn có thể nhập chúng trực tiếp từ `react-native-intlayer`:
 
-| Export                                                                                                            | Mô tả                                                  |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `useIntlayer`                                                                                                     | Truy cập nội dung đã bản địa hóa cho một khóa từ điển. |
-| `useLocale`                                                                                                       | Đọc và thay đổi locale hiện tại.                       |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Tải nội dung từ điển theo nhiều cách khác nhau.        |
-| `useI18n`                                                                                                         | Hook tương thích với i18next.                          |
-| `t`                                                                                                               | Trợ lý dịch inline.                                    |
-| `getIntlayer`, `getDictionary`                                                                                    | Các hàm lấy nội dung theo kiểu mệnh lệnh.              |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Các trợ lý lưu trữ locale.                             |
+| Export                                                                          | Mô tả                                                                         |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Truy cập nội dung đã bản địa hóa cho một khóa từ điển.                        |
+| `useLocale`                                                                     | Đọc và thay đổi locale hiện tại.                                              |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Tải nội dung từ điển theo nhiều cách khác nhau.                               |
+| `useI18n`                                                                       | Hook tương thích với i18next.                                                 |
+| `useIntl`                                                                       | Đối tượng `Intl` gắn với locale hiện tại, để định dạng số, ngày và danh sách. |
+| `t`                                                                             | Trợ lý dịch inline.                                                           |
+| `getIntlayer`, `getDictionary`                                                  | Các hàm lấy nội dung theo kiểu mệnh lệnh.                                     |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Các trợ lý lưu trữ locale.                                                    |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Polyfill được áp dụng tự động khi bạn nhập `IntlayerProvider`. Chỉ gọi `intlayerPolyfill` thủ công nếu bạn cần các polyfill trước khi provider được mount.
+> Polyfill được áp dụng tự động khi bạn nhập `react-native-intlayer`.
 
 ### Bộ định dạng (Formatters)
 

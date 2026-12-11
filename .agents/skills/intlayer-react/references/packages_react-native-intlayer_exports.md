@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: react-native-intlayer Package Documentation
 description: React Native support for Intlayer, providing providers, hooks, polyfills, and Metro configuration.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 These are re-exported from `react-intlayer`, so you can import them straight from `react-native-intlayer`:
 
-| Export                                                                                                            | Description                                    |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `useIntlayer`                                                                                                     | Access localized content for a dictionary key. |
-| `useLocale`                                                                                                       | Read and change the current locale.            |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Load dictionary content in various ways.       |
-| `useI18n`                                                                                                         | i18next-compatible hook.                       |
-| `t`                                                                                                               | Inline translation helper.                     |
-| `getIntlayer`, `getDictionary`                                                                                    | Imperative content getters.                    |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Locale persistence helpers.                    |
+| Export                                                                          | Description                                                       |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Access localized content for a dictionary key.                    |
+| `useLocale`                                                                     | Read and change the current locale.                               |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Load dictionary content in various ways.                          |
+| `useI18n`                                                                       | i18next-compatible hook.                                          |
+| `useIntl`                                                                       | Locale-bound `Intl` object, for number, date and list formatting. |
+| `t`                                                                             | Inline translation helper.                                        |
+| `getIntlayer`, `getDictionary`                                                  | Imperative content getters.                                       |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Locale persistence helpers.                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> The polyfill is applied automatically when you import `IntlayerProvider`. Call `intlayerPolyfill` manually only if you need the polyfills before the provider mounts.
+> The polyfill is applied automatically when you import `react-native-intlayer`.
 
 ### Formatters
 

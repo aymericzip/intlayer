@@ -1,35 +1,44 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026년 올바른 React i18n 라이브러리를 선택하는 방법"
-description: "React i18n 선택 가이드: react-i18next, react-intl, Lingui, use-intl, Paraglide, Intlayer를 비교하기 전에 답해야 할 질문들."
+title: "2027년 React 최고의 i18n 라이브러리: 선택 가이드"
+description: "react-i18next, react-intl, use-intl, Lingui, Paraglide, Tolgee, Intlayer를 번들 크기, 콘텐츠 누수, 타입 안전성, RSC 지원 기준으로 벤치마크 데이터와 함께 비교합니다."
 keywords:
+  - react i18n 라이브러리 추천
   - react i18n
-  - react internationalization
+  - react 국제화
   - react-i18next
   - react-intl
   - Lingui
   - use-intl
   - Paraglide
   - Intlayer
-  - i18n library comparison
+  - react i18n 라이브러리 비교
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# 올바른 React i18n 라이브러리를 선택하는 방법
-
-<iframe title="i18n의 모든 것: 웹 국제화 완벽 가이드" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# React 최고의 i18n 라이브러리: 2027년 선택 가이드
 
 React는 기본 i18n 프리미티브를 제공하지 않습니다. 첫날 선택한 라이브러리가 번역 저장 방식, 번들 포함 방식, 향후 수년간 개발자가 직접 감당해야 할 작업의 양을 결정합니다. 대부분의 팀은 인기도를 기준으로 선택했다가, 키가 2,000개에 도달했을 때 비로소 트레이드오프를 깨닫게 됩니다.
 
-이 가이드는 반대로 접근합니다. 먼저 프로젝트에 대한 몇 가지 질문에 답한 다음, 해당 답변에 맞는 라이브러리를 매핑합니다. 이 글은 순수 React(Vite, React Router, TanStack Start)에 초점을 맞춥니다. Next.js는 고유한 제약 사항이 있으며, 이는 [Next.js 비교](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)에서 다룹니다.
+이 가이드는 순수 React(Vite, React Router, TanStack Start)에 초점을 맞춥니다. Next.js는 고유한 제약 사항이 있으며, 이는 [Next.js 비교](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)에서 다룹니다. 수치는 2026년 12월 5일에 실행한 [TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)에서 가져왔습니다. 10개 페이지, 10개 로케일로 구성된 동일한 앱을 각 라이브러리로 구축해 측정했습니다.
 
 - [Next.js 비교](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
+- [TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)
+
+## 요약
+
+적합한 라이브러리는 프로젝트에 따라 다릅니다. 대부분의 경우는 아래 기본 선택으로 해결됩니다.
+
+- **이미 `react-i18next`를 사용 중이고 잘 작동한다면**: 그대로 유지하세요. 가장 큰 생태계와 온라인에 가장 많은 답변을 보유하고 있습니다. 네임스페이스, lazy 로딩, 키 타입은 모두 기본으로 활성화되어 있지 않으므로 직접 계획해야 합니다.
+- **번역이 TMS나 에이전시에서 ICU 형식으로 전달된다면**: `react-intl` 또는 `use-intl`. 둘 다 ICU를 네이티브로 읽습니다.
+- **페이지당 JavaScript를 최소화하고 `extract` / `compile` 단계를 감수할 수 있다면**: Lingui. i18n이 없는 앱 대비 페이지당 4.5 KB만 추가되어 후보 중 가장 적었습니다.
+- **네임스페이스를 직접 나누지 않고도 타입이 지정된 키와 누수 없는 콘텐츠를 원한다면**: Intlayer. `importMode: "dynamic"`을 사용하면 네임스페이스 작업 없이 다른 페이지 콘텐츠 0%, 다른 로케일 콘텐츠 0%를 달성한 유일한 라이브러리였습니다.
 
 ## 목차
 
@@ -104,26 +113,43 @@ SSR 및 Server Components를 중심으로 설계되었습니다. 서버에서 �
 
 ## 후보 라이브러리
 
-라이브러리 크기는 [TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)를 기준으로 합니다. 빈 컴포넌트에서 provider와 hook을 번들링, 트리 쉐이킹, minification을 거친 후 측정한 수치이며(10개 페이지, 10개 로케일), 콘텐츠 크기는 별도로 측정되었습니다.
-
-- [TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)
+<iframe title="i18n의 모든 것: 웹 국제화 완벽 가이드" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![React i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| 라이브러리              | 세대         | 콘텐츠 모델                            | 타입 안전성                        | 메시지 포맷                   | 라이브러리 크기                                   |
-| :---------------------- | :----------- | :------------------------------------- | :--------------------------------- | :---------------------------- | :------------------------------------------------ |
-| `react-i18next`         | Runtime      | 중앙 JSON, 네임스페이스                | 2/5 - 옵트인 (`CustomTypeOptions`) | i18next (접미사 복수형)       | ~18.4 kB                                          |
-| `react-intl` (FormatJS) | Runtime      | 중앙 JSON, ICU                         | 2/5 - 옵트인 (추출 + 유니온)       | ICU                           | ~15.3 kB                                          |
-| `use-intl`              | Server-first | 중앙 JSON, ICU                         | 2/5 - 옵트인 (declaration merging) | ICU                           | ~14.1 kB                                          |
-| `@tolgee/react`         | Runtime      | 중앙 집중, 인컨텍스트 편집             | 1/5 - 미지원                       | ICU                           | ~11.1 kB                                          |
-| Lingui                  | Macro        | 코드 내 소스 텍스트, 컴파일된 카탈로그 | 2/5 - 우수 (컴파일러 지원)         | 매크로를 통한 ICU             | ~11.8 kB                                          |
-| Paraglide               | Compiler     | inlang 프로젝트, 생성된 함수           | 3.5/5 - 자동 생성                  | 자체 포맷                     | 거의 0에 가까움 (코드베이스에 생성되는 코드 때문) |
-| Intlayer                | Compiler     | 컴포넌트별 `.content.ts`               | 5/5 - 자동 생성, 기본 활성화       | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                                           |
+| 라이브러리              | 콘텐츠 모델                            | 키 타입                      | 메시지 포맷                    | 라이브러리 크기 (gzip) |
+| :---------------------- | :------------------------------------- | :--------------------------- | :----------------------------- | :--------------------- |
+| `react-i18next`         | 중앙 JSON, 네임스페이스                | 옵트인 (`CustomTypeOptions`) | i18next (접미사 복수형)        | 20.0 KB                |
+| `react-intl` (FormatJS) | 중앙 JSON, ICU                         | 옵트인 (추출 + 유니온)       | ICU                            | 15.8 KB                |
+| `@tolgee/react`         | 중앙 집중, 인컨텍스트 편집             | 미지원                       | ICU                            | 13.8 KB                |
+| `use-intl`              | 중앙 JSON, ICU                         | 옵트인 (declaration merging) | ICU                            | 13.0 KB                |
+| `react-intlayer`        | 컴포넌트별 `.content.ts`               | 자동 생성, 기본 활성화       | Intlayer (+ 어댑터를 통한 ICU) | 4.8 KB                 |
+| Lingui                  | 코드 내 소스 텍스트, 컴파일된 카탈로그 | 컴파일러가 생성              | 매크로를 통한 ICU              | 3.7 KB                 |
+| Paraglide               | 생성된 메시지 함수                     | 자동 생성                    | 자체 포맷                      | 1.7 KB                 |
 
-> 수치는 벤치마크 테스트 당시 버전 기준이며 릴리스에 따라 달라집니다. 크기만으로 결정하기 전에 자체 앱에서 직접 벤치마크를 실행해 보세요.
-> 타입 안전성: 5/5는 URL 포맷터와 헬퍼를 포함하여 키, 매개변수, 모든 로케일이 수동 설정 없이 검사됨을 의미합니다.
+라이브러리 크기는 빈 컴포넌트에 provider와 hook을 넣고 번들링과 minification을 거친 수치입니다. 이 수치만으로는 알 수 있는 것이 많지 않습니다. Paraglide의 런타임이 작은 이유는 코드가 리포지토리 안에 생성되기 때문입니다. 사용자가 실제로 다운로드하는 것은 라이브러리와 페이지 콘텐츠의 합이며, 다음 표가 이를 측정합니다.
 
-위 표에 나타나지 않는 두 가지 사항이 있습니다. `Paraglide`는 코드베이스에 코드를 직접 생성하므로 라이브러리 크기가 거의 없지만, 매 커밋 전 재생성 단계가 필요하고 생성된 파일에서 머지 충돌이 발생할 수 있습니다. 그리고 `Intlayer`는 번들러 플러그인(`vite-intlayer` 등)이 필수적이므로 빌드 과정이 없는 환경에서는 사용할 수 없습니다.
+### 페이지가 실제로 전송하는 양
+
+동일한 앱을 페이지 단위로 측정했습니다. i18n이 없는 앱의 JavaScript는 117.3 KB(gzip)입니다. "추가 JS"는 네 가지 로딩 전략 중 각 라이브러리가 달성한 최고 결과입니다. 두 누수 열은 네임스페이스 없이 동적 로딩을 사용한 결과이며, 대부분의 앱이 이렇게 시작합니다.
+
+| 라이브러리      | 페이지당 추가 JS (최적 전략) | 다른 페이지 콘텐츠 (네임스페이스 없음) | 다른 로케일 콘텐츠 (네임스페이스 없음) |
+| :-------------- | :--------------------------- | :------------------------------------- | :------------------------------------- |
+| Lingui          | +4.5 KB                      | 0%                                     | 9.3%                                   |
+| Intlayer        | +10.5 KB                     | 0%                                     | 0%                                     |
+| `use-intl`      | +13.2 KB                     | 89.8%                                  | 0%                                     |
+| Paraglide       | +13.6 KB                     | 0%                                     | 49.7% (동적 모드 없음)                 |
+| `react-intl`    | +15.6 KB                     | 89.7%                                  | 0%                                     |
+| `@tolgee/react` | +17.8 KB                     | 90.0%                                  | 0%                                     |
+| `react-i18next` | +19.7 KB                     | 89.7%                                  | 23.0%                                  |
+
+버전: `react-i18next` 18.0.3, `react-intl` 12.2.3, `use-intl` 4.15.1, `@tolgee/react` 7.4.0, Lingui 6.12.0, Paraglide 3.5.0, `react-intlayer` 9.10.0. [원본 결과](https://github.com/intlayer-org/benchmark-i18n/tree/main)에는 모든 페이지와 로케일의 데이터가 포함되어 있습니다.
+
+- [원본 결과](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+`react-i18next`, `react-intl`, `use-intl`, Tolgee 모두 누수 0%에 도달할 수 있지만, 메시지를 라우트별 네임스페이스로 나누고 lazy 로딩한 뒤에야 가능합니다. Lingui는 가장 적은 코드를 전송합니다. Intlayer는 콘텐츠가 이미 컴포넌트별로 선언되어 있으므로 두 축 모두 0%에 도달합니다. Paraglide는 로케일별 로딩이 없으므로, 로케일이 2개라면 페이지에 포함된 번역 텍스트의 절반은 한 번도 표시되지 않습니다.
+
+표에 나타나지 않는 두 가지 사항이 있습니다. Paraglide는 리포지토리에 코드를 생성하므로 매 커밋 전 재생성 단계가 필요하고 생성된 파일에서 머지 충돌이 발생합니다. 그리고 Intlayer는 번들러 플러그인(`vite-intlayer` 등)이 필수이므로 빌드 과정이 없는 환경에서는 사용할 수 없습니다.
 
 ## 커밋 활동
 
@@ -151,12 +177,12 @@ AI 어시스턴트는 이 효과를 더 키웁니다. `next-intl`, `i18next`, `v
 </Accordion>
 <Accordion header="번역이 ICU를 지원하는 에이전시나 TMS에서 제공되는 경우">
 
-카탈로그 형식이 이미 결정된 상태입니다. `react-intl`은 ICU 네이티브이며 FormatJS 추출 도구는 해당 파이프라인에 맞춰져 있습니다. `use-intl` 역시 ICU를 지원합니다. `react-i18next`는 ICU 플러그인이 필요하며, 그렇지 않으면 자체 복수형 키를 사용해야 합니다. Intlayer의 ICU 지원은 아직 일부 작업 중이므로, 현재 ICU 문자열을 직접 전달받는다면 완벽히 지원될 때까지 이를 검토 요소로 삼아야 합니다.
+카탈로그 형식이 이미 결정된 상태입니다. `react-intl`은 ICU 네이티브이며 FormatJS 추출 도구는 해당 파이프라인에 맞춰져 있습니다. `use-intl` 역시 ICU를 지원합니다. `react-i18next`는 ICU 플러그인이 필요하며, 그렇지 않으면 자체 복수형 키를 사용해야 합니다. Intlayer는 `react-intl` 및 `next-intl` 어댑터를 통해 ICU를 읽으며, 기존 카탈로그를 그대로 유지합니다. 자체 `.content.ts` 형식은 고유한 복수형 문법을 사용하므로, ICU 파이프라인은 어댑터를 거쳐야 합니다.
 
 </Accordion>
 <Accordion header="대규모 앱, 많은 라우트, 번들 크기가 중요한 경우">
 
-규칙이 아닌 기본 동작으로서 범위 제한 콘텐츠와 동적 로딩을 지원하는 라이브러리를 선호하세요. `Lingui`와 `Paraglide`는 컴파일을 통해 이를 달성합니다. Intlayer는 컴포넌트별 선언을 통해 이를 구현하며, 컴파일러가 라우트에서 렌더링하는 콘텐츠만 전송합니다. `react-i18next`나 `use-intl`을 사용한다면 네임스페이스와 lazy 로딩 전략을 첫날부터 계획하고 코드 리뷰에서 엄격히 관리해야 합니다. 도구가 이를 자동으로 강제해주지 않기 때문입니다.
+규칙이 아닌 기본 동작으로서 범위 제한 콘텐츠와 동적 로딩을 지원하는 라이브러리를 선호하세요. `Lingui`는 컴파일을 통해 이를 달성합니다. Paraglide는 페이지 단위로는 분할하지만 로케일 단위로는 분할하지 않습니다. Intlayer는 컴포넌트별 선언을 통해 이를 구현하며, 각 라우트는 해당 컴포넌트가 사용하는 사전만 import합니다. `react-i18next`나 `use-intl`을 사용한다면 네임스페이스와 lazy 로딩 전략을 첫날부터 계획하고 코드 리뷰에서 엄격히 관리해야 합니다. 도구가 이를 자동으로 강제해주지 않기 때문입니다.
 
 </Accordion>
 <Accordion header="타입 안전성이 필수적인 경우">
@@ -173,7 +199,7 @@ AI 어시스턴트는 이 효과를 더 키웁니다. `next-intl`, `i18next`, `v
 </Accordion>
 <Accordion header="AI가 번역을 생성하고 개발자가 검토하는 경우">
 
-가져올 TMS가 없다면 중앙집중식 JSON은 더 이상 필수가 아닙니다. 코로케이션(colocated)된 콘텐츠와 누락된 로케일을 채워주는 CLI 조합이 가장 빠른 방법입니다. Intlayer의 `fill` 명령어는 사용자의 자체 API 키(OpenAI, Anthropic, Mistral, Gemini)를 사용하여 변경된 내용만 번역합니다. Paraglide와 Tolgee는 자체 플랜을 통해 호스팅되는 유사 기능을 제공합니다.
+가져올 TMS가 없다면 중앙집중식 JSON은 더 이상 필수가 아닙니다. 코로케이션(colocated)된 콘텐츠와 누락된 로케일을 채워주는 CLI 조합이 가장 빠른 방법입니다. Intlayer의 `fill` 명령어는 사용자의 자체 API 키(OpenAI, Anthropic, Mistral, Gemini) 또는 로컬 모델로 실행되며, 변경된 내용만 번역합니다. Tolgee와 Locize는 호스팅 AI 번역을 판매하고, Paraglide의 README는 이제 같은 용도로 General Translation을 안내합니다.
 
 </Accordion>
 <Accordion header="향후 Next.js App Router로 이전할 가능성이 있는 경우">
@@ -193,9 +219,9 @@ React context는 서버와 클라이언트 경계를 넘지 못합니다. 클라
 - **`react-intl`**: 다소 장황한 개발자 경험(`useIntl()` 후 `formatMessage({ id })`), 여러 노드와 결합된 전역 인스턴스.
 - **`use-intl`**: 시작은 간단하지만 최적화가 까다로움. 네임스페이스, 동적 로딩, 타입 설정을 동시에 관리하려면 개발 속도가 느려질 수 있음.
 - **`Lingui`**: 추가적인 `extract` / `compile` 빌드 단계 필요, 여러 중복 문법(`t()`, 태그드 템플릿, `i18n.t()`, `<Trans>`)으로 인해 사람과 AI 어시스턴트 모두 혼란을 겪을 수 있음.
-- **`Paraglide`**: 리포지토리 내에 파일 생성, React 벤치마크에서 트리 쉐이킹이 온전히 적용되지 않음, 로케일을 중앙 store가 아닌 개별 노드의 스토리지에서 매번 읽어옴.
+- **`Paraglide`**: 리포지토리 내에 파일 생성, 각 메시지가 모든 로케일을 포함한 채로 전송됨, 로케일을 store에서 읽지 않고 호출할 때마다 다시 결정함. 2026년 11월부터 프로젝트는 General Translation 소속입니다.
 - **`Tolgee`**: 키 타입 미지원, 상대적으로 어려운 온보딩, 인컨텍스트 편집 기능이 주요 강점.
-- **`Intlayer`**: 필수 번들러 플러그인 필요, 상대적으로 작은 생태계, 부분적인 ICU 지원, 구조상 콘텐츠가 코드베이스 전반에 분산되어 있어 번역가에게 단일 JSON을 추출해 전달하려면 별도 도구가 필요함.
+- **`Intlayer`**: 필수 빌드 플러그인, 상대적으로 작은 생태계, 호환 어댑터를 통해서만 지원되는 ICU, 구조상 콘텐츠가 코드베이스 전반에 분산되어 있어 번역가에게 단일 JSON을 추출해 전달하려면 별도 도구가 필요함.
 - **`gt-react`, `lingo.dev`**: 벤치마크에서 권장되지 않음: 빌드 시 쿼터 오류 발생, 벤더 종속성, provider의 리렌더링을 강제해야 하는 반응성 문제.
 
 ## 코드로 살펴보는 각 옵션
@@ -547,13 +573,23 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 **npm 다운로드 수만 보고 선택하지 마세요.**
 
-가장 많이 설치된 라이브러리는 가장 먼저 출시된 라이브러리일 뿐, 2026년 React 코드베이스에 가장 적합한 라이브러리는 아닐 수 있습니다. 다운로드 수는 적합성이 아닌 역사를 나타냅니다.
+가장 많이 설치된 라이브러리는 가장 먼저 출시된 라이브러리일 뿐, 2027년 React 코드베이스에 가장 적합한 라이브러리는 아닐 수 있습니다. 다운로드 수는 적합성이 아닌 역사를 나타냅니다.
 
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **유지보수 비용을 누가 지원하고, 무엇을 판매하는지 살펴보세요.**
 
-`i18next`는 Locize의 지원을 받습니다. `next-intl` / `use-intl`, `vue-i18n`, `svelte-i18n`, Lingui는 Crowdin의 지원을 받습니다. Tolgee, Paraglide(inlang), Intlayer는 각각 자체 플랫폼을 운영합니다. 호스팅 번역 서비스가 주 수익원인 회사는 도구 체인 내에서 번역을 무료로 제공할 유인이 적습니다. Intlayer는 자체 API 키를 활용한 CLI 기반 AI 번역과 셀프 호스팅 가능한 CMS를 함께 제공하는 유일한 도구입니다.
+인기 있는 i18n 라이브러리 대부분은 번역 관리 서비스를 판매하는 회사의 자금 지원을 받습니다.
+
+- `i18next`: README에서 Locize를 "the official service by i18next's creators"로 소개하며, `i18next-cli localize`는 새 프로젝트를 Locize에 연결합니다.
+- Lingui: README에 Crowdin 파트너 로고가 있고, 두 번째로 활발한 커미터는 Crowdin의 엔지니어링 리드입니다.
+- `next-intl` / `use-intl`: 4.15 버전까지 README에 Crowdin이 파트너로 표시되어 있었습니다.
+- Paraglide: 2026년 11월 16일 General Translation에 합류했으며, 현재 README는 메시지 파일 번역에 GT를 권장합니다.
+- Tolgee: 라이브러리 자체가 Tolgee 플랫폼으로 들어가는 진입점입니다.
+
+유지보수자에게는 자금이 필요하고, 후원은 대부분의 오픈 소스가 살아남는 방식입니다. 그래도 로드맵에는 영향을 줍니다. 호스팅된 단어나 처리된 단어 단위로 요금을 받는 회사는 여러분의 툴체인 안에서 번역을 무료로 만들 이유가 거의 없습니다. Intlayer는 단어당 요금을 받지 않습니다. `intlayer fill`은 사용자의 키로 모델을 호출하며, [셀프 호스팅 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)에는 시트, 단어, 프로젝트 수 제한이 없습니다.
+
+- [셀프 호스팅 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)
 
 **AI 에이전트 친화적인가요?**
 
@@ -585,9 +621,21 @@ AI 에이전트는 여전히 i18n 작업에서 실수를 범합니다. 로케일
 
 <FAQ>
 
-<Question title="2026년에도 react-i18next는 여전히 좋은 기본 선택인가요?">
+<Question title="2027년에도 react-i18next는 여전히 좋은 기본 선택인가요?">
 
 대부분의 팀에게는 그렇습니다. 가장 큰 생태계와 온라인에 가장 많은 문제 해결 자료를 보유하고 있습니다. 다만 가장 무거운 런타임, 독자적인 복수형 포맷, 직접 설정하고 관리해야 하는 타입 안전성 및 스코핑 등 명확하고 예측 가능한 트레이드오프가 존재합니다.
+
+</Question>
+
+<Question title="번들 크기가 가장 작은 React i18n 라이브러리는 무엇인가요?">
+
+2026년 12월 TanStack Start 벤치마크에서 페이지당 JavaScript를 가장 적게 추가한 라이브러리는 Lingui(i18n이 없는 앱 대비 +4.5 KB)였고, 그다음은 Intlayer(+10.5 KB), `use-intl`(+13.2 KB), Paraglide(+13.6 KB) 순이었습니다. 가장 많이 추가한 것은 `react-i18next`(+19.7 KB)입니다. 이는 최상의 경우의 수치입니다. 네임스페이스가 없으면 대부분의 라이브러리는 다른 모든 페이지의 콘텐츠까지 전송합니다.
+
+</Question>
+
+<Question title="가장 많이 사용되는 React i18n 라이브러리는 무엇인가요?">
+
+npm 다운로드 수 기준으로 `react-i18next`가 큰 차이로 앞섭니다. 다운로드 수는 수년 전에 선택된 것과 AI 어시스턴트가 기본으로 추천하는 것을 반영하므로, 새 프로젝트에 적합한지에 대해서는 알려주는 것이 거의 없습니다.
 
 </Question>
 
@@ -617,6 +665,8 @@ AI 에이전트는 여전히 i18n 작업에서 실수를 범합니다. 로케일
 
 ## 더 알아보기
 
+<iframe title="Vite와 React를 위한 최고의 i18n 솔루션? Intlayer를 발견하세요" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [i18n 라이브러리 벤치마크: 번들 크기, 누수 및 로케일 전환 타이밍](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)
 - [TanStack Start 리포트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)
 - [기능별 비교: react-i18next vs react-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -626,6 +676,8 @@ AI 에이전트는 여전히 i18n 작업에서 실수를 범합니다. 로케일
 - [컴포넌트별 vs 중앙집중식 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/per-component_vs_centralized_i18n.md)
 - [빌드 타임 번들 최적화 작동 원리](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 - [Vite + React 앱에서 i18n 설정하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
+- [GT가 인수한 Paraglide, Intlayer로 옮겨야 할까?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/migrate_from_paraglide_to_intlayer.md)
+- [Crowdin의 오픈소스 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/crowdin.md)
 - [Vue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_pick_vue_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_pick_svelte_i18n_library.md)
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_pick_solid_i18n_library.md)

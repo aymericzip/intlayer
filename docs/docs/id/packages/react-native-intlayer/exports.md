@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: Dokumentasi paket react-native-intlayer
 description: Dukungan React Native untuk Intlayer, menyediakan provider, hook, polyfill, dan konfigurasi Metro.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Berikut ini diekspor ulang dari `react-intlayer`, sehingga Anda dapat mengimpornya langsung dari `react-native-intlayer`:
 
-| Ekspor                                                                                                            | Deskripsi                                             |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Mengakses konten yang dilokalisasi untuk kunci kamus. |
-| `useLocale`                                                                                                       | Membaca dan mengubah locale saat ini.                 |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Memuat konten kamus dengan berbagai cara.             |
-| `useI18n`                                                                                                         | Hook yang kompatibel dengan i18next.                  |
-| `t`                                                                                                               | Helper terjemahan inline.                             |
-| `getIntlayer`, `getDictionary`                                                                                    | Getter konten secara imperatif.                       |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Helper persistensi locale.                            |
+| Ekspor                                                                          | Deskripsi                                                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Mengakses konten yang dilokalisasi untuk kunci kamus.                            |
+| `useLocale`                                                                     | Membaca dan mengubah locale saat ini.                                            |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Memuat konten kamus dengan berbagai cara.                                        |
+| `useI18n`                                                                       | Hook yang kompatibel dengan i18next.                                             |
+| `useIntl`                                                                       | Objek `Intl` yang terikat ke locale, untuk memformat angka, tanggal, dan daftar. |
+| `t`                                                                             | Helper terjemahan inline.                                                        |
+| `getIntlayer`, `getDictionary`                                                  | Getter konten secara imperatif.                                                  |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Helper persistensi locale.                                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Polyfill diterapkan secara otomatis saat Anda mengimpor `IntlayerProvider`. Panggil `intlayerPolyfill` secara manual hanya jika Anda memerlukan polyfill sebelum provider dipasang.
+> Polyfill diterapkan secara otomatis saat Anda mengimpor `react-native-intlayer`.
 
 ### Formatter
 

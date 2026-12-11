@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: react-native-intlayer पैकेज दस्तावेज़
 description: Intlayer के लिए React Native समर्थन, जो providers, hooks, polyfills और Metro कॉन्फ़िगरेशन प्रदान करता है।
@@ -40,8 +40,8 @@ npm install react-native-intlayer
 
 ### प्रोवाइडर
 
-| Component          | विवरण                                                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Component          | विवरण                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | `IntlayerProvider` | Provider component जो आपके एप्लिकेशन को रैप करता है और Intlayer context प्रदान करता है। आवश्यक polyfills को स्वचालित रूप से लागू करता है। |
 
 ```tsx
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 ये `react-intlayer` से re-export किए जाते हैं, इसलिए आप इन्हें सीधे `react-native-intlayer` से import कर सकते हैं:
 
-| Export                                                                                                            | विवरण                                                     |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `useIntlayer`                                                                                                     | किसी dictionary key के लिए localized content एक्सेस करें। |
-| `useLocale`                                                                                                       | वर्तमान locale को पढ़ें और बदलें।                         |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | विभिन्न तरीकों से dictionary content लोड करें।            |
-| `useI18n`                                                                                                         | i18next-compatible hook।                                  |
-| `t`                                                                                                               | Inline translation helper।                                |
-| `getIntlayer`, `getDictionary`                                                                                    | Imperative content getters।                               |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Locale persistence helpers।                               |
+| Export                                                                          | विवरण                                                                    |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `useIntlayer`                                                                   | किसी dictionary key के लिए localized content एक्सेस करें।                     |
+| `useLocale`                                                                     | वर्तमान locale को पढ़ें और बदलें।                                              |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | विभिन्न तरीकों से dictionary content लोड करें।                                |
+| `useI18n`                                                                       | i18next-compatible hook।                                                 |
+| `useIntl`                                                                       | locale से बंधा `Intl` object, numbers, dates और lists को format करने के लिए। |
+| `t`                                                                             | Inline translation helper।                                               |
+| `getIntlayer`, `getDictionary`                                                  | Imperative content getters।                                              |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Locale persistence helpers।                                              |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -68,15 +69,15 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 
 ### पॉलीफिल
 
-| फ़ंक्शन            | विवरण                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------- |
+| फ़ंक्शन               | विवरण                                                                          |
+| ------------------ | ------------------------------------------------------------------------------ |
 | `intlayerPolyfill` | React Native के लिए Intlayer का समर्थन करने हेतु आवश्यक polyfills लागू करने वाला फ़ंक्शन। |
 
 ```tsx
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> जब आप `IntlayerProvider` import करते हैं तो polyfill स्वचालित रूप से लागू हो जाता है। `intlayerPolyfill` को मैन्युअल रूप से केवल तब कॉल करें जब provider mount होने से पहले polyfills की आवश्यकता हो।
+> जब आप `react-native-intlayer` import करते हैं तो polyfill स्वचालित रूप से लागू हो जाता है।
 
 ### Formatters
 
@@ -97,10 +98,10 @@ import { HTMLProvider } from "react-native-intlayer/html";
 
 The `react-native-intlayer` पैकेज Metro कॉन्फ़िगरेशन उपयोगिताएँ प्रदान करता है ताकि Intlayer React Native के साथ सही ढंग से काम करे।
 
-| Function                  | Description                                                                                   |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `configMetroIntlayer`     | Intlayer को तैयार करने और Metro कॉन्फ़िगरेशन को मर्ज करने वाला असिंक्रोनस फ़ंक्शन।            |
-| `configMetroIntlayerSync` | Intlayer संसाधनों को तैयार किए बिना Metro कॉन्फ़िगरेशन को मर्ज करने वाला सिंक्रोनस फ़ंक्शन।   |
+| Function                  | Description                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `configMetroIntlayer`     | Intlayer को तैयार करने और Metro कॉन्फ़िगरेशन को मर्ज करने वाला असिंक्रोनस फ़ंक्शन।          |
+| `configMetroIntlayerSync` | Intlayer संसाधनों को तैयार किए बिना Metro कॉन्फ़िगरेशन को मर्ज करने वाला सिंक्रोनस फ़ंक्शन।  |
 | `exclusionList`           | Metro की blockList के लिए RegExp पैटर्न बनाता है ताकि बंडल से कंटेंट फ़ाइलें बाहर की जा सकें। |
 
 ```tsx

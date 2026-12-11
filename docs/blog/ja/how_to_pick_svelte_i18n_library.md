@@ -1,30 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026年に最適なSvelte i18nライブラリを選ぶ方法"
-description: "Svelte と SvelteKit の i18n を選ぶための判断ガイド。svelte-i18n、Paraglide、typesafe-i18n、wuchale、Intlayer を比較する前に答えるべき問い。"
+title: "SvelteとSvelteKitのi18n：2027年のベストライブラリ"
+description: "Svelte 5とSvelteKit向けにsvelte-i18n、Paraglide、Tolgee、wuchale、Intlayerを比較：バンドルサイズ、漏れ、キーの型、SSRをベンチマークデータで解説。"
 keywords:
+  - svelte i18n ライブラリ おすすめ
   - svelte i18n
   - sveltekit i18n
   - svelte 国際化
+  - svelte 多言語対応
   - svelte-i18n
   - Paraglide
+  - Tolgee
   - typesafe-i18n
   - wuchale
   - Intlayer
-  - i18n ライブラリ比較
+  - svelte i18n ライブラリ比較
 slugs:
   - blog
   - how-to-pick-svelte-i18n-library
 author: aymericzip
 ---
 
-# 最適なSvelte i18nライブラリを選ぶ方法
+# SvelteKitとVite向けの最適なSvelte i18nライブラリ：2027年の選び方
 
-Svelteにはi18n用の機能が標準で用意されていません。`$t`も、ロケールプリミティブも、メッセージフォーマットもありません。すべての選択肢がサードパーティ製であり、Svelteエコシステムはコンパイル時i18nが最も進んでいる領域であるため、各候補の違いはReactやVue以上に大きくなります。
+Svelteにはi18nの機能が何も付属していません。`$t`も、ロケールのプリミティブも、メッセージフォーマットもありません。どの選択肢もサードパーティ製で、しかもSvelteのエコシステムはコンパイル時i18nが最も進んだ領域なので、候補同士の違いはReactやVueよりも大きくなります。
 
-本ガイドでは、まず確認すべき質問事項を整理し、それらに基づいて`svelte-i18n`、Paraglide、`typesafe-i18n`、`wuchale`、Intlayerを、Vite + SvelteおよびSvelteKitの両方の環境で比較・マッピングしていきます。
+このガイドではVite + SvelteとSvelteKitを扱います。数値は2026年12月5日に実施した[Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)のもので、10ページ・10ロケールの同じVite + Svelteアプリを各ライブラリで構築しています。
+
+- [Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)
+
+## 結論から
+
+ほとんどのプロジェクトは、次の基準でカバーできます。
+
+- **Vite SPAで`svelte-i18n`を使っていて、問題なく動いている**：そのまま使い続けましょう。最もドキュメントが充実しており、ICUを読み取れます。ただし、各ロケールのカタログは丸ごと配信されます。ベンチマークでは、ページ上の翻訳テキストの90%が他のページのものでした。
+- **SvelteKitを使っている**：ロケールをモジュールレベルのストアではなく、リクエストごとに保持するライブラリを選びましょう。ParaglideとIntlayerはこれに対応しています。`svelte-i18n`では自分で組み込む必要があります（下のSvelteKitのセクションを参照）。
+- **翻訳がTMSや翻訳会社からICU形式で届く**：`svelte-i18n`、またはインコンテキスト編集がほしいならTolgee。どちらもICUをネイティブに読み取ります。
+- **最小のランタイムがほしく、リポジトリ内の生成ファイルを許容できる**：Paraglide。ライブラリは1.8 KBですが、メッセージのすべてのロケールがページと一緒に配信されます。
+- **型付きキーとページあたり最小のJavaScriptがほしく、リポジトリに生成ファイルを置きたくない**：Intlayer。dynamicモードでは、i18nなしのアプリに対してページあたり11.2 KBの追加で、候補の中で最小でした。
 
 ## 目次
 
@@ -32,152 +47,165 @@ Svelteにはi18n用の機能が標準で用意されていません。`$t`も、
 
 ## ライブラリを比較する前に答えるべき6つの質問
 
-1. **Vite SPAか、SvelteKitか？** SPAであればモジュールレベルのストアで問題ありません。1つのタブ、1人のユーザー、1つのロケールで完結するからです。しかしSvelteKitでは、同じシングルトンがサーバー上の並行リクエスト間で共有されてしまい、リクエストBがリクエストAの言語でレンダリングされてしまう危険があります。ライブラリがリクエストごとの分離機構（コンテキストや`locals`）を提供しているか、あるいは開発者自身で実装する必要があります。
-2. **誰が翻訳を作成するか？** 開発者か、TMS（翻訳管理システム）か、ICU形式を納品する翻訳会社か、それともAIパイプラインか。`svelte-i18n`はICUに対応しています。Paraglideと`typesafe-i18n`は独自の構文を使用します。翻訳フローに合ったフォーマットを選びましょう。
-3. **ロケール数とページ数はどのくらいか？** 2つのロケールと5ページ程度であれば、すべてをまとめて配信できます。10ロケールと40ルートがある場合はそれが不可能になり、ランタイムカタログとコンパイル済みメッセージの差が最大のコスト要因になります。
-4. **キーの型安全性は必要か？** `svelte-i18n`では`$_("cart.totl")`のようなタイポは実行時エラー（またはフォールバック）になります。コンパイル時ライブラリは構造上これを型エラーとして検出します。
-5. **Svelte 4のストアか、Svelte 5のRunesか？** Runesはロケール状態の構文を変えるものであり、共有問題そのものを解決するわけではありません。ただし、`.ts`ファイル内の`$state`は単純な変数にコンパイルされるため、Svelte 5を使用している場合はライブラリのランタイムがRuneに対応している必要があります。
-6. **リポジトリ内に生成ファイルが含まれても問題ないか？** Paraglideと`typesafe-i18n`は、ソースツリー内にJavaScriptまたはTypeScriptを生成します。これを許容できるチームもあれば、並行ブランチごとにマージコンフリクトが発生して困るチームもあります。
+1. **Vite SPAか、SvelteKitか？** SPAならモジュールレベルのストアで問題ありません。SvelteKitではそれがサーバー上のリクエスト間で共有されるため、候補が変わります（SvelteKitのセクションを参照）。
+2. **誰が翻訳を書くのか？** 開発者、TMS、ICU形式の文字列を納品する翻訳会社、あるいはAIパイプライン。`svelte-i18n`とTolgeeはICUを扱えます。Paraglideと`typesafe-i18n`は独自の構文を使います。翻訳の提供元に合わせましょう。
+3. **ロケール数とページ数は？** 2ロケール・5ページなら、すべてをまとめて配信できます。10ロケール・40ルートではそうはいかず、ランタイムカタログとコンパイル済みメッセージの違いが最大のコストになります。
+4. **キーに型が必要か？** `svelte-i18n`では`$_("cart.totl")`は実行時の不具合になります。コンパイル時ライブラリでは、仕組み上これが型エラーになります。
+5. **Svelte 4のストアか、Svelte 5のrunesか？** runesはロケール状態の書き方を変えるだけで、共有の問題は変わりません。ただし`.ts`ファイル内の`$state`は単なる変数にコンパイルされるため、Svelte 5を使うなら、ライブラリのランタイムがrunesに対応している必要があります。
+6. **リポジトリ内の生成ファイルを許容できるか？** Paraglideと`typesafe-i18n`はどちらも、ソースツリーにJavaScriptまたはTypeScriptを生成します。問題ないチームもあれば、並行するブランチのたびにmergeのコンフリクトが起きるチームもあります。
 
-回答を書き出してみてください。以降の内容はすべてこれらの項目を前提に進めます。
+答えを書き出しておきましょう。以下の内容はすべてこれらの答えを前提にしています。
 
 ## 1枚の図で見る全体像
 
-Svelteのi18nはReactやVueよりも後に登場したため、初期の段階をスキップして直接コンパイル時の波へと進みました。
+Svelteのi18nはReactやVueより遅れて登場し、一気にコンパイル時の世代へと進みました。
 
-![History of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
+![JavaScript i18nライブラリの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="ランタイム辞書（2019年〜2020年）: svelte-i18n, sveltekit-i18n">
+<Accordion header="ランタイム辞書（2019〜2020年）：svelte-i18n、sveltekit-i18n">
 
-JSONカタログを使用し、`intl-messageformat`経由でブラウザ内でICUをパースし、モジュールレベルのストア（`$locale`, `$_`）でロケールを保持します。最も普及しておりドキュメントも豊富ですが、SSRの連携は自前で構築する必要があります。
-
-</Accordion>
-<Accordion header="生成された型（2020年〜2022年）: typesafe-i18n">
-
-ジェネレーターがカタログを監視し、型付きアクセサ（`$LL.cart.total()`）を出力します。優れたモデルですが、リポジトリ内にファイルが生成され、最近はリポジトリの更新があまり活発ではありません。
+JSONカタログ、`intl-messageformat`によるブラウザ上でのICUの解析、モジュールレベルのストア（`$locale`、`$_`）に置かれたロケール。最も普及していて、ドキュメントも充実していますが、SSRの組み込みは自分で行います。
 
 </Accordion>
-<Accordion header="コンパイラとコロケーション（2022年〜2026年）: Paraglide, wuchale, Intlayer">
+<Accordion header="型の生成（2020〜2022年）：typesafe-i18n">
 
-Paraglideは各メッセージをエクスポート関数にコンパイルし、ルートが呼び出さないメッセージをバンドラーがツリーシェイキングできるようにします。`wuchale`はビルド時にマークアップから文字列を抽出します。Intlayerはコンポーネントごとにコンテンツを宣言し、型とコンポーネントごとの辞書を生成します。
+ジェネレーターがカタログを監視し、型付きのアクセサー（`$LL.cart.total()`）を出力します。モデルは堅実ですが、生成ファイルがリポジトリに置かれ、リポジトリは最近あまり動いていません。
+
+</Accordion>
+<Accordion header="コンパイラとコロケーションされたコンテンツ（2022〜2026年）：Paraglide、wuchale、Intlayer">
+
+Paraglideは各メッセージをexportされた関数にコンパイルするため、ルートが一度も呼び出さないものはバンドラーがtree-shakingで取り除きます。`wuchale`はビルド時にマークアップから文字列を抽出します。Intlayerはコンポーネントごとにコンテンツを宣言し、型とコンポーネントごとの辞書を生成します。
 
 </Accordion>
 </AccordionGroup>
 
-各世代の詳細については、[JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)で詳しく解説しています。
+[JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)では、各世代を詳しく取り上げています。
 
 - [JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
-## 最も重要な意思決定: コンテンツの配置場所と読み込みタイミング
+## 最も重要な判断：コンテンツをどこに置き、いつ読み込むか
 
-構成におけるバンドルサイズの差の大部分は、主に2つの構造的な選択によって決まります。
+構成間のバンドルの差の大部分は、2つの構造上の選択で説明できます：
 
-- **集中管理か、コンポーネントごとのスコープ管理か。** アプリ全体で1つの`locales/en.json`を持つか、コンポーネントごとに1つの宣言を持つか。
-- **静的インポートか、動的インポートか。** 起動時にすべて読み込むか、アクティブなロケール（理想的にはアクティブなルートも）をオンデマンドで取得するか。
+- **集中管理か、スコープ化か。** アプリ全体で1つの`locales/en.json`か、コンポーネントごとに1つの宣言か。
+- **静的importか、動的importか。** 起動時にすべてを読み込むか、アクティブなロケール（理想的にはアクティブなルートも）を必要に応じて取得するか。
 
-以下のグラフは、1〜10ページ、1〜10ロケール、1ページあたり約30 KBのテキストを持つ理論上のアプリにおけるペイロードの推定値を示しています。
+このグラフは、1〜10ページ、1〜10ロケールに翻訳され、1ページあたり約30 KBのテキストを持つ理論上のアプリのペイロードを見積もったものです。
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`svelte-i18n`はデフォルトで左上に位置します。`register("fr", () => import("./fr.json"))`によりロケールごとの動的読み込みは可能ですが、ロケールカタログは1つのオブジェクトであるため、それを読み込むと全ページのテキストが読み込まれます。Paraglideは興味深いケースです。すべてのメッセージが個別のエクスポートとなるため、ツリーシェイキングによってページ軸の最適化が無償で得られます。[Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)でも、Vite + Svelte環境で期待通りに機能することが確認されています（ReactやNext.jsのベンチマークでは機能しませんでした）。Intlayerはコンポーネントごとの宣言によって同じ領域に到達します。
+`svelte-i18n`はデフォルトでは左上に位置します。`register("fr", () => import("./fr.json"))`でロケールごとの動的読み込みはできますが、ロケールのカタログは1つのオブジェクトなので、それを読み込むとすべてのページの文言が読み込まれます。Paraglideは逆の道を取ります。すべてのメッセージが個別のexportなので、tree-shakingでページの軸は取り除けますが、ロケールごとの読み込みはありません。Intlayerは、ページの軸をコンポーネントごとの宣言で、ロケールの軸を動的importで処理します。
 
-- [Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)
+質問3の答えが「ページが多い」なら、APIの好みよりもこのセクションを重視してください。[コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)の記事では、同じトレードオフをメンテナンスの面から取り上げています。
 
-質問3の回答が「多くのページがある」だった場合は、APIの好みよりもこのセクションを重視してください。[コンポーネント単位 vs 集中管理型 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)の記事では、このトレードオフのメンテナンス面について解説しています。
+- [コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
 
-- [コンポーネント単位 vs 集中管理型 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
+## 候補
 
-## 比較対象の候補
+![Svelte i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-ライブラリのサイズは、10ページ・10ロケールのアプリを対象にした[Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)（バンドル、ツリーシェイキング、minify後の空コンポーネントにおけるストア＋アクセサ）の数値です。コンテンツのサイズは個別に測定しています。
+| ライブラリ        | コンテンツモデル                  | キーの型                   | メッセージフォーマット          | ライブラリサイズ（gzip） |
+| :---------------- | :-------------------------------- | :------------------------- | :------------------------------ | :----------------------- |
+| `svelte-i18n`     | ロケールごとのJSONカタログ        | なし（手書きのユニオン型） | ICU                             | 16.6 KB                  |
+| `@tolgee/svelte`  | 集中管理、インコンテキスト編集    | なし                       | ICU                             | 13.0 KB                  |
+| `svelte-intlayer` | コンポーネントの隣に`.content.ts` | 生成、デフォルトで有効     | Intlayer（アダプター経由でICU） | 3.8 KB                   |
+| Paraglide         | 生成されたメッセージ関数          | 生成                       | 独自                            | 1.8 KB                   |
+| `wuchale`         | ビルド時にマークアップから抽出    | 不要（キーなし）           | 独自                            | 未計測                   |
+| `typesafe-i18n`   | 生成されたTSモジュール            | 生成                       | 独自                            | ベンチマーク対象外       |
 
-- [Svelteベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)
+ライブラリサイズは、空のコンポーネント内のストアとアクセサーを、バンドルとminify後に計測したものです。これ単体ではあまり意味がありません。Paraglideのランタイムが小さいのは、コードがリポジトリ内に生成されるからです。ユーザーがダウンロードするのはライブラリとページのコンテンツの合計で、それを次の表で計測しています。
 
-![Svelte i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+### ページが実際に配信するもの
 
-| ライブラリ      | メッセージの配置場所                 | ロケール状態                               | 型安全性                         | メッセージフォーマット        | ルートごとの分割               | ライブラリサイズ                                 |
-| :-------------- | :----------------------------------- | :----------------------------------------- | :------------------------------- | :---------------------------- | :----------------------------- | :----------------------------------------------- |
-| `svelte-i18n`   | ロケールごとのJSONカタログ           | モジュールレベルのSvelteストア             | 2/5 , 手動Union型                | ICU                           | なし                           | 約16.6 kB                                        |
-| `typesafe-i18n` | 生成されたTSモジュール               | ストアアダプター                           | 4/5 , 自動生成                   | 独自構文                      | 一部対応                       | 軽量                                             |
-| Paraglide       | inlangプロジェクト、関数へコンパイル | Cookie、URL、Storageから呼び出しごとに取得 | 3.5/5 , 自動生成                 | 独自構文                      | あり（ツリーシェイキング経由） | ほぼゼロ（コードベースに生成されるコードのため） |
-| `wuchale`       | ビルド時にマークアップから抽出       | ストア                                     | 該当なし（キーなし）             | 独自構文                      | あり                           | 約30.7 kB                                        |
-| Intlayer        | コンポーネント隣の`.content.ts`      | コンテキスト＋ストア、Rune対応             | 5/5 , 自動生成、デフォルトで有効 | Intlayer (+ ICU, i18next, PO) | あり（コンポーネント単位）     | ~3.6 kB                                          |
+同じアプリをページごとに計測しています。i18nなしのアプリは31.5 KBのJavaScript（gzip）です。「追加のJS」は、4つの読み込み戦略のうち各ライブラリが達成した最良の結果です。漏れの列は、名前空間なしの動的読み込み、またはライブラリが対応している唯一のモードの値です。
 
-> 数値はベンチマーク実施バージョンのスナップショットです。サイズだけで判断する前に、実際のアプリで計測してください。
-> 型安全性：5/5は、URLフォーマッターやヘルパーを含め、キー・パラメータ・すべてのロケールが手動設定なしに検証されることを意味します。
+| ライブラリ       | ページあたりの追加のJS（最良の戦略） | 他ページのコンテンツ | 他ロケールのコンテンツ     |
+| :--------------- | :----------------------------------- | :------------------- | :------------------------- |
+| Intlayer         | +11.2 KB                             | 58.7%                | 19.3%                      |
+| `@tolgee/svelte` | +17.5 KB                             | 90.0%                | 0%                         |
+| `svelte-i18n`    | +24.4 KB                             | 90.0%                | 23.1%                      |
+| Paraglide        | +29.4 KB                             | 63.1%                | 50.0%（dynamicモードなし） |
+| `wuchale`        | +46.8 KB                             | 89.8%                | 未計測                     |
 
-Paraglideのライブラリサイズがほぼゼロである理由は構造によるものです。ランタイムがリポジトリ内に直接生成されます。Intlayerは`vite-intlayer`を必要とするため、ビルドステップなしでは動作しません。
+バージョン：`svelte-i18n` 4.0.1、`@tolgee/svelte` 7.4.0、Paraglide 3.5.0、`wuchale` 0.26.7、`svelte-intlayer` 9.10.0。Tolgee、`svelte-i18n`、`wuchale`は一部のモードで結果が部分的です。[生の結果](https://github.com/intlayer-org/benchmark-i18n/tree/main)には、すべてのページとロケールが含まれています。
+
+- [生の結果](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+他ページの列は、下限値と照らし合わせて読んでください。このVite SPAはすべてのページのマークアップを一緒にバンドルするため、i18nなしのアプリでもすでに61.6%になります。IntlayerとParaglideはこの下限付近にとどまっており、他のページからはほとんど何も追加していません。カタログベースのライブラリは90%に達します。ロケールの軸では、0%だったのはTolgeeだけで、Paraglideは各メッセージのすべてのロケールを配信します。
+
+表にはワークフローのコストが含まれていません。Paraglideはリポジトリにコードを生成するため、コミットのたびに再生成の手順が必要になり、生成ファイルでmergeのコンフリクトが起きます。Intlayerはバンドラーのプラグイン（`vite-intlayer`）が必要なので、ビルドなしの構成では動作しません。
+
+## SvelteKitのi18n：リクエストごとに1つのロケール
+
+Vite SPAでは、モジュールレベルのストアで正しく動作します。1つのタブ、1人のユーザー、1つのロケールだからです。SvelteKitでは同じモジュールがすべての訪問者のためにサーバー上で実行されるため、あるリクエスト中に設定したロケールを次のリクエストが読み取り、リクエストBがリクエストAの言語でレンダリングされてしまいます。このバグは同時アクセスがあるときにしか現れないので、本番環境まで残りがちです。
+
+各候補の対処：
+
+- **`svelte-i18n`**：ストアはモジュールレベルです。`hooks.server.ts`でロケールを読み取り、`locals`と`load`を通して渡し、自分で`setContext`します。
+- **Paraglide**：ルーティングを処理するSvelteKit連携を備えており、共有ストアからではなく、メッセージを呼び出すたびにロケールを読み取ります。
+- **Intlayer**：オプションの`[[locale=locale]]`ルートセグメント、`hooks.server.ts`でのヘッダーとcookieからのロケール検出、そしてルートレイアウトでの`setupIntlayer(data.locale)`によってロケールをコンテキストに置きます。[SvelteKitガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)で各ファイルを順に説明しています。
+
+- [SvelteKitガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)
+
+ライブラリを選ぶ前に、ルーティングに関する2つの問いを決めておきましょう。デフォルトロケールにプレフィックスを付けるか（`/en/about`か`/about`か）、そして最初のリクエストがどこからロケールを読み取るか（URL、cookie、`Accept-Language`）です。SEOにとっては、どちらもライブラリそのものより重要です。
 
 ## コミット数
 
-コミット数は、各プロジェクトにどれだけの作業が注がれているかを示します。モノレポは公開するすべてのパッケージを含むため、この数値は品質ではなく活動量の指標として読んでください。
+コミット数は、各プロジェクトにどれだけの作業が注がれているかを示します。モノレポは配布するすべてのパッケージをカウントするので、品質ではなく開発の活発さの目安として読んでください。
 
-<GithubCommits repositories="kaisermann/svelte-i18n,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
+<GithubCommits repositories="kaisermann/svelte-i18n,tolgee/tolgee-js,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
 
 ## npm ダウンロード数
 
-<NpmDownloads packages="svelte-i18n,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
+<NpmDownloads packages="svelte-i18n,@tolgee/svelte,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
 
-ダウンロード数が評価するのは最良のソリューションではなく、最も古いソリューションです。何年も前に公開されたライブラリは、当時それを選んだすべてのプロジェクト、すべての CI 実行、それに依存するすべてのパッケージによって今もインストールされ続けます。この数値は新たな選択よりも惰性を表しています。
+ダウンロード数が測るのは惰性です。何年も前にリリースされたライブラリは、当時それを選んだすべてのプロジェクトとすべてのCIの実行で今もインストールされています。さらにAIアシスタントは学習データで最もよく見たライブラリを提案するので、ダウンロード数はさらに増えます。
 
-AI アシスタントはこの効果をさらに強めます。`next-intl`、`i18next`、`vue-i18n` は学習元のコードに大量に含まれているため、AI は代替手段を比較することなく、それらをデフォルトで提案します。提案のたびにダウンロード数が増え、それが次の提案を後押しします。ダウンロード数ではなく、ベンチマークで比較してください。
-
-## 回答に合ったライブラリを選ぶ
+## 答えに合ったライブラリを選ぶ
 
 <AccordionGroup>
-<Accordion header="Vite SPA、小規模チーム、少数のロケール">
+<Accordion header="Vite SPA、小規模なチーム、少ないロケール">
 
-`svelte-i18n`。最もドキュメントが充実した選択肢であり、`$_`はマークアップ内で自然に読め、`register`と`waitLocale()`によりロケールごとの遅延ロードがカバーされます。初回ペイントを`isLoading`で制御しないと、生のキーが一瞬表示（フラッシュ）されてしまいます。将来的にサーバー（SSR）を導入する可能性がある場合は、モジュールストアに頼るのではなく、初日からロケールをSvelteコンテキストに配置してください。今ならコストはかからず、本番環境でのみ発生するバグを未然に防ぐことができます。
-
-</Accordion>
-<Accordion header="ロケールルーティングとSSRを伴うSvelteKit">
-
-共有問題が決定打となります。`svelte-i18n`はSvelteKitでも動作しますが、リクエストごとの連携（`hooks.server.ts`、`locals`、`load`、そして`setContext`）は自前で記述する必要があり、微妙なミスが起きやすいです。Paraglideはルーティングを処理し呼び出しごとにロケールを読み取るSvelteKit統合を提供しており、シングルトンの問題を回避できます。Intlayerは`load`データからコンテキストへとロケールを設定します。[SvelteKit i18nの記事](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)では`[[lang]]`と`reroute`の選択について解説しています。ライブラリを選ぶ前に決めておきましょう。
-
-- [SvelteKit i18nの記事](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)
+`svelte-i18n`。最もドキュメントが充実しており、`$_`はマークアップの中で自然に読めます。`register`と`waitLocale()`でロケールごとの遅延読み込みもカバーできます。最初の描画は`isLoading`で待たないと、生のキーが一瞬表示されます。あとでサーバーを導入する可能性があるなら、モジュールのストアに頼らず、最初からロケールをSvelteのコンテキストに置きましょう。今は何のコストもかからず、本番環境でしか起きないバグを将来防げます。
 
 </Accordion>
-<Accordion header="翻訳がTMSまたはICUを納品する翻訳会社から提供される場合">
+<Accordion header="翻訳がTMSや翻訳会社からICU形式で届く">
 
-`svelte-i18n`は`intl-messageformat`によるネイティブなICU対応を備えているため、多くのベンダーと直接連携できます。Paraglideと`typesafe-i18n`は独自の構文を使用しているため変換が必要です。IntlayerのICUサポートは部分的なものにとどまるため、現在ICU文字列を受け取っている場合はブロッカー（採用を見送る理由）として扱う必要があります。
-
-</Accordion>
-<Accordion header="バンドルサイズが最優先の制約である場合">
-
-コンパイル時ライブラリ。ParaglideのツリーシェイキングはVite + Svelteで効果的に機能し、ライブラリコストはほぼゼロです。Intlayerのコンポーネントごとの辞書も、リポジトリ内にファイルを生成することなく同様の結果をもたらします。`svelte-i18n`はICUパーサーとカタログ全体を同梱するため、コンテンツを含める前のベンチマーク段階で`svelte-intlayer`の約4.5倍のサイズになります。
+`svelte-i18n`は`intl-messageformat`を通じてICUにネイティブ対応しているので、ほとんどの提供元にそのまま接続できます。TolgeeもICUを読み取れます。Paraglideと`typesafe-i18n`は独自の構文を使うため、変換が必要です。Intlayerは`svelte-i18n`アダプターを通じてICUを読み取り、カタログはそのまま使えます。Intlayer独自の`.content.ts`フォーマットは独自の複数形構文を使うため、ICUのパイプラインはアダプター経由にしましょう。
 
 </Accordion>
-<Accordion header="型安全性が必須である場合">
+<Accordion header="型安全性は譲れない">
 
-素の`svelte-i18n`以外のすべてです。`svelte-i18n`での唯一の型付けは手書きのUnion型であり、JSONとすぐに乖離してしまいます。`typesafe-i18n`、Paraglide、Intlayerはいずれもコンテンツから型を自動生成します。コードベースをコミットする前に`typesafe-i18n`のリポジトリのアクティビティを確認してください。[不足している翻訳の検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)の記事では、ビルド時にそれぞれが何を検知できるかを比較しています。
+素の`svelte-i18n`の構成以外なら何でもかまいません。素の構成では、型は手書きのユニオン型しかなく、それはすぐにJSONとずれていきます。`typesafe-i18n`、Paraglide、Intlayerはいずれもコンテンツから型を生成します。codebaseを`typesafe-i18n`に委ねる前に、リポジトリの開発状況を確認してください。[翻訳漏れの検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)の記事では、それぞれがビルド時に何を検出するかを比較しています。
 
-- [不足している翻訳の検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)
-
-</Accordion>
-<Accordion header="リポジトリ内に生成ファイルを置きたくない場合">
-
-Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlayerは出力を`node_modules`またはビルドディレクトリ内に保持します。Intlayerの場合、`.content.ts`ファイルは手書きのソースコードであり、コンパイルされた辞書と型は`.intlayer/`内に配置されgitignoreされます。
+- [翻訳漏れの検出](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="翻訳をAIで生成する場合">
+<Accordion header="リポジトリに生成ファイルを置きたくない">
 
-集中管理されたJSONを維持する理由はなくなります。コロケーションされたコンテンツと、不足しているロケールを補完するCLIを組み合わせるのが近道です。Intlayerの`fill`コマンドは自身のAPIキー（OpenAI、Anthropic、Mistral、Gemini）で動作し、変更された部分のみを再翻訳します。Paraglideのinlangエコシステムでも、独自のプランを持つホスト型同等機能が提供されています。
+その場合、Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlayerは出力を`node_modules`かビルドディレクトリに置きます。Intlayerでは、`.content.ts`ファイルは手書きのソースで、コンパイル済みの辞書と型は`.intlayer/`に置かれ、無視されます。
+
+</Accordion>
+<Accordion header="翻訳はAIで作成する">
+
+その場合、集中管理されたJSONを正当化する利用者はもういません。コロケーションされたコンテンツと、足りないロケールを埋めるCLIの組み合わせのほうが近道です。Intlayerの`fill`コマンドは、自分のAPIキー（OpenAI、Anthropic、Mistral、Gemini）かローカルモデルで動作し、変更された部分だけを翻訳します。TolgeeはホスティングされたAI翻訳を販売しており、ParaglideのREADMEは現在、同じ用途にGeneral Translationを案内しています。
 
 </Accordion>
 </AccordionGroup>
 
-## 各ライブラリの弱点・課題
+## 各ライブラリの弱点
 
-- **`svelte-i18n`**: 最も重く、キーの型がなく、ルートごとの分割がなく、コンテキストを自前で接続しない限りSvelteKit上でリクエストをまたいで共有ストアがリークする。
-- **`typesafe-i18n`**: ウォッチャープロセスが必要で、リポジトリ内にファイルが生成され、最近リポジトリの動きがあまりない。
-- **Paraglide**: リポジトリにコミットされプッシュごとに再生成される生成ファイル、並行ブランチでのマージコンフリクト、ストアからではなくメッセージ呼び出しごとにCookieやストレージからロケールを読み取るためロケール変更時の処理コストがかかる。
-- **`wuchale`**: マークアップ抽出という興味深いアイデアだが、まだ初期段階。Reactベンチマークではプロバイダーの再レンダリングを強制する必要があるレンダリング性能や反応性の低下が発生し、ドキュメントも少ない。
-- **Intlayer**: 必須のビルドプラグイン、比較的小さなエコシステム、部分的なICUサポート、そして設計上コンテンツがコードベース全体に分散しているため翻訳者向けに1つのJSONをエクスポートするにはツールが必要。
+- **`svelte-i18n`**：候補の中で最も重いランタイム、キーの型なし、ページごとの分割なし、そして自分でコンテキストを組み込まない限りSvelteKitでリクエスト間に漏れるモジュールレベルのストア。
+- **Tolgee**：キーの型なし、ページごとの分割なし（他ページのコンテンツ90%）。売りはインコンテキスト編集です。
+- **`typesafe-i18n`**：watcherプロセス、リポジトリ内の生成ファイル、そして最近あまり動いていないリポジトリ。
+- **Paraglide**：リポジトリにコミットされ、pushのたびに再生成される生成ファイル、並行ブランチでのmergeのコンフリクト、メッセージのすべてのロケールが一緒に配信されること、そしてロケールがストアから読まれるのではなく呼び出しのたびに解決されること。2026年11月から、プロジェクトはGeneral Translationの傘下にあります。
+- **`wuchale`**：抽出というアイデアは興味深いものの、まだ初期段階です。Svelteベンチマークでは部分的な結果のみ、Reactベンチマークではリアクティビティの問題があり、ドキュメントも少なめです。
+- **Intlayer**：ビルドプラグインが必須、エコシステムが小さい、ICUはアダプター経由のみ、そして設計上コンテンツがcodebase全体に分散するため、翻訳者に1つのJSONをエクスポートするにはツールが必要です。dynamicモードでも、ベンチマークではページ上に他ロケールのコンテンツが19.3%見つかりました。
 
 ## 各選択肢のコード例
 
-タイトルと複数形を含む同じカート概要コンポーネントを、各候補で記述した例です。注目すべきはマークアップではなく、コンテンツがどこに配置され、ロケールがどのように保持され、型チェッカーが何を把握しているかです。
+同じコンポーネント（タイトルと複数形を持つカートの概要）を、各候補で書いたものです。コンテンツがどこに置かれるか、ロケールがどう保持されるか、型チェッカーが何を把握しているかを比べてみてください。
 
 <Tabs defaultTab="svelte-i18n">
   <Tab label="svelte-i18n" value="svelte-i18n">
@@ -207,18 +235,6 @@ Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlaye
 ```
 
   </Tab>
-  <Tab value="es" label="スペイン語">
-
-```json fileName="src/locales/es.json"
-{
-  "cart": {
-    "title": "Tu carrito",
-    "items": "{count, plural, one {# artículo} other {# artículos}}"
-  }
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -234,7 +250,7 @@ Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlaye
 </section>
 ```
 
-`intl-messageformat`によるICU、モジュールレベルのストアで保持されるロケール。`$_`は任意の文字列を受け付けます。型付けは手書きのUnion型のみです。
+`intl-messageformat`によるICU、モジュールレベルのストアに置かれたロケール。`$_`はどんな文字列でも受け付けます。型は手書きのユニオン型だけです。
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -260,16 +276,6 @@ Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlaye
 ```
 
   </Tab>
-  <Tab value="es" label="スペイン語">
-
-```json fileName="messages/es.json"
-{
-  "cart_title": "Tu carrito",
-  "cart_items": "{count} artículos"
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -285,7 +291,7 @@ Paraglideと`typesafe-i18n`は候補から外れます。`svelte-i18n`とIntlaye
 </section>
 ```
 
-すべてのメッセージが生成された型付き関数であり、呼び出されなければツリーシェイキングされます。`paraglide/`フォルダーはリポジトリ内に生成され、ロケールはストアからではなく呼び出しごとに読み取られます。
+すべてのメッセージは生成された型付きの関数で、一度も呼び出されなければtree-shakingで取り除かれます。`paraglide/`フォルダはリポジトリ内に生成され、ロケールはストアからではなく呼び出しごとに読み取られます。
 
   </Tab>
   <Tab label="typesafe-i18n" value="typesafe-i18n">
@@ -323,22 +329,6 @@ export default fr;
 ```
 
   </Tab>
-  <Tab value="es" label="スペイン語">
-
-```ts fileName="src/i18n/es/index.ts"
-import type { Translation } from "../i18n-types";
-
-const es = {
-  cart: {
-    title: "Tu carrito",
-    items: "{count} artículo{{s}}",
-  },
-} satisfies Translation;
-
-export default es;
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -354,7 +344,7 @@ export default es;
 </section>
 ```
 
-ウォッチャープロセスによって生成される型付きアクセサ。モデルは堅牢ですが、生成ファイルがリポジトリ内に存在し、プロジェクトは最近静かです。
+watcherプロセスが生成する型付きのアクセサー。モデルは堅実ですが、生成ファイルはリポジトリに置かれ、プロジェクトは最近静かです。
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -365,12 +355,7 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({
-      ja: "ショッピングカート",
-      en: "Your cart",
-      fr: "Votre panier",
-      es: "Tu carrito",
-    }),
+    title: t({ ja: "ショッピングカート", en: "Your cart", fr: "Votre panier" }),
     items: t({
       ja: plural({
         one: "{{count}}個のアイテム",
@@ -378,7 +363,6 @@ const cartSummaryContent = {
       }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
-      es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
     }),
   },
 } satisfies Dictionary;
@@ -400,84 +384,82 @@ export default cartSummaryContent;
 </section>
 ```
 
-全ロケールがコンポーネントの隣にある1つのファイルに記述されます。`useIntlayer`は読み取り可能なストアを返すため、`$content`はお馴染みの自動購読（auto-subscription）となり、ロケールはモジュールシングルトンではなくコンテキスト（SSRセーフ）で保持されます。
+すべてのロケールがコンポーネントの隣の1つのファイルにまとまっています。`useIntlayer`はreadableストアを返すので、`$content`はおなじみの自動購読です。ロケールはモジュールのシングルトンではなく、コンテキストに保持されます（SSRでも安全）。
 
   </Tab>
 </Tabs>
 
-すでに`svelte-i18n`を使用している場合、[`@intlayer/svelte-i18n`互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)によってバンドラーレベルでパッケージがエイリアスされるため、Intlayerがコンテンツを提供しながら`$_`、`$date`、`$number`およびフラットなキーを引き続き機能させることができます。
+すでに`svelte-i18n`を使っていますか？[`@intlayer/svelte-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)はバンドラーのレベルでパッケージをエイリアスするので、`$_`、`$date`、`$number`とフラットなキーはそのまま動作し、コンテンツはIntlayerが提供します。
 
-- [`@intlayer/svelte-i18n`互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)
+- [`@intlayer/svelte-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)
 
-## 採用を決める前のチェックポイント
+## 採用を決める前に
 
-機能比較表は現在の機能を示しているに過ぎません。以下のポイントは、実際にそのライブラリを運用していく際の体験を左右します。
+**リポジトリの開発状況を確認する。**
 
-**リポジトリのアクティビティを確認する。**
+コミット、issueへの応答時間、そして直近のマイナーリリースが今年かどうか。設計が堅実でもメンテナーがいなければ、いずれ移行が待っています。
 
-コミット頻度、Issueへの返答時間、最新のマイナーリリースが今年行われているかを確認してください。メンテナーのいない優れた設計は、いずれ移行作業を迫られることになります。
+**npmのダウンロード数で選ばない。**
 
-**npmのダウンロード数だけで選ばない。**
+最もインストールされているライブラリは、最初にリリースされたものであって、2027年のSvelteのcodebaseに合うものではありません。ダウンロード数が測るのは歴史であり、適合性ではありません。
 
-最もインストールされているライブラリは、最初にリリースされたものであり、必ずしも2026年のSvelteコードベースに適合しているわけではありません。ダウンロード数は歴史の長さを示すものであり、適合度を示すものではありません。
+![JavaScript i18nライブラリのティアリスト](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+**誰がメンテナーにお金を払い、何を売っているのかを確認する。**
 
-**メンテナーの収益モデルと販売対象を確認する。**
+Svelteの候補のうち2つは、翻訳を販売する企業につながっています：
 
-`svelte-i18n`は`next-intl`や`vue-i18n`と同様にCrowdinが支援しています。`i18next`はLocizeが支援しています。Tolgee、Paraglide（inlang）、Intlayerはそれぞれ独自のプラットフォームを運営しています。ホスティング翻訳サービスを主な収益源とするベンダーは、開発ツールチェーン内での無料翻訳を促進する動機が薄くなりがちです。Intlayerはこの中で唯一、独自のAPIキーを使ったCLI経由のAI翻訳と、セルフホスト可能なCMSを提供しています。
+- Paraglide：2026年11月16日にGeneral Translationに参加し、READMEは現在、メッセージファイルの翻訳にGTを推奨しています。
+- Tolgee：ライブラリはTolgee自身のプラットフォームへの入り口です。
+
+メンテナーには資金が必要で、スポンサーシップはほとんどのオープンソースが生き残る手段です。それでもロードマップには影響します。ホスティングした単語数や処理した単語数で課金する企業には、ツールチェーン内での翻訳を無料にする理由がほとんどありません。Intlayerは単語単位で課金しません。`intlayer fill`は自分のキーでモデルを呼び出し、[セルフホストのCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)にはシート数、単語数、プロジェクト数の制限がありません。
+
+- [セルフホストのCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 
 **AIエージェントに対応しているか？**
 
-AIエージェントは依然としてi18nの扱いに苦労することが多く、ロケールの不足、キーの捏造、メッセージ構文の混同などが起きがちです。エージェントがコンテンツのリストアップ、補完、テストを行えるように、ライブラリが[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)や[MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)を提供しているか確認してください。またコンテンツの読み込みがデフォルトで最適化されているか、あるいは四半期ごとにネームスペースや遅延インポートの見直しが必要になるかも重要です。
+エージェントはいまだにi18nが苦手です。ロケールを忘れ、キーを捏造し、メッセージの構文を混在させます。そのライブラリは、エージェントがコンテンツを一覧・補完・テストできるように、[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)や[MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)を提供していますか？また、コンテンツの読み込みはデフォルトで最適化されていますか、それとも四半期ごとに誰かが名前空間と遅延importを見直す必要がありますか？
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)
 - [MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
 
-**設定なし（out of the box）での型安全性。**
-
-「追加の設定を行えば型付けできる」ではなく、「新規インストール状態で存在しないキーを指定すると`tsc`が失敗する」かどうかです。存在しないキーを指定した場合や、1つのロケールで翻訳が欠落している場合に何が起きるかを確認してください。
-
 **未使用コンテンツの検出。**
 
-カタログは増え続ける一方です。Intlayerのビルドは未使用のフィールドを削除しログを出力します（`build.purge`）。Paraglideは呼び出されないメッセージ関数がツリーシェイキングされる構造になっています。他のライブラリでは未使用キーの整理を自前で行う必要があります。
+カタログは増える一方です。Intlayerのビルドは未使用のフィールドを削除してログに出力します（`build.purge`）。Paraglideはアーキテクチャによってそれを実現しており、呼び出されないメッセージ関数はtree-shakingで取り除かれます。それ以外のライブラリでは、掃除は自分で行うことになります。
 
-**開発者体験（Developer Experience）。**
+**開発者体験。**
 
-最初の翻訳文字列を表示するまでのセットアップ時間、ホバー時に翻訳を表示し定義元へジャンプできる[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)や[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、補完・テスト・プッシュを行うための[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)、コンポーネント内のハードコードされた文字列を抽出してキーごとに管理する手間をなくす[コンパイラー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)や抽出ツール、そして開発者以外でもプルリクエストなしでコンテンツを編集できる手段（[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)や[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)）の有無を確認してください。
+最初の翻訳済み文字列までにかかる時間、エディターのサポート（ホバーと定義へのジャンプに対応した[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)）、コンポーネントからハードコードされた文字列を抜き出す[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)、そして開発者以外がpull requestなしでコンテンツを編集できる手段（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)）。
 
-- [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
-- [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
-- [コンパイラー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
-- [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
+- [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
 ## よくある質問
 
 <FAQ>
 
-<Question title="2026年でもsvelte-i18nはデフォルトの選択肢として適切ですか？">
+<Question title="2027年でもsvelte-i18nはデフォルトの選択肢として適切ですか？">
 
-カタログが小さいVite SPAであれば適切です。最もドキュメントが充実した選択肢であり、ICUの互換性は多くのチームにとって重要です。ただしSvelteKit上や数十ページを超える規模になると、そのコスト（型がない、スコープ分割がない、共有ストア）が顕在化し始めます。
-
-</Question>
-
-<Question title="Paraglideのツリーシェイキングは本当に機能しますか？">
-
-Vite + Svelteにおいては機能し、ベンチマークでもそれが確認されています。TanStack Startを用いたReactやNext.jsでは同じベンチマークで効果が見られませんでした。どちらの結果も盲信するのではなく、自身のスタックで検証してください。
+カタログが小さいVite SPAなら、適切です。最もドキュメントが充実しており、ICU互換性は多くのチームにとって重要です。SvelteKitや数十ページを超える規模になると、そのコスト（型なし、スコープなし、共有ストア）が積み重なり始めます。
 
 </Question>
 
-<Question title="Runesの導入によって選ぶべきライブラリは変わりますか？">
+<Question title="SvelteKitのSSRで安全に使えるSvelte i18nライブラリは？">
 
-Runesはロケール状態の記述構文を変えるものであり、共有問題そのものを変えるわけではありません。重要なのは、Svelte 5においてライブラリのランタイムがRuneに対応しているかどうか、そしてモジュールストアではなくコンテキストを使用しているかどうかです。両方を確認してください。
+ロケールをリクエストごとに保持するものです。Paraglideは呼び出しのたびにロケールを解決し、IntlayerはSvelteのコンテキストに保持します。`svelte-i18n`も、`locals`、`load`、`setContext`を通して自分でロケールを渡せば動作します。
+
+</Question>
+
+<Question title="Paraglideのtree-shakingは本当に機能しますか？">
+
+ページについては機能します。ベンチマークでは、Paraglideは他のページからほとんど何も追加しませんでした。ただしロケールでは分割しないため、メッセージのすべてのロケールがページと一緒に配信されます。両方を自分のスタックで確認してください。
 
 </Question>
 
 <Question title="ライブラリの選択はSEOに影響しますか？">
 
-間接的に影響します。クローラーはルーティング、`hreflang`、`<html lang>`、およびサーバーレンダリングされたHTML内にテキストが存在するかどうかを評価します。[hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)を参照してください。
+間接的に影響します。クローラーが気にするのは、ルーティング、`hreflang`、`<html lang>`、そしてテキストがサーバーでレンダリングされたHTMLに含まれているかどうかです。[hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)を参照してください。
 
 - [hreflangガイド](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/hreflang_guide_multilingual_seo.md)
 
@@ -487,14 +469,17 @@ Runesはロケール状態の記述構文を変えるものであり、共有問
 
 ## さらに詳しく
 
-- [Svelte i18nベンチマーク: バンドルサイズ、リーク、ロケール切り替え時間](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)
-- [そのまま使えるsvelte-i18n互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)
+- [Svelte i18nベンチマーク：バンドルサイズ、漏れ、ロケール切り替えの所要時間](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)
+- [そのまま置き換えられる`svelte-i18n` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/svelte-i18n.md)
 - [JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
-- [コンパイラ vs 宣言型 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
-- [コンポーネント単位 vs 集中管理型 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
-- [ビルド時におけるバンドル最適化の仕組み](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
-- [Vite + Svelteアプリでのi18n設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+svelte.md)
-- [SvelteKitアプリでの設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)
+- [コンパイラ vs 宣言的i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
+- [コンポーネント単位 vs 集中管理のi18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)
+- [ビルド時のバンドル最適化の仕組み](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
+- [Vite + Svelteアプリでi18nをセットアップする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+svelte.md)
+- [SvelteKitアプリ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_svelte_kit.md)
+
+同じガイドの別フレームワーク版
+
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_react_i18n_library.md)
 - [Vue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_vue_i18n_library.md)
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_solid_i18n_library.md)

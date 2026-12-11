@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Expo + React Native i18n：完整翻译指南"
 description: "在 Expo 和 React Native 中配置 Intlayer：按组件的类型化内容、设备语言检测、语言切换器和 Metro 打包。"
@@ -21,12 +21,12 @@ history:
   - version: 9.0.0
     date: 2026-06-25
     changes: "直接从 react-native-intlayer 导入 provider 和 hook；react-intlayer 不再需要作为直接依赖项"
-  - version: 8.9.0
-    date: 2026-05-04
-    changes: "更新 Solid useIntlayer API 用法以直接访问属性"
   - version: 7.5.9
     date: 2025-12-30
     changes: "添加 init 命令"
+  - version: 6.1.6
+    date: 2025-10-02
+    changes: "添加调试部分"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"
@@ -72,11 +72,6 @@ author: aymericzip
 <Accordion header="完整的 React Native 覆盖">
 
 Intlayer 经过深度优化，可与 React Native 和 Expo 完美配合，提供**组件级作用域**、**TypeScript 类型支持**以及在移动应用中扩展国际化 (i18n) 所需的全部功能。
-
-</Accordion>
-<Accordion header="打包体积 (Bundle Size)">
-
-无需将大型 JSON 文件打包进应用中，而是只加载所需的内容。Intlayer 可以帮助 **将打包体积和视图大小减少多达 50%**。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -192,16 +187,14 @@ bun add intlayer react-native-intlayer
 
 ```bash
 .
-├── app
-│   ├── (tabs)
-│   │   ├── _layout.tsx
-│   │   ├── explore.tsx
+├── src
+│   ├── app
+│   │   ├── _layout.tsx               # Root layout with IntlayerProvider
 │   │   └── index.tsx
-│   ├── +not-found.tsx
-│   └── _layout.tsx                   # Root layout with IntlayerProvider
-├── components
-│   ├── LocaleSwitcher.content.ts
-│   └── LocaleSwitcher.tsx
+│   └── components
+│       ├── HomeScreen.content.ts
+│       ├── HomeScreen.tsx
+│       └── LocaleSwitcher.tsx
 ├── app.json
 ├── intlayer.config.ts
 ├── metro.config.js
@@ -244,7 +237,7 @@ export default config;
 </Step>
 <Step number={4} title="添加 Metro 插件">
 
-Metro 是 React Native 的打包器。它是使用 `react-native init` 命令创建的 React Native 项目的默认打包器。要在 Metro 中使用 Intlayer，您需要将插件添加到 `metro.config.js` 文件中：
+Metro 是 Expo 和 React Native 的打包工具。将 Intlayer 插件添加到您的 `metro.config.js` 中：
 
 ```js fileName="metro.config.js"
 const { getDefaultConfig } = require("expo/metro-config");
@@ -257,8 +250,9 @@ module.exports = (async () => {
 })();
 ```
 
-> 注意：`configMetroIntlayer` 是一个 Promise 函数。如果您想同步使用它，请改用 `configMetroIntlayerSync`，或避免使用 IFFE（立即调用函数表达式）。
-> 注意：`configMetroIntlayerSync` 不允许在服务器启动时构建 intlayer 字典
+> `configMetroIntlayer` 会在 Metro 启动时构建字典，因此返回一个 Promise。`configMetroIntlayerSync` 会跳过这次构建，因此仅当您在 Metro 之前运行 `npx intlayer build` 时才使用它。
+
+> 当 `.content` 文件变更时，Metro 不会重新构建字典。开发期间，请在第二个终端中保持运行 `npx intlayer watch`。
 
 </Step>
 <Step number={5} title="添加 Intlayer provider">
@@ -267,25 +261,25 @@ module.exports = (async () => {
 
 > 始终从 `react-native-intlayer` 导入。其 `IntlayerProvider` 包含 Intlayer 使用的 web API 的 polyfill，该包重新导出了 `react-intlayer` 中的所有 hook 和工具。
 
-此外，您需要在 `index.js` 文件中添加 `intlayerPolyfill` 函数，以确保 Intlayer 能够正常工作。
+设备语言通过 `expo-localization` 读取：
 
-```tsx fileName="app/_layout.tsx" codeFormat={["typescript", "esm"]}
-import { Stack } from "expo-router";
+```bash
+npx expo install expo-localization
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
 import { getLocales } from "expo-localization";
-import { IntlayerProvider } from "react-native-intlayer";
+import { Stack } from "expo-router";
 import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
 
 const getDeviceLocale = () => getLocales()[0]?.languageTag;
 
-const RootLayout: FC = () => {
-  return (
-    <IntlayerProvider defaultLocale={getDeviceLocale()}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </IntlayerProvider>
-  );
-};
+const RootLayout: FC = () => (
+  <IntlayerProvider defaultLocale={getDeviceLocale()}>
+    <Stack />
+  </IntlayerProvider>
+);
 
 export default RootLayout;
 ```
@@ -303,7 +297,6 @@ export default RootLayout;
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -319,15 +312,9 @@ export default RootLayout;
 >
 > 请将您的声明放置在 `app/` 之外的目录中（例如 `content/` 或 `src/content/`）。Intlayer 会发现项目中任意位置的 `.content.*` 文件，字典通过它们的 `key` 进行引用，因此不需要进行任何导入更改。在原生端这不是必需的（Metro 的 `blockList` 已经隐藏了它们），但使用非 `app/` 目录可确保这两个平台都能正常工作。
 
-示例（带有 React Native TSX 节点的 TypeScript）：
+示例：
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
-
-/**
- * 我们"app"域的内容字典
- */
+```typescript fileName="src/components/HomeScreen.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const homeScreenContent = {
@@ -344,10 +331,10 @@ const homeScreenContent = {
 export default homeScreenContent;
 ```
 
-```json fileName="src/app.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/HomeScreen.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "app",
+  "key": "home-screen",
   "content": {
     "title": {
       "nodeType": "translation",
@@ -372,48 +359,39 @@ export default homeScreenContent;
 
 ### 示例
 
-```tsx fileName="app/(tabs)/index.tsx" codeFormat={["typescript", "esm"]}
-import { Image, StyleSheet, Platform } from "react-native";
-import { useIntlayer } from "react-native-intlayer";
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+```tsx fileName="src/components/HomeScreen.tsx" codeFormat={["typescript", "esm"]}
 import { type FC } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useIntlayer } from "react-native-intlayer";
 
-const HomeScreen = (): FC => {
-  const { title, steps } = useIntlayer("home-screen");
+export const HomeScreen: FC = () => {
+  const { title } = useIntlayer("home-screen");
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">{title}</ThemedText>
-        <HelloWave />
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
+  container: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
   },
 });
-
-export default HomeScreen;
 ```
 
-> 当在基于字符串的属性中使用 `content.someKey`（例如按钮的 `title` 或 `Text` 组件的 `children`）时，**请调用 `content.someKey.value`** 来获取实际的字符串。
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+export { HomeScreen as default } from "@/components/HomeScreen";
+```
+
+> `Text` 会直接渲染内容。只接受字符串的 props，例如 `placeholder`、`accessibilityLabel` 或 `Button` 的 `title`，需要使用 `.value`，例如 `accessibilityLabel={title.value}`。
 
 > 如果您的应用程序已经存在，您可以结合使用 [Intlayer 编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 和 [提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 在一秒钟内转换数千个组件。
 
@@ -476,6 +454,55 @@ const styles = StyleSheet.create({
 
 - [`useLocale` 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useLocale.md)
 
+> 在 iOS 和 Android 上，添加调试部分中的 polyfill 之前，`getLocaleName` 会返回语言代码（`fr`）。
+
+### 重启后保留语言设置
+
+在 iOS 和 Android 上，通过 `setLocale` 选择的语言保存在内存中，应用重启后就会丢失。要保留它，请将其存储起来（例如使用 AsyncStorage），并重新传给 provider：
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import { type FC, useEffect, useState } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const LOCALE_STORAGE_KEY = "locale";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  const [locale, setLocale] = useState<string>();
+
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((storedLocale) => {
+      if (storedLocale) setLocale(storedLocale);
+    });
+  }, []);
+
+  const saveLocale = (newLocale: string) => {
+    setLocale(newLocale);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
+  };
+
+  return (
+    <IntlayerProvider
+      locale={locale}
+      defaultLocale={getDeviceLocale()}
+      setLocale={saveLocale}
+    >
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
 </Step>
 
 </Steps>
@@ -509,7 +536,7 @@ Intlayer 会在一个隐藏文件夹中（默认是 `.intlayer`）生成类型�
 .intlayer
 ```
 
-### VS Code 扩展
+## VS Code 扩展
 
 为了提升您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
 
@@ -526,6 +553,34 @@ Intlayer 会在一个隐藏文件夹中（默认是 `.intlayer`）生成类型�
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
+## 调试
+
+检查清单：
+
+- 使用最新版本的 `intlayer` 和 `react-native-intlayer`。
+- React Native 的 JavaScript 引擎 Hermes 没有实现 `Intl.DisplayNames` 和 `Intl.ListFormat`。缺少它们时，`getLocaleName` 会返回语言代码（返回 `fr` 而不是 `Français`）。请安装 FormatJS polyfill：
+
+```bash
+npx expo install @formatjs/intl-getcanonicallocales @formatjs/intl-locale @formatjs/intl-displaynames @formatjs/intl-listformat
+```
+
+然后在 `src/app/_layout.tsx` 顶部导入它们，并附上您声明的每种语言的数据：
+
+```ts fileName="src/app/_layout.tsx"
+import "@formatjs/intl-getcanonicallocales/polyfill";
+import "@formatjs/intl-locale/polyfill";
+import "@formatjs/intl-displaynames/polyfill";
+import "@formatjs/intl-displaynames/locale-data/en";
+import "@formatjs/intl-displaynames/locale-data/fr";
+import "@formatjs/intl-displaynames/locale-data/es";
+import "@formatjs/intl-listformat/polyfill";
+import "@formatjs/intl-listformat/locale-data/en";
+import "@formatjs/intl-listformat/locale-data/fr";
+import "@formatjs/intl-listformat/locale-data/es";
+```
+
+- 如果模块无法解析，请验证你的 Metro 配置（resolver 别名、asset 插件、`tsconfig` 路径）。
+
 ## 深入了解
 
 - [Intlayer 可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
@@ -533,32 +588,6 @@ Intlayer 会在一个隐藏文件夹中（默认是 `.intlayer`）生成类型�
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 
 享受通过 **Intlayer** 为您的 **React Native** 应用构建强大国际化支持的乐趣！
-
-### 调试
-
-React Native 的稳定性不如 React Web，因此要特别注意版本对齐。
-
-Intlayer 主要针对 Web Intl API；在 React Native 上，你必须包含适当的 polyfill。
-
-检查清单：
-
-- 使用最新版本的 `intlayer` 和 `react-native-intlayer`。
-- 启用 Intlayer polyfill。
-- 如果你使用 `getLocaleName` 或其他基于 Intl-API 的工具，请提前导入这些 polyfill（例如在 `index.js` 或 `App.tsx` 中）：
-
-```ts
-import "intl";
-import "@formatjs/intl-getcanonicallocales/polyfill";
-import "@formatjs/intl-locale/polyfill";
-import "@formatjs/intl-pluralrules/polyfill";
-import "@formatjs/intl-displaynames/polyfill";
-import "@formatjs/intl-listformat/polyfill";
-import "@formatjs/intl-numberformat/polyfill";
-import "@formatjs/intl-relativetimeformat/polyfill";
-import "@formatjs/intl-datetimeformat/polyfill";
-```
-
-- 如果模块无法解析，请验证你的 Metro 配置（resolver 别名、asset 插件、`tsconfig` 路径）。
 
 ## 常见问题
 
@@ -570,14 +599,14 @@ import "@formatjs/intl-datetimeformat/polyfill";
 - **`react-i18next`**：React 生态系统的通用标准，在运行时加载 JSON 命名空间。
 - **`Intlayer`**：最先进的解决方案。内容可以在代码库中的任何位置声明（[靠近每个组件或集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)），并在构建时由 Metro 插件进行编译，全链路类型安全，提供 AI 翻译、可视化编辑器和 CMS。
 
-在移动端，包体积的优势比在 Web 端更加显著，因为所有资源都会被打包进应用安装包中，而不是按页面请求动态加载。按组件编译内容可以确保未使用的语言和未使用的键完全不会进入应用包。请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
+在移动端，所有内容都会打包进应用的二进制文件。在组件旁边声明的内容，会在您删除该功能时一并移除，而带类型的键会在编译时发现错误的键。请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 
 </Question>
 <Question title="i18n 会给我的应用安装包体积增加多少？">
 
-远少于运行时目录方案，这一点在移动端比 Web 端更为关键，因为所有内容都直接打包进应用本身。Metro 插件将 `useIntlayer` 调用解析为组件使用的确切条目，因此未使用的键和未使用的语言永远不会打入二进制包。与常规替代方案相比，Intlayer 可将包体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+与任何目录方案一样，您的内容会打包进应用的二进制文件：每个字典，以及 `intlayer.config.ts` 中声明的每种语言。在 Web 端移除未使用键和语言的 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 目前还不支持 Metro，因此只声明您要发布的语言。
 
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 
@@ -624,12 +653,12 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Intlayer 是否支持 Expo 和 Metro 打包器？">
 
-支持。第 4 步添加了 Metro 插件，该插件负责编译您的 `.content.ts` 文件并在保存时重新生成类型，因此 Fast Refresh 会像检测其他源码更改一样实时捕获内容修改。它在 Expo Go 和开发构建版本中均可正常使用。
+支持。第 4 步添加了 Metro 插件，它会在 Metro 启动时构建您的字典。`.content` 文件变更时 Metro 不会重新构建字典，因此开发期间请保持运行 `npx intlayer watch`。它在 Expo Go 和开发构建版本中均可使用。
 
 </Question>
 <Question title="如何检测设备系统语言？">
 
-从 `expo-localization` 中读取系统语言并作为初始语言环境传递给 Intlayer Provider，随后持久化用户的明确选择。当设备语言不在已声明的语言列表中时，Intlayer 会自动回退到您的默认语言环境，因此应用程序绝不会渲染空字符串。
+按照第 5 步，从 `expo-localization` 读取系统语言，并作为 `defaultLocale` 传给 `IntlayerProvider`。`en-US` 这样的标签会解析为 `en`，未声明的语言会回退到您的默认语言环境。第 8 步介绍了如何在重启后保留用户的选择。
 
 </Question>
 <Question title="如何在运行时更改应用语言？">

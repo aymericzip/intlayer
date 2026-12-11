@@ -1,35 +1,44 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "Cara Memilih Library React i18n yang Tepat di Tahun 2026"
-description: "Panduan memilih i18n untuk React: pertanyaan yang perlu dijawab sebelum membandingkan react-i18next, react-intl, Lingui, use-intl, Paraglide, dan Intlayer."
+title: "Library i18n Terbaik untuk React di 2027: Cara Memilih"
+description: "react-i18next, react-intl, use-intl, Lingui, Paraglide, Tolgee, dan Intlayer dibandingkan dari ukuran bundle, kebocoran konten, type safety, dan RSC, lengkap dengan data benchmark."
 keywords:
+  - library i18n terbaik untuk react
   - react i18n
-  - internasionalisasi react
+  - react internationalization
   - react-i18next
   - react-intl
   - Lingui
   - use-intl
   - Paraglide
   - Intlayer
-  - perbandingan library i18n
+  - perbandingan library react i18n
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# Cara Memilih Library React i18n yang Tepat
-
-<iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# Library i18n terbaik untuk React: cara memilih di 2027
 
 React tidak menyediakan primitif i18n bawaan. Library yang Anda pilih sejak hari pertama menentukan bagaimana terjemahan disimpan, bagaimana terjemahan masuk ke dalam bundle, dan seberapa banyak pekerjaan yang harus Anda tangani sendiri selama beberapa tahun ke depan. Sebagian besar tim memilih berdasarkan popularitas, lalu baru menyadari konsekuensi dan komprominya saat sudah mencapai 2.000 kunci.
 
-Panduan ini mengambil pendekatan sebaliknya: jawab beberapa pertanyaan tentang proyek Anda terlebih dahulu, lalu petakan jawabannya ke library yang paling cocok. Panduan ini berfokus pada React murni (Vite, React Router, TanStack Start). Next.js memiliki batasan dan karakteristik tersendiri, yang dibahas dalam [perbandingan Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md).
+Panduan ini berfokus pada React murni (Vite, React Router, TanStack Start). Next.js memiliki batasan dan karakteristik tersendiri, yang dibahas dalam [perbandingan Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md). Angka-angkanya berasal dari [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md) yang dijalankan pada 5 Desember 2026: aplikasi yang sama dengan 10 halaman dan 10 locale, dibangun dengan masing-masing library.
 
 - [perbandingan Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
+- [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)
+
+## Jawaban singkat
+
+Library yang tepat bergantung pada proyek Anda. Pilihan default berikut mencakup sebagian besar kasus.
+
+- **Anda sudah memakai `react-i18next` dan semuanya berjalan baik**: pertahankan. Ekosistemnya paling besar dan jawabannya paling banyak di internet. Rencanakan sendiri namespace, lazy loading, dan type untuk kunci, karena tidak satu pun aktif secara default.
+- **Terjemahan Anda datang dalam format ICU dari TMS atau agensi**: `react-intl` atau `use-intl`. Keduanya membaca ICU secara native.
+- **Anda ingin JavaScript sesedikit mungkin per halaman dan menerima langkah `extract` / `compile`**: Lingui. Library ini menambahkan 4.5 KB per halaman dibandingkan aplikasi tanpa i18n, yang terendah di antara semuanya.
+- **Anda ingin kunci bertipe dan tidak ada konten yang bocor tanpa membagi namespace secara manual**: Intlayer. Dengan `importMode: "dynamic"`, Intlayer adalah satu-satunya library dengan 0% konten dari halaman lain dan 0% dari locale lain tanpa pekerjaan namespace apa pun.
 
 ## Daftar Isi
 
@@ -104,26 +113,43 @@ Jika jawaban Anda untuk pertanyaan 3 adalah "banyak locale, banyak halaman", per
 
 ## Para kandidat
 
-Ukuran library diambil dari [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md): provider ditambah hook dalam komponen kosong, setelah bundling, tree-shaking, dan minifikasi, 10 halaman dan 10 locale. Konten diukur secara terpisah.
-
-- [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)
+<iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![Ekosistem library React i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Library                 | Gelombang    | Model konten                           | Keamanan tipe                      | Format pesan                  | Ukuran library                                           |
-| :---------------------- | :----------- | :------------------------------------- | :--------------------------------- | :---------------------------- | :------------------------------------------------------- |
-| `react-i18next`         | Runtime      | JSON terpusat, namespace               | 2/5 - Opt-in (`CustomTypeOptions`) | i18next (suffix plurals)      | ~18.4 kB                                                 |
-| `react-intl` (FormatJS) | Runtime      | JSON terpusat, ICU                     | 2/5 - Opt-in (ekstraksi + union)   | ICU                           | ~15.3 kB                                                 |
-| `use-intl`              | Server-first | JSON terpusat, ICU                     | 2/5 - Opt-in (declaration merging) | ICU                           | ~14.1 kB                                                 |
-| `@tolgee/react`         | Runtime      | Terpusat, in-context editing           | 1/5 - Tidak                        | ICU                           | ~11.1 kB                                                 |
-| Lingui                  | Makro        | Teks sumber di kode, katalog kompilasi | 2/5 - Bagus, dari compiler         | ICU via makro                 | ~11.8 kB                                                 |
-| Paraglide               | Compiler     | Proyek inlang, fungsi ter-generate     | 3.5/5 - Ter-generate               | Kustom                        | Hampir nol (karena kode yang dihasilkan di dalam proyek) |
-| Intlayer                | Compiler     | `.content.ts` per komponen             | 5/5 - Ter-generate, aktif default  | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                                                  |
+| Library                 | Model konten                           | Type kunci                   | Format pesan                     | Ukuran library (gzip) |
+| :---------------------- | :------------------------------------- | :--------------------------- | :------------------------------- | :-------------------- |
+| `react-i18next`         | JSON terpusat, namespace               | Opt-in (`CustomTypeOptions`) | i18next (suffix plurals)         | 20.0 KB               |
+| `react-intl` (FormatJS) | JSON terpusat, ICU                     | Opt-in (ekstraksi + union)   | ICU                              | 15.8 KB               |
+| `@tolgee/react`         | Terpusat, in-context editing           | Tidak                        | ICU                              | 13.8 KB               |
+| `use-intl`              | JSON terpusat, ICU                     | Opt-in (declaration merging) | ICU                              | 13.0 KB               |
+| `react-intlayer`        | `.content.ts` per komponen             | Ter-generate, aktif default  | Intlayer (+ ICU melalui adapter) | 4.8 KB                |
+| Lingui                  | Teks sumber di kode, katalog kompilasi | Dari compiler                | ICU via makro                    | 3.7 KB                |
+| Paraglide               | Fungsi pesan ter-generate              | Ter-generate                 | Kustom                           | 1.7 KB                |
 
-> Angka-angka ini adalah snapshot pada versi saat benchmark dilakukan dan dapat berubah seiring rilis versi baru. Jalankan benchmark pada aplikasi Anda sendiri sebelum memutuskan hanya berdasarkan ukuran.
-> Keamanan tipe: 5/5 berarti kunci, parameter, dan setiap locale diperiksa tanpa penyiapan manual, termasuk pemformat URL dan pembantu (helpers).
+Ukuran library adalah provider ditambah hook dalam komponen kosong, setelah bundling dan minifikasi. Angka ini sendiri tidak banyak bercerita: runtime Paraglide kecil karena kodenya di-generate ke dalam repo Anda. Yang diunduh pengguna adalah library ditambah konten halaman, dan itulah yang diukur oleh tabel berikutnya.
 
-Dua hal yang tidak ditampilkan dalam tabel. `Paraglide` hampir tidak memuat kode library karena men-generate kode langsung ke dalam repo Anda, yang berarti diperlukan langkah regenerasi sebelum setiap commit dan potensi merge conflict pada file yang di-generate. Dan `Intlayer` memerlukan plugin bundler (`vite-intlayer` atau setara), sehingga tidak dapat berjalan dalam setup tanpa proses build.
+### Apa yang sebenarnya dikirim sebuah halaman
+
+Aplikasi yang sama, diukur per halaman. Aplikasi tanpa i18n berukuran 117.3 KB JavaScript (gzip). "JS tambahan" adalah hasil terbaik yang dicapai setiap library dari empat strategi loading. Dua kolom kebocoran menggunakan dynamic loading tanpa namespace, yaitu cara sebagian besar aplikasi memulai.
+
+| Library         | JS tambahan per halaman (strategi terbaik) | Konten halaman lain (tanpa namespace) | Konten locale lain (tanpa namespace) |
+| :-------------- | :----------------------------------------- | :------------------------------------ | :----------------------------------- |
+| Lingui          | +4.5 KB                                    | 0%                                    | 9.3%                                 |
+| Intlayer        | +10.5 KB                                   | 0%                                    | 0%                                   |
+| `use-intl`      | +13.2 KB                                   | 89.8%                                 | 0%                                   |
+| Paraglide       | +13.6 KB                                   | 0%                                    | 49.7% (tanpa mode dinamis)           |
+| `react-intl`    | +15.6 KB                                   | 89.7%                                 | 0%                                   |
+| `@tolgee/react` | +17.8 KB                                   | 90.0%                                 | 0%                                   |
+| `react-i18next` | +19.7 KB                                   | 89.7%                                 | 23.0%                                |
+
+Versi: `react-i18next` 18.0.3, `react-intl` 12.2.3, `use-intl` 4.15.1, `@tolgee/react` 7.4.0, Lingui 6.12.0, Paraglide 3.5.0, `react-intlayer` 9.10.0. [Hasil mentah](https://github.com/intlayer-org/benchmark-i18n/tree/main) mencakup setiap halaman dan locale.
+
+- [Hasil mentah](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+`react-i18next`, `react-intl`, `use-intl`, dan Tolgee semuanya bisa mencapai kebocoran 0%, tetapi hanya setelah Anda membagi pesan ke dalam namespace per route dan memuatnya secara lazy. Lingui mengirim kode paling sedikit. Intlayer mencapai 0% di kedua sumbu karena konten sudah dideklarasikan per komponen. Paraglide tidak memiliki loading per locale, sehingga dengan 2 locale, setengah dari teks terjemahan di sebuah halaman tidak pernah ditampilkan.
+
+Dua hal yang tidak ditampilkan tabel. Paraglide men-generate kode ke dalam repo Anda, yang berarti diperlukan langkah regenerasi sebelum setiap commit dan merge conflict pada file yang di-generate. Dan Intlayer memerlukan plugin bundler (`vite-intlayer` atau setara), sehingga tidak dapat berjalan dalam setup tanpa proses build.
 
 ## Aktivitas commit
 
@@ -151,12 +177,12 @@ Pilih opsi paling sederhana yang berfungsi dan jangan over-invest. `react-i18nex
 </Accordion>
 <Accordion header="Terjemahan berasal dari agensi atau TMS yang menggunakan ICU">
 
-Format katalog Anda sudah ditentukan sejak awal. `react-intl` bersifat ICU-native dan alat ekstraksi FormatJS dibangun untuk pipeline tersebut. `use-intl` juga membaca format ICU. `react-i18next` memerlukan plugin ICU dan kunci jamak kustom jika tidak menggunakannya. Dukungan ICU Intlayer saat ini masih parsial, jadi jika Anda menerima string ICU hari ini, jadikan itu pertimbangan utama hingga fiturnya lengkap.
+Format katalog Anda sudah ditentukan sejak awal. `react-intl` bersifat ICU-native dan alat ekstraksi FormatJS dibangun untuk pipeline tersebut. `use-intl` juga membaca format ICU. `react-i18next` memerlukan plugin ICU dan kunci jamak kustom jika tidak menggunakannya. Intlayer membaca ICU melalui adapter `react-intl` dan `next-intl` miliknya, yang mempertahankan katalog Anda apa adanya. Format `.content.ts` miliknya sendiri memakai sintaks jamak tersendiri, jadi pipeline ICU sebaiknya melewati adapter.
 
 </Accordion>
 <Accordion header="Aplikasi besar, banyak route, anggaran ukuran bundle penting">
 
-Pilih konten terlingkup (scoped) dan dynamic loading secara default, bukan sekadar berdasarkan konvensi. `Lingui` dan `Paraglide` mencapainya melalui kompilasi. Intlayer mencapainya melalui deklarasi per komponen, dan compiler hanya menyertakan apa yang dirender oleh sebuah route. Dengan `react-i18next` atau `use-intl`, rencanakan strategi namespace dan lazy-loading sejak hari pertama dan tegakkan dalam code review, karena tooling tidak akan memaksakannya untuk Anda.
+Pilih konten terlingkup (scoped) dan dynamic loading secara default, bukan sekadar berdasarkan konvensi. `Lingui` mencapainya melalui kompilasi. Paraglide membagi per halaman, tetapi tidak per locale. Intlayer mencapainya melalui deklarasi per komponen: sebuah route hanya mengimpor dictionary yang digunakan oleh komponen-komponennya. Dengan `react-i18next` atau `use-intl`, rencanakan strategi namespace dan lazy-loading sejak hari pertama dan tegakkan dalam code review, karena tooling tidak akan memaksakannya untuk Anda.
 
 </Accordion>
 <Accordion header="Type safety adalah hal yang mutlak">
@@ -173,7 +199,7 @@ Node konten kaya adalah titik di mana fungsi `t()` yang mengembalikan string mul
 </Accordion>
 <Accordion header="Terjemahan akan dihasilkan oleh AI, ditinjau oleh developer">
 
-Maka JSON terpusat tidak lagi menjadi keharusan, karena tidak ada TMS eksternal yang perlu diimpor. Konten terkolokasi ditambah CLI yang mengisi locale yang hilang adalah jalur yang lebih ringkas. Perintah `fill` Intlayer berjalan menggunakan API key Anda sendiri (OpenAI, Anthropic, Mistral, Gemini) dan hanya menerjemahkan bagian yang berubah. Paraglide dan Tolgee menawarkan layanan serupa berbasis cloud dengan paket langganan mereka sendiri.
+Maka JSON terpusat tidak lagi menjadi keharusan, karena tidak ada TMS eksternal yang perlu diimpor. Konten terkolokasi ditambah CLI yang mengisi locale yang hilang adalah jalur yang lebih ringkas. Perintah `fill` Intlayer berjalan dengan API key Anda sendiri (OpenAI, Anthropic, Mistral, Gemini) atau model lokal, dan hanya menerjemahkan bagian yang berubah. Tolgee dan Locize menjual terjemahan AI yang di-hosting, dan README Paraglide kini mengarahkan ke General Translation untuk pekerjaan yang sama.
 
 </Accordion>
 <Accordion header="Anda mungkin akan beralih ke Next.js App Router nanti">
@@ -193,9 +219,9 @@ Batasan realistis, karena setiap opsi pasti memilikinya.
 - **`react-intl`**: DX cukup bertele-tele (`useIntl()` lalu `formatMessage({ id })`), instance global terikat pada banyak node.
 - **`use-intl`**: mudah untuk memulai, cukup rumit saat dioptimalkan. Menggabungkan namespace, dynamic loading, dan typing secara bersamaan cukup memperlambat alur pengembangan.
 - **`Lingui`**: langkah build tambahan `extract` / `compile`, beberapa sintaks yang tumpang tindih (`t()`, tagged template, `i18n.t()`, `<Trans>`) yang membingungkan manusia maupun asisten AI.
-- **`Paraglide`**: file ter-generate di dalam repo, tree-shaking tidak bekerja optimal dalam benchmark React, dan locale dibaca dari storage pada setiap node alih-alih dari store terpusat.
+- **`Paraglide`**: file ter-generate di dalam repo, setiap pesan dikirim beserta semua locale-nya, dan locale ditentukan ulang di setiap pemanggilan alih-alih dibaca dari store. Sejak November 2026, proyek ini dimiliki oleh General Translation.
 - **`Tolgee`**: tidak ada typing pada kunci, onboarding lebih sulit, in-context editing adalah nilai jual utamanya.
-- **`Intlayer`**: wajib menggunakan plugin build, ekosistem lebih baru dan lebih kecil, dukungan ICU parsial, konten tersebar di seluruh codebase secara sengaja sehingga mengekspor satu file JSON untuk penerjemah memerlukan tooling tambahan.
+- **`Intlayer`**: wajib menggunakan plugin build, ekosistem lebih kecil, ICU hanya melalui compat adapter, konten tersebar di seluruh codebase secara sengaja sehingga mengekspor satu file JSON untuk penerjemah memerlukan tooling tambahan.
 - **`gt-react`, `lingo.dev`**: tidak direkomendasikan dalam benchmark: error kuota saat build, keterikatan vendor (vendor lock-in), dan masalah reaktivitas yang mengharuskan re-render paksa pada provider.
 
 ## Gambaran masing-masing opsi dalam kode
@@ -547,13 +573,23 @@ Commit, waktu respons issue, dan apakah rilis minor terakhir dilakukan tahun ini
 
 **Jangan memilih hanya berdasarkan unduhan npm.**
 
-Library yang paling banyak diunduh adalah yang dirilis paling awal, bukan yang paling cocok untuk codebase React tahun 2026. Jumlah unduhan mengukur riwayat masa lalu, bukan kecocokan saat ini.
+Library yang paling banyak diunduh adalah yang dirilis paling awal, bukan yang paling cocok untuk codebase React tahun 2027. Jumlah unduhan mengukur riwayat masa lalu, bukan kecocokan saat ini.
 
 ![Tier list library JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Ketahui siapa yang mendanai pengelola, dan apa yang mereka jual.**
 
-`i18next` didukung oleh Locize. `next-intl` / `use-intl`, `vue-i18n`, `svelte-i18n`, dan Lingui didukung oleh Crowdin. Tolgee, Paraglide (inlang), dan Intlayer masing-masing menjalankan platform mereka sendiri. Vendor yang pendapatannya berasal dari hosting terjemahan memiliki sedikit insentif untuk membuat terjemahan gratis di dalam alur kerja alat Anda. Intlayer adalah satu-satunya dari daftar ini yang menyediakan terjemahan AI melalui CLI dengan API key Anda sendiri, serta CMS yang dapat Anda hosting sendiri (self-host).
+Sebagian besar library i18n populer didanai oleh perusahaan yang menjual manajemen terjemahan:
+
+- `i18next`: README-nya menyebut Locize sebagai "the official service by i18next's creators", dan `i18next-cli localize` menghubungkan proyek baru ke layanan tersebut.
+- Lingui: README-nya memuat logo partner Crowdin, dan committer paling aktif kedua adalah engineering lead di Crowdin.
+- `next-intl` / `use-intl`: README-nya menampilkan Crowdin sebagai partner hingga versi 4.15.
+- Paraglide: bergabung dengan General Translation pada 16 November 2026, dan README-nya kini merekomendasikan GT untuk menerjemahkan file pesan.
+- Tolgee: library-nya adalah pintu masuk ke platform milik Tolgee sendiri.
+
+Maintainer membutuhkan pendanaan, dan sponsorship adalah cara sebagian besar proyek open source bertahan. Meski begitu, hal ini tetap memengaruhi roadmap: perusahaan yang menagih per kata yang di-hosting atau per kata yang diproses punya sedikit alasan untuk membuat terjemahan gratis di dalam toolchain Anda. Intlayer tidak menagih per kata. `intlayer fill` memanggil model dengan key Anda sendiri, dan [CMS self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) tidak memiliki batas seat, kata, atau proyek.
+
+- [CMS self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 
 **Apakah siap untuk AI Agent?**
 
@@ -585,9 +621,21 @@ Waktu setup hingga string terjemahan pertama berfungsi, [LSP](https://github.com
 
 <FAQ>
 
-<Question title="Apakah react-i18next masih menjadi pilihan default yang baik di tahun 2026?">
+<Question title="Apakah react-i18next masih menjadi pilihan default yang baik di tahun 2027?">
 
 Ya untuk sebagian besar tim. Library ini memiliki ekosistem terbesar dan jawaban paling banyak di internet. Konsekuensinya nyata namun dapat diprediksi: runtime paling berat, format plural kustom, serta type safety dan scoping yang harus Anda konfigurasi dan jaga sendiri.
+
+</Question>
+
+<Question title="Library React i18n mana yang bundle-nya paling kecil?">
+
+Dalam benchmark TanStack Start Desember 2026, Lingui menambahkan JavaScript paling sedikit per halaman (+4.5 KB di atas aplikasi tanpa i18n), disusul Intlayer (+10.5 KB), `use-intl` (+13.2 KB), dan Paraglide (+13.6 KB). `react-i18next` menambahkan paling banyak (+19.7 KB). Ini adalah angka kasus terbaik: tanpa namespace, sebagian besar library juga mengirim konten dari semua halaman lain.
+
+</Question>
+
+<Question title="Library React i18n apa yang paling banyak digunakan?">
+
+`react-i18next`, dengan selisih yang jauh dalam jumlah unduhan npm. Unduhan mencerminkan apa yang dipilih bertahun-tahun lalu dan apa yang disarankan asisten AI secara default, jadi angka ini tidak banyak menunjukkan kecocokan untuk proyek baru.
 
 </Question>
 
@@ -617,6 +665,8 @@ Secara tidak langsung. Apa yang dilihat oleh web crawler ditentukan oleh routing
 
 ## Langkah selanjutnya
 
+<iframe title="Solusi i18n terbaik untuk Vite dan React? Temukan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [Benchmark library i18n: ukuran bundle, kebocoran, dan waktu peralihan locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md)
 - [laporan TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)
 - [react-i18next vs react-intl vs Intlayer, fitur demi fitur](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -626,6 +676,8 @@ Secara tidak langsung. Apa yang dilihat oleh web crawler ditentukan oleh routing
 - [i18n per komponen vs terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)
 - [Cara kerja optimasi bundle pada waktu build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 - [Menyiapkan i18n dalam aplikasi Vite + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
+- [Paraglide diakuisisi GT: perlukah migrasi?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/migrate_from_paraglide_to_intlayer.md)
+- [Alternatif Crowdin open source untuk aplikasi JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/crowdin.md)
 
 Panduan yang sama untuk
 

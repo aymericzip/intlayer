@@ -175,7 +175,7 @@ npx intlayer init infra --mode docker
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -187,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -235,7 +235,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -329,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` зберігають своє значення для будь-якого S3-сумісного провайдера.
@@ -386,7 +385,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker            | Іменований том, змонтований у `/data`                     |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker            | Порт хоста для панелі керування                           |
 | `INTLAYER_API_PORT`       | `3100`                    | docker            | Порт хоста для API                                        |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker            | Порт хоста для MinIO S3 API                               |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker            | Порт хоста для консолі MinIO                              |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose           | Куди записуються `docker-compose.yml` та `.env`           |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | both              | Git ref, з якого завантажуються compose-файл і шаблон env |
@@ -423,19 +421,18 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 Ці змінні задаються образом (all-in-one) або файлом compose, і перевизначати їх потрібно лише для нестандартної топології. Виняток становлять `DOMAIN`, `APP_URL`, `BACKEND_URL` та `S3_PUBLIC_URL`: задані в env-файлі, вони мають пріоритет в обох режимах (див. [Власний домен](#власнии-домен)).
 
-| Змінна             | All-in-one                                          | Docker Compose                   | Опис                                                                                        |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Порт прослуховування бекенда                                                                |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | Публічна URL-адреса панелі керування                                                        |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | Публічна URL-адреса REST API бекенда                                                        |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Домен для файлів cookie                                                                     |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Вимикає ендпоінти, доступні лише в хмарі (білінг, підписки, маркетплейс)                    |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | Рядок підключення до MongoDB, підходить будь-який кластер `mongodb://` або `mongodb+srv://` |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                                       |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-to-server)                                                                    |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | Публічна URL-адреса для завантаження ресурсів браузером                                     |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Назва бакета                                                                                |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | Ключ доступу MinIO                                                                          |
+| Змінна             | All-in-one                                          | Docker Compose            | Опис                                                                                        |
+| ------------------ | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Порт прослуховування бекенда                                                                |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Публічна URL-адреса панелі керування                                                        |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Публічна URL-адреса REST API бекенда                                                        |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Домен для файлів cookie                                                                     |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Вимикає ендпоінти, доступні лише в хмарі (білінг, підписки, маркетплейс)                    |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | Рядок підключення до MongoDB, підходить будь-який кластер `mongodb://` або `mongodb+srv://` |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                                       |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-to-server)                                                                    |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Назва бакета                                                                                |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Ключ доступу MinIO                                                                          |
 
 Сервіс Compose `app` додатково отримує `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: браузер звертається до API через `localhost:3100`, але серверний рендеринг виконується всередині мережі Compose і повинен використовувати ім'я сервісу.
 
@@ -449,7 +446,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **Образ панелі керування, зібраний з цими URL.** Docker збирає його безпосередньо з репозиторію, клонувати нічого не потрібно:

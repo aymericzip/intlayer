@@ -176,7 +176,7 @@ npx intlayer init infra --mode docker
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -188,7 +188,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -236,7 +236,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── דפדפן (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -330,7 +330,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 המשתנים `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` ו-`S3_BUCKET_NAME` שומרים על משמעותם מול כל ספק תואם S3.
@@ -387,7 +386,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker  | ה-volume בעל השם המורכב ב-`/data`                                   |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker  | פורט במארח עבור לוח הבקרה                                           |
 | `INTLAYER_API_PORT`       | `3100`                    | docker  | פורט במארח עבור ה-API                                               |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker  | פורט במארח עבור MinIO S3 API                                        |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker  | פורט במארח עבור קונסולת MinIO                                       |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose | היכן נכתבים `docker-compose.yml` ו-`.env`                           |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | שניהם   | ה-Git ref שממנו נמשכים קובץ ה-compose ותבנית ה-env                  |
@@ -424,19 +422,18 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 אלה נקבעים על ידי התמונה (במצב הכל-באחד) או על ידי קובץ ה-compose, ודורשים דריסה רק עבור טופולוגיה שאינה סטנדרטית. המשתנים `DOMAIN`, `APP_URL`, `BACKEND_URL` ו-`S3_PUBLIC_URL` הם יוצאי דופן: כאשר הם מוגדרים בקובץ הסביבה, הם קודמים בשני המצבים (ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29)).
 
-| משתנה              | הכל-באחד                                            | Docker Compose                   | תיאור                                                                     |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | פורט ההאזנה של ה-backend                                                  |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | כתובת ציבורית של לוח הבקרה                                                |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | כתובת ציבורית של ה-API של ה-backend                                       |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | דומיין ה-Cookie                                                           |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | משבית נקודות קצה של ה-API הייעודיות לענן בלבד (חיוב, מנויים, marketplace) |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | מחרוזת חיבור ל-MongoDB, כל קלאסטר `mongodb://` או `mongodb+srv://` נתמך   |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                     |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (תקשורת שרת-אל-שרת)                                                 |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | כתובת ציבורית לטעינת נכסים בדפדפן                                         |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | שם ה-Bucket                                                               |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | מפתח גישה של MinIO                                                        |
+| משתנה              | הכל-באחד                                            | Docker Compose            | תיאור                                                                     |
+| ------------------ | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | פורט ההאזנה של ה-backend                                                  |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | כתובת ציבורית של לוח הבקרה                                                |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | כתובת ציבורית של ה-API של ה-backend                                       |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | דומיין ה-Cookie                                                           |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | משבית נקודות קצה של ה-API הייעודיות לענן בלבד (חיוב, מנויים, marketplace) |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | מחרוזת חיבור ל-MongoDB, כל קלאסטר `mongodb://` או `mongodb+srv://` נתמך   |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                     |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (תקשורת שרת-אל-שרת)                                                 |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | שם ה-Bucket                                                               |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | מפתח גישה של MinIO                                                        |
 
 שירות `app` ב-Compose מקבל בנוסף את `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: הדפדפן פונה ל-API ב-`localhost:3100`, אך רינדור צד השרת פועל בתוך רשת ה-Compose וחייב להשתמש בשם השירות.
 
@@ -450,7 +447,6 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    DOMAIN=example.org                          # דומיין העוגיות, אב של השרתים המפורטים להלן
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **תמונת לוח בקרה שנבנתה עם כתובות URL אלו.** Docker בונה אותה ישירות מהמאגר, ללא צורך ב-checkout:

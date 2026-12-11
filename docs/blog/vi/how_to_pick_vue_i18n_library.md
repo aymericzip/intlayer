@@ -1,29 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "Cách chọn đúng thư viện Vue i18n năm 2026"
-description: "Hướng dẫn chọn i18n cho Vue và Nuxt: những câu hỏi trước khi so sánh vue-i18n, @nuxtjs/i18n, fluent-vue, Paraglide và Intlayer."
+title: "Thư viện Vue i18n và Nuxt i18n tốt nhất năm 2027"
+description: "So sánh vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide và Intlayer cho Vue 3 và Nuxt: kích thước bundle, kiểu key và SSR, kèm dữ liệu benchmark."
 keywords:
+  - thư viện i18n tốt nhất cho vue
   - vue i18n
-  - vue internationalization
-  - vue-i18n
   - nuxt i18n
+  - vue 3 i18n
+  - quốc tế hóa vue
+  - vue-i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - so sánh thư viện i18n
+  - so sánh thư viện i18n vue
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# Cách chọn đúng thư viện Vue i18n
+# Thư viện Vue i18n và Nuxt i18n tốt nhất: cách chọn năm 2027
 
-"Vue i18n" vừa là một thuật ngữ chung vừa là tên của thư viện mà hầu như ai cũng cài đặt. Điều đó vừa tiện lợi vừa dễ gây hiểu lầm: `vue-i18n` là một lựa chọn mặc định tốt, nhưng không phải là lựa chọn duy nhất, và những câu hỏi định hình quyết định (có dùng SSR hay không, bao nhiêu trang, ai là người viết bản dịch) hiếm khi được đặt ra trước khi chạy `npm install`.
+"Vue i18n" vừa là một thuật ngữ chung vừa là tên của thư viện mà gần như ai cũng cài đặt. `vue-i18n` là một lựa chọn mặc định tốt, nhưng không phải lựa chọn duy nhất, và những câu hỏi nên định hướng quyết định (có SSR hay không, bao nhiêu trang, ai viết bản dịch) hiếm khi được đặt ra trước khi chạy `npm install`.
 
-Hướng dẫn này sẽ đặt ra những câu hỏi đó trước, sau đó ánh xạ các câu trả lời tới những thư viện phù hợp, cho cả Vite + Vue thuần lẫn Nuxt.
+Hướng dẫn này dành cho Vite + Vue 3 và Nuxt. Số liệu đến từ [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md) chạy ngày 5 tháng 12 năm 2026: cùng một ứng dụng Vite + Vue 10 trang được build với từng thư viện.
+
+- [Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
+
+## Câu trả lời ngắn
+
+Những lựa chọn mặc định sau phù hợp với hầu hết các dự án Vue và Nuxt.
+
+- **Ứng dụng Vite + Vue 3 với vài locale**: `vue-i18n` ở chế độ Composition API, cùng `@intlify/unplugin-vue-i18n` cho bản build runtime-only. Nó có hệ sinh thái lớn nhất, và lazy-loading từng locale bằng `import()` là đủ ở quy mô này.
+- **Ứng dụng Nuxt cần route đã bản địa hóa, `hreflang` và thẻ SEO**: `@nuxtjs/i18n`. Nó bọc `vue-i18n` và xử lý routing, phát hiện ngôn ngữ và thẻ head mà không cần viết code.
+- **Bản dịch của bạn đến dưới dạng ICU từ một TMS hoặc agency**: Tolgee đọc ICU một cách native. `vue-i18n` dùng cú pháp số nhiều riêng và cần một message compiler tùy chỉnh để đọc ICU.
+- **Bạn muốn key có kiểu mà không phải bảo trì schema**: Paraglide hoặc Intlayer. Cả hai đều generate kiểu từ nội dung.
+- **Nội dung của bạn vượt ra ngoài nhãn UI (markdown, link giữa câu) hoặc được dịch bằng AI**: Intlayer. Các content node của nó chấp nhận markdown và HTML, và `intlayer fill` dịch các locale còn thiếu bằng API key của riêng bạn.
 
 ## Mục lục
 
@@ -31,85 +47,95 @@ Hướng dẫn này sẽ đặt ra những câu hỏi đó trước, sau đó á
 
 ## Sáu câu hỏi cần trả lời trước khi so sánh các thư viện
 
-1. **Vite SPA hay Nuxt?** Trong một SPA, chi phí catalog là vấn đề về JS bundle. Trong Nuxt, đó còn là vấn đề về HTML payload, bởi vì các message được serialize vào SSR state và hydrate. Hầu hết các báo cáo "vue-i18n chạy chậm" xuất phát từ các ứng dụng Nuxt chính vì lý do này.
-2. **Ai là người viết bản dịch?** Developer, một TMS, một agency bàn giao chuỗi ICU, hay một AI pipeline. `vue-i18n` sử dụng cú pháp số nhiều riêng biệt phân cách bằng dấu gạch đứng (pipe-separated), không phải ICU. Điều này rất quan trọng nếu các chuỗi văn bản đến từ bên ngoài.
-3. **Có bao nhiêu locale và trang?** Hai locale và năm trang có thể chuyển giao (ship) tất cả mọi thứ cùng lúc. Mười locale và bốn mươi route thì không thể, và chiến lược tải dữ liệu (loading strategy) sẽ trở thành chi phí chính.
-4. **Bạn có cần type trên các key không?** `t("cart.totl")` vẫn biên dịch bình thường trong `vue-i18n` trừ khi bạn truyền một message schema generic, và schema đó lại xung đột với các catalog được lazy load.
-5. **Nội dung bao gồm những gì?** Chỉ các nhãn UI, hay cả markdown, liên kết bên trong câu, và các block riêng theo từng locale. Rich content là nơi mà việc `t()` trả về một chuỗi string trở nên bất tiện.
-6. **CSP có phải là một ràng buộc không?** Bản build mặc định của `vue-i18n` biên dịch message trong trình duyệt bằng `new Function`. Các bản build runtime-only cần `@intlify/unplugin-vue-i18n` để precompile tại thời điểm build time.
+1. **SPA Vite + Vue 3 hay Nuxt?** Trong một SPA, chi phí của catalog là vấn đề về bundle JS. Trong Nuxt, đó còn là vấn đề về payload HTML, vì các message được serialize vào SSR state rồi hydrate. Phần lớn các báo cáo "vue-i18n chậm" đến từ các ứng dụng Nuxt vì lý do này.
+2. **Ai viết bản dịch?** Developer, một TMS, một agency giao strings ICU, hay một pipeline AI. `vue-i18n` dùng cú pháp số nhiều riêng, phân tách bằng dấu gạch đứng, không phải ICU. Điều đó quan trọng nếu strings đến từ bên ngoài.
+3. **Có bao nhiêu locale và trang?** Hai locale và năm trang thì có thể gửi đi tất cả. Mười locale và bốn mươi route thì không, và chiến lược tải trở thành chi phí chính.
+4. **Bạn có cần kiểu cho key không?** `t("cart.totl")` vẫn compile được trong `vue-i18n` trừ khi bạn truyền một generic schema cho message, và schema đó lại xung đột với các catalog được lazy load.
+5. **Nội dung chứa những gì?** Chỉ nhãn UI, hay cả markdown, link giữa câu và các khối theo từng locale. Nội dung phong phú là chỗ mà một `t()` trả về string trở nên vụng về.
+6. **CSP có phải là ràng buộc không?** Bản build mặc định của `vue-i18n` compile message trong trình duyệt bằng `new Function`. Các bản build runtime-only cần `@intlify/unplugin-vue-i18n` để precompile lúc build.
 
-Hãy ghi lại các câu trả lời. Mọi phân tích bên dưới đều sẽ đối chiếu lại với chúng.
+Hãy ghi lại các câu trả lời. Mọi nội dung bên dưới đều tham chiếu đến chúng.
 
-## Bức tranh toàn cảnh qua một hình ảnh
+## Toàn cảnh trong một bức tranh
 
 Hệ sinh thái Vue có ít thư viện i18n hơn React, và chúng đến từ các làn sóng kiến trúc khác nhau.
 
-![Lịch sử các thư viện JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
+![Lịch sử các thư viện i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="Runtime dictionary (2015 đến 2019): vue-i18n, @nuxt/i18n">
+<Accordion header="Dictionary runtime (2015 đến 2019): vue-i18n, @nuxt/i18n">
 
-`vue-i18n` xuất hiện vào năm 2015 và luôn là lựa chọn mặc định kể từ đó. `@nuxt/i18n` bọc lấy nó với tính năng định tuyến locale (locale routing), thẻ SEO và lazy loading theo từng locale. Các message được biên dịch thành các render function, tại thời điểm build time nếu bạn thêm unplugin, hoặc trực tiếp trong trình duyệt nếu không cấu hình thêm.
+`vue-i18n` xuất hiện năm 2015 và là lựa chọn mặc định từ đó đến nay. `@nuxt/i18n` bọc nó với routing theo locale, thẻ SEO và lazy loading theo locale. Message được compile thành các render function, lúc build nếu bạn thêm unplugin, còn không thì trong trình duyệt.
 
 </Accordion>
 <Accordion header="Định dạng thay thế (2020): fluent-vue">
 
-Các file `.ftl` của Mozilla Fluent mang lại cú pháp message thân thiện hơn cùng các biến thể nhận biết ngữ pháp (grammar-aware). Không có key type, và Vite plugin sẽ nạp mọi locale vào từng trang.
+Các file `.ftl` của Mozilla Fluent mang đến cú pháp message thân thiện hơn với các biến thể theo ngữ pháp. Không có kiểu cho key, và plugin Vite tải mọi locale vào mọi trang.
 
 </Accordion>
-<Accordion header="Compiler và nội dung đồng vị trí (2024 đến 2026): Paraglide, Intlayer">
+<Accordion header="Compiler và nội dung đặt cạnh component (2024 đến 2026): Paraglide, Intlayer">
 
-Paraglide sinh ra một hàm cho mỗi message và để bundler tự động tree-shake phần còn lại. Intlayer khai báo nội dung theo từng component trong các file `.content.ts`, sinh type tự động, và chỉ chuyển giao những gì một route thực sự render.
+Paraglide generate một hàm cho mỗi message và để bundler tree-shake phần còn lại. Intlayer khai báo nội dung theo từng component trong các file `.content.ts` và generate kiểu từ đó.
 
 </Accordion>
 </AccordionGroup>
 
-Bài viết [lịch sử của JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md) đi sâu chi tiết vào từng làn sóng.
+[Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md) trình bày chi tiết từng làn sóng.
 
-- [lịch sử của JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+- [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
 
 ## Quyết định quan trọng nhất: nội dung nằm ở đâu và được tải khi nào
 
-Hai lựa chọn mang tính cấu trúc giải thích cho hầu hết sự khác biệt về bundle size giữa các thiết lập:
+Hai lựa chọn về cấu trúc giải thích phần lớn sự khác biệt về bundle giữa các cấu hình:
 
-- **Nội dung tập trung hay phân tán theo phạm vi (scoped).** Một file `locales/en.json` cho toàn bộ ứng dụng, hay một khai báo riêng cho từng component.
-- **Static hay dynamic import.** Nạp tất cả mọi thứ khi khởi động, hay chỉ tải locale đang hoạt động (và lý tưởng nhất là route đang hoạt động) theo nhu cầu (on demand).
+- **Nội dung tập trung hay theo phạm vi.** Một `locales/en.json` cho cả ứng dụng, hay một khai báo cho mỗi component.
+- **Import tĩnh hay động.** Tải mọi thứ lúc khởi động, hay chỉ tải locale đang hoạt động (và lý tưởng là route đang hoạt động) khi cần.
 
-Biểu đồ ước tính payload cho một ứng dụng trên lý thuyết từ 1 đến 10 trang, được dịch sang 1 đến 10 locale, với khoảng 30 KB văn bản trên mỗi trang.
+Biểu đồ ước tính payload cho một ứng dụng lý thuyết từ 1 đến 10 trang, được dịch sang 1 đến 10 locale, với khoảng 30 KB văn bản mỗi trang.
 
-![Rò rỉ nội dung theo lý thuyết theo từng kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`vue-i18n` hỗ trợ trục dynamic: gọi `setLocaleMessage` sau một lệnh `import()` đồng nghĩa với việc bạn không còn phải chuyển giao chín locale mà không ai đọc. Điều mà nó không mang lại cho bạn là trục theo trang. Một catalog locale là một đối tượng duy nhất, và việc nạp nó sẽ nạp toàn bộ nội dung của mọi trang. Trong một SPA, không ai nhận ra điều đó. Nhưng trong Nuxt, với `@nuxtjs/i18n` và nhiều hơn mười trang, mỗi route đều phải gánh các chuỗi của mọi route khác hai lần: trong JS chunk và trong SSR payload.
+`vue-i18n` hỗ trợ trục dynamic: `setLocaleMessage` sau một `import()` nghĩa là bạn không còn gửi đi chín locale mà không ai đọc. Điều nó không mang lại là trục trang. Catalog của một locale là một object duy nhất, và tải nó nghĩa là tải nội dung của mọi trang. Trong một SPA, không ai để ý. Trong Nuxt, với `@nuxtjs/i18n` và hơn mười trang, mỗi route mang theo strings của mọi route khác, hai lần: trong chunk JS và trong SSR payload.
 
-Bài [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md) đo lường điều này dưới dạng "rò rỉ từ các route khác" (leakage from other routes) và "rò rỉ từ các locale khác" (leakage from other locales). Nếu câu trả lời của bạn cho câu hỏi 3 là "nhiều trang", phần này sẽ quan trọng hơn bất kỳ sở thích API nào. Bài viết [i18n theo từng component so với tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md) đề cập đến khía cạnh bảo trì của cùng sự đánh đổi này.
+[Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md) đo điều này dưới tên "rò rỉ từ các route khác" và "rò rỉ từ các locale khác". Nếu câu trả lời của bạn cho câu hỏi 3 là "nhiều trang", phần này nặng ký hơn mọi sở thích về API. Bài [i18n theo component vs tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md) đề cập đến khía cạnh bảo trì của cùng sự đánh đổi này.
 
-- [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
-- [i18n theo từng component so với tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)
+- [Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
+- [i18n theo component vs tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)
 
-## Các ứng cử viên
+## Các ứng viên
 
-Kích thước thư viện được lấy từ bài [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md): plugin cộng với composable trong một component rỗng, sau khi bundling, tree-shaking và minification, trên một ứng dụng 10 trang, 10 locale. Nội dung được đo lường riêng biệt.
+![Hệ sinh thái thư viện i18n cho Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-- [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
+| Thư viện       | Mô hình nội dung                                          | Kiểu của key                | Định dạng message                       | Kích thước thư viện (gzip) |
+| :------------- | :-------------------------------------------------------- | :-------------------------- | :-------------------------------------- | :------------------------- |
+| Paraglide      | Các hàm message được generate                             | Được generate               | Riêng                                   | 59.2 KB                    |
+| `fluent-vue`   | File `.ftl` (Mozilla Fluent)                              | Không                       | Fluent                                  | 29.5 KB                    |
+| `vue-i18n`     | Catalog tập trung theo locale, khối SFC `<i18n>` tùy chọn | Tùy chọn (generic schema)   | Riêng (số nhiều bằng dấu gạch đứng)     | 27.3 KB                    |
+| `@nuxtjs/i18n` | Giống `vue-i18n`, cộng thêm routing và thẻ SEO            | Giống `vue-i18n`            | Giống `vue-i18n`                        | `vue-i18n` cộng với module |
+| `@tolgee/vue`  | Tập trung, chỉnh sửa trong ngữ cảnh                       | Không                       | ICU                                     | 13.7 KB                    |
+| `vue-intlayer` | `.content.ts` theo từng component                         | Được generate, bật mặc định | Intlayer (+ ICU, vue-i18n qua `format`) | 5.3 KB                     |
 
-![Hệ sinh thái thư viện Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+Kích thước thư viện là plugin cộng với composable trong một component rỗng, sau khi bundle và minify. Hãy đọc con số của Paraglide một cách thận trọng: code của nó được generate vào repo của bạn, nên ranh giới giữa thư viện và nội dung không giống như ở các thư viện khác.
 
-| Thư viện       | Mô hình nội dung                                           | An toàn kiểu                     | Định dạng message                   | Phân tách theo route   | Kích thước thư viện                                |
-| :------------- | :--------------------------------------------------------- | :------------------------------- | :---------------------------------- | :--------------------- | :------------------------------------------------- |
-| `vue-i18n`     | Catalog tập trung theo locale, tùy chọn SFC `<i18n>` block | 2/5 - Opt-in qua schema generic  | Riêng (pipe plural)                 | Không                  | ~24.3 kB                                           |
-| `@nuxtjs/i18n` | Tương tự `vue-i18n`, cộng thêm routing và thẻ SEO          | 2/5 - Tương tự                   | Tương tự                            | Không, chỉ theo locale | ~24.3 kB                                           |
-| `fluent-vue`   | File `.ftl` (Mozilla Fluent)                               | 1/5 - Không                      | Fluent                              | Không                  | ~29.7 kB                                           |
-| Paraglide      | Project inlang, các hàm được sinh ra                       | 3.5/5 - Được sinh ra             | Riêng                               | Qua tree-shaking       | Gần như bằng 0 (do mã được sinh ra trong codebase) |
-| Intlayer       | Một file `.content.ts` cho mỗi component                   | 5/5 - Được sinh ra, bật mặc định | Intlayer (+ ICU, i18next, vue-i18n) | Có, theo component     | ~3.9 kB                                            |
+Phiên bản: `vue-i18n` 11.4.25, `fluent-vue` 3.8.3, `@tolgee/vue` 7.4.0, Paraglide 3.5.0, `vue-intlayer` 9.10.0. `@nuxtjs/i18n` không có trong benchmark.
 
-> Các con số là ảnh chụp nhanh tại các phiên bản của bài benchmark. Hãy chạy thử nghiệm trên chính ứng dụng của bạn trước khi đưa ra quyết định chỉ dựa vào kích thước.
-> An toàn kiểu: 5/5 nghĩa là khóa, tham số và mọi locale đều được kiểm tra mà không cần thiết lập thủ công, bao gồm cả trình định dạng URL và các helper.
+### Một trang thực sự gửi đi những gì
 
-Kích thước thư viện gần như bằng 0 của Paraglide đạt được nhờ thiết kế: runtime được sinh trực tiếp vào repository của bạn, điều này đồng nghĩa với việc cần một bước sinh lại mã (regeneration) trước mỗi lần push và nguy cơ merge conflict trên các file được sinh ra. Intlayer cần `vite-intlayer` (hoặc Nuxt module), vì vậy nó không thể chạy nếu không có một build step.
+Riêng kích thước thư viện không nói lên nhiều. Thứ người dùng tải về là thư viện cộng với nội dung của trang. Trong cùng lần chạy, ứng dụng không có i18n tải 43.4 KB JavaScript mỗi trang (gzip).
+
+- **`vue-i18n`**: 65.3 KB mỗi trang với namespace theo route và dynamic loading, và 0% nội dung từ các trang hay locale khác. Không có namespace, 90% nội dung đã dịch trong bundle của một trang thuộc về các trang khác.
+- **`@tolgee/vue`**: 60.8 KB với dynamic loading. Các locale khác giảm xuống 0%, các trang khác vẫn ở mức 90%.
+- **`fluent-vue`**: 174.0 KB với cấu hình mặc định, mọi locale và mọi trang trong mỗi bundle, trang nặng nhất trong lần chạy.
+- **Intlayer**: bản build dynamic cho kết quả giống hệt bản static, 141.4 KB với mọi trang và mọi locale được bundle, ở cả bốn phiên bản được thử nghiệm từ tháng 9. Benchmark chưa xác nhận việc tách theo route trên Vue, nên hãy tự đo trên ứng dụng của bạn.
+- **Paraglide**: lần chạy chưa hoàn tất, không có số liệu theo trang.
+
+Một số ứng dụng Vue chỉ chạy được một phần, điều này được [kết quả thô](https://github.com/intlayer-org/benchmark-i18n/tree/main) đánh dấu theo từng chỉ số.
+
+- [Kết quả thô](https://github.com/intlayer-org/benchmark-i18n/tree/main)
 
 ## Hoạt động commit
 
-Số commit cho thấy lượng công việc được đầu tư vào mỗi dự án. Một monorepo tính cả mọi package mà nó phát hành, vì vậy hãy xem con số này là tín hiệu về mức độ hoạt động, không phải chất lượng.
+Commit cho thấy lượng công sức được đầu tư vào mỗi dự án. Các monorepo tính cả mọi package mà chúng phát hành, nên hãy xem con số này là tín hiệu về mức độ hoạt động, không phải về chất lượng.
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -117,65 +143,72 @@ Số commit cho thấy lượng công việc được đầu tư vào mỗi dự
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-Lượt tải ưu ái các giải pháp lâu đời nhất, không phải các giải pháp tốt nhất. Một thư viện ra mắt từ nhiều năm trước vẫn được cài đặt bởi mọi dự án đã chọn nó khi đó, mọi lần chạy CI và mọi gói phụ thuộc vào nó. Con số này đo sức ì nhiều hơn là một lựa chọn mới.
+Lượt tải ưu ái các giải pháp lâu đời nhất, không phải các giải pháp tốt nhất. Một thư viện ra mắt từ nhiều năm trước vẫn được cài đặt bởi mọi dự án đã chọn nó khi đó, bởi mỗi lần chạy CI và bởi mọi package phụ thuộc vào nó. Con số này đo quán tính nhiều hơn là một lựa chọn mới. Các trợ lý AI cũng góp phần: chúng mặc định gợi ý `vue-i18n` vì nó chiếm phần lớn code mà chúng được huấn luyện.
 
-Các trợ lý AI khuếch đại hiệu ứng này. `next-intl`, `i18next` và `vue-i18n` xuất hiện khắp nơi trong mã nguồn mà chúng được huấn luyện, nên chúng đề xuất các thư viện này theo mặc định, mà không so sánh các lựa chọn khác. Mỗi đề xuất lại tăng lượt tải, và lượt tải đó thúc đẩy đề xuất tiếp theo. Hãy so sánh dựa trên benchmark thay vì số lượt tải.
-
-## Đối chiếu câu trả lời với thư viện phù hợp
+## Đối chiếu câu trả lời của bạn với một thư viện
 
 <AccordionGroup>
 <Accordion header="Vite SPA, team nhỏ, ít locale">
 
-`vue-i18n` ở chế độ Composition (`legacy: false`), kết hợp với `@intlify/unplugin-vue-i18n` để bạn chuyển giao bản build runtime-only. Lazy-load các locale bằng `import()`. Cấu hình này đáp ứng hầu hết các ứng dụng nhỏ và câu trả lời từ cộng đồng có ở khắp mọi nơi. Các block SFC `<i18n>` đặt message đồng vị trí với component, điều này rất hữu ích, nhưng công cụ trích xuất và hỗ trợ TMS xung quanh chúng còn hạn chế hơn so với catalog JSON, vì vậy hãy sớm thống nhất lựa chọn mà team sẽ sử dụng.
+`vue-i18n` ở chế độ Composition (`legacy: false`), với `@intlify/unplugin-vue-i18n` cho bản build runtime-only và các locale được lazy-load bằng `import()`. Các khối SFC `<i18n>` đặt message cạnh component, nhưng tooling trích xuất và TMS xung quanh chúng mỏng hơn so với catalog JSON, nên hãy sớm quyết định team sẽ dùng cách nào.
 
 </Accordion>
-<Accordion header="Nuxt với định tuyến locale, sitemap và hreflang">
+<Accordion header="Bản dịch đến từ TMS hoặc agency giao ICU">
 
-`@nuxtjs/i18n` cung cấp chiến lược định tuyến, các thẻ `hreflang` và tự động phát hiện locale mà không cần viết thêm code, và chỉ riêng điều đó đã đủ để chọn nó cho các trang nội dung có vài trang. Giới hạn của nó nằm ở catalog theo từng locale: khi vượt quá khoảng mười trang, SSR payload sẽ phải gánh toàn bộ nội dung của mọi route. Nếu đó là trường hợp của bạn, hãy tự cấu hình thủ công `vue-i18n` với message theo từng route, hoặc chuyển sang mô hình nội dung scoped. Bài viết [Nuxt i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md) sẽ hướng dẫn bạn lựa chọn chiến lược định tuyến trước tiên.
-
-- [Nuxt i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md)
+Cú pháp số nhiều của `vue-i18n` (`"no item | one item | {count} items"`) không phải ICU và không di động được. Một bản export từ TMS sẽ không tạo ra nó, và người dịch cần được báo trước. `vue-i18n` có thể đọc ICU qua một message compiler tùy chỉnh, Tolgee đọc nó một cách native, và Intlayer đọc strings ICU hoặc `vue-i18n` qua tùy chọn `format`. Hãy thống nhất định dạng trước khi catalog đầu tiên ra đời.
 
 </Accordion>
-<Accordion header="Bản dịch đến từ TMS hoặc agency bàn giao định dạng ICU">
+<Accordion header="Ứng dụng lớn, nhiều route, ngân sách cho bundle hoặc SSR payload">
 
-Cú pháp số nhiều của `vue-i18n` (`"no item | one item | {count} items"`) không phải là ICU và không mang tính tương thích cao (portable). Các biên dịch viên cần được thông báo trước về điều này, và bản xuất từ TMS thông thường sẽ không tạo ra định dạng đó. Hãy thống nhất định dạng trước khi tạo catalog đầu tiên, hoặc chọn một thư viện có định dạng phù hợp với vendor của bạn. Khả năng hỗ trợ ICU của Intlayer mới ở mức một phần, vì vậy nếu hiện tại bạn nhận chuỗi ICU, hãy cân nhắc đó cũng là một yếu tố cản trở.
-
-</Accordion>
-<Accordion header="Ứng dụng lớn, nhiều route, ngân sách bundle hoặc SSR payload hạn chế">
-
-Nên ưu tiên nội dung scoped được biên dịch tại build time. Paraglide đạt được điều này thông qua tree-shaking, hoạt động rất hiệu quả trên Vite. Intlayer đạt được điều này thông qua các khai báo theo từng component và chỉ chuyển giao những gì route thực sự render. Với `vue-i18n`, bạn có thể chia tách message theo route một cách thủ công, nhưng không có gì đảm bảo tính thực thi và một component dùng chung import namespace toàn cục có thể âm thầm phá vỡ cấu trúc đó.
+Hãy lên kế hoạch cho nội dung theo phạm vi và dynamic loading ngay từ đầu. `vue-i18n` đạt 0% rò rỉ trong benchmark, nhưng chỉ khi có namespace theo route mà bạn tự cấu hình bằng tay, và không có gì bắt buộc chúng: một component dùng chung import một namespace toàn cục sẽ lặng lẽ phá vỡ việc tách. Intlayer khai báo nội dung theo từng component để một route chỉ import các dictionary mà nó dùng, dù benchmark Vue chưa xác nhận điều đó. Paraglide dựa vào tree-shaking các hàm được generate và không có tải theo locale.
 
 </Accordion>
 <Accordion header="Type safety là yêu cầu bắt buộc">
 
-`vue-i18n` có thể được gán type bằng cách truyền một schema generic vào `createI18n`. Cách này hoạt động được, nhưng sẽ bị phá vỡ ngay khi các catalog được lazy load, bởi vì schema mô tả các message có thể chưa được tải về. Nếu không muốn phải tự bảo trì điều đó, hãy chọn thư viện có type được sinh trực tiếp từ nội dung: Paraglide hoặc Intlayer. Bài viết [phát hiện bản dịch còn thiếu](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/detecting_missing_translations.md) so sánh những gì mỗi công cụ phát hiện được tại build time.
+`vue-i18n` có thể được định kiểu bằng cách truyền một generic schema vào `createI18n`. Cách này hoạt động, và hỏng ngay khi các catalog được lazy load, vì schema mô tả những message có thể chưa có mặt. Nếu bạn không muốn bảo trì điều đó, hãy chọn một thư viện có kiểu được generate từ nội dung: Paraglide hoặc Intlayer. Bài [phát hiện bản dịch bị thiếu](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/detecting_missing_translations.md) so sánh những gì mỗi thư viện phát hiện được lúc build.
 
-- [phát hiện bản dịch còn thiếu](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/detecting_missing_translations.md)
-
-</Accordion>
-<Accordion header="Nội dung phức tạp hơn các nhãn UI thông thường">
-
-Các trang markdown, câu có chứa `<RouterLink>` ở giữa, hoặc các component riêng biệt theo locale. `vue-i18n` có `<i18n-t>` cho phép nội suy component (component interpolation), hoạt động ổn nhưng khá dài dòng. Content node của Intlayer chấp nhận markdown, HTML và các object lồng nhau trực tiếp, phù hợp hơn nhiều khi ứng dụng chứa nhiều nội dung phong phú.
+- [Phát hiện bản dịch bị thiếu](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="Bản dịch sẽ được tạo bởi AI">
+<Accordion header="Nội dung không chỉ là nhãn UI">
 
-Khi đó, file JSON tập trung không còn đối tượng sử dụng nào để duy trì sự tồn tại của nó. Nội dung đồng vị trí kết hợp với một CLI tự động điền các locale còn thiếu là con đường ngắn hơn nhiều. Lệnh `fill` của Intlayer chạy trực tiếp với API key của chính bạn (OpenAI, Anthropic, Mistral, Gemini) và chỉ dịch lại những gì đã thay đổi.
+Các trang markdown, câu có một `<RouterLink>` ở giữa, component theo từng locale. `vue-i18n` có `<i18n-t>` cho interpolation component, hoạt động được nhưng dài dòng. Các content node của Intlayer chấp nhận trực tiếp markdown, HTML và object lồng nhau, phù hợp hơn khi ứng dụng có nhiều nội dung.
+
+</Accordion>
+<Accordion header="Bản dịch sẽ do AI tạo ra">
+
+Khi đó, JSON tập trung không còn bên sử dụng nào để biện minh cho nó. Nội dung đặt cạnh component cùng một CLI điền các locale còn thiếu là con đường ngắn hơn. Lệnh `fill` của Intlayer chạy với API key của riêng bạn (OpenAI, Anthropic, Mistral, Gemini) và chỉ dịch lại những gì đã thay đổi.
 
 </Accordion>
 </AccordionGroup>
 
+## Nuxt i18n: @nuxtjs/i18n bổ sung những gì
+
+`@nuxtjs/i18n` là `vue-i18n` cộng với những gì một site Nuxt cần xung quanh nó:
+
+- Route đã bản địa hóa: một chiến lược routing (`prefix`, `prefix_except_default`, `prefix_and_default` hoặc `no_prefix`) và các helper như `useLocalePath`, `useSwitchLocalePath` và `<NuxtLinkLocale>`.
+- Phát hiện ngôn ngữ từ trình duyệt, lưu vào cookie.
+- Thẻ SEO: `useLocaleHead` xuất ra các link `hreflang`, `og:locale` và `<html lang>`.
+- File locale được tải theo từng locale thay vì tải tất cả lúc khởi động.
+
+Chỉ riêng điều đó đã đủ để dùng module này cho một site nội dung có vài trang. Nó có chung giới hạn với `vue-i18n`: một catalog bao trùm cả một locale, nên khi vượt quá khoảng mười trang, SSR payload mang theo nội dung của mọi route. Tách nó ra nghĩa là tự cấu hình message theo từng route bằng tay, hoặc chuyển sang nội dung theo phạm vi.
+
+Để giữ API của `@nuxtjs/i18n` trong khi Intlayer cung cấp nội dung, [compat adapter `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/nuxtjs-i18n.md) mô phỏng các composable routing của nó. [Hướng dẫn Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md) trình bày cách cài đặt từ đầu.
+
+- [Compat adapter `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/nuxtjs-i18n.md)
+- [Hướng dẫn Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md)
+
 ## Hạn chế của từng thư viện
 
-- **`vue-i18n`**: nặng nhất trong nhóm, định dạng số nhiều riêng, type là tùy chọn (opt-in) và dễ vỡ khi lazy loading, không hỗ trợ phân tách phạm vi theo route, các key không dùng tích tụ một cách âm thầm. Việc để lại `legacy: true` trong ứng dụng Vue 3 sẽ giữ lại layer tương thích Vue 2 và làm mất khả năng gõ type của `useI18n()`.
-- **`@nuxtjs/i18n`**: thừa hưởng tất cả các nhược điểm trên, và SSR payload sẽ gánh toàn bộ chuỗi ký tự của mọi trang khi ứng dụng vượt quá khoảng một tá route.
-- **`fluent-vue`**: cú pháp message tốt, không có key type, và Vite plugin nạp tất cả nội dung ở mọi ngôn ngữ vào từng trang. Nặng nhất trong bài benchmark.
-- **Paraglide**: các file được sinh ra phải commit vào repo, cần regenerate trước mỗi lần push, và locale được đọc từ cookie hoặc storage trên mỗi lệnh gọi message thay vì từ một reactive store, làm tốn thêm tài nguyên xử lý khi chuyển đổi locale.
-- **Intlayer**: bắt buộc phải có build plugin, hệ sinh thái nhỏ hơn, hỗ trợ ICU một phần, và nội dung phân tán khắp codebase theo thiết kế, vì vậy việc xuất ra một file JSON duy nhất cho biên dịch viên sẽ cần đến công cụ hỗ trợ.
+- **`vue-i18n`**: runtime nặng, định dạng số nhiều riêng, kiểu là tùy chọn và dễ vỡ khi lazy loading, mặc định không giới hạn phạm vi theo route, các key chết tích tụ âm thầm. Để `legacy: true` trong một ứng dụng Vue 3 sẽ giữ lại lớp tương thích Vue 2 và mất kiểu của `useI18n()`.
+- **`fluent-vue`**: cú pháp message dễ chịu, không có kiểu cho key, và cấu hình Vite mặc định bundle mọi ngôn ngữ vào mọi trang.
+- **`@tolgee/vue`**: không có kiểu cho key, và chỉnh sửa trong ngữ cảnh là lý do chính để chọn nó.
+- **Paraglide**: file được generate được commit vào repo, regenerate trước mỗi lần push, và locale được phân giải ở mỗi lần gọi message thay vì đọc từ một reactive store. Dự án gia nhập General Translation vào tháng 11 năm 2026.
+- **Intlayer**: bắt buộc có build plugin, hệ sinh thái nhỏ hơn, cú pháp native không phải ICU (ICU đi qua tùy chọn `format` hoặc các compat adapter), việc tách theo route chưa được benchmark Vue xác nhận, và nội dung được phân tán khắp codebase theo thiết kế, nên việc export một JSON duy nhất cho người dịch cần thêm tooling.
 
-## Mã nguồn thực tế của từng lựa chọn
+## Code của từng lựa chọn trông như thế nào
 
-Cùng một component, phần tóm tắt giỏ hàng với tiêu đề và định dạng số nhiều, được viết bằng từng ứng cử viên. Điểm thú vị không nằm ở template, mà ở vị trí lưu trữ nội dung và những gì `vue-tsc` nhận biết được về nó.
+Cùng một component, phần tóm tắt giỏ hàng với một tiêu đề và một số nhiều, được viết bằng từng ứng viên. Phần đáng chú ý không phải là template, mà là nội dung nằm ở đâu và `vue-tsc` biết gì về nó.
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-Số nhiều phân cách bằng dấu gạch đứng (pipe) là định dạng riêng của vue-i18n, không phải ICU. `t` chấp nhận bất kỳ chuỗi nào trừ khi bạn truyền một message schema generic vào `createI18n`.
+Số nhiều phân tách bằng dấu gạch đứng là định dạng riêng của vue-i18n, không phải ICU, và `{count}` là một named interpolation. Template cũng có thể gọi `$t` toàn cục. `t` chấp nhận mọi string trừ khi bạn truyền một generic schema cho message vào `createI18n`.
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -292,7 +325,7 @@ const { $t } = useFluent();
 </template>
 ```
 
-Cú pháp của Fluent xử lý số nhiều và các biến thể ngữ pháp rất tốt. Message id là các chuỗi untyped, và Vite plugin đóng gói mọi locale vào từng trang.
+Cú pháp của Fluent xử lý tốt số nhiều và các biến thể ngữ pháp. Id của message là các string không có kiểu, và plugin Vite bundle mọi locale vào mọi trang.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -345,7 +378,7 @@ const props = defineProps<{ count: number }>();
 </template>
 ```
 
-Mỗi message là một hàm được sinh ra và có đầy đủ type, vì vậy một key bị thiếu sẽ dẫn đến lỗi import. Thư mục `paraglide/` được sinh trực tiếp vào repo của bạn và được regenerate lại sau mỗi lần thay đổi.
+Mỗi message là một hàm có kiểu được generate, nên một key bị thiếu là một lỗi import. Thư mục `paraglide/` được generate vào repo của bạn và được regenerate ở mỗi thay đổi.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -356,8 +389,14 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({ en: "Your cart", fr: "Votre panier", es: "Tu carrito" }),
+    title: t({
+      vi: "Giỏ hàng của bạn",
+      en: "Your cart",
+      fr: "Votre panier",
+      es: "Tu carrito",
+    }),
     items: t({
+      vi: plural({ one: "{{count}} sản phẩm", other: "{{count}} sản phẩm" }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
       es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
@@ -384,90 +423,96 @@ const { title, items } = useIntlayer("cart-summary");
 </template>
 ```
 
-Tất cả các locale nằm trong một file duy nhất cạnh component. Type được sinh ra tại thời điểm build, vì vậy `title` được tự động gợi ý (autocomplete) và lỗi chính tả sẽ khiến `vue-tsc` báo lỗi ngay. `<title />` render một node mà visual editor có thể nhắm tới; `{{ items(props.count) }}` trả về chuỗi văn bản thuần.
+Mọi locale nằm trong một file cạnh component. Kiểu được generate lúc build, nên `title` có autocomplete và một lỗi gõ sai sẽ làm `vue-tsc` báo lỗi. `<title />` render một node mà visual editor có thể nhắm tới; `{{ items(props.count) }}` cho ra string thuần.
 
   </Tab>
 </Tabs>
 
-Bạn đang sử dụng `vue-i18n`? [Compat adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md) alias package ở cấp độ bundler, nhờ đó `useI18n()`, `$t`, pipe plural và `v-t` tiếp tục hoạt động trong khi Intlayer đảm nhận cung cấp nội dung. [Hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_vue-i18n_to_intlayer.md) sẽ hướng dẫn bạn cách gỡ bỏ adapter sau đó, và cũng có [hướng dẫn dành riêng cho Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_nuxtjs_i18n_to_intlayer.md).
+Đã dùng `vue-i18n`? [Compat adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md) tạo alias cho package ở cấp bundler, nên `useI18n()`, `$t`, số nhiều bằng dấu gạch đứng và `v-t` vẫn hoạt động trong khi Intlayer cung cấp nội dung. [Hướng dẫn migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_vue-i18n_to_intlayer.md) trình bày cách rời bỏ adapter về sau, và có một [hướng dẫn riêng cho Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_nuxtjs_i18n_to_intlayer.md).
 
 - [Compat adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md)
-- [Hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_vue-i18n_to_intlayer.md)
-- [hướng dẫn dành riêng cho Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_nuxtjs_i18n_to_intlayer.md)
+- [Hướng dẫn migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_vue-i18n_to_intlayer.md)
+- [Hướng dẫn riêng cho Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_nuxtjs_i18n_to_intlayer.md)
 
-## Những điều cần cân nhắc trước khi quyết định
+## Trước khi bạn quyết định
 
-Bảng tính năng chỉ cho bạn biết một thư viện có thể làm được gì hôm nay. Những điểm dưới đây cho bạn biết trải nghiệm thực tế khi đồng hành cùng nó sẽ như thế nào.
+Một bảng tính năng cho bạn biết thư viện làm được gì hôm nay. Những điểm sau cho bạn biết sống chung với nó sẽ như thế nào.
 
 **Kiểm tra mức độ hoạt động của repository.**
 
-Các commit, thời gian phản hồi issue, và liệu bản phát hành minor gần nhất có diễn ra trong năm nay hay không. Một thiết kế hoàn hảo nhưng không có người duy trì sẽ sớm trở thành một cuộc di chuyển (migration) bắt buộc trong tương lai.
+Số commit, thời gian phản hồi issue, và bản minor gần nhất có được phát hành trong năm nay hay không. Một thiết kế tốt mà không có maintainer là một cuộc migration đang chờ sẵn.
 
-**Đừng chọn thư viện chỉ dựa vào lượt tải trên npm.**
+![Bảng xếp hạng các thư viện i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-Thư viện được cài đặt nhiều nhất là thư viện xuất hiện đầu tiên, không phải thư viện phù hợp nhất cho một codebase Vue năm 2026. Lượt tải phản ánh lịch sử, không phản ánh sự phù hợp.
+**Hỏi xem ai trả tiền cho maintainer, và họ bán gì.**
 
-![Bảng xếp hạng các thư viện JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+Một số thư viện i18n cho Vue gắn với một công ty bán dịch vụ quản lý bản dịch:
 
-**Tìm hiểu xem ai tài trợ cho người duy trì, và họ bán sản phẩm gì.**
+- `vue-i18n`: Crowdin là nhà tài trợ GitHub cho maintainer của nó.
+- `@tolgee/vue`: thư viện là cửa ngõ vào nền tảng riêng của Tolgee.
+- Paraglide: gia nhập General Translation ngày 16 tháng 11 năm 2026, và README của nó giờ khuyến nghị GT để dịch các file message.
 
-`vue-i18n` được bảo trợ bởi Crowdin, tương tự như `next-intl` và `svelte-i18n`. `i18next` được bảo trợ bởi Locize. Tolgee, Paraglide (inlang) và Intlayer tự vận hành nền tảng riêng của mình. Một vendor có nguồn thu đến từ dịch vụ lưu trữ bản dịch (hosted translation) ít có lý do để cung cấp bản dịch miễn phí ngay bên trong chuỗi công cụ của bạn. Intlayer là thư viện duy nhất trong nhóm cung cấp tính năng dịch AI qua CLI bằng chính API key của bạn, cùng một CMS mà bạn có thể tự host.
+Maintainer cần nguồn tài chính, và tài trợ là cách hầu hết các dự án open source tồn tại. Dù vậy, nó vẫn định hình roadmap: một công ty tính phí theo từng từ được host hay được xử lý có ít lý do để biến việc dịch thành miễn phí bên trong toolchain của bạn. Intlayer không tính phí theo từ. `intlayer fill` gọi model bằng key của riêng bạn, và [CMS tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) không giới hạn số chỗ ngồi, số từ hay số dự án.
 
-**Thư viện đã sẵn sàng cho AI-agent chưa?**
+- [CMS tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 
-Các agent vẫn còn gặp khó khăn với i18n: chúng quên locale, tự tạo key bừa bãi, và trộn lẫn các cú pháp message. Thư viện có cung cấp [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md) hoặc một [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) để agent có thể liệt kê, điền và kiểm thử nội dung hay không? Và việc nạp nội dung có được tối ưu hóa theo mặc định không, hay ai đó phải xem xét lại các namespace và lazy import mỗi quý một lần?
+**Thư viện đã sẵn sàng cho AI agent chưa?**
+
+Agent vẫn gặp khó khăn với i18n: chúng quên locale, tự bịa key và trộn lẫn các cú pháp message. Thư viện có cung cấp [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md) hoặc một [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) để agent có thể liệt kê, điền và kiểm tra nội dung không? Và việc tải nội dung có được tối ưu mặc định không, hay ai đó phải rà soát namespace và lazy import mỗi quý?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)
 - [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
 
-**Type safety ngay từ đầu.**
+**Phát hiện nội dung không dùng đến.**
 
-Không phải "có thể gõ type nếu cấu hình thêm" mà là "sai key sẽ khiến `tsc` báo lỗi ngay trên một bản cài đặt mới". Hãy kiểm tra xem điều gì sẽ xảy ra khi một key không tồn tại, và khi một locale bị thiếu một bản dịch.
+Catalog chỉ phình ra. Bước build của Intlayer loại bỏ các field không dùng đến và ghi log chúng (`build.purge`). Paraglide đạt được điều đó nhờ kiến trúc, vì một hàm message không được gọi sẽ bị tree-shake. Mọi thư viện khác để việc dọn dẹp cho bạn.
 
-**Phát hiện nội dung không sử dụng.**
+**Trải nghiệm developer.**
 
-Các catalog chỉ có xu hướng phình to. Quá trình build của Intlayer sẽ loại bỏ các trường không sử dụng và ghi log chúng (`build.purge`). Paraglide đạt được điều này nhờ kiến trúc, vì một hàm message không được gọi sẽ bị tree-shake. Tất cả các giải pháp khác đều để lại công việc dọn dẹp cho bạn.
-
-**Trải nghiệm lập trình viên (Developer experience).**
-
-Thời gian thiết lập cho đến chuỗi dịch đầu tiên, một [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) hoặc [tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) hiển thị bản dịch khi hover và nhảy thẳng tới định nghĩa, một [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để fill, test và push, một [trình biên dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) hoặc trình trích xuất lấy các chuỗi hard-code ra khỏi component để bạn không phải quản lý từng chuỗi theo từng khóa, cùng phương thức để người không phải developer có thể chỉnh sửa nội dung ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)) mà không cần tạo pull request.
+Hãy tìm một [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) hoặc [extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) hiển thị bản dịch khi hover, một [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để điền và kiểm tra nội dung, một [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất các strings viết cứng, và một cách để người không phải developer chỉnh sửa nội dung ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)) mà không cần pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
-- [tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
+- [Extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
-- [trình biên dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
-- [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
+- [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
+- [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
 
 ## Câu hỏi thường gặp
 
 <FAQ>
 
-<Question title="vue-i18n có còn là lựa chọn mặc định phù hợp trong năm 2026?">
+<Question title="vue-i18n có còn là lựa chọn mặc định đúng đắn vào năm 2027 không?">
 
-Đối với hầu hết các ứng dụng Vue, câu trả lời là có. Hệ sinh thái lớn nhất, tài liệu kỹ lưỡng, và các chi phí đều có thể dự đoán được: runtime nặng, định dạng số nhiều tùy chỉnh, và việc phân tách phạm vi theo route đòi hỏi bạn phải tự xây dựng và kiểm soát.
+Với hầu hết các ứng dụng Vue, có. Hệ sinh thái lớn nhất, tài liệu đầy đủ, và các chi phí đều dự đoán được: runtime nặng, định dạng số nhiều riêng, và việc giới hạn phạm vi theo route mà bạn phải tự xây dựng và duy trì.
 
 </Question>
 
-<Question title="Tôi nên sử dụng @nuxtjs/i18n hay tự cấu hình vue-i18n thủ công trong Nuxt?">
+<Question title="Phiên bản vue-i18n nào hoạt động với Vue 3?">
 
-Hãy sử dụng module trừ khi việc định tuyến của bạn có yêu cầu đặc biệt hoặc ứng dụng chỉ có rất ít trang. Cấu hình thủ công đồng nghĩa với việc bạn phải tự xây dựng lại locale route, middleware, `hreflang` và sitemap, và những thứ đó phức tạp hơn vẻ bề ngoài rất nhiều.
+Phiên bản 9 trở lên nhắm đến Vue 3, phiên bản 8 dành cho Vue 2. Trên Vue 3, hãy dùng Composition API (`legacy: false`) và `useI18n()` trong `<script setup>`.
+
+</Question>
+
+<Question title="Nên dùng @nuxtjs/i18n hay tự cấu hình vue-i18n trong Nuxt?">
+
+Hãy dùng module, trừ khi routing của bạn khác thường hoặc ứng dụng có ít trang. Tự cấu hình nghĩa là tự xây dựng lại route theo locale, middleware, `hreflang` và sitemap, và những thứ này rắc rối hơn vẻ ngoài.
 
 </Question>
 
 <Question title="Tôi có cần một thư viện dựa trên compiler không?">
 
-Chỉ khi bundle size, SSR payload, type được sinh tự động hoặc kiểm tra thiếu key tại build time là các yêu cầu thực tế của dự án. Bài viết [so sánh i18n compiler và declarative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md) giải thích những gì compiler mang lại và những điểm chúng có thể xử lý chưa tối ưu.
+Chỉ khi kích thước bundle, SSR payload, kiểu được generate hoặc kiểm tra key bị thiếu lúc build là yêu cầu thực sự. Bài [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md) giải thích compiler mang lại gì và có thể sai ở đâu.
 
-- [so sánh i18n compiler và declarative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)
+- [Compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)
 
 </Question>
 
-<Question title="Việc lựa chọn thư viện có ảnh hưởng đến SEO không?">
+<Question title="Lựa chọn thư viện có ảnh hưởng đến SEO không?">
 
-Ảnh hưởng gián tiếp. Các công cụ tìm kiếm quan tâm đến định tuyến, `hreflang`, `<html lang>` và việc văn bản có nằm trong HTML được render từ server hay không. Xem thêm [hướng dẫn hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/hreflang_guide_multilingual_seo.md).
+Gián tiếp. Crawler quan tâm đến routing, `hreflang`, `<html lang>` và việc văn bản có nằm trong HTML được render ở server hay không. Xem [hướng dẫn hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/hreflang_guide_multilingual_seo.md).
 
-- [hướng dẫn hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/hreflang_guide_multilingual_seo.md)
+- [Hướng dẫn hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/hreflang_guide_multilingual_seo.md)
 
 </Question>
 
@@ -475,17 +520,16 @@ Chỉ khi bundle size, SSR payload, type được sinh tự động hoặc kiể
 
 ## Tìm hiểu thêm
 
-- [Benchmark Vue i18n: bundle size, độ rò rỉ và thời gian chuyển đổi locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
-- [vue-i18n so với Intlayer, từng tính năng chi tiết](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/vue-i18n_vs_intlayer.md)
-- [benchmark vue-i18n so với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/vue-i18n_vs_intlayer.md)
-- [vue-i18n có lỗi thời không?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_vue-i18n_outdated.md)
-- [Lịch sử của JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
-- [So sánh i18n compiler và declarative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)
-- [i18n theo từng component so với tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)
+- [Benchmark i18n cho Vue: kích thước bundle, rò rỉ và thời gian chuyển locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
+- [vue-i18n vs Intlayer, từng tính năng một](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/vue-i18n_vs_intlayer.md)
+- [vue-i18n đã lỗi thời chưa?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_vue-i18n_outdated.md)
+- [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+- [Compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)
+- [i18n theo component vs tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)
 - [Cài đặt i18n trong ứng dụng Vite + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+vue.md)
-- [ứng dụng Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md)
+- [Ứng dụng Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nuxt.md)
 
-Cùng hướng dẫn cho
+Hướng dẫn tương tự cho
 
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_pick_react_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_pick_svelte_i18n_library.md)

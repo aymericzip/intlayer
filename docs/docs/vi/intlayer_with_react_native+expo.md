@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "i18n Expo + React Native: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong Expo và React Native: nội dung có kiểu theo component, nhận diện ngôn ngữ thiết bị, bộ chuyển ngôn ngữ và bundling bằng Metro."
@@ -21,9 +21,6 @@ history:
   - version: 9.0.0
     date: 2026-06-25
     changes: "Nhập provider và hook trực tiếp từ react-native-intlayer; react-intlayer không còn cần thiết như một phụ thuộc trực tiếp"
-  - version: 8.9.0
-    date: 2026-05-04
-    changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Thêm lệnh init"
@@ -111,11 +108,6 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 - [CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
 
 </Accordion>
-<Accordion header="Kích thước bundle">
-
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm kích thước bundle và chế độ xem của bạn lên tới 50%**.
-
-</Accordion>
 </AccordionGroup>
 
 <Steps>
@@ -195,16 +187,14 @@ Trong kiến trúc này, `react-native-intlayer` cung cấp `IntlayerProvider` g
 
 ```bash
 .
-├── app
-│   ├── (tabs)
-│   │   ├── _layout.tsx
-│   │   ├── explore.tsx
+├── src
+│   ├── app
+│   │   ├── _layout.tsx               # Root layout with IntlayerProvider
 │   │   └── index.tsx
-│   ├── +not-found.tsx
-│   └── _layout.tsx                   # Root layout with IntlayerProvider
-├── components
-│   ├── LocaleSwitcher.content.ts
-│   └── LocaleSwitcher.tsx
+│   └── components
+│       ├── HomeScreen.content.ts
+│       ├── HomeScreen.tsx
+│       └── LocaleSwitcher.tsx
 ├── app.json
 ├── intlayer.config.ts
 ├── metro.config.js
@@ -247,7 +237,7 @@ Trong cấu hình này, bạn có thể:
 </Step>
 <Step number={4} title="Thêm plugin Metro">
 
-Metro là một trình đóng gói (bundler) cho React Native. Đây là trình đóng gói mặc định cho các dự án React Native được tạo bằng lệnh `react-native init`. Để sử dụng Intlayer với Metro, bạn cần thêm plugin vào file `metro.config.js` của bạn:
+Metro là bundler của Expo và React Native. Thêm plugin Intlayer vào `metro.config.js` của bạn:
 
 ```js fileName="metro.config.js"
 const { getDefaultConfig } = require("expo/metro-config");
@@ -260,8 +250,9 @@ module.exports = (async () => {
 })();
 ```
 
-> Lưu ý: `configMetroIntlayer` là một hàm trả về promise. Sử dụng `configMetroIntlayerSync` nếu bạn muốn sử dụng nó đồng bộ, hoặc tránh dùng IFFE (Immediately Invoked Function Expression).
-> Lưu ý: `configMetroIntlayerSync` không cho phép xây dựng các từ điển intlayer khi khởi động server
+> `configMetroIntlayer` trả về một promise vì nó build các từ điển khi Metro khởi động. `configMetroIntlayerSync` bỏ qua bước build đó, vì vậy chỉ dùng nó nếu bạn chạy `npx intlayer build` trước Metro.
+
+> Metro không build lại các từ điển khi một file `.content` thay đổi. Trong quá trình phát triển, hãy giữ `npx intlayer watch` chạy trong terminal thứ hai.
 
 </Step>
 <Step number={5} title="Thêm Intlayer provider">
@@ -270,25 +261,25 @@ module.exports = (async () => {
 
 > Luôn nhập từ `react-native-intlayer`. `IntlayerProvider` của nó bao gồm các polyfill cho web API được sử dụng bởi Intlayer, và gói này tái xuất tất cả các hook và tiện ích từ `react-intlayer`.
 
-Ngoài ra, bạn cần thêm hàm `intlayerPolyfill` vào file `index.js` của bạn để đảm bảo Intlayer hoạt động đúng.
+Ngôn ngữ của thiết bị được đọc bằng `expo-localization`:
 
-```tsx fileName="app/_layout.tsx" codeFormat={["typescript", "esm"]}
-import { Stack } from "expo-router";
+```bash
+npx expo install expo-localization
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
 import { getLocales } from "expo-localization";
-import { IntlayerProvider } from "react-native-intlayer";
+import { Stack } from "expo-router";
 import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
 
 const getDeviceLocale = () => getLocales()[0]?.languageTag;
 
-const RootLayout: FC = () => {
-  return (
-    <IntlayerProvider defaultLocale={getDeviceLocale()}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </IntlayerProvider>
-  );
-};
+const RootLayout: FC = () => (
+  <IntlayerProvider defaultLocale={getDeviceLocale()}>
+    <Stack />
+  </IntlayerProvider>
+);
 
 export default RootLayout;
 ```
@@ -306,7 +297,6 @@ Tạo các tệp **khai báo nội dung** ở bất kỳ đâu trong dự án c�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -322,15 +312,9 @@ Tạo các tệp **khai báo nội dung** ở bất kỳ đâu trong dự án c�
 >
 > Đặt các khai báo của bạn trong một thư mục bên ngoài `app/` (ví dụ: `content/` hoặc `src/content/`). Intlayer khám phá các tệp `.content.*` ở bất kỳ đâu trong dự án và các từ điển được tham chiếu bởi `key` của chúng, do đó không cần thay đổi cấu trúc nhập. Trên native, điều này không bắt buộc (`blockList` của Metro đã ẩn chúng), nhưng việc sử dụng một thư mục không phải `app/` giúp cả hai nền tảng hoạt động bình thường.
 
-Ví dụ (TypeScript với các node TSX cho React Native):
+Ví dụ:
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
-
-/**
- * Từ điển nội dung cho miền "app" của chúng ta
- */
+```typescript fileName="src/components/HomeScreen.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const homeScreenContent = {
@@ -347,10 +331,10 @@ const homeScreenContent = {
 export default homeScreenContent;
 ```
 
-```json fileName="src/app.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/HomeScreen.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "app",
+  "key": "home-screen",
   "content": {
     "title": {
       "nodeType": "translation",
@@ -375,48 +359,39 @@ Sử dụng hook `useIntlayer` trong các component con để lấy nội dung �
 
 ### Ví dụ
 
-```tsx fileName="app/(tabs)/index.tsx" codeFormat={["typescript", "esm"]}
-import { Image, StyleSheet, Platform } from "react-native";
-import { useIntlayer } from "react-native-intlayer";
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+```tsx fileName="src/components/HomeScreen.tsx" codeFormat={["typescript", "esm"]}
 import { type FC } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useIntlayer } from "react-native-intlayer";
 
-const HomeScreen = (): FC => {
-  const { title, steps } = useIntlayer("home-screen");
+export const HomeScreen: FC = () => {
+  const { title } = useIntlayer("home-screen");
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">{title}</ThemedText>
-        <HelloWave />
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
+  container: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
   },
 });
-
-export default HomeScreen;
 ```
 
-> Khi sử dụng `content.someKey` trong các props dạng chuỗi (ví dụ, `title` của một nút hoặc `children` của một component `Text`), **hãy gọi `content.someKey.value`** để lấy chuỗi thực tế.
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+export { HomeScreen as default } from "@/components/HomeScreen";
+```
+
+> `Text` hiển thị nội dung nguyên dạng. Các prop chỉ nhận string, như `placeholder`, `accessibilityLabel` hay `title` của `Button`, cần `.value`, ví dụ `accessibilityLabel={title.value}`.
 
 > Nếu ứng dụng của bạn đã tồn tại, bạn có thể sử dụng [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) kết hợp với [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) để chuyển đổi hàng nghìn component chỉ trong một giây.
 
@@ -479,6 +454,55 @@ const styles = StyleSheet.create({
 
 - [`useLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/react-intlayer/useLocale.md)
 
+> Trên iOS và Android, `getLocaleName` trả về mã locale (`fr`) cho đến khi bạn thêm các polyfill trong phần Gỡ lỗi.
+
+### Giữ locale sau khi khởi động lại
+
+Trên iOS và Android, locale được chọn bằng `setLocale` chỉ nằm trong bộ nhớ và bị mất khi ứng dụng khởi động lại. Để giữ nó, hãy lưu lại, ví dụ bằng AsyncStorage, rồi truyền lại cho provider:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import { type FC, useEffect, useState } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const LOCALE_STORAGE_KEY = "locale";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  const [locale, setLocale] = useState<string>();
+
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((storedLocale) => {
+      if (storedLocale) setLocale(storedLocale);
+    });
+  }, []);
+
+  const saveLocale = (newLocale: string) => {
+    setLocale(newLocale);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
+  };
+
+  return (
+    <IntlayerProvider
+      locale={locale}
+      defaultLocale={getDeviceLocale()}
+      setLocale={saveLocale}
+    >
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
 </Step>
 
 </Steps>
@@ -512,7 +536,7 @@ Intlayer tạo ra các định nghĩa kiểu trong một thư mục ẩn (mặc 
 .intlayer
 ```
 
-### Tiện ích mở rộng VS Code
+## Tiện ích mở rộng VS Code
 
 Để cải thiện trải nghiệm phát triển với Intlayer, bạn có thể cài đặt **Tiện ích mở rộng Intlayer cho VS Code** chính thức.
 
@@ -529,6 +553,34 @@ Tiện ích mở rộng này cung cấp:
 
 - [Tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
+## Gỡ lỗi
+
+Danh sách kiểm tra:
+
+- Sử dụng các phiên bản mới nhất của `intlayer` và `react-native-intlayer`.
+- Hermes, JavaScript engine của React Native, không triển khai `Intl.DisplayNames` và `Intl.ListFormat`. Thiếu chúng, `getLocaleName` trả về mã locale (`fr` thay vì `Français`). Cài đặt các polyfill của FormatJS:
+
+```bash
+npx expo install @formatjs/intl-getcanonicallocales @formatjs/intl-locale @formatjs/intl-displaynames @formatjs/intl-listformat
+```
+
+Sau đó import chúng ở đầu `src/app/_layout.tsx`, cùng với dữ liệu của từng locale bạn khai báo:
+
+```ts fileName="src/app/_layout.tsx"
+import "@formatjs/intl-getcanonicallocales/polyfill";
+import "@formatjs/intl-locale/polyfill";
+import "@formatjs/intl-displaynames/polyfill";
+import "@formatjs/intl-displaynames/locale-data/en";
+import "@formatjs/intl-displaynames/locale-data/fr";
+import "@formatjs/intl-displaynames/locale-data/es";
+import "@formatjs/intl-listformat/polyfill";
+import "@formatjs/intl-listformat/locale-data/en";
+import "@formatjs/intl-listformat/locale-data/fr";
+import "@formatjs/intl-listformat/locale-data/es";
+```
+
+- Kiểm tra cấu hình Metro của bạn (bí danh resolver, plugin tài sản, đường dẫn `tsconfig`) nếu các module không thể được giải quyết.
+
 ## Đi xa hơn
 
 - [Trình chỉnh sửa trực quan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
@@ -537,50 +589,24 @@ Tiện ích mở rộng này cung cấp:
 
 Chúc bạn xây dựng các ứng dụng **React Native** với i18n đầy đủ sức mạnh thông qua **Intlayer**!
 
-### Gỡ lỗi
-
-React Native có thể kém ổn định hơn so với React Web, vì vậy hãy chú ý đặc biệt đến việc đồng bộ phiên bản.
-
-Intlayer chủ yếu hướng đến Web Intl API; trên React Native bạn phải bao gồm các polyfill phù hợp.
-
-Danh sách kiểm tra:
-
-- Sử dụng các phiên bản mới nhất của `intlayer` và `react-native-intlayer`.
-- Kích hoạt polyfill của Intlayer.
-- Nếu bạn sử dụng `getLocaleName` hoặc các tiện ích dựa trên Intl-API khác, hãy nhập các polyfill này sớm (ví dụ trong `index.js` hoặc `App.tsx`):
-
-```ts
-import "intl";
-import "@formatjs/intl-getcanonicallocales/polyfill";
-import "@formatjs/intl-locale/polyfill";
-import "@formatjs/intl-pluralrules/polyfill";
-import "@formatjs/intl-displaynames/polyfill";
-import "@formatjs/intl-listformat/polyfill";
-import "@formatjs/intl-numberformat/polyfill";
-import "@formatjs/intl-relativetimeformat/polyfill";
-import "@formatjs/intl-datetimeformat/polyfill";
-```
-
-- Kiểm tra cấu hình Metro của bạn (bí danh resolver, plugin tài sản, đường dẫn `tsconfig`) nếu các module không thể được giải quyết.
-
 ## Các Câu Hỏi Thường Gặp
 
 <FAQ>
 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng React Native hoặc Expo?">
 
-- **`i18n-js`** cùng `expo-localization`: các đối tượng đơn giản không có kiểm tra kiểu tĩnh.
-- **`react-i18next`**: thư viện phổ biến tải namespace vào bộ nhớ.
-- **`Intlayer`**: plugin Metro tối ưu hóa thời điểm build, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và hiệu năng cao trên thiết bị di động.
+- **`i18n-js`** cùng `expo-localization`: cặp đôi truyền thống, một object tin nhắn đơn giản không có kiểu.
+- **`react-i18next`**: tiêu chuẩn của hệ sinh thái React, với các namespace JSON được tải lúc runtime.
+- **`Intlayer`**: giải pháp tiên tiến nhất. Nội dung được khai báo ở bất kỳ đâu trong codebase ([cạnh từng component hoặc tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)) và được plugin Metro biên dịch lúc build, định kiểu đầy đủ, có dịch bằng AI, trình chỉnh sửa trực quan và CMS.
 
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
+Trên mobile, toàn bộ nội dung nằm trong file binary của ứng dụng. Khai báo cạnh component của nó, nội dung sẽ biến mất cùng tính năng khi bạn xóa tính năng đó, và các key có kiểu bắt được key sai ngay lúc biên dịch. Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 
 </Question>
 <Question title="i18n làm tăng kích thước bundle React Native của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Nội dung của bạn nằm trong file binary của ứng dụng, như với mọi catalog: mọi từ điển, ở mọi locale được khai báo trong `intlayer.config.ts`. [Tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md), vốn loại bỏ các key và locale không dùng trên web, chưa chạy với Metro, vì vậy chỉ khai báo những locale bạn phát hành.
 
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 
@@ -627,12 +653,12 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Intlayer có hoạt động với Expo và bundler Metro không?">
 
-Có. Bước 4 thêm plugin Metro; khi lưu, các kiểu dữ liệu được cập nhật ngay lập tức để hỗ trợ Fast Refresh.
+Có. Bước 4 thêm plugin Metro, plugin này build các từ điển khi Metro khởi động. Metro không build lại chúng khi một file `.content` thay đổi, vì vậy hãy giữ `npx intlayer watch` chạy trong quá trình phát triển. Nó hoạt động cả trong Expo Go lẫn development build.
 
 </Question>
 <Question title="Làm cách nào để phát hiện ngôn ngữ của thiết bị?">
 
-Đọc qua `expo-localization` và truyền vào provider của Intlayer dưới dạng locale ban đầu, lưu tùy chọn của người dùng trong `AsyncStorage`.
+Đọc nó từ `expo-localization` và truyền vào `IntlayerProvider` dưới dạng `defaultLocale`, như ở bước 5. Một tag như `en-US` được phân giải thành `en`, và một ngôn ngữ bạn không khai báo sẽ fallback về locale mặc định. Bước 8 cho thấy cách giữ lựa chọn của người dùng sau khi khởi động lại.
 
 </Question>
 <Question title="Làm cách nào để thay đổi ngôn ngữ ứng dụng tại runtime?">

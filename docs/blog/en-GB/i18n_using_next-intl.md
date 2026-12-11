@@ -1,16 +1,18 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 9
-title: "Next.js 16 i18n with next-intl: App Router Setup Guide"
-description: "Set up next-intl in a Next.js 16 App Router app step by step: locale routing, per-page message loading, server and client components, and SEO metadata."
+title: "next-intl in Next.js 16: App Router Setup Guide"
+description: "Set up next-intl in Next.js 16 step by step: getRequestConfig, proxy.ts locale routing, NextIntlClientProvider, useTranslations vs getTranslations, SEO."
 keywords:
   - next-intl
-  - Internationalization
-  - Blog
-  - Next.js
-  - JavaScript
-  - React
+  - next-intl Next.js 16
+  - next-intl proxy.ts
+  - NextIntlClientProvider
+  - useTranslations
+  - getTranslations
+  - Next.js i18n
+  - Internationalisation
 slugs:
   - blog
   - nextjs-internationalization-using-next-intl
@@ -22,117 +24,27 @@ history:
 author: aymericzip
 ---
 
-# How to internationalise your Next.js application using next-intl in 2026
+# How to set up next-intl in Next.js 16 (App Router)
+
+`next-intl` is an i18n library built for the Next.js App Router. It handles locale routing, ICU messages, and translations in both Server and Client Components.
+
+This guide sets it up in a Next.js 16 app with the code of the [next-intl template](https://github.com/aymericzip/next-intl-template) (Next.js 16, next-intl 4). Still choosing a library? Read [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md) first.
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md)
 
 ## Table of Contents
 
 <TOC/>
 
-## What is next-intl?
+## Quick start
 
-**next-intl** is a popular internationalisation (i18n) library designed specifically for the Next.js App Router. It provides a seamless way to build multilingual Next.js applications with excellent TypeScript support and built-in optimisations.
+1. Install the `next-intl` package from npm.
+2. Create `src/i18n.ts` with your locales, the request config (`getRequestConfig`) and the routing helpers.
+3. Register that file in `next.config.ts` with `createNextIntlPlugin("./src/i18n.ts")`.
+4. Export the next-intl middleware from `src/proxy.ts`. Next.js 16 replaces `middleware.ts` with `proxy.ts`.
+5. Move your routes under `app/[locale]`, call `setRequestLocale` in the layout, and wrap Client Components in `NextIntlClientProvider`.
 
-> If you prefer, you can also refer to the [next-i18next guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/{{locale}}/i18n_using_next-i18next.md), or directly use [Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/{{locale}}/intlayer_with_next-intl.md).
-
-> See the comparison in [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/{{locale}}/next-i18next_vs_next-intl_vs_intlayer.md).
-
-> To understand where these libraries come from, read the history of JavaScript i18n.
-
-- [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
-
-## What the benchmark says about next-intl on Next.js
-
-Before implementing translations, understanding the performance profile of `next-intl` is essential. The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md) evaluates the same 10-page, 10-locale Next.js application across different setups and libraries to measure real bundle footprint, string leakage, and hydration overhead.
-
-- [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md)
-
-<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
-
-<ClickToOpenIframe
-  src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
-  width="100%"
-  height="600px"
-  style="border:none;"
-/>
-
-Key figures for `next-intl` on Next.js (gzip):
-
-| Setup                             | Library size | Page JS avg | Other-locale leak | Other-page leak |
-| :-------------------------------- | -----------: | ----------: | ----------------: | --------------: |
-| Base (no i18n)                    |            - |    141.0 KB |              0.0% |            0.0% |
-| `next-intl`                       |      14.7 KB |    153.6 KB |              4.2% |           89.8% |
-| `@intlayer/next-intl` (compat)    |       8.0 KB |    148.7 KB |              0.0% |            0.0% |
-| `next-intlayer` (native Intlayer) |       5.5 KB |    141.3 KB |              0.0% |            0.0% |
-
-What to take away:
-
-- **Avoid global message catalogues:** In standard setups where all messages are loaded in root layouts, ~89.8% of translated content sent to the browser belongs to other pages. Using `pick(messages, ['namespace'])` per route removes this leakage, though it requires manual maintenance.
-- **Runtime weight:** The `next-intl` runtime adds ~14.7 KB gzip to each page. For existing `next-intl` apps, the [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/next-intl.md) compat adapter preserves the same hooks (`useTranslations`, `useFormatter`, etc.) while dropping runtime size to ~8.0 KB with 0% leak. Native [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/next-intlayer/exports.md) further reduces footprint to 5.5 KB.
-
-> See the full data: [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md), and the [benchmark repository](https://github.com/intlayer-org/benchmark-i18n).
-
-- [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md)
-
-## Feature comparison on Next.js
-
-How `next-intl` compares with `next-i18next` and Intlayer on the features a Next.js App Router project usually needs:
-
-| Feature                                     | `next-intlayer` (Intlayer)                         | `next-intl`                                            | `next-i18next`                            |
-| ------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
-| **Translations near components**            | ✅ Content co-located with each component          | ❌ Centralised JSON                                    | ❌ Centralised JSON                       |
-| **TypeScript integration**                  | ✅ Auto-generated strict types                     | ✅ Good, via `AppConfig` augmentation                  | ⚠️ Basic                                  |
-| **Missing translation detection**           | ✅ TypeScript errors and build-time warnings       | ⚠️ Runtime fallback                                    | ⚠️ Runtime fallback                       |
-| **Rich content (JSX, Markdown)**            | ✅ Direct support                                  | ⚠️ Tags via `t.rich`, no Markdown                      | ⚠️ Tags via `<Trans>`                     |
-| **AI translation**                          | ✅ Your own provider and API key, with app context | ❌ No                                                  | ❌ No                                     |
-| **Visual editor / CMS**                     | ✅ Local visual editor + optional CMS              | ❌ Via external platforms                              | ❌ Via external platforms                 |
-| **Localised routing**                       | ✅ Built-in (Next.js and Vite)                     | ✅ Built-in `[locale]` segment                         | ✅ Built-in                               |
-| **Pluralisation**                           | ✅ Enumeration-based                               | ✅ ICU                                                 | ✅ Suffix-based (`_one`, `_other`)        |
-| **Formatting (dates, numbers, currencies)** | ✅ `Intl`-based formatters                         | ✅ `useFormatter`                                      | ✅ `Intl`-based                           |
-| **Content formats**                         | ✅ `.ts`, `.tsx`, `.js`, `.json`, `.md`, `.yaml`   | ✅ `.json`, `.js`, `.ts`                               | ⚠️ `.json`                                |
-| **ICU MessageFormat**                       | ✅ Via `format: "icu"`                             | ✅ Native                                              | ⚠️ Via `i18next-icu`                      |
-| **SEO helpers (hreflang, sitemap)**         | ✅ Metadata, sitemap and robots.txt helpers        | ✅ Good                                                | ✅ Good                                   |
-| **Server Components**                       | ✅ Direct access in any Server Component           | ⚠️ Pass `t` or `await getTranslations()` per component | ⚠️ Pass `t` down the component tree       |
-| **Per-component tree-shaking**              | ✅ At build time (Babel / SWC)                     | ⚠️ Manual, with `pick()` per route                     | ⚠️ Manual, with namespaces per route      |
-| **Lazy loading**                            | ✅ Per locale and per dictionary                   | ✅ Per locale, namespaces managed by hand              | ✅ Per locale, namespaces managed by hand |
-| **Runtime size (gzip, benchmark)**          | 4.9 KB                                             | 14.7 KB                                                | 19.7 KB                                   |
-| **Missing translations in CI**              | ✅ `npx intlayer test`                             | ⚠️ Not built-in                                        | ⚠️ Not built-in, `saveMissing` at runtime |
-| **Ecosystem / community**                   | ⚠️ Smaller, growing fast                           | ✅ Large                                               | ✅ Very large                             |
-
-> Runtime sizes come from the [Next.js benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md). For a detailed discussion, read [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md).
-
-- [Next.js benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md)
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md)
-
-## Practices you should follow
-
-Before we dive into the implementation, here are some practices you should follow:
-
-- **Set HTML `lang` and `dir` attributes**  
-  In your layout, compute `dir` using `getLocaleDirection(locale)` and set `<html lang={locale} dir={dir}>` for proper accessibility and SEO.
-- **Split messages by namespace**  
-  Organise JSON files per locale and namespace (e.g., `common.json`, `about.json`) to load only what you need.
-- **Minimise client payload**  
-  On pages, send only required namespaces to `NextIntlClientProvider` (e.g., `pick(messages, ['common', 'about'])`).
-- **Prefer static pages**  
-  Use static pages as much as possible for better performance and SEO.
-- **I18n in server components**  
-  Server components, like pages or all components not marked as `client` are statics and can be pre-rendered at build time. So we will have to pass the translation functions to them as props.
-- **Set up TypeScript types**  
-  For your locales to ensure type safety throughout your application.
-- **Proxy for redirection**  
-  Use a proxy to handle the locale detection and routing and redirect the user to the appropriate locale-prefixed URL.
-- **Internationalisation of your metadata, sitemap, robots.txt**  
-  Internationalise your metadata, sitemap, robots.txt using the `generateMetadata` function provided by Next.js to ensure better discovery by search engines in all locales.
-- **Localise Links**  
-  Localise Links using the `Link` component to redirect the user to the appropriate locale-prefixed URL. It's important to ensure the discovery of your pages in all locales.
-- **Automate tests and translations**  
-  Automating tests and translations helps avoid wasting time maintaining your multilingual application.
-
-> See our documentation listing everything you need to know about internationalisation and SEO: [Internationalisation (i18n) with next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/internationalization_and_SEO.md).
-
-- [Internationalisation (i18n) with next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/internationalization_and_SEO.md)
-
-## Step-by-Step Guide to Set Up next-intl in a Next.js Application
+## Step-by-step setup
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
@@ -142,13 +54,12 @@ Before we dive into the implementation, here are some practices you should follo
   loading="lazy"
 />
 
-> See [Application Template](https://github.com/aymericzip/next-intl-template) on GitHub.
-
-Here's the project structure we'll be creating:
+Project structure:
 
 ```bash
 .
 ├── global.ts
+├── next.config.ts
 ├── locales
 │   ├── en
 │   │  ├── common.json
@@ -159,13 +70,13 @@ Here's the project structure we'll be creating:
 │   └── es
 │      ├── common.json
 │      └── about.json
-└── src # Src is optional
+└── src
+    ├── i18n.ts
     ├── proxy.ts
     ├── app
-    │   ├── i18n.ts
     │   └── [locale]
     │       ├── layout.tsx
-    │       ├── (home) # / (Route Group to avoid polluting all pages with home resources)
+    │       ├── (home) # / (Route Group, keeps home resources out of other pages)
     │       │   ├── layout.tsx
     │       │   └── page.tsx
     │       └── about # /about
@@ -177,9 +88,7 @@ Here's the project structure we'll be creating:
 ```
 
 <Steps>
-<Step number={1} title="Install Dependencies">
-
-Install the necessary packages using npm:
+<Step number={1} title="Install next-intl">
 
 ```bash packageManager="npm"
 npm install next-intl
@@ -193,21 +102,16 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
-- **next-intl**: The core internationalisation library for Next.js App Router that provides hooks, server functions, and client providers for managing translations.
-
 </Step>
-<Step number={2} title="Configure Your Project">
+<Step number={2} title="Create the request config with getRequestConfig">
 
-Create a configuration file that defines your supported locales and sets up next-intl's request configuration. This file serves as the single source of truth for your i18n setup and ensures type safety throughout your application.
-
-Centralising your locale configuration prevents inconsistencies and makes it easier to add or remove locales in the future. The `getRequestConfig` function runs on every request and loads only the translations needed for each page, enabling code-splitting and reducing bundle size.
+`src/i18n.ts` holds the locales, the messages loader and the routing helpers. Its default export is the request config: next-intl calls it on each request to get the locale and the messages that Server Components can read.
 
 ```tsx fileName="src/i18n.ts"
 import { notFound } from "next/navigation";
 import createMiddleware from "next-intl/middleware";
 import { createNavigation } from "next-intl/navigation";
 
-// Define supported locales with type safety
 export const locales = ["en", "fr", "es"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
@@ -216,27 +120,23 @@ export function isRTL(locale: Locale | (string & {})) {
   return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
 }
 
-// Load messages dynamically per locale to enable code-splitting
-// Promise.all loads namespaces in parallel for better performance
+// Each locale's JSON files become their own chunk
 async function loadMessages(locale: Locale) {
-  // Load only the namespaces your layout/pages require
   const [common, home, about] = await Promise.all([
     import(`../locales/${locale}/common.json`).then((m) => m.default),
     import(`../locales/${locale}/home.json`).then((m) => m.default),
     import(`../locales/${locale}/about.json`).then((m) => m.default),
-    // ... Future JSON files should be added here
   ]);
 
   return { common, home, about } as const;
 }
 
-// Helper to generate localised URLs (e.g., /about vs /fr/about)
+// Builds localised URLs: /about for the default locale, /fr/about otherwise
 export function localizedPath(locale: string, path: string) {
   return locale === defaultLocale ? path : `/${locale}${path}`;
 }
 
-// getRequestConfig runs on every request and provides messages to server components
-// This is where next-intl hooks into Next.js's server-side rendering
+// Request config: runs on every request
 export default async function getRequestConfig({
   requestLocale,
 }: {
@@ -264,117 +164,94 @@ export function getCookie(locale: Locale) {
 const routingOptions = {
   locales,
   defaultLocale,
-  localePrefix: "as-needed", // Change /en/... route to /...
+  localePrefix: "as-needed", // /about instead of /en/about
   // Optional: localised pathnames
   // pathnames: {
   //   '/': '/',
   //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  //   '/blog/[slug]': '/blog/[slug]'
   // }
-  //  localeDetection: true, // prevent "/" -> "/en" redirects from cookie
 } as const;
 
+// Locale-aware Link, redirect, usePathname and useRouter
 export const { Link, redirect, usePathname, useRouter, getPathname } =
   createNavigation(routingOptions);
 
 export const proxy = createMiddleware(routingOptions);
 ```
 
+> Current next-intl releases mark `requestLocale` and `setRequestLocale` as deprecated in favour of Next.js `next/root-params`. Both still work, and the template uses them.
+
 </Step>
-<Step number={3} title="Define Dynamic Locale Routes">
+<Step number={3} title="Register the plugin in next.config.ts">
 
-Set up dynamic routing for locales by creating a `[locale]` directory in your app folder. This allows Next.js to handle locale-based routing where each locale becomes a URL segment (e.g., `/en/about`, `/fr/about`).
+The plugin tells next-intl where the request config lives. Without a path, it looks for `i18n/request.ts` or `src/i18n/request.ts`.
 
-Using dynamic routes enables Next.js to generate static pages for all locales at build time, improving performance and SEO. The layout component sets the HTML `lang` and `dir` attributes based on the locale, which is crucial for accessibility and search engine understanding.
+```ts fileName="next.config.ts"
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
+
+const nextConfig: NextConfig = {};
+
+export default withNextIntl(nextConfig);
+```
+
+</Step>
+<Step number={4} title="Route locales with proxy.ts (createMiddleware)">
+
+Next.js 16 deprecates `middleware.ts` in favour of `proxy.ts`. The file must export a function named `proxy` or a default function. The `proxy` exported from `src/i18n.ts` comes from `createMiddleware`. It takes the locale from the URL prefix, then the `NEXT_LOCALE` cookie, then the `Accept-Language` header, then the default locale, and routes the request to that locale. On Next.js 15, put the same code in `middleware.ts`.
+
+```ts fileName="src/proxy.ts"
+import { proxy } from "@/i18n";
+
+export default proxy;
+
+export const config = {
+  // Skip API routes, Next.js internals and files with an extension
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
+};
+```
+
+</Step>
+<Step number={5} title="Add the [locale] layout">
+
+Every route lives under `app/[locale]`, so each locale gets its own URL segment (`/about`, `/fr/about`). The layout sets `lang` and `dir` on `<html>` and pre-renders every locale.
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { locales } from "@/i18n";
-import { getLocaleDirection, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
+import { isRTL, locales } from "@/i18n";
 
-// Pre-generate static pages for all locales at build time (SSG)
-// This improves performance and SEO
+// Pre-render every locale at build time
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
   params,
 }: {
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  // In Next.js App Router, params is a Promise (can be awaited)
-  // This allows dynamic route segments to be resolved asynchronously
   const { locale } = await params;
 
-  // Critical: setRequestLocale tells next-intl which locale to use for this request
-  // Without this, getTranslations() won't know which locale to use in server components
+  // Tells getTranslations() which locale to use during static rendering
   setRequestLocale(locale);
 
-  // Get text direction (LTR/RTL) for correct HTML rendering
-  const dir = getLocaleDirection(locale);
-
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
       <body>{children}</body>
     </html>
   );
 }
 ```
 
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
-
-export default async function AboutPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // Messages are loaded server-side. Push only what is needed to the client.
-  // This minimises the JavaScript bundle sent to the browser
-  const messages = await getMessages();
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  // Strictly server-side translations/formatting
-  // These run on the server and can be passed as props to components
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
-  return (
-    // NextIntlClientProvider makes translations available to client components
-    // Only pass the namespaces your client components actually use
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
-    </NextIntlClientProvider>
-  );
-}
-```
-
 </Step>
-<Step number={4} title="Create Your Translation Files">
+<Step number={6} title="Create your translation files">
 
-Create JSON files for each locale and namespace. This structure allows you to organise translations logically and load only what you need for each page.
-
-Organising translations by namespace (e.g., `common.json`, `about.json`) enables code splitting and reduces bundle size. You only load the translations needed for each page, improving performance.
+One JSON file per locale and namespace, so each page can load only what it uses.
 
 <Tabs group="locale">
  <Tab value='en' label='English'>
@@ -431,76 +308,79 @@ Organising translations by namespace (e.g., `common.json`, `about.json`) enables
 </Tabs>
 
 </Step>
-<Step number={5} title="Utilise Translations in Your Pages">
+<Step number={7} title="Send only the needed messages with NextIntlClientProvider">
 
-Create a page component that loads translations on the server and passes them to both server and client components. This ensures that translations are loaded before rendering and prevents content flashing.
+Client Components read their messages from `NextIntlClientProvider`. When the provider is rendered from a Server Component and you leave out `messages`, it takes them from the request config, which means every namespace goes to the browser. Pass a subset with `pick` instead. Server Components do not need the provider.
 
-Server-side loading of translations improves SEO and prevents FOUC (Flash of Untranslated Content). By using `pick` to send only required namespaces to the client provider, we minimise the JavaScript bundle sent to the browser.
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
+```tsx fileName="src/app/[locale]/about/layout.tsx"
 import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 
-export default async function AboutPage({
+export default async function AboutLayout({
+  children,
   params,
 }: {
+  children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-
-  // Messages are loaded server-side. Push only what's needed to the client.
-  // This minimises the JavaScript bundle sent to the browser
   const messages = await getMessages();
+
+  // Only the namespaces this route's Client Components use
   const clientMessages = pick(messages, ["common", "about"]);
 
-  // Strictly server-side translations/formatting
-  // These run on the server and can be passed as props to components
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
   return (
-    // NextIntlClientProvider makes translations available to client components
-    // Only pass the namespaces your client components actually use
     <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
+      {children}
     </NextIntlClientProvider>
   );
 }
 ```
 
 </Step>
-<Step number={6} title="Use Translations in Client Components">
+<Step number={8} title="useTranslations vs getTranslations">
 
-Client components can use the `useTranslations` and `useFormatter` hooks to access translations and formatting functions. These hooks read from the `NextIntlClientProvider` context.
+The two APIs return the same `t` function. Use the one that fits the component:
 
-Client components require React hooks to access translations. The `useTranslations` and `useFormatter` hooks integrate seamlessly with next-intl and provide reactive updates when the locale changes.
+- `getTranslations` (from `next-intl/server`) is async. Use it in async Server Components such as pages and layouts, in `generateMetadata` and in Server Actions.
+- `useTranslations` (from `next-intl`) is a hook. Use it in Client Components inside `NextIntlClientProvider`, and in Server Components that are not async.
 
-> Don't forget to add the required namespaces to the page's client messages (only include the namespaces your client components actually need).
+`getFormatter` and `useFormatter` follow the same split.
+
+```tsx fileName="src/app/[locale]/about/page.tsx"
+import { getFormatter, getTranslations } from "next-intl/server";
+import ClientComponent from "@/components/ClientComponent";
+import ServerComponent from "@/components/ServerComponent";
+
+export default async function AboutPage() {
+  const tAbout = await getTranslations("about");
+  const tCounter = await getTranslations("about.counter");
+  const format = await getFormatter();
+
+  return (
+    <main>
+      <h1>{tAbout("title")}</h1>
+      <ClientComponent />
+      <ServerComponent
+        formattedCount={format.number(0)}
+        label={tCounter("label")}
+        increment={tCounter("increment")}
+      />
+    </main>
+  );
+}
+```
 
 ```tsx fileName="src/components/ClientComponent.tsx"
 "use client";
 
-import React, { useState } from "react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 
 const ClientComponent = () => {
-  // Scope directly to the nested object
-  // useTranslations/useFormatter are hooks that read from NextIntlClientProvider context
-  // They only work if the component is wrapped in NextIntlClientProvider
+  // Reads from NextIntlClientProvider, scoped to a nested key
   const t = useTranslations("about.counter");
   const format = useFormatter();
   const [count, setCount] = useState(0);
@@ -508,28 +388,18 @@ const ClientComponent = () => {
   return (
     <div>
       <p>{format.number(count)}</p>
-      <button
-        aria-label={t("label")}
-        onClick={() => setCount((count) => count + 1)}
-      >
+      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
         {t("increment")}
       </button>
     </div>
   );
 };
+
+export default ClientComponent;
 ```
 
-</Step>
-<Step number={7} title="Use Translations in Server Components">
-
-Server components cannot use React hooks, so they receive translations and formatters via props from their parent components. This approach keeps server components synchronous and allows them to be nested inside client components.
-
-Server components that might be nested under client boundaries need to be synchronous. By passing translated strings and formatted values as props, we avoid async operations and ensure proper rendering. Pre-compute translations and formatting in the parent page component.
-
 ```tsx fileName="src/components/ServerComponent.tsx"
-// Server components nested inside client components must be synchronous
-// React can't serialise async functions across the server/client boundary
-// Solution: pre-compute translations/formats in the parent and pass as props
+// Receives translated strings, so it needs no next-intl import
 type ServerComponentProps = {
   formattedCount: string;
   label: string;
@@ -540,22 +410,22 @@ const ServerComponent = ({
   formattedCount,
   label,
   increment,
-}: ServerComponentProps) => {
-  return (
-    <div>
-      <p>{formattedCount}</p>
-      <button aria-label={label}>{increment}</button>
-    </div>
-  );
-};
+}: ServerComponentProps) => (
+  <div>
+    <p>{formattedCount}</p>
+    <button aria-label={label}>{increment}</button>
+  </div>
+);
+
+export default ServerComponent;
 ```
 
-> In your page/layout, use `getTranslations` and `getFormatter` from `next-intl/server` to pre-compute translations and formatting, then pass them as props to server components.
+The template passes strings as props to `ServerComponent`. Since it is not async, it could also call `useTranslations("about.counter")` itself.
 
 </Step>
-<Step number={8} title="Change the language of your content" isOptional={true}>
+<Step number={9} title="Add a locale switcher and localised links" isOptional={true}>
 
-To change the language of your content with next-intl, render locale-aware links that point to the same pathname while switching locale. The provider rewrites URLs automatically, so you only have to target the current route.
+The switcher links to the same path in another locale and stores the choice in the `NEXT_LOCALE` cookie.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 "use client";
@@ -574,17 +444,11 @@ const getLocaleLabel = (locale: Locale): string => {
   }
 };
 
-const localeFlags: Record<Locale, string> = {
-  en: "🇬🇧",
-  fr: "🇫🇷",
-  es: "🇪🇸",
-};
-
 export default function LocaleSwitcher() {
   const activeLocale = useLocale();
   const pathname = usePathname();
 
-  // Remove the locale prefix from the pathname to get the base path
+  // Strip the locale prefix to get the base path
   const getBasePath = (path: string) => {
     for (const locale of locales) {
       if (path.startsWith(`/${locale}`)) {
@@ -598,88 +462,73 @@ export default function LocaleSwitcher() {
 
   return (
     <nav aria-label="Language selector">
-      <div>
-        {(locales as readonly Locale[]).map((locale) => {
-          const isActive = locale === activeLocale;
-          // Build the href based on whether it is the default locale
-          const href =
-            locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-          return (
-            <Link
-              key={locale}
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => {
-                document.cookie = getCookie(locale);
-              }}
-            >
-              <span>{localeFlags[locale]}</span>
-              <span>{getLocaleLabel(locale)}</span>
-              <span>{locale.toUpperCase()}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {(locales as readonly Locale[]).map((locale) => {
+        const href =
+          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
+        return (
+          <Link
+            key={locale}
+            href={href}
+            aria-current={locale === activeLocale ? "page" : undefined}
+            onClick={() => {
+              document.cookie = getCookie(locale);
+            }}
+          >
+            {getLocaleLabel(locale)}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 ```
 
-</Step>
-<Step number={9} title="Use the localised Link component" isOptional={true}>
+For links inside your pages, use the `Link` returned by `createNavigation` in `src/i18n.ts`. It adds the active locale prefix for you:
 
-`next-intl` provides a subpackage `next-intl/navigation` that contains a localised link component that automatically applies the active locale. We have already extracted it for you in the `@/i18n` file, so you can use it like this:
-
-```tsx fileName="src/components/MyComponent.tsx"
+```tsx fileName="src/components/AboutLink.tsx"
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n";
 
-return <Link href="/about">t("about.title")</Link>;
+export const AboutLink = () => {
+  const t = useTranslations("about");
+
+  return <Link href="/about">{t("title")}</Link>;
+};
 ```
 
 </Step>
-<Step number={10} title="Access the active locale inside Server Actions" isOptional={true}>
+<Step number={10} title="Read the locale in Server Actions" isOptional={true}>
 
-Server Actions can read the current locale using `next-intl/server`. This is useful for sending localised emails or storing language preferences alongside submitted data.
+`getLocale` from `next-intl/server` works in Server Actions and Route Handlers, for example to pick an email template.
 
-```ts fileName="src/app/actions/get-current-locale.ts"
+```ts fileName="src/app/actions/contact.ts"
 "use server";
 
 import { getLocale } from "next-intl/server";
 
-export async function getCurrentLocale() {
-  return getLocale();
-}
-
 export async function handleContactForm(formData: FormData) {
-  const locale = await getCurrentLocale();
+  const locale = await getLocale();
 
-  // Use the locale to select templates, analytics labels, etc.
-  console.log(`Received contact form from locale ${locale}`);
+  console.log(`Contact form received in locale ${locale}`);
 }
 ```
 
-> `getLocale` reads the locale set by the `next-intl` proxy, so it works anywhere on the server: Route Handlers, Server Actions, and edge functions.
-
 </Step>
-<Step number={11} title="Internationalise Your Metadata" isOptional={true}>
+<Step number={11} title="Localise metadata, sitemap and robots.txt" isOptional={true}>
 
-Translating content is important, but the main goal of internationalisation is to make your website more visible to the world. I18n is an incredible lever to improve your website visibility through proper SEO.
-
-Properly internationalised metadata helps search engines understand what languages are available on your pages. This includes setting hreflang meta tags, translating titles and descriptions, and ensuring canonical URLs are correctly set for each locale.
+Search engines need translated titles and descriptions, plus `hreflang` alternates that point to every locale version of the page.
 
 ```tsx fileName="src/app/[locale]/about/layout.tsx"
 import type { Metadata } from "next";
-import { locales, defaultLocale, localizedPath } from "@/i18n";
 import { getTranslations } from "next-intl/server";
+import { locales, localizedPath } from "@/i18n";
 
-// generateMetadata runs for each locale, generating SEO-friendly metadata
-// This helps search engines understand alternate language versions
 export async function generateMetadata({
   params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = params;
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
 
   const url = "/about";
@@ -697,15 +546,10 @@ export async function generateMetadata({
   };
 }
 
-// ... Rest of the page code
+// ... AboutLayout from step 7
 ```
 
-</Step>
-<Step number={12} title="Internationalise Your Sitemap" isOptional={true}>
-
-Generate a sitemap that includes all locale versions of your pages. This helps search engines discover and index all language versions of your content.
-
-A properly internationalised sitemap ensures search engines can find and index all language versions of your pages. This improves visibility in international search results.
+The sitemap lists each page once, with its locale versions as alternates:
 
 ```tsx fileName="src/app/sitemap.ts"
 import type { MetadataRoute } from "next";
@@ -716,106 +560,55 @@ const origin = "https://example.com";
 const formatterLocalizedPath = (locale: string, path: string) =>
   locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
 
-/**
- * Get a map of all locales and their localised paths
- *
- * Example output:
- * {
- *   "en": "https://example.com",
- *   "fr": "https://example.com/fr",
- *   "es": "https://example.com/es",
- *   "x-default": "https://example.com"
- * }
- */
+// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
 const getLocalizedMap = (path: string) =>
   Object.fromEntries([
     ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
     ["x-default", formatterLocalizedPath(defaultLocale, path)],
   ]);
 
-// Generate sitemap with all locale variants for improved SEO
-// The alternates field informs search engines about language versions
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: formatterLocalizedPath(defaultLocale, "/"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1.0,
-      alternates: { languages: getLocalizedMap("/") },
-    },
-    {
-      url: formatterLocalizedPath(defaultLocale, "/about"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: { languages: getLocalizedMap("/about") },
-    },
-  ];
+  return ["/", "/about"].map((path) => ({
+    url: formatterLocalizedPath(defaultLocale, path),
+    lastModified: new Date(),
+    alternates: { languages: getLocalizedMap(path) },
+  }));
 }
 ```
 
-</Step>
-<Step number={13} title="Internationalise Your robots.txt" isOptional={true}>
-
-Create a robots.txt file that properly handles all locale versions of your protected routes. This ensures that search engines do not index admin or dashboard pages in any language.
-
-Properly configuring robots.txt for all locales prevents search engines from indexing sensitive pages when your routes differ for each locale.
+`robots.txt` has to block private routes in every locale, not only the default one:
 
 ```tsx fileName="src/app/robots.ts"
 import type { MetadataRoute } from "next";
-import { locales, defaultLocale } from "@/i18n";
+import { defaultLocale, locales } from "@/i18n";
 
 const origin = "https://example.com";
-// Generate paths for all locales (e.g., /admin, /fr/admin, /es/admin)
+
+// /admin, /fr/admin, /es/admin
 const withAllLocales = (path: string) => [
   path,
   ...locales
     .filter((locale) => locale !== defaultLocale)
-    .map((locale) => "/" + locale + path),
+    .map((locale) => `/${locale}${path}`),
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = [
-    ...withAllLocales("/dashboard"),
-    ...withAllLocales("/admin"),
-  ];
-
   return {
-    rules: { userAgent: "*", allow: ["/"], disallow },
+    rules: {
+      userAgent: "*",
+      allow: ["/"],
+      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
+    },
     host: origin,
-    sitemap: origin + "/sitemap.xml",
+    sitemap: `${origin}/sitemap.xml`,
   };
 }
 ```
 
 </Step>
-<Step number={14} title="Set Up Proxy for Locale Routing" isOptional={true}>
+<Step number={12} title="Type your keys" isOptional={true}>
 
-Create a proxy to automatically detect the user's preferred locale and redirect them to the appropriate locale-prefixed URL. next-intl provides a convenient proxy function that handles this automatically.
-
-Proxy ensures that users are automatically redirected to their preferred language when they visit your site. It also saves the user's preference for future visits, improving user experience.
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-// Middleware runs before routes, handling locale detection and routing
-// localeDetection: true uses Accept-Language header to auto-detect locale
-export default proxy;
-
-export const config = {
-  // Skip API, Next internals and static assets
-  // Regex: match all routes except those starting with api, _next, or containing a dot (files)
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
-
-</Step>
-<Step number={15} title="Set Up TypeScript Types for the Locale" isOptional={true}>
-
-Setting up TypeScript will help you to get autocompletion and type safety for your keys.
-
-For that, you can create a global.ts file in your project root and add the following code:
+Augment next-intl's `AppConfig` to get autocompletion and type errors on keys:
 
 ```ts fileName="global.ts"
 import type { locales } from "@/i18n";
@@ -824,7 +617,6 @@ type Messages = {
   common: typeof import("./locales/en/common.json");
   home: typeof import("./locales/en/home.json");
   about: typeof import("./locales/en/about.json");
-  // ... Future JSON files should be added here too
 };
 
 declare module "next-intl" {
@@ -835,44 +627,77 @@ declare module "next-intl" {
 }
 ```
 
-This code will use Module Augmentation to add the locales and messages to the next-intl AppConfig type.
+Every new JSON file has to be added to `loadMessages` and to this type.
 
 </Step>
-<Step number={16} title="Automate Your Translations Using Intlayer" isOptional={true}>
-
-Intlayer is a **free** and **open-source** library designed to assist the localisation process in your application. While next-intl handles the translation loading and management, Intlayer helps automate the translation workflow.
-
-Managing translations manually can be time-consuming and error-prone. Intlayer automates translation testing, generation, and management, saving you time and ensuring consistency across your application.
-
-Intlayer will allow you to:
-
-- **Declare your content where you want in your codebase**
-  Intlayer allows you to declare your content where you want in your codebase using `.content.{ts|js|json}` files. This will enable better organisation of your content, ensuring improved readability and maintainability of your codebase.
-
-- **Test missing translations**
-  Intlayer provides test functions that can be integrated into your CI/CD pipeline, or in your unit tests. Learn more about [testing your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/testing.md).
-
-- **Automate your translations**
-  Intlayer provides a CLI and a VSCode extension to automate your translations. These can be integrated into your CI/CD pipeline. Learn more about [automating your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md).
-  You can use your **own API key, and the AI provider of your choice**. It also provides context-aware translations; see [fill content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md).
-
-- **Connect external content**
-  Intlayer allows you to connect your content to an external content management system (CMS). To fetch it in an optimised way and insert it into your JSON resources. Learn more about [fetching external content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/function_fetching.md).
-
-- **Visual editor**
-  Intlayer offers a free visual editor to edit your content using a visual editor. Learn more about [visually editing your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md).
-
-And more. To discover all the features provided by Intlayer, please refer to the [Interest of Intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/interest_of_intlayer.md).
-
-- [Interest of Intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/interest_of_intlayer.md)
-
-For detailed performance benchmarks and comparisons, see:
-
-- [Next.js Benchmark Report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md)
-- [i18n Benchmark Suite](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/index.md)
-- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-intl_vs_intlayer-next-intl.md)
-- [@intlayer/next-intl Compat Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/next-intl.md)
-
-</Step>
-
 </Steps>
+
+## What the benchmark says about next-intl
+
+The [Next.js benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md) builds the same 10-page, 10-locale app with each setup (`next-intl` 4.14.2) and measures what ships to the browser.
+
+- [Next.js benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/nextjs.md)
+
+<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
+
+Key figures (gzip):
+
+| Setup                             | Library size | Page JS avg | Other-locale leak | Other-page leak |
+| :-------------------------------- | -----------: | ----------: | ----------------: | --------------: |
+| Base (no i18n)                    |            - |    141.0 KB |              0.0% |            0.0% |
+| `next-intl`                       |      14.7 KB |    153.6 KB |              4.2% |           89.8% |
+| `@intlayer/next-intl` (compat)    |       8.0 KB |    148.7 KB |              0.0% |            0.0% |
+| `next-intlayer` (native Intlayer) |       5.5 KB |    141.3 KB |              0.0% |            0.0% |
+
+- When every message loads in a shared layout, about 89.8% of the translated content sent to the browser belongs to other pages. A per-route `pick` (step 7) removes it, but you have to keep the namespace lists up to date by hand.
+- The `next-intl` runtime adds about 14.7 KB to each page.
+
+> If you already run next-intl, the [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/next-intl.md) compat adapter keeps `useTranslations`, `getTranslations`, `useFormatter` and `next-intl/navigation`, and replaces the runtime underneath. It needs `npx intlayer init` and one `next.config.ts` plugin. In the benchmark it weighs 8.0 KB with 0% leakage.
+
+- [`@intlayer/next-intl` compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/next-intl.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Does next-intl work with Next.js 16 and proxy.ts?">
+
+Yes. Next.js 16 deprecates `middleware.ts` in favour of `proxy.ts`. Export the middleware created by `createMiddleware` from `src/proxy.ts`, as a default export or as a function named `proxy`, and keep the same `matcher`.
+
+</Question>
+
+<Question title="Do I need NextIntlClientProvider?">
+
+Only for Client Components that call next-intl hooks such as `useTranslations` or `useFormatter`. Server Components read the request config directly. Rendered from a Server Component without a `messages` prop, the provider forwards every message of the request, so pass a `pick` of the namespaces you use.
+
+</Question>
+
+<Question title="Should I use useTranslations or getTranslations?">
+
+`getTranslations` in async Server Components, `generateMetadata` and Server Actions. `useTranslations` in Client Components and in Server Components that are not async.
+
+</Question>
+
+<Question title="How do I load only the messages a page needs?">
+
+Split your JSON into namespaces, then pass only the namespaces a route uses to `NextIntlClientProvider` with `pick`. Without it, the benchmark found that about 89.8% of the content shipped to the browser belongs to other pages.
+
+</Question>
+
+<Question title="next-intl or next-i18next?">
+
+Both work with the App Router. next-intl uses ICU messages, next-i18next uses i18next's format and plugins. The [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md) comparison covers bundle size, types and Server Components.
+
+</Question>
+
+</FAQ>
+
+## Going further
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-i18next_vs_next-intl_vs_intlayer.md)
+- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/next-intl_vs_intlayer-next-intl.md)
+- [Set up next-i18next in Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/i18n_using_next-i18next.md)
+- [Intlayer with Next.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_nextjs_16.md)
+- [Internationalisation and SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/internationalization_and_SEO.md)
+- [i18n benchmark suite](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/index.md)
+- [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: react-native-intlayer Paket Dokümantasyonu
 description: Intlayer için React Native desteği, provider'lar, hook'lar, polyfill'ler ve Metro yapılandırması sağlar.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Bunlar `react-intlayer`'dan yeniden dışa aktarılmıştır, bu nedenle doğrudan `react-native-intlayer`'dan içe aktarabilirsiniz:
 
-| Dışa Aktarım                                                                                                      | Açıklama                                                  |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Bir sözlük anahtarı için yerelleştirilmiş içeriğe erişin. |
-| `useLocale`                                                                                                       | Geçerli yerel ayarı okuyun ve değiştirin.                 |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Sözlük içeriğini çeşitli yollarla yükleyin.               |
-| `useI18n`                                                                                                         | i18next uyumlu hook.                                      |
-| `t`                                                                                                               | Satır içi çeviri yardımcısı.                              |
-| `getIntlayer`, `getDictionary`                                                                                    | Zorunlu içerik alıcıları.                                 |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Yerel ayar kalıcılığı yardımcıları.                       |
+| Dışa Aktarım                                                                    | Açıklama                                                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Bir sözlük anahtarı için yerelleştirilmiş içeriğe erişin.                     |
+| `useLocale`                                                                     | Geçerli yerel ayarı okuyun ve değiştirin.                                     |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Sözlük içeriğini çeşitli yollarla yükleyin.                                   |
+| `useI18n`                                                                       | i18next uyumlu hook.                                                          |
+| `useIntl`                                                                       | Geçerli dile bağlı `Intl` nesnesi; sayı, tarih ve liste biçimlendirmesi için. |
+| `t`                                                                             | Satır içi çeviri yardımcısı.                                                  |
+| `getIntlayer`, `getDictionary`                                                  | Zorunlu içerik alıcıları.                                                     |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Yerel ayar kalıcılığı yardımcıları.                                           |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Polyfill, `IntlayerProvider`'ı içe aktardığınızda otomatik olarak uygulanır. `intlayerPolyfill`'i yalnızca provider bağlanmadan önce polyfill'lere ihtiyaç duyuyorsanız manuel olarak çağırın.
+> Polyfill, `react-native-intlayer`'ı içe aktardığınızda otomatik olarak uygulanır.
 
 ### Biçimleyiciler
 

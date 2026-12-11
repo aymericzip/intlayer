@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: react-native-intlayer パッケージのドキュメント
 description: Intlayer のための React Native サポート。プロバイダー、フック、ポリフィル、Metro 設定を提供します。
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 これらは `react-intlayer` から再エクスポートされているため、`react-native-intlayer` から直接インポートできます：
 
-| エクスポート                                                                                                      | 説明                                               |
-| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `useIntlayer`                                                                                                     | 辞書キーのローカライズされたコンテンツにアクセス。 |
-| `useLocale`                                                                                                       | 現在のロケールを読み取り、変更する。               |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | さまざまな方法で辞書コンテンツを読み込む。         |
-| `useI18n`                                                                                                         | i18next 互換フック。                               |
-| `t`                                                                                                               | インライン翻訳ヘルパー。                           |
-| `getIntlayer`, `getDictionary`                                                                                    | 命令型コンテンツゲッター。                         |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | ロケール永続化ヘルパー。                           |
+| エクスポート                                                                    | 説明                                                                         |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | 辞書キーのローカライズされたコンテンツにアクセス。                           |
+| `useLocale`                                                                     | 現在のロケールを読み取り、変更する。                                         |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | さまざまな方法で辞書コンテンツを読み込む。                                   |
+| `useI18n`                                                                       | i18next 互換フック。                                                         |
+| `useIntl`                                                                       | ロケールに紐づいた `Intl` オブジェクト。数値、日付、リストのフォーマット用。 |
+| `t`                                                                             | インライン翻訳ヘルパー。                                                     |
+| `getIntlayer`, `getDictionary`                                                  | 命令型コンテンツゲッター。                                                   |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | ロケール永続化ヘルパー。                                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> ポリフィルは `IntlayerProvider` をインポートすると自動的に適用されます。プロバイダーがマウントされる前にポリフィルが必要な場合のみ、`intlayerPolyfill` を手動で呼び出してください。
+> ポリフィルは `react-native-intlayer` をインポートすると自動的に適用されます。
 
 ### フォーマッター
 

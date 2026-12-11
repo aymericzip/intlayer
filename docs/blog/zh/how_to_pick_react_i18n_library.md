@@ -1,10 +1,11 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "如何在 2026 年选择合适的 React i18n 库"
-description: "React i18n 选型指南：在比较 react-i18next、react-intl、Lingui、use-intl、Paraglide 和 Intlayer 之前需要回答的问题。"
+title: "2027 年最佳 React i18n 库：如何选择"
+description: "从 bundle 体积、内容泄漏、类型安全和 RSC 支持等方面，结合基准测试数据对比 react-i18next、react-intl、use-intl、Lingui、Paraglide、Tolgee 和 Intlayer。"
 keywords:
+  - 最佳 React i18n 库
   - React i18n
   - React 国际化
   - react-i18next
@@ -13,23 +14,31 @@ keywords:
   - use-intl
   - Paraglide
   - Intlayer
-  - i18n 库对比
+  - React i18n 库对比
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# 如何选择合适的 React i18n 库
-
-<iframe title="关于 i18n 的一切：Web 国际化完整指南" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# 最佳 React i18n 库：2027 年如何选择
 
 React 本身并没有提供内置的 i18n 原语。你在项目第一天选择的库，将决定翻译如何存储、如何打包进 bundle，以及未来几年需要承担多少维护工作。大多数团队通常根据流行度来选型，随后在翻译键达到 2,000 个时才发现各种妥协与限制。
 
-本指南采用另一种思路：先回答关于你项目的几个核心问题，然后将答案映射到最契合的库。本文重点关注纯 React 生态（Vite、React Router、TanStack Start）。Next.js 有其专属的约束，已在 [Next.js 对比文章](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/next-i18next_vs_next-intl_vs_intlayer.md) 中详细介绍。
+本指南重点关注纯 React 生态（Vite、React Router、TanStack Start）。Next.js 有其专属的约束，已在 [Next.js 对比文章](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/next-i18next_vs_next-intl_vs_intlayer.md) 中详细介绍。文中数据来自 2026 年 12 月 5 日运行的 [TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)：用每个库分别构建同一个 10 个页面、10 个语言环境的应用。
 
 - [Next.js 对比文章](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/next-i18next_vs_next-intl_vs_intlayer.md)
+- [TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)
+
+## 简短回答
+
+合适的库取决于你的项目。以下默认选择可以覆盖大多数情况。
+
+- **你已经在用 `react-i18next` 并且运行良好**：继续用。它拥有最大的生态和最多的网上答案。namespace、懒加载和键类型都需要你自己规划，因为它们默认都没有开启。
+- **你的翻译以 ICU 格式来自 TMS 或翻译机构**：`react-intl` 或 `use-intl`。两者都原生读取 ICU。
+- **你希望每个页面的 JavaScript 最少，并且能接受 `extract` / `compile` 步骤**：Lingui。与不含 i18n 的应用相比，它每页只增加 4.5 KB，是所有候选中最低的。
+- **你希望键有类型、内容不泄漏，同时不必手动拆分 namespace**：Intlayer。使用 `importMode: "dynamic"` 时，它是唯一一个无需任何 namespace 工作就做到其他页面内容 0%、其他语言内容 0% 的库。
 
 ## 目录
 
@@ -104,26 +113,43 @@ React 本身并没有提供内置的 i18n 原语。你在项目第一天选择�
 
 ## 候选方案一览
 
-各库的体积数据来源于 [TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)：空组件中的 provider 加上 hook，在经过打包、tree-shaking 和压缩后的体积（基于 10 个页面和 10 个语言环境）。内容体积单独计算。
-
-- [TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)
+<iframe title="关于 i18n 的一切：Web 国际化完整指南" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![React i18n 库生态系统](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| 库                      | 演进浪潮   | 内容模型                                | 类型安全                           | 消息格式                      | 库体积                             |
-| :---------------------- | :--------- | :-------------------------------------- | :--------------------------------- | :---------------------------- | :--------------------------------- |
-| `react-i18next`         | 运行时     | 集中式 JSON，namespaces                 | 2/5 - Opt-in (`CustomTypeOptions`) | i18next (后缀复数)            | ~18.4 kB                           |
-| `react-intl` (FormatJS) | 运行时     | 集中式 JSON，ICU                        | 2/5 - Opt-in (提取 + union)        | ICU                           | ~15.3 kB                           |
-| `use-intl`              | 服务端优先 | 集中式 JSON，ICU                        | 2/5 - Opt-in (declaration merging) | ICU                           | ~14.1 kB                           |
-| `@tolgee/react`         | 运行时     | 集中式，上下文内可视化编辑 (in-context) | 1/5 - 无                           | ICU                           | ~11.1 kB                           |
-| Lingui                  | 宏         | 代码内源码文本，编译后目录              | 2/5 - 良好，由编译器生成           | 基于宏的 ICU                  | ~11.8 kB                           |
-| Paraglide               | 编译器     | inlang 项目，生成函数                   | 3.5/5 - 自动生成                   | 自研格式                      | 接近于零（因为代码生成到代码库中） |
-| Intlayer                | 编译器     | 单组件 `.content.ts` 声明               | 5/5 - 自动生成，默认开启           | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                            |
+| 库                      | 内容模型                   | 键类型                       | 消息格式                        | 库体积 (gzip) |
+| :---------------------- | :------------------------- | :--------------------------- | :------------------------------ | :------------ |
+| `react-i18next`         | 集中式 JSON，namespaces    | Opt-in (`CustomTypeOptions`) | i18next (后缀复数)              | 20.0 KB       |
+| `react-intl` (FormatJS) | 集中式 JSON，ICU           | Opt-in (提取 + union)        | ICU                             | 15.8 KB       |
+| `@tolgee/react`         | 集中式，上下文内可视化编辑 | 无                           | ICU                             | 13.8 KB       |
+| `use-intl`              | 集中式 JSON，ICU           | Opt-in (declaration merging) | ICU                             | 13.0 KB       |
+| `react-intlayer`        | 单组件 `.content.ts` 声明  | 自动生成，默认开启           | Intlayer (+ 通过适配器支持 ICU) | 4.8 KB        |
+| Lingui                  | 代码内源码文本，编译后目录 | 由编译器生成                 | 基于宏的 ICU                    | 3.7 KB        |
+| Paraglide               | 生成的消息函数             | 自动生成                     | 自研格式                        | 1.7 KB        |
 
-> 数据为基准测试特定版本时的快照，会随版本更新而变动。在仅凭体积做决定前，建议在自己的应用中运行基准测试。
-> 类型安全：5/5 表示键、参数和每个语言环境均无需手动配置即可得到校验，包括 URL 格式化工具与辅助函数。
+库体积指空组件中的 provider 加上 hook，经过打包和压缩后的大小。单看这个数字意义不大：Paraglide 的运行时很小，是因为代码被生成到了你的仓库里。用户真正下载的是库加上页面内容，下一张表测量的正是这一点。
 
-表格中未体现的两点细节：`Paraglide` 本身体积接近于零，是因为它将代码直接生成到你的代码库中，这意味着每次 commit 前都需要重新生成，并且生成的文件可能产生 merge conflict；而 `Intlayer` 依赖打包工具插件（`vite-intlayer` 或等效插件），因此无法在无需构建工具（no-build）的环境中运行。
+### 一个页面实际加载了多少
+
+同一个应用，按页面测量。不含 i18n 的应用 JavaScript 体积为 117.3 KB (gzip)。“额外 JS”是每个库在四种加载策略中取得的最好结果。两列泄漏数据使用的是不带 namespace 的动态加载，这也是大多数应用起步时的做法。
+
+| 库              | 每页额外 JS（最佳策略） | 其他页面内容（无 namespace） | 其他语言内容（无 namespace） |
+| :-------------- | :---------------------- | :--------------------------- | :--------------------------- |
+| Lingui          | +4.5 KB                 | 0%                           | 9.3%                         |
+| Intlayer        | +10.5 KB                | 0%                           | 0%                           |
+| `use-intl`      | +13.2 KB                | 89.8%                        | 0%                           |
+| Paraglide       | +13.6 KB                | 0%                           | 49.7%（无动态模式）          |
+| `react-intl`    | +15.6 KB                | 89.7%                        | 0%                           |
+| `@tolgee/react` | +17.8 KB                | 90.0%                        | 0%                           |
+| `react-i18next` | +19.7 KB                | 89.7%                        | 23.0%                        |
+
+版本：`react-i18next` 18.0.3、`react-intl` 12.2.3、`use-intl` 4.15.1、`@tolgee/react` 7.4.0、Lingui 6.12.0、Paraglide 3.5.0、`react-intlayer` 9.10.0。[原始结果](https://github.com/intlayer-org/benchmark-i18n/tree/main) 包含每个页面和每个语言环境的数据。
+
+- [原始结果](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+`react-i18next`、`react-intl`、`use-intl` 和 Tolgee 都能做到 0% 泄漏，但前提是你把消息按路由拆分成 namespace 并懒加载。Lingui 打包的代码最少。Intlayer 在两个维度上都是 0%，因为内容本来就是按组件声明的。Paraglide 没有按语言环境加载，所以在 2 个语言环境的情况下，页面上一半的翻译文本永远不会显示。
+
+表格中未体现的两点：Paraglide 会把代码生成到你的仓库中，这意味着每次 commit 前都要重新生成，并且生成的文件会产生 merge conflict。而 Intlayer 依赖打包工具插件（`vite-intlayer` 或等效插件），因此无法在无需构建工具（no-build）的环境中运行。
 
 ## 提交活跃度
 
@@ -151,12 +177,12 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 </Accordion>
 <Accordion header="翻译来自支持 ICU 的翻译机构或 TMS">
 
-翻译目录格式已经预先确定。`react-intl` 原生支持 ICU，FormatJS 的提取工具专为该流程构建。`use-intl` 同样读取 ICU。`react-i18next` 则需要安装 ICU 插件，否则只能使用自有的复数键规则。Intlayer 的 ICU 支持仍在完善中，如果你当前依赖 ICU 字符串，建议将其作为关键考量项。
+翻译目录格式已经预先确定。`react-intl` 原生支持 ICU，FormatJS 的提取工具专为该流程构建。`use-intl` 同样读取 ICU。`react-i18next` 则需要安装 ICU 插件，否则只能使用自有的复数键规则。Intlayer 通过其 `react-intl` 和 `next-intl` 适配器读取 ICU，你的翻译目录可以保持原样。它自己的 `.content.ts` 格式使用自有的复数语法，因此 ICU 流程应通过适配器接入。
 
 </Accordion>
 <Accordion header="大型应用、众多路由、严格关注 bundle 预算">
 
-优先默认采用作用域隔离内容与动态加载，而不是依赖开发约定。`Lingui` 和 `Paraglide` 通过编译实现这一点。Intlayer 通过按组件声明实现，编译器仅打包当前路由渲染的内容。如果选用 `react-i18next` 或 `use-intl`，必须在第一天规划好 namespace 和懒加载策略并在 code review 中严格把关，因为工具链不会自动拦截违规引入。
+优先默认采用作用域隔离内容与动态加载，而不是依赖开发约定。`Lingui` 通过编译实现这一点。Paraglide 按页面拆分，但不按语言环境拆分。Intlayer 通过按组件声明实现：每个路由只导入其组件用到的字典。如果选用 `react-i18next` 或 `use-intl`，必须在第一天规划好 namespace 和懒加载策略并在 code review 中严格把关，因为工具链不会自动拦截违规引入。
 
 </Accordion>
 <Accordion header="类型安全不可妥协">
@@ -173,7 +199,7 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 </Accordion>
 <Accordion header="翻译由 AI 生成、开发者审核">
 
-集中式 JSON 不再是刚需，因为无需导入到传统 TMS 中。代码就近放置的内容（colocated content）加上自动填充缺失语言的 CLI 是更高效的路径。Intlayer 的 `fill` 命令直接使用你自己的 API key（OpenAI、Anthropic、Mistral、Gemini），并且只翻译变更的内容。Paraglide 和 Tolgee 则提供了对应的托管版商业方案。
+集中式 JSON 不再是刚需，因为无需导入到传统 TMS 中。代码就近放置的内容（colocated content）加上自动填充缺失语言的 CLI 是更高效的路径。Intlayer 的 `fill` 命令使用你自己的 API key（OpenAI、Anthropic、Mistral、Gemini）或本地模型运行，并且只翻译变更的内容。Tolgee 和 Locize 出售托管的 AI 翻译服务，而 Paraglide 的 README 现在为同样的需求推荐 General Translation。
 
 </Accordion>
 <Accordion header="未来可能迁移至 Next.js App Router">
@@ -193,9 +219,9 @@ React context 无法跨越服务端/客户端边界。仅依赖客户端 Hook �
 - **`react-intl`**：DX 较为繁琐（先 `useIntl()` 再 `formatMessage({ id })`），全局实例绑定了较多节点。
 - **`use-intl`**：上手简单，优化困难。Namespaces、动态加载与类型结合使用时会显著拖慢开发节奏。
 - **`Lingui`**：需要额外的 `extract` / `compile` 构建步骤，多种并存的语法（`t()`、标签模板、`i18n.t()`、`<Trans>`）容易让开发者和 AI 助手产生混淆。
-- **`Paraglide`**：在仓库中生成大量代码文件，在 React 基准测试中 tree-shaking 未充分生效，且语言环境直接从 storage 读取而非统一 store。
+- **`Paraglide`**：在仓库中生成文件，每条消息都会连同所有语言环境一起打包，且语言环境在每次调用时重新解析，而不是从 store 读取。自 2026 年 11 月起，该项目归属 General Translation。
 - **`Tolgee`**：缺乏键类型支持，上手门槛较高，核心卖点在上下文内可视化编辑。
-- **`Intlayer`**：必须依赖构建插件，生态相对较新，ICU 支持尚不完整，内容天然分散在代码库中，若需为外部翻译人员导出单个全量 JSON 需要借助工具。
+- **`Intlayer`**：必须依赖构建插件，生态相对较小，ICU 只能通过兼容适配器使用，内容天然分散在代码库中，若需为外部翻译人员导出单个全量 JSON 需要借助工具。
 - **`gt-react`, `lingo.dev`**：在基准测试中表现欠佳：构建时容易出现配额错误、厂商锁定风险，以及需要强制刷新 provider 的响应性问题。
 
 ## 代码示例对比
@@ -547,13 +573,23 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 **不要单纯依据 npm 下载量做决定。**
 
-安装量最大的往往是最早发布的库，而不一定是最适合 2026 年 React 代码库的方案。下载量衡量的是历史沉淀，而不是当下的契合度。
+安装量最大的往往是最早发布的库，而不一定是最适合 2027 年 React 代码库的方案。下载量衡量的是历史沉淀，而不是当下的契合度。
 
 ![JavaScript i18n 库评级梯队图](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **了解维护者的资金来源和商业模式。**
 
-`i18next` 背后有 Locize 支持；`next-intl` / `use-intl`、`vue-i18n`、`svelte-i18n` 和 Lingui 由 Crowdin 支持；Tolgee、Paraglide (inlang) 和 Intlayer 则运营着各自的平台。靠托管翻译盈利的商业公司，通常缺乏动力在你的本地工具链内提供完全免费的翻译能力。Intlayer 是其中唯一支持直接通过 CLI 调用自带 API key（OpenAI、Anthropic、Mistral、Gemini）执行 AI 翻译并提供可私有化部署 CMS 的方案。
+大多数流行的 i18n 库都由一家销售翻译管理服务的公司资助：
+
+- `i18next`：README 将 Locize 介绍为 "the official service by i18next's creators"，并且 `i18next-cli localize` 会把新项目接入 Locize。
+- Lingui：README 中有 Crowdin 的合作伙伴 logo，其第二活跃的提交者是 Crowdin 的工程负责人。
+- `next-intl` / `use-intl`：直到 4.15 版本，README 都将 Crowdin 列为合作伙伴。
+- Paraglide：于 2026 年 11 月 16 日加入 General Translation，其 README 现在推荐使用 GT 翻译消息文件。
+- Tolgee：这个库本身就是 Tolgee 自家平台的入口。
+
+维护者需要资金，赞助是大多数开源项目得以存续的方式。但它依然会影响 roadmap：按托管字数或处理字数收费的公司，几乎没有理由让你的工具链内的翻译变得免费。Intlayer 不按字数收费。`intlayer fill` 使用你自己的 key 调用模型，而 [自托管 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md) 没有席位、字数或项目数量的限制。
+
+- [自托管 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 
 **是否具备 AI Agent 就绪能力？**
 
@@ -585,9 +621,21 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 <FAQ>
 
-<Question title="react-i18next 在 2026 年依然是稳妥的默认选项吗？">
+<Question title="react-i18next 在 2027 年依然是稳妥的默认选项吗？">
 
 对于大多数团队而言依然如此。它拥有最庞大的生态系统和最丰富的在线解决方案。它的成本真实存在但可预期：最大的运行时开销、自定义的复数格式，以及需要团队自行配置和维护的类型安全与作用域隔离。
+
+</Question>
+
+<Question title="哪个 React i18n 库的 bundle 最小？">
+
+在 2026 年 12 月的 TanStack Start 基准测试中，每页增加 JavaScript 最少的是 Lingui（相比不含 i18n 的应用 +4.5 KB），其次是 Intlayer（+10.5 KB）、`use-intl`（+13.2 KB）和 Paraglide（+13.6 KB）。增加最多的是 `react-i18next`（+19.7 KB）。这些都是最佳情况下的数字：不使用 namespace 时，大多数库还会打包其他所有页面的内容。
+
+</Question>
+
+<Question title="使用最广泛的 React i18n 库是哪个？">
+
+按 npm 下载量计算，`react-i18next` 遥遥领先。下载量反映的是多年前的选择以及 AI 助手默认推荐的方案，因此很难说明它是否适合一个新项目。
 
 </Question>
 
@@ -617,6 +665,8 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 
 ## 延伸阅读
 
+<iframe title="Vite 和 React 的最佳 i18n 解决方案？探索 Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [i18n 库基准测试：bundle 大小、泄漏与语言切换耗时](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)
 - [TanStack Start 评测报告](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)
 - [react-i18next vs react-intl vs Intlayer 全方位特性对比](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -626,6 +676,8 @@ export const CartSummary: FC<{ count: number }> = ({ count }) => {
 - [按组件管理 vs 集中式 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)
 - [构建时 bundle 优化机制](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 - [在 Vite + React 应用中配置 i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
+- [Paraglide 被 GT 收购：应该迁移吗？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/migrate_from_paraglide_to_intlayer.md)
+- [面向 JavaScript 应用的开源 Crowdin 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/crowdin.md)
 
 对应指南：
 

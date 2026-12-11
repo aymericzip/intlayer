@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-11
 priority: 5
 title: Documentação do pacote react-native-intlayer
 description: Suporte a React Native para o Intlayer, fornecendo providers, hooks, polyfills e configuração Metro.
@@ -52,15 +52,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Estes são reexportados de `react-intlayer`, portanto você pode importá-los diretamente de `react-native-intlayer`:
 
-| Exportação                                                                                                        | Descrição                                                |
-| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Acessa conteúdo localizado para uma chave de dicionário. |
-| `useLocale`                                                                                                       | Lê e altera o locale atual.                              |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Carrega conteúdo de dicionário de diversas formas.       |
-| `useI18n`                                                                                                         | Hook compatível com i18next.                             |
-| `t`                                                                                                               | Auxiliar de tradução inline.                             |
-| `getIntlayer`, `getDictionary`                                                                                    | Getters imperativos de conteúdo.                         |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Auxiliares de persistência de locale.                    |
+| Exportação                                                                      | Descrição                                                                 |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Acessa conteúdo localizado para uma chave de dicionário.                  |
+| `useLocale`                                                                     | Lê e altera o locale atual.                                               |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Carrega conteúdo de dicionário de diversas formas.                        |
+| `useI18n`                                                                       | Hook compatível com i18next.                                              |
+| `useIntl`                                                                       | Objeto `Intl` vinculado ao locale, para formatar números, datas e listas. |
+| `t`                                                                             | Auxiliar de tradução inline.                                              |
+| `getIntlayer`, `getDictionary`                                                  | Getters imperativos de conteúdo.                                          |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Auxiliares de persistência de locale.                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +77,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> O polyfill é aplicado automaticamente quando você importa `IntlayerProvider`. Chame `intlayerPolyfill` manualmente apenas se precisar dos polyfills antes que o provider seja montado.
+> O polyfill é aplicado automaticamente quando você importa `react-native-intlayer`.
 
 ### Formatadores
 

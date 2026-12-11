@@ -1,29 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "How to pick the right Vue i18n library in 2026"
-description: "A decision guide for Vue and Nuxt i18n: the questions to answer before comparing vue-i18n, @nuxtjs/i18n, fluent-vue, Paraglide and Intlayer."
+title: "Best Vue i18n and Nuxt i18n Library in 2027"
+description: "vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide and Intlayer compared for Vue 3 and Nuxt: bundle size, key types and SSR, with benchmark data."
 keywords:
+  - best i18n library for vue
   - vue i18n
+  - nuxt i18n
+  - vue 3 i18n
   - vue internationalisation
   - vue-i18n
-  - nuxt i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - i18n library comparison
+  - vue i18n library comparison
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# How to pick the right Vue i18n library
+# Best Vue i18n and Nuxt i18n library: how to choose in 2027
 
-"Vue i18n" is both a generic term and the name of the library nearly everyone installs. That is convenient and misleading at the same time: `vue-i18n` is a fine default, but it is not the only option, and the questions that should drive the choice (SSR or not, how many pages, who writes the translations) are rarely asked before `npm install`.
+"Vue i18n" is both a generic term and the name of the library nearly everyone installs. `vue-i18n` is a fine default, but it is not the only option, and the questions that should drive the choice (SSR or not, how many pages, who writes the translations) are rarely asked before `npm install`.
 
-This guide asks them first, then maps the answers to the libraries that fit, for plain Vite + Vue and for Nuxt.
+This guide covers Vite + Vue 3 and Nuxt. The numbers come from the [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/vue.md) run on 5 December 2026: the same 10-page Vite + Vue app built with each library.
+
+- [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/vue.md)
+
+## Short answer
+
+These defaults cover most Vue and Nuxt projects.
+
+- **Vite + Vue 3 app with a few locales**: `vue-i18n` in Composition API mode, with `@intlify/unplugin-vue-i18n` for the runtime-only build. It has the largest ecosystem, and lazy-loading each locale with `import()` is enough at this size.
+- **Nuxt app that needs localised routes, `hreflang` and SEO tags**: `@nuxtjs/i18n`. It wraps `vue-i18n` and handles routing, language detection and head tags without code.
+- **Your translations arrive as ICU from a TMS or an agency**: Tolgee reads ICU natively. `vue-i18n` uses its own plural syntax and needs a custom message compiler for ICU.
+- **You want typed keys without maintaining a schema**: Paraglide or Intlayer. Both generate the types from the content.
+- **Your content goes beyond UI labels (markdown, links inside sentences) or is translated by AI**: Intlayer. Its content nodes accept markdown and HTML, and `intlayer fill` translates missing locales with your own API key.
 
 ## Table of Contents
 
@@ -31,7 +47,7 @@ This guide asks them first, then maps the answers to the libraries that fit, for
 
 ## Six questions to answer before comparing libraries
 
-1. **Vite SPA or Nuxt?** In an SPA the catalogue cost is a JS bundle problem. In Nuxt it is also an HTML payload problem, because the messages are serialised into the SSR state and hydrated. Most "vue-i18n is slow" reports come from Nuxt apps for this reason.
+1. **Vite + Vue 3 SPA or Nuxt?** In an SPA the catalogue cost is a JS bundle problem. In Nuxt it is also an HTML payload problem, because the messages are serialised into the SSR state and hydrated. Most "vue-i18n is slow" reports come from Nuxt apps for this reason.
 2. **Who writes the translations?** Developers, a TMS, an agency delivering ICU strings, or an AI pipeline. `vue-i18n` uses its own pipe-separated plural syntax, not ICU. That matters if strings come from outside.
 3. **How many locales and pages?** Two locales and five pages can ship everything. Ten locales and forty routes cannot, and the loading strategy becomes the main cost.
 4. **Do you need types on keys?** `t("cart.totl")` compiles in `vue-i18n` unless you pass a message schema generic, and that schema fights with lazily loaded catalogues.
@@ -59,7 +75,7 @@ Mozilla Fluent `.ftl` files brought a friendlier message syntax with grammar-awa
 </Accordion>
 <Accordion header="Compiler and colocated content (2024 to 2026): Paraglide, Intlayer">
 
-Paraglide generates one function per message and lets the bundler tree-shake the rest. Intlayer declares content per component in `.content.ts` files, generates types, and ships only what a route renders.
+Paraglide generates one function per message and lets the bundler tree-shake the rest. Intlayer declares content per component in `.content.ts` files and generates types from it.
 
 </Accordion>
 </AccordionGroup>
@@ -88,24 +104,34 @@ The [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/e
 
 ## The candidates
 
-Library sizes are from the [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/vue.md): plugin plus composable in an empty component, after bundling, tree-shaking and minification, on a 10-page, 10-locale app. Content is measured separately.
-
-- [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/vue.md)
-
 ![Vue i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Library        | Content model                                               | Type safety                       | Message format                      | Per-route splitting | Library size                                      |
-| :------------- | :---------------------------------------------------------- | :-------------------------------- | :---------------------------------- | :------------------ | :------------------------------------------------ |
-| `vue-i18n`     | Central catalogues per locale, optional SFC `<i18n>` blocks | 2/5 - Opt-in via a schema generic | Own (pipe plurals)                  | No                  | ~24.3 kB                                          |
-| `@nuxtjs/i18n` | Same as `vue-i18n`, plus routing and SEO tags               | 2/5 - Same                        | Same                                | No, per locale only | ~24.3 kB                                          |
-| `fluent-vue`   | `.ftl` files (Mozilla Fluent)                               | 1/5 - None                        | Fluent                              | No                  | ~29.7 kB                                          |
-| Paraglide      | inlang project, generated functions                         | 3.5/5 - Generated                 | Own                                 | Via tree-shaking    | Near zero (due to generated code in the codebase) |
-| Intlayer       | One `.content.ts` per component                             | 5/5 - Generated, on by default    | Intlayer (+ ICU, i18next, vue-i18n) | Yes, per component  | ~3.9 kB                                           |
+| Library        | Content model                                               | Key types                | Message format                          | Library size (gzip)        |
+| :------------- | :---------------------------------------------------------- | :----------------------- | :-------------------------------------- | :------------------------- |
+| Paraglide      | Generated message functions                                 | Generated                | Own                                     | 59.2 KB                    |
+| `fluent-vue`   | `.ftl` files (Mozilla Fluent)                               | No                       | Fluent                                  | 29.5 KB                    |
+| `vue-i18n`     | Central catalogues per locale, optional SFC `<i18n>` blocks | Opt-in (schema generic)  | Own (pipe plurals)                      | 27.3 KB                    |
+| `@nuxtjs/i18n` | Same as `vue-i18n`, plus routing and SEO tags               | Same as `vue-i18n`       | Same as `vue-i18n`                      | `vue-i18n` plus the module |
+| `@tolgee/vue`  | Central, in-context editing                                 | No                       | ICU                                     | 13.7 KB                    |
+| `vue-intlayer` | `.content.ts` per component                                 | Generated, on by default | Intlayer (+ ICU, vue-i18n via `format`) | 5.3 KB                     |
 
-> Numbers are a snapshot at the benchmark's versions. Run it on your own app before deciding on size alone.
-> Type safety: 5/5 means keys, parameters and every locale are checked without manual setup, including url formater and helpers.
+Library size is the plugin plus the composable in an empty component, after bundling and minification. Read Paraglide's figure with care: its code is generated into your repo, so the line between library and content is not the same as for the others.
 
-Paraglide's near-zero library size is by construction: the runtime is generated into your repository, which means a regeneration step before every push and merge conflicts on generated files. Intlayer needs `vite-intlayer` (or the Nuxt module), so it cannot run without a build step.
+Versions: `vue-i18n` 11.4.25, `fluent-vue` 3.8.3, `@tolgee/vue` 7.4.0, Paraglide 3.5.0, `vue-intlayer` 9.10.0. `@nuxtjs/i18n` is not in the benchmark.
+
+### What a page actually ships
+
+Library size says little on its own. What users download is the library plus the content of the page. In the same run, the app without i18n loads 43.4 KB of JavaScript per page (gzip).
+
+- **`vue-i18n`**: 65.3 KB per page with namespaces per route and dynamic loading, and 0% content from other pages or other locales. Without namespaces, 90% of the translated content in a page's bundle belongs to other pages.
+- **`@tolgee/vue`**: 60.8 KB with dynamic loading. Other locales drop to 0%, other pages stay at 90%.
+- **`fluent-vue`**: 174.0 KB with its default setup, every locale and every page in each bundle, the heaviest page in the run.
+- **Intlayer**: its dynamic build measured the same as its static one, 141.4 KB with every page and locale bundled, in all four releases tested since September. The benchmark has not confirmed per-route splitting on Vue yet, so measure it on your own app.
+- **Paraglide**: incomplete run, no page-level figure.
+
+Several Vue apps only ran partially, which the [raw results](https://github.com/intlayer-org/benchmark-i18n/tree/main) flag per metric.
+
+- [raw results](https://github.com/intlayer-org/benchmark-i18n/tree/main)
 
 ## Commit activity
 
@@ -117,33 +143,24 @@ Commits show how much work goes into each project. Monorepos count every package
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that chose it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
-
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice. AI assistants add to it: they suggest `vue-i18n` by default because it fills the code they were trained on.
 
 ## Match your answers to a library
 
 <AccordionGroup>
 <Accordion header="Vite SPA, small team, few locales">
 
-`vue-i18n` in Composition mode (`legacy: false`), with `@intlify/unplugin-vue-i18n` so you ship the runtime-only build. Lazy-load locales with `import()`. That covers most small apps and the community answers are everywhere. SFC `<i18n>` blocks colocate messages with the component, which helps, but the extraction and TMS tooling around them is thinner than around JSON catalogues, so decide early which one the team uses.
-
-</Accordion>
-<Accordion header="Nuxt with locale routing, sitemap and hreflang">
-
-`@nuxtjs/i18n` gives you the routing strategy, the `hreflang` tags and the locale detection with no code, and that alone justifies it for content sites with a handful of pages. Its limit is the per-locale catalogue: past ten or so pages the SSR payload carries every route's copy. If that is your case, either hand-wire `vue-i18n` with per-route messages, or move to scoped content. The [Nuxt i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_nuxt.md) walks through the routing strategy choice first.
-
-- [Nuxt i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_nuxt.md)
+`vue-i18n` in Composition mode (`legacy: false`), with `@intlify/unplugin-vue-i18n` for the runtime-only build and locales lazy-loaded with `import()`. SFC `<i18n>` blocks colocate messages with the component, but the extraction and TMS tooling around them is thinner than around JSON catalogues, so decide early which one the team uses.
 
 </Accordion>
 <Accordion header="Translations come from a TMS or an agency delivering ICU">
 
-`vue-i18n`'s plural syntax (`"no item | one item | {count} items"`) is not ICU and is not portable. Translators need to be told about it, and a TMS export will not produce it. Either agree on the format before the first catalogue exists, or pick a library whose format matches your vendor. Intlayer's ICU support is partial, so if you receive ICU strings today, treat that as a blocker too.
+`vue-i18n`'s plural syntax (`"no item | one item | {count} items"`) is not ICU and is not portable. A TMS export will not produce it, and translators need to be told about it. `vue-i18n` can read ICU through a custom message compiler, Tolgee reads it natively, and Intlayer reads ICU or `vue-i18n` strings through its `format` option. Agree on the format before the first catalogue exists.
 
 </Accordion>
 <Accordion header="Large app, many routes, bundle or SSR payload budget">
 
-Prefer scoped content compiled at build time. Paraglide gets there through tree-shaking, which works as advertised on Vite. Intlayer gets there through per-component declarations and ships only what the route renders. With `vue-i18n`, you can split messages by route by hand, but nothing enforces it and a shared component importing a global namespace quietly undoes it.
+Plan scoped content and dynamic loading from day one. `vue-i18n` reached 0% leakage in the benchmark, but only with namespaces per route that you set up by hand, and nothing enforces them: a shared component importing a global namespace quietly undoes the split. Intlayer declares content per component so that a route imports only the dictionaries it uses, though the Vue benchmark has not confirmed it yet. Paraglide relies on tree-shaking of generated functions and has no per-locale loading.
 
 </Accordion>
 <Accordion header="Type safety is non-negotiable">
@@ -165,13 +182,29 @@ Then the centralised JSON has no consumer left to justify it. Colocated content 
 </Accordion>
 </AccordionGroup>
 
+## Nuxt i18n: what @nuxtjs/i18n adds
+
+`@nuxtjs/i18n` is `vue-i18n` plus what a Nuxt site needs around it:
+
+- Localised routes: a routing strategy (`prefix`, `prefix_except_default`, `prefix_and_default` or `no_prefix`) and helpers such as `useLocalePath`, `useSwitchLocalePath` and `<NuxtLinkLocale>`.
+- Language detection from the browser, stored in a cookie.
+- SEO tags: `useLocaleHead` outputs `hreflang` links, `og:locale` and `<html lang>`.
+- Locale files loaded per locale instead of all at startup.
+
+That alone justifies the module for a content site with a handful of pages. It shares the limit of `vue-i18n`: a catalogue covers a whole locale, so past ten or so pages the SSR payload carries every route's copy. Splitting it means hand-wiring per-route messages, or moving to scoped content.
+
+To keep the `@nuxtjs/i18n` API while Intlayer serves the content, the [`@intlayer/nuxt-i18n` compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/nuxtjs-i18n.md) mirrors its routing composables. The [Nuxt guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_nuxt.md) covers a fresh setup.
+
+- [`@intlayer/nuxt-i18n` compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/nuxtjs-i18n.md)
+- [Nuxt guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_nuxt.md)
+
 ## Where each library falls short
 
-- **`vue-i18n`**: heaviest of the set, own plural format, types are opt-in and fragile with lazy loading, no per-route scoping, dead keys accumulate silently. Leaving `legacy: true` in a Vue 3 app keeps the Vue 2 compatibility layer and loses `useI18n()` typing.
-- **`@nuxtjs/i18n`**: inherits everything above, and the SSR payload carries every page's strings once past a dozen routes.
-- **`fluent-vue`**: nice message syntax, no key types, and the Vite plugin loads all content in all languages into every page. Heaviest in the benchmark.
-- **Paraglide**: generated files committed to the repo, regeneration before every push, and the locale is read from cookie or storage on each message call rather than from a reactive store, which costs work on locale change.
-- **Intlayer**: mandatory build plugin, smaller ecosystem, partial ICU support, and content spread across the codebase by design, so exporting one JSON for a translator needs tooling.
+- **`vue-i18n`**: heavy runtime, own plural format, types are opt-in and fragile with lazy loading, no per-route scoping by default, dead keys accumulate silently. Leaving `legacy: true` in a Vue 3 app keeps the Vue 2 compatibility layer and loses `useI18n()` typing.
+- **`fluent-vue`**: nice message syntax, no key types, and the default Vite setup bundles every language into every page.
+- **`@tolgee/vue`**: no key types, and in-context editing is the main reason to pick it.
+- **Paraglide**: generated files committed to the repo, regeneration before every push, and the locale is resolved on every message call rather than read from a reactive store. The project joined General Translation in November 2026.
+- **Intlayer**: mandatory build plugin, smaller ecosystem, native syntax is not ICU (ICU goes through the `format` option or the compat adapters), per-route splitting not yet confirmed by the Vue benchmark, and content spread across the codebase by design, so exporting one JSON for a translator needs tooling.
 
 ## What each option looks like in code
 
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-Pipe-separated plurals are vue-i18n's own format, not ICU. `t` accepts any string unless you pass a message schema generic to `createI18n`.
+Pipe-separated plurals are vue-i18n's own format, not ICU, and `{count}` is a named interpolation. Templates can also call the global `$t`. `t` accepts any string unless you pass a message schema generic to `createI18n`.
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -357,7 +390,7 @@ const cartSummaryContent = {
   key: "cart-summary",
   content: {
     title: t({
-      "en-GB": "Your cart",
+      "en-GB": "Your basket",
       en: "Your cart",
       fr: "Votre panier",
       es: "Tu carrito",
@@ -409,15 +442,19 @@ A feature table tells you what a library does today. These points tell you what 
 
 Commits, issue response time, and whether the last minor release was this year. A sound design with no maintainer is a migration in waiting.
 
-**Do not pick by npm downloads.**
-
-The most installed library is the one that shipped first, not the one that fits a 2026 Vue codebase. Downloads measure history, not fit.
-
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Ask who pays the maintainer, and what they sell.**
 
-`vue-i18n` is backed by Crowdin, like `next-intl` and `svelte-i18n`. `i18next` is backed by Locize. Tolgee, Paraglide (inlang) and Intlayer each run their own platform. A vendor whose revenue is hosted translation has little reason to make translation free inside your toolchain. Intlayer is the only one of the set that ships AI translation through the CLI with your own API key, and a CMS you can self-host.
+Several Vue i18n libraries are tied to a company that sells translation management:
+
+- `vue-i18n`: Crowdin is a GitHub sponsor of its maintainer.
+- `@tolgee/vue`: the library is the entry point to Tolgee's own platform.
+- Paraglide: joined General Translation on 16 November 2026, and its README now recommends GT to translate message files.
+
+Maintainers need funding, and sponsorship is how most open source survives. It still shapes the roadmap: a company that bills per hosted or processed word has little reason to make translation free inside your toolchain. Intlayer does not charge per word. `intlayer fill` calls the model with your own key, and the [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md) has no seat, word or project limit.
+
+- [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md)
 
 **Is it AI-agent ready?**
 
@@ -426,17 +463,13 @@ Agents still struggle with i18n: they forget locales, invent keys, and mix messa
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/agent_skills.md)
 - [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)
 
-**Type safety out of the box.**
-
-Not "can be typed with extra wiring" but "a wrong key fails `tsc` on a fresh install". Check what happens with a key that does not exist, and with a locale that is missing one translation.
-
 **Detection of unused content.**
 
 Catalogues only grow. Intlayer's build purges unused fields and logs them (`build.purge`). Paraglide gets there by architecture, since an uncalled message function is tree-shaken. Everything else leaves the sweep to you.
 
 **Developer experience.**
 
-Setup time to first translated string, an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md) or [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md) that shows the translation on hover and jumps to the declaration, a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md) for fill, test and push, a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) or extractor that pulls hard-coded strings out of your components so you do not manage every string key by key, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)) without a pull request.
+Look for an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md) or [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md) that shows translations on hover, a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md) to fill and test content, a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) that extracts hard-coded strings, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)) without a pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)
 - [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
@@ -449,9 +482,15 @@ Setup time to first translated string, an [LSP](https://github.com/aymericzip/in
 
 <FAQ>
 
-<Question title="Is vue-i18n still the right default in 2026?">
+<Question title="Is vue-i18n still the right default in 2027?">
 
 For most Vue apps, yes. The ecosystem is the largest, the documentation is thorough, and the costs are predictable: a heavy runtime, a custom plural format, and per-route scoping that you have to build and defend yourself.
+
+</Question>
+
+<Question title="Which vue-i18n version works with Vue 3?">
+
+Version 9 and later target Vue 3, version 8 is for Vue 2. On Vue 3, use the Composition API (`legacy: false`) and `useI18n()` in `<script setup>`.
 
 </Question>
 
@@ -483,7 +522,6 @@ Indirectly. Crawlers care about routing, `hreflang`, `<html lang>` and whether t
 
 - [Vue i18n benchmark: bundle size, leakage and locale-switch timings](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/vue.md)
 - [vue-i18n vs Intlayer, feature by feature](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/vue-i18n_vs_intlayer.md)
-- [vue-i18n vs Intlayer benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/vue-i18n_vs_intlayer.md)
 - [Is vue-i18n outdated?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/is_vue-i18n_outdated.md)
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
 - [Compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/compiler_vs_declarative_i18n.md)

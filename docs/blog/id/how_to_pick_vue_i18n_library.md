@@ -1,115 +1,141 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "Cara Memilih Library Vue i18n yang Tepat di Tahun 2026"
-description: "Panduan memilih i18n untuk Vue dan Nuxt: pertanyaan sebelum membandingkan vue-i18n, @nuxtjs/i18n, fluent-vue, Paraglide, dan Intlayer."
+title: "Library Vue i18n dan Nuxt i18n Terbaik di 2027"
+description: "vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide dan Intlayer dibandingkan untuk Vue 3 dan Nuxt: ukuran bundle, tipe key, dan SSR, dengan data benchmark."
 keywords:
+  - library i18n vue terbaik
   - vue i18n
-  - vue internationalization
-  - vue-i18n
   - nuxt i18n
+  - vue 3 i18n
+  - internasionalisasi vue
+  - vue-i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - perbandingan library i18n
+  - perbandingan library i18n vue
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# Cara Memilih Library Vue i18n yang Tepat
+# Library Vue i18n dan Nuxt i18n terbaik: cara memilih di 2027
 
-"Vue i18n" adalah istilah umum sekaligus nama library yang dipasang oleh hampir semua orang. Hal ini praktis sekaligus menyesatkan pada saat yang sama: `vue-i18n` adalah opsi default yang bagus, tetapi bukan satu-satunya pilihan, dan pertanyaan yang seharusnya mendasari keputusan tersebut (SSR atau tidak, berapa banyak halaman, siapa yang menulis terjemahan) jarang diajukan sebelum menjalankan `npm install`.
+"Vue i18n" adalah istilah umum sekaligus nama library yang di-install hampir semua orang. `vue-i18n` adalah pilihan default yang baik, tetapi bukan satu-satunya opsi, dan pertanyaan yang seharusnya menentukan pilihan (SSR atau tidak, berapa banyak halaman, siapa yang menulis terjemahan) jarang ditanyakan sebelum `npm install`.
 
-Panduan ini membahas pertanyaan-pertanyaan tersebut terlebih dahulu, lalu memetakan jawabannya ke library yang sesuai, baik untuk Vite + Vue murni maupun untuk Nuxt.
+Panduan ini membahas Vite + Vue 3 dan Nuxt. Angka-angkanya berasal dari [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md) yang dijalankan pada 5 Desember 2026: aplikasi Vite + Vue 10 halaman yang sama, dibangun dengan setiap library.
+
+- [Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
+
+## Jawaban singkat
+
+Pilihan default ini mencakup sebagian besar proyek Vue dan Nuxt.
+
+- **Aplikasi Vite + Vue 3 dengan beberapa locale**: `vue-i18n` dalam mode Composition API, dengan `@intlify/unplugin-vue-i18n` untuk build runtime-only. Ekosistemnya paling besar, dan lazy loading setiap locale dengan `import()` sudah cukup di skala ini.
+- **Aplikasi Nuxt yang membutuhkan route terlokalisasi, `hreflang`, dan tag SEO**: `@nuxtjs/i18n`. Module ini membungkus `vue-i18n` dan menangani routing, deteksi bahasa, dan tag head tanpa kode.
+- **Terjemahan Anda datang sebagai ICU dari TMS atau agensi**: Tolgee membaca ICU secara native. `vue-i18n` memakai sintaks plural sendiri dan membutuhkan message compiler kustom untuk ICU.
+- **Anda ingin key bertipe tanpa memelihara schema**: Paraglide atau Intlayer. Keduanya men-generate tipe dari konten.
+- **Konten Anda lebih dari sekadar label UI (markdown, link di dalam kalimat) atau diterjemahkan oleh AI**: Intlayer. Content node-nya menerima markdown dan HTML, dan `intlayer fill` menerjemahkan locale yang hilang dengan API key Anda sendiri.
 
 ## Daftar Isi
 
 <TOC/>
 
-## Enam pertanyaan yang perlu dijawab sebelum membandingkan library
+## Enam pertanyaan yang harus dijawab sebelum membandingkan library
 
-1. **Vite SPA atau Nuxt?** Pada SPA, biaya katalog adalah masalah JS bundle. Pada Nuxt, ini juga merupakan masalah payload HTML, karena pesan diserialisasi ke dalam state SSR dan dihidrasi. Sebagian besar laporan "vue-i18n lambat" berasal dari aplikasi Nuxt karena alasan ini.
-2. **Siapa yang menulis terjemahan?** Developer, TMS, agensi yang menyediakan format ICU string, atau pipeline AI. `vue-i18n` menggunakan sintaks plural sendiri yang dipisahkan oleh karakter pipa (pipe), bukan ICU. Hal ini penting jika string berasal dari pihak eksternal.
-3. **Berapa banyak locale dan halaman?** Dua locale dan lima halaman dapat memuat semuanya sekaligus. Sepuluh locale dan empat puluh route tidak bisa, dan strategi pemuatan (loading strategy) menjadi biaya utama.
-4. **Apakah Anda memerlukan type safety pada keys?** `t("cart.totl")` akan tetap ter-compile di `vue-i18n` kecuali Anda menyertakan generic message schema, dan skema tersebut sering bermasalah dengan katalog yang dimuat secara lazy (lazily loaded).
-5. **Apa saja isi kontennya?** Hanya label UI, atau markdown, tautan di tengah kalimat, dan blok per-locale. Konten kaya (rich content) adalah bagian di mana `t()` yang mengembalikan string terasa canggung.
-6. **Apakah CSP menjadi batasan?** Build default `vue-i18n` meng-compile pesan di browser menggunakan `new Function`. Build runtime-only membutuhkan `@intlify/unplugin-vue-i18n` untuk melakukan precompile pada saat build time.
+1. **SPA Vite + Vue 3 atau Nuxt?** Di SPA, biaya katalog adalah masalah bundle JS. Di Nuxt, ini juga masalah payload HTML, karena pesan diserialisasi ke dalam state SSR lalu di-hydrate. Sebagian besar laporan "vue-i18n lambat" berasal dari aplikasi Nuxt karena alasan ini.
+2. **Siapa yang menulis terjemahan?** Developer, TMS, agensi yang mengirim string ICU, atau pipeline AI. `vue-i18n` memakai sintaks plural sendiri yang dipisahkan dengan pipe, bukan ICU. Ini penting jika string datang dari luar.
+3. **Berapa banyak locale dan halaman?** Dua locale dan lima halaman bisa mengirim semuanya. Sepuluh locale dan empat puluh route tidak bisa, dan strategi pemuatan menjadi biaya utama.
+4. **Apakah Anda membutuhkan tipe pada key?** `t("cart.totl")` tetap lolos kompilasi di `vue-i18n` kecuali Anda memberikan generic message schema, dan schema itu bertabrakan dengan katalog yang di-lazy load.
+5. **Apa isi kontennya?** Hanya label UI, atau markdown, link di dalam kalimat, dan blok per locale. Konten kaya adalah titik di mana `t()` yang mengembalikan string menjadi canggung.
+6. **Apakah CSP menjadi batasan?** Build default `vue-i18n` mengompilasi pesan di browser dengan `new Function`. Build runtime-only membutuhkan `@intlify/unplugin-vue-i18n` untuk melakukan precompile saat build.
 
-Catat jawabannya. Semua pembahasan di bawah ini akan merujuk kembali ke poin-poin tersebut.
+Tuliskan jawabannya. Semua yang dibahas di bawah merujuk kembali ke jawaban tersebut.
 
-## Lanskap dalam satu gambaran
+## Lanskapnya dalam satu gambar
 
-Ekosistem Vue memiliki lebih sedikit library i18n dibandingkan React, dan mereka berasal dari gelombang arsitektur yang berbeda.
+Ekosistem Vue memiliki lebih sedikit library i18n dibandingkan React, dan library-library itu berasal dari gelombang arsitektur yang berbeda.
 
 ![Sejarah library i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
-<Accordion header="Runtime dictionaries (2015 hingga 2019): vue-i18n, @nuxt/i18n">
+<Accordion header="Dictionary runtime (2015 hingga 2019): vue-i18n, @nuxt/i18n">
 
-`vue-i18n` muncul pada tahun 2015 dan telah menjadi standar default sejak saat itu. `@nuxt/i18n` membungkusnya dengan locale routing, tag SEO, dan lazy loading per locale. Pesan di-compile menjadi render function, pada saat build time jika Anda menambahkan unplugin, atau langsung di browser jika tidak.
+`vue-i18n` muncul pada 2015 dan sejak itu menjadi pilihan default. `@nuxt/i18n` membungkusnya dengan routing locale, tag SEO, dan lazy loading per locale. Pesan dikompilasi menjadi render function, saat build jika Anda menambahkan unplugin, atau di browser jika tidak.
 
 </Accordion>
 <Accordion header="Format alternatif (2020): fluent-vue">
 
-File Mozilla Fluent `.ftl` menghadirkan sintaks pesan yang lebih ramah dengan varian yang memahami tata bahasa (grammar-aware). Tidak ada type safety untuk keys, dan plugin Vite memuat setiap locale ke dalam setiap halaman.
+File `.ftl` Mozilla Fluent membawa sintaks pesan yang lebih ramah dengan varian yang memahami tata bahasa. Tanpa tipe key, dan plugin Vite-nya memuat setiap locale ke setiap halaman.
 
 </Accordion>
-<Accordion header="Compiler dan colocated content (2024 hingga 2026): Paraglide, Intlayer">
+<Accordion header="Compiler dan konten yang dikolokasi (2024 hingga 2026): Paraglide, Intlayer">
 
-Paraglide menghasilkan satu fungsi per pesan dan membiarkan bundler melakukan tree-shake pada sisanya. Intlayer mendeklarasikan konten per komponen dalam file `.content.ts`, menghasilkan types, dan hanya mengirimkan apa yang di-render oleh route tertentu.
+Paraglide men-generate satu fungsi per pesan dan membiarkan bundler melakukan tree-shaking pada sisanya. Intlayer mendeklarasikan konten per komponen di file `.content.ts` dan men-generate tipe darinya.
 
 </Accordion>
 </AccordionGroup>
 
-Artikel [sejarah JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md) membahas setiap gelombang arsitektur ini secara mendalam.
+[Sejarah i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md) membahas setiap gelombang secara detail.
 
-- [sejarah JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+- [Sejarah i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
 
-## Keputusan yang paling penting: di mana konten berada dan kapan dimuat
+## Keputusan paling penting: di mana konten disimpan dan kapan dimuat
 
-Dua pilihan struktural menjelaskan sebagian besar perbedaan ukuran bundle antar konfigurasi:
+Dua pilihan struktural menjelaskan sebagian besar perbedaan bundle antar setup:
 
-- **Centralized atau scoped content.** Satu file `locales/en.json` untuk seluruh aplikasi, atau satu deklarasi per komponen.
-- **Static atau dynamic import.** Memuat semuanya saat startup, atau hanya memuat locale yang aktif (dan idealnya route yang aktif) sesuai permintaan (on demand).
+- **Konten terpusat atau terlingkup.** Satu `locales/en.json` untuk seluruh aplikasi, atau satu deklarasi per komponen.
+- **Import statis atau dinamis.** Semuanya saat startup, atau locale aktif (dan idealnya route aktif) diambil sesuai kebutuhan.
 
-Grafik berikut memperkirakan payload untuk aplikasi teoritis dengan 1 hingga 10 halaman, diterjemahkan ke dalam 1 hingga 10 locale, dengan sekitar 30 KB teks per halaman.
+Grafik ini memperkirakan payload untuk aplikasi teoretis dengan 1 hingga 10 halaman, diterjemahkan ke 1 hingga 10 locale, dengan sekitar 30 KB teks per halaman.
 
-![Kebocoran konten teoritis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`vue-i18n` mendukung sumbu dinamis: `setLocaleMessage` setelah `import()` berarti Anda berhenti mengirim sembilan locale yang tidak dibaca siapa pun. Namun, yang tidak diberikannya adalah pemisahan berdasarkan halaman. Katalog locale adalah satu objek tunggal, dan memuatnya berarti memuat seluruh teks setiap halaman. Dalam SPA, tidak ada yang menyadarinya. Di Nuxt, dengan `@nuxtjs/i18n` dan lebih dari sepuluh halaman, setiap route membawa string dari setiap route lainnya, dua kali lipat: di dalam chunk JS dan di dalam SSR payload.
+`vue-i18n` mendukung sumbu dinamis: `setLocaleMessage` setelah `import()` berarti Anda berhenti mengirim sembilan locale yang tidak dibaca siapa pun. Yang tidak diberikannya adalah sumbu halaman. Katalog sebuah locale adalah satu objek, dan memuatnya berarti memuat teks semua halaman. Di SPA tidak ada yang menyadarinya. Di Nuxt, dengan `@nuxtjs/i18n` dan lebih dari sepuluh halaman, setiap route membawa string dari semua route lain, dua kali: di chunk JS dan di payload SSR.
 
-[Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md) mengukur hal ini sebagai "kebocoran dari route lain" dan "kebocoran dari locale lain". Jika jawaban Anda untuk pertanyaan 3 adalah "banyak halaman", bagian ini lebih penting daripada preferensi API mana pun. Artikel [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md) membahas sisi pemeliharaan dari trade-off yang sama.
+[Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md) mengukur ini sebagai "kebocoran dari route lain" dan "kebocoran dari locale lain". Jika jawaban Anda untuk pertanyaan 3 adalah "banyak halaman", bagian ini lebih penting daripada preferensi API apa pun. Artikel [i18n per komponen vs terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md) membahas sisi pemeliharaan dari kompromi yang sama.
 
 - [Benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
-- [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)
+- [i18n per komponen vs terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)
 
-## Kandidat library
+## Para kandidat
 
-Ukuran library diambil dari [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md): plugin ditambah composable dalam komponen kosong, setelah proses bundling, tree-shaking, dan minifikasi, pada aplikasi 10 halaman dan 10 locale. Konten diukur secara terpisah.
+![Ekosistem library i18n Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-- [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
+| Library        | Model konten                                            | Tipe key                          | Format pesan                              | Ukuran library (gzip)          |
+| :------------- | :------------------------------------------------------ | :-------------------------------- | :---------------------------------------- | :----------------------------- |
+| Paraglide      | Fungsi pesan yang di-generate                           | Di-generate                       | Milik sendiri                             | 59.2 KB                        |
+| `fluent-vue`   | File `.ftl` (Mozilla Fluent)                            | Tidak                             | Fluent                                    | 29.5 KB                        |
+| `vue-i18n`     | Katalog terpusat per locale, blok SFC `<i18n>` opsional | Opsional (generic schema)         | Milik sendiri (plural dengan pipe)        | 27.3 KB                        |
+| `@nuxtjs/i18n` | Sama dengan `vue-i18n`, ditambah routing dan tag SEO    | Sama dengan `vue-i18n`            | Sama dengan `vue-i18n`                    | `vue-i18n` ditambah module-nya |
+| `@tolgee/vue`  | Terpusat, pengeditan in-context                         | Tidak                             | ICU                                       | 13.7 KB                        |
+| `vue-intlayer` | `.content.ts` per komponen                              | Di-generate, aktif secara default | Intlayer (+ ICU, vue-i18n lewat `format`) | 5.3 KB                         |
 
-![Ekosistem library Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+Ukuran library adalah plugin ditambah composable di komponen kosong, setelah bundling dan minifikasi. Baca angka Paraglide dengan hati-hati: kodenya di-generate ke repo Anda, sehingga batas antara library dan konten tidak sama dengan library lain.
 
-| Library        | Model konten                                              | Keamanan tipe                          | Format pesan                        | Splitting per-route     | Ukuran library                                              |
-| :------------- | :-------------------------------------------------------- | :------------------------------------- | :---------------------------------- | :---------------------- | :---------------------------------------------------------- |
-| `vue-i18n`     | Katalog terpusat per locale, opsional SFC `<i18n>` blocks | 2/5 - Opt-in via schema generic        | Khusus (pipe plurals)               | Tidak                   | ~24.3 kB                                                    |
-| `@nuxtjs/i18n` | Sama seperti `vue-i18n`, ditambah routing dan tag SEO     | 2/5 - Sama                             | Sama                                | Tidak, hanya per locale | ~24.3 kB                                                    |
-| `fluent-vue`   | File `.ftl` (Mozilla Fluent)                              | 1/5 - Tidak ada                        | Fluent                              | Tidak                   | ~29.7 kB                                                    |
-| Paraglide      | Project inlang, generated functions                       | 3.5/5 - Dihasilkan (generated)         | Khusus                              | Melalui tree-shaking    | Mendekati nol (karena kode yang dihasilkan di dalam proyek) |
-| Intlayer       | Satu `.content.ts` per komponen                           | 5/5 - Dihasilkan, aktif secara default | Intlayer (+ ICU, i18next, vue-i18n) | Ya, per komponen        | ~3.9 kB                                                     |
+Versi: `vue-i18n` 11.4.25, `fluent-vue` 3.8.3, `@tolgee/vue` 7.4.0, Paraglide 3.5.0, `vue-intlayer` 9.10.0. `@nuxtjs/i18n` tidak termasuk dalam benchmark.
 
-> Angka-angka tersebut merupakan gambaran pada versi saat benchmark dilakukan. Jalankan pengujian pada aplikasi Anda sendiri sebelum memutuskan hanya berdasarkan ukuran.
-> Keamanan tipe: 5/5 berarti kunci, parameter, dan setiap locale diperiksa tanpa penyiapan manual, termasuk pemformat URL dan pembantu (helpers).
+### Apa yang sebenarnya dikirim sebuah halaman
 
-Ukuran library Paraglide yang mendekati nol dicapai melalui konstruksinya: runtime di-generate langsung ke dalam repositori Anda, yang berarti diperlukan langkah regenerasi sebelum setiap push dan potensi konflik merge pada file yang di-generate. Intlayer memerlukan `vite-intlayer` (atau modul Nuxt), sehingga tidak dapat berjalan tanpa langkah build.
+Ukuran library sendiri tidak banyak berarti. Yang diunduh pengguna adalah library ditambah konten halaman. Pada pengujian yang sama, aplikasi tanpa i18n memuat 43.4 KB JavaScript per halaman (gzip).
+
+- **`vue-i18n`**: 65.3 KB per halaman dengan namespace per route dan dynamic loading, dan 0% konten dari halaman lain maupun locale lain. Tanpa namespace, 90% konten terjemahan di bundle sebuah halaman milik halaman lain.
+- **`@tolgee/vue`**: 60.8 KB dengan dynamic loading. Locale lain turun ke 0%, halaman lain tetap 90%.
+- **`fluent-vue`**: 174.0 KB dengan setup default-nya, setiap locale dan setiap halaman ada di setiap bundle, halaman terberat dalam pengujian ini.
+- **Intlayer**: build dynamic-nya terukur sama dengan build static-nya, 141.4 KB dengan semua halaman dan locale di-bundle, di keempat rilis yang diuji sejak September. Benchmark belum mengonfirmasi pemecahan per route di Vue, jadi ukur di aplikasi Anda sendiri.
+- **Paraglide**: pengujian tidak lengkap, tidak ada angka per halaman.
+
+Beberapa aplikasi Vue hanya berjalan sebagian, yang ditandai per metrik di [hasil mentah](https://github.com/intlayer-org/benchmark-i18n/tree/main).
+
+- [Hasil mentah](https://github.com/intlayer-org/benchmark-i18n/tree/main)
 
 ## Aktivitas commit
 
-Commit menunjukkan seberapa banyak pekerjaan yang masuk ke setiap proyek. Monorepo menghitung setiap paket yang dipublikasikannya, jadi baca angka ini sebagai sinyal aktivitas, bukan kualitas.
+Commit menunjukkan seberapa banyak pekerjaan yang masuk ke setiap proyek. Monorepo menghitung setiap package yang dirilisnya, jadi baca angka ini sebagai tanda aktivitas, bukan kualitas.
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -117,65 +143,72 @@ Commit menunjukkan seberapa banyak pekerjaan yang masuk ke setiap proyek. Monore
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-Jumlah unduhan menghargai solusi yang paling lama, bukan yang terbaik. Library yang dirilis bertahun-tahun lalu masih diinstal oleh setiap proyek yang memilihnya saat itu, oleh setiap eksekusi CI, dan oleh setiap paket yang bergantung padanya. Angka ini lebih mengukur inersia daripada pilihan baru.
+Unduhan menguntungkan solusi tertua, bukan yang terbaik. Library yang dirilis bertahun-tahun lalu masih di-install oleh setiap proyek yang memilihnya dulu, oleh setiap run CI, dan oleh setiap package yang bergantung padanya. Angka ini lebih mengukur inersia daripada pilihan baru. Asisten AI ikut menambahnya: mereka menyarankan `vue-i18n` secara default karena library itu memenuhi kode yang menjadi bahan training mereka.
 
-Asisten AI memperkuat efek ini. `next-intl`, `i18next`, dan `vue-i18n` ada di mana-mana dalam kode yang menjadi data latih mereka, sehingga mereka menyarankannya secara default tanpa membandingkan alternatif. Setiap saran menambah unduhan, yang kemudian mendorong saran berikutnya. Bandingkan berdasarkan benchmark, bukan jumlah unduhan.
-
-## Sesuaikan jawaban Anda dengan library
+## Cocokkan jawaban Anda dengan library
 
 <AccordionGroup>
 <Accordion header="Vite SPA, tim kecil, sedikit locale">
 
-`vue-i18n` dalam mode Composition (`legacy: false`), dengan `@intlify/unplugin-vue-i18n` agar Anda mengirimkan build runtime-only. Lakukan lazy-load locale menggunakan `import()`. Ini mencakup sebagian besar aplikasi kecil dan solusi dari komunitas tersedia di mana-mana. Blok SFC `<i18n>` menempatkan pesan bersama dengan komponen (colocated), yang sangat membantu, tetapi tooling ekstraksi dan integrasi TMS untuk blok tersebut lebih terbatas dibandingkan katalog JSON, jadi putuskan sejak awal mana yang akan digunakan tim.
+`vue-i18n` dalam mode Composition (`legacy: false`), dengan `@intlify/unplugin-vue-i18n` untuk build runtime-only dan locale yang di-lazy load dengan `import()`. Blok SFC `<i18n>` menaruh pesan bersama komponen, tetapi tooling ekstraksi dan TMS di sekitarnya lebih minim dibandingkan katalog JSON, jadi putuskan sejak awal mana yang dipakai tim.
 
 </Accordion>
-<Accordion header="Nuxt dengan locale routing, sitemap, dan hreflang">
+<Accordion header="Terjemahan datang dari TMS atau agensi yang mengirim ICU">
 
-`@nuxtjs/i18n` memberi Anda strategi routing, tag `hreflang`, dan deteksi locale tanpa perlu menulis kode tambahan, dan itu saja sudah cukup untuk membenarkan penggunaannya pada situs konten dengan beberapa halaman. Batasannya adalah katalog per-locale: jika sudah melewati sekitar sepuluh halaman, SSR payload akan membawa teks setiap route. Jika itu kasus Anda, hubungkan `vue-i18n` secara manual dengan pesan per-route, atau beralihlah ke scoped content. Artikel [Nuxt i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md) membahas pemilihan strategi routing terlebih dahulu.
-
-- [Nuxt i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md)
+Sintaks plural `vue-i18n` (`"no item | one item | {count} items"`) bukan ICU dan tidak portabel. Ekspor TMS tidak akan menghasilkannya, dan penerjemah perlu diberi tahu tentangnya. `vue-i18n` bisa membaca ICU melalui message compiler kustom, Tolgee membacanya secara native, dan Intlayer membaca string ICU atau `vue-i18n` melalui opsi `format`. Sepakati formatnya sebelum katalog pertama dibuat.
 
 </Accordion>
-<Accordion header="Terjemahan berasal dari TMS atau agensi yang menyediakan ICU">
+<Accordion header="Aplikasi besar, banyak route, anggaran bundle atau payload SSR">
 
-Sintaks plural `vue-i18n` (`"no item | one item | {count} items"`) bukan standar ICU dan tidak portabel. Penerjemah perlu diberi tahu tentang hal ini, dan ekspor dari TMS tidak akan menghasilkannya. Sepakati formatnya sebelum katalog pertama dibuat, atau pilih library yang formatnya cocok dengan vendor Anda. Dukungan ICU di Intlayer masih parsial, jadi jika Anda menerima ICU string saat ini, pertimbangkan hal tersebut sebagai batasan juga.
-
-</Accordion>
-<Accordion header="Aplikasi besar, banyak route, anggaran ketat untuk bundle atau SSR payload">
-
-Pilihlah scoped content yang di-compile pada saat build time. Paraglide mencapainya melalui tree-shaking, yang bekerja sesuai fungsinya di Vite. Intlayer mencapainya melalui deklarasi per-komponen dan hanya mengirimkan apa yang di-render oleh route. Dengan `vue-i18n`, Anda dapat memisahkan pesan berdasarkan route secara manual, tetapi tidak ada yang memaksakannya dan komponen bersama yang mengimpor namespace global dapat merusak pemisahan tersebut secara diam-diam.
+Rencanakan konten terlingkup dan dynamic loading sejak hari pertama. `vue-i18n` mencapai kebocoran 0% di benchmark, tetapi hanya dengan namespace per route yang Anda atur secara manual, dan tidak ada yang memaksanya: komponen bersama yang meng-import namespace global diam-diam membatalkan pemecahan itu. Intlayer mendeklarasikan konten per komponen sehingga sebuah route hanya meng-import dictionary yang dipakainya, meskipun benchmark Vue belum mengonfirmasinya. Paraglide mengandalkan tree-shaking dari fungsi yang di-generate dan tidak punya pemuatan per locale.
 
 </Accordion>
 <Accordion header="Type safety tidak bisa ditawar">
 
-`vue-i18n` dapat memiliki type safety dengan meneruskan schema generic ke `createI18n`. Cara ini berhasil, tetapi langsung rusak begitu katalog dimuat secara lazy (lazy loading), karena skema tersebut mendeskripsikan pesan yang mungkin belum ada saat itu. Jika Anda tidak ingin repot memelihara hal tersebut, pilih library yang types-nya di-generate langsung dari konten: Paraglide atau Intlayer. Artikel [mendeteksi terjemahan yang hilang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/detecting_missing_translations.md) membandingkan apa yang dapat ditangkap oleh masing-masing library saat build time.
+`vue-i18n` bisa diberi tipe dengan mengirim generic schema ke `createI18n`. Cara ini berfungsi, dan langsung rusak begitu katalog di-lazy load, karena schema menggambarkan pesan yang mungkin belum ada. Jika Anda tidak ingin memeliharanya, pilih library yang tipenya di-generate dari konten: Paraglide atau Intlayer. Artikel [mendeteksi terjemahan yang hilang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/detecting_missing_translations.md) membandingkan apa yang ditangkap masing-masing saat build.
 
-- [mendeteksi terjemahan yang hilang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/detecting_missing_translations.md)
+- [Mendeteksi terjemahan yang hilang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/detecting_missing_translations.md)
 
 </Accordion>
 <Accordion header="Konten lebih dari sekadar label UI">
 
-Halaman markdown, kalimat dengan `<RouterLink>` di tengahnya, komponen khusus per-locale. `vue-i18n` memiliki `<i18n-t>` untuk interpolasi komponen, yang berfungsi tetapi cukup verbose. Node konten Intlayer menerima markdown, HTML, dan nested objects secara langsung, yang jauh lebih cocok ketika aplikasi memiliki banyak konten.
+Halaman markdown, kalimat dengan `<RouterLink>` di tengahnya, komponen per locale. `vue-i18n` punya `<i18n-t>` untuk interpolasi komponen, yang berfungsi tetapi verbose. Content node Intlayer menerima markdown, HTML, dan objek bersarang secara langsung, yang lebih cocok saat aplikasinya kaya konten.
 
 </Accordion>
-<Accordion header="Terjemahan akan diproduksi oleh AI">
+<Accordion header="Terjemahan akan dihasilkan oleh AI">
 
-Maka JSON terpusat tidak lagi memiliki konsumen yang membenarkan penggunaannya. Colocated content ditambah CLI yang mengisi locale yang hilang adalah jalur yang lebih ringkas. Perintah `fill` dari Intlayer berjalan menggunakan API key Anda sendiri (OpenAI, Anthropic, Mistral, Gemini) dan hanya menerjemahkan ulang apa yang berubah.
+Kalau begitu, JSON terpusat tidak lagi punya konsumen yang membenarkannya. Konten yang dikolokasi ditambah CLI yang mengisi locale yang hilang adalah jalan yang lebih pendek. Command `fill` Intlayer berjalan dengan API key Anda sendiri (OpenAI, Anthropic, Mistral, Gemini) dan hanya menerjemahkan ulang yang berubah.
 
 </Accordion>
 </AccordionGroup>
 
-## Di mana kekurangan masing-masing library
+## Nuxt i18n: apa yang ditambahkan @nuxtjs/i18n
 
-- **`vue-i18n`**: yang paling berat di antara semuanya, format plural milik sendiri, types bersifat opt-in dan rentan bermasalah dengan lazy loading, tidak ada pembatasan per-route, key yang tidak terpakai menumpuk tanpa disadari. Membiarkan `legacy: true` di aplikasi Vue 3 tetap mempertahankan lapisan kompatibilitas Vue 2 dan menghilangkan typing untuk `useI18n()`.
-- **`@nuxtjs/i18n`**: mewarisi semua kekurangan di atas, dan SSR payload membawa string setiap halaman setelah melewati belasan route.
-- **`fluent-vue`**: sintaks pesan yang bagus, tidak ada type safety pada keys, dan plugin Vite memuat semua konten dalam semua bahasa ke dalam setiap halaman. Paling berat dalam benchmark.
-- **Paraglide**: file hasil generate di-commit ke repositori, memerlukan regenerasi sebelum setiap push, dan locale dibaca dari cookie atau storage pada setiap pemanggilan pesan alih-alih dari reactive store, yang membutuhkan biaya komputasi tambahan saat pergantian locale.
-- **Intlayer**: plugin build wajib, ekosistem lebih kecil, dukungan ICU parsial, dan konten tersebar di seluruh codebase secara terstruktur, sehingga mengekspor satu file JSON untuk penerjemah membutuhkan tooling tambahan.
+`@nuxtjs/i18n` adalah `vue-i18n` ditambah apa yang dibutuhkan situs Nuxt di sekitarnya:
 
-## Seperti apa tampilan setiap opsi dalam kode
+- Route terlokalisasi: strategi routing (`prefix`, `prefix_except_default`, `prefix_and_default`, atau `no_prefix`) dan helper seperti `useLocalePath`, `useSwitchLocalePath`, dan `<NuxtLinkLocale>`.
+- Deteksi bahasa dari browser, disimpan di cookie.
+- Tag SEO: `useLocaleHead` menghasilkan link `hreflang`, `og:locale`, dan `<html lang>`.
+- File locale dimuat per locale, bukan semuanya saat startup.
 
-Komponen yang sama, ringkasan keranjang belanja dengan judul dan bentuk plural, ditulis menggunakan masing-masing kandidat. Bagian yang menarik bukanlah template-nya, melainkan di mana konten berada dan apa yang diketahui `vue-tsc` tentangnya.
+Itu saja sudah cukup membenarkan pemakaian module ini untuk situs konten dengan beberapa halaman. Module ini berbagi batasan yang sama dengan `vue-i18n`: satu katalog mencakup satu locale penuh, sehingga setelah sekitar sepuluh halaman, payload SSR membawa teks semua route. Memecahnya berarti merangkai pesan per route secara manual, atau beralih ke konten terlingkup.
+
+Untuk mempertahankan API `@nuxtjs/i18n` sementara Intlayer menyajikan konten, [adapter compat `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/nuxtjs-i18n.md) meniru composable routing-nya. [Panduan Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md) membahas setup dari awal.
+
+- [Adapter compat `@intlayer/nuxt-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/nuxtjs-i18n.md)
+- [Panduan Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md)
+
+## Kelemahan setiap library
+
+- **`vue-i18n`**: runtime berat, format plural sendiri, tipe bersifat opsional dan rapuh dengan lazy loading, tanpa pembatasan per route secara default, key mati menumpuk tanpa disadari. Membiarkan `legacy: true` di aplikasi Vue 3 mempertahankan lapisan kompatibilitas Vue 2 dan menghilangkan pengetikan `useI18n()`.
+- **`fluent-vue`**: sintaks pesan yang bagus, tanpa tipe key, dan setup Vite default-nya mem-bundle setiap bahasa ke setiap halaman.
+- **`@tolgee/vue`**: tanpa tipe key, dan pengeditan in-context adalah alasan utama memilihnya.
+- **Paraglide**: file yang di-generate di-commit ke repo, regenerasi sebelum setiap push, dan locale di-resolve di setiap pemanggilan pesan alih-alih dibaca dari store reaktif. Proyek ini bergabung dengan General Translation pada November 2026.
+- **Intlayer**: plugin build wajib, ekosistem lebih kecil, sintaks native-nya bukan ICU (ICU lewat opsi `format` atau adapter compat), pemecahan per route belum dikonfirmasi oleh benchmark Vue, dan konten yang memang tersebar di seluruh codebase, sehingga mengekspor satu JSON untuk penerjemah membutuhkan tooling.
+
+## Seperti apa setiap opsi di dalam kode
+
+Komponen yang sama, ringkasan keranjang dengan judul dan bentuk jamak, ditulis dengan setiap kandidat. Bagian yang menarik bukan template-nya, melainkan lokasi konten dan apa yang diketahui `vue-tsc` tentangnya.
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-Plural yang dipisahkan oleh pipa adalah format milik vue-i18n sendiri, bukan ICU. `t` menerima string apa pun kecuali Anda meneruskan generic message schema ke `createI18n`.
+Plural yang dipisahkan dengan pipe adalah format milik vue-i18n sendiri, bukan ICU, dan `{count}` adalah interpolasi bernama. Template juga bisa memanggil `$t` global. `t` menerima string apa pun kecuali Anda mengirim generic message schema ke `createI18n`.
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -292,7 +325,7 @@ const { $t } = useFluent();
 </template>
 ```
 
-Sintaks Fluent menangani bentuk jamak (plural) dan varian tata bahasa dengan sangat baik. Message ID berupa string tanpa type safety, dan plugin Vite membundel setiap locale ke dalam setiap halaman.
+Sintaks Fluent menangani bentuk jamak dan varian tata bahasa dengan baik. Message id adalah string tanpa tipe, dan plugin Vite-nya mem-bundle setiap locale ke setiap halaman.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -345,7 +378,7 @@ const props = defineProps<{ count: number }>();
 </template>
 ```
 
-Setiap pesan adalah fungsi bertipe (typed function) yang dihasilkan oleh generator, sehingga key yang hilang menjadi import error. Folder `paraglide/` di-generate ke dalam repo Anda dan di-regenerate pada setiap perubahan.
+Setiap pesan adalah fungsi bertipe yang di-generate, jadi key yang hilang menjadi error import. Folder `paraglide/` di-generate ke repo Anda dan di-generate ulang di setiap perubahan.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -356,8 +389,14 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({ en: "Your cart", fr: "Votre panier", es: "Tu carrito" }),
+    title: t({
+      id: "Keranjang Anda",
+      en: "Your cart",
+      fr: "Votre panier",
+      es: "Tu carrito",
+    }),
     items: t({
+      id: plural({ one: "{{count}} item", other: "{{count}} item" }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
       es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
@@ -384,108 +423,113 @@ const { title, items } = useIntlayer("cart-summary");
 </template>
 ```
 
-Semua locale berada dalam satu file di samping komponen. Types di-generate saat build, sehingga `title` memiliki autocomplete dan kesalahan ketik (typo) akan menggagalkan `vue-tsc`. `<title />` me-render node yang dapat ditargetkan oleh visual editor; `{{ items(props.count) }}` menghasilkan string biasa.
+Semua locale dalam satu file di samping komponen. Tipe di-generate saat build, sehingga `title` muncul di autocompletion dan salah ketik menggagalkan `vue-tsc`. `<title />` me-render node yang bisa ditarget oleh editor visual; `{{ items(props.count) }}` menghasilkan string biasa.
 
   </Tab>
 </Tabs>
 
-Sudah menggunakan `vue-i18n`? [Compat adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md) membuat alias untuk package tersebut di level bundler, sehingga `useI18n()`, `$t`, pipe plurals, dan `v-t` tetap berfungsi sementara Intlayer menyajikan kontennya. [Panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_vue-i18n_to_intlayer.md) membahas langkah-langkah melepaskan adapter setelahnya, dan tersedia juga [panduan khusus Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_nuxtjs_i18n_to_intlayer.md).
+Sudah memakai `vue-i18n`? [Adapter compat `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md) membuat alias package di tingkat bundler, sehingga `useI18n()`, `$t`, plural dengan pipe, dan `v-t` tetap berfungsi sementara Intlayer menyajikan kontennya. [Panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_vue-i18n_to_intlayer.md) membahas cara melepas adapter setelahnya, dan ada [panduan khusus Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_nuxtjs_i18n_to_intlayer.md).
 
-- [Compat adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md)
+- [Adapter compat `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md)
 - [Panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_vue-i18n_to_intlayer.md)
-- [panduan khusus Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_nuxtjs_i18n_to_intlayer.md)
+- [Panduan khusus Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_nuxtjs_i18n_to_intlayer.md)
 
-## Sebelum Anda menentukan pilihan
+## Sebelum Anda memutuskan
 
-Tabel fitur menunjukkan apa yang dapat dilakukan oleh library saat ini. Poin-poin berikut memberi gambaran seperti apa penggunaannya dalam jangka panjang.
+Tabel fitur memberi tahu apa yang dilakukan sebuah library hari ini. Poin-poin ini memberi tahu seperti apa hidup bersamanya nanti.
 
-**Periksa aktivitas repositori.**
+**Periksa aktivitas repository.**
 
-Aktivitas commit, waktu respons isu, dan apakah rilis minor terakhir dilakukan pada tahun ini. Desain yang bagus tanpa maintainer adalah migrasi yang hanya menunggu waktu.
-
-**Jangan memilih hanya berdasarkan unduhan npm.**
-
-Library yang paling banyak dipasang adalah library yang dirilis pertama kali, bukan yang paling cocok untuk codebase Vue tahun 2026. Jumlah unduhan mengukur sejarah, bukan kecocokan.
+Commit, waktu respons issue, dan apakah rilis minor terakhir terjadi tahun ini. Desain yang solid tanpa maintainer adalah migrasi yang tinggal menunggu waktu.
 
 ![Tier list library i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-**Ketahui siapa yang mendanai maintainer, dan apa yang mereka jual.**
+**Tanyakan siapa yang membiayai maintainer, dan apa yang mereka jual.**
 
-`vue-i18n` didukung oleh Crowdin, seperti halnya `next-intl` dan `svelte-i18n`. `i18next` didukung oleh Locize. Tolgee, Paraglide (inlang), dan Intlayer masing-masing mengoperasikan platform mereka sendiri. Vendor yang pendapatannya berasal dari hosting terjemahan memiliki sedikit alasan untuk membuat terjemahan gratis di dalam toolchain Anda. Intlayer adalah satu-satunya di antara kelompok ini yang menyediakan terjemahan AI melalui CLI dengan API key Anda sendiri, serta CMS yang dapat Anda host sendiri (self-host).
+Beberapa library i18n Vue terkait dengan perusahaan yang menjual manajemen terjemahan:
 
-**Apakah library siap untuk AI agent?**
+- `vue-i18n`: Crowdin adalah sponsor GitHub dari maintainer-nya.
+- `@tolgee/vue`: library-nya adalah pintu masuk ke platform Tolgee sendiri.
+- Paraglide: bergabung dengan General Translation pada 16 November 2026, dan README-nya kini merekomendasikan GT untuk menerjemahkan file pesan.
 
-Agent masih sering kesulitan dengan i18n: mereka melewatkan locale, mengarang keys, dan mencampuradukkan sintaks pesan. Apakah library menyediakan [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md) atau [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) agar agent dapat membuat daftar, mengisi, dan menguji konten? Dan apakah pemuatan konten sudah dioptimalkan secara default, atau seseorang harus meninjau namespace dan lazy import setiap kuartal?
+Maintainer butuh pendanaan, dan sponsorship adalah cara sebagian besar open source bertahan. Tetap saja, hal itu membentuk roadmap: perusahaan yang menagih per kata yang di-hosting atau diproses tidak punya banyak alasan untuk membuat terjemahan gratis di dalam toolchain Anda. Intlayer tidak menagih per kata. `intlayer fill` memanggil model dengan key Anda sendiri, dan [CMS self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) tidak punya batas seat, kata, atau proyek.
+
+- [CMS self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
+
+**Apakah siap untuk AI agent?**
+
+Agent masih kesulitan dengan i18n: mereka melupakan locale, mengarang key, dan mencampur sintaks pesan. Apakah library menyediakan [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md) atau [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) agar agent bisa menampilkan, mengisi, dan menguji konten? Dan apakah pemuatan konten dioptimalkan secara default, atau harus ada yang meninjau namespace dan lazy import setiap kuartal?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)
-- [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
+- [Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
 
-**Type safety langsung tanpa konfigurasi tambahan (out of the box).**
+**Deteksi konten yang tidak terpakai.**
 
-Bukan "dapat diberi types dengan konfigurasi tambahan", melainkan "key yang salah akan menggagalkan `tsc` pada instalasi baru". Periksa apa yang terjadi jika sebuah key tidak ada, dan jika sebuah locale kehilangan satu terjemahan.
-
-**Pendeteksian konten yang tidak terpakai.**
-
-Katalog terjemahan cenderung terus membengkak. Build Intlayer membersihkan field yang tidak terpakai dan mencatatnya (`build.purge`). Paraglide mencapainya melalui arsitektur, karena fungsi pesan yang tidak dipanggil akan di-tree-shake. Library lainnya menyerahkan proses pembersihan tersebut kepada Anda.
+Katalog hanya terus bertambah. Build Intlayer membuang field yang tidak terpakai dan mencatatnya di log (`build.purge`). Paraglide mencapainya lewat arsitektur, karena fungsi pesan yang tidak dipanggil akan di-tree-shake. Opsi lainnya menyerahkan pembersihan kepada Anda.
 
 **Developer experience.**
 
-Waktu setup hingga string terjemahan pertama muncul, dukungan [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md) atau [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) yang menampilkan terjemahan saat hover dan melompat ke deklarasi, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk fill, test, dan push, [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) atau ekstraktor yang mengambil string hard-coded dari komponen Anda sehingga tidak perlu mengelola setiap string satu per satu berdasarkan kunci, serta cara bagi non-developer untuk mengedit konten ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)) tanpa perlu membuat pull request.
+Cari [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md) atau [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) yang menampilkan terjemahan saat hover, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi dan menguji konten, [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) yang mengekstrak string hard-coded, dan cara bagi non-developer untuk mengedit konten ([editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)) tanpa pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
-- [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
+- [Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
-- [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
-- [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
+- [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
+- [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
 
 ## Pertanyaan yang Sering Diajukan
 
 <FAQ>
 
-<Question title="Apakah vue-i18n masih menjadi pilihan default yang tepat di tahun 2026?">
+<Question title="Apakah vue-i18n masih menjadi pilihan default yang tepat di 2027?">
 
-Untuk sebagian besar aplikasi Vue, ya. Ekosistemnya adalah yang terbesar, dokumentasinya sangat lengkap, dan biayanya dapat diprediksi: runtime yang cukup berat, format plural kustom, dan pembatasan per-route yang harus Anda bangun dan pertahankan sendiri.
-
-</Question>
-
-<Question title="Haruskah saya menggunakan @nuxtjs/i18n atau menghubungkan vue-i18n secara manual di Nuxt?">
-
-Gunakan modul tersebut kecuali jika kebutuhan routing Anda tidak lazim atau aplikasi Anda hanya memiliki sedikit halaman. Menghubungkannya secara manual berarti membangun kembali route locale, middleware, `hreflang`, dan sitemap sendiri, dan hal-hal tersebut lebih rumit dari kelihatannya.
+Untuk sebagian besar aplikasi Vue, ya. Ekosistemnya paling besar, dokumentasinya lengkap, dan biayanya bisa diprediksi: runtime yang berat, format plural kustom, dan pembatasan per route yang harus Anda bangun dan jaga sendiri.
 
 </Question>
 
-<Question title="Apakah saya memerlukan library berbasis compiler?">
+<Question title="Versi vue-i18n mana yang berfungsi dengan Vue 3?">
 
-Hanya jika ukuran bundle, SSR payload, generated types, atau pemeriksaan missing-key saat build time memang merupakan kebutuhan nyata. Artikel [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md) menjelaskan keuntungan yang diberikan compiler dan potensi kekurangannya.
+Versi 9 ke atas ditujukan untuk Vue 3, versi 8 untuk Vue 2. Di Vue 3, gunakan Composition API (`legacy: false`) dan `useI18n()` di `<script setup>`.
 
-- [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)
+</Question>
+
+<Question title="Sebaiknya pakai @nuxtjs/i18n atau merangkai vue-i18n secara manual di Nuxt?">
+
+Gunakan module-nya, kecuali routing Anda tidak biasa atau aplikasi Anda hanya punya sedikit halaman. Merangkai secara manual berarti membangun ulang sendiri route locale, middleware, `hreflang`, dan sitemap, dan semua itu lebih rumit daripada kelihatannya.
+
+</Question>
+
+<Question title="Apakah saya membutuhkan library berbasis compiler?">
+
+Hanya jika ukuran bundle, payload SSR, tipe yang di-generate, atau pengecekan key yang hilang saat build benar-benar menjadi kebutuhan. Artikel [i18n compiler vs deklaratif](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md) menjelaskan apa yang diberikan compiler dan di mana ia bisa keliru.
+
+- [i18n compiler vs deklaratif](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)
 
 </Question>
 
 <Question title="Apakah pilihan library memengaruhi SEO?">
 
-Secara tidak langsung. Web crawler memperhatikan routing, `hreflang`, `<html lang>`, dan apakah teks ada di dalam HTML yang di-render di server. Lihat [panduan hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/hreflang_guide_multilingual_seo.md).
+Secara tidak langsung. Crawler memperhatikan routing, `hreflang`, `<html lang>`, dan apakah teks ada di HTML yang di-render di server. Lihat [panduan hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/hreflang_guide_multilingual_seo.md).
 
-- [panduan hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/hreflang_guide_multilingual_seo.md)
+- [Panduan hreflang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/hreflang_guide_multilingual_seo.md)
 
 </Question>
 
 </FAQ>
 
-## Pelajari lebih lanjut
+## Lebih lanjut
 
-- [Benchmark Vue i18n: ukuran bundle, kebocoran, dan waktu peralihan locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
+- [Benchmark i18n Vue: ukuran bundle, kebocoran, dan waktu pergantian locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
 - [vue-i18n vs Intlayer, fitur demi fitur](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/vue-i18n_vs_intlayer.md)
-- [benchmark vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/vue-i18n_vs_intlayer.md)
-- [Apakah vue-i18n sudah ketinggalan zaman?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_vue-i18n_outdated.md)
-- [Sejarah JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
-- [Compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)
-- [Per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)
-- [Menyiapkan i18n di aplikasi Vite + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+vue.md)
-- [aplikasi Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md)
+- [Apakah vue-i18n sudah usang?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_vue-i18n_outdated.md)
+- [Sejarah i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+- [i18n compiler vs deklaratif](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)
+- [i18n per komponen vs terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)
+- [Setup i18n di aplikasi Vite + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+vue.md)
+- [Aplikasi Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nuxt.md)
 
-Panduan serupa untuk
+Panduan yang sama untuk
 
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_pick_react_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_pick_svelte_i18n_library.md)

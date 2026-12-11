@@ -1,10 +1,11 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "Cách chọn đúng thư viện React i18n năm 2026"
-description: "Hướng dẫn chọn i18n cho React: những câu hỏi cần trả lời trước khi so sánh react-i18next, react-intl, Lingui, use-intl, Paraglide và Intlayer."
+title: "Thư viện i18n tốt nhất cho React năm 2027: Cách lựa chọn"
+description: "So sánh react-i18next, react-intl, use-intl, Lingui, Paraglide, Tolgee và Intlayer về kích thước bundle, rò rỉ nội dung, type safety và RSC, kèm dữ liệu benchmark."
 keywords:
+  - thư viện i18n tốt nhất cho react
   - react i18n
   - react internationalization
   - react-i18next
@@ -13,23 +14,31 @@ keywords:
   - use-intl
   - Paraglide
   - Intlayer
-  - so sánh thư viện i18n
+  - so sánh thư viện react i18n
 slugs:
   - blog
   - how-to-pick-react-i18n-library
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 ---
 
-# Cách chọn đúng thư viện React i18n
-
-<iframe title="Tất cả về i18n: Hướng dẫn đầy đủ về quốc tế hóa web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+# Thư viện i18n tốt nhất cho React: cách lựa chọn năm 2027
 
 React không đi kèm primitive i18n nào. Thư viện bạn chọn ngay từ ngày đầu tiên sẽ quyết định cách các bản dịch được lưu trữ, cách chúng được nạp vào bundle, và bạn sẽ phải tự xử lý bao nhiêu công việc trong vài năm tiếp theo. Hầu hết các đội ngũ lựa chọn dựa trên mức độ phổ biến, rồi sau đó mới nhận ra sự đánh đổi khi ứng dụng chạm mốc 2.000 key.
 
-Hướng dẫn này tiếp cận theo hướng ngược lại: hãy trả lời vài câu hỏi về dự án của bạn trước, sau đó đối chiếu các câu trả lời với những thư viện phù hợp. Hướng dẫn tập trung vào React thuần (Vite, React Router, TanStack Start). Next.js có những ràng buộc riêng, được đề cập trong [bài so sánh Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md).
+Hướng dẫn này tập trung vào React thuần (Vite, React Router, TanStack Start). Next.js có những ràng buộc riêng, được đề cập trong [bài so sánh Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md). Các con số được lấy từ [bài benchmark trên TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md) chạy ngày 5 tháng 12 năm 2026: cùng một ứng dụng 10 trang, 10 locale được xây dựng với từng thư viện.
 
 - [bài so sánh Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
+- [bài benchmark trên TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+
+## Câu trả lời ngắn
+
+Thư viện phù hợp phụ thuộc vào dự án của bạn. Các lựa chọn mặc định dưới đây bao quát hầu hết các trường hợp.
+
+- **Bạn đang dùng `react-i18next` và nó chạy tốt**: hãy giữ nguyên. Nó có hệ sinh thái lớn nhất và nhiều câu trả lời nhất trên mạng. Hãy tự lên kế hoạch cho namespace, lazy loading và type cho key, vì không cái nào được bật sẵn mặc định.
+- **Bản dịch của bạn đến dưới dạng ICU từ một TMS hoặc agency**: `react-intl` hoặc `use-intl`. Cả hai đều đọc ICU nguyên bản.
+- **Bạn muốn ít JavaScript nhất trên mỗi trang và chấp nhận thêm bước `extract` / `compile`**: Lingui. Thư viện này chỉ thêm 4.5 KB mỗi trang so với ứng dụng không có i18n, thấp nhất trong danh sách.
+- **Bạn muốn key có type và không rò rỉ nội dung mà không phải tự chia namespace**: Intlayer. Với `importMode: "dynamic"`, đây là thư viện duy nhất đạt 0% nội dung từ trang khác và 0% từ locale khác mà không cần bất kỳ công việc nào với namespace.
 
 ## Mục lục
 
@@ -104,26 +113,43 @@ Nếu câu trả lời của bạn cho câu hỏi 3 là "nhiều locale, nhiều
 
 ## Các ứng cử viên
 
-Kích thước thư viện được lấy từ [bài benchmark trên TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md): provider kèm hook trong một component trống, sau khi bundling, tree-shaking và minification, với 10 trang và 10 locale. Nội dung được đo lường riêng biệt.
-
-- [bài benchmark trên TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+<iframe title="Tất cả về i18n: Hướng dẫn đầy đủ về quốc tế hóa web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![Hệ sinh thái thư viện React i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Thư viện                | Làn sóng        | Mô hình nội dung                               | An toàn kiểu                         | Định dạng message             | Kích thước thư viện                                |
-| :---------------------- | :-------------- | :--------------------------------------------- | :----------------------------------- | :---------------------------- | :------------------------------------------------- |
-| `react-i18next`         | Runtime         | JSON tập trung, namespace                      | 2/5 - Tùy chọn (`CustomTypeOptions`) | i18next (hậu tố số nhiều)     | ~18.4 kB                                           |
-| `react-intl` (FormatJS) | Runtime         | JSON tập trung, ICU                            | 2/5 - Tùy chọn (trích xuất + union)  | ICU                           | ~15.3 kB                                           |
-| `use-intl`              | Server-first    | JSON tập trung, ICU                            | 2/5 - Tùy chọn (declaration merging) | ICU                           | ~14.1 kB                                           |
-| `@tolgee/react`         | Runtime         | Tập trung, chỉnh sửa trực tiếp (in-context)    | 1/5 - Không                          | ICU                           | ~11.1 kB                                           |
-| Lingui                  | Macro           | Văn bản nguồn trong code, catalog đã biên dịch | 2/5 - Tốt, từ trình biên dịch        | ICU qua macro                 | ~11.8 kB                                           |
-| Paraglide               | Trình biên dịch | Dự án inlang, sinh ra các hàm                  | 3.5/5 - Tự động tạo                  | Riêng                         | Gần như bằng 0 (do mã được sinh ra trong codebase) |
-| Intlayer                | Trình biên dịch | `.content.ts` theo từng component              | 5/5 - Tự động tạo, bật mặc định      | Intlayer (+ ICU, i18next, PO) | ~5.0 kB                                            |
+| Thư viện                | Mô hình nội dung                               | Type cho key                   | Định dạng message            | Kích thước thư viện (gzip) |
+| :---------------------- | :--------------------------------------------- | :----------------------------- | :--------------------------- | :------------------------- |
+| `react-i18next`         | JSON tập trung, namespace                      | Tùy chọn (`CustomTypeOptions`) | i18next (hậu tố số nhiều)    | 20.0 KB                    |
+| `react-intl` (FormatJS) | JSON tập trung, ICU                            | Tùy chọn (trích xuất + union)  | ICU                          | 15.8 KB                    |
+| `@tolgee/react`         | Tập trung, chỉnh sửa trực tiếp (in-context)    | Không                          | ICU                          | 13.8 KB                    |
+| `use-intl`              | JSON tập trung, ICU                            | Tùy chọn (declaration merging) | ICU                          | 13.0 KB                    |
+| `react-intlayer`        | `.content.ts` theo từng component              | Tự động tạo, bật mặc định      | Intlayer (+ ICU qua adapter) | 4.8 KB                     |
+| Lingui                  | Văn bản nguồn trong code, catalog đã biên dịch | Từ trình biên dịch             | ICU qua macro                | 3.7 KB                     |
+| Paraglide               | Các hàm message được sinh ra                   | Tự động tạo                    | Riêng                        | 1.7 KB                     |
 
-> Các con số là ảnh chụp nhanh tại các phiên bản benchmark và có thể thay đổi theo các bản phát hành. Hãy chạy benchmark trên chính ứng dụng của bạn trước khi đưa ra quyết định chỉ dựa vào kích thước.
-> An toàn kiểu: 5/5 nghĩa là khóa, tham số và mọi locale đều được kiểm tra mà không cần thiết lập thủ công, bao gồm cả trình định dạng URL và các helper.
+Kích thước thư viện là provider kèm hook trong một component trống, sau khi bundling và minification. Bản thân con số này không nói lên nhiều: runtime của Paraglide nhỏ vì mã được sinh vào repo của bạn. Thứ người dùng thực sự tải về là thư viện cộng với nội dung của trang, và đó là điều bảng tiếp theo đo lường.
 
-Có hai điều bảng so sánh không thể hiện. `Paraglide` hầu như không có dung lượng thư viện vì nó sinh mã trực tiếp vào repo của bạn, đồng nghĩa với việc cần thêm bước sinh lại mã trước mỗi lần commit và tiềm ẩn nguy cơ merge conflict trên các file được sinh ra. Còn `Intlayer` yêu cầu một plugin bundler (`vite-intlayer` hoặc tương đương), do đó không thể chạy trong môi trường không có bước build (no-build setup).
+### Một trang thực sự gửi đi bao nhiêu
+
+Cùng một ứng dụng, đo theo từng trang. Ứng dụng không có i18n nặng 117.3 KB JavaScript (gzip). "JS thêm" là kết quả tốt nhất mà mỗi thư viện đạt được qua bốn chiến lược tải. Hai cột rò rỉ dùng dynamic loading không có namespace, cũng là cách hầu hết các ứng dụng bắt đầu.
+
+| Thư viện        | JS thêm mỗi trang (chiến lược tốt nhất) | Nội dung của trang khác (không namespace) | Nội dung của locale khác (không namespace) |
+| :-------------- | :-------------------------------------- | :---------------------------------------- | :----------------------------------------- |
+| Lingui          | +4.5 KB                                 | 0%                                        | 9.3%                                       |
+| Intlayer        | +10.5 KB                                | 0%                                        | 0%                                         |
+| `use-intl`      | +13.2 KB                                | 89.8%                                     | 0%                                         |
+| Paraglide       | +13.6 KB                                | 0%                                        | 49.7% (không có chế độ dynamic)            |
+| `react-intl`    | +15.6 KB                                | 89.7%                                     | 0%                                         |
+| `@tolgee/react` | +17.8 KB                                | 90.0%                                     | 0%                                         |
+| `react-i18next` | +19.7 KB                                | 89.7%                                     | 23.0%                                      |
+
+Phiên bản: `react-i18next` 18.0.3, `react-intl` 12.2.3, `use-intl` 4.15.1, `@tolgee/react` 7.4.0, Lingui 6.12.0, Paraglide 3.5.0, `react-intlayer` 9.10.0. [Kết quả thô](https://github.com/intlayer-org/benchmark-i18n/tree/main) bao gồm mọi trang và mọi locale.
+
+- [Kết quả thô](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+`react-i18next`, `react-intl`, `use-intl` và Tolgee đều có thể đạt 0% rò rỉ, nhưng chỉ sau khi bạn chia message thành namespace theo từng route và tải chúng theo kiểu lazy. Lingui gửi đi ít mã nhất. Intlayer đạt 0% trên cả hai trục vì nội dung vốn đã được khai báo theo từng component. Paraglide không có cơ chế tải theo locale, nên với 2 locale, một nửa văn bản đã dịch trên trang sẽ không bao giờ được hiển thị.
+
+Có hai điều các bảng không thể hiện. Paraglide sinh mã vào repo của bạn, đồng nghĩa với việc cần thêm bước sinh lại mã trước mỗi lần commit và gặp merge conflict trên các file được sinh ra. Còn Intlayer yêu cầu một plugin bundler (`vite-intlayer` hoặc tương đương), do đó không thể chạy trong môi trường không có bước build (no-build setup).
 
 ## Hoạt động commit
 
@@ -151,12 +177,12 @@ Hãy chọn giải pháp đơn giản nhất hoạt động được và đừng
 </Accordion>
 <Accordion header="Bản dịch đến từ agency hoặc một TMS hỗ trợ ICU">
 
-Định dạng catalog đã được định sẵn cho bạn. `react-intl` hỗ trợ ICU nguyên bản và bộ công cụ trích xuất của FormatJS được xây dựng riêng cho pipeline đó. `use-intl` cũng đọc được định dạng ICU. Trong khi đó, `react-i18next` cần plugin ICU, nếu không sẽ phải dùng các key số nhiều riêng. Khả năng hỗ trợ ICU của Intlayer hiện vẫn ở mức một phần, vì vậy nếu bạn đang nhận các chuỗi ICU hôm nay, hãy coi đó là rào cản cho đến khi tính năng này được hỗ trợ đầy đủ.
+Định dạng catalog đã được định sẵn cho bạn. `react-intl` hỗ trợ ICU nguyên bản và bộ công cụ trích xuất của FormatJS được xây dựng riêng cho pipeline đó. `use-intl` cũng đọc được định dạng ICU. Trong khi đó, `react-i18next` cần plugin ICU, nếu không sẽ phải dùng các key số nhiều riêng. Intlayer đọc ICU thông qua các adapter `react-intl` và `next-intl`, giữ nguyên các catalog hiện có của bạn. Định dạng `.content.ts` riêng của nó dùng cú pháp số nhiều riêng, nên một pipeline ICU nên đi qua adapter.
 
 </Accordion>
 <Accordion header="Ứng dụng lớn, nhiều route, cần tối ưu dung lượng bundle">
 
-Nên ưu tiên scoped content và dynamic loading theo mặc định, thay vì chỉ dựa vào quy ước. `Lingui` và `Paraglide` đạt được điều này thông qua quá trình biên dịch. Intlayer đạt được thông qua khai báo theo từng component, và compiler chỉ xuất ra những gì route đó render. Với `react-i18next` hoặc `use-intl`, hãy lên kế hoạch về namespace và chiến lược lazy-loading ngay từ ngày đầu và kiểm soát chặt chẽ trong code review, vì các công cụ sẽ không tự động làm điều đó thay bạn.
+Nên ưu tiên scoped content và dynamic loading theo mặc định, thay vì chỉ dựa vào quy ước. `Lingui` đạt được điều này thông qua quá trình biên dịch. Paraglide chia theo trang nhưng không chia theo locale. Intlayer đạt được thông qua khai báo theo từng component: mỗi route chỉ import những dictionary mà các component của nó sử dụng. Với `react-i18next` hoặc `use-intl`, hãy lên kế hoạch về namespace và chiến lược lazy-loading ngay từ ngày đầu và kiểm soát chặt chẽ trong code review, vì các công cụ sẽ không tự động làm điều đó thay bạn.
 
 </Accordion>
 <Accordion header="Type safety là yêu cầu bắt buộc">
@@ -173,7 +199,7 @@ Các node rich content là nơi hàm `t()` trả về chuỗi văn bản bộc l
 </Accordion>
 <Accordion header="Bản dịch do AI tạo ra và developer review">
 
-Khi đó, một file JSON tập trung không còn là yêu cầu bắt buộc, vì không cần import vào TMS. Nội dung đồng vị trí (colocated content) kết hợp với CLI tự động điền các locale còn thiếu là con đường ngắn nhất. Lệnh `fill` của Intlayer chạy với API key của chính bạn (OpenAI, Anthropic, Mistral, Gemini) và chỉ dịch những nội dung có thay đổi. Paraglide và Tolgee cung cấp các giải pháp tương đương dạng hosted với các gói dịch vụ riêng.
+Khi đó, một file JSON tập trung không còn là yêu cầu bắt buộc, vì không cần import vào TMS. Nội dung đồng vị trí (colocated content) kết hợp với CLI tự động điền các locale còn thiếu là con đường ngắn nhất. Lệnh `fill` của Intlayer chạy với API key của chính bạn (OpenAI, Anthropic, Mistral, Gemini) hoặc một model chạy local, và chỉ dịch những nội dung có thay đổi. Tolgee và Locize bán dịch vụ dịch AI dạng hosted, còn README của Paraglide giờ đây giới thiệu General Translation cho cùng công việc này.
 
 </Accordion>
 <Accordion header="Bạn có thể chuyển sang Next.js App Router sau này">
@@ -193,9 +219,9 @@ Những hạn chế thực tế, bởi vì lựa chọn nào cũng có điểm t
 - **`react-intl`**: DX dài dòng (`useIntl()` rồi `formatMessage({ id })`), instance toàn cục gắn với nhiều node.
 - **`use-intl`**: dễ bắt đầu nhưng khó tối ưu. Việc kết hợp namespace, dynamic loading và type làm chậm tốc độ phát triển khá nhiều.
 - **`Lingui`**: cần thêm bước build `extract` / `compile`, nhiều cú pháp chồng chéo (`t()`, tagged template, `i18n.t()`, `<Trans>`) gây bối rối cho cả lập trình viên lẫn trợ lý AI.
-- **`Paraglide`**: sinh các file mã nguồn trực tiếp vào repo, tree-shaking không có tác dụng trong bài benchmark React, và locale được đọc từ bộ lưu trữ trên mỗi node thay vì từ một store.
+- **`Paraglide`**: sinh các file mã nguồn trực tiếp vào repo, mỗi message được gửi đi kèm tất cả các locale của nó, và locale được xác định lại ở mỗi lần gọi thay vì đọc từ một store. Từ tháng 11 năm 2026, dự án thuộc về General Translation.
 - **`Tolgee`**: không có type cho key, quá trình làm quen ban đầu khó hơn, điểm mạnh lớn nhất là khả năng chỉnh sửa trực tiếp trong ngữ cảnh (in-context editing).
-- **`Intlayer`**: bắt buộc dùng plugin build, hệ sinh thái nhỏ hơn, hỗ trợ ICU ở mức một phần, nội dung phân tán khắp codebase theo thiết kế nên việc xuất một file JSON duy nhất cho biên dịch viên cần công cụ hỗ trợ.
+- **`Intlayer`**: bắt buộc dùng plugin build, hệ sinh thái nhỏ hơn, ICU chỉ được hỗ trợ qua các compat adapter, nội dung phân tán khắp codebase theo thiết kế nên việc xuất một file JSON duy nhất cho biên dịch viên cần công cụ hỗ trợ.
 - **`gt-react`, `lingo.dev`**: không được khuyến nghị trong benchmark: lỗi hạn ngạch (quota) khi build, phụ thuộc nhà cung cấp (vendor lock-in), và các vấn đề phản ứng dữ liệu (reactivity) đòi hỏi phải ép provider re-render.
 
 ## Mã nguồn thực tế trông như thế nào
@@ -547,13 +573,23 @@ Commits, thời gian phản hồi issue, và liệu bản minor release gần nh
 
 **Đừng chọn chỉ dựa vào lượt tải trên npm.**
 
-Thư viện có lượt tải nhiều nhất là thư viện ra mắt đầu tiên, chứ không hẳn là thư viện phù hợp nhất cho một codebase React năm 2026. Lượt tải phản ánh lịch sử, không phản ánh mức độ tương thích.
+Thư viện có lượt tải nhiều nhất là thư viện ra mắt đầu tiên, chứ không hẳn là thư viện phù hợp nhất cho một codebase React năm 2027. Lượt tải phản ánh lịch sử, không phản ánh mức độ tương thích.
 
 ![Bảng xếp hạng các thư viện JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Hãy hỏi ai là người trả tiền cho maintainer, và họ kinh doanh cái gì.**
 
-`i18next` được hậu thuẫn bởi Locize. `next-intl` / `use-intl`, `vue-i18n`, `svelte-i18n` và Lingui được tài trợ bởi Crowdin. Tolgee, Paraglide (inlang) và Intlayer đều vận hành nền tảng riêng của họ. Một nhà cung cấp có doanh thu đến từ dịch vụ lưu trữ bản dịch (hosted translation) sẽ có rất ít động lực để cung cấp dịch vụ dịch thuật miễn phí ngay trong chuỗi công cụ của bạn. Intlayer là thư viện duy nhất trong số này cung cấp tính năng dịch thuật bằng AI qua CLI bằng API key của chính bạn, cùng một CMS có thể tự host (self-host).
+Phần lớn các thư viện i18n phổ biến được tài trợ bởi một công ty bán dịch vụ quản lý bản dịch:
+
+- `i18next`: README giới thiệu Locize là "the official service by i18next's creators", và `i18next-cli localize` kết nối các dự án mới với dịch vụ này.
+- Lingui: README có logo đối tác Crowdin, và committer tích cực thứ hai của dự án là một engineering lead tại Crowdin.
+- `next-intl` / `use-intl`: README hiển thị Crowdin là đối tác cho đến phiên bản 4.15.
+- Paraglide: gia nhập General Translation ngày 16 tháng 11 năm 2026, và README hiện khuyến nghị dùng GT để dịch các file message.
+- Tolgee: thư viện là cửa ngõ dẫn vào nền tảng riêng của Tolgee.
+
+Các maintainer cần nguồn tài trợ, và sponsorship là cách phần lớn mã nguồn mở tồn tại. Dù vậy, nó vẫn định hình roadmap: một công ty tính phí theo từng từ được lưu trữ hoặc từng từ được xử lý có rất ít lý do để khiến việc dịch trở nên miễn phí trong toolchain của bạn. Intlayer không tính phí theo từ. `intlayer fill` gọi model bằng key của chính bạn, và [CMS tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) không giới hạn số seat, số từ hay số dự án.
+
+- [CMS tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 
 **Thư viện đã sẵn sàng cho AI agent chưa?**
 
@@ -585,9 +621,21 @@ Thời gian thiết lập đến chuỗi dịch đầu tiên, một [LSP](https:
 
 <FAQ>
 
-<Question title="react-i18next có còn là lựa chọn mặc định tốt trong năm 2026 không?">
+<Question title="react-i18next có còn là lựa chọn mặc định tốt trong năm 2027 không?">
 
 Có, đối với hầu hết các đội ngũ. Thư viện này sở hữu hệ sinh thái lớn nhất và lượng câu trả lời phong phú nhất trên internet. Chi phí của nó rất rõ ràng và có thể dự đoán được: runtime nặng nhất, định dạng số nhiều tùy chỉnh, cùng với type safety và scoping mà bạn phải tự thiết lập và duy trì.
+
+</Question>
+
+<Question title="Thư viện React i18n nào có bundle nhỏ nhất?">
+
+Trong benchmark TanStack Start tháng 12 năm 2026, Lingui thêm ít JavaScript nhất trên mỗi trang (+4.5 KB so với ứng dụng không có i18n), tiếp theo là Intlayer (+10.5 KB), `use-intl` (+13.2 KB) và Paraglide (+13.6 KB). `react-i18next` thêm nhiều nhất (+19.7 KB). Đây là các con số trong trường hợp tốt nhất: khi không dùng namespace, hầu hết các thư viện còn gửi kèm nội dung của mọi trang khác.
+
+</Question>
+
+<Question title="Thư viện React i18n nào được sử dụng nhiều nhất?">
+
+`react-i18next`, bỏ xa các thư viện khác về lượt tải npm. Lượt tải phản ánh những gì đã được chọn từ nhiều năm trước và những gì trợ lý AI gợi ý theo mặc định, nên chúng không nói lên nhiều về mức độ phù hợp với một dự án mới.
 
 </Question>
 
@@ -617,6 +665,8 @@ Một phần. Các thư viện dựa trên key chia sẻ cấu trúc đủ tươ
 
 ## Đọc thêm
 
+<iframe title="Giải pháp i18n tốt nhất cho Vite và React? Khám phá Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 - [Benchmark các thư viện i18n: kích thước bundle, rò rỉ và thời gian chuyển đổi locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md)
 - [báo cáo TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
 - [react-i18next so với react-intl so với Intlayer, so sánh từng tính năng](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/react-i18next_vs_react-intl_vs_intlayer.md)
@@ -626,6 +676,8 @@ Một phần. Các thư viện dựa trên key chia sẻ cấu trúc đủ tươ
 - [i18n theo từng component so với tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)
 - [Cách tối ưu hóa bundle hoạt động trong thời gian build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 - [Thiết lập i18n trong ứng dụng Vite + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
+- [GT tiếp quản Paraglide: có nên chuyển sang Intlayer?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/migrate_from_paraglide_to_intlayer.md)
+- [Giải pháp thay thế Crowdin mã nguồn mở cho ứng dụng JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/crowdin.md)
 
 Hướng dẫn tương tự cho
 
