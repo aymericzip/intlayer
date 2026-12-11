@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { Container } from '@intlayer/design-system/container';
 import {
   useRemoteMcpTools,
   useWebMCPTools,
@@ -47,12 +48,19 @@ const Section: FunctionComponent<{
   title: ComponentChildren;
   children: ComponentChildren;
 }> = ({ title, children }) => (
-  <section className="min-w-0 rounded-xl border border-text/10 bg-card px-3 py-2.5">
+  <Container
+    roundedSize="xl"
+    background="with"
+    border
+    borderColor="neutral"
+    padding="sm"
+    className="min-w-0"
+  >
     <h2 className="mt-0 mb-2 text-[11px] font-semibold tracking-wider text-neutral uppercase">
       {title}
     </h2>
     {children}
-  </section>
+  </Container>
 );
 
 /** Side panel root: local page detection + on-demand backend audit. */
