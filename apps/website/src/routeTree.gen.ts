@@ -42,6 +42,7 @@ import { Route as Char123LocaleChar125VueI18nMessageFormatterRouteImport } from 
 import { Route as DotwellKnownAgentSkillsIndexDotjsonRouteImport } from './routes/[.]well-known/agent-skills/index[.]json'
 import { Route as DotwellKnownMcpServerCardDotjsonRouteImport } from './routes/[.]well-known/mcp/server-card[.]json'
 import { Route as ApiProxyAhrefsAnalyticsDotjsRouteImport } from './routes/api/proxy/ahrefs-analytics[.]js'
+import { Route as Char123LocaleChar125DocsAboutRouteImport } from './routes/{-$locale}/_docs/about'
 import { Route as Char123LocaleChar125DocsPrivacyNoticeRouteImport } from './routes/{-$locale}/_docs/privacy-notice'
 import { Route as Char123LocaleChar125DocsPrivacyNoticeDotmdRouteImport } from './routes/{-$locale}/_docs/privacy-notice[.]md'
 import { Route as Char123LocaleChar125DocsTermsOfServiceRouteImport } from './routes/{-$locale}/_docs/terms-of-service'
@@ -56,6 +57,7 @@ import { Route as Char123LocaleChar125DocsDocChatRouteImport } from './routes/{-
 import { Route as Char123LocaleChar125DocsDocSearchRouteImport } from './routes/{-$locale}/_docs/doc/search'
 import { Route as Char123LocaleChar125DocsFrequentQuestionsIndexRouteImport } from './routes/{-$locale}/_docs/frequent-questions/index'
 import { Route as Char123LocaleChar125DocsFrequentQuestionsSplatRouteImport } from './routes/{-$locale}/_docs/frequent-questions/$'
+import { Route as Char123LocaleChar125DocsRawAboutRouteImport } from './routes/{-$locale}/_docs/raw/about'
 import { Route as Char123LocaleChar125BlogRawSplatRouteImport } from './routes/{-$locale}/blog/raw/$'
 import { Route as Char123LocaleChar125DocRawSplatRouteImport } from './routes/{-$locale}/doc/raw/$'
 import { Route as Char123LocaleChar125FrequentQuestionsRawSplatRouteImport } from './routes/{-$locale}/frequent-questions/raw/$'
@@ -245,6 +247,12 @@ const ApiProxyAhrefsAnalyticsDotjsRoute =
     path: '/api/proxy/ahrefs-analytics.js',
     getParentRoute: () => rootRouteImport,
   } as any)
+const Char123LocaleChar125DocsAboutRoute =
+  Char123LocaleChar125DocsAboutRouteImport.update({
+    id: '/about',
+    path: '/about',
+    getParentRoute: () => Char123LocaleChar125DocsRouteRoute,
+  } as any)
 const Char123LocaleChar125DocsPrivacyNoticeRoute =
   Char123LocaleChar125DocsPrivacyNoticeRouteImport.update({
     id: '/privacy-notice',
@@ -329,6 +337,12 @@ const Char123LocaleChar125DocsFrequentQuestionsSplatRoute =
     path: '/frequent-questions/$',
     getParentRoute: () => Char123LocaleChar125DocsRouteRoute,
   } as any)
+const Char123LocaleChar125DocsRawAboutRoute =
+  Char123LocaleChar125DocsRawAboutRouteImport.update({
+    id: '/raw/about',
+    path: '/raw/about',
+    getParentRoute: () => Char123LocaleChar125DocsRouteRoute,
+  } as any)
 const Char123LocaleChar125BlogRawSplatRoute =
   Char123LocaleChar125BlogRawSplatRouteImport.update({
     id: '/blog/raw/$',
@@ -380,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/agent-skills/index.json': typeof DotwellKnownAgentSkillsIndexDotjsonRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/api/proxy/ahrefs-analytics.js': typeof ApiProxyAhrefsAnalyticsDotjsRoute
+  '/{-$locale}/about': typeof Char123LocaleChar125DocsAboutRoute
   '/{-$locale}/privacy-notice': typeof Char123LocaleChar125DocsPrivacyNoticeRoute
   '/{-$locale}/privacy-notice.md': typeof Char123LocaleChar125DocsPrivacyNoticeDotmdRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
@@ -392,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/doc/chat': typeof Char123LocaleChar125DocsDocChatRoute
   '/{-$locale}/doc/search': typeof Char123LocaleChar125DocsDocSearchRoute
   '/{-$locale}/frequent-questions/$': typeof Char123LocaleChar125DocsFrequentQuestionsSplatRoute
+  '/{-$locale}/raw/about': typeof Char123LocaleChar125DocsRawAboutRoute
   '/{-$locale}/blog/raw/$': typeof Char123LocaleChar125BlogRawSplatRoute
   '/{-$locale}/doc/raw/$': typeof Char123LocaleChar125DocRawSplatRoute
   '/{-$locale}/frequent-questions/raw/$': typeof Char123LocaleChar125FrequentQuestionsRawSplatRoute
@@ -429,6 +445,7 @@ export interface FileRoutesByTo {
   '/.well-known/agent-skills/index.json': typeof DotwellKnownAgentSkillsIndexDotjsonRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/api/proxy/ahrefs-analytics.js': typeof ApiProxyAhrefsAnalyticsDotjsRoute
+  '/{-$locale}/about': typeof Char123LocaleChar125DocsAboutRoute
   '/{-$locale}/privacy-notice': typeof Char123LocaleChar125DocsPrivacyNoticeRoute
   '/{-$locale}/privacy-notice.md': typeof Char123LocaleChar125DocsPrivacyNoticeDotmdRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
@@ -441,6 +458,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/doc/chat': typeof Char123LocaleChar125DocsDocChatRoute
   '/{-$locale}/doc/search': typeof Char123LocaleChar125DocsDocSearchRoute
   '/{-$locale}/frequent-questions/$': typeof Char123LocaleChar125DocsFrequentQuestionsSplatRoute
+  '/{-$locale}/raw/about': typeof Char123LocaleChar125DocsRawAboutRoute
   '/{-$locale}/blog/raw/$': typeof Char123LocaleChar125BlogRawSplatRoute
   '/{-$locale}/doc/raw/$': typeof Char123LocaleChar125DocRawSplatRoute
   '/{-$locale}/frequent-questions/raw/$': typeof Char123LocaleChar125FrequentQuestionsRawSplatRoute
@@ -482,6 +500,7 @@ export interface FileRoutesById {
   '/.well-known/agent-skills/index.json': typeof DotwellKnownAgentSkillsIndexDotjsonRoute
   '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/api/proxy/ahrefs-analytics.js': typeof ApiProxyAhrefsAnalyticsDotjsRoute
+  '/{-$locale}/_docs/about': typeof Char123LocaleChar125DocsAboutRoute
   '/{-$locale}/_docs/privacy-notice': typeof Char123LocaleChar125DocsPrivacyNoticeRoute
   '/{-$locale}/_docs/privacy-notice.md': typeof Char123LocaleChar125DocsPrivacyNoticeDotmdRoute
   '/{-$locale}/_docs/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
@@ -494,6 +513,7 @@ export interface FileRoutesById {
   '/{-$locale}/_docs/doc/chat': typeof Char123LocaleChar125DocsDocChatRoute
   '/{-$locale}/_docs/doc/search': typeof Char123LocaleChar125DocsDocSearchRoute
   '/{-$locale}/_docs/frequent-questions/$': typeof Char123LocaleChar125DocsFrequentQuestionsSplatRoute
+  '/{-$locale}/_docs/raw/about': typeof Char123LocaleChar125DocsRawAboutRoute
   '/{-$locale}/blog/raw/$': typeof Char123LocaleChar125BlogRawSplatRoute
   '/{-$locale}/doc/raw/$': typeof Char123LocaleChar125DocRawSplatRoute
   '/{-$locale}/frequent-questions/raw/$': typeof Char123LocaleChar125FrequentQuestionsRawSplatRoute
@@ -534,6 +554,7 @@ export interface FileRouteTypes {
     | '/.well-known/agent-skills/index.json'
     | '/.well-known/mcp/server-card.json'
     | '/api/proxy/ahrefs-analytics.js'
+    | '/{-$locale}/about'
     | '/{-$locale}/privacy-notice'
     | '/{-$locale}/privacy-notice.md'
     | '/{-$locale}/terms-of-service'
@@ -546,6 +567,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/doc/chat'
     | '/{-$locale}/doc/search'
     | '/{-$locale}/frequent-questions/$'
+    | '/{-$locale}/raw/about'
     | '/{-$locale}/blog/raw/$'
     | '/{-$locale}/doc/raw/$'
     | '/{-$locale}/frequent-questions/raw/$'
@@ -583,6 +605,7 @@ export interface FileRouteTypes {
     | '/.well-known/agent-skills/index.json'
     | '/.well-known/mcp/server-card.json'
     | '/api/proxy/ahrefs-analytics.js'
+    | '/{-$locale}/about'
     | '/{-$locale}/privacy-notice'
     | '/{-$locale}/privacy-notice.md'
     | '/{-$locale}/terms-of-service'
@@ -595,6 +618,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/doc/chat'
     | '/{-$locale}/doc/search'
     | '/{-$locale}/frequent-questions/$'
+    | '/{-$locale}/raw/about'
     | '/{-$locale}/blog/raw/$'
     | '/{-$locale}/doc/raw/$'
     | '/{-$locale}/frequent-questions/raw/$'
@@ -635,6 +659,7 @@ export interface FileRouteTypes {
     | '/.well-known/agent-skills/index.json'
     | '/.well-known/mcp/server-card.json'
     | '/api/proxy/ahrefs-analytics.js'
+    | '/{-$locale}/_docs/about'
     | '/{-$locale}/_docs/privacy-notice'
     | '/{-$locale}/_docs/privacy-notice.md'
     | '/{-$locale}/_docs/terms-of-service'
@@ -647,6 +672,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/_docs/doc/chat'
     | '/{-$locale}/_docs/doc/search'
     | '/{-$locale}/_docs/frequent-questions/$'
+    | '/{-$locale}/_docs/raw/about'
     | '/{-$locale}/blog/raw/$'
     | '/{-$locale}/doc/raw/$'
     | '/{-$locale}/frequent-questions/raw/$'
@@ -906,6 +932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxyAhrefsAnalyticsDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$locale}/_docs/about': {
+      id: '/{-$locale}/_docs/about'
+      path: '/about'
+      fullPath: '/{-$locale}/about'
+      preLoaderRoute: typeof Char123LocaleChar125DocsAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125DocsRouteRoute
+    }
     '/{-$locale}/_docs/privacy-notice': {
       id: '/{-$locale}/_docs/privacy-notice'
       path: '/privacy-notice'
@@ -1004,6 +1037,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DocsFrequentQuestionsSplatRouteImport
       parentRoute: typeof Char123LocaleChar125DocsRouteRoute
     }
+    '/{-$locale}/_docs/raw/about': {
+      id: '/{-$locale}/_docs/raw/about'
+      path: '/raw/about'
+      fullPath: '/{-$locale}/raw/about'
+      preLoaderRoute: typeof Char123LocaleChar125DocsRawAboutRouteImport
+      parentRoute: typeof Char123LocaleChar125DocsRouteRoute
+    }
     '/{-$locale}/blog/raw/$': {
       id: '/{-$locale}/blog/raw/$'
       path: '/blog/raw/$'
@@ -1029,6 +1069,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface Char123LocaleChar125DocsRouteRouteChildren {
+  Char123LocaleChar125DocsAboutRoute: typeof Char123LocaleChar125DocsAboutRoute
   Char123LocaleChar125DocsPrivacyNoticeRoute: typeof Char123LocaleChar125DocsPrivacyNoticeRoute
   Char123LocaleChar125DocsPrivacyNoticeDotmdRoute: typeof Char123LocaleChar125DocsPrivacyNoticeDotmdRoute
   Char123LocaleChar125DocsTermsOfServiceRoute: typeof Char123LocaleChar125DocsTermsOfServiceRoute
@@ -1039,12 +1080,14 @@ interface Char123LocaleChar125DocsRouteRouteChildren {
   Char123LocaleChar125DocsDocChatRoute: typeof Char123LocaleChar125DocsDocChatRoute
   Char123LocaleChar125DocsDocSearchRoute: typeof Char123LocaleChar125DocsDocSearchRoute
   Char123LocaleChar125DocsFrequentQuestionsSplatRoute: typeof Char123LocaleChar125DocsFrequentQuestionsSplatRoute
+  Char123LocaleChar125DocsRawAboutRoute: typeof Char123LocaleChar125DocsRawAboutRoute
   Char123LocaleChar125DocsBlogIndexRoute: typeof Char123LocaleChar125DocsBlogIndexRoute
   Char123LocaleChar125DocsFrequentQuestionsIndexRoute: typeof Char123LocaleChar125DocsFrequentQuestionsIndexRoute
 }
 
 const Char123LocaleChar125DocsRouteRouteChildren: Char123LocaleChar125DocsRouteRouteChildren =
   {
+    Char123LocaleChar125DocsAboutRoute: Char123LocaleChar125DocsAboutRoute,
     Char123LocaleChar125DocsPrivacyNoticeRoute:
       Char123LocaleChar125DocsPrivacyNoticeRoute,
     Char123LocaleChar125DocsPrivacyNoticeDotmdRoute:
@@ -1064,6 +1107,8 @@ const Char123LocaleChar125DocsRouteRouteChildren: Char123LocaleChar125DocsRouteR
       Char123LocaleChar125DocsDocSearchRoute,
     Char123LocaleChar125DocsFrequentQuestionsSplatRoute:
       Char123LocaleChar125DocsFrequentQuestionsSplatRoute,
+    Char123LocaleChar125DocsRawAboutRoute:
+      Char123LocaleChar125DocsRawAboutRoute,
     Char123LocaleChar125DocsBlogIndexRoute:
       Char123LocaleChar125DocsBlogIndexRoute,
     Char123LocaleChar125DocsFrequentQuestionsIndexRoute:

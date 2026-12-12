@@ -130,6 +130,10 @@ export const prefersMarkdown = (
 export const getRawMarkdownPathname = (
   pathname: string
 ): string | undefined => {
+  if (/^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/about$/.test(pathname)) {
+    return pathname.replace(/\/about$/, '/raw/about');
+  }
+
   const match = pathname.match(NEGOTIABLE_PATH_PATTERN);
 
   if (!match) return undefined;

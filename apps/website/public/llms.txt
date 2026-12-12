@@ -32,6 +32,7 @@ For more information, see the [Intlayer MCP Server documentation](https://intlay
 ## Documentation URLs
 
 - [Home](https://intlayer.org/index.md)
+- [About Intlayer](https://intlayer.org/about.md)
 - [Contributors](https://intlayer.org/contributors.md)
 - [CMS](https://intlayer.org/cms.md)
 - [TMS](https://intlayer.org/tms.md)

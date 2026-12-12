@@ -81,6 +81,15 @@ describe('getRawMarkdownPathname', () => {
 });
 
 describe('mdRawRewrite', () => {
+  it.each(['', '/fr', '/he-IL'])(
+    'preserves the locale when serving %s/about.md',
+    (prefix) => {
+      const event = createEvent(`${prefix}/about.md`);
+      mdRawRewrite(event);
+      expect(new URL(event.req.url).pathname).toBe(`${prefix}/raw/about`);
+    }
+  );
+
   it('serves a .md URL from its raw counterpart without redirecting', () => {
     const event = createEvent('/doc/packages/intlayer-cli/exports.md');
 

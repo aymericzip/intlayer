@@ -334,6 +334,7 @@ export const Website_Blog_What_is_i18n_Path =
   '/blog/what-is-internationalization' as const;
 
 export const Website_FrequentQuestions_Path = '/frequent-questions' as const;
+export const Website_About_Path = '/about' as const;
 export const Website_PrivacyPolicy_Path = '/privacy-notice' as const;
 export const Website_TermsOfService_Path = '/terms-of-service' as const;
 export const Website_Contributors_Path = '/contributors' as const;
