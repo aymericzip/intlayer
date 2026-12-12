@@ -26,7 +26,10 @@ export type NavigationLocalizeOptions = {
    * `'/{-$locale}/about'`.
    */
   prefix?: LocaleRouteSegment;
-  /** Route parameter holding the locale in route patterns. @default 'locale' */
+  /**
+   * Route parameter holding the locale in route patterns.
+   * @default the parameter of `prefix` (`'{-$lang}'` → `'lang'`), else `'locale'`
+   */
   localeParam?: string;
   /** Keys of props and option objects holding a destination. @default ['to', 'href'] */
   keys?: string[];
@@ -116,7 +119,7 @@ const createAlias = (
  *
  * @example
  * ```ts
- * intlayer({ navigation: tanstackRouterNavigation() })
+ * intlayer({ navigation: tanstackRouterNavigation({ prefix: '{-$locale}' }) })
  * ```
  */
 export const tanstackRouterNavigation = ({

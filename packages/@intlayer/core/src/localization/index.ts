@@ -74,6 +74,7 @@ export type { RoutePatternOptions } from './routePattern';
 export {
   createRoutePattern,
   createRoutePatternLocalizer,
+  getRouteSegmentParam,
 } from './routePattern';
 export type { LocalizedPathResult } from './rewriteUtils';
 export {

@@ -49,7 +49,7 @@ export type LocalizeOptions = RoutingOptions & {
    * Route parameter holding the locale in route patterns (`'/{-$locale}/about'`,
    * `'/:locale/about'`): such destinations are kept, and the locale is set
    * in their `params` instead.
-   * @default 'locale'
+   * @default the parameter of `prefix` (`'{-$lang}'` → `'lang'`), else `'locale'`
    */
   localeParam?: string;
   /**

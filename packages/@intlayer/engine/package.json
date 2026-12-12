@@ -73,6 +73,9 @@
       "docReview": [
         "./dist/types/docReview/index.d.ts"
       ],
+      "localeRoutes": [
+        "./dist/types/localeRoutes/index.d.ts"
+      ],
       "contentDeclaration": [
         "./dist/types/writeContentDeclaration/renderContentDeclaration.d.ts"
       ],
@@ -131,6 +134,11 @@
       "types": "./dist/types/docReview/index.d.ts",
       "require": "./dist/cjs/docReview/index.cjs",
       "import": "./dist/esm/docReview/index.mjs"
+    },
+    "./localeRoutes": {
+      "types": "./dist/types/localeRoutes/index.d.ts",
+      "require": "./dist/cjs/localeRoutes/index.cjs",
+      "import": "./dist/esm/localeRoutes/index.mjs"
     },
     "./contentDeclaration": {
       "types": "./dist/types/writeContentDeclaration/renderContentDeclaration.d.ts",

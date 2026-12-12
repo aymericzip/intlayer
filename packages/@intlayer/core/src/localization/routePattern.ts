@@ -24,7 +24,7 @@ export type RoutePatternOptions = {
   prefix?: LocaleRouteSegment;
   /**
    * Route parameter holding the locale in route patterns.
-   * @default 'locale'
+   * @default the parameter of `prefix` (`'{-$lang}'` → `'lang'`), else `'locale'`
    */
   localeParam?: string;
   /** Routing overrides, as for `getLocalizedUrl`. */
@@ -33,6 +33,18 @@ export type RoutePatternOptions = {
 
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Route parameter of a segment: `'{-$lang}'`, `':lang?'`, `'[[lang]]'` →
+ * `'lang'`.
+ */
+export const getRouteSegmentParam = (segment: string): string | undefined => {
+  const match = /[$:]([A-Za-z_]\w*)|\[{1,2}(?:\.{3})?([A-Za-z_]\w*)/.exec(
+    segment
+  );
+
+  return match?.[1] ?? match?.[2];
+};
 
 /**
  * Matches a locale parameter segment in a route pattern: `{-$locale}`,
@@ -55,9 +67,14 @@ const getLocaleParamPattern = (param: string): RegExp => {
  */
 export const createRoutePattern = ({
   prefix,
-  localeParam = 'locale',
+  localeParam: localeParamOption,
   routing = {},
 }: RoutePatternOptions = {}): RoutePattern => {
+  const localeParam =
+    localeParamOption ??
+    (prefix ? getRouteSegmentParam(prefix) : undefined) ??
+    'locale';
+
   const localeParamPattern = getLocaleParamPattern(localeParam);
   const { mode, locales } = resolveRoutingConfig(routing);
   const isSearchMode = mode === 'search-params';

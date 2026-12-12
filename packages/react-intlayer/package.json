@@ -174,6 +174,7 @@
   },
   "devDependencies": {
     "@craco/types": "7.1.0",
+    "@tanstack/react-router": "1.171.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "^26",
     "@types/react": ">=16.0.0",
@@ -181,6 +182,7 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
+    "react-router": "7.16.0",
     "rimraf": "6.1.4",
     "tsdown": "0.23.10",
     "typescript": "7.0.2",

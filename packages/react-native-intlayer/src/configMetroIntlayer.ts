@@ -9,6 +9,7 @@ import {
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { prepareIntlayer } from '@intlayer/engine/build';
+import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import type { getDefaultConfig } from 'expo/metro-config';
 
 /**
@@ -88,6 +89,10 @@ export const configMetroIntlayerSync = (
 ): MetroConfig => {
   const configuration = getConfiguration();
   const navigationDir = getNavigationAliasesDir(configuration.system.mainDir);
+
+  // Warns about Expo Router routes not fitting `routing.mode`
+  checkLocaleRoutes(configuration);
+
   const navigationModules = getNavigationModules(navigationDir, navigation);
 
   const alias = getAlias({

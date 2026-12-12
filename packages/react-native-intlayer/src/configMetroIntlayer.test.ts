@@ -22,6 +22,10 @@ vi.mock('@intlayer/config/utils', async (importOriginal) => ({
 
 vi.mock('@intlayer/engine/build', () => ({ prepareIntlayer: async () => {} }));
 
+vi.mock('@intlayer/engine/localeRoutes', () => ({
+  checkLocaleRoutes: () => {},
+}));
+
 import { configMetroIntlayerSync } from './configMetroIntlayer';
 
 project.dir = mkdtempSync(join(tmpdir(), 'intlayer-metro-'));

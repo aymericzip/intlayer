@@ -6,7 +6,7 @@
  * import { intlayer } from 'vite-intlayer';
  * import { tanstackRouterNavigation } from 'vite-intlayer/navigation';
  *
- * intlayer({ navigation: tanstackRouterNavigation() })
+ * intlayer({ navigation: tanstackRouterNavigation({ prefix: '{-$locale}' }) })
  * ```
  */
 export {

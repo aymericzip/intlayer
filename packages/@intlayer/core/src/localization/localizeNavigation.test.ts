@@ -10,7 +10,10 @@ import {
   localizeNavigation,
 } from './localizeNavigation';
 import { getNativeTarget } from './nativeTarget';
-import { createRoutePatternLocalizer } from './routePattern';
+import {
+  createRoutePatternLocalizer,
+  getRouteSegmentParam,
+} from './routePattern';
 
 const routing: RoutingOptions = {
   locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -86,6 +89,21 @@ describe('createRoutePatternLocalizer', () => {
       to: '/$locale/about',
       params: { locale: 'en' },
     });
+  });
+
+  it('takes the locale parameter from the prefix', () => {
+    const langLocalizer = createRoutePatternLocalizer({
+      prefix: '{-$lang}',
+      routing,
+    });
+
+    expect(langLocalizer({ to: '/about' }, Locales.FRENCH)).toEqual({
+      to: '/{-$lang}/about',
+      params: { lang: 'fr' },
+    });
+    expect(getRouteSegmentParam(':lang?')).toBe('lang');
+    expect(getRouteSegmentParam('[[...locale]]')).toBe('locale');
+    expect(getRouteSegmentParam('about')).toBeUndefined();
   });
 
   it('puts the locale in search without a locale segment', () => {

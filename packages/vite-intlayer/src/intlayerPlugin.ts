@@ -20,6 +20,7 @@ import {
 } from '@intlayer/config/utils';
 import { resolveProxyMode } from '@intlayer/core/localization';
 import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
@@ -97,7 +98,7 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
    * import { intlayer } from 'vite-intlayer';
    * import { tanstackRouterNavigation } from 'vite-intlayer/navigation';
    *
-   * intlayer({ navigation: tanstackRouterNavigation() })
+   * intlayer({ navigation: tanstackRouterNavigation({ prefix: '{-$locale}' }) })
    * ```
    */
   navigation?: readonly NavigationAlias[];
@@ -181,6 +182,11 @@ export const intlayerPlugin = (
               : 1000 * 60 * 60, // 1 hour for dev (default cache timeout)
             env: isBuildCommand ? 'prod' : 'dev',
           });
+        }
+
+        // Warns about routes not fitting `routing.mode`
+        if (isDevCommand || isBuildCommand) {
+          checkLocaleRoutes(intlayerConfig, { navigation });
         }
 
         let define: Record<string, string> = {

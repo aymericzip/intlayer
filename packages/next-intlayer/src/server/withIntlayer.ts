@@ -45,6 +45,7 @@ import {
 import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
+import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import {
   buildComponentFilesList,
   runOnce,
@@ -800,6 +801,11 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
   } else {
     logConfigDetails(resolvedConfigOptions);
     logCompilerStatus(intlayerConfig, isDevCommand);
+
+    // The Pages Router built-in `i18n` routes locales without a segment
+    if (!nextConfig.i18n) {
+      checkLocaleRoutes(intlayerConfig);
+    }
   }
 
   const appLogger = getAppLogger(intlayerConfig);
