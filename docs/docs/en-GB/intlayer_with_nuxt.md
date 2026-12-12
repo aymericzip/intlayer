@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Nuxt i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Nuxt: typed per-component content, locale routing and detection, localised SEO meta and a multilingual sitemap."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Use `localize` for localised links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -207,8 +210,8 @@ In this architecture, page routes in `pages/` are automatically localised by the
 .
 ├── app.vue                           # Root component
 ├── components
-│   ├── Links.vue
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── LocalizedLink.ts
 ├── composables
 │   └── useI18nHTMLAttributes.ts
 ├── content
@@ -498,48 +501,55 @@ The `nuxt-intlayer` module will automatically:
 </Step>
 <Step number={9} title="Creating a Localised Link Component" isOptional={true}>
 
-To ensure that your application's navigation respects the current locale, you can create a custom `Links` component. This component automatically prefixes internal URLs with the current language, which is essential for **SEO and page discoverability**.
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-```vue fileName="components/Links.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
+A component that localizes its destination with `localizeHref`:
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localizeHref } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
-interface Props {
-  href: string;
-  locale?: string;
-}
+export default defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
 
-const props = defineProps<Props>();
-
-const { locale: currentLocale } = useLocale();
-
-// Compute the final path
-const finalPath = computed(() => {
-  // 1. Check if the link is external
-  const isExternal = /^https?:\/\//.test(props.href || "");
-
-  // 2. If external, return as is (NuxtLink handles the <a> tag generation)
-  if (isExternal) return props.href;
-
-  // 3. If internal, localise the URL
-  const targetLocale = props.locale || currentLocale.value;
-  return getLocalizedUrl(props.href, targetLocale);
+    return () =>
+      h(NuxtLink, { to: localizeHref(props.to, locale.value) }, slots);
+  },
 });
-</script>
-
-<template>
-  <NuxtLink :to="finalPath" v-bind="$attrs">
-    <slot />
-  </NuxtLink>
-</template>
 ```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+From code, localize the destination the same way: `navigateTo(localizeHref("/about", locale.value))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Wrap `NuxtLink` with `localize`: it keeps its props and types, and localises internal URLs for the current locale. A French user clicking `/about` lands on `/fr/about`.
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localize } from "vue-intlayer/navigation";
+
+export default localize(NuxtLink);
+```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+- Pass `locale` to link to another locale: `<LocalizedLink to="/about" locale="es">` links to `/es/about`.
+
+  </Tab>
+
+</Tabs>
 
 Then use this component throughout your application:
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -552,8 +562,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Home</Links>
-    <Links href="/about">About</Links>
+    <LocalizedLink to="/">Home</LocalizedLink>
+    <LocalizedLink to="/about">About</LocalizedLink>
   </div>
 </template>
 ```
@@ -672,7 +682,7 @@ Nuxt layouts allow you to define a common structure for your pages. Create a def
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -685,13 +695,13 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Home</Links>
-    <Links href="/about">About</Links>
+    <LocalizedLink to="/">Home</LocalizedLink>
+    <LocalizedLink to="/about">About</LocalizedLink>
   </div>
 </template>
 ```
 
-The `Links` component (shown below) ensures that internal navigation links are automatically localised.
+The `LocalizedLink` component (shown below) ensures that internal navigation links are automatically localised.
 
 </Step>
 

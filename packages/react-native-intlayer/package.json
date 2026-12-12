@@ -63,6 +63,12 @@
       "metro": [
         "./dist/types/metro.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -93,6 +99,16 @@
       "types": "./dist/types/metro.d.ts",
       "require": "./dist/cjs/metro.cjs",
       "import": "./dist/esm/metro.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
     },
     "./package.json": "./package.json"
   },

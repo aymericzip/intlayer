@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu gói react-native-intlayer
 description: Hỗ trợ React Native cho Intlayer, cung cấp provider, hook, polyfill và cấu hình Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm subpath navigation và tùy chọn navigation của configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Tái xuất toàn bộ API react-intlayer (hook, tiện ích, các subpath format/html/markdown) để ứng dụng React Native chỉ cần phụ thuộc vào react-native-intlayer"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Điều hướng đã bản địa hóa
+
+Bản địa hóa link và điều hướng của Expo Router, cho ứng dụng cũng được deploy lên web (`/about` đi tới `/fr/about`). Xem [Bản địa hóa link Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_react_native+expo.md).
+
+| Export (`react-native-intlayer/navigation`) | Mô tả                                                                                                      |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `localize`                                  | Bọc component, hook hoặc object của router (`Link`, `useRouter`, `router`) để đích đến của nó theo locale. |
+| `useLocalizeHref`                           | Trả về một hàm bản địa hóa một đích đến theo locale hiện tại.                                              |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Cấu hình Metro
 
 Gói `react-native-intlayer` cung cấp các tiện ích cấu hình Metro để đảm bảo Intlayer hoạt động đúng với React Native.
@@ -107,3 +123,5 @@ Gói `react-native-intlayer` cung cấp các tiện ích cấu hình Metro để
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Truyền `{ navigation: true }` làm đối số thứ hai để bản địa hóa các import `expo-router` trong code của bạn khi Metro tạo bundle: `configMetroIntlayer(defaultConfig, { navigation: true })`.

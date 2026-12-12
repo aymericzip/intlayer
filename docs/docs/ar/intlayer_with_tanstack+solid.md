@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n في TanStack Start + Solid (1 & 2): دليل الترجمة الكامل"
 description: "إعداد Intlayer في TanStack Start مع Solid: معامل اللغة في المسارات، ومحتوى مترجم تفاعلي، وبيانات head مترجمة، وhreflang."
@@ -22,6 +22,12 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "قراءة البيانات الوصفية باستخدام `await getIntlayer` الذي يحل محل `getIntlayerAsync` المُهمَل"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
   - version: 9.11.0
     date: 2026-12-08
     changes: "إضافة تبويبات Solid 2 / Solid 1 إلى أمثلة الكود"
@@ -485,134 +491,112 @@ export default appContent;
 </Step>
 <Step number={8} title="استخدام المكونات والخطافات المدركة للغة">
 
-قم بإنشاء مكون `LocalizedLink` للتنقل المدرك للغة:
+اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في الإضافة (دون تغيير أي import، للتطبيقات القائمة).
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+مكوّن يضيف المقطع `{-$locale}` ويضبط المعامل `locale`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
+import { Link, type LinkComponentProps } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
 };
-
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: MouseEvent): boolean =>
-  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 
 export const LocalizedLink = (props: LocalizedLinkProps) => {
   const { locale } = useLocale();
+  const localePrefix = () => getPrefix(props.locale ?? locale()).localePrefix;
 
   return (
     <Link
       {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale()).localePrefix
-        ) as LinkProps["params"]
-      }
-      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
+      to={`/{-$locale}${props.to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix() } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-يخدم هذا المكون ثلاثة أغراض:
+ومن الكود، كيّف الوجهة بالطريقة نفسها: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`.
 
-- إزالة بادئة `{-$locale}` غير الضرورية من الروابط.
-- حقن معلمة اللغة في الروابط لضمان إعادة توجيه المستخدم مباشرة إلى المسار المترجم.
-- ترك الوجهات النسبية (`.`، `..`) دون تغيير حتى تحتفظ بمعناها لدى الموجّه، وقبول `params` سواء ككائن أو كدالة reducer.
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-بعد ذلك، يمكننا إنشاء خطاف `useLocalizedNavigate` للتنقل البرمجي:
+غلّف `Link` و`navigate` الخاصين بـ TanStack Router بـ `localize` لكي يتنقلا باللغة الحالية:
 
-```tsx fileName="src/hooks/useLocalizedNavigate.tsx"
-import { useNavigate } from "@tanstack/solid-router";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
 
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: string) => {
-    const localizedTo = getLocalizedUrl(to, locale());
-    return navigate({ to: localizedTo });
-  };
-
-  return localizedNavigate;
-};
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
 ```
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { useNavigate } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+يحتفظ `localize` بأنواع TanStack، ويسمح `prefix` لـ `to` بقبول مساراتك مع المقطع `{-$locale}` أو بدونه: يُقترح كل من `to="/about"` و`to="/{-$locale}/about"`، والمسار غير المعروف يُعد خطأ في النوع. يضيف Intlayer البادئة ويضبط المعامل `locale`: `/fr/about` بالفرنسية، و`/about` باللغة الافتراضية.
+
+يحتفظ `useLocalizedNavigate` بأنواع TanStack: اكتب المسار مع مقطعه، `navigate({ to: "/{-$locale}/about" })`، وسيضبط Intlayer المعامل `locale`.
+
+- مرّر `locale` للربط بلغة أخرى: يشير `<LocalizedLink to="/about" locale="es" />` إلى `/es/about`.
+- يُقبل المسار المحسوب وقت التشغيل، مثل `to={pathWithoutLocale()}` في مبدّل اللغة، ويُكيَّف مع اللغة.
+- `prefix` هو المقطع الذي يحمل اللغة في مساراتك: `"$locale"` مع مقطع إلزامي (وضع `prefix-all`). وفي وضعي `no-prefix` و`search-params` يُتجاهل: تبقى المسارات كما هي، ويضيف `search-params` المعامل `?locale=`.
+- مع `prefix`، لا يُتحقق من `params` و`search` بالنسبة إلى الوجهة. للإبقاء على تحققات TanStack، استخدم `localize(Link)` دون `prefix` واكتب نمط المسار: `to="/{-$locale}/about"`.
+- تبقى الوجهات النسبية (`.`، `..`) والمواقع الأخرى والملفات كما هي.
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` `Link`, `Navigate`, `useNavigate` (`@tanstack/solid-router`) أثناء البناء، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<Link to="/{-$locale}/about">` إلى `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import solidPlugin from "@solidjs/vite-plugin";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ framework: "solid" }),
+    }),
+  ],
+});
+```
+
+يتوقع الإعداد المسبق (preset) أن تكون مساراتك تحت `{-$locale}`، كما في هذا الدليل. ومع مقطع `$locale` إلزامي (وضع `prefix-all`)، مرّره: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. وفي وضعي `no-prefix` و`search-params` لا تحتاج المسارات إلى أي مقطع: تبقى المسارات كما هي، ويضيف `search-params` المعامل `?locale=`.
+
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
+
+  </Tab>
+</Tabs>
+
+#### أي نهج ينبغي أن أختار؟
+
+|                            | مكوّن                          | `localize()`                                                         | إضافة                             |
+| -------------------------- | ----------------------------- | -------------------------------------------------------------------- | --------------------------------- |
+| الوزن                      | الأخف                          | عبء runtime طفيف، وحزمة أكبر قليلًا                                    | runtime خفيف يُربط أثناء الـ build |
+| أمان الأنواع                | بقدر صرامة الأنواع التي تكتبها | المسارات مُتحقَّق منها، و`params` و`search` غير مُتحقَّق منهما مع `prefix` | `{-$locale}` إلزامي في كل `to`    |
+| التخصيص                    | كامل، الكود ملكك              | عبر mapper                                                           | خيارات الـ preset فقط             |
+| الاستيرادات المطلوب تغييرها | كل `Link` و`useNavigate`      | كل `Link` و`useNavigate`                                             | لا شيء                             |
+| الأنسب لـ                   | تحكم كامل                     | كود نظيف مع أنواع TanStack                                           | ترحيل codebase قائمة              |
 
 </Step>
 <Step number={9} title="استخدام Intlayer في صفحاتك">
 
-> استخدم **`useIntlayer`** افتراضيًا: فهي الطريقة الموصى بها لقراءة المحتوى داخل المكوّنات، ويقوم المُصرِّف بتحويلها إلى اللغة التي يجري عرضها. لا تلجأ إلى `getIntlayer` / `getIntlayerAsync` إلا خارج شجرة Solid: في `head` المسارات، والمُحمِّلات، ودوال الخادم.
+> استخدم **`useIntlayer`** افتراضيًا: فهي الطريقة الموصى بها لقراءة المحتوى داخل المكوّنات، ويقوم المُصرِّف بتحويلها إلى اللغة التي يجري عرضها. لا تلجأ إلى `getIntlayer` إلا خارج شجرة Solid: في `head` المسارات، والمُحمِّلات، ودوال الخادم.
 
 قم بالوصول إلى قواميس المحتوى الخاصة بك عبر تطبيقك:
 
@@ -662,10 +646,10 @@ function RouteComponent() {
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/solid-router";
-import { getLocaleName, getPathWithoutLocale, getPrefix } from "intlayer";
+import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
 import { useIntlayer, useLocale } from "solid-intlayer";
-import { isModifiedClick, LocalizedLink, type To } from "./LocalizedLink";
+import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer("locale-switcher");
@@ -681,14 +665,9 @@ export const LocaleSwitcher = () => {
         {(localeEl) => (
           <LocalizedLink
             aria-current={localeEl === locale() ? "page" : undefined}
-            onClick={(event) => {
-              // Modified clicks open a new tab: keep this tab's locale
-              if (isModifiedClick(event)) return;
-
-              setLocale(localeEl);
-            }}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale() as To}
+            onClick={() => setLocale(localeEl)}
+            locale={localeEl}
+            to={pathWithoutLocale()}
           >
             {getLocaleName(localeEl)}
           </LocalizedLink>
@@ -823,61 +802,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="التحليل الديناميكي" value="dynamic">
 
-يتصرف `getIntlayerAsync` (المتاح ابتداءً من **الإصدار 9.4**) مثل `getIntlayer`، لكن إضافة البناء توجّهه إلى الجزء الخاص بكل لغة في `.intlayer/dynamic_dictionaries/` بدلًا من القاموس المدمج. لذلك لا ترسل الصفحة سوى اللغة التي تعرضها. ولأن هذا الجزء يُحمَّل عند الطلب، يصبح `head` دالة `async`:
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // The path for this route
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Canonical link: Points to the current localized page
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: Tell Google about all localized versions
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: For users in unmatched languages
-        // Define the default fallback locale (usually your primary language)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> إذا كان `head` يقرأ عدة قواميس، فحلّها باستخدام `Promise.all`؛ فانتظار كل `getIntlayerAsync` في سطر مستقل يجعل الطلبات متسلسلة بدلًا من تنفيذها بالتوازي.
-
-المقايضة: يُحلّ الاستيراد الديناميكي أثناء تنفيذ `head`، على المسار الحرج لعرض المستند. على مسار "بارد" يؤخر ذلك `head` ببضعة أجزاء من الألف من الثانية وقد يُضعف **LCP** قليلًا.
-
-</Tab>
-
-<Tab label="التحليل الديناميكي المخزَّن مؤقتًا" value="cached">
+عند استخدام `await`، يحمّل `getIntlayer` (المتاح ابتداءً من **الإصدار 9.11**) الجزء الخاص بكل لغة من القاموس بدلًا من القاموس المدمج، عندما تكون قيمة `importMode` الخاصة به `dynamic` أو `fetch`. لذلك لا ترسل الصفحة سوى اللغة التي تعرضها.
 
 حلّ القاموس داخل `loader` المسار ثم اقرأه مجددًا من `loaderData` في `head`. تعمل مُحمِّلات المسارات المطابقة على التوازي، ويُخبر `staleTime: Infinity` جهاز التوجيه TanStack Router بأن النتيجة لا تنتهي صلاحيتها أبدًا، فيُحلّ الجزء الخاص باللغة مرة واحدة ثم يُقدَّم من ذاكرة التوجيه المؤقتة، ويبقى `head` متزامنًا.
 
@@ -885,7 +810,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -896,12 +821,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // The dictionary never changes for a given locale: resolve the chunk once
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // The path for this route
 
     return {
@@ -940,19 +865,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 تحتفظ بالجزء الخاص بكل لغة دون دفع تكلفته على المسار الحرج لـ `head`. الثمن هو تجربة المطوّر: يجب تمرير المحتوى صراحةً من المُحمِّل إلى `head` عبر `loaderData`.
 
+> لماذا لا نستخدم `await getIntlayer` مباشرةً داخل `head`؟ يُعاد تنفيذ `head` عند كل مطابقة للمسار، مما يُطلق طلبات إضافية، كما يُحمِّل الجزء على المسار الحرج لعرض المستند، مما يُضعف **LCP**.
+
 </Tab>
 
 </Tabs>
 
-### أي طريقة تحليل ينبغي أن أختار؟
+#### أي طريقة تحليل ينبغي أن أختار؟
 
-|                   | التحليل الثابت    | التحليل الديناميكي        | التحليل الديناميكي المخزَّن مؤقتًا         |
-| ----------------- | ----------------- | ------------------------- | --------------------------------------- |
-| واجهة البرمجة     | `getIntlayer`     | `getIntlayerAsync` (9.4+) | `getIntlayerAsync` داخل `loader` (9.4+) |
-| توقيع `head`      | متزامن            | `async`                   | متزامن، يقرأ `loaderData`               |
-| اللغات المُرسَلة    | كل اللغات المعلنة | اللغة المطلوبة فقط        | اللغة المطلوبة فقط                      |
-| التنقلات في العميل | لا شيء ليُحلّ        | يُعاد تنفيذه عند كل مطابقة | يُقدَّم من ذاكرة التوجيه المؤقتة           |
-| تجربة المطوّر      | الأبسط             | `await` واحد              | المحتوى يُمرَّر عبر `loaderData`           |
+|                   | التحليل الثابت    | التحليل الديناميكي                        |
+| ----------------- | ----------------- | ----------------------------------------- |
+| واجهة البرمجة     | `getIntlayer`     | `await getIntlayer` داخل `loader` (9.11+) |
+| توقيع `head`      | متزامن            | متزامن، يقرأ `loaderData`                 |
+| اللغات المُرسَلة    | كل اللغات المعلنة | اللغة المطلوبة فقط                        |
+| التنقلات في العميل | لا شيء ليُحلّ        | يُقدَّم من ذاكرة التوجيه المؤقتة             |
+| تجربة المطوّر      | الأبسط             | المحتوى يُمرَّر عبر `loaderData`             |
 
 </Step>
 <Step number={14} title="الحصول على اللغة في إجراءات الخادم الخاص بك">

@@ -10,7 +10,7 @@ const entry: Record<string, string> = Object.fromEntries(
   fg
     .sync('src/**/*.{ts,tsx,js,jsx,mjs,cjs,vue}', {
       ignore: [
-        'src/**/*.{stories,test,specs}.{json,ts,tsx,js,jsx,mjs,cjs,vue}',
+        'src/**/*.{stories,test,test-d,specs}.{json,ts,tsx,js,jsx,mjs,cjs,vue}',
         'src/**/*.d.ts',
       ],
     })
@@ -75,7 +75,7 @@ export default defineConfig(({ mode }) => {
           solidPlugin(),
           dts({
             entryRoot: 'src',
-            exclude: ['**/*.stories.*', '**/*.test.*'],
+            exclude: ['**/*.stories.*', '**/*.test.*', '**/*.test-d.*'],
             outDirs: 'dist/types',
             beforeWriteFile: (filePath, content) => ({
               filePath: filePath.replace('/dist/types/src/', '/dist/types/'),

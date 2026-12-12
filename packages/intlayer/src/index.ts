@@ -145,7 +145,16 @@ export {
 } from '@intlayer/core/interpreter';
 export type {
   GenerateSitemapOptions,
+  Href,
+  HrefObject,
+  Localize,
+  LocalizeContext,
+  LocalizedHref,
+  LocalizeMapper,
+  LocalizeOptions,
   SitemapUrlEntry,
+  StripRoutePrefix,
+  WithOptionalRoutePrefix,
 } from '@intlayer/core/localization';
 export {
   comparePaths,
@@ -171,6 +180,8 @@ export {
   localeMap,
   localeRecord,
   localeResolver,
+  localize,
+  localizeHref,
   normalizePath,
   validatePrefix,
 } from '@intlayer/core/localization';

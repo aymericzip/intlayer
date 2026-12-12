@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Preact i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Preact のアプリに Intlayer を導入：コンポーネント単位の型付きコンテンツ、言語切り替え、ローカライズされたルート、小さなバンドル。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -762,68 +765,79 @@ export default App;
 </Step>
 <Step number={11} title="ローカライズされたLinkコンポーネントの作成" isOptional={true}>
 
-アプリケーションのナビゲーションが現在のロケールを尊重することを確保するために、カスタム`Link`コンポーネントを作成できます。このコンポーネントは、内部URLに現在の言語を自動的にプレフィックスします。
+3 つの方法から 1 つを選びます。小さなコンポーネント（最も軽量）、`localize()`（ルーターの型を保持）、プラグインの `navigation` オプション（import の変更不要、既存アプリ向け）です。
 
-この動作は複数の理由で有用です：
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
 
-- **SEOとユーザー体験**：ローカライズされたURLは、検索エンジンが言語固有のページを正しくインデックスするのに役立ち、ユーザーに優先言語のコンテンツを提供します。
-- **一貫性**：アプリケーション全体でローカライズされたリンクを使用することで、ナビゲーションが現在のロケール内に留まることを保証し、予期しない言語の切り替えを防ぎます。
-- **保守性**：単一のコンポーネントにローカライズロジックを集約することで、URLの管理を簡素化します。
-
-以下は、Preactでのローカライズされた`Link`コンポーネントの実装です：
+`localizeHref` でリンク先をローカライズするコンポーネントです：
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * 与えられたURLが外部URLかどうかをチェックするユーティリティ関数。
- * URLがhttp://またはhttps://で始まる場合、外部と見なされます。
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * 現在のロケールに基づいてhref属性を適応させるカスタムLinkコンポーネント。
- * 内部リンクの場合、`getLocalizedUrl`を使用してURLをロケール（例：/fr/about）でプレフィックスします。
- * これにより、ナビゲーションが同じロケールコンテキスト内に留まることを確保します。
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // リンクが内部で、有効なhrefが提供されている場合、ローカライズされたURLを取得します。
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### 動作方法
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-- **外部リンクの検出**:  
-  ヘルパー関数 `checkIsExternalLink` は、URL が外部かどうかを判定します。外部リンクはローカライズが不要なため、変更されません。
-- **現在のロケールの取得**:  
-  `useLocale` フックが現在のロケール（例：フランス語の場合 `fr`）を提供します。
-- **URL のローカライズ**:  
-  内部リンク（つまり外部ではないリンク）の場合、`getLocalizedUrl` を使用して、URL に現在のロケールを自動的にプレフィックスします。つまり、ユーザーがフランス語を使用している場合、`href` として `/about` を渡すと `/fr/about` に変換されます。
-- **リンクの返却**:  
-  コンポーネントはローカライズされた URL を含む `<a>` 要素を返し、ナビゲーションがロケールと一貫していることを確認します。
+コードから遷移する場合も同じようにローカライズします：`route(localizeHref("/about", locale))`。
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` は同一オリジンの `<a>` 要素のクリックを処理するため、リンクは通常の `<a>` のままで構いません。 `Anchor` を `localize` でラップします。props と型はそのまま保たれ、内部 URL は現在のロケールに合わせてローカライズされます。フランス語のユーザーが `/about` をクリックすると `/fr/about` に移動します。
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+- 別のロケールにリンクするには `locale` を渡します。`<Link href="/about" locale="es">` は `/es/about` にリンクします。
+
+`localize` はナビゲーション用のフックもラップします。以下のフックを使うと、`route("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、ビルド時にあなたのコードの中だけで `useLocation` (`preact-iso`) をローカライズします。import はそのままで、`route("/about")` で `/fr/about` に移動します。
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+リンクは通常の `<a>` 要素のままです。リンクには `Link` コンポーネントを使い続けてください。
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="Markdown と HTML をレンダリング" isOptional={true}>

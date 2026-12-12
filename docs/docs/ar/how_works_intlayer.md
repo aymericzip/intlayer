@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "استخدام `await getIntlayer` بدلًا من `getIntlayerAsync` المُهمَل"
   - version: 9.10.0
     date: 2026-12-07
     changes: "إضافة محولات التوافق، تجميع الحزم حسب الفئة، تحديث مخطط التبعيات، دمج @intlayer/editor-react في @intlayer/design-system"
@@ -623,7 +626,7 @@ const MyComponent = () => {
 </Question>
 <Question title="هل يمكنني استخدام Intlayer بدون provider عام؟">
 
-نعم. `getIntlayer` و`getDictionary` دوال بسيطة لا تحتاج إلى أي provider، و`useIntlayer` تعمل أيضًا خارج provider. عند عدم تمرير أي locale، تحل على الخادم locale الطلب الحالي (عبر middleware الخاص بـ Intlayer لـ Express و Fastify و Hono و AdonisJS و Elysia و Remix و Astro، أو `IntlayerProvider` في React Server Components)، ثم الـ locale التي خزّنها مبدّل اللغة في المتصفح، ثم `defaultLocale`. ويمكن لـ `getIntlayerAsync` أيضًا انتظار locale الطلب عندما لا يمكن قراءتها إلا بشكل غير متزامن، مثل `headers()` و`cookies()` في Next.js. يحل كل طلب ملفات cookies والـ headers الخاصة به، لذا لا يتشارك المستخدمون المتزامنون الـ locale أبدًا. راجع [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md).
+نعم. `getIntlayer` و`getDictionary` دوال بسيطة لا تحتاج إلى أي provider، و`useIntlayer` تعمل أيضًا خارج provider. عند عدم تمرير أي locale، تحل على الخادم locale الطلب الحالي (عبر middleware الخاص بـ Intlayer لـ Express و Fastify و Hono و AdonisJS و Elysia و Remix و Astro، أو `IntlayerProvider` في React Server Components)، ثم الـ locale التي خزّنها مبدّل اللغة في المتصفح، ثم `defaultLocale`. ويمكن لـ `await getIntlayer` أيضًا انتظار locale الطلب عندما لا يمكن قراءتها إلا بشكل غير متزامن، مثل `headers()` و`cookies()` في Next.js. يحل كل طلب ملفات cookies والـ headers الخاصة به، لذا لا يتشارك المستخدمون المتزامنون الـ locale أبدًا. راجع [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)
 

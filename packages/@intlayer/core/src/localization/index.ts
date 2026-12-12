@@ -29,6 +29,39 @@ export { getPrefix, isDeclaredLocale } from './getPrefix';
 export { localeDetector } from './localeDetector';
 export { localeFlatMap, localeMap, localeRecord } from './localeMapper';
 export { localeResolver } from './localeResolver';
+export type { Href, HrefObject, LocalizedHref } from './localizeHref';
+export { localizeHref } from './localizeHref';
+export type {
+  LocaleOverrideProps,
+  Localize,
+  LocalizeBinding,
+  LocalizeContext,
+  LocalizedComponent,
+  LocalizeMapper,
+  LocalizeOptions,
+  LocalizeTools,
+  StripRoutePrefix,
+  WithOptionalRoutePrefix,
+} from './localize';
+export { createLocalize, localize } from './localize';
+export type {
+  DestinationLocalizer,
+  DestinationLocalizerOptions,
+  RoutePattern,
+} from './localizeDestination';
+export {
+  createDestinationLocalizer,
+  localizeDestination,
+} from './localizeDestination';
+export type { LocaleGetter } from './localizeNavigation';
+export {
+  createLocalizeHook,
+  getGlobalLocale,
+  getLocaleGetter,
+  localizeFunction,
+  localizeNavigation,
+} from './localizeNavigation';
+export { getNativeTarget, setNativeTarget } from './nativeTarget';
 export type { ProxyMode, ProxyStorageSuppressionPurpose } from './proxyMode';
 export {
   formatProxyEnabledMessage,
@@ -37,6 +70,11 @@ export {
 } from './proxyMode';
 export { getPreloadLocale, resolveBrowserLocale } from './resolveBrowserLocale';
 export { getRewriteRules } from './rewriteMatch';
+export type { RoutePatternOptions } from './routePattern';
+export {
+  createRoutePattern,
+  createRoutePatternLocalizer,
+} from './routePattern';
 export type { LocalizedPathResult } from './rewriteUtils';
 export {
   getInternalPath,

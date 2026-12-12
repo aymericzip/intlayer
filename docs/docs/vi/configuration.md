@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Tài liệu Cấu hình Intlayer
+# Cấu hình
 
 ## Tổng quan
 

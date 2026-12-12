@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SvelteKit: định tuyến locale bằng hooks, nội dung dịch trong hàm load và component, hreflang và sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Thêm tab SvelteKit 3 / SvelteKit 2 và cập nhật ví dụ sang cú pháp Svelte 5"
@@ -580,14 +583,14 @@ export const prerender = true;
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Trợ giúp thêm tiền tố URL với locale hiện tại
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -595,18 +598,38 @@ export const prerender = true;
 </a>
 ```
 
-Nếu bạn sử dụng `goto` từ SvelteKit, bạn có thể dùng cùng logic với `getLocalizedUrl` để điều hướng đến URL đã được địa phương hóa:
+Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+Để điều hướng từ code, hãy bọc `goto` của SvelteKit bằng `localize`: `localizedGoto("/about")` sẽ đi tới `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // Điều hướng đến /en/about hoặc /fr/about tùy theo locale
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Tùy chọn `navigation` bản địa hóa `goto` (`$app/navigation`) lúc build, chỉ trong code của bạn: import giữ nguyên và `goto("/about")` sẽ đi tới `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="Bộ chuyển đổi ngôn ngữ" isOptional={true}>
@@ -912,7 +935,7 @@ Có. Bước 8 giải thích việc phát hiện ngôn ngữ phía server trong 
 </Question>
 <Question title="Làm cách nào để thiết lập các tuyến đường và liên kết được bản địa hóa?">
 
-Các bước 7 và 9 giải thích điều này. Một phân đoạn locale trong cây tuyến đường cùng với `getLocalizedUrl` cho các liên kết giữ điều hướng trong ngôn ngữ đang hoạt động, và `routing.mode` quyết định locale mặc định có được thêm tiền tố hay không. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+Các bước 7 và 9 giải thích điều này. Một phân đoạn locale trong cây tuyến đường cùng với `localizeHref` cho các liên kết giữ điều hướng trong ngôn ngữ đang hoạt động, và `routing.mode` quyết định locale mặc định có được thêm tiền tố hay không. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 

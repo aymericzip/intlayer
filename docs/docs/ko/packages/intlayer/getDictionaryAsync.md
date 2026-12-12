@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: getDictionaryAsync 함수 문서 | intlayer
 description: "getDictionaryAsync로 사전의 한 로케일만 로드해 해석된 콘텐츠를 읽습니다. 다른 언어는 포함되지 않습니다."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "지원 중단된 `getIntlayerAsync` 대신 `await getIntlayer` 사용"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionary.md)
 
-> 애플리케이션 코드에서는 일반적으로 이 함수가 아닌 [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)를 호출합니다. [빌드 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)은 모든 `getIntlayerAsync('key', locale)` 호출을 `getDictionaryAsync(loaderMap, 'key', locale)` 호출로 다시 쓰습니다. `getDictionaryAsync`는 커스텀 로더와 자체 로더 맵을 빌드하는 도구를 위해 내보내집니다.
+> 애플리케이션 코드에서는 일반적으로 이 함수가 아닌 [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)를 호출합니다. [빌드 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)은 모든 `await getIntlayer('key', locale)` 호출을 `getDictionaryAsync(loaderMap, 'key', locale)` 호출로 다시 쓰습니다. `getDictionaryAsync`는 커스텀 로더와 자체 로더 맵을 빌드하는 도구를 위해 내보내집니다.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)
 - [빌드 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 
 **주요 기능:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## 관련 함수
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionary.md)
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)
 

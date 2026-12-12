@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "React Router v7 i18n - Complete guide to translate your app"
 description: "Set up Intlayer in React Router v7: localised route segments, translated loaders and components, hreflang and a multilingual sitemap."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Use `localize` for localised links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -241,7 +244,7 @@ In this architecture, routes are defined programmatically in `app/routes.ts` wit
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── about
 │   │   │   ├── page.content.ts
@@ -293,7 +296,7 @@ In this architecture, routes follow React Router v7 file-system conventions usin
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── ($locale)._index.content.ts
 │   │   ├── ($locale)._index.tsx
@@ -494,64 +497,73 @@ export default pageContent;
 </Step>
 <Step number={8} title="Create Locale-Aware Components">
 
-Create a `LocalisedLink` component for locale-aware navigation:
+Pick one of three approaches: a small component (the lightest), `localize()` (keeps the router's types) or the `navigation` option of the plugin (no import to change, for existing apps).
 
-```tsx fileName="app/components/localised-link.tsx"
-import type { FC } from "react";
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-import { getLocalisedUrl, type LocalesValues } from "intlayer";
+A component that localizes its destination with `localizeHref`:
+
+```tsx fileName="app/components/localized-link.tsx"
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { Link, type LinkProps, type To } from "react-router";
+import { Link, type LinkProps } from "react-router";
 
-const isExternalLink = (to: string) => /^(https?:)?\/\//.test(to);
-
-export const locacalizeTo = (to: To, locale: LocalesValues): To => {
-  if (typeof to === "string") {
-    if (isExternalLink(to)) {
-      return to;
-    }
-
-    return getLocalisedUrl(to, locale);
-  }
-
-  if (isExternalLink(to.pathname ?? "")) {
-    return to;
-  }
-
-  return {
-    ...to,
-    pathname: getLocalisedUrl(to.pathname ?? "", locale),
-  };
-};
-
-export const LocalisedLink: FC<LinkProps> = (props) => {
+export const LocalizedLink = ({ to, ...props }: LinkProps) => {
   const { locale } = useLocale();
 
-  return <Link {...props} to={locacalizeTo(props.to, locale)} />;
+  return <Link {...props} to={localizeHref(to, locale)} />;
 };
 ```
 
-In the case you want to navigate to the localised routes, you can use the `useLocalisedNavigate` hook:
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
-```tsx fileName="app/hooks/useLocalisedNavigate.ts"
-import { useLocale } from "react-intlayer";
-import { type NavigateOptions, type To, useNavigate } from "react-router";
+From code, localize the destination the same way: `navigate(localizeHref("/about", locale))`.
 
-import { locacalizeTo } from "~/components/localised-link";
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-export const useLocalisedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
+Wrap `Link` (`react-router`) with `localize`: it keeps its props and types, and localises internal URLs for the current locale. A French user clicking `/about` lands on `/fr/about`.
 
-  const localisedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
+```tsx fileName="app/components/localized-link.tsx"
+import { localize } from "react-intlayer/navigation";
+import { Link } from "react-router";
 
-    navigate(localedTo, options);
-  };
-
-  return localisedNavigate;
-};
+export const LocalizedLink = localize(Link);
 ```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+- Pass `locale` to link to another locale: `<LocalizedLink to="/about" locale="es">` links to `/es/about`.
+
+`localize` also wraps navigation hooks. With the hook below, `navigate("/about")` goes to `/fr/about`:
+
+```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+The `navigation` option localizes `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router`) at build time, in your code only: imports stay unchanged and `<Link to="/about">` goes to `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [reactRouter(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+With the plugin, links follow the current locale. For a link to another locale, as in a locale switcher, use `localize()` and its `locale` prop (previous tab).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={9} title="Utilize Intlayer in Your Pages">
@@ -600,7 +612,7 @@ export default function Page() {
       <h1>{title}</h1>
       <p>{description}</p>
       <nav>
-        <LocalisedLink to="/about">{aboutLink}</LocalisedLink>
+        <LocalizedLink to="/about">{aboutLink}</LocalizedLink>
       </nav>
     </div>
   );
@@ -647,7 +659,7 @@ export default function Page() {
       <h1>{title}</h1>
       <p>{description}</p>
       <nav>
-        <LocalisedLink to="/about">{aboutLink}</LocalisedLink>
+        <LocalizedLink to="/about">{aboutLink}</LocalizedLink>
       </nav>
     </div>
   );
@@ -680,7 +692,7 @@ import type { FC } from "react";
 import {
   getHTMLTextDir,
   getLocaleName,
-  getLocalisedUrl,
+  getLocalizedUrl,
   getPathWithoutLocale,
   defaultLocale,
 } from "intlayer";
@@ -703,7 +715,7 @@ export const LocaleSwitcher: FC = () => {
             aria-current={localeItem === locale ? "page" : undefined}
             aria-label={`${localeSwitcherLabel.value} ${getLocaleName(localeItem)}`}
             onClick={() => setLocale(localeItem)}
-            to={getLocalisedUrl(pathWithoutLocale, localeItem)}
+            to={getLocalizedUrl(pathWithoutLocale, localeItem)}
           >
             <span>
               {/* Locale - e.g. FR */}
@@ -738,7 +750,7 @@ import type { FC } from "react";
 import {
   getHTMLTextDir,
   getLocaleName,
-  getLocalisedUrl,
+  getLocalizedUrl,
   getPathWithoutLocale,
   defaultLocale,
 } from "intlayer";
@@ -762,7 +774,7 @@ export const LocaleSwitcher: FC = () => {
             aria-label={`${localeSwitcherLabel.value} ${getLocaleName(localeItem)}`}
             onClick={() => setLocale(localeItem)}
             reloadDocument // Reload the page to apply the new locale
-            to={getLocalisedUrl(pathWithoutLocale, localeItem)}
+            to={getLocalizedUrl(pathWithoutLocale, localeItem)}
           >
             <span>
               {/* Locale - e.g. FR */}
@@ -1117,7 +1129,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How do I add a locale segment to my routes?">
 
-Declare a `:locale` segment on your route tree and let Intlayer resolve it. `validatePrefix` tells you whether the segment is a declared locale, so an unknown prefix returns a 404 instead of rendering a duplicate page, and `getLocalisedUrl` rewrites any path into the target language. If you use file system routes, prepend the `($locale)` dynamic segment in your route filenames.
+Declare a `:locale` segment on your route tree and let Intlayer resolve it. `validatePrefix` tells you whether the segment is a declared locale, so an unknown prefix returns a 404 instead of rendering a duplicate page, and `getLocalizedUrl` rewrites any path into the target language. If you use file system routes, prepend the `($locale)` dynamic segment in your route filenames.
 
 </Question>
 <Question title="Do I have to put the locale in the URL?">
@@ -1139,7 +1151,7 @@ Build the alternates map with `getMultilingualUrls` and emit it from your route 
 </Question>
 <Question title="How do I build a language switcher that stays on the current page?">
 
-Use `useLocale` for the active and available locales, and `getLocalisedUrl` to translate the current path into the target locale. The user stays on the same route instead of being sent back to the home page, which also avoids losing scroll position and query parameters.
+Use `useLocale` for the active and available locales, and `getLocalizedUrl` to translate the current path into the target locale. The user stays on the same route instead of being sent back to the home page, which also avoids losing scroll position and query parameters.
 
 </Question>
 <Question title="How do I translate the app automatically with AI?">

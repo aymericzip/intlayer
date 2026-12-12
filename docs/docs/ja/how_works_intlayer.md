@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer の仕組み：アーキテクチャ概要"
 description: Intlayerが内部でどのように機能するかを学びます。Intlayerを強力にするアーキテクチャとコンポーネントを理解しましょう。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "非推奨の `getIntlayerAsync` の代わりに `await getIntlayer` を使用"
   - version: 9.10.0
     date: 2026-12-07
     changes: "互換アダプターを追加、パッケージをカテゴリ別に整理、依存関係グラフを更新、@intlayer/editor-reactを@intlayer/design-systemに統合"
@@ -624,7 +627,7 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 </Question>
 <Question title="グローバルな provider なしで Intlayer を使えますか？">
 
-はい。`getIntlayer` と `getDictionary` は provider を必要としない通常の関数で、`useIntlayer` も provider の外で動作します。ロケールが渡されない場合、サーバーでは現在のリクエストのロケール（Express、Fastify、Hono、AdonisJS、Elysia、Remix、Astro 向けの Intlayer middleware、または React Server Components の `IntlayerProvider` 経由）、次にロケールスイッチャーがブラウザに保存したロケール、最後に `defaultLocale` を解決します。`getIntlayerAsync` は、Next.js の `headers()` や `cookies()` のようにリクエストのロケールが非同期でしか読めない場合、それを待つこともできます。各リクエストは自身の cookies と headers を解決するため、同時アクセスのユーザー同士がロケールを共有することはありません。[`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md) を参照してください。
+はい。`getIntlayer` と `getDictionary` は provider を必要としない通常の関数で、`useIntlayer` も provider の外で動作します。ロケールが渡されない場合、サーバーでは現在のリクエストのロケール（Express、Fastify、Hono、AdonisJS、Elysia、Remix、Astro 向けの Intlayer middleware、または React Server Components の `IntlayerProvider` 経由）、次にロケールスイッチャーがブラウザに保存したロケール、最後に `defaultLocale` を解決します。`await` を付けた `getIntlayer` は、Next.js の `headers()` や `cookies()` のようにリクエストのロケールが非同期でしか読めない場合、それを待つこともできます。各リクエストは自身の cookies と headers を解決するため、同時アクセスのユーザー同士がロケールを共有することはありません。[`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md) を参照してください。
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md)
 

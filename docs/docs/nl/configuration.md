@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: Configuratie (Configuration)
 description: Leer hoe u Intlayer configureert voor uw applicatie. Begrijp de verschillende instellingen en opties die beschikbaar zijn om Intlayer aan uw behoeften aan te passen.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer-configuratiedocumentatie
+# Configuratie
 
 ## Overzicht
 

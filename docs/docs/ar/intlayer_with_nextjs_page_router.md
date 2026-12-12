@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n في Next.js Pages Router: دليل الترجمة الكامل"
 description: "إعداد Intlayer في Pages Router في Next.js: مسارات مترجمة باستخدام getStaticPaths، وصفحات ومكوّنات مترجمة، وhreflang وخريطة موقع."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-next-14-template
 applicationShowcase: https://intlayer-next-14-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
   - version: 8.9.0
     date: 2026-05-04
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
@@ -750,73 +753,72 @@ return (
 </Step>
 <Step number={11} title="إنشاء مكون رابط محلي" isOptional={true}>
 
-لضمان أن يتوافق تنقل تطبيقك مع اللغة الحالية، يمكنك إنشاء مكون `Link` مخصص. يقوم هذا المكون تلقائيًا بإضافة بادئة اللغة الحالية إلى عناوين URL الداخلية، بحيث عندما ينقر مستخدم يتحدث الفرنسية على رابط لصفحة "حول"، يتم توجيهه إلى `/fr/about` بدلاً من `/about`.
+اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في الإضافة (دون تغيير أي import، للتطبيقات القائمة).
 
-هذا السلوك مفيد لعدة أسباب:
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
 
-- **تحسين محركات البحث وتجربة المستخدم**: تساعد عناوين URL المحلية محركات البحث على فهرسة الصفحات الخاصة بكل لغة بشكل صحيح وتوفر للمستخدمين محتوى بلغتهم المفضلة.
-- **الاتساق**: باستخدام رابط محلي في جميع أنحاء تطبيقك، تضمن بقاء التنقل ضمن اللغة الحالية، مما يمنع التبديل غير المتوقع للغة.
-- **سهولة الصيانة**: يبسّط تركيز منطق التوطين في مكون واحد إدارة عناوين URL، مما يجعل قاعدة الشيفرة الخاصة بك أسهل في الصيانة والتوسيع مع نمو تطبيقك.
-
-فيما يلي تنفيذ لمكون `Link` محلي بلغة TypeScript:
+مكوّن يكيّف وجهته مع اللغة باستخدام `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-"use client";
-
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import { forwardRef, PropsWithChildren, type ForwardedRef } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * دالة مساعدة للتحقق مما إذا كان الرابط المعطى خارجيًا.
- * إذا بدأ الرابط بـ http:// أو https://، فإنه يعتبر خارجيًا.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * مكون رابط مخصص يقوم بتكييف خاصية href بناءً على اللغة الحالية.
- * بالنسبة للروابط الداخلية، يستخدم `getLocalizedUrl` لإضافة بادئة اللغة إلى الرابط (مثلاً /fr/about).
- * هذا يضمن بقاء التنقل ضمن نفس سياق اللغة.
- */
-export const Link = forwardRef<
-  HTMLAnchorElement,
-  PropsWithChildren<NextLinkProps>
->(({ href, children, ...props }, ref: ForwardedRef<HTMLAnchorElement>) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  // إذا كان الرابط داخليًا وتم توفير href صالح، احصل على الرابط المحلي.
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} ref={ref} {...props}>
-      {children}
-    </NextLink>
-  );
-});
-
-Link.displayName = "Link";
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
+};
 ```
 
-### كيف يعمل
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
 
-- **كشف الروابط الخارجية**:  
-  تقوم دالة المساعدة `checkIsExternalLink` بتحديد ما إذا كان الرابط خارجيًا. تُترك الروابط الخارجية كما هي لأنها لا تحتاج إلى تعريب.
+ومن الكود، كيّف الوجهة بالطريقة نفسها: `router.push(localizeHref("/about", locale))`.
 
-- **استرجاع اللغة الحالية**:
-- **تحديد اللغة الحالية**:  
-  يوفر الخطاف `useLocale` اللغة الحالية (على سبيل المثال، `fr` للفرنسية).
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-- **توطين عنوان URL**:  
-  بالنسبة للروابط الداخلية (أي غير الخارجية)، يتم استخدام `getLocalizedUrl` لإضافة بادئة اللغة الحالية تلقائيًا إلى عنوان URL. هذا يعني أنه إذا كان المستخدم يتصفح باللغة الفرنسية، فإن تمرير `/about` كـ `href` سيُحوَّل إلى `/fr/about`.
+غلّف `Link` (`next/link`) بـ `localize`: تبقى خصائصه (props) وأنواعه كما هي، وتُكيَّف عناوين URL الداخلية مع اللغة الحالية. المستخدم الناطق بالفرنسية الذي ينقر على `/about` يصل إلى `/fr/about`.
 
-- **إرجاع الرابط**:  
-  يُرجع المكون عنصر `<a>` مع عنوان URL المترجم، مما يضمن أن التنقل يتوافق مع اللغة المختارة.
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
 
-من خلال دمج هذا المكون `Link` في جميع أنحاء تطبيقك، تحافظ على تجربة مستخدم متسقة وواعية باللغة، مع الاستفادة أيضًا من تحسين محركات البحث وسهولة الاستخدام.
+export const Link = localize(NextLink);
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+- مرّر `locale` للربط بلغة أخرى: يشير `<Link href="/about" locale="es">` إلى `/es/about`.
+
+يغلّف `localize` أيضًا خطافات التنقل (hooks). مع الخطاف أدناه، ينتقل `router.push("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "next/router";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` `Link` (`next/link`), `Router`, `useRouter` (`next/router`) أثناء البناء، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<Link href="/about">` إلى `/fr/about`.
+
+```js fileName="next.config.mjs"
+import { withIntlayer } from "next-intlayer/server";
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {};
+
+export default withIntlayer(nextConfig, { navigation: true });
+```
+
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="تحسين حجم البندل الخاصة بك" isOptional={true}>
@@ -1000,7 +1002,7 @@ bun add @intlayer/swc --dev
 </Question>
 <Question title="كيف أنشئ مكون رابط مترجم؟">
 
-توضح الخطوة 11 ذلك. يلف المكون وسم `Link` في Next.js ويمرر الـ href عبر `getLocalizedUrl`، بحيث يصبح الرابط الداخلي المكتوب كـ `/about` هو `/fr/about` للزائر الفرنسي دون الحاجة إلى تكرار اللغة في كل موضع استدعاء.
+توضح الخطوة 11 ذلك. يغلّف `localize` مكون `Link` في Next.js، لذلك يصبح الرابط الداخلي المكتوب `/about` هو `/fr/about` للزائر الناطق بالفرنسية، دون الحاجة إلى تكرار اللغة في كل استدعاء.
 
 </Question>
 <Question title="كيف أترجم التطبيق تلقائياً باستخدام الذكاء الاصطناعي؟">

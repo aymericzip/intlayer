@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: Documentation du package react-native-intlayer
 description: Support React Native pour Intlayer, fournissant des providers, des hooks, des polyfills et la configuration Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Ajout du subpath navigation et de l'option navigation de configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Ré-exporter l'intégralité de l'API react-intlayer (hooks, utilitaires, sous-chemins format/html/markdown) pour qu'une application React Native ne dépende que de react-native-intlayer"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Navigation localisée
+
+Localise les liens et la navigation d'Expo Router, pour les applications aussi déployées sur le web (`/about` mène à `/fr/about`). Voir [Localiser les liens Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_react_native+expo.md).
+
+| Export (`react-native-intlayer/navigation`) | Description                                                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                  | Enveloppe un composant, un hook ou un objet du router (`Link`, `useRouter`, `router`) pour que ses destinations suivent la langue. |
+| `useLocalizeHref`                           | Renvoie une fonction qui localise une destination dans la langue courante.                                                         |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Configuration Metro
 
 Le package `react-native-intlayer` fournit des utilitaires de configuration Metro pour garantir qu'Intlayer fonctionne correctement avec React Native.
@@ -107,3 +123,5 @@ Le package `react-native-intlayer` fournit des utilitaires de configuration Metr
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Passez `{ navigation: true }` en second argument pour localiser les imports `expo-router` de votre code quand Metro construit le bundle : `configMetroIntlayer(defaultConfig, { navigation: true })`.

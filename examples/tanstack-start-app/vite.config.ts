@@ -26,6 +26,7 @@ const config = defineConfig({
       proxy: {
         ignore: (req) => req.url?.startsWith('/api'),
       },
+      // navigation: tanstackRouterNavigation({ prefix: '{-$locale}' }),
     }),
     tailwindcss(),
     tanstackStart({

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Preact i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y Preact: contenido tipado por componente, selector de idioma, rutas localizadas y bundles pequeños."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para los enlaces y la navegación localizados"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Actualizar el uso de la API useIntlayer de Solid para el acceso directo a las propiedades"
@@ -749,68 +752,79 @@ Al aplicar estos cambios, tu aplicación:
 </Step>
 <Step number={11} title="Crear un Componente de Enlace Localizado" isOptional={true}>
 
-Para garantizar que la navegación de su aplicación respete el idioma actual, puede crear un componente `Link` personalizado. Este componente añade automáticamente el prefijo del idioma actual a las URL internas.
+Elige uno de estos tres enfoques: un pequeño componente (el más ligero), `localize()` (conserva los tipos del router) o la opción `navigation` del plugin (sin cambiar imports, para apps existentes).
 
-Este comportamiento es útil por varias razones:
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
 
-- **SEO y Experiencia del Usuario**: Las URL localizadas ayudan a los motores de búsqueda a indexar correctamente las páginas específicas de un idioma y proporcionan a los usuarios contenido en su idioma preferido.
-- **Consistencia**: Al utilizar un enlace localizado en toda su aplicación, garantiza que la navegación se mantenga dentro del idioma actual, evitando cambios de idioma inesperados.
-- **Mantenibilidad**: Centralizar la lógica de localización en un único componente simplifica la gestión de las URL.
-
-A continuación se muestra la implementación de un componente `Link` localizado en Preact:
+Un componente que localiza su destino con `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * Función de utilidad para comprobar si una URL determinada es externa.
- * Si la URL comienza con http:// o https://, se considera externa.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * Un componente Link personalizado que adapta el atributo href según el idioma actual.
- * Para los enlaces internos, utiliza `getLocalizedUrl` para prefijar la URL con el idioma (p. ej., /fr/about).
- * Esto garantiza que la navegación se mantenga dentro del mismo contexto de idioma.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // Si el enlace es interno y se proporciona un href válido, obtener la URL localizada.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### Cómo Funciona
+- Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
 
-- **Detección de Enlaces Externos**:  
-  La función de ayuda `checkIsExternalLink` determina si una URL es externa. Los enlaces externos se dejan sin cambios porque no necesitan localización.
-- **Recuperación del Idioma Actual**:  
-  El hook `useLocale` proporciona el idioma actual (p. ej., `fr` para el francés).
-- **Localización de la URL**:  
-  Para los enlaces internos (es decir, no externos), se utiliza `getLocalizedUrl` para prefijar automáticamente la URL con el idioma actual. Esto significa que si su usuario está en francés, pasar `/about` como `href` lo transformará a `/fr/about`.
-- **Devolución del Enlace**:  
-  El componente devuelve un elemento `<a>` con la URL localizada, garantizando que la navegación sea coherente con el idioma.
+Desde el código, localiza el destino de la misma forma: `route(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` intercepta los clics en los elementos `<a>` del mismo origen, así que el enlace puede ser un simple `<a>`. Envuelve `Anchor` con `localize`: conserva sus props y sus tipos, y localiza las URLs internas para el idioma actual. Un usuario francófono que hace clic en `/about` llega a `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
+- Pasa `locale` para enlazar a otro idioma: `<Link href="/about" locale="es">` enlaza a `/es/about`.
+
+`localize` también envuelve los hooks de navegación. Con el hook siguiente, `route("/about")` lleva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+La opción `navigation` localiza `useLocation` (`preact-iso`) en el build, solo en tu código: los imports no cambian y `route("/about")` lleva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+Los enlaces siguen siendo simples elementos `<a>`: mantén el componente `Link` para ellos.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="Renderizar Markdown y HTML" isOptional={true}>

@@ -18,6 +18,13 @@ export default defineConfig({
     passWithNoTests: true,
     include: ['src/**/*.test.{js,jsx,ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**'],
+    typecheck: {
+      enabled: true,
+      include: ['src/**/*.test-d.{ts,tsx}'],
+      // Only report errors raised by the type tests themselves: the package's
+      // own sources are covered by `bun run typecheck`.
+      ignoreSourceErrors: true,
+    },
     server: {
       deps: { inline: ['@solidjs/testing-library'] },
     },

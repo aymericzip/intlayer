@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Vite + Svelte i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Svelte: תוכן מתורגם באמצעות stores, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 9.11.0
     date: 2026-12-08
     changes: "עדכון הדוגמאות לתחביר Svelte 5 ותיקון קטעי קוד שבורים"
@@ -587,20 +590,22 @@ const changeLocale = (event: Event) => {
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // עזר להוספת קידומת לכתובת ה-URL
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
   {@render children?.()}
 </a>
 ```
+
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
 </Step>
 <Step number={13} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>

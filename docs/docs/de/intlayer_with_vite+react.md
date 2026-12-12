@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "Vite + React i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in einer Vite- und React-App einrichten: typisierte Inhalte pro Komponente, Sprachumschalter, lokalisierte Routen und Bundles pro Locale."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-react-template
 applicationShowcase: https://intlayer-vite-react-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "`localize` für lokalisierte Links und Navigation verwenden"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aktualisieren der Solid useIntlayer API-Nutzung auf direkten Eigenschaftszugriff"
@@ -750,77 +753,73 @@ Durch diese Änderungen wird Ihre Anwendung:
 </Step>
 <Step number={11} title="Erstellen einer lokalisierten Link-Komponente" isOptional={true}>
 
-Um sicherzustellen, dass die Navigation Ihrer Anwendung die aktuelle Sprache berücksichtigt, können Sie eine benutzerdefinierte `Link`-Komponente erstellen. Diese Komponente fügt automatisch den aktuellen Sprachpräfix zu internen URLs hinzu. Zum Beispiel wird ein französischsprachiger Benutzer, der auf einen Link zur "Über uns"-Seite klickt, zu `/fr/about` statt zu `/about` weitergeleitet.
+Drei Ansätze stehen zur Wahl: eine kleine Komponente (am leichtesten), `localize()` (behält die Typen des Routers) oder die Option `navigation` des Plugins (keine Imports ändern, für bestehende Apps).
 
-Dieses Verhalten ist aus mehreren Gründen nützlich:
+<Tabs group="localized-link">
+  <Tab label="Komponente" value="component">
 
-- **SEO und Benutzererfahrung**: Lokalisierte URLs helfen Suchmaschinen, sprachspezifische Seiten korrekt zu indexieren, und bieten den Nutzern Inhalte in ihrer bevorzugten Sprache.
-- **Konsistenz**: Durch die Verwendung eines lokalisierten Links in Ihrer gesamten Anwendung stellen Sie sicher, dass die Navigation innerhalb der aktuellen Sprache bleibt und unerwartete Sprachwechsel vermieden werden.
-- **Wartbarkeit**: Die Zentralisierung der Lokalisierungslogik in einer einzigen Komponente vereinfacht die Verwaltung der URLs und macht Ihren Code leichter wartbar und erweiterbar, wenn Ihre Anwendung wächst.
-
-Nachfolgend finden Sie die Implementierung einer lokalisierten `Link`-Komponente in TypeScript:
+Eine Komponente, die ihr Ziel mit `localizeHref` lokalisiert:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
-import {
-  forwardRef,
-  type DetailedHTMLProps,
-  type AnchorHTMLAttributes,
-} from "react";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
 
-export interface LinkProps extends DetailedHTMLProps<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  HTMLAnchorElement
-> {}
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * Hilfsfunktion, um zu prüfen, ob eine gegebene URL extern ist.
- * Wenn die URL mit http:// oder https:// beginnt, wird sie als extern betrachtet.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * Eine benutzerdefinierte Link-Komponente, die das href-Attribut basierend auf der aktuellen Locale anpasst.
- * Für interne Links verwendet sie `getLocalizedUrl`, um die URL mit der Locale zu versehen (z.B. /fr/about).
- * Dies stellt sicher, dass die Navigation im gleichen Locale-Kontext bleibt.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // Wenn der Link intern ist und ein gültiges href vorhanden ist, wird die lokalisierte URL verwendet.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
 ```
 
-#### Funktionsweise
+- Externe Links, relative Pfade (`#faq`, `../`) und Dateien (`/logo.png`) bleiben unverändert.
 
-- **Erkennung externer Links**:  
-  Die Hilfsfunktion `checkIsExternalLink` bestimmt, ob eine URL extern ist. Externe Links bleiben unverändert, da sie nicht lokalisiert werden müssen.
+Im Code lokalisieren Sie das Ziel auf dieselbe Weise: `navigate(localizeHref("/about", locale))`.
 
-- **Abrufen der aktuellen Locale**:  
-  Der Hook `useLocale` liefert die aktuelle Locale (z. B. `fr` für Französisch).
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-- **Lokalisierung der URL**:  
-  Für interne Links (d. h. nicht extern) wird `getLocalizedUrl` verwendet, um die URL automatisch mit der aktuellen Locale zu versehen. Das bedeutet, wenn Ihr Benutzer Französisch eingestellt hat, wird aus `/about` als `href` automatisch `/fr/about`.
+Umschließen Sie `Link` (`react-router-dom`) mit `localize`: Props und Typen bleiben erhalten, und interne URLs werden für die aktuelle Sprache lokalisiert. Ein französischsprachiger Nutzer, der auf `/about` klickt, landet auf `/fr/about`.
 
-- **Rückgabe des Links**:  
-  Die Komponente gibt ein `<a>`-Element mit der lokalisierten URL zurück, wodurch sichergestellt wird, dass die Navigation konsistent mit der Spracheinstellung erfolgt.
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
 
-Indem Sie diese `Link`-Komponente in Ihrer gesamten Anwendung integrieren, gewährleisten Sie eine kohärente und sprachbewusste Benutzererfahrung und profitieren gleichzeitig von verbesserter SEO und Benutzerfreundlichkeit.
+export const Link = localize(RouterLink);
+```
+
+- Externe Links, relative Pfade (`#faq`, `../`) und Dateien (`/logo.png`) bleiben unverändert.
+- Übergeben Sie `locale`, um auf eine andere Sprache zu verlinken: `<Link to="/about" locale="es">` verlinkt auf `/es/about`.
+
+`localize` umschließt auch Navigations-Hooks. Mit dem folgenden Hook führt `navigate("/about")` zu `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Die Option `navigation` lokalisiert `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) beim Build, nur in Ihrem Code: Die Imports bleiben unverändert, und `<Link to="/about">` führt zu `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import react from "@vitejs/plugin-react-swc";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [react(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+Mit dem Plugin folgen Links der aktuellen Sprache. Für einen Link zu einer anderen Sprache, etwa in einem Sprachumschalter, verwenden Sie `localize()` und dessen Prop `locale` (vorheriger Tab).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="Inhalt Ihrer Komponenten extrahieren" isOptional={true}>

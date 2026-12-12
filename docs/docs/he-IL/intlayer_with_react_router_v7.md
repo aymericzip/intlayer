@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "בינאום (i18n) ב-React Router v7 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-React Router v7: מקטעי נתיבים מותאמי שפה, loaders ורכיבים מתורגמים, hreflang ו-sitemap רב-לשוני."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -243,7 +246,7 @@ bun add vite-intlayer --dev
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── about
 │   │   │   ├── page.content.ts
@@ -295,7 +298,7 @@ export default config;
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── ($locale)._index.content.ts
 │   │   ├── ($locale)._index.tsx
@@ -500,64 +503,73 @@ export default pageContent;
 </Step>
 <Step number={8} title="יצירת רכיבים מודעי שפה">
 
-צרו רכיב `LocalizedLink` עבור ניווט מודע לשפה:
+בחרו אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
 
 ```tsx fileName="app/components/localized-link.tsx"
-import type { FC } from "react";
-
-import { getLocalizedUrl, type LocalesValues } from "intlayer";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { Link, type LinkProps, type To } from "react-router";
+import { Link, type LinkProps } from "react-router";
 
-const isExternalLink = (to: string) => /^(https?:)?\/\//.test(to);
-
-export const locacalizeTo = (to: To, locale: LocalesValues): To => {
-  if (typeof to === "string") {
-    if (isExternalLink(to)) {
-      return to;
-    }
-
-    return getLocalizedUrl(to, locale);
-  }
-
-  if (isExternalLink(to.pathname ?? "")) {
-    return to;
-  }
-
-  return {
-    ...to,
-    pathname: getLocalizedUrl(to.pathname ?? "", locale),
-  };
-};
-
-export const LocalizedLink: FC<LinkProps> = (props) => {
+export const LocalizedLink = ({ to, ...props }: LinkProps) => {
   const { locale } = useLocale();
 
-  return <Link {...props} to={locacalizeTo(props.to, locale)} />;
+  return <Link {...props} to={localizeHref(to, locale)} />;
 };
 ```
 
-במידה ותרצו לנווט לנתיבים מקומיים באופן תכנותי, תוכלו להשתמש ב-hook בשם `useLocalizedNavigate`:
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+מהקוד, התאימו את היעד לשפה באותה דרך: `navigate(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטפו את `Link` (`react-router`) ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
+
+```tsx fileName="app/components/localized-link.tsx"
+import { localize } from "react-intlayer/navigation";
+import { Link } from "react-router";
+
+export const LocalizedLink = localize(Link);
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבירו `locale` כדי לקשר לשפה אחרת: `<LocalizedLink to="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
 
 ```tsx fileName="app/hooks/useLocalizedNavigate.ts"
-import { useLocale } from "react-intlayer";
-import { type NavigateOptions, type To, useNavigate } from "react-router";
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router";
 
-import { locacalizeTo } from "~/components/localized-link";
-
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
-
-    navigate(localedTo, options);
-  };
-
-  return localizedNavigate;
-};
+export const useLocalizedNavigate = localize(useNavigate);
 ```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router`) בזמן ה-build, רק בקוד שלכם: ה-imports נשארים ללא שינוי, ו-`<Link to="/about">` מוביל אל `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [reactRouter(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמשו ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={9} title="שימוש ב-Intlayer בדפים שלכם">

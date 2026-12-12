@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Solid Start i18n, полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в SolidStart: серверная маршрутизация по локалям, реактивный переведённый контент, hreflang и многоязычная карта сайта."
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Использование `localize` для локализованных ссылок и навигации"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Уточнено, что SolidStart требует Solid 1.9"
@@ -564,25 +567,70 @@ export default function Counter() {
 </Step>
 <Step number={10} title="Создание компонента локализованной ссылки">
 
-Создайте пользовательский компонент `Link`, который автоматически добавляет префикс языка к внутренним URL:
+Выберите один из трёх подходов: небольшой компонент (самый лёгкий), `localize()` (сохраняет типы роутера) или опция `navigation` плагина (без изменения импортов, для существующих приложений).
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+Компонент, который локализует адрес назначения с помощью `localizeHref`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { A } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "solid-js";
 import { useLocale } from "solid-intlayer";
-import type { ParentComponent } from "solid-js";
 
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
+export const LocalizedLink = (props: ComponentProps<typeof A>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <A {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+
+В коде локализуйте адрес назначения так же: `navigate(localizeHref("/about", locale()))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Оберните `A` (`@solidjs/router`) в `localize`: пропсы и типы сохраняются, а внутренние URL локализуются для текущей локали. Франкоязычный пользователь, кликнувший по `/about`, попадёт на `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(A);
+```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+- Передайте `locale`, чтобы сослаться на другую локаль: `<LocalizedLink href="/about" locale="es">` ведёт на `/es/about`.
+
+  </Tab>
+  <Tab label="Плагин" value="plugin">
+
+Опция `navigation` локализует `A`, `Navigate`, `useNavigate` (`@solidjs/router`) во время сборки, только в вашем коде: импорты не меняются, а `<A href="/about">` ведёт на `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solidStart(),
+    nitro(),
+    intlayer({ navigation: solidRouterNavigation() }),
+  ],
+});
+```
+
+С плагином ссылки следуют текущей локали. Для ссылки на другой язык, например в переключателе языка, используйте `localize()` и его проп `locale` (предыдущая вкладка).
+
+  </Tab>
+</Tabs>
 
 ```tsx fileName="src/components/Nav.tsx" codeFormat="typescript"
 import { useIntlayer } from "solid-intlayer";

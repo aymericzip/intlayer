@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n: पूरी अनुवाद गाइड"
 description: "Solid वाले TanStack Start में Intlayer सेट करें: रूट में लोकेल पैरामीटर, रिएक्टिव अनुवादित कंटेंट, स्थानीयकृत head मेटाडेटा और hreflang।"
@@ -22,6 +22,12 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "मेटाडेटा `await getIntlayer` से पढ़ें, जो deprecated `getIntlayerAsync` की जगह लेता है"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
   - version: 9.11.0
     date: 2026-12-08
     changes: "कोड उदाहरणों में Solid 2 / Solid 1 tabs जोड़े गए"
@@ -485,134 +491,112 @@ export default appContent;
 </Step>
 <Step number={8} title="लोकेल-जागरूक घटकों और हुक का उपयोग करें">
 
-लोकेल-जागरूक नेविगेशन के लिए एक `LocalizedLink` घटक बनाएं:
+तीन तरीकों में से एक चुनें: एक छोटा component (सबसे हल्का), `localize()` (router के types बनाए रखता है) या plugin का `navigation` option (कोई import बदलने की ज़रूरत नहीं, मौजूदा apps के लिए)।
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+एक component जो `{-$locale}` segment जोड़ता है और `locale` param सेट करता है:
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
+import { Link, type LinkComponentProps } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
 };
-
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: MouseEvent): boolean =>
-  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 
 export const LocalizedLink = (props: LocalizedLinkProps) => {
   const { locale } = useLocale();
+  const localePrefix = () => getPrefix(props.locale ?? locale()).localePrefix;
 
   return (
     <Link
       {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale()).localePrefix
-        ) as LinkProps["params"]
-      }
-      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
+      to={`/{-$locale}${props.to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix() } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-यह घटक तीन उद्देश्यों की पूर्ति करता है:
+कोड से navigate करते समय destination को इसी तरह localize करें: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`।
 
-- URL से अनावश्यक `{-$locale}` उपसर्ग हटाना।
-- URL में लोकेल मापदंड इंजेक्ट करना ताकि यह सुनिश्चित हो सके कि उपयोगकर्ता सीधे स्थानीयकृत रूट पर रीडायरेक्ट हो गया है।
-- सापेक्ष गंतव्यों (`.`, `..`) को अपरिवर्तित छोड़ना ताकि राउटर में उनका अर्थ बना रहे, और `params` को ऑब्जेक्ट तथा reducer फ़ंक्शन दोनों रूपों में स्वीकार करना।
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-फिर, हम प्रोग्रामेटिक नेविगेशन के लिए `useLocalizedNavigate` हुक बना सकते हैं:
+TanStack Router के `Link` और `navigate` को `localize` से रैप करें, ताकि वे वर्तमान लोकेल में नेविगेट करें:
 
-```tsx fileName="src/hooks/useLocalizedNavigate.tsx"
-import { useNavigate } from "@tanstack/solid-router";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
 
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: string) => {
-    const localizedTo = getLocalizedUrl(to, locale());
-    return navigate({ to: localizedTo });
-  };
-
-  return localizedNavigate;
-};
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
 ```
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { useNavigate } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+`localize` TanStack के types बनाए रखता है, और `prefix` की वजह से `to` आपके routes को `{-$locale}` segment के साथ या उसके बिना स्वीकार करता है: `to="/about"` और `to="/{-$locale}/about"` दोनों सुझाए जाते हैं, और अनजान route एक type error है। Intlayer prefix जोड़ता है और `locale` param सेट करता है: फ़्रेंच में `/fr/about`, डिफ़ॉल्ट लोकेल में `/about`।
+
+`useLocalizedNavigate` TanStack के types बनाए रखता है: route को उसके segment के साथ लिखें, `navigate({ to: "/{-$locale}/about" })`, और Intlayer `locale` param सेट कर देगा।
+
+- किसी दूसरे लोकेल से लिंक करने के लिए `locale` पास करें: `<LocalizedLink to="/about" locale="es" />` `/es/about` पर ले जाता है।
+- runtime पर बना path, जैसे language switcher का `to={pathWithoutLocale()}`, भी स्वीकार होता है और स्थानीयकृत होता है।
+- `prefix` वह segment है जिसमें आपके routes का लोकेल होता है: ज़रूरी segment के लिए `"$locale"` (`prefix-all` mode)। `no-prefix` और `search-params` modes में इसे अनदेखा किया जाता है: paths वैसे ही रहते हैं, और `search-params` `?locale=` जोड़ता है।
+- `prefix` के साथ `params` और `search` को destination के मुकाबले जाँचा नहीं जाता। TanStack की जाँचें बनाए रखने के लिए `prefix` के बिना `localize(Link)` का उपयोग करें और route pattern लिखें: `to="/{-$locale}/about"`।
+- Relative destinations (`.`, `..`), दूसरी साइटें और फ़ाइलें जैसी हैं वैसी ही रहती हैं।
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` option build के समय, केवल आपके कोड में, `Link`, `Navigate`, `useNavigate` (`@tanstack/solid-router`) को localize करता है: imports वैसे ही रहते हैं और `<Link to="/{-$locale}/about">` `/fr/about` पर ले जाता है।
+
+```ts fileName="vite.config.ts"
+import solidPlugin from "@solidjs/vite-plugin";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ framework: "solid" }),
+    }),
+  ],
+});
+```
+
+preset आपके routes को `{-$locale}` के अंदर मानता है, जैसा इस guide में है। ज़रूरी `$locale` segment के लिए (`prefix-all` mode), उसे पास करें: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`। `no-prefix` और `search-params` modes में routes को segment की ज़रूरत नहीं होती: paths वैसे ही रहते हैं, और `search-params` `?locale=` जोड़ता है।
+
+plugin के साथ लिंक वर्तमान लोकेल का पालन करते हैं। किसी दूसरी भाषा के लिंक के लिए, जैसे language switcher में, `localize()` और उसका `locale` prop इस्तेमाल करें (पिछला tab)।
+
+  </Tab>
+</Tabs>
+
+#### कौन सा approach चुनना चाहिए?
+
+|                  | Component                  | `localize()`                                              | Plugin                           |
+| ---------------- | -------------------------- | --------------------------------------------------------- | -------------------------------- |
+| वज़न              | सबसे हल्का                   | थोड़ा runtime overhead, थोड़ा बड़ा bundle                    | हल्का runtime, build के समय जुड़ता है |
+| Type safety      | आपके लिखे types जितना सख़्त    | routes जाँचे जाते हैं, `prefix` के साथ `params` और `search` नहीं | हर `to` में `{-$locale}` ज़रूरी      |
+| Customization    | पूरा, code आपका है           | mapper के ज़रिए                                             | सिर्फ़ preset options              |
+| बदलने वाले imports | हर `Link` और `useNavigate` | हर `Link` और `useNavigate`                                | कोई नहीं                          |
+| किसके लिए सही     | पूरा नियंत्रण                 | TanStack के types के साथ साफ़ code                           | मौजूदा codebase को migrate करना   |
 
 </Step>
 <Step number={9} title="अपने पेजों में Intlayer का उपयोग करें">
 
-> कंपोनेंट के भीतर डिफ़ॉल्ट रूप से **`useIntlayer`** का उपयोग करें: यह कंटेंट पढ़ने का अनुशंसित तरीका है, और कंपाइलर इसे रेंडर हो रहे लोकेल पर हल कर देता है। `getIntlayer` / `getIntlayerAsync` का उपयोग केवल Solid ट्री के बाहर करें: रूट के `head`, लोडर और सर्वर फ़ंक्शन में।
+> कंपोनेंट के भीतर डिफ़ॉल्ट रूप से **`useIntlayer`** का उपयोग करें: यह कंटेंट पढ़ने का अनुशंसित तरीका है, और कंपाइलर इसे रेंडर हो रहे लोकेल पर हल कर देता है। `getIntlayer` का उपयोग केवल Solid ट्री के बाहर करें: रूट के `head`, लोडर और सर्वर फ़ंक्शन में।
 
 अपने पूरे एप्लिकेशन में अपने सामग्री शब्दकोशों तक पहुँचें:
 
@@ -662,10 +646,10 @@ function RouteComponent() {
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/solid-router";
-import { getLocaleName, getPathWithoutLocale, getPrefix } from "intlayer";
+import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
 import { useIntlayer, useLocale } from "solid-intlayer";
-import { isModifiedClick, LocalizedLink, type To } from "./LocalizedLink";
+import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer("locale-switcher");
@@ -681,14 +665,9 @@ export const LocaleSwitcher = () => {
         {(localeEl) => (
           <LocalizedLink
             aria-current={localeEl === locale() ? "page" : undefined}
-            onClick={(event) => {
-              // Modified clicks open a new tab: keep this tab's locale
-              if (isModifiedClick(event)) return;
-
-              setLocale(localeEl);
-            }}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale() as To}
+            onClick={() => setLocale(localeEl)}
+            locale={localeEl}
+            to={pathWithoutLocale()}
           >
             {getLocaleName(localeEl)}
           </LocalizedLink>
@@ -823,61 +802,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="डायनामिक रिज़ॉल्यूशन" value="dynamic">
 
-`getIntlayerAsync` (**v9.4** से उपलब्ध) `getIntlayer` की तरह ही व्यवहार करता है, लेकिन बिल्ड प्लगइन इसे मर्ज की गई डिक्शनरी के बजाय `.intlayer/dynamic_dictionaries/` में मौजूद प्रति-लोकेल चंक की ओर इंगित करता है। इसलिए पेज केवल उसी लोकेल को भेजता है जिसे वह रेंडर करता है। चूँकि वह चंक माँग पर लोड होता है, `head` `async` बन जाता है:
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // The path for this route
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Canonical link: Points to the current localized page
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: Tell Google about all localized versions
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: For users in unmatched languages
-        // Define the default fallback locale (usually your primary language)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> यदि कोई `head` कई डिक्शनरी पढ़ता है, तो उन्हें `Promise.all` से हल करें, क्योंकि हर `getIntlayerAsync` को अलग पंक्ति में await करने से अनुरोध समानांतर चलने के बजाय एक-दूसरे से जुड़कर क्रमबद्ध हो जाते हैं।
-
-समझौता यह है: डायनामिक import तब हल होता है जब `head` चल रहा होता है, यानी डॉक्यूमेंट रेंडर के क्रिटिकल पाथ पर। कोल्ड रूट पर इससे `head` कुछ मिलीसेकंड देर से तैयार होता है और **LCP** थोड़ा बिगड़ सकता है।
-
-</Tab>
-
-<Tab label="कैश्ड डायनामिक रिज़ॉल्यूशन" value="cached">
+`await` के साथ, `getIntlayer` (**v9.11** से उपलब्ध) मर्ज की गई डिक्शनरी के बजाय डिक्शनरी का प्रति-लोकेल चंक लोड करता है, जब उसका `importMode` `dynamic` या `fetch` हो। इसलिए पेज केवल उसी लोकेल को भेजता है जिसे वह रेंडर करता है।
 
 डिक्शनरी को रूट के `loader` में हल करें और `head` में `loaderData` से वापस पढ़ें। मैच हुए रूट के लोडर समानांतर चलते हैं, और `staleTime: Infinity` TanStack Router को बताता है कि परिणाम कभी बासी नहीं होता, इसलिए प्रति-लोकेल चंक एक ही बार हल होता है और उसके बाद राउटर कैश से मिलता है, जिससे `head` सिंक्रोनस बना रहता है।
 
@@ -885,7 +810,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -896,12 +821,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // The dictionary never changes for a given locale: resolve the chunk once
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // The path for this route
 
     return {
@@ -940,19 +865,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 आप प्रति-लोकेल चंक का लाभ बनाए रखते हैं, बिना उसकी लागत `head` के क्रिटिकल पाथ पर चुकाए। कीमत डेवलपर अनुभव की है: कंटेंट को लोडर से `head` तक `loaderData` के ज़रिए स्पष्ट रूप से पहुँचाना पड़ता है।
 
+> `head` में सीधे `await getIntlayer` क्यों नहीं? `head` हर route match पर दोबारा चलता है, जिससे extra requests बनती हैं, और यह chunk को document render के critical path पर लोड करता है, जिससे **LCP** degrade होता है।
+
 </Tab>
 
 </Tabs>
 
-### कौन-सा रिज़ॉल्यूशन चुनें?
+#### कौन-सा रिज़ॉल्यूशन चुनें?
 
-|               | स्टैटिक रिज़ॉल्यूशन   | डायनामिक रिज़ॉल्यूशन          | कैश्ड डायनामिक रिज़ॉल्यूशन                 |
-| ------------- | ---------------- | -------------------------- | ------------------------------------- |
-| API           | `getIntlayer`    | `getIntlayerAsync` (v9.4+) | `loader` में `getIntlayerAsync` (v9.4+) |
-| `head` सिग्नेचर | सिंक्रोनस          | `async`                    | सिंक्रोनस, `loaderData` पढ़ता है          |
-| भेजे गए लोकेल    | सभी घोषित लोकेल   | केवल अनुरोधित लोकेल           | केवल अनुरोधित लोकेल                      |
-| क्लाइंट नेविगेशन  | हल करने को कुछ नहीं | हर मैच पर दोबारा चलता है     | राउटर कैश से मिलता है                    |
-| डेवलपर अनुभव    | सबसे सरल          | एक `await`                 | कंटेंट `loaderData` से पास होता है         |
+|               | स्टैटिक रिज़ॉल्यूशन   | डायनामिक रिज़ॉल्यूशन                       |
+| ------------- | ---------------- | --------------------------------------- |
+| API           | `getIntlayer`    | `loader` में `await getIntlayer` (v9.11+) |
+| `head` सिग्नेचर | सिंक्रोनस          | सिंक्रोनस, `loaderData` पढ़ता है            |
+| भेजे गए लोकेल    | सभी घोषित लोकेल   | केवल अनुरोधित लोकेल                        |
+| क्लाइंट नेविगेशन  | हल करने को कुछ नहीं | राउटर कैश से मिलता है                      |
+| डेवलपर अनुभव    | सबसे सरल          | कंटेंट `loaderData` से पास होता है           |
 
 </Step>
 <Step number={14} title="अपने सर्वर कार्यों में लोकेल प्राप्त करें">

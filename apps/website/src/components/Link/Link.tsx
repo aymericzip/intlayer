@@ -1,4 +1,3 @@
-import { getLocalizedUrl } from '@intlayer/core/localization';
 import {
   checkIsExternalLink,
   checkIsRelativeLink,
@@ -13,17 +12,15 @@ import {
 } from '@tanstack/react-router';
 import { ExternalLink } from 'lucide-react';
 import type { FC } from 'react';
-import { useLocale } from 'react-intlayer';
+import { localize } from 'react-intlayer/navigation';
 
 export const LOCALE_ROUTE = '{-$locale}' as const;
 
-export type StripLocalePrefix<T extends string | undefined> = T extends
-  | `/${typeof LOCALE_ROUTE}/`
-  | `/${typeof LOCALE_ROUTE}`
-  ? '/'
-  : T extends `/${typeof LOCALE_ROUTE}/${infer Rest}`
-    ? `/${Rest}`
-    : T;
+/**
+ * TanStack Router's `Link` for the current locale. No route `prefix`: paths go
+ * through `getLocalizedUrl`, which applies the `routing.rewrite` slugs.
+ */
+const LocalizedTanStackLink = localize(TanStackLink);
 
 export type LinkProps = Omit<TanStackLinkProps, 'to'> &
   Omit<LinkUIProps, 'href'> & { to: TanStackLinkProps['to'] | (string & {}) };
@@ -40,7 +37,6 @@ interface LinkInfo {
 
 const getLinkInfo = (
   toProp: string | { pathname?: string; search?: string } | undefined,
-  locale: string | undefined,
   isExternalLinkProp: boolean | undefined
 ): LinkInfo => {
   let normalizedHref:
@@ -88,22 +84,14 @@ const getLinkInfo = (
       pathnameString
     );
 
-  // Relative targets resolve against the current page; localizing them
-  // would turn `#commands` into the locale root (`/fr#commands`)
-  const isRelative = checkIsRelativeLink(pathnameString);
-  const isSamePage = isRelative && /^[?#]/.test(pathnameString as string);
+  // Same-page targets (`#commands`, `?tab=x`) stay plain anchors
+  const isSamePage =
+    checkIsRelativeLink(pathnameString) &&
+    /^[?#]/.test(pathnameString as string);
 
   const href =
-    locale && normalizedHref && !isExternalLink && !isAsset && !isRelative
-      ? typeof normalizedHref === 'string'
-        ? getLocalizedUrl(normalizedHref, locale)
-        : typeof normalizedHref === 'object' &&
-            normalizedHref !== null &&
-            typeof pathnameString === 'string'
-          ? getLocalizedUrl(pathnameString, locale)
-          : (pathnameString ?? '/')
-      : (pathnameString ??
-        (typeof normalizedHref === 'string' ? normalizedHref : '/'));
+    pathnameString ??
+    (typeof normalizedHref === 'string' ? normalizedHref : '/');
 
   return { isExternalLink, isAsset, isSamePage, href };
 };
@@ -117,7 +105,7 @@ export const Link: FC<LinkProps> = (props) => {
     className,
     isActive,
     underlined,
-    locale: localeProp,
+    locale,
     isExternalLink: isExternalLinkProp,
     to: toProp,
     roundedSize,
@@ -127,12 +115,9 @@ export const Link: FC<LinkProps> = (props) => {
     'aria-current': ariaCurrentProp,
     ...otherProps
   } = props;
-  const { locale: currentLocale } = useLocale();
-  const locale = localeProp ?? currentLocale;
 
   const { isExternalLink, isAsset, isSamePage, href } = getLinkInfo(
     toProp,
-    locale,
     isExternalLinkProp
   );
 
@@ -191,8 +176,9 @@ export const Link: FC<LinkProps> = (props) => {
   }
 
   return (
-    <TanStackLink
+    <LocalizedTanStackLink
       {...(otherProps as any)}
+      locale={locale}
       aria-label={label}
       rel={rel}
       target={target}
@@ -217,6 +203,6 @@ export const Link: FC<LinkProps> = (props) => {
       {isExternalLink && isChildrenString && (
         <ExternalLink className="ms-2 inline-block size-4" />
       )}
-    </TanStackLink>
+    </LocalizedTanStackLink>
   );
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-12
 title: "vinext i18n - Повний посібник з перекладу вашого застосунку Next.js на Vite"
 description: "Налаштуйте Intlayer з vinext, API Next.js поверх Vite: маршрутизація за мовою через proxy.ts, Server і Client Components, локалізовані метадані, sitemap та розгортання на Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Використання `localize` для локалізованих посилань і навігації"
   - version: 9.8.4
     date: 2026-11-23
     changes: "Початкова історія"
@@ -751,43 +754,86 @@ export const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={11} title="Створення компонента локалізованого посилання" isOptional={true}>
 
-Власний компонент `Link` додає до внутрішніх URL префікс поточної мови, тож французький користувач, який натискає `/about`, потрапляє на `/fr/about`:
+Оберіть один із трьох підходів: невеликий компонент (найлегший), `localize()` (зберігає типи роутера) або опція `navigation` плагіна (без зміни імпортів, для наявних застосунків).
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+Компонент, який локалізує адресу призначення за допомогою `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import type { PropsWithChildren, FC } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * Checks whether a URL is external (starts with http:// or https://).
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * Link that localizes internal URLs with the current locale.
- */
-export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
-  href,
-  children,
-  ...props
-}) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} {...props}>
-      {children}
-    </NextLink>
-  );
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
 ```
+
+- Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+
+У коді локалізуйте адресу призначення так само: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Оберніть `Link` (`next/link`) у `localize`: пропси й типи зберігаються, а внутрішні URL локалізуються для поточної локалі. Франкомовний користувач, який натисне `/about`, потрапить на `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
+
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+- Передайте `locale`, щоб послатися на іншу локаль: `<Link href="/about" locale="es">` веде на `/es/about`.
+
+`localize` також обгортає хуки навігації. З хуком нижче `router.push("/about")` веде на `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Опція `navigation` локалізує `Link` (`next/link`), `useRouter` (`next/navigation`) під час збірки, лише у вашому коді: імпорти не змінюються, а `<Link href="/about">` веде на `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import vinext from "vinext";
+import { intlayer } from "vite-intlayer";
+import { nextNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    vinext(),
+    intlayer({
+      proxy: { ignore: () => true },
+      navigation: nextNavigation(),
+    }),
+  ],
+});
+```
+
+З плагіном посилання слідують поточній локалі. Для посилання на іншу мову, наприклад у перемикачі мови, використовуйте `localize()` і його проп `locale` (попередня вкладка).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="Отримання поточної мови в Server Actions" isOptional={true}>

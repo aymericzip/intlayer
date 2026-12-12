@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "TanStack Start i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no TanStack Start: parâmetro de locale nas rotas, conteúdo traduzido compatível com SSR, metadados head localizados, hreflang e sitemap."
@@ -22,6 +22,12 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Ler os metadados com `await getIntlayer`, que substitui `getIntlayerAsync` (obsoleto)"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para links e navegação localizados"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Preservar destinos relativos e reducers de params no LocalizedLink, ignorar cliques com teclas modificadoras no seletor de idioma"
@@ -461,156 +467,120 @@ export default appContent;
 </Step>
 <Step number={8} title="Crie Componentes e Hooks Sensíveis ao Locale">
 
-Crie um componente `LocalizedLink` para navegação sensível ao locale:
+Escolha uma das três abordagens: um pequeno componente (a mais leve), `localize()` (mantém os tipos do router) ou a opção `navigation` do plugin (sem alterar imports, para apps existentes).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Um componente que adiciona o segmento `{-$locale}` e define o parâmetro `locale`:
 
 ```tsx fileName="src/components/localized-link.tsx"
-import type { FC } from "react";
-
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { getPrefix } from "intlayer";
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type To = StripLocalePrefix<LinkComponentProps["to"]>;
-
-export type StripLocalePrefix<T extends string | undefined> = T extends
-  | `/${typeof LOCALE_ROUTE}/`
-  | `/${typeof LOCALE_ROUTE}`
-  ? "/"
-  : T extends `/${typeof LOCALE_ROUTE}/${infer Rest}`
-    ? `/${Rest}`
-    : T;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
 };
 
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: {
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
-}): boolean => event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
-
-type LocalizedLinkProps = {
-  to?: To;
-} & Omit<LinkComponentProps, "to">;
-
-export const LocalizedLink: FC<LocalizedLinkProps> = (props) => {
-  const { locale } = useLocale();
+export const LocalizedLink = ({ to, locale, ...props }: LocalizedLinkProps) => {
+  const { locale: currentLocale } = useLocale();
+  const { localePrefix } = getPrefix(locale ?? currentLocale);
 
   return (
     <Link
       {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale).localePrefix
-        ) as LinkComponentProps["params"]
-      }
-      to={localizeTo(props.to) as LinkComponentProps["to"]}
+      to={`/{-$locale}${to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-Este componente tem três objetivos:
+No código, localize o destino da mesma forma: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale).localePrefix } })`.
 
-- Remover o prefixo `{-$locale}` desnecessário da URL.
-- Injetar o parâmetro de locale na URL para garantir que o usuário seja redirecionado diretamente para a rota localizada.
-- Manter os destinos relativos (`.`, `..`) inalterados para que preservem seu significado no roteador, e aceitar `params` tanto como objeto quanto como função reducer.
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-Então, podemos criar um hook `useLocalizedNavigate` para navegação programática:
+Envolva o `Link` e o `navigate` do TanStack Router com `localize` para que naveguem no idioma atual:
+
+```tsx fileName="src/components/localized-link.tsx"
+import { Link } from "@tanstack/react-router";
+import { localize } from "react-intlayer/navigation";
+
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
+```
 
 ```tsx fileName="src/hooks/useLocalizedNavigate.ts"
 import { useNavigate } from "@tanstack/react-router";
-import { getPrefix } from "intlayer";
+import { useMemo } from "react";
 import { useLocale } from "react-intlayer";
-import {
-  localizeTo,
-  type StripLocalePrefix,
-  withLocaleParam,
-} from "@/components/localized-link";
-import type { FileRouteTypes } from "@/routeTree.gen";
-
-type NavigateFn = ReturnType<typeof useNavigate>;
-type BaseNavigateOptions = Parameters<NavigateFn>[0];
-
-type LocalizedTo = StripLocalePrefix<FileRouteTypes["to"]>;
-
-export type LocalizedNavigateOptions = Omit<
-  BaseNavigateOptions,
-  "to" | "params"
-> & {
-  to: LocalizedTo;
-  params?: Omit<NonNullable<BaseNavigateOptions["params"]>, "locale">;
-};
-
-type LocalizedNavigate = (
-  options: LocalizedNavigateOptions
-) => ReturnType<NavigateFn>;
+import { localize } from "react-intlayer/navigation";
 
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
-
   const { locale } = useLocale();
 
-  const localizedNavigate: LocalizedNavigate = ({ params, to, ...rest }) =>
-    navigate({
-      ...rest,
-      params: withLocaleParam(
-        params,
-        getPrefix(locale).localePrefix
-      ) as BaseNavigateOptions["params"],
-      to: localizeTo(to) as BaseNavigateOptions["to"],
-    });
-
-  return localizedNavigate;
+  return useMemo(
+    () => localize(navigate, { locale, prefix: "{-$locale}" }),
+    [navigate, locale]
+  );
 };
 ```
+
+`localize` mantém os tipos do TanStack, e `prefix` permite que `to` aceite suas rotas com ou sem o segmento `{-$locale}`: tanto `to="/about"` quanto `to="/{-$locale}/about"` são sugeridos, e uma rota desconhecida é um erro de tipo. O Intlayer adiciona o prefixo e define o parâmetro `locale`: `/fr/about` em francês, `/about` no idioma padrão.
+
+- Passe `locale` para apontar para outro idioma: `<LocalizedLink to="/about" locale="es" />` aponta para `/es/about`, e `navigate({ to: "/about", locale: "es" })` leva até lá.
+- Um caminho calculado em tempo de execução, como o `to={pathWithoutLocale}` do seletor de idioma, é aceito e localizado.
+- `prefix` é o segmento que carrega o idioma nas suas rotas: `"$locale"` com um segmento obrigatório (modo `prefix-all`). Nos modos `no-prefix` e `search-params`, ele é ignorado: os caminhos são mantidos e `search-params` adiciona `?locale=`.
+- Com `prefix`, `params` e `search` não são verificados em relação ao destino. Para manter as verificações do TanStack, use `localize(Link)` sem `prefix` e escreva o padrão da rota: `to="/{-$locale}/about"`.
+- Destinos relativos (`.`, `..`), outros sites e arquivos são mantidos.
+
+> `localize` funciona com qualquer componente ou hook de roteador (`Link` e `NavLink` do React Router, `Link` e `useRouter` do Next.js...) e existe em todos os pacotes de framework do Intlayer. Para localizar de outra forma, passe um mapper: `localize(Link, (props, { localizeHref }) => ({ ...props, to: localizeHref(props.to) }))`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `Link`, `Navigate`, `useNavigate` (`@tanstack/react-router`) no build, apenas no seu código: os imports não mudam e `<Link to="/{-$locale}/about">` leva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    intlayer({ navigation: tanstackRouterNavigation() }),
+    tanstackStart(),
+    viteReact(),
+  ],
+});
+```
+
+O preset espera suas rotas sob `{-$locale}`, como neste guia. Com um segmento `$locale` obrigatório (modo `prefix-all`), passe-o: `tanstackRouterNavigation({ prefix: "$locale" })`. Nos modos `no-prefix` e `search-params`, as rotas não precisam de segmento: os caminhos são mantidos e `search-params` adiciona `?locale=`.
+
+Com o plugin, os links seguem o idioma atual. Para um link para outro idioma, como em um seletor de idioma, use `localize()` e sua prop `locale` (aba anterior).
+
+  </Tab>
+</Tabs>
+
+#### Qual abordagem devo escolher?
+
+|                   | Componente                       | `localize()`                                                        | Plugin                                |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| Peso              | o mais leve                      | leve overhead em runtime, bundle um pouco maior                     | runtime leve, conectado no build      |
+| Tipagem           | tão estrita quanto os seus tipos | rotas verificadas, `params` e `search` sem verificação com `prefix` | `{-$locale}` obrigatório em cada `to` |
+| Personalização    | total, o código é seu            | por meio de um mapper                                               | apenas opções do preset               |
+| Imports a alterar | cada `Link` e `useNavigate`      | cada `Link` e `useNavigate`                                         | nenhum                                |
+| Ideal para        | controle total                   | código limpo com os tipos do TanStack                               | migrar uma codebase existente         |
 
 </Step>
 <Step number={9} title="Utilize o Intlayer em Suas Páginas">
 
-> Use **`useIntlayer`** por padrão: é a forma recomendada de ler conteúdo dentro dos componentes, e o compilador o resolve para a localidade que está sendo renderizada. Recorra a `getIntlayer` / `getIntlayerAsync` apenas fora da árvore React: o `head` das rotas, os loaders e as server functions.
+> Use **`useIntlayer`** por padrão: é a forma recomendada de ler conteúdo dentro dos componentes, e o compilador o resolve para a localidade que está sendo renderizada. Recorra a `getIntlayer` apenas fora da árvore React: o `head` das rotas, os loaders e as server functions.
 
 Acesse seus dicionários de conteúdo em toda a sua aplicação:
 
@@ -678,13 +648,12 @@ import {
   getHTMLTextDir,
   getLocaleName,
   getPathWithoutLocale,
-  getPrefix,
   Locales,
 } from "intlayer";
 import type { FC } from "react";
 import { useLocale } from "react-intlayer";
 
-import { isModifiedClick, LocalizedLink, type To } from "./localized-link";
+import { LocalizedLink } from "./localized-link";
 
 export const LocaleSwitcher: FC = () => {
   const { pathname } = useLocation();
@@ -699,14 +668,9 @@ export const LocaleSwitcher: FC = () => {
         <li key={localeEl}>
           <LocalizedLink
             aria-current={localeEl === locale ? "page" : undefined}
-            onClick={(event) => {
-              // Modified clicks open a new tab: keep this tab's locale
-              if (isModifiedClick(event)) return;
-
-              setLocale(localeEl);
-            }}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale as To}
+            onClick={() => setLocale(localeEl)}
+            locale={localeEl}
+            to={pathWithoutLocale}
           >
             <span>
               {/* Localidade - ex. FR */}
@@ -854,61 +818,7 @@ Melhor para pequenos dicionários de metadados, um punhado de localidades ou dur
 
 <Tab label="Resolução dinâmica" value="dynamic">
 
-`getIntlayerAsync` (disponível a partir de **v9.4**) se comporta como `getIntlayer`, mas o plugin de build a aponta para o chunk por localidade em `.intlayer/dynamic_dictionaries/` em vez do dicionário mesclado. Uma página, portanto, envia apenas a localidade que renderiza. Como esse chunk é carregado sob demanda, `head` se torna `async`:
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // O caminho para esta rota
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Link canônico: aponta para a página localizada atual
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: informar ao Google sobre todas as versões localizadas
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: para usuários em idiomas não correspondidos
-        // Define a localidade de fallback padrão (geralmente seu idioma principal)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.meta.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> Se um `head` lê vários dicionários, resolva-os com `Promise.all`: aguardar cada `getIntlayerAsync` em sua própria linha encadeia as solicitações em vez de executá-las em paralelo.
-
-O trade-off: a importação dinâmica é resolvida enquanto `head` é executado, no caminho crítico da renderização do documento. Em uma rota fria isso atrasa o head por alguns milissegundos e pode degradar ligeiramente o **LCP**.
-
-</Tab>
-
-<Tab label="Resolução dinâmica em cache" value="cached">
+Com `await`, `getIntlayer` (disponível a partir da **v9.11**) carrega o chunk por localidade do dicionário em vez do dicionário mesclado, quando seu `importMode` é `dynamic` ou `fetch`. Assim, uma página envia apenas a localidade que renderiza.
 
 Resolva o dicionário no `loader` da rota e leia-o de volta de `loaderData` em `head`. Os loaders das rotas correspondidas são executados em paralelo e `staleTime: Infinity` diz ao TanStack Router que o resultado nunca fica obsoleto, então o chunk por localidade é resolvido uma vez e servido do cache do roteador depois, deixando `head` síncrono.
 
@@ -916,7 +826,7 @@ Resolva o dicionário no `loader` da rota e leia-o de volta de `loaderData` em `
 import { createFileRoute } from "@tanstack/react-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -927,12 +837,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // O dicionário nunca muda para uma determinada localidade: resolver o chunk uma vez
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // O caminho para esta rota
 
     return {
@@ -971,19 +881,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 Você mantém o chunk por localidade sem pagar seu custo no caminho crítico do head. O preço é a experiência do desenvolvedor: o conteúdo deve ser conectado explicitamente do loader ao `head` através de `loaderData`.
 
+> Por que não fazer `await getIntlayer` diretamente no `head`? O `head` é reexecutado a cada correspondência de rota, o que gera solicitações extras, e carrega o chunk no caminho crítico da renderização do documento, o que degrada o **LCP**.
+
 </Tab>
 
 </Tabs>
 
-### Qual resolução devo escolher?
+#### Qual resolução devo escolher?
 
-|                      | Static resolution     | Dynamic resolution         | Cached dynamic resolution              |
-| -------------------- | --------------------- | -------------------------- | -------------------------------------- |
-| API                  | `getIntlayer`         | `getIntlayerAsync` (v9.4+) | `getIntlayerAsync` in `loader` (v9.4+) |
-| `head` signature     | synchronous           | `async`                    | synchronous, reads `loaderData`        |
-| Locales shipped      | every declared locale | requested locale only      | requested locale only                  |
-| Client navigations   | nothing to resolve    | re-entered on every match  | served from the router cache           |
-| Developer experience | simplest              | one `await`                | content threaded through `loaderData`  |
+|                                | Resolução estática              | Resolução dinâmica                       |
+| ------------------------------ | ------------------------------- | ---------------------------------------- |
+| API                            | `getIntlayer`                   | `await getIntlayer` no `loader` (v9.11+) |
+| Assinatura do `head`           | síncrona                        | síncrona, lê `loaderData`                |
+| Localidades enviadas           | todas as localidades declaradas | apenas a localidade solicitada           |
+| Navegações no cliente          | nada a resolver                 | servido do cache do router               |
+| Experiência de desenvolvimento | a mais simples                  | conteúdo repassado via `loaderData`      |
 
 </Step>
 <Step number={14} title="Recuperar a locale em suas server actions">
@@ -1014,7 +926,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
     getHeader: (name) => getRequestHeader(name),
   });
 
-  // Recuperar algum conteúdo usando getIntlayerAsync()
+  // Recuperar algum conteúdo usando getIntlayer()
   const content = getIntlayer("app", locale);
 
   return { locale, content };
@@ -1433,7 +1345,7 @@ Não. A opção `routing.mode` controla o esquema de URL: `"prefix-no-default"` 
 </Question>
 <Question title="Como construo um seletor de idiomas que mantém a rota atual?">
 
-Utilize `useLocale` em conjunto com o componente de link localizado descrito no passo 8. O hook `useLocale` expõe o idioma ativo, os disponíveis e uma função para salvar a escolha, enquanto `getLocalizedUrl` reescreve o caminho atual para o idioma de destino, garantindo que o visitante permaneça na mesma página em vez de voltar para a página inicial.
+Utilize `useLocale` em conjunto com o componente de link localizado descrito no passo 8. O hook `useLocale` expõe o idioma ativo, os idiomas disponíveis e uma função para salvar a escolha, enquanto `LocalizedLink` com a prop `locale` aponta para o caminho atual no idioma de destino, para que o usuário permaneça na mesma página em vez de voltar para a página inicial.
 
 </Question>
 <Question title="Como lido com páginas 404 em rotas localizadas?">

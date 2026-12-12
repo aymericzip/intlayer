@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "تدويل Vite + Vue - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وVue: محتوى مُنمَّط لكل مكوّن عبر composables، ومبدّل لغة، ومسارات مترجمة."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
   - version: 8.9.0
     date: 2026-05-04
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
@@ -851,102 +854,80 @@ useI18nHTMLAttributes();
 </Step>
 <Step number={11} title="إنشاء مكون رابط محلي" isOptional={true}>
 
-لضمان أن تنقل تطبيقك يحترم اللغة الحالية، يمكنك إنشاء مكون `Link` مخصص. يقوم هذا المكون تلقائيًا بإضافة بادئة اللغة الحالية إلى عناوين URL الداخلية، بحيث عند نقر مستخدم يتحدث الفرنسية على رابط لصفحة "حول"، يتم توجيهه إلى `/fr/about` بدلاً من `/about`.
+اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في الإضافة (دون تغيير أي import، للتطبيقات القائمة).
 
-هذا السلوك مفيد لعدة أسباب:
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
 
-- **تحسين محركات البحث وتجربة المستخدم**: تساعد عناوين URL المترجمة محركات البحث على فهرسة الصفحات الخاصة بكل لغة بشكل صحيح وتوفر للمستخدمين محتوى بلغتهم المفضلة.
-- **الاتساق**: باستخدام رابط مترجم في جميع أنحاء تطبيقك، تضمن أن التنقل يبقى ضمن اللغة الحالية، مما يمنع التبديل غير المتوقع بين اللغات.
-- **قابلية الصيانة**: تركيز منطق الترجمة في مكون واحد يبسط إدارة عناوين URL، مما يجعل قاعدة الشيفرة الخاصة بك أسهل في الصيانة والتوسيع مع نمو تطبيقك.
+مكوّن يكيّف وجهته مع اللغة باستخدام `localizeHref`:
 
-```vue fileName="src/components/Link.vue"
-<template>
-  <a :href="localizedHref" v-bind="$attrs">
-    <slot />
-  </a>
-</template>
-
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
+```ts fileName="src/components/LocalizedLink.ts"
+import { localizeHref } from "intlayer";
+import { defineComponent, h } from "vue";
+import { RouterLink } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  href: {
-    type: String,
-    required: true,
+export const LocalizedLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
+
+    return () =>
+      h(RouterLink, { to: localizeHref(props.to, locale.value) }, slots);
   },
 });
-
-const { locale } = useLocale();
-
-// التحقق مما إذا كان الرابط خارجيًا
-const isExternalLink = computed(() => /^https?:\/\//.test(props.href || ""));
-
-// إنشاء href مترجم للروابط الداخلية
-const localizedHref = computed(() =>
-  isExternalLink.value ? props.href : getLocalizedUrl(props.href, locale.value)
-);
-</script>
 ```
 
-لاستخدام Vue Router، قم بإنشاء نسخة مخصصة للراوتر:
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
 
-```vue fileName="src/components/RouterLink.vue"
-<template>
-  <router-link :to="localizedTo" v-bind="$attrs">
-    <slot />
-  </router-link>
-</template>
+ومن الكود، كيّف الوجهة بالطريقة نفسها: `router.push(localizeHref("/about", locale.value))`.
 
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "vue-intlayer";
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-const props = defineProps({
-  to: {
-    type: [String, Object],
-    required: true,
-  },
+غلّف `RouterLink` بـ `localize`: تبقى خصائصه (props) وأنواعه كما هي، وتُكيَّف عناوين URL الداخلية مع اللغة الحالية. المستخدم الناطق بالفرنسية الذي ينقر على `/about` يصل إلى `/fr/about`.
+
+```ts fileName="src/components/LocalizedLink.ts"
+import { RouterLink } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const LocalizedLink = localize(RouterLink);
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+- مرّر `locale` للربط بلغة أخرى: يشير `<LocalizedLink to="/about" locale="es">` إلى `/es/about`.
+
+يغلّف `localize` أيضًا خطافات التنقل (hooks). مع الخطاف أدناه، ينتقل `router.push("/about")` إلى `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { useRouter } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` `RouterLink`, `useRouter` (`vue-router`) أثناء البناء، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<RouterLink to="/about">` إلى `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { vueRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [vue(), intlayer({ navigation: vueRouterNavigation() })],
 });
-
-const { locale } = useLocale();
-
-// إنشاء خاصية to محلية للـ router-link
-const localizedTo = computed(() => {
-  if (typeof props.to === "string") {
-    return getLocalizedUrl(props.to, locale.value);
-  } else {
-    // إذا كان 'to' كائنًا، قم بتعريب خاصية المسار
-    return {
-      ...props.to,
-      path: getLocalizedUrl(props.to.path ?? "/", locale.value),
-    };
-  }
-});
-</script>
 ```
 
-استخدم هذه المكونات في تطبيقك:
+في القوالب، يكون `<RouterLink>` هو المكوّن الذي يسجّله `app.use(router)`: استورد `RouterLink` من `vue-router` في المكونات التي تستخدمه.
 
-```vue fileName="src/App.vue"
-<template>
-  <div>
-    <!-- Vue router  -->
-    <RouterLink to="/">الرئيسية</RouterLink>
-    <RouterLink to="/home">الصفحة الرئيسية</RouterLink>
-    <!-- أخرى -->
-    <Link href="/">الرئيسية</Link>
-    <Link href="/home">الصفحة الرئيسية</Link>
-  </div>
-</template>
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
 
-<script setup lang="ts">
-import Link from "@components/Link.vue";
-import RouterLink from "@components/RouterLink.vue";
-</script>
-```
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="استخراج محتوى مكوناتك" isOptional={true}>

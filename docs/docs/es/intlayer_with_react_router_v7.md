@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "React Router v7 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en React Router v7: segmentos de ruta localizados, loaders y componentes traducidos, hreflang y sitemap multilingüe."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para los enlaces y la navegación localizados"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Actualizar el uso de la API Solid useIntlayer al acceso directo de propiedades"
@@ -241,7 +244,7 @@ En esta arquitectura, las rutas se definen programáticamente en `app/routes.ts`
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── about
 │   │   │   ├── page.content.ts
@@ -293,7 +296,7 @@ En esta arquitectura, las rutas siguen las convenciones del sistema de archivos 
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── ($locale)._index.content.ts
 │   │   ├── ($locale)._index.tsx
@@ -494,64 +497,73 @@ export default pageContent;
 </Step>
 <Step number={8} title="Create Locale-Aware Components">
 
-Cree un componente `LocalizedLink` para navegación con conocimiento de locale:
+Elige uno de estos tres enfoques: un pequeño componente (el más ligero), `localize()` (conserva los tipos del router) o la opción `navigation` del plugin (sin cambiar imports, para apps existentes).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Un componente que localiza su destino con `localizeHref`:
 
 ```tsx fileName="app/components/localized-link.tsx"
-import type { FC } from "react";
-
-import { getLocalizedUrl, type LocalesValues } from "intlayer";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { Link, type LinkProps, type To } from "react-router";
+import { Link, type LinkProps } from "react-router";
 
-const isExternalLink = (to: string) => /^(https?:)?\/\//.test(to);
-
-export const locacalizeTo = (to: To, locale: LocalesValues): To => {
-  if (typeof to === "string") {
-    if (isExternalLink(to)) {
-      return to;
-    }
-
-    return getLocalizedUrl(to, locale);
-  }
-
-  if (isExternalLink(to.pathname ?? "")) {
-    return to;
-  }
-
-  return {
-    ...to,
-    pathname: getLocalizedUrl(to.pathname ?? "", locale),
-  };
-};
-
-export const LocalizedLink: FC<LinkProps> = (props) => {
+export const LocalizedLink = ({ to, ...props }: LinkProps) => {
   const { locale } = useLocale();
 
-  return <Link {...props} to={locacalizeTo(props.to, locale)} />;
+  return <Link {...props} to={localizeHref(to, locale)} />;
 };
 ```
 
-En caso de que desee navegar a rutas localizadas, puede usar el hook `useLocalizedNavigate`:
+- Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
+
+Desde el código, localiza el destino de la misma forma: `navigate(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envuelve `Link` (`react-router`) con `localize`: conserva sus props y sus tipos, y localiza las URLs internas para el idioma actual. Un usuario francófono que hace clic en `/about` llega a `/fr/about`.
+
+```tsx fileName="app/components/localized-link.tsx"
+import { localize } from "react-intlayer/navigation";
+import { Link } from "react-router";
+
+export const LocalizedLink = localize(Link);
+```
+
+- Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
+- Pasa `locale` para enlazar a otro idioma: `<LocalizedLink to="/about" locale="es">` enlaza a `/es/about`.
+
+`localize` también envuelve los hooks de navegación. Con el hook siguiente, `navigate("/about")` lleva a `/fr/about`:
 
 ```tsx fileName="app/hooks/useLocalizedNavigate.ts"
-import { useLocale } from "react-intlayer";
-import { type NavigateOptions, type To, useNavigate } from "react-router";
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router";
 
-import { locacalizeTo } from "~/components/localized-link";
-
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
-
-    navigate(localedTo, options);
-  };
-
-  return localizedNavigate;
-};
+export const useLocalizedNavigate = localize(useNavigate);
 ```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+La opción `navigation` localiza `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router`) en el build, solo en tu código: los imports no cambian y `<Link to="/about">` lleva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [reactRouter(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+Con el plugin, los enlaces siguen el idioma actual. Para un enlace a otro idioma, como en un selector de idioma, usa `localize()` y su prop `locale` (pestaña anterior).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={9} title="Utilize Intlayer in Your Pages">

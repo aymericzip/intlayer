@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у SvelteKit: маршрутизація за локалями через hooks, перекладений контент у функціях load і компонентах, hreflang і sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Використання `localize` для локалізованих посилань і навігації"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Додано вкладки SvelteKit 3 / SvelteKit 2, приклади оновлено до синтаксису Svelte 5"
@@ -581,14 +584,14 @@ export const prerender = true;
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Допоміжна функція для додавання префікса локалі до URL
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -596,18 +599,38 @@ export const prerender = true;
 </a>
 ```
 
-Якщо ви використовуєте `goto` з SvelteKit, ви можете застосувати ту саму логіку з `getLocalizedUrl`, щоб перейти на локалізований URL:
+Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+Для навігації з коду оберніть `goto` зі SvelteKit у `localize`: `localizedGoto("/about")` веде на `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // Переходить на /en/about або /fr/about залежно від локалі
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Опція `navigation` локалізує `goto` (`$app/navigation`) під час збірки, лише у вашому коді: імпорти не змінюються, а `goto("/about")` веде на `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="Перемикач мови" isOptional={true}>
@@ -913,7 +936,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="Як налаштувати локалізовані маршрути та посилання?">
 
-Кроки 7 та 9 описують це. Сегмент локалі в дереві маршрутів разом із `getLocalizedUrl` для посилань утримують навігацію в межах активної мови, а `routing.mode` визначає, чи отримує локаль за замовчуванням префікс. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
+Кроки 7 та 9 описують це. Сегмент локалі в дереві маршрутів разом із `localizeHref` для посилань утримують навігацію в межах активної мови, а `routing.mode` визначає, чи отримує локаль за замовчуванням префікс. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 

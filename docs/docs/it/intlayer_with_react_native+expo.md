@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n in Expo + React Native: guida completa alla traduzione"
 description: "Configura Intlayer in Expo e React Native: contenuti tipizzati per componente, rilevamento della lingua del dispositivo, selettore di lingua e bundling Metro."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Aggiunti i link di Expo Router localizzati per le app distribuite sul web"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Importa provider e hook direttamente da react-native-intlayer; react-intlayer non è più necessario come dipendenza diretta"
@@ -502,6 +505,148 @@ const RootLayout: FC = () => {
 
 export default RootLayout;
 ```
+
+</Step>
+<Step number={9} title="Localizzare i link di Expo Router" isOptional={true}>
+
+Su iOS e Android basta `setLocale`: le schermate non hanno un URL visibile. Se distribuisci l'app anche sul web, le route di Expo Router diventano URL. Inserisci la lingua negli URL, così ogni lingua ha la sua pagina, condivisibile e indicizzabile (`/fr/about`). Gli stessi URL aprono l'app tramite deep link su mobile.
+
+Expo Router non ha segmenti di route opzionali, quindi ogni URL contiene la lingua. Imposta la modalità di routing `prefix-all`:
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+Sposta le tue schermate in `src/app/[locale]/`, leggi la lingua dall'URL e reindirizza `/` alla lingua dell'utente:
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider, lingua letta dall'URL
+├── index.tsx          # Reindirizza / verso /en, /fr...
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // Lingua dell'URL (`/fr/about`), undefined su `/`
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+Poi localizza i tuoi link. Scegli uno dei tre approcci: un piccolo componente (il più leggero), `localize()` (mantiene i tipi del router) o l'opzione `navigation` del plugin Metro (nessun import da cambiare, per le app esistenti).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Un componente che localizza la sua destinazione con `localizeHref`:
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
+
+Dal codice, localizza la destinazione allo stesso modo: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Avvolgi `Link` (`expo-router`) con `localize`: le props e i tipi restano invariati, e gli URL interni vengono localizzati per la lingua corrente. Un utente francofono che tocca `/about` arriva su `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
+- Passa `locale` per puntare a un'altra lingua: `<LocalizedLink href="/about" locale="es">` punta a `/es/about`. Con la lingua nell'URL, cambia lingua così invece che con `setLocale`: `<LocalizedLink href={pathname} locale="es">`, con `pathname` preso da `usePathname()`, resta sulla pagina corrente.
+- Gli href oggetto mantengono la loro route: `{ pathname: "/[locale]/users/[id]", params: { id } }` riceve il parametro `locale`. Expo richiede questa forma per le route dinamiche quando le typed routes sono attive.
+
+`localize` avvolge anche il router. Con l'hook seguente, `router.push("/about")` porta a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+L'opzione `navigation` localizza `Link`, `Redirect`, `useRouter` e `router` (`expo-router`) quando Metro crea il bundle, solo nel tuo codice: gli import restano invariati e `<Link href="/about">` porta a `/fr/about`.
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+Con il plugin, i link seguono la lingua corrente. Per un link verso un'altra lingua, come in un selettore di lingua, usa `localize()` e la sua prop `locale` (scheda precedente).
+
+  </Tab>
+</Tabs>
 
 </Step>
 

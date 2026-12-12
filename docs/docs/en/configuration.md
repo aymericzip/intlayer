@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer Configuration (intlayer.config.ts)"
 description: Learn how to configure Intlayer for your application. Understand the various settings and options available to customize Intlayer to your needs.
@@ -132,7 +132,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer Configuration Documentation
+# Configuration
 
 ## Overview
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Nuxt i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Nuxt'ta Intlayer kurulumu: bileşen başına tipli içerik, locale yönlendirme ve algılama, yerelleştirilmiş SEO meta etiketleri ve çok dilli sitemap."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API kullanımını doğrudan özellik erişimine güncelle"
@@ -207,8 +210,8 @@ Bu mimaride, `pages/` altındaki sayfa rotaları `nuxt-intlayer` modülü taraf�
 .
 ├── app.vue                           # Root component
 ├── components
-│   ├── Links.vue
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── LocalizedLink.ts
 ├── composables
 │   └── useI18nHTMLAttributes.ts
 ├── content
@@ -498,48 +501,55 @@ useHead({
 </Step>
 <Step number={9} title="Yerelleştirilmiş Bir Link Bileşeni Oluşturma" isOptional={true}>
 
-Uygulamanızın navigasyonunun mevcut locale'a uygun olmasını sağlamak için özel bir `Links` bileşeni oluşturabilirsiniz. Bu bileşen, dahili URL'lerin önüne otomatik olarak mevcut dili ekler; bu, **SEO ve sayfa keşfedilebilirliği** için çok önemlidir.
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
 
-```vue fileName="components/Links.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
+Hedefini `localizeHref` ile yerelleştiren bir bileşen:
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localizeHref } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
-interface Props {
-  href: string;
-  locale?: string;
-}
+export default defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
 
-const props = defineProps<Props>();
-
-const { locale: currentLocale } = useLocale();
-
-// Son yolu hesapla
-const finalPath = computed(() => {
-  // 1. Linkin harici olup olmadığını kontrol et
-  const isExternal = /^https?:\/\//.test(props.href || "");
-
-  // 2. Eğer harici ise, olduğu gibi döndür (NuxtLink <a> etiketi oluşturmayı yönetir)
-  if (isExternal) return props.href;
-
-  // 3. Eğer dahili ise, URL'yi yerelleştir
-  const targetLocale = props.locale || currentLocale.value;
-  return getLocalizedUrl(props.href, targetLocale);
+    return () =>
+      h(NuxtLink, { to: localizeHref(props.to, locale.value) }, slots);
+  },
 });
-</script>
-
-<template>
-  <NuxtLink :to="finalPath" v-bind="$attrs">
-    <slot />
-  </NuxtLink>
-</template>
 ```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+Kodda hedefi aynı şekilde yerelleştirin: `navigateTo(localizeHref("/about", locale.value))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`NuxtLink` bileşenini `localize` ile sarın: props ve tipler korunur, dahili URL'ler ise mevcut dile göre yerelleştirilir. `/about` bağlantısına tıklayan Fransızca konuşan bir kullanıcı `/fr/about` sayfasına gider.
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localize } from "vue-intlayer/navigation";
+
+export default localize(NuxtLink);
+```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+- Başka bir dile link vermek için `locale` geçin: `<LocalizedLink to="/about" locale="es">` `/es/about` adresine gider.
+
+  </Tab>
+
+</Tabs>
 
 Sonra bu bileşeni uygulamanızın her yerinde kullanabilirsiniz:
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -552,8 +562,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Anasayfa</Links>
-    <Links href="/about">Hakkında</Links>
+    <LocalizedLink to="/">Anasayfa</LocalizedLink>
+    <LocalizedLink to="/about">Hakkında</LocalizedLink>
   </div>
 </template>
 ```
@@ -671,7 +681,7 @@ Nuxt layout'ları, sayfalarınız için ortak bir yapı tanımlamanıza olanak t
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -684,13 +694,13 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Ana Sayfa</Links>
-    <Links href="/about">Hakkında</Links>
+    <LocalizedLink to="/">Ana Sayfa</LocalizedLink>
+    <LocalizedLink to="/about">Hakkında</LocalizedLink>
   </div>
 </template>
 ```
 
-`Links` bileşeni (aşağıda gösterilmiştir), dahili navigasyon bağlantılarının otomatik olarak yerelleştirilmesini sağlar.
+`LocalizedLink` bileşeni (aşağıda gösterilmiştir), dahili navigasyon bağlantılarının otomatik olarak yerelleştirilmesini sağlar.
 
 </Step>
 

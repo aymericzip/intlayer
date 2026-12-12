@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-12
 title: "vinext i18n - دليل كامل لترجمة تطبيق Next.js الخاص بك على Vite"
 description: "قم بإعداد Intlayer مع vinext، وهو واجهة Next.js البرمجية على Vite: توجيه اللغات عبر proxy.ts، ومكونات الخادم والعميل، وبيانات وصفية مترجمة، وخريطة الموقع، والنشر على Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
   - version: 9.8.4
     date: 2026-11-23
     changes: "السجل الأولي"
@@ -751,43 +754,86 @@ export const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={11} title="إنشاء مكوّن رابط مترجم" isOptional={true}>
 
-يضيف مكوّن `Link` مخصص اللغة الحالية كبادئة إلى عناوين URL الداخلية، فيصل مستخدم فرنسي ينقر على `/about` إلى `/fr/about`:
+اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في الإضافة (دون تغيير أي import، للتطبيقات القائمة).
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+مكوّن يكيّف وجهته مع اللغة باستخدام `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import type { PropsWithChildren, FC } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * Checks whether a URL is external (starts with http:// or https://).
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * Link that localizes internal URLs with the current locale.
- */
-export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
-  href,
-  children,
-  ...props
-}) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} {...props}>
-      {children}
-    </NextLink>
-  );
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
 ```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+ومن الكود، كيّف الوجهة بالطريقة نفسها: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+غلّف `Link` (`next/link`) بـ `localize`: تبقى خصائصه (props) وأنواعه كما هي، وتُكيَّف عناوين URL الداخلية مع اللغة الحالية. المستخدم الناطق بالفرنسية الذي ينقر على `/about` يصل إلى `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
+
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+- مرّر `locale` للربط بلغة أخرى: يشير `<Link href="/about" locale="es">` إلى `/es/about`.
+
+يغلّف `localize` أيضًا خطافات التنقل (hooks). مع الخطاف أدناه، ينتقل `router.push("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` `Link` (`next/link`), `useRouter` (`next/navigation`) أثناء البناء، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<Link href="/about">` إلى `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import vinext from "vinext";
+import { intlayer } from "vite-intlayer";
+import { nextNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    vinext(),
+    intlayer({
+      proxy: { ignore: () => true },
+      navigation: nextNavigation(),
+    }),
+  ],
+});
+```
+
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="الحصول على اللغة الحالية في Server Actions" isOptional={true}>

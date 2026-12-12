@@ -170,7 +170,7 @@ export const NavAccordion: FC<NavAccordionProps> = ({
     if (isOpen || !nextIsOpen) {
       setIsOpen(false);
     } else if (to && !isSelfActive) {
-      navigate(to);
+      navigate({ to });
       setIsOpen(true);
     } else {
       setIsOpen(nextIsOpen);
@@ -185,7 +185,7 @@ export const NavAccordion: FC<NavAccordionProps> = ({
       return;
     }
     if (to) {
-      navigate(to);
+      navigate({ to });
     }
     setIsOpen(true);
   };

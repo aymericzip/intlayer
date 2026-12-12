@@ -1,64 +1,32 @@
-import {
-  getLocalizedUrl,
-  getPathWithoutLocale,
-} from '@intlayer/core/localization';
-import { checkIsRelativeLink } from '@intlayer/design-system/link';
 import { useNavigate } from '@tanstack/react-router';
+import type { StripRoutePrefix } from 'intlayer';
+import { useMemo } from 'react';
 import { useLocale } from 'react-intlayer';
-import { LOCALE_ROUTE, type StripLocalePrefix } from '~/components/Link/Link';
+import { localize } from 'react-intlayer/navigation';
+import { LOCALE_ROUTE } from '~/components/Link/Link';
 import type { FileRouteTypes } from '~/routeTree.gen';
 
+/** A route without its `/{-$locale}` prefix, or any computed path. */
 export type LocalizedTo =
-  | StripLocalePrefix<FileRouteTypes['to']>
+  | StripRoutePrefix<FileRouteTypes['to'], typeof LOCALE_ROUTE>
   | (string & {});
 
-export type LocalizedNavigateArgs =
-  | ({ to?: LocalizedTo } & Record<string, unknown>)
-  | LocalizedTo;
-
+/** TanStack Router's `navigate`, taking routes without their locale prefix. */
 export type LocalizedNavigate = (
-  args: LocalizedNavigateArgs
+  options: { to?: LocalizedTo } & Record<string, unknown>
 ) => ReturnType<ReturnType<typeof useNavigate>>;
 
-const getCleanPath = (path: string): string => {
-  const withoutLocaleRoute = path.startsWith(`/${LOCALE_ROUTE}`)
-    ? path.replace(`/${LOCALE_ROUTE}`, '') || '/'
-    : path;
-
-  return getPathWithoutLocale(withoutLocaleRoute);
-};
-
-export const useLocalizedNavigate = () => {
+/**
+ * TanStack Router's `navigate` for the current locale. No route `prefix`:
+ * paths go through `getLocalizedUrl`, which applies the `routing.rewrite`
+ * slugs (`'/doc/releases/v8'` → `'/fr/doc/sorties/v8'`).
+ */
+export const useLocalizedNavigate = (): LocalizedNavigate => {
   const navigate = useNavigate();
   const { locale } = useLocale();
 
-  const localizedNavigate: LocalizedNavigate = (args) => {
-    if (typeof args === 'string') {
-      // Relative targets (`.`, `..`) resolve against the current route
-      if (checkIsRelativeLink(args))
-        return navigate({ to: args as FileRouteTypes['to'] });
-
-      const cleanPath = getCleanPath(args);
-
-      return navigate({
-        to: getLocalizedUrl(cleanPath, locale) as any,
-      });
-    }
-
-    const { to, ...rest } = args;
-
-    if (checkIsRelativeLink(to))
-      return navigate({ ...rest, to: to as FileRouteTypes['to'] });
-
-    const cleanTo = typeof to === 'string' ? getCleanPath(to) : to;
-
-    const localizedTo = cleanTo ? getLocalizedUrl(cleanTo, locale) : undefined;
-
-    return navigate({
-      ...rest,
-      to: localizedTo,
-    });
-  };
-
-  return localizedNavigate;
+  return useMemo(
+    () => localize(navigate, { locale }) as LocalizedNavigate,
+    [navigate, locale]
+  );
 };

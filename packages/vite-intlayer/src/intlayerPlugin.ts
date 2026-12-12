@@ -8,6 +8,7 @@ import {
   getConfigEnvVars,
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import type { NavigationAlias } from '@intlayer/config/navigationAliases';
 import {
   type GetConfigurationOptions,
   getConfiguration,
@@ -29,6 +30,7 @@ import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
 import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
 import { intlayerMinify } from './intlayerMinifyPlugin';
+import { intlayerNavigation } from './intlayerNavigationPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
 import { intlayerPreload } from './intlayerPreloadPlugin';
 import {
@@ -84,6 +86,21 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
    * ```
    */
   proxy?: Pick<IntlayerProxyPluginOptions, 'ignore'>;
+
+  /**
+   * Localizes the links and navigation functions of your router, imported as
+   * usual (`import { Link } from '@tanstack/react-router'`): the application
+   * gets them localized at build time. Dependencies keep the native ones.
+   *
+   * @example
+   * ```ts
+   * import { intlayer } from 'vite-intlayer';
+   * import { tanstackRouterNavigation } from 'vite-intlayer/navigation';
+   *
+   * intlayer({ navigation: tanstackRouterNavigation() })
+   * ```
+   */
+  navigation?: readonly NavigationAlias[];
 };
 
 /**
@@ -112,7 +129,8 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
 export const intlayerPlugin = (
   configOptions?: IntlayerPluginOptions
 ): PluginOption => {
-  const { compatCallers, proxy, ...getConfigOptions } = configOptions ?? {};
+  const { compatCallers, proxy, navigation, ...getConfigOptions } =
+    configOptions ?? {};
   const intlayerConfig = getConfiguration(getConfigOptions);
   logConfigDetails(getConfigOptions);
   const appLogger = getAppLogger(intlayerConfig);
@@ -272,6 +290,11 @@ export const intlayerPlugin = (
       },
     },
   ];
+
+  // Navigation aliases: localized links and navigation, native imports kept
+  if (navigation && navigation.length > 0) {
+    plugins.push(intlayerNavigation(navigation));
+  }
 
   // Shared mutable state: the optimize plugin writes field-usage data during
   // buildStart; the prune and minify plugins read it during transform.

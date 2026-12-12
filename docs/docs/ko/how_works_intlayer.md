@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer 작동 방식: 아키텍처 개요"
 description: Intlayer가 내부적으로 어떻게 작동하는지 알아보세요. Intlayer를 강력하게 만드는 아키텍처와 구성 요소를 이해하십시오.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "지원 중단된 `getIntlayerAsync` 대신 `await getIntlayer` 사용"
   - version: 9.10.0
     date: 2026-12-07
     changes: "호환 어댑터 추가, 패키지를 카테고리별로 정리, 의존성 그래프 업데이트, @intlayer/editor-react를 @intlayer/design-system에 통합"
@@ -623,7 +626,7 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 </Question>
 <Question title="전역 provider 없이 Intlayer를 사용할 수 있나요?">
 
-네. `getIntlayer`와 `getDictionary`는 provider가 필요 없는 일반 함수이며, `useIntlayer`도 provider 밖에서 동작합니다. 로케일을 전달하지 않으면 서버에서는 현재 요청의 로케일(Express, Fastify, Hono, AdonisJS, Elysia, Remix, Astro용 Intlayer middleware 또는 React Server Components의 `IntlayerProvider`를 통해), 그다음 로케일 전환기가 브라우저에 저장한 로케일, 마지막으로 `defaultLocale`을 해석합니다. `getIntlayerAsync`는 Next.js의 `headers()`와 `cookies()`처럼 요청의 로케일을 비동기로만 읽을 수 있는 경우 이를 기다릴 수도 있습니다. 각 요청은 자신의 cookies와 headers를 해석하므로, 동시에 접속한 사용자끼리 로케일을 공유하는 일은 없습니다. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)를 참고하세요.
+네. `getIntlayer`와 `getDictionary`는 provider가 필요 없는 일반 함수이며, `useIntlayer`도 provider 밖에서 동작합니다. 로케일을 전달하지 않으면 서버에서는 현재 요청의 로케일(Express, Fastify, Hono, AdonisJS, Elysia, Remix, Astro용 Intlayer middleware 또는 React Server Components의 `IntlayerProvider`를 통해), 그다음 로케일 전환기가 브라우저에 저장한 로케일, 마지막으로 `defaultLocale`을 해석합니다. `await`와 함께 쓰면 `getIntlayer`는 Next.js의 `headers()`와 `cookies()`처럼 요청의 로케일을 비동기로만 읽을 수 있는 경우 이를 기다릴 수도 있습니다. 각 요청은 자신의 cookies와 headers를 해석하므로, 동시에 접속한 사용자끼리 로케일을 공유하는 일은 없습니다. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)를 참고하세요.
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)
 

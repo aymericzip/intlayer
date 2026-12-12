@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer yapılandırması (intlayer.config.ts)"
 description: Uygulamanız için Intlayer'ı nasıl yapılandıracağınızı öğrenin. Intlayer'ı ihtiyaçlarınıza göre özelleştirmek için çeşitli ayarları ve seçenekleri anlayın.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer Yapılandırma Belgeleri
+# Yapılandırma
 
 ## Genel Bakış
 

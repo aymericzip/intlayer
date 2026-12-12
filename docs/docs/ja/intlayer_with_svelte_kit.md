@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - あなたのアプリを翻訳する完全ガイド"
 description: "SvelteKit に Intlayer を導入：hooks によるロケールルーティング、load 関数とコンポーネントでの翻訳コンテンツ、hreflang とサイトマップ。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 9.11.0
     date: 2026-12-08
     changes: "SvelteKit 3 / SvelteKit 2 のタブを追加し、サンプルをSvelte 5の構文に更新"
@@ -581,14 +584,14 @@ SEO のため、ルートをロケール接頭辞を付けることが推奨さ�
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // 現在のロケールでURLにプレフィックスを付けるヘルパー
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -596,18 +599,38 @@ SEO のため、ルートをロケール接頭辞を付けることが推奨さ�
 </a>
 ```
 
-SvelteKit の `goto` を使用する場合、同じロジックを `getLocalizedUrl` と共に使用してローカライズされた URL にナビゲートできます:
+外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+コードから遷移するには、SvelteKit の `goto` を `localize` でラップします。`localizedGoto("/about")` は `/fr/about` に移動します。
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // ロケールに応じて /en/about または /fr/about にナビゲートします
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、ビルド時にあなたのコードの中だけで `goto` (`$app/navigation`) をローカライズします。import はそのままで、`goto("/about")` で `/fr/about` に移動します。
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="コンポーネントのコンテンツを抽出する" isOptional={true}>
@@ -913,7 +936,7 @@ SvelteKit ではサーバーサイドの部分に違いが現れます。hooks �
 </Question>
 <Question title="ローカライズされたルートと国際化されたリンクをセットアップするにはどうすればよいですか？">
 
-ステップ 7 と 9 でカバーしています。ルートツリー上のロケールセグメントと、リンク用の `getLocalizedUrl` はナビゲーションをアクティブな言語内に保ち、`routing.mode` はデフォルトロケールがまったくプレフィックスされるかどうかを決定します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+ステップ 7 と 9 でカバーしています。ルートツリー上のロケールセグメントと、リンク用の `localizeHref` はナビゲーションをアクティブな言語内に保ち、`routing.mode` はデフォルトロケールがまったくプレフィックスされるかどうかを決定します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 

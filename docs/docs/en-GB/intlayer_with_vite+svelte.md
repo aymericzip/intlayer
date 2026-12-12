@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Vite + Svelte i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Svelte app: translated content through stores, a locale switcher, localised routes and typed dictionaries."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Use `localize` for localised links and navigation"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Update the examples to Svelte 5 syntax and fix broken snippets"
@@ -585,20 +588,22 @@ For SEO, it is recommended to prefix your routes with the locale (e.g., `/about`
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Helper to prefix URL
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
   {@render children?.()}
 </a>
 ```
+
+External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
 </Step>
 <Step number={13} title="Extract the content of your components" isOptional={true}>

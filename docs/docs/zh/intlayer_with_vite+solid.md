@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Solid 应用中配置 Intlayer：响应式翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 9.11.0
     date: 2026-12-08
     changes: "为代码示例添加 Solid 2 / Solid 1 标签页"
@@ -726,30 +729,46 @@ const AppContent: Component = () => {
 </Step>
 <Step number={11} title="创建本地化链接组件" isOptional={true}>
 
-创建一个自定义 `Link` 组件，该组件自动为内部 URL 添加当前语言的前缀。
+三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+一个使用 `localizeHref` 本地化目标地址的组件：
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+在代码中，以同样的方式本地化目标地址：`navigate(localizeHref("/about", locale()))`。
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包裹 `A` (Solid 1) / `<a>` (Solid 2)：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点击 `/about` 时会进入 `/fr/about`。
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+import { localize } from "solid-intlayer/navigation";
 
-type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
-  href: string;
-};
+const Anchor = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a {...props} />
+);
 
-export const Link: ParentComponent<LinkProps> = (props) => {
-  const { locale } = useLocale();
-
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <a {...props} href={localizedHref()} />;
-};
+export const Link = localize(Anchor);
 ```
 
 > Solid Router 2 没有 `<A>` 组件：它会拦截普通 `<a>` 元素上的点击，并为当前页面的链接设置 `aria-current`。
@@ -758,23 +777,50 @@ export const Link: ParentComponent<LinkProps> = (props) => {
 <Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
 
-export const Link: ParentComponent<AnchorProps> = (props) => {
-  const { locale } = useLocale();
-
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
-};
+export const Link = localize(A);
 ```
 
 </Tab>
+</Tabs>
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<Link href="/about" locale="es">` 会链接到 `/es/about`。
+
+`localize` 也可以包裹导航 hooks。使用下面的 hook，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `A`, `Navigate` (Solid 1), `useNavigate` (`@solidjs/router`)：import 保持不变，`navigate("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="vite.config.ts"
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    // Solid 1: solidRouterNavigation()
+    intlayer({ navigation: solidRouterNavigation({ version: 2 }) }),
+  ],
+});
+```
+
+使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+
+  </Tab>
 </Tabs>
 
 同时，您也可以使用 `intlayerProxy` 为您的应用程序添加服务器端路由。此插件将根据 URL 自动检测当前语言环境并设置相应的语言环境 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言偏好确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。

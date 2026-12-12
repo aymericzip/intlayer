@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Vite + Svelte i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Svelte: konten terjemahan melalui store, pengalih bahasa, rute terlokalisasi, dan kamus bertipe."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Memperbarui contoh ke sintaks Svelte 5 dan memperbaiki snippet yang rusak"
@@ -585,20 +588,22 @@ Untuk SEO, disarankan untuk mengawali routes Anda dengan locale (misalnya, `/abo
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Helper untuk mengawali URL
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
   {@render children?.()}
 </a>
 ```
+
+Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
 </Step>
 <Step number={13} title="Ekstrak konten komponen Anda" isOptional={true}>

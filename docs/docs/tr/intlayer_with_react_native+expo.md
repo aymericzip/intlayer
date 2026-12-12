@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Expo + React Native i18n: eksiksiz çeviri rehberi"
 description: "Expo ve React Native'de Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama, dil seçici ve Metro ile bundling."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Web'de yayınlanan uygulamalar için yerelleştirilmiş Expo Router linkleri eklendi"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Sağlayıcıları ve hook'ları doğrudan react-native-intlayer'dan içe aktarın; react-intlayer artık doğrudan bağımlılık olarak gerekli değildir"
@@ -502,6 +505,148 @@ const RootLayout: FC = () => {
 
 export default RootLayout;
 ```
+
+</Step>
+<Step number={9} title="Expo Router Linklerini Yerelleştirin" isOptional={true}>
+
+iOS ve Android'de `setLocale` yeterlidir: ekranların görünür bir URL'si yoktur. Uygulamayı web'de de yayınlıyorsanız Expo Router route'ları URL'ye dönüşür. Her dilin paylaşılabilir ve indekslenebilir kendi sayfası olması için dili URL'ye ekleyin (`/fr/about`). Aynı URL'ler mobilde deep link ile uygulamayı açar.
+
+Expo Router'da isteğe bağlı route segmenti yoktur, bu yüzden her URL dili taşır. `prefix-all` routing modunu ayarlayın:
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+Ekranlarınızı `src/app/[locale]/` altına taşıyın, dili URL'den okuyun ve `/` adresini kullanıcının diline yönlendirin:
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider, dil URL'den okunur
+├── index.tsx          # / adresini /en, /fr... adresine yönlendirir
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // URL'deki dil (`/fr/about`), `/` üzerinde undefined
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+Ardından linklerinizi yerelleştirin. Üç yaklaşımdan birini seçin: küçük bir bileşen (en hafifi), `localize()` (router'ın tiplerini korur) veya Metro plugin'inin `navigation` seçeneği (import değişikliği gerektirmez, mevcut uygulamalar için).
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Hedefini `localizeHref` ile yerelleştiren bir bileşen:
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+Kodda hedefi aynı şekilde yerelleştirin: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Link` (`expo-router`) bileşenini `localize` ile sarın: props ve tipler korunur, dahili URL'ler ise mevcut dile göre yerelleştirilir. `/about` bağlantısına dokunan Fransızca konuşan bir kullanıcı `/fr/about` sayfasına gider.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+- Başka bir dile link vermek için `locale` geçin: `<LocalizedLink href="/about" locale="es">` `/es/about` adresine gider. Dil URL'de olduğunda dili `setLocale` yerine bu şekilde değiştirin: `pathname` değeri `usePathname()` ile alınan `<LocalizedLink href={pathname} locale="es">` mevcut sayfada kalır.
+- Nesne biçimindeki href'ler route'larını korur: `{ pathname: "/[locale]/users/[id]", params: { id } }` `locale` parametresini alır. Typed routes etkinken Expo, dinamik route'lar için bu biçimi zorunlu kılar.
+
+`localize` router'ı da sarar. Aşağıdaki hook ile `router.push("/about")` `/fr/about` adresine gider:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, Metro bundle oluştururken yalnızca sizin kodunuzda `Link`, `Redirect`, `useRouter` ve `router` (`expo-router`) öğelerini yerelleştirir: import'lar değişmez ve `<Link href="/about">` `/fr/about` adresine gider.
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+Plugin ile linkler mevcut dili izler. Başka bir dile giden link için, örneğin bir dil değiştiricide, `localize()` ve onun `locale` prop'unu kullanın (önceki sekme).
+
+  </Tab>
+</Tabs>
 
 </Step>
 

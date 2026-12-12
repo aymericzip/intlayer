@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Nuxt i18n - 翻译你的应用的完整指南"
 description: "在 Nuxt 中配置 Intlayer：按组件的类型化内容、语言路由与检测、本地化 SEO 元标签和多语言站点地图。"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -207,8 +210,8 @@ bun add --dev nuxt-intlayer
 .
 ├── app.vue                           # Root component
 ├── components
-│   ├── Links.vue
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── LocalizedLink.ts
 ├── composables
 │   └── useI18nHTMLAttributes.ts
 ├── content
@@ -501,48 +504,55 @@ useHead({
 </Step>
 <Step number={9} title="创建本地化链接组件">
 
-为了确保您的应用程序导航遵循当前的语言环境，您可以创建一个自定义的 `Links` 组件。该组件会自动为内部 URL 添加当前语言前缀，这对于 **SEO 和页面可发现性** 至关重要。
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
 
-```vue fileName="components/Links.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
+一个使用 `localizeHref` 本地化目标地址的组件：
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localizeHref } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
-interface Props {
-  href: string;
-  locale?: string;
-}
+export default defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
 
-const props = defineProps<Props>();
-
-const { locale: currentLocale } = useLocale();
-
-// 计算最终路径
-const finalPath = computed(() => {
-  // 1. 检查链接是否为外部链接
-  const isExternal = /^https?:\/\//.test(props.href || "");
-
-  // 2. 如果是外部链接，原样返回（NuxtLink 负责生成 <a> 标签）
-  if (isExternal) return props.href;
-
-  // 3. 如果是内部链接，则本地化 URL
-  const targetLocale = props.locale || currentLocale.value;
-  return getLocalizedUrl(props.href, targetLocale);
+    return () =>
+      h(NuxtLink, { to: localizeHref(props.to, locale.value) }, slots);
+  },
 });
-</script>
-
-<template>
-  <NuxtLink :to="finalPath" v-bind="$attrs">
-    <slot />
-  </NuxtLink>
-</template>
 ```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+在代码中，以同样的方式本地化目标地址：`navigateTo(localizeHref("/about", locale.value))`。
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包裹 `NuxtLink`：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点击 `/about` 时会进入 `/fr/about`。
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localize } from "vue-intlayer/navigation";
+
+export default localize(NuxtLink);
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<LocalizedLink to="/about" locale="es">` 会链接到 `/es/about`。
+
+  </Tab>
+
+</Tabs>
 
 然后在整个应用中使用此组件：
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -555,8 +565,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">首页</Links>
-    <Links href="/about">关于</Links>
+    <LocalizedLink to="/">首页</LocalizedLink>
+    <LocalizedLink to="/about">关于</LocalizedLink>
   </div>
 </template>
 ```
@@ -672,7 +682,7 @@ Nuxt 布局允许您为页面定义一个通用结构。创建一个包含语言
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -685,13 +695,13 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">首页</Links>
-    <Links href="/about">关于</Links>
+    <LocalizedLink to="/">首页</LocalizedLink>
+    <LocalizedLink to="/about">关于</LocalizedLink>
   </div>
 </template>
 ```
 
-`Links` 组件（如下所示）确保内部导航链接会自动本地化。
+`LocalizedLink` 组件（如下所示）确保内部导航链接会自动本地化。
 
 </Step>
 

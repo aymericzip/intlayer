@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "グローバルな provider なしで Intlayer を使えますか？"
 description: "provider をマウントせずに Intlayer のコンテンツを読む方法、サーバーとブラウザでのロケールの解決方法、provider との性能の違い。"
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - ロケール
   - パフォーマンス
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // ロケールを渡していない
 
 ### Next.js の Server Components
 
-Next.js では、リクエストのロケールは `headers()` と `cookies()` を通じて非同期でしか読めません。`next-intlayer/server` の `getLocale()` と同じようにそれを待つ [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md) を使ってください。
+Next.js では、リクエストのロケールは `headers()` と `cookies()` を通じて非同期でしか読めません。`next-intlayer/server` の `getLocale()` と同じようにそれを待つ [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md) を使ってください。
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // リクエストのロケール
+  const { title } = await getIntlayer("app"); // リクエストのロケール
 
   return { title };
 };

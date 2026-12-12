@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Конфігурація Intlayer (intlayer.config.ts)"
 description: Дізнайтеся, як налаштувати Intlayer для вашого додатка. Зрозумійте різні налаштування та параметри, доступні для адаптації Intlayer під ваші потреби.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Документація з конфігурації Intlayer
+# Конфігурація
 
 ## Огляд
 

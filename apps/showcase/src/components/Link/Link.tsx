@@ -1,8 +1,5 @@
-import { getLocalizedUrl } from '@intlayer/core/localization';
 import {
   checkIsExternalLink,
-  checkIsRelativeLink,
-  withDefaultParams,
   isTextChildren,
   type LinkProps as LinkUIProps,
   linkVariants,
@@ -12,25 +9,23 @@ import {
   Link as TanStackLink,
   type LinkProps as TansStackLinkProps,
 } from '@tanstack/react-router';
+import type { StripRoutePrefix } from 'intlayer';
 import { ExternalLink, MoveRight } from 'lucide-react';
 import type { FC } from 'react';
-import { useLocale } from 'react-intlayer';
+import { localize } from 'react-intlayer/navigation';
 import { SITE_URL } from '#/lib/site';
 
 export const LOCALE_ROUTE = '{-$locale}' as const;
 
-export type StripLocalePrefix<T extends string | undefined> = T extends
-  | `/${typeof LOCALE_ROUTE}/`
-  | `/${typeof LOCALE_ROUTE}`
-  ? '/'
-  : T extends `/${typeof LOCALE_ROUTE}/${infer Rest}`
-    ? `/${Rest}`
-    : T;
+/** TanStack Router's `Link` for the current locale, routes with or without `/{-$locale}`. */
+const LocalizedTanStackLink = localize(TanStackLink, { prefix: LOCALE_ROUTE });
 
 export type LinkProps = Omit<LinkUIProps, 'href'> &
   Omit<TansStackLinkProps, 'to'> & {
     locale?: string;
-    to: StripLocalePrefix<TansStackLinkProps['to']> | (string & {});
+    to:
+      | StripRoutePrefix<TansStackLinkProps['to'], typeof LOCALE_ROUTE>
+      | (string & {});
   };
 
 export const Link: FC<LinkProps> = ({
@@ -42,7 +37,7 @@ export const Link: FC<LinkProps> = ({
   className,
   isActive,
   underlined,
-  locale: localeProp,
+  locale,
   isExternalLink: isExternalLinkProp,
   isPageSection: isPageSectionProp,
   roundedSize,
@@ -51,9 +46,6 @@ export const Link: FC<LinkProps> = ({
   target: targetProp,
   ...otherProps
 }) => {
-  const { locale: currentLocale } = useLocale();
-  const locale = localeProp ?? currentLocale;
-
   // Normalize internal links: convert https://intlayer.org/xxx to /xxx
   let normalizedHref = to;
   if (typeof to === 'string' && SITE_URL && to.startsWith(SITE_URL)) {
@@ -74,14 +66,7 @@ export const Link: FC<LinkProps> = ({
   const isChildrenString = isTextChildren(children);
   const isButton = variant === 'button' || variant === 'button-outlined';
 
-  const href =
-    locale &&
-    normalizedHref &&
-    !isExternalLink &&
-    !isPageSection &&
-    !checkIsRelativeLink(normalizedHref)
-      ? getLocalizedUrl(normalizedHref, locale)
-      : normalizedHref;
+  const href = normalizedHref === '' ? undefined : normalizedHref;
 
   /**
    * External links always carry the full safety/SEO `rel`, so a caller cannot
@@ -121,8 +106,9 @@ export const Link: FC<LinkProps> = ({
   }
 
   return (
-    <TanStackLink
-      to={href as TansStackLinkProps['to']}
+    <LocalizedTanStackLink
+      to={href}
+      locale={locale}
       aria-label={label}
       rel={rel}
       target={target}
@@ -138,14 +124,8 @@ export const Link: FC<LinkProps> = ({
         })
       )}
       {...otherProps}
-      params={
-        withDefaultParams(
-          { locale },
-          otherProps?.params
-        ) as TansStackLinkProps['params']
-      }
     >
       {isButton && isChildrenString ? <span>{children}</span> : children}
-    </TanStackLink>
+    </LocalizedTanStackLink>
   );
 };

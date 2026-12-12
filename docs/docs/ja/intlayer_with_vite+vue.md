@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vue i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Vue のアプリに Intlayer を導入：コンポーザブルによるコンポーネント単位の型付きコンテンツ、言語切り替え、ローカライズされたルート。"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -864,102 +867,80 @@ useI18nHTMLAttributes();
 </Step>
 <Step number={11} title="ローカライズされたリンクコンポーネントの作成">
 
-アプリケーションのナビゲーションが現在のロケールを尊重するようにするために、カスタムの `Link` コンポーネントを作成できます。このコンポーネントは内部のURLに自動的に現在の言語をプレフィックスとして付加します。例えば、フランス語を話すユーザーが「About」ページへのリンクをクリックすると、`/about` ではなく `/fr/about` にリダイレクトされます。
+3 つの方法から 1 つを選びます。小さなコンポーネント（最も軽量）、`localize()`（ルーターの型を保持）、プラグインの `navigation` オプション（import の変更不要、既存アプリ向け）です。
 
-この動作は以下の理由で有用です：
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
 
-- **SEOとユーザーエクスペリエンス**：ローカライズされたURLは、検索エンジンが言語別のページを正しくインデックスし、ユーザーに好みの言語でコンテンツを提供するのに役立ちます。
-- **一貫性**：アプリケーション全体でローカライズされたリンクを使用することで、ナビゲーションが現在のロケール内に留まり、予期しない言語の切り替えを防ぎます。
-- **保守性**: ローカリゼーションのロジックを単一のコンポーネントに集約することで、URLの管理が簡素化され、アプリケーションの成長に伴いコードベースの保守や拡張が容易になります。
+`localizeHref` でリンク先をローカライズするコンポーネントです：
 
-```vue fileName="src/components/Link.vue"
-<template>
-  <a :href="localizedHref" v-bind="$attrs">
-    <slot />
-  </a>
-</template>
-
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
+```ts fileName="src/components/LocalizedLink.ts"
+import { localizeHref } from "intlayer";
+import { defineComponent, h } from "vue";
+import { RouterLink } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  href: {
-    type: String,
-    required: true,
+export const LocalizedLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
+
+    return () =>
+      h(RouterLink, { to: localizeHref(props.to, locale.value) }, slots);
   },
 });
-
-const { locale } = useLocale();
-
-// リンクが外部リンクかどうかをチェック
-const isExternalLink = computed(() => /^https?:\/\//.test(props.href || ""));
-
-// 内部リンク用のローカライズされたhrefを作成
-const localizedHref = computed(() =>
-  isExternalLink.value ? props.href : getLocalizedUrl(props.href, locale.value)
-);
-</script>
 ```
 
-Vue Routerで使用する場合は、ルーター専用のバージョンを作成します：
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-```vue fileName="src/components/RouterLink.vue"
-<template>
-  <router-link :to="localizedTo" v-bind="$attrs">
-    <slot />
-  </router-link>
-</template>
+コードから遷移する場合も同じようにローカライズします：`router.push(localizeHref("/about", locale.value))`。
 
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "vue-intlayer";
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-const props = defineProps({
-  to: {
-    type: [String, Object],
-    required: true,
-  },
+`RouterLink` を `localize` でラップします。props と型はそのまま保たれ、内部 URL は現在のロケールに合わせてローカライズされます。フランス語のユーザーが `/about` をクリックすると `/fr/about` に移動します。
+
+```ts fileName="src/components/LocalizedLink.ts"
+import { RouterLink } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const LocalizedLink = localize(RouterLink);
+```
+
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+- 別のロケールにリンクするには `locale` を渡します。`<LocalizedLink to="/about" locale="es">` は `/es/about` にリンクします。
+
+`localize` はナビゲーション用のフックもラップします。以下のフックを使うと、`router.push("/about")` で `/fr/about` に移動します：
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { useRouter } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、ビルド時にあなたのコードの中だけで `RouterLink`, `useRouter` (`vue-router`) をローカライズします。import はそのままで、`<RouterLink to="/about">` で `/fr/about` に移動します。
+
+```ts fileName="vite.config.ts"
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { vueRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [vue(), intlayer({ navigation: vueRouterNavigation() })],
 });
-
-const { locale } = useLocale();
-
-// router-link用のローカライズされたtoプロパティを作成
-const localizedTo = computed(() => {
-  if (typeof props.to === "string") {
-    return getLocalizedUrl(props.to, locale.value);
-  } else {
-    // 'to'がオブジェクトの場合は、pathプロパティをローカライズします
-    return {
-      ...props.to,
-      path: getLocalizedUrl(props.to.path ?? "/", locale.value),
-    };
-  }
-});
-</script>
 ```
 
-これらのコンポーネントをアプリケーションで使用します:
+テンプレートの `<RouterLink>` は `app.use(router)` が登録したものです。`RouterLink` を使うコンポーネントでは `vue-router` から import してください。
 
-```vue fileName="src/App.vue"
-<template>
-  <div>
-    <!-- Vueルーター -->
-    <RouterLink to="/">ルート</RouterLink>
-    <RouterLink to="/home">ホーム</RouterLink>
-    <!-- その他 -->
-    <Link href="/">ルート</Link>
-    <Link href="/home">ホーム</Link>
-  </div>
-</template>
+プラグインでは、リンクは現在の言語に従います。言語切り替えのように別の言語へのリンクには、`localize()` とその `locale` prop を使ってください（前のタブ）。
 
-<script setup lang="ts">
-import Link from "@components/Link.vue";
-import RouterLink from "@components/RouterLink.vue";
-</script>
-```
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="コンポーネントのコンテンツを抽出する" isOptional={true}>

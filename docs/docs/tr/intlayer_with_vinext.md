@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-12
 title: "vinext i18n - Next.js uygulamanızı Vite üzerinde çevirmek için eksiksiz rehber"
 description: "Intlayer'ı vinext ile kurun, yani Vite üzerindeki Next.js API'si: proxy.ts ile dil yönlendirme, Server ve Client Components, yerelleştirilmiş meta veriler, sitemap ve Cloudflare Workers dağıtımı."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
   - version: 9.8.4
     date: 2026-11-23
     changes: "İlk geçmiş"
@@ -751,43 +754,86 @@ export const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={11} title="Yerelleştirilmiş bir Link bileşeni oluşturun" isOptional={true}>
 
-Özel bir `Link` bileşeni dahili URL'lerin başına mevcut dili ekler, böylece `/about` bağlantısına tıklayan bir Fransız kullanıcı `/fr/about` sayfasına gider:
+Üç yaklaşımdan birini seçin: küçük bir bileşen (en hafifi), `localize()` (router'ın tiplerini korur) veya plugin'in `navigation` seçeneği (import değişikliği gerektirmez, mevcut uygulamalar için).
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Hedefini `localizeHref` ile yerelleştiren bir bileşen:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import type { PropsWithChildren, FC } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * Checks whether a URL is external (starts with http:// or https://).
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * Link that localizes internal URLs with the current locale.
- */
-export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
-  href,
-  children,
-  ...props
-}) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} {...props}>
-      {children}
-    </NextLink>
-  );
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
 ```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+Kodda hedefi aynı şekilde yerelleştirin: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Link` (`next/link`) bileşenini `localize` ile sarın: props ve tipler korunur, dahili URL'ler ise mevcut dile göre yerelleştirilir. `/about` bağlantısına tıklayan Fransızca konuşan bir kullanıcı `/fr/about` sayfasına gider.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
+
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+- Başka bir dile link vermek için `locale` geçin: `<Link href="/about" locale="es">` `/es/about` adresine gider.
+
+`localize` navigasyon hook'larını da sarar. Aşağıdaki hook ile `router.push("/about")` `/fr/about` adresine gider:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, build sırasında yalnızca sizin kodunuzda `Link` (`next/link`), `useRouter` (`next/navigation`) öğelerini yerelleştirir: import'lar değişmez ve `<Link href="/about">` `/fr/about` adresine gider.
+
+```ts fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import vinext from "vinext";
+import { intlayer } from "vite-intlayer";
+import { nextNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    vinext(),
+    intlayer({
+      proxy: { ignore: () => true },
+      navigation: nextNavigation(),
+    }),
+  ],
+});
+```
+
+Plugin ile linkler mevcut dili izler. Başka bir dile giden link için, örneğin bir dil değiştiricide, `localize()` ve onun `locale` prop'unu kullanın (önceki sekme).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="Server Actions içinde mevcut dili alın" isOptional={true}>

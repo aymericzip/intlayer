@@ -49,6 +49,12 @@
       "format": [
         "./dist/types/client/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime/index.d.ts"
+      ],
       "proxy": [
         "./dist/types/proxy/index.d.ts"
       ],
@@ -66,6 +72,9 @@
       ],
       "dynamic-entry-loader": [
         "./dist/types/dynamicEntryLoader.d.ts"
+      ],
+      "navigation-loader": [
+        "./dist/types/navigationLoader.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -87,6 +96,26 @@
       "types": "./dist/types/client/format/index.d.ts",
       "require": "./dist/cjs/client/format/index.cjs",
       "import": "./dist/esm/client/format/index.mjs"
+    },
+    "./navigation": {
+      "react-server": {
+        "types": "./dist/types/navigation/server.d.ts",
+        "require": "./dist/cjs/navigation/server.cjs",
+        "import": "./dist/esm/navigation/server.mjs"
+      },
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "react-server": {
+        "types": "./dist/types/navigation/runtime/server.d.ts",
+        "require": "./dist/cjs/navigation/runtime/server.cjs",
+        "import": "./dist/esm/navigation/runtime/server.mjs"
+      },
+      "types": "./dist/types/navigation/runtime/index.d.ts",
+      "require": "./dist/cjs/navigation/runtime/index.cjs",
+      "import": "./dist/esm/navigation/runtime/index.mjs"
     },
     "./proxy": {
       "types": "./dist/types/proxy/index.d.ts",
@@ -128,6 +157,11 @@
       "types": "./dist/types/dynamicEntryLoader.d.ts",
       "require": "./dist/cjs/dynamicEntryLoader.cjs",
       "import": "./dist/esm/dynamicEntryLoader.mjs"
+    },
+    "./navigation-loader": {
+      "types": "./dist/types/navigationLoader.d.ts",
+      "require": "./dist/cjs/navigationLoader.cjs",
+      "import": "./dist/esm/navigationLoader.mjs"
     },
     "./package.json": "./package.json"
   },

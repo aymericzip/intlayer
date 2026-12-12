@@ -4,6 +4,7 @@ import {
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from './defaultValues/dictionary';
+import { escapeRegExp } from './utils/escapeRegExp';
 
 /**
  * Matches a generated dynamic entry point, whose layout is
@@ -11,10 +12,6 @@ import {
  * live one directory deeper, under `json/`, and are deliberately excluded.
  */
 export const DYNAMIC_ENTRY_PATTERN = /\/(?<key>[^/]+)\.mjs$/;
-
-/** Escapes a literal path segment for embedding in a regular expression. */
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Builds a filter matching only the generated dynamic entry points, for

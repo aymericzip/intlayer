@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu Plugin intlayer cho Vite | vite-intlayer
 description: Xem cách sử dụng plugin intlayer cho package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Thêm tùy chọn `navigation`"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Khởi tạo tài liệu"
@@ -47,10 +50,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` extends `GetConfigurationOptions` (see `@intlayer/config`) với các trường bổ sung sau:
 
-| Option          | Type                            | Default     | Description                                                                                                                                                                |
-| --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Các mẫu caller bổ sung cho các gói compat-adapter (ví dụ: `@intlayer/react-i18next`). Được truyền tới bộ phân tích field-usage tại thời điểm xây dựng.                     |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Các tùy chọn được chuyển tiếp tới proxy định tuyến locale được đóng gói. Sử dụng `ignore` để loại trừ các đường dẫn cụ thể (ví dụ: các API routes) khỏi định tuyến locale. |
+| Option          | Type                            | Default     | Description                                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Các mẫu caller bổ sung cho các gói compat-adapter (ví dụ: `@intlayer/react-i18next`). Được truyền tới bộ phân tích field-usage tại thời điểm xây dựng.                                                                                                                                             |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Các tùy chọn được chuyển tiếp tới proxy định tuyến locale được đóng gói. Sử dụng `ignore` để loại trừ các đường dẫn cụ thể (ví dụ: các API routes) khỏi định tuyến locale.                                                                                                                         |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | Bản địa hóa link và các hàm điều hướng của router mà không cần đổi import. Preset: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 Tất cả các tùy chọn khác (`override`, `configFile`, …) được chuyển tiếp trực tiếp tới `getConfiguration()`.
 

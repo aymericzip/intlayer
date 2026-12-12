@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n：完整翻译指南"
 description: "在使用 Solid 的 TanStack Start 中配置 Intlayer：路由中的语言参数、响应式翻译内容、本地化 head 元数据和 hreflang。"
@@ -23,6 +23,12 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "使用 `await getIntlayer` 读取元数据，取代已弃用的 `getIntlayerAsync`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 9.11.0
     date: 2026-12-08
     changes: "为代码示例添加 Solid 2 / Solid 1 标签页"
@@ -490,134 +496,112 @@ export default appContent;
 </Step>
 <Step number={8} title="创建语言环境感知组件和 Hooks">
 
-为本地化导航创建一个 `LocalizedLink` 组件：
+三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+一个添加 `{-$locale}` 段并设置 `locale` 参数的组件：
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
+import { Link, type LinkComponentProps } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
-
-type RouteParams = Record<string, unknown>;
-type RouteParamsReducer = (previousParams: RouteParams) => RouteParams;
-
-/**
- * Prefixes absolute destinations with the optional locale segment.
- * Relative destinations (`.`, `..`) keep their router meaning, and an
- * omitted destination targets the locale root.
- */
-export const localizeTo = (to: string | undefined): string => {
-  if (to === undefined) return `/${LOCALE_ROUTE}`;
-
-  return to.startsWith("/") ? `/${LOCALE_ROUTE}${to}` : to;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
 };
-
-/**
- * Defaults the `locale` param to the given prefix, under the caller's params.
- * Supports both the object and the reducer form of router params.
- */
-export const withLocaleParam = (
-  params: unknown,
-  localePrefix: string | undefined
-): RouteParams | RouteParamsReducer => {
-  if (typeof params === "function") {
-    const reduceParams = params as RouteParamsReducer;
-
-    return (previousParams) => ({
-      locale: localePrefix,
-      ...reduceParams(previousParams),
-    });
-  }
-
-  return {
-    locale: localePrefix,
-    ...(typeof params === "object" ? params : {}),
-  };
-};
-
-/**
- * Whether a click opens the link elsewhere (new tab/window, download)
- * instead of navigating the current tab.
- */
-export const isModifiedClick = (event: MouseEvent): boolean =>
-  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 
 export const LocalizedLink = (props: LocalizedLinkProps) => {
   const { locale } = useLocale();
+  const localePrefix = () => getPrefix(props.locale ?? locale()).localePrefix;
 
   return (
     <Link
       {...props}
-      params={
-        withLocaleParam(
-          props.params,
-          getPrefix(locale()).localePrefix
-        ) as LinkProps["params"]
-      }
-      to={localizeTo(props.to as string | undefined) as LinkProps["to"]}
+      to={`/{-$locale}${props.to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix() } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-此组件有三个目标：
+在代码中，以同样的方式本地化目标地址：`navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`。
 
-- 从 URL 中删除不必要的 `{-$locale}` 前缀。
-- 将语言环境参数注入到 URL 中，以确保用户直接重定向到本地化的路由。
-- 保持相对目标（`.`、`..`）不变，使其保留路由器中的原有含义，并同时支持对象形式和 reducer 函数形式的 `params`。
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-然后我们可以创建一个 `useLocalizedNavigate` hook 用于编程导航：
+用 `localize` 包裹 TanStack Router 的 `Link` 和 `navigate`，让它们在当前语言下导航：
 
-```tsx fileName="src/hooks/useLocalizedNavigate.tsx"
-import { useNavigate } from "@tanstack/solid-router";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
 
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: string) => {
-    const localizedTo = getLocalizedUrl(to, locale());
-    return navigate({ to: localizedTo });
-  };
-
-  return localizedNavigate;
-};
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
 ```
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { useNavigate } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+`localize` 保留 TanStack 的类型，而 `prefix` 让 `to` 可以接受带或不带 `{-$locale}` 段的路由：`to="/about"` 和 `to="/{-$locale}/about"` 都会出现在提示中，未知路由会产生类型错误。Intlayer 会添加前缀并设置 `locale` 参数：法语下为 `/fr/about`，默认语言下为 `/about`。
+
+`useLocalizedNavigate` 保留 TanStack 的类型：带上路由段书写路由，例如 `navigate({ to: "/{-$locale}/about" })`，Intlayer 会设置 `locale` 参数。
+
+- 传入 `locale` 即可链接到其他语言：`<LocalizedLink to="/about" locale="es" />` 会链接到 `/es/about`。
+- 运行时计算的路径（例如语言切换器中的 `to={pathWithoutLocale()}`）同样会被接受并本地化。
+- `prefix` 是路由中承载语言的段：必需段（`prefix-all` 模式）使用 `"$locale"`。在 `no-prefix` 和 `search-params` 模式下它会被忽略：路径保持不变，`search-params` 会添加 `?locale=`。
+- 使用 `prefix` 时，`params` 和 `search` 不会根据目标路由进行检查。如需保留 TanStack 的检查，请使用不带 `prefix` 的 `localize(Link)`，并写出路由模式：`to="/{-$locale}/about"`。
+- 相对目标（`.`、`..`）、其他站点和文件保持不变。
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `Link`, `Navigate`, `useNavigate` (`@tanstack/solid-router`)：import 保持不变，`<Link to="/{-$locale}/about">` 会跳转到 `/fr/about`。
+
+```ts fileName="vite.config.ts"
+import solidPlugin from "@solidjs/vite-plugin";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ framework: "solid" }),
+    }),
+  ],
+});
+```
+
+该预设假定你的路由位于 `{-$locale}` 下，与本指南一致。如果是必需的 `$locale` 段（`prefix-all` 模式），请传入它：`tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`。在 `no-prefix` 和 `search-params` 模式下，路由不需要该段：路径保持不变，`search-params` 会添加 `?locale=`。
+
+使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+
+  </Tab>
+</Tabs>
+
+#### 我应该选择哪种方式？
+
+|                   | 组件                         | `localize()`                                            | 插件                            |
+| ----------------- | ---------------------------- | ------------------------------------------------------- | ------------------------------- |
+| 体积              | 最轻量                       | 少量 runtime 开销，bundle 略大                          | 轻量 runtime，在 build 时接入   |
+| 类型安全          | 与你编写的类型一样严格       | 路由受检查，使用 `prefix` 时不检查 `params` 和 `search` | 每个 `to` 都必须写 `{-$locale}` |
+| 可定制性          | 完全可控，代码归你所有       | 通过 mapper                                             | 仅限 preset 选项                |
+| 需要修改的 import | 每个 `Link` 和 `useNavigate` | 每个 `Link` 和 `useNavigate`                            | 无                              |
+| 适用场景          | 完全掌控                     | 保留 TanStack 类型的整洁代码                            | 迁移现有 codebase               |
 
 </Step>
 <Step number={9} title="在您的页面中使用 Intlayer">
 
-> 在组件中请默认使用 **`useIntlayer`**：这是读取内容的推荐方式，编译器会把它解析为当前渲染的语言环境。仅在 Solid 树之外（路由 `head`、loader 和服务端函数）才使用 `getIntlayer` / `getIntlayerAsync`。
+> 在组件中请默认使用 **`useIntlayer`**：这是读取内容的推荐方式，编译器会把它解析为当前渲染的语言环境。仅在 Solid 树之外（路由 `head`、loader 和服务端函数）才使用 `getIntlayer`。
 
 在整个应用程序中访问您的内容字典：
 
@@ -669,10 +653,10 @@ function RouteComponent() {
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/solid-router";
-import { getLocaleName, getPathWithoutLocale, getPrefix } from "intlayer";
+import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
 import { useIntlayer, useLocale } from "solid-intlayer";
-import { isModifiedClick, LocalizedLink, type To } from "./LocalizedLink";
+import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer("locale-switcher");
@@ -688,14 +672,9 @@ export const LocaleSwitcher = () => {
         {(localeEl) => (
           <LocalizedLink
             aria-current={localeEl === locale() ? "page" : undefined}
-            onClick={(event) => {
-              // Modified clicks open a new tab: keep this tab's locale
-              if (isModifiedClick(event)) return;
-
-              setLocale(localeEl);
-            }}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale() as To}
+            onClick={() => setLocale(localeEl)}
+            locale={localeEl}
+            to={pathWithoutLocale()}
           >
             {getLocaleName(localeEl)}
           </LocalizedLink>
@@ -830,61 +809,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="动态解析" value="dynamic">
 
-`getIntlayerAsync`（自 **v9.4** 起可用）的行为与 `getIntlayer` 相同，但构建插件会让它指向 `.intlayer/dynamic_dictionaries/` 中按语言环境拆分的分块，而不是合并字典。因此页面只会发送它所渲染的那一种语言环境。由于该分块是按需加载的，`head` 变为 `async`：
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // The path for this route
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Canonical link: Points to the current localized page
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: Tell Google about all localized versions
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: For users in unmatched languages
-        // Define the default fallback locale (usually your primary language)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> 如果一个 `head` 要读取多个字典，请用 `Promise.all` 一并解析；逐行 await 每个 `getIntlayerAsync` 会把请求串成链式调用，而不是并行执行。
-
-代价是：动态 import 会在 `head` 执行期间解析，处于文档渲染的关键路径上。在冷路由上这会让 `head` 延迟几毫秒，并可能略微拉低 **LCP**。
-
-</Tab>
-
-<Tab label="带缓存的动态解析" value="cached">
+使用 `await` 时，`getIntlayer`（自 **v9.11** 起可用）会为 `importMode` 为 `dynamic` 或 `fetch` 的字典加载按语言环境拆分的分块，而不是合并字典。因此页面只会发送它所渲染的那一种语言环境。
 
 改为在路由的 `loader` 中解析字典，再于 `head` 中通过 `loaderData` 读回。已匹配路由的 loader 会并行运行，而 `staleTime: Infinity` 告诉 TanStack Router 该结果永不过期，于是按语言环境的分块只解析一次，之后由路由缓存提供，`head` 得以保持同步。
 
@@ -892,7 +817,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -903,12 +828,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // The dictionary never changes for a given locale: resolve the chunk once
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // The path for this route
 
     return {
@@ -947,19 +872,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 你保留了按语言环境拆分的分块，却无需在 `head` 的关键路径上付出代价。代价在于开发体验：内容必须通过 `loaderData` 从 loader 显式传递到 `head`。
 
+> 为什么不直接在 `head` 中 `await getIntlayer`？`head` 在每次路由匹配时都会重新执行，从而产生额外的请求，并且会在文档渲染的关键路径上加载分块，从而降低 **LCP**。
+
 </Tab>
 
 </Tabs>
 
-### 该选择哪种解析方式？
+#### 该选择哪种解析方式？
 
-|                | 静态解析             | 动态解析                    | 带缓存的动态解析                          |
-| -------------- | -------------------- | --------------------------- | ----------------------------------------- |
-| API            | `getIntlayer`        | `getIntlayerAsync`（v9.4+） | `loader` 中的 `getIntlayerAsync`（v9.4+） |
-| `head` 签名    | 同步                 | `async`                     | 同步，读取 `loaderData`                   |
-| 发送的语言环境 | 所有已声明的语言环境 | 仅请求的语言环境            | 仅请求的语言环境                          |
-| 客户端导航     | 无需解析             | 每次匹配都重新执行          | 由路由缓存提供                            |
-| 开发体验       | 最简单               | 一个 `await`                | 内容经由 `loaderData` 传递                |
+|                | 静态解析             | 动态解析                                    |
+| -------------- | -------------------- | ------------------------------------------- |
+| API            | `getIntlayer`        | `loader` 中的 `await getIntlayer`（v9.11+） |
+| `head` 签名    | 同步                 | 同步，读取 `loaderData`                     |
+| 发送的语言环境 | 所有已声明的语言环境 | 仅请求的语言环境                            |
+| 客户端导航     | 无需解析             | 由路由缓存提供                              |
+| 开发体验       | 最简单               | 内容经由 `loaderData` 传递                  |
 
 </Step>
 <Step number={14} title="在服务器操作中检索语言环境">
@@ -1446,7 +1373,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="如何构建保留当前路由的语言切换器？">
 
-第 10 步展示了该组件。`useLocale` 公开当前活动语言环境、可用语言环境以及用于持久化选择的设置函数，而 `getLocalizedUrl` 会将当前路径重写为目标语言，使用户停留在相同页面。
+第 10 步展示了该组件。`useLocale` 公开当前语言环境、可用语言环境以及用于持久化选择的设置函数，而带有 `locale` prop 的 `LocalizedLink` 会链接到目标语言下的当前路径，使用户停留在相同页面。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

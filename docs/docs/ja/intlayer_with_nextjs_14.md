@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Next.js 14 i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Next.js 14 App Router に Intlayer を導入：ロケールルーティングのミドルウェア、Server/Client Components、ローカライズされたメタデータとサイトマップ。"
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-next-14-template
 applicationShowcase: https://intlayer-next-14-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -867,72 +870,78 @@ return (
 </Step>
 <Step number={12} title="ローカライズされたリンクコンポーネントの作成">
 
-アプリケーションのナビゲーションが現在のロケールを尊重するようにするために、カスタムの `Link` コンポーネントを作成できます。このコンポーネントは内部URLに自動的に現在の言語をプレフィックスとして付加します。例えば、フランス語を話すユーザーが「About」ページへのリンクをクリックすると、`/about` ではなく `/fr/about` にリダイレクトされます。
+3 つの方法から 1 つを選びます。小さなコンポーネント（最も軽量）、`localize()`（ルーターの型を保持）、プラグインの `navigation` オプション（import の変更不要、既存アプリ向け）です。
 
-この動作は以下の理由で有用です：
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
 
-- **SEOとユーザー体験**：ローカライズされたURLは、検索エンジンが言語ごとのページを正しくインデックスし、ユーザーに好みの言語でコンテンツを提供するのに役立ちます。
-- **一貫性**: アプリケーション全体でローカライズされたリンクを使用することで、ナビゲーションが現在のロケール内に留まり、予期しない言語の切り替えを防ぎます。
-- **保守性**: ローカライズのロジックを単一のコンポーネントに集約することで、URLの管理が簡素化され、アプリケーションの成長に伴いコードベースの保守や拡張が容易になります。
-
-以下は、TypeScriptで実装したローカライズされた `Link` コンポーネントの例です。
+`localizeHref` でリンク先をローカライズするコンポーネントです：
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import { forwardRef, PropsWithChildren, type ForwardedRef } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * 指定されたURLが外部リンクかどうかをチェックするユーティリティ関数。
- * URLが http:// または https:// で始まる場合、外部リンクとみなされます。
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * 現在のロケールに基づいてhref属性を調整するカスタムLinkコンポーネント。
- * 内部リンクの場合、`getLocalizedUrl`を使用してURLにロケールをプレフィックスとして付加します（例: /fr/about）。
- * これにより、ナビゲーションが同じロケールのコンテキスト内に留まることを保証します。
- */
-export const Link = forwardRef<
-  HTMLAnchorElement,
-  PropsWithChildren<NextLinkProps>
->(({ href, children, ...props }, ref: ForwardedRef<HTMLAnchorElement>) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  // リンクが内部リンクで有効な href が提供されている場合、ローカライズされた URL を取得します。
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} ref={ref} {...props}>
-      {children}
-    </NextLink>
-  );
-});
-
-Link.displayName = "Link";
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
+};
 ```
 
-### 動作の仕組み
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-- **外部リンクの検出**:  
-  ヘルパー関数 `checkIsExternalLink` は、URLが外部リンクかどうかを判定します。外部リンクはローカライズの必要がないため、そのままにされます。
+コードから遷移する場合も同じようにローカライズします：`router.push(localizeHref("/about", locale))`。
 
-- **現在のロケールの取得**:  
-  `useLocale` フックは現在のロケール（例：フランス語の場合は `fr`）を提供します。
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-- **URLのローカライズ**:  
-  内部リンク（つまり外部リンクでない場合）には、`getLocalizedUrl` が使用され、現在のロケールを自動的にURLの先頭に付加します。つまり、ユーザーがフランス語環境にいる場合、`href` に `/about` を渡すと、`/fr/about` に変換されます。
+`Link` (`next/link`) を `localize` でラップします。props と型はそのまま保たれ、内部 URL は現在のロケールに合わせてローカライズされます。フランス語のユーザーが `/about` をクリックすると `/fr/about` に移動します。
 
-- **リンクの返却**:  
-  コンポーネントはローカライズされたURLを持つ `<a>` 要素を返し、ナビゲーションがロケールに一貫して対応するようにします。
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
 
-この `Link` コンポーネントをアプリケーション全体に統合することで、一貫性のある言語対応のユーザー体験を維持しつつ、SEOや使いやすさの向上も実現できます。
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+- 別のロケールにリンクするには `locale` を渡します。`<Link href="/about" locale="es">` は `/es/about` にリンクします。
+
+`localize` はナビゲーション用のフックもラップします。以下のフックを使うと、`router.push("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、ビルド時にあなたのコードの中だけで `Link` (`next/link`), `useRouter` (`next/navigation`) をローカライズします。import はそのままで、`<Link href="/about">` で `/fr/about` に移動します。
+
+```js fileName="next.config.mjs"
+import { withIntlayer } from "next-intlayer/server";
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {};
+
+export default withIntlayer(nextConfig, { navigation: true });
+```
+
+プラグインでは、リンクは現在の言語に従います。言語切り替えのように別の言語へのリンクには、`localize()` とその `locale` prop を使ってください（前のタブ）。
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="バンドルサイズの最適化">
@@ -1149,7 +1158,7 @@ Next.js 12、13、14、15 および 16。このガイドは Next.js 14 をカバ
 </Question>
 <Question title="ローカライズされた Link コンポーネントを構築するにはどうすればよいですか？">
 
-ステップ 12 がそれを示しています。コンポーネントは Next.js `Link` をラップし、href を `getLocalizedUrl` に通すため、`/about` として書かれた内部リンクはフランス語の訪問者に対して `/fr/about` になり、すべての呼び出しサイトでロケールを繰り返す必要がありません。
+ステップ 12 で示しています。`localize` が Next.js の `Link` をラップするため、`/about` と書いた内部リンクはフランス語の訪問者には `/fr/about` になり、呼び出し箇所ごとにロケールを繰り返す必要はありません。
 
 </Question>
 <Question title="AI でアプリを自動的に翻訳するにはどうすればよいですか？">

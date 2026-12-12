@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - 翻译你的应用的完整指南"
 description: "在 SvelteKit 中配置 Intlayer：通过 hooks 实现语言路由，在 load 函数和组件中使用翻译内容，hreflang 与站点地图。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 9.11.0
     date: 2026-12-08
     changes: "添加 SvelteKit 3 / SvelteKit 2 标签页并将示例更新为 Svelte 5 语法"
@@ -581,14 +584,14 @@ export const prerender = true;
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // 使用当前语言环境前缀 URL 的 Helper
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -596,18 +599,38 @@ export const prerender = true;
 </a>
 ```
 
-如果你使用 SvelteKit 中的 `goto`，你可以使用相同的逻辑与 `getLocalizedUrl` 来导航到本地化的 URL：
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+如需在代码中导航，用 `localize` 包裹 SvelteKit 的 `goto`：`localizedGoto("/about")` 会跳转到 `/fr/about`。
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // 根据语言环境导航到 /en/about 或 /fr/about
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `goto` (`$app/navigation`)：import 保持不变，`goto("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="语言切换器" isOptional={true}>
@@ -917,7 +940,7 @@ bun run build # 或 bun run dev
 </Question>
 <Question title="如何设置本地化路由和国际化链接？">
 
-第 7 步和第 9 步对此进行了介绍。路由树上的语言环境段加上用于链接的 `getLocalizedUrl` 可保持在活动语言内部导航，`routing.mode` 决定默认语言环境是否需要前缀。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+第 7 步和第 9 步对此进行了介绍。路由树上的语言环境段加上用于链接的 `localizeHref` 可保持在活动语言内部导航，`routing.mode` 决定默认语言环境是否需要前缀。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 

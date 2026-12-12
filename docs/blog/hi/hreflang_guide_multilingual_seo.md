@@ -128,11 +128,11 @@ ISO 639-1 भाषा के लिए, ISO 3166-1 Alpha 2 optional region क�
 
 `hreflang` URLs को एनोटेट करता है, इसलिए संरचना पहले आती है।
 
-| संरचना             | उदाहरण            | Trade-off                                                        |
-| ------------------ | ----------------- | ---------------------------------------------------------------- |
-| **Subdirectories** | `example.com/fr/` | एक डोमेन, साझा authority - कमजोर geo-signal                      |
+| संरचना              | उदाहरण            | Trade-off                                                |
+| ------------------ | ----------------- | -------------------------------------------------------- |
+| **Subdirectories** | `example.com/fr/` | एक डोमेन, साझा authority - कमजोर geo-signal               |
 | **Subdomains**     | `fr.example.com`  | लोकेल जोड़ना या हटाना आसान - अलग साइट के रूप में पढ़ा जा सकता है |
-| **ccTLDs**         | `example.fr`      | सबसे मजबूत देश संकेत - प्रत्येक domain के लिए authority बनाई गई  |
+| **ccTLDs**         | `example.fr`      | सबसे मजबूत देश संकेत - प्रत्येक domain के लिए authority बनाई गई   |
 
 Subdirectories अधिकांश projects के लिए सही default हैं। ccTLDs तक केवल तब पहुंचें जब आप वाकई अलग-अलग देशों के businesses के रूप में काम कर रहे हों।
 
@@ -213,7 +213,7 @@ const SITE_URL = "https://example.com";
 
 export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ params }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     // URL को define करें
     const url = `${SITE_URL}/about`;
 

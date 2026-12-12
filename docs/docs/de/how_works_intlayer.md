@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Wie Intlayer funktioniert: Architektur"
 description: Erfahren Sie, wie Intlayer intern funktioniert. Verstehen Sie die Architektur und die Komponenten, die Intlayer leistungsstark machen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "`await getIntlayer` statt des veralteten `getIntlayerAsync` verwenden"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Compat-Adapter hinzugefügt, Pakete nach Kategorie gruppiert, Abhängigkeitsgraph aktualisiert, @intlayer/editor-react in @intlayer/design-system zusammengeführt"
@@ -623,7 +626,7 @@ Die Locale wird einmal auf dem Server aufgelöst und an den Provider übergeben,
 </Question>
 <Question title="Kann ich Intlayer ohne globalen Provider verwenden?">
 
-Ja. `getIntlayer` und `getDictionary` sind einfache Funktionen, die keinen Provider benötigen, und `useIntlayer` funktioniert auch außerhalb eines Providers. Wird keine Locale übergeben, lösen sie auf dem Server die Locale der aktuellen Anfrage auf (über die Intlayer-Middleware für Express, Fastify, Hono, AdonisJS, Elysia, Remix und Astro oder `IntlayerProvider` in React Server Components), dann die von deinem Sprachumschalter im Browser gespeicherte Locale, dann die `defaultLocale`. `getIntlayerAsync` kann außerdem auf die Locale der Anfrage warten, wenn diese nur asynchron lesbar ist, etwa über `headers()` und `cookies()` in Next.js. Jede Anfrage löst ihre eigenen Cookies und Header auf, gleichzeitige Nutzer teilen sich also nie eine Locale. Siehe [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayer.md).
+Ja. `getIntlayer` und `getDictionary` sind einfache Funktionen, die keinen Provider benötigen, und `useIntlayer` funktioniert auch außerhalb eines Providers. Wird keine Locale übergeben, lösen sie auf dem Server die Locale der aktuellen Anfrage auf (über die Intlayer-Middleware für Express, Fastify, Hono, AdonisJS, Elysia, Remix und Astro oder `IntlayerProvider` in React Server Components), dann die von deinem Sprachumschalter im Browser gespeicherte Locale, dann die `defaultLocale`. Mit `await` kann `getIntlayer` außerdem auf die Locale der Anfrage warten, wenn diese nur asynchron lesbar ist, etwa über `headers()` und `cookies()` in Next.js. Jede Anfrage löst ihre eigenen Cookies und Header auf, gleichzeitige Nutzer teilen sich also nie eine Locale. Siehe [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getIntlayer.md)
 

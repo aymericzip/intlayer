@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "क्या मैं Intlayer को global provider के बिना उपयोग कर सकता हूँ?"
 description: "provider mount किए बिना Intlayer content पढ़ें, server और browser में locale कैसे resolve होता है, और provider की तुलना में performance का अंतर।"
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - locale
   - performance
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // कोई locale नहीं दिय
 
 ### Next.js Server Components
 
-Next.js में, request का locale केवल asynchronous रूप से, `headers()` और `cookies()` के ज़रिए पढ़ा जा सकता है। [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md) का उपयोग करें, जो `next-intlayer/server` के `getLocale()` की तरह ही उसकी प्रतीक्षा करता है:
+Next.js में, request का locale केवल asynchronous रूप से, `headers()` और `cookies()` के ज़रिए पढ़ा जा सकता है। [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md) का उपयोग करें, जो `next-intlayer/server` के `getLocale()` की तरह ही उसकी प्रतीक्षा करता है:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // request का locale
+  const { title } = await getIntlayer("app"); // request का locale
 
   return { title };
 };
@@ -70,13 +69,13 @@ headers पढ़ने से route dynamic rendering में चला ज�
 
 content वही है। अंतर reactivity और rendering cost का है।
 
-|                  | provider के साथ                                   | provider के बिना                                                                                                          |
-| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| locale बदलना     | components बिना reload के वहीं re-render होते हैं | कुछ भी re-render नहीं होता; नया locale अगले call पर दिखता है (navigation, reload)                                         |
-| एक read की cost  | context lookup और locale का subscription          | एक memoized function call, एक ही `key + locale` के लिए वही object                                                         |
-| एक बदलाव की cost | हर consumer का re-render                          | कोई नहीं                                                                                                                  |
-| server rendering | server और browser एक ही locale render करते हैं    | request integration के बाहर, server `defaultLocale` और browser संग्रहीत locale render करता है: संभावित hydration mismatch |
-| Bundle           | provider का code                                  | संग्रहीत locale पढ़ने के लिए लगभग 100 bytes (gzip), अगले बदलाव तक cache                                                   |
+|                  | provider के साथ                               | provider के बिना                                                                                                      |
+| ---------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| locale बदलना     | components बिना reload के वहीं re-render होते हैं | कुछ भी re-render नहीं होता; नया locale अगले call पर दिखता है (navigation, reload)                                        |
+| एक read की cost  | context lookup और locale का subscription     | एक memoized function call, एक ही `key + locale` के लिए वही object                                                     |
+| एक बदलाव की cost | हर consumer का re-render                     | कोई नहीं                                                                                                              |
+| server rendering | server और browser एक ही locale render करते हैं  | request integration के बाहर, server `defaultLocale` और browser संग्रहीत locale render करता है: संभावित hydration mismatch |
+| Bundle           | provider का code                             | संग्रहीत locale पढ़ने के लिए लगभग 100 bytes (gzip), अगले बदलाव तक cache                                                    |
 
 उन interactive apps के लिए provider रखें जो locale वहीं बदलते हैं या server पर render करते हैं। backends, scripts, URL से locale लेने वाले static pages (उसे स्पष्ट रूप से पास करें), या content को एक बार पढ़ने वाले code के लिए provider के बिना काम करें।
 

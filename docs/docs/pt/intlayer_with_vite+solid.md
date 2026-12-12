@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer em um app Vite e Solid: conteúdo traduzido reativo, seletor de idioma, rotas localizadas e dicionários tipados."
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para links e navegação localizados"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Adicionar abas Solid 2 / Solid 1 aos exemplos de código"
@@ -639,30 +642,46 @@ const AppContent: Component = () => {
 </Step>
 <Step number={11} title="Criar um Componente de Link Localizado" isOptional={true}>
 
-Crie um componente `Link` personalizado que prefixa automaticamente os URLs internos com o idioma atual.
+Escolha uma das três abordagens: um pequeno componente (a mais leve), `localize()` (mantém os tipos do router) ou a opção `navigation` do plugin (sem alterar imports, para apps existentes).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Um componente que localiza seu destino com `localizeHref`:
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+
+No código, localize o destino da mesma forma: `navigate(localizeHref("/about", locale()))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envolva `A` (Solid 1) / `<a>` (Solid 2) com `localize`: as props e os tipos são mantidos, e as URLs internas são localizadas para o idioma atual. Um usuário francófono que clica em `/about` chega a `/fr/about`.
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+import { localize } from "solid-intlayer/navigation";
 
-type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
-  href: string;
-};
+const Anchor = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a {...props} />
+);
 
-export const Link: ParentComponent<LinkProps> = (props) => {
-  const { locale } = useLocale();
-
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <a {...props} href={localizedHref()} />;
-};
+export const Link = localize(Anchor);
 ```
 
 > O Solid Router 2 não tem componente `<A>`: ele intercepta os cliques em elementos `<a>` comuns e define `aria-current` no link da página atual.
@@ -671,23 +690,50 @@ export const Link: ParentComponent<LinkProps> = (props) => {
 <Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "solid-intlayer";
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
 
-export const Link: ParentComponent<AnchorProps> = (props) => {
-  const { locale } = useLocale();
-
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
-};
+export const Link = localize(A);
 ```
 
 </Tab>
+</Tabs>
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+- Passe `locale` para apontar para outro idioma: `<Link href="/about" locale="es">` aponta para `/es/about`.
+
+`localize` também envolve os hooks de navegação. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `A`, `Navigate` (Solid 1), `useNavigate` (`@solidjs/router`) no build, apenas no seu código: os imports não mudam e `navigate("/about")` leva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    // Solid 1: solidRouterNavigation()
+    intlayer({ navigation: solidRouterNavigation({ version: 2 }) }),
+  ],
+});
+```
+
+Com o plugin, os links seguem o idioma atual. Para um link para outro idioma, como em um seletor de idioma, use `localize()` e sua prop `locale` (aba anterior).
+
+  </Tab>
 </Tabs>
 
 Em paralelo, você também pode usar o `intlayerProxy` para adicionar roteamento do lado do servidor à sua aplicação. Este plugin detecta automaticamente a locale atual com base na URL e define o cookie de locale apropriado. Se nenhuma locale for especificada, o plugin determinará a locale mais adequada com base nas preferências de idioma do navegador do usuário. Se nenhuma locale for detectada, ele redirecionará para a locale padrão.

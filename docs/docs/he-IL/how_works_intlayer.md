@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
   - version: 9.10.0
     date: 2026-12-07
     changes: "הוספת מתאמי תאימות, קיבוץ החבילות לפי קטגוריה, עדכון גרף התלויות, מיזוג @intlayer/editor-react לתוך @intlayer/design-system"
@@ -618,7 +621,7 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="האם ניתן להשתמש ב-Intlayer ללא provider גלובלי?">
 
-כן. הפונקציות `getIntlayer` ו-`getDictionary` הן פונקציות רגילות שאינן זקוקות ל-provider, ו-`useIntlayer` עובד גם מחוצה לו. כאשר לא מועברת שפה, הן פותרות את שפת הבקשה הנוכחית בשרת (דרך ה-middleware של Intlayer עבור Express, Fastify, Hono, AdonisJS, Elysia, Remix ו-Astro, או `IntlayerProvider` ב-React Server Components), לאחר מכן את השפה השמורה בדפדפן על ידי בורר השפות שלכם, ולבסוף את `defaultLocale`. הפונקציה `getIntlayerAsync` יכולה גם להמתין לשפת הבקשה היכן שהיא ניתנת לקריאה אסינכרונית בלבד, כגון `headers()` ו-`cookies()` ב-Next.js. כל בקשה פותרת את ה-cookies וה-headers שלה, כך שמשתמשים במקביל לעולם אינם חולקים שפה. ראו [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#without-a-locale).
+כן. הפונקציות `getIntlayer` ו-`getDictionary` הן פונקציות רגילות שאינן זקוקות ל-provider, ו-`useIntlayer` עובד גם מחוצה לו. כאשר לא מועברת שפה, הן פותרות את שפת הבקשה הנוכחית בשרת (דרך ה-middleware של Intlayer עבור Express, Fastify, Hono, AdonisJS, Elysia, Remix ו-Astro, או `IntlayerProvider` ב-React Server Components), לאחר מכן את השפה השמורה בדפדפן על ידי בורר השפות שלכם, ולבסוף את `defaultLocale`. עם `await`, הפונקציה `getIntlayer` יכולה גם להמתין לשפת הבקשה היכן שהיא ניתנת לקריאה אסינכרונית בלבד, כגון `headers()` ו-`cookies()` ב-Next.js. כל בקשה פותרת את ה-cookies וה-headers שלה, כך שמשתמשים במקביל לעולם אינם חולקים שפה. ראו [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#without-a-locale).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#without-a-locale)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "Formatters: Numbers, Dates and Currency by Locale"
 description: "Format numbers, percentages, currency, dates, relative time and units by locale with Intlayer's cached Intl helpers."
@@ -154,16 +154,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-Asynchronously retrieves content from a remote dictionary:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## Formatters

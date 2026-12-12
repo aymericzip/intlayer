@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentasi paket react-native-intlayer
 description: Dukungan React Native untuk Intlayer, menyediakan provider, hook, polyfill, dan konfigurasi Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Menambahkan subpath navigation dan opsi navigation dari configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Mengekspor ulang API react-intlayer secara lengkap (hook, utilitas, subpath format/html/markdown) sehingga aplikasi React Native hanya bergantung pada react-native-intlayer"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Navigasi yang dilokalkan
+
+Melokalkan link dan navigasi Expo Router, untuk aplikasi yang juga di-deploy ke web (`/about` menuju ke `/fr/about`). Lihat [Lokalkan Link Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_react_native+expo.md).
+
+| Ekspor (`react-native-intlayer/navigation`) | Deskripsi                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `localize`                                  | Membungkus komponen, hook, atau objek router (`Link`, `useRouter`, `router`) agar tujuannya mengikuti locale. |
+| `useLocalizeHref`                           | Mengembalikan fungsi yang melokalkan satu tujuan untuk locale saat ini.                                       |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Konfigurasi Metro
 
 Paket `react-native-intlayer` menyediakan utilitas konfigurasi Metro untuk memastikan bahwa Intlayer bekerja dengan benar di React Native.
@@ -107,3 +123,5 @@ Paket `react-native-intlayer` menyediakan utilitas konfigurasi Metro untuk memas
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Berikan `{ navigation: true }` sebagai argumen kedua untuk melokalkan import `expo-router` di kode Anda saat Metro membuat bundle: `configMetroIntlayer(defaultConfig, { navigation: true })`.

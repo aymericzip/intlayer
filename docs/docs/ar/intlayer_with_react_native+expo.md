@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n في Expo + React Native: دليل الترجمة الكامل"
 description: "إعداد Intlayer في Expo وReact Native: محتوى مُنمَّط لكل مكوّن، واكتشاف لغة الجهاز، ومبدّل لغة، والتجميع عبر Metro."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "إضافة روابط Expo Router موطّنة للتطبيقات المنشورة على الويب"
   - version: 9.0.0
     date: 2026-06-25
     changes: "استيراد موفّري السياق والخطافات مباشرةً من react-native-intlayer؛ لم يعد react-intlayer ضروريًا كاعتمادية مباشرة"
@@ -502,6 +505,148 @@ const RootLayout: FC = () => {
 
 export default RootLayout;
 ```
+
+</Step>
+<Step number={9} title="توطين روابط Expo Router" isOptional={true}>
+
+على iOS وAndroid يكفي `setLocale`: فالشاشات ليس لها عنوان URL ظاهر. إذا نشرت التطبيق على الويب أيضًا، تصبح مسارات Expo Router عناوين URL. ضع اللغة فيها لتحصل كل لغة على صفحتها الخاصة، القابلة للمشاركة والفهرسة (`/fr/about`). وتفتح عناوين URL نفسها التطبيق عبر الروابط العميقة (deep links) على الهاتف.
+
+لا يدعم Expo Router مقاطع المسارات الاختيارية، لذا يحمل كل عنوان URL اللغة. اضبط وضع التوجيه `prefix-all`:
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+انقل شاشاتك إلى `src/app/[locale]/`، واقرأ اللغة من عنوان URL، وأعد توجيه `/` إلى لغة المستخدم:
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider، اللغة مقروءة من عنوان URL
+├── index.tsx          # يعيد توجيه / إلى /en و/fr...
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // لغة عنوان URL (`/fr/about`)، وقيمتها undefined على `/`
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+ثم كيّف روابطك مع اللغة. اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في إضافة Metro (دون تغيير أي import، للتطبيقات القائمة).
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+مكوّن يكيّف وجهته مع اللغة باستخدام `localizeHref`:
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+ومن الكود، كيّف الوجهة بالطريقة نفسها: `router.push(localizeHref("/about", locale))`.
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+غلّف `Link` (`expo-router`) بـ `localize`: تبقى خصائصه (props) وأنواعه كما هي، وتُكيَّف عناوين URL الداخلية مع اللغة الحالية. المستخدم الناطق بالفرنسية الذي يضغط على `/about` يصل إلى `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+- مرّر `locale` للربط بلغة أخرى: يشير `<LocalizedLink href="/about" locale="es">` إلى `/es/about`. وعندما تكون اللغة في عنوان URL، بدّل اللغة بهذه الطريقة بدلًا من `setLocale`: يبقى `<LocalizedLink href={pathname} locale="es">`، حيث يأتي `pathname` من `usePathname()`، على الصفحة الحالية.
+- تحتفظ قيم href الكائنية بمسارها: يحصل `{ pathname: "/[locale]/users/[id]", params: { id } }` على المعامل `locale`. ويفرض Expo هذا الشكل للمسارات الديناميكية عند تفعيل typed routes.
+
+يغلّف `localize` الموجّه أيضًا. مع الخطاف أدناه، ينتقل `router.push("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` كلًّا من `Link` و`Redirect` و`useRouter` و`router` (`expo-router`) عندما يجمّع Metro الحزمة، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<Link href="/about">` إلى `/fr/about`.
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
+
+  </Tab>
+</Tabs>
 
 </Step>
 

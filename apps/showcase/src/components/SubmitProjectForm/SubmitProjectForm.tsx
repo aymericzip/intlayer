@@ -158,7 +158,7 @@ export const SubmitProjectForm: FC = () => {
                   to: '/project/$projectId',
                   params: { projectId: submittedProject.id },
                 })
-              : navigate('/')
+              : navigate({ to: '/' })
           }
         />
       </Container>

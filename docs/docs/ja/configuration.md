@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer の設定（intlayer.config.ts）"
 description: アプリケーションにIntlayerを設定する方法について説明します。ニーズに合わせてIntlayerをカスタマイズするためのさまざまな設定とオプションを理解してください。
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer 設定ドキュメント
+# 設定
 
 ## 概要
 

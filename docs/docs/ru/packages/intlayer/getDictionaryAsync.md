@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: Документация функции getDictionaryAsync | intlayer
 description: "Используйте getDictionaryAsync, чтобы загрузить одну локаль словаря и прочитать его обработанный контент без других языков."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Использовать `await getIntlayer` вместо устаревшего `getIntlayerAsync`"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionary.md)
 
-> В коде приложения вы обычно вызываете [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md), а не эту функцию. [Плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) переписывают каждый вызов `getIntlayerAsync('key', locale)` на `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` экспортируется для пользовательских загрузчиков и для инструментов, которые создают свои собственные maps загрузчиков.
+> В коде приложения вы обычно вызываете [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md), а не эту функцию. [Плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) переписывают каждый вызов `await getIntlayer('key', locale)` на `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` экспортируется для пользовательских загрузчиков и для инструментов, которые создают свои собственные maps загрузчиков.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md)
 - [Плагины сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
 
 **Ключевые особенности:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## Связанные функции
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionary.md)
 - [Dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 

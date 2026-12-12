@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: Documentación de la función getDictionaryAsync | intlayer
 description: "Usa getDictionaryAsync para cargar una sola locale de un diccionario y leer su contenido interpretado, sin los demás idiomas."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Usar `await getIntlayer` en lugar de `getIntlayerAsync` (obsoleto)"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ Es el contraparte de [`getDictionary`](https://github.com/aymericzip/intlayer/bl
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getDictionary.md)
 
-> En el código de aplicación normalmente llamas [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayerAsync.md), no esta función. Los [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) reescriben cada llamada `getIntlayerAsync('key', locale)` en una `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` se exporta para loaders personalizados y para herramientas que construyen sus propios mapas de loader.
+> En el código de aplicación normalmente llamas [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayer.md), no esta función. Los [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) reescriben cada llamada `await getIntlayer('key', locale)` en una `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` se exporta para loaders personalizados y para herramientas que construyen sus propios mapas de loader.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayer.md)
 - [plugins de build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
 
 **Características Principales:**
@@ -135,7 +138,7 @@ Un mapa de loader simple se recorre a lo largo de la misma cadena de fallback qu
 
 ## Funciones Relacionadas
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/getDictionary.md)
 - [Diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
 

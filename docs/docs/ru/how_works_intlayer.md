@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Как работает Intlayer: обзор архитектуры"
 description: Узнайте, как Intlayer работает внутри. Поймите архитектуру и компоненты, которые делают Intlayer мощным.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Использовать `await getIntlayer` вместо устаревшего `getIntlayerAsync`"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Добавлены адаптеры совместимости, пакеты сгруппированы по категориям, обновлён граф зависимостей, @intlayer/editor-react объединён с @intlayer/design-system"
@@ -623,7 +626,7 @@ Intlayer состоит из нескольких пакетов, каждый �
 </Question>
 <Question title="Можно ли использовать Intlayer без глобального провайдера?">
 
-Да. `getIntlayer` и `getDictionary` являются обычными функциями, которым не нужен провайдер, и `useIntlayer` тоже работает вне провайдера. Если локаль не передана, они определяют на сервере локаль текущего запроса (через middleware Intlayer для Express, Fastify, Hono, AdonisJS, Elysia, Remix и Astro или `IntlayerProvider` в React Server Components), затем локаль, сохранённую в браузере вашим переключателем языка, затем `defaultLocale`. `getIntlayerAsync` также может дождаться локали запроса, если её можно прочитать только асинхронно, например через `headers()` и `cookies()` в Next.js. Каждый запрос определяет локаль по своим cookies и заголовкам, поэтому одновременные пользователи никогда не делят одну локаль. См. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md).
+Да. `getIntlayer` и `getDictionary` являются обычными функциями, которым не нужен провайдер, и `useIntlayer` тоже работает вне провайдера. Если локаль не передана, они определяют на сервере локаль текущего запроса (через middleware Intlayer для Express, Fastify, Hono, AdonisJS, Elysia, Remix и Astro или `IntlayerProvider` в React Server Components), затем локаль, сохранённую в браузере вашим переключателем языка, затем `defaultLocale`. С `await` функция `getIntlayer` также может дождаться локали запроса, если её можно прочитать только асинхронно, например через `headers()` и `cookies()` в Next.js. Каждый запрос определяет локаль по своим cookies и заголовкам, поэтому одновременные пользователи никогда не делят одну локаль. См. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md)
 

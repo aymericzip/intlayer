@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en SvelteKit: enrutamiento por locale con hooks, contenido traducido en funciones load y componentes, hreflang y sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para los enlaces y la navegación localizados"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Pestañas SvelteKit 3 / SvelteKit 2 y ejemplos actualizados a la sintaxis de Svelte 5"
@@ -580,14 +583,14 @@ Para SEO, se recomienda prefijar tus rutas con la locale (por ejemplo, `/en/abou
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Ayudante para prefijar la URL con la locale actual
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -595,18 +598,38 @@ Para SEO, se recomienda prefijar tus rutas con la locale (por ejemplo, `/en/abou
 </a>
 ```
 
-Si usas `goto` de SvelteKit, puedes usar la misma lógica con `getLocalizedUrl` para navegar a la URL localizada:
+Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+Para navegar desde el código, envuelve el `goto` de SvelteKit con `localize`: `localizedGoto("/about")` lleva a `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // Navega a /en/about o /fr/about dependiendo del locale
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+La opción `navigation` localiza `goto` (`$app/navigation`) en el build, solo en tu código: los imports no cambian y `goto("/about")` lleva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="Selector de idioma" isOptional={true}>
@@ -912,7 +935,7 @@ Sí. El paso 8 cubre la detección del idioma en el servidor en `hooks.server.ts
 </Question>
 <Question title="¿Cómo configuro rutas localizadas y enlaces internacionalizados?">
 
-Lo cubren los pasos 7 y 9. Un segmento de idioma en el árbol de rutas más `getLocalizedUrl` para los enlaces mantiene la navegación dentro del idioma activo, y `routing.mode` decide si el idioma por defecto lleva prefijo siquiera. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+Lo cubren los pasos 7 y 9. Un segmento de idioma en el árbol de rutas más `localizeHref` para los enlaces mantiene la navegación dentro del idioma activo, y `routing.mode` decide si el idioma por defecto lleva prefijo siquiera. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 

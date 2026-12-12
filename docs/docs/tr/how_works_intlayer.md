@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` kullan"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Uyumluluk adaptörleri eklendi, paketler kategorilere göre gruplandı, bağımlılık grafiği güncellendi, @intlayer/editor-react @intlayer/design-system ile birleştirildi"
@@ -619,7 +622,7 @@ Yerel dil sunucuda bir kez çözümlenir ve istemci sağlayıcısına iletilir, 
 </Question>
 <Question title="Intlayer'ı global bir provider olmadan kullanabilir miyim?">
 
-Evet. `getIntlayer` ve `getDictionary` herhangi bir provider gerektirmeyen basit fonksiyonlardır ve `useIntlayer` da bir provider dışında çalışır. Hiçbir locale verilmediğinde, sunucuda geçerli isteğin locale'ini (Express, Fastify, Hono, AdonisJS, Elysia, Remix ve Astro için Intlayer middleware'i veya React Server Components içindeki `IntlayerProvider` aracılığıyla), ardından dil değiştiricinizin tarayıcıda sakladığı locale'i, ardından `defaultLocale`'i çözümlerler. `getIntlayerAsync`, Next.js'in `headers()` ve `cookies()` değerleri gibi yalnızca asenkron okunabilen durumlarda isteğin locale'ini de bekleyebilir. Her istek kendi cookie'lerini ve header'larını çözümler, bu nedenle eşzamanlı kullanıcılar asla aynı locale'i paylaşmaz. Bkz. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md).
+Evet. `getIntlayer` ve `getDictionary` herhangi bir provider gerektirmeyen basit fonksiyonlardır ve `useIntlayer` da bir provider dışında çalışır. Hiçbir locale verilmediğinde, sunucuda geçerli isteğin locale'ini (Express, Fastify, Hono, AdonisJS, Elysia, Remix ve Astro için Intlayer middleware'i veya React Server Components içindeki `IntlayerProvider` aracılığıyla), ardından dil değiştiricinizin tarayıcıda sakladığı locale'i, ardından `defaultLocale`'i çözümlerler. `await` ile kullanılan `getIntlayer`, Next.js'in `headers()` ve `cookies()` değerleri gibi yalnızca asenkron okunabilen durumlarda isteğin locale'ini de bekleyebilir. Her istek kendi cookie'lerini ve header'larını çözümler, bu nedenle eşzamanlı kullanıcılar asla aynı locale'i paylaşmaz. Bkz. [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md)
 

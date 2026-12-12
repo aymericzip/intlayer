@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-12
 priority: 5
 title: Documentazione del pacchetto intlayer
 description: Il pacchetto core di Intlayer, che fornisce le funzioni e i tipi di base per l'internazionalizzazione.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Usare `await getIntlayer` invece di `getIntlayerAsync` (deprecato)"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Documentazione di getIntlayer, getIntlayerAsync, getDictionary e getDictionaryAsync"
@@ -93,21 +96,21 @@ Importazione:
 import "intlayer";
 ```
 
-| Funzione                 | Tipo       | Descrizione                                                                                                             | Doc correlato                                                                                                               |
-| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `t` / `getTranslation`   | `Function` | Seleziona il contenuto in base alla locale corrente.                                                                    | [traduzione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/translation.md)                       |
-| `enu` / `getEnumeration` | `Function` | Seleziona il contenuto in base a una quantità.                                                                          | [enumerazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/enumeration.md)                     |
-| `cond` / `getCondition`  | `Function` | Seleziona il contenuto in base a una condizione booleana.                                                               | [condizione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/condition.md)                         |
-| `gender`                 | `Function` | Seleziona il contenuto in base al genere.                                                                               | [genere](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/gender.md)                                |
-| `insert`                 | `Function` | Inserisce valori all'interno di una stringa di contenuto.                                                               | [inserimento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/insertion.md)                        |
-| `nest` / `getNesting`    | `Function` | Innestare un altro dizionario.                                                                                          | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/nesting.md)                              |
-| `md`                     | `Function` | Elabora contenuto Markdown.                                                                                             | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/markdown.md)                            |
-| `html`                   | `Function` | Elabora contenuto HTML.                                                                                                 | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/html.md)                                    |
-| `file`                   | `Function` | Gestisce il contenuto dei file.                                                                                         | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/file.md)                                    |
-| `getDictionary`          | `Function` | Elabora oggetti che assomigliano a dizionari (chiave, contenuto). Elabora traduzioni `t()`, enumerazioni, ecc.          | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getDictionary.md)           |
-| `getDictionaryAsync`     | `Function` | Carica un singolo chunk di locale di un dizionario da una mappa di caricamento per locale, quindi lo elabora.           | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getDictionaryAsync.md) |
-| `getIntlayer`            | `Function` | Basato su `getDictionary`, ma inietta una versione ottimizzata del dizionario proveniente dalla dichiarazione generata. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Controparte asincrona di `getIntlayer`, che carica solo la locale richiesta. Per metadati, loader, funzioni server.     | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getIntlayerAsync.md)     |
+| Funzione                 | Tipo       | Descrizione                                                                                                                                                          | Doc correlato                                                                                                               |
+| ------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `t` / `getTranslation`   | `Function` | Seleziona il contenuto in base alla locale corrente.                                                                                                                 | [traduzione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/translation.md)                       |
+| `enu` / `getEnumeration` | `Function` | Seleziona il contenuto in base a una quantità.                                                                                                                       | [enumerazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/enumeration.md)                     |
+| `cond` / `getCondition`  | `Function` | Seleziona il contenuto in base a una condizione booleana.                                                                                                            | [condizione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/condition.md)                         |
+| `gender`                 | `Function` | Seleziona il contenuto in base al genere.                                                                                                                            | [genere](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/gender.md)                                |
+| `insert`                 | `Function` | Inserisce valori all'interno di una stringa di contenuto.                                                                                                            | [inserimento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/insertion.md)                        |
+| `nest` / `getNesting`    | `Function` | Innestare un altro dizionario.                                                                                                                                       | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/nesting.md)                              |
+| `md`                     | `Function` | Elabora contenuto Markdown.                                                                                                                                          | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/markdown.md)                            |
+| `html`                   | `Function` | Elabora contenuto HTML.                                                                                                                                              | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/html.md)                                    |
+| `file`                   | `Function` | Gestisce il contenuto dei file.                                                                                                                                      | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/file.md)                                    |
+| `getDictionary`          | `Function` | Elabora oggetti che assomigliano a dizionari (chiave, contenuto). Elabora traduzioni `t()`, enumerazioni, ecc.                                                       | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getDictionary.md)           |
+| `getDictionaryAsync`     | `Function` | Carica un singolo chunk di locale di un dizionario da una mappa di caricamento per locale, quindi lo elabora.                                                        | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getDictionaryAsync.md) |
+| `getIntlayer`            | `Function` | Basato su `getDictionary`, ma inietta una versione ottimizzata del dizionario proveniente dalla dichiarazione generata. Con `await` carica solo la locale richiesta. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getIntlayer.md)               |
+| `getIntlayerAsync`       | `Function` | Deprecato dalla v9.11: usa `await getIntlayer`.                                                                                                                      | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Utility di localizzazione
 

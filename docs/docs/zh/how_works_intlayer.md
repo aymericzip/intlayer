@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "使用 `await getIntlayer` 取代已弃用的 `getIntlayerAsync`"
   - version: 9.10.0
     date: 2026-12-07
     changes: "新增兼容适配器，按类别整理包，更新依赖关系图，将 @intlayer/editor-react 合并到 @intlayer/design-system"
@@ -618,7 +621,7 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 </Question>
 <Question title="可以在没有全局 provider 的情况下使用 Intlayer 吗？">
 
-可以。`getIntlayer` 和 `getDictionary` 是不需要任何 provider 的普通函数，`useIntlayer` 在 provider 之外也能工作。未传入语言环境时，它们会在服务器上解析当前请求的语言环境（通过 Express、Fastify、Hono、AdonisJS、Elysia、Remix 和 Astro 的 Intlayer middleware，或 React Server Components 中的 `IntlayerProvider`），然后是语言切换器保存在浏览器中的语言环境，最后是 `defaultLocale`。当请求的语言环境只能异步读取时（例如 Next.js 的 `headers()` 和 `cookies()`），`getIntlayerAsync` 还可以等待它。每个请求都解析自己的 cookies 和 headers，因此并发用户之间绝不会共享语言环境。请参阅 [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)。
+可以。`getIntlayer` 和 `getDictionary` 是不需要任何 provider 的普通函数，`useIntlayer` 在 provider 之外也能工作。未传入语言环境时，它们会在服务器上解析当前请求的语言环境（通过 Express、Fastify、Hono、AdonisJS、Elysia、Remix 和 Astro 的 Intlayer middleware，或 React Server Components 中的 `IntlayerProvider`），然后是语言切换器保存在浏览器中的语言环境，最后是 `defaultLocale`。当请求的语言环境只能异步读取时（例如 Next.js 的 `headers()` 和 `cookies()`），使用 `await` 调用的 `getIntlayer` 还可以等待它。每个请求都解析自己的 cookies 和 headers，因此并发用户之间绝不会共享语言环境。请参阅 [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)。
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)
 

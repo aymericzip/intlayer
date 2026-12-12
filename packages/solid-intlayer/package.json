@@ -54,6 +54,12 @@
       "format": [
         "./dist/types/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "server": [
         "./dist/types/ssr/index.d.ts"
       ],
@@ -89,6 +95,18 @@
       "solid": "./dist/solid/format/index.js",
       "require": "./dist/cjs/format/index.cjs",
       "import": "./dist/esm/format/index.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "solid": "./dist/solid/navigation/index.js",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "solid": "./dist/solid/navigation/runtime.js",
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
     },
     "./server": {
       "types": "./dist/types/ssr/index.d.ts",

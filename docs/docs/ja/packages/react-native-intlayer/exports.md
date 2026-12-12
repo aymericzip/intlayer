@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer パッケージのドキュメント
 description: Intlayer のための React Native サポート。プロバイダー、フック、ポリフィル、Metro 設定を提供します。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "navigation サブパスと configMetroIntlayer の navigation オプションを追加"
   - version: 9.0.0
     date: 2026-06-25
     changes: "react-intlayer の完全な API（フック、ユーティリティ、format/html/markdown サブパス）を再エクスポートし、React Native アプリが react-native-intlayer のみに依存できるようにした"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### ローカライズされたナビゲーション
+
+Web にもデプロイするアプリ向けに、Expo Router のリンクとナビゲーションをローカライズします（`/about` は `/fr/about` に移動）。[Expo Router のリンクをローカライズする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_react_native+expo.md) を参照してください。
+
+| エクスポート (`react-native-intlayer/navigation`) | 説明                                                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                        | ルーターのコンポーネント、フック、オブジェクト（`Link`、`useRouter`、`router`）をラップし、リンク先をロケールに従わせます。 |
+| `useLocalizeHref`                                 | リンク先を現在のロケールに合わせてローカライズする関数を返します。                                                          |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro の設定
 
 `react-native-intlayer` パッケージは、Intlayer が React Native 上で正しく動作するようにするための Metro 設定ユーティリティを提供します。
@@ -107,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Metro がバンドルするときにコード内の `expo-router` の import をローカライズするには、第 2 引数に `{ navigation: true }` を渡します：`configMetroIntlayer(defaultConfig, { navigation: true })`。

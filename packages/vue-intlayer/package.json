@@ -53,6 +53,12 @@
       "format": [
         "./dist/types/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "html": [
         "./dist/types/html/index.d.ts"
       ],
@@ -79,6 +85,16 @@
       "types": "./dist/types/format/index.d.ts",
       "require": "./dist/cjs/format/index.cjs",
       "import": "./dist/esm/format/index.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
     },
     "./html": {
       "types": "./dist/types/html/index.d.ts",
@@ -134,6 +150,7 @@
     "vite": "8.4.2",
     "vite-plugin-dts": "5.1.2",
     "vitest": "5.1.2",
+    "vue-router": "5.1.0",
     "vue-tsc": "3.4.1"
   },
   "peerDependencies": {

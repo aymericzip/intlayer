@@ -28,3 +28,4 @@ export {
   withIntlayer,
   withIntlayerSync,
 } from './withIntlayer';
+export type { NavigationAlias } from '@intlayer/config/navigationAliases';

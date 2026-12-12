@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Jak działa Intlayer: przegląd architektury"
 description: Dowiedz się, jak Intlayer działa wewnętrznie. Poznaj architekturę i komponenty, które czynią Intlayer potężnym.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Używać `await getIntlayer` zamiast przestarzałego `getIntlayerAsync`"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Dodanie adapterów kompatybilności, pogrupowanie pakietów według kategorii, aktualizacja grafu zależności, połączenie @intlayer/editor-react z @intlayer/design-system"
@@ -619,7 +622,7 @@ Lokalizacja jest ustalana jednokrotnie na serwerze i przekazywana do providera k
 </Question>
 <Question title="Czy mogę używać Intlayer bez globalnego providera?">
 
-Tak. `getIntlayer` i `getDictionary` to zwykłe funkcje, które nie potrzebują żadnego providera, a `useIntlayer` również działa poza nim. Gdy nie przekazano locale, rozwiązują na serwerze locale bieżącego żądania (przez middleware Intlayer dla Express, Fastify, Hono, AdonisJS, Elysia, Remix i Astro lub `IntlayerProvider` w React Server Components), następnie locale zapisane w przeglądarce przez Twój przełącznik języka, a na końcu `defaultLocale`. `getIntlayerAsync` może też poczekać na locale żądania, gdy da się je odczytać tylko asynchronicznie, jak `headers()` i `cookies()` w Next.js. Każde żądanie rozwiązuje własne cookies i nagłówki, więc równocześni użytkownicy nigdy nie współdzielą locale. Zobacz [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md).
+Tak. `getIntlayer` i `getDictionary` to zwykłe funkcje, które nie potrzebują żadnego providera, a `useIntlayer` również działa poza nim. Gdy nie przekazano locale, rozwiązują na serwerze locale bieżącego żądania (przez middleware Intlayer dla Express, Fastify, Hono, AdonisJS, Elysia, Remix i Astro lub `IntlayerProvider` w React Server Components), następnie locale zapisane w przeglądarce przez Twój przełącznik języka, a na końcu `defaultLocale`. Z `await` funkcja `getIntlayer` może też poczekać na locale żądania, gdy da się je odczytać tylko asynchronicznie, jak `headers()` i `cookies()` w Next.js. Każde żądanie rozwiązuje własne cookies i nagłówki, więc równocześni użytkownicy nigdy nie współdzielą locale. Zobacz [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md)
 

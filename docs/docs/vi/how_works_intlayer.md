@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Dùng `await getIntlayer` thay cho `getIntlayerAsync` đã deprecated"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Thêm các adapter tương thích, nhóm các gói theo danh mục, cập nhật biểu đồ phụ thuộc, gộp @intlayer/editor-react vào @intlayer/design-system"
@@ -619,7 +622,7 @@ Ngôn ngữ được xác định một lần trên server và truyền tới cl
 </Question>
 <Question title="Tôi có thể dùng Intlayer mà không cần provider toàn cục không?">
 
-Có. `getIntlayer` và `getDictionary` là các hàm thông thường không cần provider nào, và `useIntlayer` cũng hoạt động bên ngoài provider. Khi không truyền locale, chúng resolve locale của request hiện tại trên server (qua middleware Intlayer của Express, Fastify, Hono, AdonisJS, Elysia, Remix và Astro, hoặc `IntlayerProvider` trong React Server Components), sau đó là locale mà bộ chuyển ngôn ngữ của bạn lưu trong trình duyệt, rồi đến `defaultLocale`. `getIntlayerAsync` cũng có thể chờ locale của request khi locale này chỉ đọc được bất đồng bộ, như `headers()` và `cookies()` của Next.js. Mỗi request resolve cookies và headers của riêng nó, nên những người dùng đồng thời không bao giờ dùng chung locale. Xem [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md).
+Có. `getIntlayer` và `getDictionary` là các hàm thông thường không cần provider nào, và `useIntlayer` cũng hoạt động bên ngoài provider. Khi không truyền locale, chúng resolve locale của request hiện tại trên server (qua middleware Intlayer của Express, Fastify, Hono, AdonisJS, Elysia, Remix và Astro, hoặc `IntlayerProvider` trong React Server Components), sau đó là locale mà bộ chuyển ngôn ngữ của bạn lưu trong trình duyệt, rồi đến `defaultLocale`. Khi dùng với `await`, `getIntlayer` cũng có thể chờ locale của request khi locale này chỉ đọc được bất đồng bộ, như `headers()` và `cookies()` của Next.js. Mỗi request resolve cookies và headers của riêng nó, nên những người dùng đồng thời không bao giờ dùng chung locale. Xem [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md)
 

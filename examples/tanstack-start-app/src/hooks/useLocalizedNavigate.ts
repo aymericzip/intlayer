@@ -1,44 +1,18 @@
 import { useNavigate } from '@tanstack/react-router';
-import { getPrefix } from 'intlayer';
+import { useMemo } from 'react';
 import { useLocale } from 'react-intlayer';
-import {
-  localizeTo,
-  type StripLocalePrefix,
-  withLocaleParam,
-} from '#/components/localized-link';
-import type { FileRouteTypes } from '#/routeTree.gen';
+import { localize } from 'react-intlayer/navigation';
 
-type NavigateFn = ReturnType<typeof useNavigate>;
-type BaseNavigateOptions = Parameters<NavigateFn>[0];
-
-type LocalizedTo = StripLocalePrefix<FileRouteTypes['to']>;
-
-export type LocalizedNavigateOptions = Omit<
-  BaseNavigateOptions,
-  'to' | 'params'
-> & {
-  to: LocalizedTo;
-  params?: Omit<NonNullable<BaseNavigateOptions['params']>, 'locale'>;
-};
-
-type LocalizedNavigate = (
-  options: LocalizedNavigateOptions
-) => ReturnType<NavigateFn>;
-
+/**
+ * TanStack Router's `navigate` for the current locale: `to` takes routes with
+ * or without their `/{-$locale}` prefix (`'/about'`).
+ */
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
-
   const { locale } = useLocale();
 
-  const localizedNavigate: LocalizedNavigate = ({ params, to, ...rest }) =>
-    navigate({
-      ...rest,
-      params: withLocaleParam(
-        params,
-        getPrefix(locale).localePrefix
-      ) as BaseNavigateOptions['params'],
-      to: localizeTo(to) as BaseNavigateOptions['to'],
-    });
-
-  return localizedNavigate;
+  return useMemo(
+    () => localize(navigate, { locale, prefix: '{-$locale}' }),
+    [navigate, locale]
+  );
 };

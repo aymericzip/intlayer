@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Expo + React Native i18n：完整翻译指南"
 description: "在 Expo 和 React Native 中配置 Intlayer：按组件的类型化内容、设备语言检测、语言切换器和 Metro 打包。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "为部署到 Web 的应用添加本地化的 Expo Router 链接"
   - version: 9.0.0
     date: 2026-06-25
     changes: "直接从 react-native-intlayer 导入 provider 和 hook；react-intlayer 不再需要作为直接依赖项"
@@ -502,6 +505,148 @@ const RootLayout: FC = () => {
 
 export default RootLayout;
 ```
+
+</Step>
+<Step number={9} title="本地化 Expo Router 链接" isOptional={true}>
+
+在 iOS 和 Android 上，`setLocale` 就够了：屏幕没有可见的 URL。如果你还把应用部署到 Web，Expo Router 的路由就会变成 URL。把语言放进 URL，每种语言就有自己的页面，可以分享，也可以被索引（`/fr/about`）。同样的 URL 在移动端通过深度链接（deep link）打开应用。
+
+Expo Router 没有可选的路由段，因此每个 URL 都带有语言。将路由模式设置为 `prefix-all`：
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+把页面移到 `src/app/[locale]/` 下，从 URL 读取语言，并把 `/` 重定向到用户的语言：
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider，从 URL 读取语言
+├── index.tsx          # 将 / 重定向到 /en、/fr...
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // URL 中的语言（`/fr/about`），在 `/` 上为 undefined
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+然后本地化你的链接。三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 Metro 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+一个使用 `localizeHref` 本地化目标地址的组件：
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+在代码中，以同样的方式本地化目标地址：`router.push(localizeHref("/about", locale))`。
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包裹 `Link` (`expo-router`)：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点按 `/about` 时会进入 `/fr/about`。
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<LocalizedLink href="/about" locale="es">` 会链接到 `/es/about`。语言在 URL 中时，请用这种方式切换语言，而不是 `setLocale`：`<LocalizedLink href={pathname} locale="es">`（`pathname` 来自 `usePathname()`）会停留在当前页面。
+- 对象形式的 href 保留其路由：`{ pathname: "/[locale]/users/[id]", params: { id } }` 会获得 `locale` 参数。启用 typed routes 时，Expo 要求动态路由使用这种形式。
+
+`localize` 也可以包裹路由器。使用下面的 hook，`router.push("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在 Metro 打包时仅在你的代码中本地化 `Link`、`Redirect`、`useRouter` 和 `router` (`expo-router`)：import 保持不变，`<Link href="/about">` 会跳转到 `/fr/about`。
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+
+  </Tab>
+</Tabs>
 
 </Step>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vue i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Vue: תוכן מוקלד לפי רכיב עם composables, בורר שפות וניתוב מותאם לשפות."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -873,102 +876,80 @@ useI18nHTMLAttributes();
 </Step>
 <Step number={11} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
 
-כדי להבטיח שהניווט באפליקציה שלך יכבד את השפה הנוכחית, תוכל ליצור רכיב `Link` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות. לדוגמה, כאשר משתמש דובר צרפתית לוחץ על קישור לדף "About", הוא מופנה אל `/fr/about` במקום אל `/about`.
+בחר אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
 
-התנהגות זו מועילה מכמה סיבות:
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
 
-- **SEO וחוויית משתמש**: כתובות URL מותאמות לשפה מסייעות למנועי חיפוש לאנדקס נכון דפים ספציפיים לשפה ומספקות למשתמשים תוכן בשפתם המועדפת.
-- **עקביות**: שימוש בקישור מותאם לשפה בכל רחבי האפליקציה מבטיח שהניווט יישאר בתוך השפה הנוכחית, ומונע מעברי שפה בלתי צפויים.
-- **תחזוקתיות**: ריכוז לוגיקת הלוקליזציה ברכיב יחיד מפשט את ניהול כתובות ה-URL, והופך את בסיס הקוד לקל יותר לתחזוקה ולהרחבה ככל שהאפליקציה גדלה.
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
 
-```vue fileName="src/components/Link.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
-import { computed } from "vue";
+```ts fileName="src/components/LocalizedLink.ts"
+import { localizeHref } from "intlayer";
+import { defineComponent, h } from "vue";
+import { RouterLink } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  href: {
-    type: String,
-    required: true,
+export const LocalizedLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
+
+    return () =>
+      h(RouterLink, { to: localizeHref(props.to, locale.value) }, slots);
   },
 });
-
-const { locale } = useLocale();
-
-// בדיקה אם הקישור חיצוני
-const isExternalLink = computed(() => /^https?:\/\//.test(props.href || ""));
-
-// יצירת href מותאם לשפה עבור קישורים פנימיים
-const localizedHref = computed(() =>
-  isExternalLink.value ? props.href : getLocalizedUrl(props.href, locale.value)
-);
-</script>
-
-<template>
-  <a :href="localizedHref" v-bind="$attrs">
-    <slot />
-  </a>
-</template>
 ```
 
-לשימוש עם Vue Router, צור גרסה ייעודית לנתב:
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-```vue fileName="src/components/RouterLink.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
-import { computed } from "vue";
-import { useLocale } from "vue-intlayer";
+מהקוד, התאם את היעד לשפה באותה דרך: `router.push(localizeHref("/about", locale.value))`.
 
-const props = defineProps({
-  to: {
-    type: [String, Object],
-    required: true,
-  },
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטוף את `RouterLink` ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
+
+```ts fileName="src/components/LocalizedLink.ts"
+import { RouterLink } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const LocalizedLink = localize(RouterLink);
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבר `locale` כדי לקשר לשפה אחרת: `<LocalizedLink to="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `router.push("/about")` מוביל אל `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { useRouter } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `RouterLink`, `useRouter` (`vue-router`) בזמן ה-build, רק בקוד שלך: ה-imports נשארים ללא שינוי, ו-`<RouterLink to="/about">` מוביל אל `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { vueRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [vue(), intlayer({ navigation: vueRouterNavigation() })],
 });
-
-const { locale } = useLocale();
-
-// יצירת מאפיין to מותאם לשפה עבור router-link
-const localizedTo = computed(() => {
-  if (typeof props.to === "string") {
-    return getLocalizedUrl(props.to, locale.value);
-  } else {
-    // אם 'to' הוא אובייקט, התאם את מאפיין ה-path לשפה
-    return {
-      ...props.to,
-      path: getLocalizedUrl(props.to.path ?? "/", locale.value),
-    };
-  }
-});
-</script>
-
-<template>
-  <router-link :to="localizedTo" v-bind="$attrs">
-    <slot />
-  </router-link>
-</template>
 ```
 
-השתמש ברכיבים אלה באפליקציה שלך:
+בתבניות, `<RouterLink>` הוא הרכיב ש-`app.use(router)` רושם: ייבא את `RouterLink` מ-`vue-router` ברכיבים שמשתמשים בו.
 
-```vue fileName="src/App.vue"
-<script setup lang="ts">
-import Link from "@components/Link.vue";
-import RouterLink from "@components/RouterLink.vue";
-</script>
+עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמש ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
 
-<template>
-  <div>
-    <!-- Vue router  -->
-    <RouterLink to="/">Root</RouterLink>
-    <RouterLink to="/home">Home</RouterLink>
-    <!-- קישורים אחרים -->
-    <Link href="/">Root</Link>
-    <Link href="/home">Home</Link>
-  </div>
-</template>
-```
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>

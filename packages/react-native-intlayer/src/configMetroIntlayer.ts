@@ -1,4 +1,11 @@
 import { resolve as pathResolve } from 'node:path';
+import {
+  ensureNavigationAliasModule,
+  expoRouterNavigation,
+  getIsApplicationFile,
+  getNavigationAliasesDir,
+  type NavigationAlias,
+} from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { prepareIntlayer } from '@intlayer/engine/build';
@@ -32,6 +39,36 @@ const getMetroResolve = (): AnyResolver => {
 
 type MetroConfig = ReturnType<typeof getDefaultConfig>;
 
+/** Options of {@link configMetroIntlayer} and {@link configMetroIntlayerSync}. */
+export type ConfigMetroIntlayerOptions = {
+  /**
+   * Localizes the links and navigation functions of your router, imported as
+   * usual (`import { Link, router } from 'expo-router'`): `<Link href="/about">`
+   * goes to `/fr/about` in French. `true` takes Expo Router. For apps also
+   * deployed on the web, where routes are URLs.
+   */
+  navigation?: boolean | readonly NavigationAlias[];
+};
+
+/**
+ * Localized module of each aliased router module. Written before Metro
+ * starts: it indexes the file system once.
+ */
+const getNavigationModules = (
+  outputDir: string,
+  navigation: ConfigMetroIntlayerOptions['navigation']
+): ReadonlyMap<string, string> => {
+  const aliases =
+    navigation === true ? expoRouterNavigation() : navigation || [];
+
+  return new Map(
+    aliases.map((alias) => [
+      alias.module,
+      ensureNavigationAliasModule(outputDir, alias),
+    ])
+  );
+};
+
 /**
  * // metro.config.js
  * const { getDefaultConfig } = require("expo/metro-config");
@@ -46,9 +83,12 @@ type MetroConfig = ReturnType<typeof getDefaultConfig>;
  * > Note: `configMetroIntlayerSync` does not build intlayer dictionaries on server start. Use `configMetroIntlayer` for that.
  */
 export const configMetroIntlayerSync = (
-  baseConfig?: MetroConfig
+  baseConfig?: MetroConfig,
+  { navigation }: ConfigMetroIntlayerOptions = {}
 ): MetroConfig => {
   const configuration = getConfiguration();
+  const navigationDir = getNavigationAliasesDir(configuration.system.mainDir);
+  const navigationModules = getNavigationModules(navigationDir, navigation);
 
   const alias = getAlias({
     configuration,
@@ -103,6 +143,16 @@ export const configMetroIntlayerSync = (
     resolver: {
       ...baseConfig?.resolver,
       resolveRequest: (context, moduleName, ...args) => {
+        // The application's router imports get their localized module
+        const navigationModule = navigationModules.get(moduleName);
+
+        if (
+          navigationModule &&
+          getIsApplicationFile(context.originModulePath, navigationDir)
+        ) {
+          return { filePath: navigationModule, type: 'sourceFile' };
+        }
+
         if (Object.keys(alias).includes(moduleName)) {
           return {
             filePath: alias[moduleName as keyof typeof alias],
@@ -131,9 +181,11 @@ export const configMetroIntlayerSync = (
         // imports it (the app or a nested dependency). This prevents the
         // duplicate-context bug that silently breaks locale switching on native
         // when two `react-intlayer` copies are installed (see projectRoot doc).
+        // The navigation runtime, imported by the localized modules, too.
         if (
           moduleName === 'react-intlayer' ||
-          moduleName.startsWith('react-intlayer/')
+          moduleName.startsWith('react-intlayer/') ||
+          moduleName.startsWith('react-native-intlayer/navigation')
         ) {
           try {
             return {
@@ -217,11 +269,12 @@ export const configMetroIntlayerSync = (
  * > Note: `configMetroIntlayer` builds intlayer dictionaries on server start. Use `configMetroIntlayerSync` instead if you want to skip that.
  */
 export const configMetroIntlayer = async (
-  baseConfig?: MetroConfig
+  baseConfig?: MetroConfig,
+  options?: ConfigMetroIntlayerOptions
 ): Promise<MetroConfig> => {
   const configuration = getConfiguration();
 
   await prepareIntlayer(configuration);
 
-  return configMetroIntlayerSync(baseConfig);
+  return configMetroIntlayerSync(baseConfig, options);
 };

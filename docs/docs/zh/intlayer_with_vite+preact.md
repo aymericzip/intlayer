@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Preact i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Preact 应用中配置 Intlayer：按组件的类型化内容、语言切换器、本地化路由和小巧的包体积。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -770,68 +773,79 @@ export default App;
 </Step>
 <Step number={11} title="创建本地化链接组件" isOptional={true}>
 
-为了确保您的应用程序的导航尊重当前的语言环境，您可以创建一个自定义 `Link` 组件。该组件自动为内部 URL 添加当前语言的前缀。
+三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
 
-这种行为有几个有用的原因:
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
 
-- **SEO 和用户体验**：本地化的 URL 帮助搜索引擎正确索引特定语言的页面，并为用户提供他们首选语言的内容。
-- **一致性**：通过在整个应用程序中使用本地化链接，你可以保证导航保持在当前的语言环境中，防止意外的语言切换。
-- **可维护性**：将本地化逻辑集中在一个单独的组件中，简化了 URL 的管理。
-
-Below is the implementation of a localized `Link` component in Preact:
+一个使用 `localizeHref` 本地化目标地址的组件：
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * 用于检查给定 URL 是否为外部链接的实用函数。
- * 如果 URL 以 http:// 或 https:// 开头，则认为是外部链接。
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * 一个自定义 Link 组件，根据当前语言环境调整 href 属性。
- * 对于内部链接，它使用 `getLocalizedUrl` 为 URL 前缀添加语言环境（例如 /fr/about）。
- * 这确保导航保持在同一语言环境上下文中。
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // 如果链接是内部链接并提供了有效的 href，则获取本地化的 URL。
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### 工作原理
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-- **检测外部链接**:  
-  辅助函数 `checkIsExternalLink` 用于判断 URL 是否为外部链接。外部链接保持不变，因为它们不需要本地化。
-- **获取当前语言环境**:  
-  `useLocale` hook 提供当前的语言环境（例如，`fr` 代表法语）。
-- **本地化 URL**:  
-  对于内部链接（即非外部链接），使用 `getLocalizedUrl` 自动为 URL 添加当前语言环境前缀。这意味着如果用户处于法语环境，传递 `/about` 作为 `href` 将被转换为 `/fr/about`。
-- **返回链接**:  
-  该组件返回一个 `<a>` 元素，其 URL 已本地化，确保导航与语言环境一致。
+在代码中，以同样的方式本地化目标地址：`route(localizeHref("/about", locale))`。
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` 会处理同源 `<a>` 元素上的点击，因此链接保持普通的 `<a>` 即可。 用 `localize` 包裹 `Anchor`：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点击 `/about` 时会进入 `/fr/about`。
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<Link href="/about" locale="es">` 会链接到 `/es/about`。
+
+`localize` 也可以包裹导航 hooks。使用下面的 hook，`route("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `useLocation` (`preact-iso`)：import 保持不变，`route("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+链接仍是普通的 `<a>` 元素：链接请继续使用 `Link` 组件。
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="渲染 Markdown 和 HTML" isOptional={true}>
@@ -1055,7 +1069,7 @@ console.log("SEO files generated successfully.");
 
 > 对于 Node ESM，建议使用 `generate-seo.mjs`。如果改用 `generate-seo.js`，请确保在 `package.json` 中设置 `"type": "module"`，或以 ESM 模式运行 Node。
 
-#### 工作原理
+#### 2. 在运行 Vite 之前执行脚本
 
 ```json fileName="package.json"
 {
@@ -1068,14 +1082,7 @@ console.log("SEO files generated successfully.");
 }
 ```
 
-- **检测外部链接**：  
-  辅助函数 `checkIsExternalLink` 确定 URL 是否为外部。外部链接保持不变，因为它们不需要本地化。
-- **检索当前语言环境**：  
-  `useLocale` Hook提供当前的语言环境（例如，法语为 `fr`）。
-- **本地化 URL**：  
-  对于内部链接（即非外部链接），使用 `getLocalizedUrl` 自动为 URL 添加当前语言环境的前缀。这意味着如果您的用户处于法语环境，将 `/about` 作为 `href` 传递将使其转换为 `/fr/about`。
-- **返回链接**：  
-  该组件返回一个带有本地化 URL 的 `<a>` 元素，确保导航与语言环境保持一致。
+若使用 pnpm 或 yarn，请相应调整命令；也可在 CI 或其他步骤中调用该脚本。
 
 ### 配置 TypeScript
 

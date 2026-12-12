@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "SvelteKit'te Intlayer kurulumu: hooks ile locale yönlendirme, load fonksiyonlarında ve bileşenlerde çevrilmiş içerik, hreflang ve sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
   - version: 9.11.0
     date: 2026-12-08
     changes: "SvelteKit 3 / SvelteKit 2 sekmeleri eklendi ve örnekler Svelte 5 sözdizimine güncellendi"
@@ -580,14 +583,14 @@ SEO için, rotalarınızı locale ile öneklemeniz önerilir (örneğin, `/en/ab
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // URL'ye mevcut locale'i öneklemek için yardımcı fonksiyon
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -595,18 +598,38 @@ SEO için, rotalarınızı locale ile öneklemeniz önerilir (örneğin, `/en/ab
 </a>
 ```
 
-Eğer SvelteKit'ten `goto` kullanıyorsanız, aynı mantığı `getLocalizedUrl` ile kullanarak lokalize edilmiş URL'ye yönlendirme yapabilirsiniz:
+Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+Koddan gezinmek için SvelteKit'in `goto` fonksiyonunu `localize` ile sarın: `localizedGoto("/about")` `/fr/about` adresine gider.
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // Yerel dile bağlı olarak /en/about veya /fr/about adresine gider
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, build sırasında yalnızca sizin kodunuzda `goto` (`$app/navigation`) öğelerini yerelleştirir: import'lar değişmez ve `goto("/about")` `/fr/about` adresine gider.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="Dil Değiştirici" isOptional={true}>
@@ -912,7 +935,7 @@ Evet. Adım 8 `hooks.server.ts` içinde sunucu tarafı dil algılamasını kapsa
 </Question>
 <Question title="Yerelleştirilmiş rotaları ve bağlantıları nasıl kurarım?">
 
-Adım 7 ve 9 bunu kapsar. Rota ağacındaki bir dil segmenti ile bağlantılar için `getLocalizedUrl` gezinmeyi aktif dilde tutar ve `routing.mode` varsayılan dilin önek alıp almayacağını belirler. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+Adım 7 ve 9 bunu kapsar. Rota ağacındaki bir dil segmenti ile bağlantılar için `localizeHref` gezinmeyi aktif dilde tutar ve `routing.mode` varsayılan dilin önek alıp almayacağını belirler. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 

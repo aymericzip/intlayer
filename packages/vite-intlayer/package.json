@@ -56,6 +56,11 @@
       "import": "./dist/esm/index.mjs",
       "default": "./dist/esm/index.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation.d.ts",
+      "import": "./dist/esm/navigation.mjs",
+      "default": "./dist/esm/navigation.mjs"
+    },
     "./nitro-handler": {
       "types": "./dist/types/intlayerNitroHandler.d.ts",
       "import": "./dist/esm/intlayerNitroHandler.mjs",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "المنسّقات: الأرقام والتواريخ والعملات حسب اللغة"
 description: "نسّق الأرقام والنسب والعملات والتواريخ والوقت النسبي والوحدات حسب اللغة باستخدام أدوات Intl المساعدة المخزّنة مؤقتًا في Intlayer."
@@ -154,16 +154,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-يسترجع المحتوى بشكل غير متزامن من قاموس بعيد:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## أدوات التنسيق

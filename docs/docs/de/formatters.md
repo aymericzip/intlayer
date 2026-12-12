@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "Formatter: Zahlen, Datum und Währung nach Locale"
 description: "Formatieren Sie Zahlen, Prozente, Währungen, Datumsangaben, relative Zeit und Einheiten nach Locale mit den gecachten Intl-Helfern von Intlayer."
@@ -120,7 +120,6 @@ import {
   getContent,
   getTranslation,
   getIntlayer,
-  getIntlayerAsync,
 } from "intlayer";
 ```
 
@@ -604,16 +603,6 @@ const content = getTranslation(
   "fr",
   true
 ); // "Bonjour"
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-Ruft asynchron Inhalte aus einem entfernten Wörterbuch ab:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## Hinweise

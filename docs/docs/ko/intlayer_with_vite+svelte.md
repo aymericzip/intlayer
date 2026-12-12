@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Vite + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Svelte 앱에 Intlayer 설정: 스토어를 통한 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "현지화된 링크와 내비게이션에 `localize` 사용"
   - version: 9.11.0
     date: 2026-12-08
     changes: "예제를 Svelte 5 문법으로 업데이트하고 깨진 스니펫 수정"
@@ -586,20 +589,22 @@ SEO를 위해 경로에 locale을 접두사로 붙이는 것이 권장됩니다 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // URL 접두사 도우미
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
   {@render children?.()}
 </a>
 ```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 
 </Step>
 <Step number={13} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>

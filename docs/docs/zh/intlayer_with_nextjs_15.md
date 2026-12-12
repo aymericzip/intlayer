@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Next.js 15 i18n - 翻译你的应用的完整指南"
 description: "在 Next.js 15 App Router 中配置 Intlayer：路由中间件、异步 params、Server 与 Client Components、本地化元数据和站点地图。"
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-next-15-template
 applicationShowcase: https://next-15-intlayer-template-xt83.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -897,72 +900,78 @@ return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button
 </Step>
 <Step number={12} title="创建本地化链接组件">
 
-为了确保您的应用程序导航遵循当前的语言环境，您可以创建一个自定义的 `Link` 组件。该组件会自动为内部 URL 添加当前语言的前缀。例如，当讲法语的用户点击“关于”页面的链接时，他们会被重定向到 `/fr/about`，而不是 `/about`。
+三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
 
-这种行为有几个好处：
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
 
-- **SEO 和用户体验**：本地化的 URL 有助于搜索引擎正确索引特定语言的页面，并为用户提供其偏好的语言内容。
-- **一致性**：通过在整个应用中使用本地化链接，您可以确保导航保持在当前语言环境内，避免意外的语言切换。
-  /// **可维护性**：将本地化逻辑集中在单个组件中简化了 URL 的管理，使您的代码库更易于维护和扩展，随着应用程序的增长。
-
-下面是在 TypeScript 中实现的本地化 `Link` 组件：
+一个使用 `localizeHref` 本地化目标地址的组件：
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import type { PropsWithChildren, FC } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * 工具函数，用于检查给定的 URL 是否为外部链接。
- * 如果 URL 以 http:// 或 https:// 开头，则视为外部链接。
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * 一个自定义的 Link 组件，根据当前语言环境动态调整 href 属性。
- * 对于内部链接，使用 `getLocalizedUrl` 在 URL 前添加语言前缀（例如 /fr/about）。
- * 这样可以确保导航保持在相同的语言环境上下文中。
- */
-export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
-  href,
-  children,
-  ...props
-}) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  // 如果链接是内部链接且 href 有效，则获取本地化的 URL。
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} {...props}>
-      {children}
-    </NextLink>
-  );
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
 ```
 
-### 工作原理
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-- **检测外部链接**：
-- **检测外部链接**：  
-  辅助函数 `checkIsExternalLink` 用于判断一个 URL 是否为外部链接。外部链接保持不变，因为它们不需要本地化。
+在代码中，以同样的方式本地化目标地址：`router.push(localizeHref("/about", locale))`。
 
-- **获取当前语言环境**：  
-  `useLocale` Hook提供当前的语言环境（例如，法语为 `fr`）。
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-- **本地化 URL**：  
-  对于内部链接（即非外部链接），使用 `getLocalizedUrl` 自动为 URL 添加当前语言环境前缀。这意味着如果用户的语言环境是法语，传入的 `/about` 会被转换为 `/fr/about`。
+用 `localize` 包裹 `Link` (`next/link`)：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点击 `/about` 时会进入 `/fr/about`。
 
-- **返回链接**：  
-  组件返回带有本地化 URL 的 `<a>` 元素，确保导航与当前语言环境保持一致。
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
 
-通过在您的应用程序中集成此 `Link` 组件，您可以保持一致且具有语言感知的用户体验，同时还受益于改进的 SEO 和可用性。
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<Link href="/about" locale="es">` 会链接到 `/es/about`。
+
+`localize` 也可以包裹导航 hooks。使用下面的 hook，`router.push("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `Link` (`next/link`), `useRouter` (`next/navigation`)：import 保持不变，`<Link href="/about">` 会跳转到 `/fr/about`。
+
+```ts fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { NextConfig } from "next";
+import { withIntlayer } from "next-intlayer/server";
+
+const nextConfig: NextConfig = {};
+
+export default withIntlayer(nextConfig, { navigation: true });
+```
+
+使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="优化您的Bundle 大小">
@@ -1205,7 +1214,7 @@ Next.js 12、13、14、15 和 16。本指南涵盖 Next.js 15。对于 Next.js 1
 </Question>
 <Question title="如何构建本地化的 Link 组件？">
 
-第 12 步展示了具体实现。该组件封装了 Next.js 的 `Link`，并通过 `getLocalizedUrl` 处理 href，因此写为 `/about` 的内部链接会自动为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
+第 12 步展示了具体实现。`localize` 封装了 Next.js 的 `Link`，因此写为 `/about` 的内部链接会为法语访问者变为 `/fr/about`，无需在每次调用时重复传入语言环境。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

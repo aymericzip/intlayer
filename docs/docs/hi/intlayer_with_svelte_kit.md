@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "SvelteKit में Intlayer सेट करें: hooks से लोकेल रूटिंग, load फ़ंक्शन और कंपोनेंट में अनुवादित कंटेंट, hreflang और साइटमैप।"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
   - version: 9.11.0
     date: 2026-12-08
     changes: "SvelteKit 3 / SvelteKit 2 टैब जोड़े गए और उदाहरणों को Svelte 5 सिंटैक्स में अपडेट किया गया"
@@ -580,14 +583,14 @@ SEO के लिए, यह अनुशंसा की जाती है �
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getLocalizedUrl } from "intlayer";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
   let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // वर्तमान locale के साथ URL को prefix करने में मदद करता है
-  const localizedHref = $derived(getLocalizedUrl(href, $locale));
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
@@ -595,18 +598,38 @@ SEO के लिए, यह अनुशंसा की जाती है �
 </a>
 ```
 
-यदि आप SvelteKit से `goto` का उपयोग करते हैं, तो आप localized URL पर नेविगेट करने के लिए `getLocalizedUrl` के साथ वही लॉजिक उपयोग कर सकते हैं:
+बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="localize()" value="localize">
+
+कोड से नेविगेट करने के लिए SvelteKit के `goto` को `localize` से रैप करें: `localizedGoto("/about")` `/fr/about` पर ले जाता है।
+
+```typescript fileName="src/lib/navigation.ts"
 import { goto } from "$app/navigation";
-import { get } from "svelte/store";
-import { getLocalizedUrl } from "intlayer";
-import { useLocale } from "svelte-intlayer";
+import { localize } from "svelte-intlayer/navigation";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", get(locale));
-goto(localizedPath); // स्थानीय भाषा के अनुसार /en/about या /fr/about पर नेविगेट करता है
+export const localizedGoto = localize(goto);
 ```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` option build के समय, केवल आपके कोड में, `goto` (`$app/navigation`) को localize करता है: imports वैसे ही रहते हैं और `goto("/about")` `/fr/about` पर ले जाता है।
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={10} title="भाषा स्विचर" isOptional={true}>
@@ -912,7 +935,7 @@ bun run build # या bun run dev
 </Question>
 <Question title="स्थानीयकृत रूट और लिंक कैसे सेट करें?">
 
-चरण 7 और 9 इसे समझाते हैं। रूट ट्री में एक locale सेगमेंट और लिंक के लिए `getLocalizedUrl` नेविगेशन को सक्रिय भाषा में रखते हैं, और `routing.mode` तय करता है कि डिफ़ॉल्ट locale पर प्रीफ़िक्स लगेगा या नहीं। देखें [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
+चरण 7 और 9 इसे समझाते हैं। रूट ट्री में एक locale सेगमेंट और लिंक के लिए `localizeHref` नेविगेशन को सक्रिय भाषा में रखते हैं, और `routing.mode` तय करता है कि डिफ़ॉल्ट locale पर प्रीफ़िक्स लगेगा या नहीं। देखें [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 

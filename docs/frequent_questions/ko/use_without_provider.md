@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "전역 provider 없이 Intlayer를 사용할 수 있나요?"
 description: "provider를 마운트하지 않고 Intlayer 콘텐츠를 읽는 방법, 서버와 브라우저에서 로케일이 해석되는 방식, provider와의 성능 차이."
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - 로케일
   - 성능
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // 로케일을 전달하지 않음
 
 ### Next.js Server Components
 
-Next.js에서는 요청의 로케일을 `headers()`와 `cookies()`를 통해 비동기로만 읽을 수 있습니다. `next-intlayer/server`의 `getLocale()`과 같은 방식으로 이를 기다리는 [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)를 사용하세요.
+Next.js에서는 요청의 로케일을 `headers()`와 `cookies()`를 통해 비동기로만 읽을 수 있습니다. `next-intlayer/server`의 `getLocale()`과 같은 방식으로 이를 기다리는 [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)를 사용하세요.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // 요청의 로케일
+  const { title } = await getIntlayer("app"); // 요청의 로케일
 
   return { title };
 };

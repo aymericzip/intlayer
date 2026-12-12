@@ -259,6 +259,20 @@ export type RewriteObject = {
 };
 
 /**
+ * Route segment holding the locale in route patterns. `Suggested` lists the
+ * segments of a router, suggested by editors; any other one is accepted.
+ */
+export type LocaleRouteSegment<Suggested extends string = never> =
+  | Suggested
+  | (string & {});
+
+/**
+ * Locale segments of TanStack Router: optional `{-$locale}`
+ * (`prefix-no-default`), required `$locale` or `{$locale}` (`prefix-all`).
+ */
+export type TanStackLocaleRouteSegment = '{-$locale}' | '$locale' | '{$locale}';
+
+/**
  * Configuration for routing behaviors
  */
 export type RoutingConfig = {

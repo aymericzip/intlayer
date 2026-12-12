@@ -4,6 +4,7 @@ export * from './intlayerChunkPlugin';
 export * from './intlayerDictionaryHmrPlugin';
 export * from './intlayerHtmlPreloadPlugin';
 export * from './intlayerMinifyPlugin';
+export * from './intlayerNavigationPlugin';
 export * from './intlayerOptimizePlugin';
 export * from './intlayerPlugin';
 export * from './intlayerPreloadPlugin';

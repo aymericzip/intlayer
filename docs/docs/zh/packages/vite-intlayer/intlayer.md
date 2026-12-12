@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: intlayer Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayer 插件
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "新增 `navigation` 选项"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Init doc"
@@ -47,10 +50,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` 扩展了 `GetConfigurationOptions`（参见 `@intlayer/config`），并添加了以下额外字段：
 
-| 选项            | 类型                            | 默认值      | 描述                                                                                                |
-| --------------- | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapter 包的额外调用者模式（例如 `@intlayer/react-i18next`）。在构建时传递给字段使用分析器。 |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | 转发到打包的区域设置路由代理的选项。使用 `ignore` 排除特定路径（例如 API 路由）不进行区域设置路由。 |
+| 选项            | 类型                            | 默认值      | 描述                                                                                                                                                                                                                                                                     |
+| --------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapter 包的额外调用者模式（例如 `@intlayer/react-i18next`）。在构建时传递给字段使用分析器。                                                                                                                                                                      |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | 转发到打包的区域设置路由代理的选项。使用 `ignore` 排除特定路径（例如 API 路由）不进行区域设置路由。                                                                                                                                                                      |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | 无需修改 import，即可本地化路由器的链接和导航函数。预设：`tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 所有其他选项（`override`、`configFile`、…）直接转发到 `getConfiguration()`。
 

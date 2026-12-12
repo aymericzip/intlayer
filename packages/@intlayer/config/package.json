@@ -84,6 +84,9 @@
       "bundle": [
         "./dist/types/bundle/index.d.ts"
       ],
+      "navigationAliases": [
+        "./dist/types/navigationAliases.d.ts"
+      ],
       "configurationSchema": [
         "./dist/types/configFile/configurationSchema.d.ts"
       ],
@@ -166,6 +169,11 @@
       "types": "./dist/types/dictionaryPreload.d.ts",
       "require": "./dist/cjs/dictionaryPreload.cjs",
       "import": "./dist/esm/dictionaryPreload.mjs"
+    },
+    "./navigationAliases": {
+      "types": "./dist/types/navigationAliases.d.ts",
+      "require": "./dist/cjs/navigationAliases.cjs",
+      "import": "./dist/esm/navigationAliases.mjs"
     },
     "./bundle": {
       "types": "./dist/types/bundle/index.d.ts",

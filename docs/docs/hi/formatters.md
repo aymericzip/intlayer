@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "फ़ॉर्मैटर: लोकेल के अनुसार संख्या, तारीख और मुद्रा"
 description: "Intlayer के कैश किए गए Intl हेल्पर से संख्या, प्रतिशत, मुद्रा, तारीख, सापेक्ष समय और इकाइयों को लोकेल के अनुसार फ़ॉर्मैट करें।"
@@ -114,7 +114,6 @@ import {
   getContent,
   getTranslation,
   getIntlayer,
-  getIntlayerAsync,
 } from "intlayer";
 ```
 
@@ -585,16 +584,6 @@ const content = getTranslation(
   "fr",
   true
 ); // "Bonjour"
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-दूरस्थ शब्दकोश से असिंक्रोनस रूप से सामग्री पुनः प्राप्त करता है:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## नोट्स

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "포매터: 로케일별 숫자, 날짜, 통화"
 description: "Intlayer의 캐시된 Intl 헬퍼로 숫자, 백분율, 통화, 날짜, 상대 시간, 단위를 로케일에 맞게 포맷합니다."
@@ -152,16 +152,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-원격 사전에서 비동기적으로 콘텐츠를 가져옵니다:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## 포매터(Formatters)

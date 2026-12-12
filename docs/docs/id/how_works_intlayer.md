@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-12
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Gunakan `await getIntlayer` sebagai pengganti `getIntlayerAsync` yang deprecated"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Menambahkan adapter kompatibilitas, mengelompokkan paket berdasarkan kategori, memperbarui grafik dependensi, menggabungkan @intlayer/editor-react ke @intlayer/design-system"
@@ -619,7 +622,7 @@ Bahasa diselesaikan satu kali di server dan diteruskan ke provider klien, bukan 
 </Question>
 <Question title="Bisakah saya menggunakan Intlayer tanpa provider global?">
 
-Bisa. `getIntlayer` dan `getDictionary` adalah fungsi biasa yang tidak memerlukan provider apa pun, dan `useIntlayer` juga berfungsi di luar provider. Ketika tidak ada locale yang diberikan, fungsi-fungsi ini me-resolve locale dari request saat ini di server (melalui middleware Intlayer untuk Express, Fastify, Hono, AdonisJS, Elysia, Remix, dan Astro, atau `IntlayerProvider` di React Server Components), lalu locale yang disimpan di browser oleh locale switcher Anda, lalu `defaultLocale`. `getIntlayerAsync` juga bisa menunggu locale request ketika hanya bisa dibaca secara asinkron, seperti `headers()` dan `cookies()` di Next.js. Setiap request me-resolve cookies dan headers miliknya sendiri, sehingga pengguna yang bersamaan tidak pernah berbagi locale. Lihat [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md).
+Bisa. `getIntlayer` dan `getDictionary` adalah fungsi biasa yang tidak memerlukan provider apa pun, dan `useIntlayer` juga berfungsi di luar provider. Ketika tidak ada locale yang diberikan, fungsi-fungsi ini me-resolve locale dari request saat ini di server (melalui middleware Intlayer untuk Express, Fastify, Hono, AdonisJS, Elysia, Remix, dan Astro, atau `IntlayerProvider` di React Server Components), lalu locale yang disimpan di browser oleh locale switcher Anda, lalu `defaultLocale`. Dengan `await`, `getIntlayer` juga bisa menunggu locale request ketika hanya bisa dibaca secara asinkron, seperti `headers()` dan `cookies()` di Next.js. Setiap request me-resolve cookies dan headers miliknya sendiri, sehingga pengguna yang bersamaan tidak pernah berbagi locale. Lihat [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md).
 
 - [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md)
 

@@ -1,13 +1,15 @@
 import { useLocation } from '@tanstack/react-router';
-import {
-  getHTMLTextDir,
-  getLocaleName,
-  getPathWithoutLocale,
-  getPrefix,
-} from 'intlayer';
-import type { FC } from 'react';
+import { getHTMLTextDir, getLocaleName, getPathWithoutLocale } from 'intlayer';
+import type { FC, MouseEvent } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { isModifiedClick, LocalizedLink, type To } from './localized-link';
+import { LocalizedLink } from './localized-link';
+
+/**
+ * Whether a click opens the link elsewhere (new tab/window, download)
+ * instead of navigating the current tab.
+ */
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 
 export const LocaleSwitcher: FC = () => {
   const { localeSwitcherLabel } = useIntlayer('locale-switcher');
@@ -32,8 +34,8 @@ export const LocaleSwitcher: FC = () => {
 
               setLocale(localeEl);
             }}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale as To}
+            locale={localeEl}
+            to={pathWithoutLocale}
           >
             <div className="flex flex-row items-center justify-between gap-3 rounded-md px-2 py-1 text-white hover:bg-cyan-700">
               <div className="flex flex-col text-nowrap">

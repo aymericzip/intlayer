@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: وثائق حزمة react-native-intlayer
 description: دعم React Native لـ Intlayer، يوفر موفّرين وخطافات وpolyfills وتكوين Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "إضافة المسار الفرعي navigation والخيار navigation في configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "إعادة تصدير واجهة برمجة تطبيقات react-intlayer الكاملة (الخطافات والأدوات ومسارات format/html/markdown الفرعية) حتى يعتمد تطبيق React Native على react-native-intlayer فقط"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### التنقل الموطّن
+
+يوطّن روابط Expo Router والتنقل فيه، للتطبيقات المنشورة على الويب أيضًا (ينتقل `/about` إلى `/fr/about`). راجع [توطين روابط Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_native+expo.md).
+
+| الصادر (`react-native-intlayer/navigation`) | الوصف                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `localize`                                  | يغلّف مكوّنًا أو خطافًا أو كائنًا من الموجّه (`Link`، `useRouter`، `router`) لتتبع وجهاته اللغة. |
+| `useLocalizeHref`                           | يعيد دالة تكيّف وجهة واحدة مع اللغة الحالية.                                                |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### تكوين Metro
 
 توفّر حزمة `react-native-intlayer` أدوات تكوين Metro لضمان عمل Intlayer بشكل صحيح مع React Native.
@@ -107,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+مرّر `{ navigation: true }` وسيطًا ثانيًا لتوطين عبارات import الخاصة بـ `expo-router` في الكود الخاص بك عندما يجمّع Metro الحزمة: `configMetroIntlayer(defaultConfig, { navigation: true })`.

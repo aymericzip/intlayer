@@ -61,6 +61,16 @@
       "svelte": "./dist/format/index.js",
       "default": "./dist/format/index.js"
     },
+    "./navigation": {
+      "types": "./dist/navigation/index.d.ts",
+      "svelte": "./dist/navigation/index.js",
+      "default": "./dist/navigation/index.js"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/navigation/runtime.d.ts",
+      "svelte": "./dist/navigation/runtime.js",
+      "default": "./dist/navigation/runtime.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

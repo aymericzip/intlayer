@@ -6,10 +6,17 @@ const mockNavigate = vi.fn();
 let currentLocale = 'en';
 
 vi.mock('@tanstack/react-router', () => ({
+  Link: () => null,
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock('react-intlayer', () => ({
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react')>()),
+  useMemo: <T>(factory: () => T) => factory(),
+}));
+
+vi.mock('react-intlayer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-intlayer')>()),
   useLocale: () => ({ locale: currentLocale }),
 }));
 
@@ -19,52 +26,50 @@ describe('useLocalizedNavigate', () => {
     currentLocale = 'en';
   });
 
-  it('navigates with LOCALE_ROUTE prefix when passed a plain string path', () => {
-    const navigate = useLocalizedNavigate();
-    navigate('/dashboard');
+  it('prefixes paths with LOCALE_ROUTE', () => {
+    useLocalizedNavigate()({ to: '/projects' });
 
     expect(mockNavigate).toHaveBeenCalledWith({
+      to: `/${LOCALE_ROUTE}/projects`,
       params: { locale: undefined },
-      to: `/${LOCALE_ROUTE}/dashboard`,
     });
   });
 
-  it('navigates to root LOCALE_ROUTE when passed root /', () => {
-    const navigate = useLocalizedNavigate();
-    navigate('/');
+  it('navigates to the root LOCALE_ROUTE for /', () => {
+    useLocalizedNavigate()({ to: '/' });
 
     expect(mockNavigate).toHaveBeenCalledWith({
-      params: { locale: undefined },
       to: `/${LOCALE_ROUTE}`,
+      params: { locale: undefined },
     });
   });
 
-  it('strips existing locale using getPathWithoutLocale', () => {
+  it('replaces the locale a path already carries', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate('/es/dashboard');
+    // A redirect URL: a computed string, not a route literal
+    const redirectUrl: string = '/es/projects';
+
+    useLocalizedNavigate()({ to: redirectUrl });
 
     expect(mockNavigate).toHaveBeenCalledWith({
+      to: `/${LOCALE_ROUTE}/projects`,
       params: { locale: 'fr' },
-      to: `/${LOCALE_ROUTE}/dashboard`,
     });
   });
 
-  it('strips LOCALE_ROUTE prefix if already present', () => {
+  it('keeps paths already holding LOCALE_ROUTE', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate(`/${LOCALE_ROUTE}/dashboard`);
+    useLocalizedNavigate()({ to: `/${LOCALE_ROUTE}/projects` });
 
     expect(mockNavigate).toHaveBeenCalledWith({
+      to: `/${LOCALE_ROUTE}/projects`,
       params: { locale: 'fr' },
-      to: `/${LOCALE_ROUTE}/dashboard`,
     });
   });
 
-  it('preserves existing params and options when passing an object', () => {
+  it('preserves existing params and options', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate({
+    useLocalizedNavigate()({
       to: '/projects',
       search: { page: 2 },
       replace: true,
@@ -73,10 +78,7 @@ describe('useLocalizedNavigate', () => {
 
     expect(mockNavigate).toHaveBeenCalledWith({
       to: `/${LOCALE_ROUTE}/projects`,
-      params: {
-        locale: 'fr',
-        customId: '123',
-      },
+      params: { locale: 'fr', customId: '123' },
       search: { page: 2 },
       replace: true,
     });
@@ -84,25 +86,14 @@ describe('useLocalizedNavigate', () => {
 
   it('keeps relative destinations unlocalized', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate('.');
-    navigate({ to: '..', replace: true });
+    useLocalizedNavigate()({ to: '..', replace: true });
 
-    expect(mockNavigate).toHaveBeenNthCalledWith(1, {
-      to: '.',
-      params: { locale: 'fr' },
-    });
-    expect(mockNavigate).toHaveBeenNthCalledWith(2, {
-      to: '..',
-      params: { locale: 'fr' },
-      replace: true,
-    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: '..', replace: true });
   });
 
-  it('keeps reducer-form params and applies the locale under them', () => {
+  it('keeps reducer-form params and applies the locale over them', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate({
+    useLocalizedNavigate()({
       to: '/projects',
       params: (previous: Record<string, unknown>) => ({
         ...previous,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: Konfigurace (Configuration)
 description: Naučte se, jak nakonfigurovat Intlayer pro vaši aplikaci. Porozumějte různým nastavením a možnostem dostupným pro přizpůsobení Intlayer vašim potřebám.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Dokumentace ke konfiguraci Intlayer
+# Konfigurace
 
 ## Přehled
 

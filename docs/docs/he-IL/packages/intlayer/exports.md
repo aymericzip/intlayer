@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד חבילת intlayer
 description: חבילת הליבה של Intlayer, המספקת את פונקציות הבסיס והטיפוסים לבינאום.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
   - version: 9.4.0
     date: 2026-08-23
     changes: "תיעוד getIntlayer, getIntlayerAsync, getDictionary ו-getDictionaryAsync"
@@ -93,21 +96,21 @@ import "intlayer";
 import "intlayer";
 ```
 
-| פונקציה                  | טיפוס      | תיאור                                                                                                 | תיעוד קשור                                                                                                                     |
-| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `t` / `getTranslation`   | `Function` | בוחרת תוכן בהתבסס על השפה הנוכחית.                                                                    | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)                      |
-| `enu` / `getEnumeration` | `Function` | בוחרת תוכן בהתבסס על כמות (quantity).                                                                 | [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)                      |
-| `cond` / `getCondition`  | `Function` | בוחרת תוכן בהתבסס על תנאי בוליאני.                                                                    | [condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)                          |
-| `gender`                 | `Function` | בוחרת תוכן בהתבסס על מגדר.                                                                            | [gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)                                |
-| `insert`                 | `Function` | משלבת ערכים לתוך מחרוזת תוכן.                                                                         | [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)                          |
-| `nest` / `getNesting`    | `Function` | מקננת מילון אחר.                                                                                      | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)                              |
-| `md`                     | `Function` | מעבדת תוכן Markdown.                                                                                  | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)                            |
-| `html`                   | `Function` | מעבדת תוכן HTML.                                                                                      | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)                                    |
-| `file`                   | `Function` | מטפלת בתוכן קובץ.                                                                                     | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)                                    |
-| `getDictionary`          | `Function` | מעבדת אובייקטים שנראים כמו מילונים (key, content). היא מעבדת תרגומי `t()`, ריבוי (enumerations) וכו'. | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)           |
-| `getDictionaryAsync`     | `Function` | טוענת מקטע (chunk) שפה בודד של מילון מתוך מפת טוענים לכל שפה, ולאחר מכן מעבדת אותו.                   | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionaryAsync.md) |
-| `getIntlayer`            | `Function` | מבוססת על `getDictionary`, אך מזריקה גרסה מותאמת של המילון מתוך ההצהרה שנוצרה.                        | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | המקבילה האסינכרונית של `getIntlayer`, הטוענת רק את השפה המבוקשת. עבור metadata, טוענים ופונקציות שרת. | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)     |
+| פונקציה                  | טיפוס      | תיאור                                                                                                                   | תיעוד קשור                                                                                                                     |
+| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `t` / `getTranslation`   | `Function` | בוחרת תוכן בהתבסס על השפה הנוכחית.                                                                                      | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)                      |
+| `enu` / `getEnumeration` | `Function` | בוחרת תוכן בהתבסס על כמות (quantity).                                                                                   | [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)                      |
+| `cond` / `getCondition`  | `Function` | בוחרת תוכן בהתבסס על תנאי בוליאני.                                                                                      | [condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)                          |
+| `gender`                 | `Function` | בוחרת תוכן בהתבסס על מגדר.                                                                                              | [gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)                                |
+| `insert`                 | `Function` | משלבת ערכים לתוך מחרוזת תוכן.                                                                                           | [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)                          |
+| `nest` / `getNesting`    | `Function` | מקננת מילון אחר.                                                                                                        | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)                              |
+| `md`                     | `Function` | מעבדת תוכן Markdown.                                                                                                    | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)                            |
+| `html`                   | `Function` | מעבדת תוכן HTML.                                                                                                        | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)                                    |
+| `file`                   | `Function` | מטפלת בתוכן קובץ.                                                                                                       | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)                                    |
+| `getDictionary`          | `Function` | מעבדת אובייקטים שנראים כמו מילונים (key, content). היא מעבדת תרגומי `t()`, ריבוי (enumerations) וכו'.                   | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)           |
+| `getDictionaryAsync`     | `Function` | טוענת מקטע (chunk) שפה בודד של מילון מתוך מפת טוענים לכל שפה, ולאחר מכן מעבדת אותו.                                     | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionaryAsync.md) |
+| `getIntlayer`            | `Function` | מבוססת על `getDictionary`, אך מזריקה גרסה מותאמת של המילון מתוך ההצהרה שנוצרה. עם `await` היא טוענת רק את השפה המבוקשת. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)               |
+| `getIntlayerAsync`       | `Function` | הוצאה משימוש מאז v9.11: השתמשו ב-`await getIntlayer`.                                                                   | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)     |
 
 ### כלי עזר לבינאום (Localization Utilities)
 

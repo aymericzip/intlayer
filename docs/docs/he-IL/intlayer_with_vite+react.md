@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "בינאום (i18n) ב-Vite + React - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-React: תוכן מוגדר טיפוסית לכל רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות מותאמות לכל שפה."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-react-template
 applicationShowcase: https://intlayer-vite-react-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -750,77 +753,73 @@ export default App;
 </Step>
 <Step number={11} title="יצירת רכיב קישור מותאם שפה" isOptional={true}>
 
-כדי להבטיח שהניווט באפליקציה שלכם יכבד את השפה הנוכחית, תוכלו ליצור רכיב `Link` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות. לדוגמה, כאשר משתמש הדובר צרפתית לוחץ על קישור לדף "About", הוא מופנה אל `/fr/about` במקום אל `/about`.
+בחרו אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
 
-התנהגות זו מועילה מכמה סיבות:
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
 
-- **SEO וחוויית משתמש**: כתובות URL מקומיות עוזרות למנועי חיפוש לאנדקס כראוי דפים לפי שפה ומספקות למשתמשים תוכן בשפה המועדפת עליהם.
-- **עקביות**: שימוש בקישור מותאם שפה בכל רחבי האפליקציה מבטיח שהניווט יישאר בהקשר השפה הנוכחית, ומונע מעברי שפה בלתי צפויים.
-- **תחזוקתיות**: ריכוז לוגיקת הלוקליזציה ברכיב בודד מפשט את ניהול כתובות ה-URL, והופך את בסיס הקוד שלכם לקל יותר לתחזוקה ולהרחבה ככל שהאפליקציה גדלה.
-
-להלן מימוש רכיב `Link` מותאם שפה ב-TypeScript:
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
-import {
-  forwardRef,
-  type DetailedHTMLProps,
-  type AnchorHTMLAttributes,
-} from "react";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
 
-export interface LinkProps extends DetailedHTMLProps<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  HTMLAnchorElement
-> {}
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * פונקציית עזר לבדיקה אם כתובת URL נתונה היא חיצונית.
- * אם ה-URL מתחיל ב-http:// או ב-https://, הוא נחשב חיצוני.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * רכיב Link מותאם אישית שמתאים את מאפיין ה-href לפי השפה הנוכחית.
- * עבור קישורים פנימיים, הוא משתמש ב-`getLocalizedUrl` כדי להוסיף קידומת שפה לנתיב (למשל /fr/about).
- * הדבר מבטיח שהניווט יישאר באותו הקשר שפה.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // אם הקישור פנימי וסופק href תקין, קבל את ה-URL המקומי.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
 ```
 
-#### כיצד זה פועל
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-- **זיהוי קישורים חיצוניים**:  
-  פונקציית העזר `checkIsExternalLink` קובעת האם ה-URL חיצוני. קישורים חיצוניים נותרים ללא שינוי מכיוון שאינם דורשים לוקליזציה.
+מהקוד, התאימו את היעד לשפה באותה דרך: `navigate(localizeHref("/about", locale))`.
 
-- **אחזור השפה הנוכחית**:  
-  ה-hook בשם `useLocale` מספק את השפה הנוכחית (למשל `fr` עבור צרפתית).
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-- **לוקליזציה של ה-URL**:  
-  עבור קישורים פנימיים (שאינם חיצוניים), נעשה שימוש ב-`getLocalizedUrl` כדי להוסיף אוטומטית קידומת של השפה הנוכחית. משמעות הדבר היא שאם המשתמש שלכם בצרפתית, העברת `/about` כ-`href` תהפוך אותו ל-`/fr/about`.
+עטפו את `Link` (`react-router-dom`) ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
 
-- **החזרת הקישור**:  
-  הרכיב מחזיר אלמנט `<a>` עם ה-URL המקומי, ומבטיח שהניווט יהיה עקבי עם השפה.
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
 
-על ידי שילוב רכיב `Link` זה באפליקציה שלכם, תשמרו על חוויית משתמש רציפה ומודעת שפה, תוך שיפור ה-SEO והשימושיות.
+export const Link = localize(RouterLink);
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבירו `locale` כדי לקשר לשפה אחרת: `<Link to="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) בזמן ה-build, רק בקוד שלכם: ה-imports נשארים ללא שינוי, ו-`<Link to="/about">` מוביל אל `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import react from "@vitejs/plugin-react-swc";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [react(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמשו ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={12} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>

@@ -20,6 +20,12 @@ import {
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
+  ensureNavigationAliasModule,
+  getNavigationAliasesDir,
+  type NavigationAlias,
+  nextNavigation,
+} from '@intlayer/config/navigationAliases';
+import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
@@ -223,6 +229,57 @@ const getExtractorLoader = (
   } catch {
     // An installed `next-intlayer` that cannot resolve its own subpath means a
     // version predating the loader — the Babel setup still applies there.
+    return null;
+  }
+};
+
+/** Extensions of the application files whose router imports are localized. */
+const NAVIGATION_LOADER_EXTENSIONS = ['tsx', 'jsx', 'ts', 'js'] as const;
+
+/**
+ * Before Next.js 16, Turbopack rules cannot leave `node_modules` out: `*.js`
+ * would hand every dependency file to a Node loader worker.
+ */
+const NAVIGATION_LOADER_SAFE_EXTENSIONS = ['tsx', 'jsx', 'ts'] as const;
+
+/** What the navigation loader needs, for both bundlers. */
+type NavigationLoader = {
+  loaderPath: string;
+  options: { aliases: NavigationAlias[]; outputDir: string };
+};
+
+/**
+ * Describes the loader localizing the application's router imports (see
+ * `navigationLoader`), or `null` without navigation aliases.
+ */
+const getNavigationLoader = (
+  intlayerConfig: IntlayerConfig,
+  isTurbopackEnabled: boolean,
+  navigation: WithIntlayerOptions['navigation']
+): NavigationLoader | null => {
+  const aliases = navigation === true ? nextNavigation() : navigation || [];
+
+  if (aliases.length === 0) return null;
+
+  try {
+    const loaderPath = resolvePluginPath(
+      'next-intlayer/navigation-loader',
+      intlayerConfig,
+      isTurbopackEnabled
+    );
+    const outputDir = getNavigationAliasesDir(intlayerConfig.system.mainDir);
+
+    // Written before the build: Turbopack caches its file system reads, a
+    // module the loader writes during the build would not resolve
+    for (const alias of aliases) {
+      ensureNavigationAliasModule(outputDir, alias);
+    }
+
+    return {
+      loaderPath,
+      options: { aliases: [...aliases], outputDir },
+    };
+  } catch {
     return null;
   }
 };
@@ -651,6 +708,19 @@ export type WithIntlayerOptions = GetConfigurationOptions & {
    * no dictionary rewrite, so it leaves this unset and no rename is applied.
    */
   fieldRenameMap?: FieldRenameMapByDictionaryKey;
+
+  /**
+   * Localizes `Link` (`next/link`) and `useRouter` (`next/navigation`,
+   * `next/router`), imported as usual: the application gets them localized
+   * at build time. Dependencies keep the native ones. Takes the modules to
+   * localize instead, for other navigation libraries.
+   *
+   * @example
+   * ```ts
+   * export default withIntlayer(nextConfig, { navigation: true });
+   * ```
+   */
+  navigation?: boolean | readonly NavigationAlias[];
 };
 
 /**
@@ -780,6 +850,63 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       ? null
       : getDynamicEntryLoader(intlayerConfig, isTurbopackEnabled ?? false);
 
+  const navigationLoader = getNavigationLoader(
+    intlayerConfig,
+    isTurbopackEnabled ?? false,
+    configOptions?.navigation
+  );
+
+  // One rule per extension: the extraction and navigation loaders share them
+  const sourceRules: Record<
+    string,
+    {
+      loaders: { loader: string; options: Record<string, unknown> }[];
+      condition?: typeof TURBOPACK_PROJECT_FILES_CONDITION;
+    }
+  > = {};
+
+  const addSourceLoader = (
+    extensions: readonly string[],
+    loader: { loader: string; options: Record<string, unknown> }
+  ) => {
+    for (const extension of extensions) {
+      const rule = (sourceRules[`*.${extension}`] ??= {
+        loaders: [],
+        ...(isGteNext16
+          ? { condition: TURBOPACK_PROJECT_FILES_CONDITION }
+          : {}),
+      });
+
+      rule.loaders.push(loader);
+    }
+  };
+
+  // Loaders run last to first: listed first, the navigation loader runs after
+  // the extraction, which writes the source it reads back to the file
+  if (navigationLoader) {
+    addSourceLoader(
+      isGteNext16
+        ? NAVIGATION_LOADER_EXTENSIONS
+        : NAVIGATION_LOADER_SAFE_EXTENSIONS,
+      {
+        loader: navigationLoader.loaderPath,
+        options: navigationLoader.options,
+      }
+    );
+  }
+
+  if (extractorLoader) {
+    addSourceLoader(
+      isGteNext16
+        ? EXTRACTOR_LOADER_EXTENSIONS
+        : TURBOPACK_ALWAYS_SAFE_EXTENSIONS,
+      {
+        loader: extractorLoader.loaderPath,
+        options: { mode: extractorLoader.mode },
+      }
+    );
+  }
+
   // Only provide turbo-specific config if user explicitly sets it
   const turboConfig = {
     resolveAlias: getAlias({
@@ -793,34 +920,14 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
         loaders: ['node-loader'],
       },
 
-      // Turbopack serialises loader options to JSON, so the loader reads the
-      // Intlayer configuration itself and only the command mode is passed here.
+      // Turbopack serialises loader options to JSON, so the loaders read the
+      // Intlayer configuration themselves and only plain values are passed.
       //
       // No `as`: it renames the module, and naming the extension the rule
       // already matches turns `Component.tsx` into `Component.tsx.tsx`, which
       // then fails to resolve. Left out, Turbopack keeps handling the loader
       // output as the TSX/JSX it still is.
-      ...(extractorLoader
-        ? Object.fromEntries(
-            (isGteNext16
-              ? EXTRACTOR_LOADER_EXTENSIONS
-              : TURBOPACK_ALWAYS_SAFE_EXTENSIONS
-            ).map((extension) => [
-              `*.${extension}`,
-              {
-                loaders: [
-                  {
-                    loader: extractorLoader.loaderPath,
-                    options: { mode: extractorLoader.mode },
-                  },
-                ],
-                ...(isGteNext16
-                  ? { condition: TURBOPACK_PROJECT_FILES_CONDITION }
-                  : {}),
-              },
-            ])
-          )
-        : {}),
+      ...sourceRules,
 
       // Browser bundle only: earlier releases cannot condition a rule on it,
       // and the server bundles must keep the entry points synchronous.
@@ -999,6 +1106,26 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
             test: /\.node$/,
             loader: 'node-loader',
           });
+
+          // Points the application's router imports to their localized
+          // modules, before `next-swc-loader` compiles them. Loaders run last
+          // to first: pushed first, it runs after the extraction, which
+          // writes the source it reads back to the file.
+          if (navigationLoader) {
+            config.module.rules.push({
+              test: new RegExp(
+                `\\.(${NAVIGATION_LOADER_EXTENSIONS.join('|')})$`
+              ),
+              exclude: [/node_modules/, navigationLoader.options.outputDir],
+              enforce: 'pre',
+              use: [
+                {
+                  loader: navigationLoader.loaderPath,
+                  options: navigationLoader.options,
+                },
+              ],
+            });
+          }
 
           // `enforce: 'pre'` puts the extraction ahead of `next-swc-loader`,
           // so the loader reads the original JSX rather than its compiled

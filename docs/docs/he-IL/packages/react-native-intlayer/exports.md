@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד חבילת react-native-intlayer
 description: תמיכת React Native עבור Intlayer, המספקת ספקים, הוקים, polyfills ותצורת Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "הוספת ה-subpath navigation והאפשרות navigation של configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "ייצוא מחדש של כל ה-API של react-intlayer (הוקים, כלי עזר, נתיבי משנה של format/html/markdown) כך שיישום React Native תלוי אך ורק ב-react-native-intlayer"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### ניווט עם לוקליזציה
+
+מבצע לוקליזציה של הקישורים והניווט של Expo Router, לאפליקציות שנפרסות גם ב-web (`/about` מוביל אל `/fr/about`). ראו [לוקליזציה של קישורי Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_react_native+expo.md).
+
+| ייצוא (`react-native-intlayer/navigation`) | תיאור                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `localize`                                 | עוטף רכיב, hook או אובייקט של ה-router (`Link`, `useRouter`, `router`) כדי שהיעדים שלו יעקבו אחר השפה. |
+| `useLocalizeHref`                          | מחזיר פונקציה שמתאימה יעד אחד לשפה הנוכחית.                                                            |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### תצורת Metro
 
 חבילת `react-native-intlayer` מספקת כלי עזר לתצורת Metro כדי להבטיח ש-Intlayer פועל כהלכה עם React Native.
@@ -107,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+העבירו `{ navigation: true }` כארגומנט שני כדי לבצע לוקליזציה של ה-imports של `expo-router` בקוד שלכם כש-Metro בונה את ה-bundle: `configMetroIntlayer(defaultConfig, { navigation: true })`.

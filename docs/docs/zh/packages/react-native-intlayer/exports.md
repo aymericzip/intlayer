@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer 包文档
 description: 为 Intlayer 提供的 React Native 支持，包含 provider、hook、polyfill 和 Metro 配置。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "添加 navigation 子路径和 configMetroIntlayer 的 navigation 选项"
   - version: 9.0.0
     date: 2026-06-25
     changes: "重新导出完整的 react-intlayer API（hook、工具、format/html/markdown 子路径），使 React Native 应用只需依赖 react-native-intlayer"
@@ -94,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### 本地化导航
+
+为同时部署到 Web 的应用本地化 Expo Router 的链接和导航（`/about` 会跳转到 `/fr/about`）。参见 [本地化 Expo Router 链接](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_react_native+expo.md)。
+
+| 导出 (`react-native-intlayer/navigation`) | 说明                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| `localize`                                | 包裹路由器的组件、hook 或对象（`Link`、`useRouter`、`router`），使其目标地址跟随语言。 |
+| `useLocalizeHref`                         | 返回一个按当前语言本地化单个目标地址的函数。                                           |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro 配置
 
 `react-native-intlayer` 包提供 Metro 配置工具，以确保 Intlayer 在 React Native 中正常工作。
@@ -107,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+传入 `{ navigation: true }` 作为第二个参数，即可在 Metro 打包时本地化你代码中的 `expo-router` import：`configMetroIntlayer(defaultConfig, { navigation: true })`。

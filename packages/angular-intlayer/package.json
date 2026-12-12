@@ -49,6 +49,9 @@
       "format": [
         "./dist/types/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
       "html": [
         "./dist/types/html/index.d.ts"
       ],
@@ -76,6 +79,11 @@
       "types": "./dist/types/format/index.d.ts",
       "require": "./dist/cjs/format/index.cjs",
       "import": "./dist/esm/format/index.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
     },
     "./html": {
       "types": "./dist/types/html/index.d.ts",

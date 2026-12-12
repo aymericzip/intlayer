@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LocaleSwitcher from '@components/LocaleSwitcher.vue';
-import RouterLink from '@components/RouterLink.vue';
+import { LocalizedLink } from '@components/LocalizedLink';
 import { useI18nHTMLAttributes } from '@composables/useI18nHTMLAttributes';
 import { Suspense } from 'vue';
 import { useRewriteURL } from 'vue-intlayer';
@@ -13,9 +13,9 @@ useRewriteURL();
 <template>
   <div>
     <nav>
-      <RouterLink to="/">Root</RouterLink>
-      <RouterLink to="/home">Home</RouterLink>
-      <RouterLink to="/tests">Test</RouterLink>
+      <LocalizedLink to="/">Root</LocalizedLink>
+      <LocalizedLink to="/home">Home</LocalizedLink>
+      <LocalizedLink to="/tests">Test</LocalizedLink>
       <LocaleSwitcher />
     </nav>
 

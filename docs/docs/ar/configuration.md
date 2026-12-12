@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 priority: 8
 title: "إعدادات Intlayer (intlayer.config.ts)"
 description: تعرف على كيفية إعداد Intlayer لتطبيقك. افهم الإعدادات والخيارات المختلفة المتاحة لتخصيص Intlayer وفقًا لاحتياجاتك.
@@ -126,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# توثيق إعدادات Intlayer
+# الإعدادات
 
 ## نظرة عامة
 

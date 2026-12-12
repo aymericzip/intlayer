@@ -5,28 +5,19 @@ const mockNavigate = vi.fn();
 let currentLocale = 'en';
 
 vi.mock('@tanstack/react-router', () => ({
+  Link: () => null,
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock('react-intlayer', () => ({
-  useLocale: () => ({ locale: currentLocale }),
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react')>()),
+  useMemo: <T>(factory: () => T) => factory(),
 }));
 
-vi.mock('@intlayer/core/localization', async (importOriginal) => {
-  let actual: any;
-  if (typeof importOriginal === 'function') {
-    actual = await importOriginal();
-  } else if (typeof vi.importActual === 'function') {
-    actual = await vi.importActual('@intlayer/core/localization');
-  } else {
-    actual = await import('@intlayer/core/localization');
-  }
-  return {
-    ...actual,
-    getLocalizedUrl: (url: string, locale: string) =>
-      locale === 'en' ? url : `/${locale}${url}`,
-  };
-});
+vi.mock('react-intlayer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-intlayer')>()),
+  useLocale: () => ({ locale: currentLocale }),
+}));
 
 describe('useLocalizedNavigate', () => {
   beforeEach(() => {
@@ -34,49 +25,46 @@ describe('useLocalizedNavigate', () => {
     currentLocale = 'en';
   });
 
-  it('navigates with localized URL when passed a string path', () => {
-    const navigate = useLocalizedNavigate();
-    navigate('/doc/concept/cli');
+  it('keeps paths of the default locale unprefixed', () => {
+    useLocalizedNavigate()({ to: '/doc/concept/cli' });
 
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: '/doc/concept/cli',
-    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: '/doc/concept/cli' });
   });
 
-  it('localizes path with current non-default locale', () => {
+  it('localizes paths for the current locale', () => {
     currentLocale = 'fr';
-    const navigate = useLocalizedNavigate();
-    navigate('/doc/concept/cli');
+    useLocalizedNavigate()({ to: '/doc/concept/cli' });
 
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: '/fr/doc/concept/cli',
-    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: '/fr/doc/concept/cli' });
   });
 
-  it('strips LOCALE_ROUTE prefix before localizing', () => {
+  it('applies the rewrite slugs of the locale', () => {
+    currentLocale = 'fr';
+    useLocalizedNavigate()({ to: '/doc/releases/v8' });
+
+    expect(mockNavigate).toHaveBeenCalledWith({ to: '/fr/doc/sorties/v8' });
+  });
+
+  it('sets the locale param of LOCALE_ROUTE patterns', () => {
     currentLocale = 'es';
-    const navigate = useLocalizedNavigate();
-    navigate('/{-$locale}/demo');
+    useLocalizedNavigate()({ to: '/{-$locale}/demo' });
 
     expect(mockNavigate).toHaveBeenCalledWith({
-      to: '/es/demo',
+      to: '/{-$locale}/demo',
+      params: { locale: 'es' },
     });
   });
 
-  it('strips existing locale prefix before localizing', () => {
+  it('replaces the locale a path already carries', () => {
     currentLocale = 'es';
-    const navigate = useLocalizedNavigate();
-    navigate('/fr/doc/concept/cli');
+    useLocalizedNavigate()({ to: '/fr/doc/concept/cli' });
 
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: '/es/doc/concept/cli',
-    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: '/es/doc/concept/cli' });
   });
 
-  it('preserves search and extra options when passing an object', () => {
+  it('preserves search and extra options', () => {
     currentLocale = 'de';
-    const navigate = useLocalizedNavigate();
-    navigate({
+    useLocalizedNavigate()({
       to: '/i18n-seo-scanner',
       search: { url: 'https://example.com' },
       replace: true,
@@ -92,7 +80,7 @@ describe('useLocalizedNavigate', () => {
   it('keeps relative destinations unlocalized', () => {
     currentLocale = 'fr';
     const navigate = useLocalizedNavigate();
-    navigate('..');
+    navigate({ to: '..' });
     navigate({ to: '.', replace: true });
 
     expect(mockNavigate).toHaveBeenNthCalledWith(1, { to: '..' });

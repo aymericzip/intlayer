@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "هل يمكنني استخدام Intlayer بدون provider عام؟"
 description: "قراءة محتوى Intlayer دون إضافة provider، وكيف تُحل الـ locale على الخادم وفي المتصفح، وفرق الأداء مقارنة بالـ provider."
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - locale
   - الأداء
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // لم تُمرَّر أي locale
 
 ### Server Components في Next.js
 
-في Next.js، لا يمكن قراءة locale الطلب إلا بشكل غير متزامن، عبر `headers()` و`cookies()`. استخدم [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)، التي تنتظرها بنفس طريقة `getLocale()` من `next-intlayer/server`:
+في Next.js، لا يمكن قراءة locale الطلب إلا بشكل غير متزامن، عبر `headers()` و`cookies()`. استخدم [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)، التي تنتظرها بنفس طريقة `getLocale()` من `next-intlayer/server`:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // locale الطلب
+  const { title } = await getIntlayer("app"); // locale الطلب
 
   return { title };
 };
@@ -70,13 +69,13 @@ export const generateMetadata = async () => {
 
 المحتوى نفسه. الفرق يتعلق بالتفاعلية وتكلفة العرض.
 
-|                  | مع provider                                  | بدون provider                                                                                         |
-| ---------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| تغيير الـ locale | يُعاد عرض المكونات في مكانها دون إعادة تحميل | لا يُعاد عرض أي شيء؛ تظهر الـ locale الجديدة في الاستدعاء التالي (تنقل، إعادة تحميل)                  |
+|                  | مع provider                                 | بدون provider                                                                                         |
+| ---------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| تغيير الـ locale | يُعاد عرض المكونات في مكانها دون إعادة تحميل | لا يُعاد عرض أي شيء؛ تظهر الـ locale الجديدة في الاستدعاء التالي (تنقل، إعادة تحميل)                     |
 | تكلفة القراءة    | قراءة السياق والاشتراك في الـ locale         | استدعاء دالة memoized، الكائن نفسه لنفس `key + locale`                                                |
-| تكلفة التغيير    | إعادة عرض كل مستهلك                          | لا شيء                                                                                                |
-| العرض على الخادم | يعرض الخادم والمتصفح الـ locale نفسها        | خارج تكامل الطلبات، يعرض الخادم `defaultLocale` والمتصفح الـ locale المخزنة: hydration mismatch محتمل |
-| الـ Bundle       | كود الـ provider                             | نحو 100 بايت (gzip) لقراءة الـ locale المخزنة، مخزنة مؤقتًا حتى التغيير التالي                        |
+| تكلفة التغيير    | إعادة عرض كل مستهلك                         | لا شيء                                                                                                 |
+| العرض على الخادم | يعرض الخادم والمتصفح الـ locale نفسها       | خارج تكامل الطلبات، يعرض الخادم `defaultLocale` والمتصفح الـ locale المخزنة: hydration mismatch محتمل |
+| الـ Bundle       | كود الـ provider                            | نحو 100 بايت (gzip) لقراءة الـ locale المخزنة، مخزنة مؤقتًا حتى التغيير التالي                         |
 
 احتفظ بالـ provider للتطبيقات التفاعلية التي تغيّر الـ locale في مكانها أو تُعرض على الخادم. واستغنِ عنه في الـ backends والسكربتات والصفحات الثابتة التي تأتي الـ locale فيها من الـ URL (مرّرها صراحةً)، أو الكود الذي يقرأ المحتوى مرة واحدة.
 

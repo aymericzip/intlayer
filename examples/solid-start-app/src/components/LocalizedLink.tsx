@@ -1,28 +1,8 @@
-import { A, type AnchorProps } from '@solidjs/router';
-import { getLocalizedUrl } from 'intlayer';
-import { useLocale } from 'solid-intlayer';
-import type { ParentComponent } from 'solid-js';
+import { A } from '@solidjs/router';
+import { localize } from 'solid-intlayer/navigation';
 
 /**
- * Drop-in replacement for `<A>` from `@solidjs/router` that prefixes internal
- * hrefs with the active locale, following the configured routing mode.
- *
- * External links (`http://`, `https://`, `mailto:`…) are left untouched.
- *
- * @example
- * ```tsx
- * <LocalizedLink href="/about">About</LocalizedLink>
- * // → /about in English (default locale, not prefixed)
- * // → /fr/about in French
- * ```
+ * `<A>` from `@solidjs/router` for the current locale: `href="/about"` goes to
+ * `/fr/about` in French. Pass `locale` to link to another locale.
  */
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
-  const { locale } = useLocale();
-
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
-};
+export const LocalizedLink = localize(A);
