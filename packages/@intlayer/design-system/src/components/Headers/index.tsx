@@ -1,8 +1,12 @@
 import { cn } from '@utils/cn';
-import type { FC, HTMLAttributes, JSX, MouseEvent } from 'react';
+import { getNodeText } from '@utils/getNodeText';
+import { Link as LinkIcon } from 'lucide-react';
+import { type FC, type HTMLAttributes, type JSX, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { Button } from '../Button';
+import { PopoverStatic } from '../Popover/static';
 
 const styledHeading = `relative scroll-mb-8 scroll-mt-[30vh] scroll-p-8`;
-const styledAfter = `after:content-['#'] after:scale-75 after:px-6 after:text-neutral after:absolute after:top-0 after:h-full after:-inset-s-12 after:absolute after:to-neutral after:md:opacity-0 after:transition-opacity hover:after:opacity-80 after:duration-200 after:delay-100`;
 
 /**
  * Styled H1 Component
@@ -77,7 +81,7 @@ export type HeadingProps = HTMLAttributes<HTMLHeadingElement> & {
   /**
    * Whether the heading should be clickable with anchor link functionality.
    * Enables copy-to-clipboard URL behavior and smooth scrolling.
-   * @default false (for H1), true (for H2-H5)
+   * @default false
    */
   isClickable?: boolean;
 };
@@ -119,34 +123,85 @@ const scrollToHash = (id: string) => {
   window.scrollTo({ top: y, behavior: 'smooth' });
 };
 
+/** Copies the current page URL with the heading's fragment. */
+const copySectionLink = (id: string) => {
+  const url = new URL(window.location.href);
+  url.hash = id;
+  void navigator.clipboard?.writeText(url.href).catch(() => {
+    // The section can still be reached if the browser denies clipboard access.
+  });
+  scrollToHash(id);
+};
+
 /**
- * Utility function to detect if the pseudo-element (#) after the heading was clicked
- * @param parentElem - The heading element
- * @param e - Mouse event
- * @returns Whether the after pseudo-element was clicked
+ * Heading followed by a copy-link button whose hover and focus popover
+ * describes it, like the action icons of the documentation header.
+ *
+ * The heading's `aria-label` keeps the popover text out of its accessible
+ * name, and the popover content only mounts on first hover or focus, so the
+ * server-rendered heading text stays clean.
  */
-const afterClick = (parentElem: Element, e: MouseEvent<HTMLHeadingElement>) => {
-  const parentLeft = parentElem.getBoundingClientRect().left;
-  const parentTop = parentElem.getBoundingClientRect().top;
+const LinkedHeading: FC<HeadingGlobalProps & { id: string }> = ({
+  H,
+  id,
+  children,
+  className,
+  ...props
+}) => {
+  const { label, title, description } = useIntlayer('heading-link');
+  const [isDetailMounted, setIsDetailMounted] = useState(false);
+  const headingLabel =
+    props['aria-label'] ?? (getNodeText(children) || undefined);
 
-  const after = window.getComputedStyle(parentElem, ':after');
+  const mountDetail = () => setIsDetailMounted(true);
 
-  const afterStart = parentLeft + parseInt(after.getPropertyValue('left'), 10);
-  const afterEnd = afterStart + parseInt(after.width, 10);
-
-  const afterYStart = parentTop + parseInt(after.getPropertyValue('top'), 10);
-  const afterYEnd = afterYStart + parseInt(after.height, 10);
-
-  const mouseX = e.clientX;
-  const mouseY = e.clientY;
-
-  const isAfterClicked: boolean =
-    mouseX >= afterStart &&
-    mouseX <= afterEnd &&
-    mouseY >= afterYStart &&
-    mouseY <= afterYEnd;
-
-  return isAfterClicked;
+  return (
+    <H
+      id={id}
+      aria-label={headingLabel}
+      className={cn('group/heading', className)}
+      {...props}
+    >
+      {children}
+      <span className="whitespace-nowrap before:content-['\00a0']">
+        <PopoverStatic
+          identifier="heading-link"
+          className="inline-flex align-middle"
+          onPointerEnter={mountDetail}
+          onFocus={mountDetail}
+        >
+          <Button
+            variant="hoverable"
+            size="icon-sm"
+            color="text"
+            Icon={LinkIcon}
+            iconClassName="size-4"
+            label={null}
+            aria-label={label({ heading: headingLabel ?? id }).value}
+            onClick={() => copySectionLink(id)}
+            // Revealed by hovering the heading with a mouse; always shown on
+            // touch screens, which have no hover.
+            className="p-2 text-text/70 transition-colors pointer-fine:text-text/0 pointer-fine:group-hover/heading:text-text/70 pointer-fine:hover:text-text pointer-fine:focus-visible:text-text"
+          />
+          <PopoverStatic.Detail
+            identifier="heading-link"
+            xAlign="end"
+            isFocusable
+            // Same look as the documentation header popovers; the trailing
+            // classes undo the typography inherited from the heading.
+            className="flex min-w-64 flex-col gap-3 p-3 text-start text-sm font-normal tracking-normal text-pretty whitespace-normal"
+          >
+            {isDetailMounted && (
+              <>
+                <strong>{title}</strong>
+                <p className="text-muted-foreground">{description}</p>
+              </>
+            )}
+          </PopoverStatic.Detail>
+        </PopoverStatic>
+      </span>
+    </H>
+  );
 };
 
 /**
@@ -167,38 +222,18 @@ const HeadingWrapper: HeadingType = ({
   children,
   className,
   isClickable,
+  id = typeof children === 'string' ? getId(children) : undefined,
   ...props
 }) => {
-  const id = typeof children === 'string' ? getId(children) : undefined;
-
-  const onClick = (e: MouseEvent<HTMLHeadingElement>) => {
-    const { id } = e.currentTarget;
-
-    const isAfterClicker = afterClick(e.currentTarget, e);
-
-    if (isAfterClicker && typeof id === 'string') {
-      const urlWithoutHash = window.location.href.split('#')[0];
-      const url = `${urlWithoutHash}#${id}`;
-
-      // copy the url to the clipboard
-      navigator.clipboard.writeText(url);
-
-      scrollToHash(id);
-    }
-  };
-
+  if (isClickable && id) {
+    return (
+      <LinkedHeading H={H} id={id} className={className} {...props}>
+        {children}
+      </LinkedHeading>
+    );
+  }
   return (
-    <H
-      id={id}
-      onClick={isClickable ? onClick : undefined}
-      aria-label={
-        isClickable
-          ? `Click to scroll to section ${id} and copy the link to the clipboard`
-          : undefined
-      }
-      className={cn(isClickable && styledAfter, className)}
-      {...props}
-    >
+    <H id={id} className={className} {...props}>
       {children}
     </H>
   );

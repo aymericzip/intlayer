@@ -146,8 +146,12 @@ export const useTitlesTree = ({
 
       if (!childrenMap.has(el)) childrenMap.set(el, []);
 
-      // Reading textContent keeps the icon-only copy button out of the TOC.
-      texts.set(el, el.textContent?.trim() ?? '');
+      // Linked headings carry their title in `aria-label`: their text also
+      // holds the copy-link popover once it has been opened.
+      texts.set(
+        el,
+        (el.getAttribute('aria-label') ?? el.textContent)?.trim() ?? ''
+      );
 
       stack.push({ el, levelIdx });
     });

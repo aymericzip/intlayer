@@ -11,7 +11,7 @@ import { H1, H2, H3, H4, H5 } from './';
  *
  * ## Key Features
  * - **Semantic HTML**: Proper heading hierarchy with h1-h5 elements
- * - **Anchor Links**: Optional clickable # links for deep linking (H2-H5)
+ * - **Anchor Links**: Optional copy-link controls for section headings (H2-H5)
  * - **URL Generation**: Automatic slug generation from heading text
  * - **Smooth Scrolling**: Animated scroll-to-section behavior
  * - **Copy to Clipboard**: Click anchor to copy section URL
@@ -42,7 +42,7 @@ A collection of semantic heading components that provide proper content hierarch
 
 ### Anchor Link Features:
 - **Automatic ID Generation**: Creates URL-friendly IDs from heading text
-- **Click-to-Copy**: Hover over # symbol and click to copy section URL
+- **Click-to-Copy**: Activate the link icon after a heading to copy its URL
 - **Smooth Scrolling**: Animated navigation to sections
 - **Deep Linking**: Direct URL access to specific content sections
 - **Visual Feedback**: Hover effects on anchor symbols
@@ -199,17 +199,15 @@ export const ClickableHeadersWithAnchors: Story = {
       <div className="mb-6 rounded-lg bg-blue-50 p-4 text-sm text-gray-600">
         <p className="mb-2 font-medium">How to use anchor links:</p>
         <ol className="list-inside list-decimal space-y-1">
-          <li>Hover over any heading to see the # symbol appear</li>
-          <li>Click the # symbol to copy the section URL to clipboard</li>
+          <li>Hover over or tab to the link icon to see what it does</li>
+          <li>Activate the icon to copy the section URL to the clipboard</li>
           <li>The page will scroll smoothly to the section</li>
-          <li>The URL will be updated with the section anchor</li>
         </ol>
       </div>
 
       <H2 isClickable>Getting Started Guide</H2>
       <p className="text-gray-600">
-        This is a major section with anchor link functionality. Hover to see the
-        anchor link.
+        The link icon opens a description on hover or keyboard focus.
       </p>
 
       <H3 isClickable>Installation Instructions</H3>
@@ -449,8 +447,8 @@ export const KeyboardNavigation: Story = {
       <div className="mb-6 rounded-lg bg-blue-50 p-4 text-sm text-gray-600">
         <p className="mb-2 font-medium">Keyboard Navigation Test:</p>
         <p>
-          While anchor links are primarily mouse-focused, the headings maintain
-          full keyboard accessibility for navigation and screen reader support.
+          Tab to a heading’s link icon and press Enter or Space to copy its
+          section URL.
         </p>
       </div>
 
