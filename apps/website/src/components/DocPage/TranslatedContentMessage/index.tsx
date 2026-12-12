@@ -28,10 +28,9 @@ export const TranslatedContentMessage: FC<TranslatedContentMessageProps> = ({
         label={message.value}
         Icon={Languages}
         variant="hoverable"
-        size="custom"
+        size="icon-md"
         color="text"
         className="p-2"
-        iconClassName="size-4"
       />
       <Popover.Detail
         identifier="language"

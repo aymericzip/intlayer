@@ -58,10 +58,9 @@ export const History: FC<HistoryProps> = ({
         label={versionHistory.title.value}
         Icon={Clock}
         variant="hoverable"
-        size="custom"
+        size="icon-md"
         color={isOutdated ? 'custom' : 'text'}
         className={cn('p-2', isOutdated && 'text-warning')}
-        iconClassName="size-4"
       />
       <Popover.Detail
         identifier="outdated-translation"
