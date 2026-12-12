@@ -17,7 +17,7 @@ import { Link } from '~/components/Link/Link';
  * disagree on the day and fail hydration. Pinning the zone keeps both sides on
  * the calendar day the document actually carries.
  */
-const CALENDAR_DAY_TIME_ZONE = 'UTC';
+export const CALENDAR_DAY_TIME_ZONE = 'UTC';
 
 type HistoryProps = {
   pageUrl: string;

@@ -18,11 +18,12 @@ import { getLocalizedUrl } from 'intlayer';
 import { CalendarDays, Clock } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import { ApplicationShowcaseMessage } from '../ApplicationShowcaseMessage';
 import { ApplicationTemplateMessage } from '../ApplicationTemplateMessage';
 import { ContributionMessage } from '../ContributionMessage';
 import { CopyMarkdownMessage } from '../CopyMarkdownMessage';
-import { History } from '../History';
+import { CALENDAR_DAY_TIME_ZONE, History } from '../History';
 import { MCPMessage } from '../MCPMessage';
 import { ScrollWellAndTitle } from '../ScrollWell';
 import { SummarizeAI } from '../SummarizeAI/SummarizeAI';
@@ -47,6 +48,14 @@ const getSocialIcon = (url: string, className?: string) => {
   if (url.includes('producthunt.com'))
     return <ProductHuntLogo className={className} />;
   return null;
+};
+
+/** Byline format for the `YYYY-MM-DD` creation and update days. */
+const BYLINE_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: CALENDAR_DAY_TIME_ZONE,
 };
 
 export type DocHeaderProps = Omit<DocMetadata, 'author'> & {
@@ -75,6 +84,7 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
   history,
 }) => {
   const { locale } = useLocale();
+  const formatDate = useDate();
   const {
     authorLabel,
     creationLabel,
@@ -162,8 +172,8 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
                     className="size-4 shrink-0"
                   />
                   {creationLabel}
-                  <time dateTime={createdAt} dir="ltr" className="tabular-nums">
-                    {createdAt}
+                  <time dateTime={createdAt} className="tabular-nums">
+                    {formatDate(createdAt, BYLINE_DATE_FORMAT)}
                   </time>
                 </span>
               )}
@@ -172,8 +182,8 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
                 <span className="relative inline-flex items-center gap-2 before:absolute before:inset-y-0 before:-inset-s-2 before:w-px before:bg-foreground/20 @2xl:before:-inset-s-3">
                   <Clock aria-hidden="true" className="size-4 shrink-0" />
                   {lastUpdateLabel}
-                  <time dateTime={updatedAt} dir="ltr" className="tabular-nums">
-                    {updatedAt}
+                  <time dateTime={updatedAt} className="tabular-nums">
+                    {formatDate(updatedAt, BYLINE_DATE_FORMAT)}
                   </time>
                 </span>
               )}
