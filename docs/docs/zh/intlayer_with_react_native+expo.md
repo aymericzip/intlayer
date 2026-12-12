@@ -600,7 +600,24 @@ export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-在代码中，以同样的方式本地化目标地址：`router.push(localizeHref("/about", locale))`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`router.push("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+export const useLocalizedRouter = () => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href: string) => router.push(localizeHref(href, locale)),
+    replace: (href: string) => router.replace(localizeHref(href, locale)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

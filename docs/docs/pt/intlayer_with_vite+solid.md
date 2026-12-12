@@ -663,7 +663,21 @@ export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
 
 - Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
 
-No código, localize o destino da mesma forma: `navigate(localizeHref("/about", locale()))`.
+No código, localize o destino da mesma forma. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

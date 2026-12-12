@@ -876,7 +876,24 @@ export const LocalizedLink = defineComponent({
 
 - Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 
-Kodda hedefi aynı şekilde yerelleştirin: `router.push(localizeHref("/about", locale.value))`.
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `router.push("/about")` `/fr/about` adresine gider:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

@@ -589,7 +589,21 @@ export const LocalizedLink = (props: ComponentProps<typeof A>) => {
 
 - 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-コードから遷移する場合も同じようにローカライズします：`navigate(localizeHref("/about", locale()))`。
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`navigate("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -605,6 +619,15 @@ export const LocalizedLink = localize(A);
 
 - 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 - 別のロケールにリンクするには `locale` を渡します。`<LocalizedLink href="/about" locale="es">` は `/es/about` にリンクします。
+
+`localize` はナビゲーション用のフックもラップします。以下のフックを使うと、`navigate("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
 
   </Tab>
   <Tab label="プラグイン" value="plugin">

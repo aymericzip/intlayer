@@ -888,7 +888,24 @@ export const LocalizedLink = defineComponent({
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-在代码中，以同样的方式本地化目标地址：`router.push(localizeHref("/about", locale.value))`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`router.push("/about")` 会跳转到 `/fr/about`：
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Nuxt'ta Intlayer kurulumu: bileşen başına tipli içerik, locale yönlendirme ve algılama, yerelleştirilmiş SEO meta etiketleri ve çok dilli sitemap."
@@ -524,7 +524,18 @@ export default defineComponent({
 
 - Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 
-Kodda hedefi aynı şekilde yerelleştirin: `navigateTo(localizeHref("/about", locale.value))`.
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `navigate("/about")` `/fr/about` adresine gider:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -540,6 +551,15 @@ export default localize(NuxtLink);
 
 - Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 - Başka bir dile link vermek için `locale` geçin: `<LocalizedLink to="/about" locale="es">` `/es/about` adresine gider.
+
+Koddan gezinmek için Nuxt'un `navigateTo` fonksiyonunu `localize` ile sarın: `localizedNavigateTo("/about")` `/fr/about` adresine gider.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

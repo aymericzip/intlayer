@@ -600,7 +600,24 @@ export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
 
 - קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-מהקוד, התאימו את היעד לשפה באותה דרך: `router.push(localizeHref("/about", locale))`.
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `router.push("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+export const useLocalizedRouter = () => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href: string) => router.push(localizeHref(href, locale)),
+    replace: (href: string) => router.replace(localizeHref(href, locale)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

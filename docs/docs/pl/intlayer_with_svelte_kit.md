@@ -601,6 +601,25 @@ Dla SEO zaleca się poprzedzanie swoich ścieżek lokalizacją (np. `/en/about`,
 Linki zewnętrzne, ścieżki względne (`#faq`, `../`) i pliki (`/logo.png`) pozostają bez zmian.
 
 <Tabs group="localized-link">
+  <Tab label="Komponent" value="component">
+
+W kodzie zlokalizuj cel w ten sam sposób. Z poniższym hookiem `localizedGoto("/about")` prowadzi do `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 Aby nawigować z poziomu kodu, opakuj `goto` ze SvelteKit funkcją `localize`: `localizedGoto("/about")` prowadzi do `/fr/about`.

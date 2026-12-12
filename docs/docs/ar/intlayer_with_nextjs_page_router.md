@@ -775,7 +775,26 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 - تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
 
-ومن الكود، كيّف الوجهة بالطريقة نفسها: `router.push(localizeHref("/about", locale))`.
+ومن الكود، كيّف الوجهة بالطريقة نفسها. مع الخطاف أدناه، ينتقل `router.push("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "next-intlayer";
+import { type NextRouter, useRouter } from "next/router";
+
+export const useLocalizedRouter = (): NextRouter => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (url, as, options) =>
+      router.push(localizeHref(url, locale), as, options),
+    replace: (url, as, options) =>
+      router.replace(localizeHref(url, locale), as, options),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

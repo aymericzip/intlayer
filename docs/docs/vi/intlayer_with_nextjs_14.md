@@ -922,7 +922,27 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 - Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
-Trong code, bản địa hóa đích đến theo cùng cách: `router.push(localizeHref("/about", locale))`.
+Trong code, bản địa hóa đích đến theo cùng cách. Với hook bên dưới, `router.push("/about")` sẽ đi tới `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { localizeHref } from "intlayer";
+import { useLocale } from "next-intlayer";
+import { useRouter } from "next/navigation";
+
+export const useLocalizedRouter = (): ReturnType<typeof useRouter> => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href, options) => router.push(localizeHref(href, locale), options),
+    replace: (href, options) =>
+      router.replace(localizeHref(href, locale), options),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

@@ -761,7 +761,21 @@ export const Link = ({ to, ...props }: LinkProps) => {
 
 - Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
 
-Desde el código, localiza el destino de la misma forma: `navigate(localizeHref("/about", locale))`.
+Desde el código, localiza el destino de la misma forma. Con el hook siguiente, `navigate("/about")` lleva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

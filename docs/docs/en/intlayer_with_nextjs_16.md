@@ -1107,7 +1107,27 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 - External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
-From code, localize the destination the same way: `router.push(localizeHref("/about", locale))`.
+From code, localize the destination the same way. With the hook below, `router.push("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { localizeHref } from "intlayer";
+import { useLocale } from "next-intlayer";
+import { useRouter } from "next/navigation";
+
+export const useLocalizedRouter = (): ReturnType<typeof useRouter> => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href, options) => router.push(localizeHref(href, locale), options),
+    replace: (href, options) =>
+      router.replace(localizeHref(href, locale), options),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

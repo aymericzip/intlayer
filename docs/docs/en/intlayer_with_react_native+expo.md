@@ -600,7 +600,24 @@ export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
 
 - External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
-From code, localize the destination the same way: `router.push(localizeHref("/about", locale))`.
+From code, localize the destination the same way. With the hook below, `router.push("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+export const useLocalizedRouter = () => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href: string) => router.push(localizeHref(href, locale)),
+    replace: (href: string) => router.replace(localizeHref(href, locale)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

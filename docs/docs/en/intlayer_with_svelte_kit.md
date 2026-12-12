@@ -601,6 +601,25 @@ For SEO, it is recommended to prefix your routes with the locale (e.g., `/en/abo
 External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
 <Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+From code, localize the destination the same way. With the hook below, `localizedGoto("/about")` goes to `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 To navigate from code, wrap SvelteKit's `goto` with `localize`: `localizedGoto("/about")` goes to `/fr/about`.

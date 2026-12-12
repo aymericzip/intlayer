@@ -527,7 +527,32 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
 };
 ```
 
-在代码中，以同样的方式本地化目标地址：`navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`navigate({ to: "/about" })` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale: currentLocale } = useLocale();
+
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale()).localePrefix,
+      } as NavigateOptions["params"],
+    });
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

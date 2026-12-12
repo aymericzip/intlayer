@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "تدويل Vite + Svelte - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وSvelte: محتوى مترجم عبر stores، ومبدّل لغة، ومسارات مترجمة، وقواميس مُنمَّطة."
@@ -604,6 +604,39 @@ const changeLocale = (event: Event) => {
 ```
 
 تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+ومن الكود، كيّف الوجهة بالطريقة نفسها. مع الخطاف أدناه، ينتقل `localizedPush("/about")` إلى `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+للتنقل من الكود، غلّف دالة `push` الخاصة بـ `svelte-spa-router` بـ `localize`: ينتقل `localizedPush("/about")` إلى `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="استخراج محتوى مكوناتك" isOptional={true}>

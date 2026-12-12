@@ -601,6 +601,25 @@ SEO के लिए, यह अनुशंसा की जाती है �
 बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
 
 <Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+कोड से navigate करते समय destination को इसी तरह localize करें। नीचे दिए गए hook के साथ, `localizedGoto("/about")` `/fr/about` पर ले जाता है:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 कोड से नेविगेट करने के लिए SvelteKit के `goto` को `localize` से रैप करें: `localizedGoto("/about")` `/fr/about` पर ले जाता है।

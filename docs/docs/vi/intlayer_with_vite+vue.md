@@ -888,7 +888,24 @@ export const LocalizedLink = defineComponent({
 
 - Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
-Trong code, bản địa hóa đích đến theo cùng cách: `router.push(localizeHref("/about", locale.value))`.
+Trong code, bản địa hóa đích đến theo cùng cách. Với hook bên dưới, `router.push("/about")` sẽ đi tới `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

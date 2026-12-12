@@ -776,7 +776,21 @@ export const Link = ({ to, ...props }: LinkProps) => {
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-在代码中，以同样的方式本地化目标地址：`navigate(localizeHref("/about", locale))`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

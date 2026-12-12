@@ -589,7 +589,21 @@ export const LocalizedLink = (props: ComponentProps<typeof A>) => {
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
-Dari kode, lokalkan tujuan dengan cara yang sama: `navigate(localizeHref("/about", locale()))`.
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `navigate("/about")` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -605,6 +619,15 @@ export const LocalizedLink = localize(A);
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 - Berikan `locale` untuk menautkan ke locale lain: `<LocalizedLink href="/about" locale="es">` menautkan ke `/es/about`.
+
+`localize` juga membungkus hook navigasi. Dengan hook di bawah, `navigate("/about")` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
 
   </Tab>
   <Tab label="Plugin" value="plugin">

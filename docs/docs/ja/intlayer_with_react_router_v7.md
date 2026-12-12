@@ -522,7 +522,21 @@ export const LocalizedLink = ({ to, ...props }: LinkProps) => {
 
 - 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-コードから遷移する場合も同じようにローカライズします：`navigate(localizeHref("/about", locale))`。
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`navigate("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

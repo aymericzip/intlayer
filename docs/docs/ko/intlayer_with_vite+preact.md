@@ -773,7 +773,24 @@ export const Link = (props: LinkProps) => {
 
 - 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 
-코드에서도 같은 방식으로 목적지를 현지화합니다: `route(localizeHref("/about", locale))`.
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `route("/about")` 로 `/fr/about`에 이동합니다:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

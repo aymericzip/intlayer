@@ -523,7 +523,32 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
 };
 ```
 
-Desde el código, localice el destino de la misma forma: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`.
+Desde el código, localiza el destino de la misma forma. Con el hook siguiente, `navigate({ to: "/about" })` lleva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale: currentLocale } = useLocale();
+
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale()).localePrefix,
+      } as NavigateOptions["params"],
+    });
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

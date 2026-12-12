@@ -893,7 +893,24 @@ export const LocalizedLink = defineComponent({
 
 - 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-コードから遷移する場合も同じようにローカライズします：`router.push(localizeHref("/about", locale.value))`。
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`router.push("/about")` で `/fr/about` に移動します：
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

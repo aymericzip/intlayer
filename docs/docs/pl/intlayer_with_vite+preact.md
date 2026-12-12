@@ -778,7 +778,24 @@ export const Link = (props: LinkProps) => {
 
 - Linki zewnętrzne, ścieżki względne (`#faq`, `../`) i pliki (`/logo.png`) pozostają bez zmian.
 
-W kodzie zlokalizuj cel w ten sam sposób: `route(localizeHref("/about", locale))`.
+W kodzie zlokalizuj cel w ten sam sposób. Z poniższym hookiem `route("/about")` prowadzi do `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

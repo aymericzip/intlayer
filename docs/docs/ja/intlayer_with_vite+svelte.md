@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Svelte のアプリに Intlayer を導入：ストアを通じた翻訳コンテンツ、言語切り替え、ローカライズされたルート、型付き辞書。"
@@ -609,6 +609,39 @@ SEO のために、ルートをロケール接頭辞を付けることをお勧�
 ```
 
 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
+
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`localizedPush("/about")` で `/fr/about` に移動します：
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+コードから遷移するには、`svelte-spa-router` の `push` を `localize` でラップします。`localizedPush("/about")` は `/fr/about` に移動します。
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="コンポーネントのコンテンツを抽出する" isOptional={true}>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - 翻译你的应用的完整指南"
 description: "在 Nuxt 中配置 Intlayer：按组件的类型化内容、语言路由与检测、本地化 SEO 元标签和多语言站点地图。"
@@ -527,7 +527,18 @@ export default defineComponent({
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-在代码中，以同样的方式本地化目标地址：`navigateTo(localizeHref("/about", locale.value))`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -543,6 +554,15 @@ export default localize(NuxtLink);
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 - 传入 `locale` 即可链接到其他语言：`<LocalizedLink to="/about" locale="es">` 会链接到 `/es/about`。
+
+如需在代码中导航，用 `localize` 包裹 Nuxt 的 `navigateTo`：`localizedNavigateTo("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

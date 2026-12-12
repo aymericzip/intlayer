@@ -601,6 +601,25 @@ export const prerender = true;
 Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
 
 <Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+В коде локализуйте адрес назначения так же. С хуком ниже `localizedGoto("/about")` ведёт на `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 Для навигации из кода оберните `goto` из SvelteKit в `localize`: `localizedGoto("/about")` ведёт на `/fr/about`.

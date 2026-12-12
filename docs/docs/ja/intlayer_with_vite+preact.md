@@ -788,7 +788,24 @@ export const Link = (props: LinkProps) => {
 
 - 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
-コードから遷移する場合も同じようにローカライズします：`route(localizeHref("/about", locale))`。
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`route("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

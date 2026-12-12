@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Svelte: konten terjemahan melalui store, pengalih bahasa, rute terlokalisasi, dan kamus bertipe."
@@ -604,6 +604,39 @@ Untuk SEO, disarankan untuk mengawali routes Anda dengan locale (misalnya, `/abo
 ```
 
 Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `localizedPush("/about")` menuju ke `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Untuk bernavigasi dari kode, bungkus `push` milik `svelte-spa-router` dengan `localize`: `localizedPush("/about")` menuju ke `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="Ekstrak konten komponen Anda" isOptional={true}>

@@ -590,7 +590,21 @@ export const LocalizedLink = (props: ComponentProps<typeof A>) => {
 
 - External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
-From code, localize the destination the same way: `navigate(localizeHref("/about", locale()))`.
+From code, localize the destination the same way. With the hook below, `navigate("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -606,6 +620,15 @@ export const LocalizedLink = localize(A);
 
 - External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 - Pass `locale` to link to another locale: `<LocalizedLink href="/about" locale="es">` links to `/es/about`.
+
+`localize` also wraps navigation hooks. With the hook below, `navigate("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
 
   </Tab>
   <Tab label="Plugin" value="plugin">

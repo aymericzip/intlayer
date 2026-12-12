@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и Svelte: переведённый контент через stores, переключатель языка, локализованные маршруты и типизированные словари."
@@ -608,6 +608,39 @@ const changeLocale = (event: Event) => {
 ```
 
 Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+В коде локализуйте адрес назначения так же. С хуком ниже `localizedPush("/about")` ведёт на `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Для навигации из кода оберните `push` из `svelte-spa-router` в `localize`: `localizedPush("/about")` ведёт на `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="Извлечение содержимого ваших компонентов" isOptional={true}>

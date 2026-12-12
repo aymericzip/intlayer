@@ -926,7 +926,24 @@ export const LocalizedLink = defineComponent({
 
 - Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
 
-Desde el código, localiza el destino de la misma forma: `router.push(localizeHref("/about", locale.value))`.
+Desde el código, localiza el destino de la misma forma. Con el hook siguiente, `router.push("/about")` lleva a `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

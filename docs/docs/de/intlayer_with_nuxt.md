@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Nuxt einrichten: typisierte Inhalte pro Komponente, Locale-Routing und -Erkennung, lokalisierte SEO-Meta-Tags und mehrsprachige Sitemap."
@@ -524,7 +524,18 @@ export default defineComponent({
 
 - Externe Links, relative Pfade (`#faq`, `../`) und Dateien (`/logo.png`) bleiben unverändert.
 
-Im Code lokalisieren Sie das Ziel auf dieselbe Weise: `navigateTo(localizeHref("/about", locale.value))`.
+Im Code lokalisieren Sie das Ziel auf dieselbe Weise. Mit dem folgenden Hook führt `navigate("/about")` zu `/fr/about`:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -540,6 +551,15 @@ export default localize(NuxtLink);
 
 - Externe Links, relative Pfade (`#faq`, `../`) und Dateien (`/logo.png`) bleiben unverändert.
 - Übergeben Sie `locale`, um auf eine andere Sprache zu verlinken: `<LocalizedLink to="/about" locale="es">` verlinkt auf `/es/about`.
+
+Um aus dem Code zu navigieren, umschließen Sie das `navigateTo` von Nuxt mit `localize`: `localizedNavigateTo("/about")` führt zu `/fr/about`.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

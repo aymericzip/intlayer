@@ -602,6 +602,25 @@ SEO のため、ルートをロケール接頭辞を付けることが推奨さ�
 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
 
 <Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
+
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`localizedGoto("/about")` で `/fr/about` に移動します：
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 コードから遷移するには、SvelteKit の `goto` を `localize` でラップします。`localizedGoto("/about")` は `/fr/about` に移動します。

@@ -893,7 +893,24 @@ export const LocalizedLink = defineComponent({
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
-Dari kode, lokalkan tujuan dengan cara yang sama: `router.push(localizeHref("/about", locale.value))`.
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `router.push("/about")` menuju ke `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

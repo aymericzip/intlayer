@@ -601,6 +601,25 @@ export const prerender = true;
 Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
 <Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Trong code, bản địa hóa đích đến theo cùng cách. Với hook bên dưới, `localizedGoto("/about")` sẽ đi tới `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 Để điều hướng từ code, hãy bọc `goto` của SvelteKit bằng `localize`: `localizedGoto("/about")` sẽ đi tới `/fr/about`.

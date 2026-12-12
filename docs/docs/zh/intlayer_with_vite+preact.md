@@ -796,7 +796,24 @@ export const Link = (props: LinkProps) => {
 
 - 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
-在代码中，以同样的方式本地化目标地址：`route(localizeHref("/about", locale))`。
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`route("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

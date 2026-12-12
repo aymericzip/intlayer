@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Nuxt: konten bertipe per komponen, routing dan deteksi locale, meta tag SEO terlokalisasi, dan sitemap multibahasa."
@@ -524,7 +524,18 @@ export default defineComponent({
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
-Dari kode, lokalkan tujuan dengan cara yang sama: `navigateTo(localizeHref("/about", locale.value))`.
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `navigate("/about")` menuju ke `/fr/about`:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -540,6 +551,15 @@ export default localize(NuxtLink);
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 - Berikan `locale` untuk menautkan ke locale lain: `<LocalizedLink to="/about" locale="es">` menautkan ke `/es/about`.
+
+Untuk bernavigasi dari kode, bungkus `navigateTo` milik Nuxt dengan `localize`: `localizedNavigateTo("/about")` menuju ke `/fr/about`.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

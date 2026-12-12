@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Svelte ऐप में Intlayer सेट करें: store से अनुवादित कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और टाइप्ड डिक्शनरी।"
@@ -605,6 +605,39 @@ SEO के लिए, यह अनुशंसित है कि आप अ�
 ```
 
 बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+कोड से navigate करते समय destination को इसी तरह localize करें। नीचे दिए गए hook के साथ, `localizedPush("/about")` `/fr/about` पर ले जाता है:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+कोड से नेविगेट करने के लिए `svelte-spa-router` के `push` को `localize` से रैप करें: `localizedPush("/about")` `/fr/about` पर ले जाता है।
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="अपने घटकों की सामग्री निकालें" isOptional={true}>

@@ -601,6 +601,25 @@ export const prerender = true;
 تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
 
 <Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+ومن الكود، كيّف الوجهة بالطريقة نفسها. مع الخطاف أدناه، ينتقل `localizedGoto("/about")` إلى `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 للتنقل من الكود، غلّف دالة `goto` الخاصة بـ SvelteKit بـ `localize`: ينتقل `localizedGoto("/about")` إلى `/fr/about`.

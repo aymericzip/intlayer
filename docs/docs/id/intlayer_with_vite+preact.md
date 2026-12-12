@@ -776,7 +776,24 @@ export const Link = (props: LinkProps) => {
 
 - Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
-Dari kode, lokalkan tujuan dengan cara yang sama: `route(localizeHref("/about", locale))`.
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `route("/about")` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

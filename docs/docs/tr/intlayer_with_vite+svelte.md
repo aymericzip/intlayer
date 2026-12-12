@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Svelte uygulamasında Intlayer kurulumu: store'lar üzerinden çevrilmiş içerik, dil seçici, yerelleştirilmiş rotalar ve tipli sözlükler."
@@ -606,6 +606,39 @@ SEO için, rotalarınızı locale ile ön ek olarak kullanmanız önerilir (örn
 ```
 
 Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `localizedPush("/about")` `/fr/about` adresine gider:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Koddan gezinmek için `svelte-spa-router` paketinin `push` fonksiyonunu `localize` ile sarın: `localizedPush("/about")` `/fr/about` adresine gider.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>

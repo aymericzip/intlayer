@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Svelte 앱에 Intlayer 설정: 스토어를 통한 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -605,6 +605,39 @@ SEO를 위해 경로에 locale을 접두사로 붙이는 것이 권장됩니다 
 ```
 
 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `localizedPush("/about")` 로 `/fr/about`에 이동합니다:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+코드에서 이동하려면 `svelte-spa-router`의 `push`를 `localize`로 감싸세요. `localizedPush("/about")`는 `/fr/about`으로 이동합니다.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>

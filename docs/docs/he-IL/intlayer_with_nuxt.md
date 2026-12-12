@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Nuxt: תוכן מוקלד לפי רכיב, ניתוב וזיהוי שפות, מטא SEO מותאם אישית ומפת אתר רב-לשונית."
@@ -533,7 +533,18 @@ export default defineComponent({
 
 - קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-מהקוד, התאם את היעד לשפה באותה דרך: `navigateTo(localizeHref("/about", locale.value))`.
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -549,6 +560,15 @@ export default localize(NuxtLink);
 
 - קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 - העבר `locale` כדי לקשר לשפה אחרת: `<LocalizedLink to="/about" locale="es">` מקשר אל `/es/about`.
+
+כדי לנווט מהקוד, עטפו את `navigateTo` של Nuxt ב-`localize`: `localizedNavigateTo("/about")` מוביל אל `/fr/about`.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

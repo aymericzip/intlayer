@@ -601,6 +601,25 @@ SEO를 위해 경로에 로케일 접두사를 붙이는 것이 권장됩니다(
 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 
 <Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `localizedGoto("/about")` 로 `/fr/about`에 이동합니다:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 코드에서 이동하려면 SvelteKit의 `goto`를 `localize`로 감싸세요. `localizedGoto("/about")`는 `/fr/about`으로 이동합니다.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - 앱을 번역하는 완전 가이드"
 description: "Nuxt에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 로케일 라우팅과 감지, 현지화된 SEO 메타 태그, 다국어 사이트맵."
@@ -524,7 +524,18 @@ export default defineComponent({
 
 - 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 
-코드에서도 같은 방식으로 목적지를 현지화합니다: `navigateTo(localizeHref("/about", locale.value))`.
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `navigate("/about")` 로 `/fr/about`에 이동합니다:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -540,6 +551,15 @@ export default localize(NuxtLink);
 
 - 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 - 다른 로케일로 연결하려면 `locale`을 전달하세요. `<LocalizedLink to="/about" locale="es">` 는 `/es/about`으로 연결됩니다.
+
+코드에서 이동하려면 Nuxt의 `navigateTo`를 `localize`로 감싸세요. `localizedNavigateTo("/about")`는 `/fr/about`으로 이동합니다.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
 
   </Tab>
 

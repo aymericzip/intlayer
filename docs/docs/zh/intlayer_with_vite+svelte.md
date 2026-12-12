@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-11
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Svelte 应用中配置 Intlayer：通过 store 提供翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -604,6 +604,39 @@ const changeLocale = (event: Event) => {
 ```
 
 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`localizedPush("/about")` 会跳转到 `/fr/about`：
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+如需在代码中导航，用 `localize` 包裹 `svelte-spa-router` 的 `push`：`localizedPush("/about")` 会跳转到 `/fr/about`。
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={13} title="提取组件内容" isOptional={true}>

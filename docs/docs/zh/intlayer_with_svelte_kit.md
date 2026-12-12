@@ -602,6 +602,25 @@ export const prerender = true;
 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
 <Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`localizedGoto("/about")` 会跳转到 `/fr/about`：
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 如需在代码中导航，用 `localize` 包裹 SvelteKit 的 `goto`：`localizedGoto("/about")` 会跳转到 `/fr/about`。

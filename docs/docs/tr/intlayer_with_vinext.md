@@ -262,8 +262,8 @@ export default defineConfig({
   plugins: [
     vinext(),
     intlayer({
-      // Locale routing is handled by `src/proxy.ts` (step 7)
-      proxy: { ignore: () => true },
+      // Keeps API routes out of locale routing
+      proxy: { ignore: (req) => req.url?.startsWith("/api/") },
     }),
   ],
 });
@@ -271,7 +271,7 @@ export default defineConfig({
 
 > `intlayer()` eklentisi, derleme başlamadan önce sözlüklerinizi oluşturur, geliştirme sırasında içerik dosyalarını izler ve `next-intlayer`'ın RSC, SSR ve istemci ortamlarında kullandığı alias'ları ve optimizasyonları ayarlar.
 
-> `intlayer()` ayrıca Vite geliştirme sunucusu için bir dil yönlendirme middleware'i de içerir. vinext'te `src/proxy.ts` bu işi zaten geliştirmede ve üretim runtime'ınızda yapar, bu yüzden `ignore` seçeneği Vite'ınkini kapatarak her isteğin iki kez yönlendirilmesini önler.
+> `intlayer()` ayrıca Vite geliştirme sunucusu için bir dil yönlendirme middleware'i de içerir. `ignore` seçeneği API route'larınızı (`/api/**`) bunun dışında tutar.
 
 > `next.config.ts` içinde `withIntlayer()` kullanmayın. vinext, `redirects`, `rewrites` ve `headers` gibi seçenekler için `next.config.ts` dosyasını okur ancak webpack veya Turbopack eklentilerini çalıştırmaz.
 
@@ -286,7 +286,7 @@ import { intlayer } from "vite-intlayer";
 export default defineConfig({
   plugins: [
     vinext(),
-    intlayer({ proxy: { ignore: () => false } }),
+    intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api/") } }),
     cloudflare({
       viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
     }),
@@ -778,7 +778,27 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 - Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 
-Kodda hedefi aynı şekilde yerelleştirin: `router.push(localizeHref("/about", locale))`.
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `router.push("/about")` `/fr/about` adresine gider:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { localizeHref } from "intlayer";
+import { useLocale } from "next-intlayer";
+import { useRouter } from "next/navigation";
+
+export const useLocalizedRouter = (): ReturnType<typeof useRouter> => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href, options) => router.push(localizeHref(href, locale), options),
+    replace: (href, options) =>
+      router.replace(localizeHref(href, locale), options),
+  };
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">
@@ -823,7 +843,7 @@ export default defineConfig({
   plugins: [
     vinext(),
     intlayer({
-      proxy: { ignore: () => true },
+      proxy: { ignore: (req) => req.url?.startsWith("/api/") },
       navigation: nextNavigation(),
     }),
   ],

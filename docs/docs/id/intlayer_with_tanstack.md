@@ -496,7 +496,32 @@ export const LocalizedLink = ({ to, locale, ...props }: LocalizedLinkProps) => {
 };
 ```
 
-Dari kode, lokalkan tujuan dengan cara yang sama: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale).localePrefix } })`.
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `navigate({ to: "/about" })` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/react-router";
+import { getPrefix, type LocalesValues } from "intlayer";
+import { useLocale } from "react-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale: currentLocale } = useLocale();
+
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale).localePrefix,
+      } as NavigateOptions["params"],
+    });
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

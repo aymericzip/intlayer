@@ -523,7 +523,32 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
 };
 ```
 
-코드에서도 같은 방식으로 목적지를 현지화합니다: `navigate({ to: "/{-$locale}/about", params: { locale: getPrefix(locale()).localePrefix } })`.
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `navigate({ to: "/about" })` 로 `/fr/about`에 이동합니다:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale: currentLocale } = useLocale();
+
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale()).localePrefix,
+      } as NavigateOptions["params"],
+    });
+};
+```
 
   </Tab>
   <Tab label="localize()" value="localize">

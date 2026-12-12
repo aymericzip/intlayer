@@ -601,6 +601,25 @@ SEO için, rotalarınızı locale ile öneklemeniz önerilir (örneğin, `/en/ab
 Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
 
 <Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `localizedGoto("/about")` `/fr/about` adresine gider:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
+import { goto } from "$app/navigation";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
+```
+
+  </Tab>
   <Tab label="localize()" value="localize">
 
 Koddan gezinmek için SvelteKit'in `goto` fonksiyonunu `localize` ile sarın: `localizedGoto("/about")` `/fr/about` adresine gider.
