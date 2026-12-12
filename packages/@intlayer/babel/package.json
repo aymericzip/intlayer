@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/babel",
-  "version": "9.11.0",
+  "version": "9.12.0",
   "private": false,
   "description": "A Babel plugin for Intlayer that transforms declaration files and provides internationalization features during the build process according to the Intlayer configuration.",
   "keywords": [
@@ -84,11 +84,11 @@
     "typecheck": "tsc --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@babel/core": "8.1.5",
-    "@babel/generator": "8.1.5",
-    "@babel/parser": "8.1.6",
+    "@babel/core": "8.1.7",
+    "@babel/generator": "8.1.7",
+    "@babel/parser": "8.1.7",
     "@babel/plugin-syntax-jsx": "8.1.5",
-    "@babel/traverse": "8.1.6",
+    "@babel/traverse": "8.1.7",
     "@babel/types": "8.1.6",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",

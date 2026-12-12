@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/chrome-extension",
-  "version": "9.11.0",
+  "version": "9.12.0",
   "private": true,
   "description": "Chrome extension that inspects the i18n implementation of the current website (framework, i18n library, locales, SEO tags) and runs a full Intlayer scan through the backend.",
   "keywords": [
@@ -54,7 +54,7 @@
     "@intlayer/engine": "workspace:*",
     "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
-    "lucide-react": "1.90.0",
+    "lucide-react": "1.91.0",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*"
   },
