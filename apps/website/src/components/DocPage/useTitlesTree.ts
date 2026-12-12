@@ -146,8 +146,7 @@ export const useTitlesTree = ({
 
       if (!childrenMap.has(el)) childrenMap.set(el, []);
 
-      // `textContent` rather than `innerText`: same string for these headings,
-      // whose `#` anchor is a CSS pseudo-element, but without the reflow.
+      // Reading textContent keeps the icon-only copy button out of the TOC.
       texts.set(el, el.textContent?.trim() ?? '');
 
       stack.push({ el, levelIdx });

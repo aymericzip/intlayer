@@ -378,7 +378,7 @@ const ArticleTitle = ({
 }: ComponentProps<'h1'>) => (
   <h1
     className={cn(
-      'text-4xl leading-[1.12] font-semibold tracking-tight text-balance text-foreground sm:text-[2.75rem]',
+      'my-4 text-4xl leading-[1.12] font-semibold tracking-tight text-balance text-foreground sm:text-[2.75rem]',
       className
     )}
     {...props}
@@ -391,7 +391,7 @@ const SectionTitle = ({ className, ...props }: ComponentProps<'h2'>) => (
   <H2
     isClickable
     className={cn(
-      'mb-0 scroll-mt-16 text-2xl leading-tight font-semibold tracking-tight text-foreground after:opacity-0 sm:text-[2rem]',
+      'mb-0 scroll-mt-16 text-2xl leading-tight font-semibold tracking-tight text-foreground sm:text-[2rem]',
       className
     )}
     {...props}
@@ -402,7 +402,7 @@ const SubsectionTitle = ({ className, ...props }: ComponentProps<'h3'>) => (
   <H3
     isClickable
     className={cn(
-      'mb-0 scroll-mt-16 text-xl leading-snug font-semibold tracking-tight text-foreground after:opacity-0 sm:text-2xl',
+      'mb-0 scroll-mt-16 text-xl leading-snug font-semibold tracking-tight text-foreground sm:text-2xl',
       className
     )}
     {...props}
@@ -442,7 +442,7 @@ const ArticleHeaderContext = createContext<DocHeaderProps | undefined>(
  * only: headings nested in `Steps`, tabs or accordions keep their own spacing.
  */
 const ARTICLE_HEADING_SPACING =
-  '[&>h2]:mt-24 [&>h2]:mb-4 [&>h3]:mt-14 [&>h3]:mb-2 [&>h4]:mt-8 [&>:is(h2,h3,h4):first-child]:mt-0';
+  '[&>h2]:mt-16 [&>h2]:mb-4 [&>h3]:mt-12 [&>h3]:mb-2 [&>h4]:mt-8 [&>:is(h2,h3,h4):first-child]:mt-0';
 
 /** Place the authored H1 above the reading bar while retaining its inline markup and anchor. */
 const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
