@@ -142,7 +142,7 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
                     className="flex w-auto min-w-0 flex-row gap-2 p-2"
                   >
                     {author.socialMedias.map((url) => {
-                      const icon = getSocialIcon(url, 'size-5');
+                      const icon = getSocialIcon(url, 'size-3.5');
                       return (
                         icon && (
                           <Link

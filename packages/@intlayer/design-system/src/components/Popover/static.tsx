@@ -206,7 +206,7 @@ export type DetailProps = ComponentProps<typeof Container> & {
  * Positioning System:
  * - X-axis: START (left-aligned), CENTER (centered), or END (right-aligned)
  * - Y-axis: BELOW (underneath) or ABOVE (on top)
- * - Automatic spacing with 1rem gap from trigger
+ * - The arrow spans the gap between the trigger and the panel
  * - Responsive minimum width matching trigger
  *
  * Arrow Indicators:
@@ -279,8 +279,9 @@ const Detail: FC<DetailProps> = ({
         xAlign === 'start' && 'inset-s-0',
         xAlign === 'center' && 'left-1/2 -translate-x-1/2',
         xAlign === 'end' && 'inset-e-0',
-        yAlign === 'below' && 'top-[calc(100%+1rem)]',
-        yAlign === 'above' && 'bottom-[calc(100%+1rem)]',
+        displayArrow ? 'my-[10px]' : 'my-4',
+        yAlign === 'below' && 'top-full',
+        yAlign === 'above' && 'bottom-full',
 
         /* Arrow indicator */
         displayArrow &&
@@ -296,12 +297,12 @@ const Detail: FC<DetailProps> = ({
         /* Arrow pointing up (when popover is below trigger) */
         displayArrow &&
           yAlign === 'below' &&
-          'before:-top-3.5 before:border-s-[10px] before:border-e-[10px] before:border-b-[10px] before:border-s-transparent before:border-e-transparent before:border-b-neutral',
+          'before:bottom-full before:border-s-[10px] before:border-e-[10px] before:border-b-[10px] before:border-s-transparent before:border-e-transparent before:border-b-neutral',
 
         /* Arrow pointing down (when popover is above trigger) */
         displayArrow &&
           yAlign === 'above' &&
-          'before:-bottom-3.5 before:border-s-[10px] before:border-e-[10px] before:border-t-[10px] before:border-s-transparent before:border-e-transparent before:border-t-neutral',
+          'before:top-full before:border-s-[10px] before:border-e-[10px] before:border-t-[10px] before:border-s-transparent before:border-e-transparent before:border-t-neutral',
 
         /* Visibility management */
         'overflow-x-visible opacity-0 transition-all duration-400 ease-in-out',
