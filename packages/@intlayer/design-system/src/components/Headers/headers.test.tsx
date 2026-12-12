@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { H2, H3 } from './';
@@ -45,8 +45,13 @@ it('copies the step URL from the trailing button with the keyboard', async () =>
     expect(screen.getByRole('heading', { name: 'Declare Your Content' })).toBe(
       heading
     );
+    expect(button.querySelector('.lucide-link')).not.toBeNull();
     await user.keyboard('{Enter}');
 
+    // The link icon turns into a check once the URL is copied.
+    await waitFor(() =>
+      expect(button.querySelector('.lucide-check')).not.toBeNull()
+    );
     expect(await navigator.clipboard.readText()).toBe(
       new URL(`#${id}`, window.location.href).href
     );

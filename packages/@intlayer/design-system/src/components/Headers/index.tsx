@@ -1,7 +1,13 @@
 import { cn } from '@utils/cn';
 import { getNodeText } from '@utils/getNodeText';
-import { Link as LinkIcon } from 'lucide-react';
-import { type FC, type HTMLAttributes, type JSX, useState } from 'react';
+import { Check, Link as LinkIcon } from 'lucide-react';
+import {
+  type FC,
+  type HTMLAttributes,
+  type JSX,
+  useEffect,
+  useState,
+} from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';
 import { PopoverStatic } from '../Popover/static';
@@ -123,14 +129,25 @@ const scrollToHash = (id: string) => {
   window.scrollTo({ top: y, behavior: 'smooth' });
 };
 
-/** Copies the current page URL with the heading's fragment. */
-const copySectionLink = (id: string) => {
+/** How long the check icon replaces the link icon after a copy, in ms. */
+const COPIED_FEEDBACK_DURATION = 1500;
+
+/**
+ * Copies the current page URL with the heading's fragment and scrolls to it.
+ * @returns Whether the link reached the clipboard.
+ */
+const copySectionLink = async (id: string): Promise<boolean> => {
   const url = new URL(window.location.href);
   url.hash = id;
-  void navigator.clipboard?.writeText(url.href).catch(() => {
-    // The section can still be reached if the browser denies clipboard access.
-  });
   scrollToHash(id);
+
+  try {
+    await navigator.clipboard.writeText(url.href);
+    return true;
+  } catch {
+    // The section can still be reached if the browser denies clipboard access.
+    return false;
+  }
 };
 
 /**
@@ -150,10 +167,22 @@ const LinkedHeading: FC<HeadingGlobalProps & { id: string }> = ({
 }) => {
   const { label, title, description } = useIntlayer('heading-link');
   const [isDetailMounted, setIsDetailMounted] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   const headingLabel =
     props['aria-label'] ?? (getNodeText(children) || undefined);
 
   const mountDetail = () => setIsDetailMounted(true);
+  const copyLink = async () => setIsCopied(await copySectionLink(id));
+
+  useEffect(() => {
+    if (!isCopied) return;
+
+    const timer = window.setTimeout(
+      () => setIsCopied(false),
+      COPIED_FEEDBACK_DURATION
+    );
+    return () => window.clearTimeout(timer);
+  }, [isCopied]);
 
   return (
     <H
@@ -174,11 +203,11 @@ const LinkedHeading: FC<HeadingGlobalProps & { id: string }> = ({
             variant="hoverable"
             size="icon-sm"
             color="text"
-            Icon={LinkIcon}
+            Icon={isCopied ? Check : LinkIcon}
             iconClassName="size-4"
             label={null}
             aria-label={label({ heading: headingLabel ?? id }).value}
-            onClick={() => copySectionLink(id)}
+            onClick={copyLink}
             // Revealed by hovering the heading with a mouse; always shown on
             // touch screens, which have no hover.
             className="p-2 text-text/70 transition-colors pointer-fine:text-text/0 pointer-fine:group-hover/heading:text-text/70 pointer-fine:hover:text-text pointer-fine:focus-visible:text-text"
@@ -186,7 +215,7 @@ const LinkedHeading: FC<HeadingGlobalProps & { id: string }> = ({
           <PopoverStatic.Detail
             identifier="heading-link"
             xAlign="end"
-            isFocusable
+            isFocusable={false}
             // Same look as the documentation header popovers; the trailing
             // classes undo the typography inherited from the heading.
             className="flex min-w-64 flex-col gap-3 p-3 text-start text-sm font-normal tracking-normal text-pretty whitespace-normal"
