@@ -556,14 +556,16 @@ import { tanstackRouterNavigation } from "vite-intlayer/navigation";
 
 export default defineConfig({
   plugins: [
-    intlayer({ navigation: tanstackRouterNavigation() }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ prefix: "{-$locale}" }),
+    }),
     tanstackStart(),
     viteReact(),
   ],
 });
 ```
 
-该预设假定你的路由位于 `{-$locale}` 下，与本指南一致。如果是必需的 `$locale` 段（`prefix-all` 模式），请传入它：`tanstackRouterNavigation({ prefix: "$locale" })`。在 `no-prefix` 和 `search-params` 模式下，路由不需要该段：路径保持不变，`search-params` 会添加 `?locale=`。
+`prefix` 是路由中承载语言的段：本指南中为 `{-$locale}`，必需段（`prefix-all` 模式）为 `$locale`。启动时，如果你的路由与它或 `routing.mode` 不匹配，Intlayer 会发出警告。
 
 使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
 

@@ -571,13 +571,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-Пресет ожидает, что ваши маршруты находятся в `{-$locale}`, как в этом руководстве. Для обязательного сегмента `$locale` (режим `prefix-all`) передайте его: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. В режимах `no-prefix` и `search-params` сегмент не нужен: пути не меняются, а `search-params` добавляет `?locale=`.
+`prefix` задаёт сегмент, содержащий локаль в ваших маршрутах: `{-$locale}` в этом руководстве, `$locale` для обязательного сегмента (режим `prefix-all`). При запуске Intlayer предупреждает, если ваши маршруты не соответствуют ему или вашему `routing.mode`.
 
 С плагином ссылки следуют текущей локали. Для ссылки на другой язык, например в переключателе языка, используйте `localize()` и его проп `locale` (предыдущая вкладка).
 

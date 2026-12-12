@@ -570,13 +570,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-Preset, bu rehberde olduğu gibi route'larınızın `{-$locale}` altında olmasını bekler. Zorunlu bir `$locale` segmenti için (`prefix-all` modu) bunu geçin: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. `no-prefix` ve `search-params` modlarında route'ların segmente ihtiyacı yoktur: yollar olduğu gibi kalır ve `search-params` `?locale=` ekler.
+`prefix`, route'larınızda dili taşıyan segmenttir: bu rehberde `{-$locale}`, zorunlu bir segment için `$locale` (`prefix-all` modu). Intlayer, başlangıçta route'larınız bu segmentle veya `routing.mode` ayarınızla eşleşmediğinde uyarır.
 
 Plugin ile linkler mevcut dili izler. Başka bir dile giden link için, örneğin bir dil değiştiricide, `localize()` ve onun `locale` prop'unu kullanın (önceki sekme).
 

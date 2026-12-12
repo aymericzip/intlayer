@@ -551,14 +551,16 @@ import { tanstackRouterNavigation } from "vite-intlayer/navigation";
 
 export default defineConfig({
   plugins: [
-    intlayer({ navigation: tanstackRouterNavigation() }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ prefix: "{-$locale}" }),
+    }),
     tanstackStart(),
     viteReact(),
   ],
 });
 ```
 
-Preset này giả định các route của bạn nằm dưới `{-$locale}`, như trong hướng dẫn này. Với segment `$locale` bắt buộc (chế độ `prefix-all`), hãy truyền nó vào: `tanstackRouterNavigation({ prefix: "$locale" })`. Ở chế độ `no-prefix` và `search-params`, route không cần segment: đường dẫn được giữ nguyên, và `search-params` thêm `?locale=`.
+`prefix` là segment chứa locale trong các route của bạn: `{-$locale}` trong hướng dẫn này, `$locale` với segment bắt buộc (chế độ `prefix-all`). Khi khởi động, Intlayer sẽ cảnh báo nếu các route của bạn không khớp với nó hoặc với `routing.mode` của bạn.
 
 Với plugin, link sẽ theo ngôn ngữ hiện tại. Với link sang ngôn ngữ khác, như trong bộ chuyển ngôn ngữ, hãy dùng `localize()` và prop `locale` của nó (tab trước).
 

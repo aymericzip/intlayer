@@ -570,13 +570,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-Preset ini mengharapkan route Anda berada di bawah `{-$locale}`, seperti dalam panduan ini. Untuk segmen `$locale` yang wajib (mode `prefix-all`), berikan segmen tersebut: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. Dalam mode `no-prefix` dan `search-params`, route tidak memerlukan segmen: path tetap sama, dan `search-params` menambahkan `?locale=`.
+`prefix` adalah segmen yang memuat locale di route Anda: `{-$locale}` dalam panduan ini, `$locale` untuk segmen wajib (mode `prefix-all`). Saat startup, Intlayer memberi peringatan jika route Anda tidak cocok dengannya atau dengan `routing.mode` Anda.
 
 Dengan plugin, link mengikuti locale saat ini. Untuk link ke locale lain, seperti pada pengalih bahasa, gunakan `localize()` dan prop `locale`-nya (tab sebelumnya).
 

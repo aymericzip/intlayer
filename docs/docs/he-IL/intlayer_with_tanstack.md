@@ -559,14 +559,16 @@ import { tanstackRouterNavigation } from "vite-intlayer/navigation";
 
 export default defineConfig({
   plugins: [
-    intlayer({ navigation: tanstackRouterNavigation() }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ prefix: "{-$locale}" }),
+    }),
     tanstackStart(),
     viteReact(),
   ],
 });
 ```
 
-ה-preset מצפה שה-routes שלכם יהיו תחת `{-$locale}`, כמו במדריך הזה. עם מקטע `$locale` חובה (מצב `prefix-all`), העבירו אותו: `tanstackRouterNavigation({ prefix: "$locale" })`. במצבים `no-prefix` ו-`search-params` ה-routes לא צריכים מקטע: הנתיבים נשארים ללא שינוי, ו-`search-params` מוסיף `?locale=`.
+`prefix` הוא המקטע שמכיל את השפה ב-routes שלכם: `{-$locale}` במדריך הזה, `$locale` עם מקטע חובה (מצב `prefix-all`). בהפעלה, Intlayer מזהיר כשה-routes שלכם לא תואמים לו או ל-`routing.mode` שלכם.
 
 עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמש ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
 

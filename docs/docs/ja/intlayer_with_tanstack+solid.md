@@ -571,13 +571,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-このプリセットは、このガイドと同じくルートが `{-$locale}` の下にあることを前提にしています。必須の `$locale` セグメント（`prefix-all` モード）の場合は、それを渡します：`tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`。`no-prefix` と `search-params` モードではセグメントは不要です。パスはそのままで、`search-params` では `?locale=` が追加されます。
+`prefix` はルート内でロケールを保持するセグメントです。このガイドでは `{-$locale}`、必須セグメント（`prefix-all` モード）では `$locale` です。起動時に、ルートがこのセグメントや `routing.mode` と一致しない場合は Intlayer が警告します。
 
 プラグインでは、リンクは現在の言語に従います。言語切り替えのように別の言語へのリンクには、`localize()` とその `locale` prop を使ってください（前のタブ）。
 

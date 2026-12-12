@@ -578,13 +578,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-ה-preset מצפה שה-routes שלכם יהיו תחת `{-$locale}`, כמו במדריך הזה. עם מקטע `$locale` חובה (מצב `prefix-all`), העבירו אותו: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. במצבים `no-prefix` ו-`search-params` ה-routes לא צריכים מקטע: הנתיבים נשארים ללא שינוי, ו-`search-params` מוסיף `?locale=`.
+`prefix` הוא המקטע שמכיל את השפה ב-routes שלכם: `{-$locale}` במדריך הזה, `$locale` עם מקטע חובה (מצב `prefix-all`). בהפעלה, Intlayer מזהיר כשה-routes שלכם לא תואמים לו או ל-`routing.mode` שלכם.
 
 עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמשו ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
 

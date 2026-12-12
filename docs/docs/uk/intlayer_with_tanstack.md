@@ -551,14 +551,16 @@ import { tanstackRouterNavigation } from "vite-intlayer/navigation";
 
 export default defineConfig({
   plugins: [
-    intlayer({ navigation: tanstackRouterNavigation() }),
+    intlayer({
+      navigation: tanstackRouterNavigation({ prefix: "{-$locale}" }),
+    }),
     tanstackStart(),
     viteReact(),
   ],
 });
 ```
 
-Пресет очікує, що ваші маршрути розміщені в `{-$locale}`, як у цьому посібнику. Для обов'язкового сегмента `$locale` (режим `prefix-all`) передайте його: `tanstackRouterNavigation({ prefix: "$locale" })`. У режимах `no-prefix` і `search-params` сегмент не потрібен: шляхи не змінюються, а `search-params` додає `?locale=`.
+`prefix` задає сегмент, що містить локаль у ваших маршрутах: `{-$locale}` у цьому посібнику, `$locale` для обов'язкового сегмента (режим `prefix-all`). Під час запуску Intlayer попереджає, якщо ваші маршрути не відповідають йому або вашому `routing.mode`.
 
 З плагіном посилання слідують поточній локалі. Для посилання на іншу мову, наприклад у перемикачі мови, використовуйте `localize()` і його проп `locale` (попередня вкладка).
 

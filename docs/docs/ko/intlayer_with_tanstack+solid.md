@@ -571,13 +571,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-이 프리셋은 이 가이드처럼 라우트가 `{-$locale}` 아래에 있다고 가정합니다. 필수 `$locale` 세그먼트(`prefix-all` 모드)라면 이를 전달하세요: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. `no-prefix`와 `search-params` 모드에서는 세그먼트가 필요 없습니다. 경로는 그대로이며 `search-params`는 `?locale=`를 추가합니다.
+`prefix`는 라우트에서 로케일을 담는 세그먼트입니다. 이 가이드에서는 `{-$locale}`, 필수 세그먼트(`prefix-all` 모드)에서는 `$locale`입니다. 시작 시 라우트가 이 세그먼트나 `routing.mode`와 맞지 않으면 Intlayer가 경고합니다.
 
 플러그인을 사용하면 링크는 현재 로케일을 따릅니다. 언어 전환기처럼 다른 언어로 연결하는 링크에는 `localize()`와 그 `locale` prop을 사용하세요(이전 탭).
 

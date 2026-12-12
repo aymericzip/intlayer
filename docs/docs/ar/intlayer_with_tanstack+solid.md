@@ -570,13 +570,16 @@ export default defineConfig({
     tanstackStart(),
     solidPlugin({ ssr: true }),
     intlayer({
-      navigation: tanstackRouterNavigation({ framework: "solid" }),
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
     }),
   ],
 });
 ```
 
-يتوقع الإعداد المسبق (preset) أن تكون مساراتك تحت `{-$locale}`، كما في هذا الدليل. ومع مقطع `$locale` إلزامي (وضع `prefix-all`)، مرّره: `tanstackRouterNavigation({ framework: "solid", prefix: "$locale" })`. وفي وضعي `no-prefix` و`search-params` لا تحتاج المسارات إلى أي مقطع: تبقى المسارات كما هي، ويضيف `search-params` المعامل `?locale=`.
+`prefix` هو المقطع الذي يحمل اللغة في مساراتك: `{-$locale}` في هذا الدليل، و`$locale` مع مقطع إلزامي (وضع `prefix-all`). عند بدء التشغيل، ينبّهك Intlayer إذا لم تتوافق مساراتك معه أو مع `routing.mode`.
 
 مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
 
