@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 3
 title: "בינאום (i18n) ב-Create React App: מדריך תרגום מלא"
 description: "הגדרת Intlayer בפרויקט Create React App: תוכן מוגדר טיפוסית לצד הרכיבים, בורר שפות ותרגומים הנטענים לפי שפה."
@@ -18,6 +18,9 @@ slugs:
   - create-react-app
 applicationTemplate: https://github.com/aymericzip/intlayer-react-cra-template
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -645,6 +648,99 @@ export default App;
 - תבטיח שמאפיין **השפה** (`lang`) משקף כראוי את השפה הנוכחית, דבר החשוב ל-SEO ולהתנהגות הדפדפן.
 - תתאים את **כיוון הטקסט** (`dir`) בהתאם לשפה, ותשפר את הקריאות והשימושיות עבור שפות בעלות כיווני קריאה שונים.
 - תספק חוויה **נגישה** יותר, שכן טכנולוגיות מסייעות תלויות במאפיינים אלה כדי לפעול בצורה מיטבית.
+</Step>
+
+<Step number={11} title="יצירת רכיב קישור מותאם שפה" isOptional={true}>
+
+בחרו אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
+
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
+
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטפו את `Link` (`react-router-dom`) ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
+
+export const Link = localize(RouterLink);
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבירו `locale` כדי לקשר לשפה אחרת: `<Link to="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) בזמן ה-build, רק בקוד שלכם: ה-imports נשארים ללא שינוי, ו-`<Link to="/about">` מוביל אל `/fr/about`.
+
+העבירו אותה לפלאגין של Intlayer ב-`craco.config.js`, והריצו `craco start` ו-`craco build` במקום הסקריפטים של `react-scripts-intlayer`:
+
+```js fileName="craco.config.js"
+const {
+  intlayerCracoPlugin,
+  reactRouterNavigation,
+} = require("react-scripts-intlayer");
+
+module.exports = {
+  plugins: [
+    {
+      plugin: intlayerCracoPlugin,
+      options: { navigation: reactRouterNavigation() },
+    },
+  ],
+};
+```
+
+עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמשו ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n Vite + Vanilla JS: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong ứng dụng Vite không framework: dịch DOM, chuyển locale và giữ nội dung có kiểu trong file .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -696,6 +699,67 @@ bun run build # Hoặc bun run dev
 
  </Tab>
 </Tabs>
+</Step>
+<Step number={15} title="Liên kết quốc tế hóa" isOptional={true}>
+
+`<a href="/about">` đưa người đọc tiếng Pháp tới trang tiếng Anh. Hàm bên dưới bản địa hóa các link của một container bằng `localizeHref`, và cập nhật chúng khi ngôn ngữ thay đổi:
+
+```typescript fileName="src/localized-links.ts"
+import { type LocalesValues, localizeHref } from "intlayer";
+import { useLocale } from "vanilla-intlayer";
+
+export const localizeLinks = (container: ParentNode): (() => void) => {
+  const { locale, subscribe } = useLocale();
+
+  const update = (currentLocale: LocalesValues) => {
+    for (const link of container.querySelectorAll<HTMLAnchorElement>(
+      "a[href]"
+    )) {
+      link.dataset.href ??= link.getAttribute("href") ?? "";
+      link.setAttribute("href", localizeHref(link.dataset.href, currentLocale));
+    }
+  };
+
+  update(locale);
+
+  return subscribe(update);
+};
+```
+
+Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Trong code, bản địa hóa đích đến theo cùng cách. Với hàm bên dưới, `navigate("/about")` sẽ đi tới `/fr/about`:
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "vanilla-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bọc hàm điều hướng của bạn bằng `localize`: `navigate("/about")` sẽ đi tới `/fr/about`.
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "vanilla-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- Truyền `locale` để chuyển tới locale khác: `localize(navigate, { locale: "es" })("/about")` sẽ đi tới `/es/about`.
+
+  </Tab>
+
+</Tabs>
+
 </Step>
 
 </Steps>

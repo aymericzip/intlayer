@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Documentación del paquete astro-intlayer
 description: Integración de Astro para Intlayer, que proporciona configuración para enrutamiento basado en locales, middleware, hooks, store de cliente y gestión de diccionarios.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Añadir el subpath `astro-intlayer/navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Añadida documentación de hooks useIntlayer, useDictionary, useLocale, middleware y formateadores"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | Analiza contenido markdown en un AST.                                    |
 | `useMarkdown`         | `Hook`     | Hook para obtener el contexto del proveedor de markdown.                 |
 | `useMarkdownRenderer` | `Hook`     | Hook para obtener una función de renderizado de Markdown preconfigurada. |
+
+### Navegación localizada
+
+Localiza la navegación de tus islands y scripts de cliente: `navigate("/about")` lleva a `/fr/about`. Consulta [Enlaces internacionalizados](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_astro.md).
+
+| Exportación (`astro-intlayer/navigation`) | Descripción                                                                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                | Envuelve una función u objeto de navegación, como `navigate` (`astro:transitions/client`), para que sus destinos sigan el idioma actual. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+Para localizar los elementos `<a>` de tus archivos `.astro` y `navigate` sin cambiar tu código, pasa `navigation: true` a `intlayer()`. Consulta [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/astro-intlayer/intlayer.md).
 
 ### Tipos
 

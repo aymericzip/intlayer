@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 3
 title: "i18n в Create React App: полное руководство по переводу"
 description: "Настройка Intlayer в проекте Create React App: типизированный контент рядом с компонентами, переключатель языка и переводы, загружаемые по локали."
@@ -18,6 +18,9 @@ slugs:
   - create-react-app
 applicationTemplate: https://github.com/aymericzip/intlayer-react-cra-template
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Использование `localize` для локализованных ссылок и навигации"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Обновление использования API useIntlayer в Solid для прямого доступа к свойствам"
@@ -648,6 +651,99 @@ export default App;
 - Обеспечивать корректное отражение текущей локали в атрибуте **языка** (`lang`), что важно для SEO и поведения браузера.
 - Настраивать **направление текста** (`dir`) в соответствии с локалью, улучшая читаемость и удобство использования для языков с разным порядком чтения.
 - Обеспечивать более **доступный** опыт, поскольку вспомогательные технологии зависят от этих атрибутов для оптимальной работы.
+</Step>
+
+<Step number={11} title="Создание локализованного компонента Link" isOptional={true}>
+
+Выберите один из трёх подходов: небольшой компонент (самый лёгкий), `localize()` (сохраняет типы роутера) или опция `navigation` плагина (без изменения импортов, для существующих приложений).
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+Компонент, который локализует адрес назначения с помощью `localizeHref`:
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
+
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
+
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
+```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+
+В коде локализуйте адрес назначения так же. С хуком ниже `navigate("/about")` ведёт на `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Оберните `Link` (`react-router-dom`) в `localize`: пропсы и типы сохраняются, а внутренние URL локализуются для текущей локали. Франкоязычный пользователь, кликнувший по `/about`, попадёт на `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
+
+export const Link = localize(RouterLink);
+```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+- Передайте `locale`, чтобы сослаться на другую локаль: `<Link to="/about" locale="es">` ведёт на `/es/about`.
+
+`localize` также оборачивает хуки навигации. С хуком ниже `navigate("/about")` ведёт на `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Плагин" value="plugin">
+
+Опция `navigation` локализует `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) во время сборки, только в вашем коде: импорты не меняются, а `<Link to="/about">` ведёт на `/fr/about`.
+
+Передайте её плагину Intlayer в `craco.config.js` и запускайте `craco start` и `craco build` вместо скриптов `react-scripts-intlayer`:
+
+```js fileName="craco.config.js"
+const {
+  intlayerCracoPlugin,
+  reactRouterNavigation,
+} = require("react-scripts-intlayer");
+
+module.exports = {
+  plugins: [
+    {
+      plugin: intlayerCracoPlugin,
+      options: { navigation: reactRouterNavigation() },
+    },
+  ],
+};
+```
+
+С плагином ссылки следуют текущей локали. Для ссылки на другой язык, например в переключателе языка, используйте `localize()` и его проп `locale` (предыдущая вкладка).
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>

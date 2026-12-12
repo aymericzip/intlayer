@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "Astro i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Astro में Intlayer सेट करें: स्थानीयकृत रूट, अनुवादित .astro पेज और आइलैंड, hreflang टैग और बहुभाषी साइटमैप।"
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "स्थानीयकृत लिंक जोड़े गए: `localizeHref`, `localize` और `navigation` option"
   - version: 9.5.5
     date: 2026-09-19
     changes: "astro-intlayer में useIntlayer / useLocale हुक्स और Astro.locals मिडलवेयर जोड़ा गया"
@@ -381,6 +384,79 @@ const { title } = getIntlayer('app');
 
 Astro एकीकरण एक Vite मिडलवेयर जोड़ता है जो विकास के दौरान भाषा-संवेदनशील रूटिंग और पर्यावरण परिभाषाओं में मदद करता है। आप अपनी स्वयं की तर्क या `intlayer` टूल जैसे `getLocalizedUrl` का उपयोग करके विभिन्न भाषाओं के बीच लिंक भी बना सकते हैं।
 
+### अंतरराष्ट्रीयकृत लिंक
+
+`<a href="/about">` फ़्रेंच पाठकों को अंग्रेज़ी पेज पर ले जाता है। `localizeHref` से अपने लिंक को वर्तमान लोकेल के लिए localize करें:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+किसी `<script>` में destination को इसी तरह localize करें। नीचे दिए function के साथ `localizedNavigate("/about")` `/fr/about` पर ले जाता है:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+किसी `<script>` में `navigate` (`astro:transitions/client`) को `localize` से wrap करें: `localizedNavigate("/about")` `/fr/about` पर ले जाता है।
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- किसी दूसरे लोकेल पर जाने के लिए `locale` पास करें: `localize(navigate, { locale: "es" })("/about")` `/es/about` पर ले जाता है।
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` option build के समय, केवल आपके कोड में, आपकी `.astro` फ़ाइलों के `<a>` elements और `navigate` (`astro:transitions/client`) को localize करता है: `LocalizedLink` के बिना `<a href="/about">` `/fr/about` पर ले जाता है।
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+plugin के साथ लिंक वर्तमान लोकेल का पालन करते हैं। किसी दूसरी भाषा का लिंक, जैसे language switcher में, उस भाषा को `hreflang` से बताता है: `<a href="/about" hreflang="es">` `/es/about` पर ले जाता है।
+
+  </Tab>
+</Tabs>
+
 </Step>
 <Step number={8} title="भाषा स्विचर जोड़ें">
 
@@ -402,6 +478,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >

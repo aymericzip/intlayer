@@ -1,6 +1,6 @@
 ---
 import { useIntlayer, useLocale } from 'astro-intlayer';
-import { getLocalizedUrl, getPrefix, localeMap } from 'intlayer';
+import { getPrefix, localeMap } from 'intlayer';
 import { PreactIsland } from '../../components/preact/PreactIsland';
 import Layout from '../../layouts/Layout.astro';
 
@@ -19,7 +19,7 @@ const { backHome, metadata } = useIntlayer('framework-page');
   keywords={["Preact", ...metadata.keywords]}
 >
   <div class="page-header">
-    <a href={getLocalizedUrl("/", locale)} class="back-link">{backHome}</a>
+    <a href="/" class="back-link">{backHome}</a>
     <div class="page-title">
       <img src="/frameworks/Preact.svg" alt="Preact" width="40" height="40" />
       <h1>Preact + Intlayer</h1>

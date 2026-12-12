@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 3
 title: "Create React App i18n: Complete Translation Guide"
 description: "Set up Intlayer in a Create React App project: typed content next to components, a locale switcher and translations loaded per locale."
@@ -18,6 +18,9 @@ slugs:
   - create-react-app
 applicationTemplate: https://github.com/aymericzip/intlayer-react-cra-template
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Use `localize` for localised links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -643,6 +646,99 @@ By applying these changes, your application will:
 - Ensure the **language** (`lang`) attribute correctly reflects the current locale, which is important for SEO and browser behaviour.
 - Adjust the **text direction** (`dir`) according to the locale, enhancing readability and usability for languages with different reading orders.
 - Provide a more **accessible** experience, as assistive technologies depend on these attributes to function optimally.
+</Step>
+
+<Step number={11} title="Creating a Localised Link Component" isOptional={true}>
+
+Pick one of three approaches: a small component (the lightest), `localize()` (keeps the router's types) or the `navigation` option of the plugin (no import to change, for existing apps).
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+A component that localizes its destination with `localizeHref`:
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
+
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
+
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
+```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+From code, localise the destination the same way. With the hook below, `navigate("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Wrap `Link` (`react-router-dom`) with `localize`: it keeps its props and types, and localises internal URLs for the current locale. A French user clicking `/about` lands on `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
+
+export const Link = localize(RouterLink);
+```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+- Pass `locale` to link to another locale: `<Link to="/about" locale="es">` links to `/es/about`.
+
+`localize` also wraps navigation hooks. With the hook below, `navigate("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+The `navigation` option localizes `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) at build time, in your code only: imports stay unchanged and `<Link to="/about">` goes to `/fr/about`.
+
+Pass it to the Intlayer plugin in `craco.config.js`, and run `craco start` and `craco build` in place of the `react-scripts-intlayer` scripts:
+
+```js fileName="craco.config.js"
+const {
+  intlayerCracoPlugin,
+  reactRouterNavigation,
+} = require("react-scripts-intlayer");
+
+module.exports = {
+  plugins: [
+    {
+      plugin: intlayerCracoPlugin,
+      options: { navigation: reactRouterNavigation() },
+    },
+  ],
+};
+```
+
+With the plugin, links follow the current locale. For a link to another locale, as in a locale switcher, use `localize()` and its `locale` prop (previous tab).
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>

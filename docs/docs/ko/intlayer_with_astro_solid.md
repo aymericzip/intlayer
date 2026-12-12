@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Solid 아일랜드를 사용하는 Astro에 Intlayer 설정: 번역된 컴포넌트, 현지화된 라우트와 hreflang, 컴포넌트별 타입 콘텐츠."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 링크 추가: `localizeHref`, `localize`, `navigation` 옵션"
   - version: 9.11.0
     date: 2026-12-08
     changes: "코드 예제에 Solid 2 / Solid 1 탭 추가"
@@ -463,6 +466,80 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 > `locale` 프롭은 Astro 페이지(서버 감지)에서 `IntlayerProvider`로 전달되어 트리 내 모든 Solid 프리미티브의 초기 로케일이 됩니다.
 
 > Solid에서는 `useIntlayer`가 **accessor** 함수를 반환합니다(예: `content.). 반응형 콘텐츠에 접근하려면 이 함수를 호출해야 합니다.
+
+### 국제화된 링크
+
+아일랜드 안의 `<a href="/about">`는 프랑스어 독자를 영어 페이지로 보냅니다. `localizeHref`로 링크를 아일랜드의 로케일에 맞게 현지화하세요.
+
+```tsx fileName="src/components/solid/LocalizedLink.tsx"
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const LocalizedLink = (
+  props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>
+) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+아일랜드 안에서도 같은 방식으로 `navigate`(`astro:transitions/client`)의 목적지를 현지화합니다. 아래 함수에서 `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+아일랜드나 `<script>` 안에서 `navigate`(`astro:transitions/client`)를 `localize`로 감싸세요. `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- 다른 로케일로 이동하려면 `locale`을 전달하세요. `localize(navigate, { locale: "es" })("/about")`는 `/es/about`로 이동합니다.
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+`navigation` 옵션은 빌드 시 여러분의 코드에서만 아일랜드의 `navigate`(`astro:transitions/client`)와 `.astro` 파일의 `<a>` 요소를 현지화합니다. import는 그대로이고 `navigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="astro.config.ts"
+import solid from "@astrojs/solid-js";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), solid()],
+});
+```
+
+아일랜드의 `<a>` 요소는 계속 `LocalizedLink`를 사용합니다. `.astro` 파일에서 다른 언어로 연결하는 링크는 `hreflang`으로 그 언어를 지정합니다. `<a href="/about" hreflang="es">`는 `/es/about`로 이동합니다.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="언어 전환기 추가">

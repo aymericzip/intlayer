@@ -104,7 +104,8 @@ export const getIntlayerClient = (): IntlayerClient => {
  * that `@intlayer/config/built` resolves the correct values in the browser
  * without requiring module aliasing in the bundler configuration.
  *
- * @param locale - Initial locale (defaults to config defaultLocale).
+ * @param locale - Initial locale (defaults to config defaultLocale). Applied
+ *   to the client when it already exists (created by a controller or a hook).
  * @param isCookieEnabled - Whether to persist locale in cookies/localStorage.
  * @param variant - Ambient variant applied to every dictionary read — for a
  *   dimension fixed for the whole session (tenant, school type, plan tier…)
@@ -140,7 +141,13 @@ export const installIntlayer = ({
   isCookieEnabled?: boolean;
   variant?: ProviderVariant;
 } = {}): IntlayerClient => {
+  const isCreated = instance !== null;
   const client = createIntlayerClient(locale, isCookieEnabled, variant);
+
+  // Elements read the client while they construct, before connecting
+  if (isCreated && locale && client.locale !== locale) {
+    client.setLocale(locale);
+  }
 
   useEditor();
 

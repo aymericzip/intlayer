@@ -19,6 +19,6 @@ export default defineConfig({
     solidJs({ include: ['./src/components/solid/**'] }),
     lit(),
     preact({ include: ['./src/components/preact/**'] }),
-    intlayer(),
+    intlayer({ navigation: true }),
   ],
 });

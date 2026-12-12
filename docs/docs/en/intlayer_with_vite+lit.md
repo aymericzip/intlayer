@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Lit i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Lit app: translated web components with a reactive controller, a locale switcher and typed content."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Use `localize` for localized links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -715,6 +718,63 @@ bun run build # Or bun run dev
 ```
 
  </Tab>
+</Tabs>
+
+</Step>
+<Step number={14} title="Internationalized Links" isOptional={true}>
+
+`<a href="/about">` in your element leads French readers to the English page. In `render()`, localize your links with `localizeHref` and the locale of the `useLocale` controller:
+
+```typescript fileName="src/app-nav.ts"
+import { localizeHref } from "intlayer";
+import { html, LitElement } from "lit";
+import { customElement } from "lit/decorators.js";
+import { useLocale } from "lit-intlayer";
+
+@customElement("app-nav")
+export class AppNav extends LitElement {
+  private locale = useLocale(this);
+
+  override render() {
+    return html`
+      <a href=${localizeHref("/about", this.locale.locale)}>About</a>
+    `;
+  }
+}
+```
+
+External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+From code, localize the destination the same way. With the function below, `navigate("/about")` goes to `/fr/about`:
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "lit-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Wrap your navigation function with `localize`: `navigate("/about")` goes to `/fr/about`.
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "lit-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- Pass `locale` to navigate to another locale: `localize(navigate, { locale: "es" })("/about")` goes to `/es/about`.
+
+  </Tab>
+
 </Tabs>
 
 </Step>

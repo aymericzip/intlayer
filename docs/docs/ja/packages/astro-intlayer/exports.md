@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: astro-intlayer パッケージのドキュメント
 description: ロケールベースのルーティング、ミドルウェア、フック、クライアントストア、辞書管理の設定を提供する Intlayer の Astro 統合。
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`astro-intlayer/navigation` サブパスを追加"
   - version: 9.5.5
     date: 2026-09-19
     changes: "useIntlayer、useDictionary、useLocale フック、ミドルウェア、フォーマッターのドキュメントを追加"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | 生の Markdown コンテンツを AST に解析します。            |
 | `useMarkdown`         | `Hook`     | Markdown プロバイダーコンテキストを取得するフック。      |
 | `useMarkdownRenderer` | `Hook`     | 事前設定された Markdown レンダラー関数を取得するフック。 |
+
+### ローカライズされたナビゲーション
+
+island とクライアントスクリプトのナビゲーションをローカライズします。`navigate("/about")` は `/fr/about` に移動します。[国際化されたリンク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_astro.md) を参照してください。
+
+| エクスポート (`astro-intlayer/navigation`) | 説明                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `localize`                                 | `navigate`（`astro:transitions/client`）などのナビゲーション関数やオブジェクトをラップし、遷移先を現在のロケールに従わせます。 |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+コードを変更せずに `.astro` ファイルの `<a>` 要素と `navigate` をローカライズするには、`intlayer()` に `navigation: true` を渡します。[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/astro-intlayer/intlayer.md) を参照してください。
 
 ### タイプ
 

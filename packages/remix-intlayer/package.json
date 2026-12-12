@@ -49,8 +49,17 @@
       "html": [
         "./dist/types/html/index.d.ts"
       ],
+      "jsx-dev-runtime": [
+        "./dist/types/jsx-dev-runtime.d.ts"
+      ],
+      "jsx-runtime": [
+        "./dist/types/jsx-runtime.d.ts"
+      ],
       "markdown": [
         "./dist/types/markdown/index.d.ts"
+      ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -73,10 +82,25 @@
       "require": "./dist/cjs/html/index.cjs",
       "import": "./dist/esm/html/index.mjs"
     },
+    "./jsx-dev-runtime": {
+      "types": "./dist/types/jsx-dev-runtime.d.ts",
+      "require": "./dist/cjs/jsx-dev-runtime.cjs",
+      "import": "./dist/esm/jsx-dev-runtime.mjs"
+    },
+    "./jsx-runtime": {
+      "types": "./dist/types/jsx-runtime.d.ts",
+      "require": "./dist/cjs/jsx-runtime.cjs",
+      "import": "./dist/esm/jsx-runtime.mjs"
+    },
     "./markdown": {
       "types": "./dist/types/markdown/index.d.ts",
       "require": "./dist/cjs/markdown/index.cjs",
       "import": "./dist/esm/markdown/index.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
     },
     "./package.json": "./package.json"
   },

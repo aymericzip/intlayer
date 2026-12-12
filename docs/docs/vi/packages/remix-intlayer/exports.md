@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu gói remix-intlayer
 description: Tài liệu về các exports của gói remix-intlayer, cung cấp quốc tế hóa (i18n) cho các ứng dụng Remix 3.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm các subpath `remix-intlayer/navigation` và `remix-intlayer/jsx-runtime`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Khởi tạo tài liệu exports cho remix-intlayer"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | Phân tích cú pháp nội dung markdown thô thành AST.         |
 | `useMarkdown`         | `Hook`     | Hook để lấy context nhà cung cấp markdown.                 |
 | `useMarkdownRenderer` | `Hook`     | Hook để lấy hàm render Markdown đã được cấu hình trước.    |
+
+### Điều hướng đã bản địa hóa
+
+Bản địa hóa link và redirect theo locale của request: `/about` sẽ đi tới `/fr/about`. Xem [Liên kết quốc tế hóa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_remix_3.md).
+
+| Export (`remix-intlayer/navigation`) | Mô tả                                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `localize`                           | Bọc một hàm, như `redirect` (`remix/response/redirect`), để đích đến của nó theo locale của request. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+Đặt `"jsxImportSource": "remix-intlayer"` trong `tsconfig.json` (`remix-intlayer/jsx-runtime`) để bản địa hóa `href` của các phần tử `<a>` khi render.
 
 ### Kiểu dữ liệu (Types)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - Panduan Lengkap Menerjemahkan Aplikasi Anda"
 description: "Siapkan Intlayer di Remix 3: deteksi locale di middleware router, handler rute dan view terjemahan, serta URL terlokalisasi."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Tambahkan link yang dilokalkan: `localizeHref`, `localize(redirect)`, dan runtime JSX `remix-intlayer`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Menggunakan middleware dan hook remix-intlayer"
@@ -396,6 +399,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -485,7 +489,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="Audit dan Isi Terjemahan Otomatis">
+<Step number={9} title="Tautan Internasionalisasi" isOptional={true}>
+
+Middleware mengalihkan pengunjung Prancis dari `/about` ke `/fr/about`. Tautkan langsung ke URL yang dilokalkan: Anda menghemat redirect dan mesin pencari mendapat URL yang benar. Komponen ini melokalkan `href`-nya untuk locale request:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Di route handler, lokalkan redirect dengan cara yang sama. Dengan fungsi di bawah, `localizedRedirect("/about")` mengalihkan ke `/fr/about`:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Di route handler, bungkus `redirect` (`remix/response/redirect`) dengan `localize`: `localizedRedirect("/about")` mengalihkan ke `/fr/about`.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- Berikan `locale` untuk mengalihkan ke locale lain: `localize(redirect, { locale: "es" })("/about")` mengalihkan ke `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Gunakan `remix-intlayer` sebagai sumber import JSX, bukan `remix/component`: elemen `<a>` di view Anda dilokalkan saat dirender, tanpa `LocalizedLink`, dan `<a href="/about">` menuju ke `/fr/about`.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+Dengan plugin, link mengikuti locale request. Link ke locale lain, seperti pada pengalih bahasa, menyebutkannya dengan `hreflang`: `<a href="/about" hreflang="es">` menuju ke `/es/about`. Untuk redirect, gunakan `localize(redirect)` (tab sebelumnya).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="Audit dan Isi Terjemahan Otomatis">
 
 Intlayer menyediakan CLI untuk mengaudit terjemahan yang hilang dan mengisinya secara otomatis menggunakan AI:
 

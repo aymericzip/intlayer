@@ -65,6 +65,12 @@
       "middleware": [
         "./dist/types/middleware.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ],
@@ -127,6 +133,24 @@
       "require": "./dist/cjs/middleware.cjs",
       "import": "./dist/esm/middleware.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "browser": {
+        "require": "./dist/cjs/client/navigation/index.cjs",
+        "import": "./dist/esm/client/navigation/index.mjs"
+      },
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "browser": {
+        "require": "./dist/cjs/client/navigation/runtime.cjs",
+        "import": "./dist/esm/client/navigation/runtime.mjs"
+      },
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
+    },
     "./format": {
       "types": "./dist/types/format/index.d.ts",
       "browser": {
@@ -171,6 +195,7 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
+    "magic-string": "1.4.5",
     "vanilla-intlayer": "workspace:*",
     "vite-intlayer": "workspace:*"
   },

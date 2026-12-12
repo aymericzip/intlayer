@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "تدويل Astro - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro: مسارات مترجمة، وصفحات .astro وجزر مترجمة، ووسوم hreflang، وخريطة موقع متعددة اللغات."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "إضافة الروابط المترجمة: `localizeHref` و`localize` والخيار `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "إضافة خطافات useIntlayer / useLocale والوسيط البرمجي Astro.locals إلى astro-intlayer"
@@ -380,6 +383,79 @@ const { title } = getIntlayer('app');
 
 يضيف تكامل Astro وسيط Vite الذي يساعد في التوجيه الحساس للغة وتعريفات البيئة أثناء التطوير. يمكنك أيضًا إنشاء روابط عبر اللغات باستخدام منطقك الخاص أو أدوات `intlayer` مثل `getLocalizedUrl`.
 
+### الروابط الدولية
+
+يقود `<a href="/about">` القرّاء الفرنسيين إلى الصفحة الإنجليزية. وطّن روابطك للغة الحالية باستخدام `localizeHref`:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+في `<script>`، وطّن الوجهة بالطريقة نفسها. مع الدالة أدناه، ينتقل `localizedNavigate("/about")` إلى `/fr/about`:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+في `<script>`، غلّف `navigate` (`astro:transitions/client`) بـ `localize`: ينتقل `localizedNavigate("/about")` إلى `/fr/about`.
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- مرّر `locale` للانتقال إلى لغة أخرى: ينتقل `localize(navigate, { locale: "es" })("/about")` إلى `/es/about`.
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` عناصر `<a>` في ملفات `.astro` الخاصة بك و`navigate` (`astro:transitions/client`) أثناء البناء، في الكود الخاص بك فقط: ينتقل `<a href="/about">` إلى `/fr/about`، دون `LocalizedLink`.
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+مع الإضافة، تتبع الروابط اللغة الحالية. الرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، يحدّدها عبر `hreflang`: ينتقل `<a href="/about" hreflang="es">` إلى `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
 <Step number={8} title="إضافة مبدل اللغة">
 
@@ -401,6 +477,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >

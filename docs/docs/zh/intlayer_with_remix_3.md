@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - 完整的应用多语言国际化翻译指南"
 description: "在 Remix 3 中配置 Intlayer：在路由中间件中检测语言，翻译路由处理器和视图，并生成本地化 URL。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "新增本地化链接：`localizeHref`、`localize(redirect)` 和 `remix-intlayer` 的 JSX 运行时"
   - version: 9.5.5
     date: 2026-09-19
     changes: "使用 remix-intlayer 中间件和Hook"
@@ -397,6 +400,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -486,7 +490,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="审计并自动填充翻译">
+<Step number={9} title="国际化链接" isOptional={true}>
+
+中间件会把法语访问者从 `/about` 重定向到 `/fr/about`。直接链接到本地化的 URL，可以省去这次重定向，搜索引擎也能拿到正确的 URL。此组件会根据请求的语言本地化其 `href`：
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在路由处理函数中，以同样的方式本地化重定向。使用下面的函数，`localizedRedirect("/about")` 会重定向到 `/fr/about`：
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+在路由处理函数中，用 `localize` 包装 `redirect`（`remix/response/redirect`）：`localizedRedirect("/about")` 会重定向到 `/fr/about`。
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- 传入 `locale` 即可重定向到其他语言：`localize(redirect, { locale: "es" })("/about")` 会重定向到 `/es/about`。
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+将 JSX import 源从 `remix/component` 改为 `remix-intlayer`：视图中的 `<a>` 元素会在渲染时被本地化，无需 `LocalizedLink`，`<a href="/about">` 会跳转到 `/fr/about`。
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+使用插件时，链接会跟随请求的语言。指向其他语言的链接（例如语言切换器中的链接）用 `hreflang` 指明该语言：`<a href="/about" hreflang="es">` 会跳转到 `/es/about`。重定向请使用 `localize(redirect)`（上一个标签页）。
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="审计并自动填充翻译">
 
 Intlayer 提供 CLI 工具来审计缺失的翻译并借助 AI 自动补充：
 

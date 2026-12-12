@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  astroNavigation,
   ensureNavigationAliasModule,
   expoRouterNavigation,
   findNavigationAlias,
@@ -92,6 +93,19 @@ describe('presets', () => {
     });
     expect(alias && getNavigationAliasModuleCode(alias)).toContain(
       'export const router = /* @__PURE__ */ localizeFunction(nativeRouter, destinationLocalizer);'
+    );
+  });
+
+  it('localizes navigate from the Astro client router', () => {
+    const [alias] = astroNavigation();
+
+    expect(alias).toEqual({
+      module: 'astro:transitions/client',
+      exports: { navigate: 'function' },
+      runtimeModule: 'astro-intlayer/navigation/runtime',
+    });
+    expect(alias && getNavigationAliasModuleCode(alias)).toContain(
+      'export const navigate = /* @__PURE__ */ localizeFunction(nativeNavigate);'
     );
   });
 

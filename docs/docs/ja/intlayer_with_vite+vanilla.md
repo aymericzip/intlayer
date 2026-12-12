@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vanilla JS の i18n：翻訳の完全ガイド"
 description: "フレームワークなしの Vite アプリに Intlayer を導入：DOM を翻訳し、ロケールを切り替え、.content ファイルで型付きコンテンツを管理。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -696,6 +699,67 @@ bun run build # または bun run dev
 
  </Tab>
 </Tabs>
+</Step>
+<Step number={15} title="国際化されたリンク" isOptional={true}>
+
+`<a href="/about">` は、フランス語の読者を英語のページへ案内してしまいます。以下の関数は、`localizeHref` でコンテナ内のリンクをローカライズし、言語が変わると更新します。
+
+```typescript fileName="src/localized-links.ts"
+import { type LocalesValues, localizeHref } from "intlayer";
+import { useLocale } from "vanilla-intlayer";
+
+export const localizeLinks = (container: ParentNode): (() => void) => {
+  const { locale, subscribe } = useLocale();
+
+  const update = (currentLocale: LocalesValues) => {
+    for (const link of container.querySelectorAll<HTMLAnchorElement>(
+      "a[href]"
+    )) {
+      link.dataset.href ??= link.getAttribute("href") ?? "";
+      link.setAttribute("href", localizeHref(link.dataset.href, currentLocale));
+    }
+  };
+
+  update(locale);
+
+  return subscribe(update);
+};
+```
+
+外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
+
+コードから遷移する場合も同じようにローカライズします。以下の関数を使うと、`navigate("/about")` で `/fr/about` に移動します：
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "vanilla-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+ナビゲーション関数を `localize` でラップします。`navigate("/about")` で `/fr/about` に移動します。
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "vanilla-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- 別のロケールへ移動するには `locale` を渡します。`localize(navigate, { locale: "es" })("/about")` は `/es/about` に移動します。
+
+  </Tab>
+
+</Tabs>
+
 </Step>
 
 </Steps>

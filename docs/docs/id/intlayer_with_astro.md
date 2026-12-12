@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "Astro i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Astro: rute terlokalisasi, halaman .astro dan island terjemahan, tag hreflang, dan sitemap multibahasa."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Tambahkan link yang dilokalkan: `localizeHref`, `localize`, dan opsi `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Menambahkan hook useIntlayer / useLocale dan middleware Astro.locals ke astro-intlayer"
@@ -381,6 +384,79 @@ const { title } = getIntlayer('app');
 
 Integrasi Astro menambahkan middleware Vite yang membantu perutean yang sadar bahasa dan definisi lingkungan selama pengembangan. Anda juga dapat menggunakan logika Anda sendiri atau alat `intlayer` seperti `getLocalizedUrl` untuk menautkan lintas bahasa.
 
+### Tautan Internasionalisasi
+
+`<a href="/about">` membawa pembaca Prancis ke halaman bahasa Inggris. Lokalkan link Anda untuk locale saat ini dengan `localizeHref`:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Di dalam `<script>`, lokalkan tujuan dengan cara yang sama. Dengan fungsi di bawah, `localizedNavigate("/about")` menuju ke `/fr/about`:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Di dalam `<script>`, bungkus `navigate` (`astro:transitions/client`) dengan `localize`: `localizedNavigate("/about")` menuju ke `/fr/about`.
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Berikan `locale` untuk berpindah ke locale lain: `localize(navigate, { locale: "es" })("/about")` menuju ke `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Opsi `navigation` melokalkan elemen `<a>` di file `.astro` Anda dan `navigate` (`astro:transitions/client`) saat build, hanya di kode Anda: `<a href="/about">` menuju ke `/fr/about`, tanpa `LocalizedLink`.
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+Dengan plugin, link mengikuti locale saat ini. Link ke locale lain, seperti pada pengalih bahasa, menyebutkannya dengan `hreflang`: `<a href="/about" hreflang="es">` menuju ke `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
 <Step number={8} title="Menambahkan Pengalih Bahasa">
 
@@ -402,6 +478,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >

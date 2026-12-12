@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "בינאום Vite + Lit (i18n) - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer באפליקציית Vite ו-Lit: רכיבי אינטרנט (Web Components) מתורגמים עם בקר ריאקטיבי (reactive controller), בורר שפות ותוכן מוקלד."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -724,6 +727,63 @@ bun run build # או bun run dev
 ```
 
  </Tab>
+</Tabs>
+
+</Step>
+<Step number={14} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
+
+בתוך האלמנט שלכם, `<a href="/about">` מוביל קוראים צרפתים לדף באנגלית. ב-`render()`, בצעו לוקליזציה לקישורים שלכם עם `localizeHref` והשפה של ה-controller `useLocale`:
+
+```typescript fileName="src/app-nav.ts"
+import { localizeHref } from "intlayer";
+import { html, LitElement } from "lit";
+import { customElement } from "lit/decorators.js";
+import { useLocale } from "lit-intlayer";
+
+@customElement("app-nav")
+export class AppNav extends LitElement {
+  private locale = useLocale(this);
+
+  override render() {
+    return html`
+      <a href=${localizeHref("/about", this.locale.locale)}>About</a>
+    `;
+  }
+}
+```
+
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+מהקוד, התאימו את היעד לשפה באותה דרך. עם הפונקציה שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "lit-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטפו את פונקציית הניווט שלכם ב-`localize`: `navigate("/about")` מוביל אל `/fr/about`.
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "lit-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- העבר `locale` כדי לנווט לשפה אחרת: `localize(navigate, { locale: "es" })("/about")` מוביל אל `/es/about`.
+
+  </Tab>
+
 </Tabs>
 
 </Step>

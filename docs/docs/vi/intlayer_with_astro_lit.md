@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Lit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Astro với island Lit: web component đã dịch, route bản địa hóa và hreflang, nội dung có kiểu theo component."
@@ -21,6 +21,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm link đã bản địa hóa: `localizeHref`, `localize` và tùy chọn `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Sử dụng các hook useIntlayer / useLocale của astro-intlayer trong trang Astro"
@@ -480,6 +483,77 @@ customElements.define("lit-demo", LitDemo);
 > Thuộc tính `locale` được truyền từ trang Astro (phát hiện phía máy chủ) và được sử dụng trong `connectedCallback` để khởi động `installIntlayer`, thiết lập ngôn ngữ ban đầu cho tất cả các `ReactiveController` hook bên trong thành phần.
 
 > `useIntlayer` được đăng ký như một `ReactiveController`. Nó sẽ tự động yêu cầu thành phần render lại khi ngôn ngữ thay đổi, do đó không cần thêm logic đăng ký (subscription) nào.
+
+### Liên kết quốc tế hóa
+
+Trong element của bạn, `<a href="/about">` đưa người đọc tiếng Pháp tới trang tiếng Anh. Trong `render()`, hãy bản địa hóa link bằng `localizeHref` và locale của controller `useLocale`:
+
+```typescript fileName="src/components/lit/LitDemo.ts"
+import { localizeHref } from "intlayer";
+
+// ...
+
+override render() {
+  const { locale } = this._localeCtrl;
+
+  return html`<a href=${localizeHref("/about", locale)}>About</a>`;
+}
+```
+
+Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Trong một island, bản địa hóa đích đến của `navigate` (`astro:transitions/client`) theo cùng cách. Với hàm bên dưới, `localizedNavigate("/about")` sẽ đi tới `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bọc `navigate` (`astro:transitions/client`) bằng `localize`, trong một island hoặc một `<script>`: `localizedNavigate("/about")` sẽ đi tới `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Truyền `locale` để chuyển tới locale khác: `localize(navigate, { locale: "es" })("/about")` sẽ đi tới `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Tùy chọn `navigation` bản địa hóa `navigate` (`astro:transitions/client`) trong các island và các phần tử `<a>` trong file `.astro` của bạn lúc build, chỉ trong code của bạn: các import giữ nguyên và `navigate("/about")` sẽ đi tới `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import lit from "@astrojs/lit";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), lit()],
+});
+```
+
+Các link trong element vẫn dùng `localizeHref`. Trong file `.astro`, link sang ngôn ngữ khác chỉ rõ ngôn ngữ đó bằng `hreflang`: `<a href="/about" hreflang="es">` sẽ đi tới `/es/about`.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="Thêm bộ chuyển đổi ngôn ngữ">

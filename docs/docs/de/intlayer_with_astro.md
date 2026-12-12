@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "Astro i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Astro einrichten: lokalisierte Routen, übersetzte .astro-Seiten und Islands, hreflang-Tags und eine mehrsprachige Sitemap."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Lokalisierte Links hinzufügen: `localizeHref`, `localize` und die Option `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "useIntlayer / useLocale Hooks und die Astro.locals Middleware zu astro-intlayer hinzugefügt"
@@ -380,6 +383,79 @@ const { title } = getIntlayer('app');
 
 Die Astro-Integration fügt eine Vite-Middleware hinzu, die beim sprachsensitiven Routing und bei den Umgebungsdefinitionen während der Entwicklung hilft. Sie können auch sprachübergreifende Links mit Ihrer eigenen Logik oder `intlayer`-Tools wie `getLocalizedUrl` erstellen.
 
+### Internationalisierte Links
+
+`<a href="/about">` führt französische Leser auf die englische Seite. Lokalisieren Sie Ihre Links mit `localizeHref` für das aktuelle Locale:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+Externe Links, relative Pfade (`#faq`, `../`) und Dateien (`/logo.png`) bleiben unverändert.
+
+<Tabs group="localized-link">
+  <Tab label="Komponente" value="component">
+
+In einem `<script>` lokalisieren Sie das Ziel auf dieselbe Weise. Mit der folgenden Funktion führt `localizedNavigate("/about")` zu `/fr/about`:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Umschließen Sie in einem `<script>` `navigate` (`astro:transitions/client`) mit `localize`: `localizedNavigate("/about")` führt zu `/fr/about`.
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Übergeben Sie `locale`, um zu einer anderen Sprache zu navigieren: `localize(navigate, { locale: "es" })("/about")` führt zu `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Die Option `navigation` lokalisiert die `<a>`-Elemente Ihrer `.astro`-Dateien und `navigate` (`astro:transitions/client`) beim Build, nur in Ihrem Code: `<a href="/about">` führt zu `/fr/about`, ohne `LocalizedLink`.
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+Mit dem Plugin folgen Links der aktuellen Sprache. Ein Link zu einer anderen Sprache, etwa in einem Sprachumschalter, nennt sie mit `hreflang`: `<a href="/about" hreflang="es">` führt zu `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
 <Step number={8} title="Sprachumschalter hinzufügen">
 
@@ -401,6 +477,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Astro z wyspami Solid: przetłumaczone komponenty, zlokalizowane trasy i hreflang, typowana treść per komponent."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Dodanie zlokalizowanych linków: `localizeHref`, `localize` i opcja `navigation`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Dodanie zakładek Solid 2 / Solid 1 do przykładów kodu"
@@ -464,6 +467,80 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 > Prop `locale` jest przekazywany ze strony Astro (wykrywanie po stronie serwera) do `IntlayerProvider`, służąc jako początkowy język dla wszystkich prymitywów Solid wewnątrz drzewa.
 
 > W Solid `useIntlayer` zwraca funkcję dostępową (**accessor**) (np. `content.). Musisz ją wywołać, aby uzyskać dostęp do reaktywnej treści.
+
+### Linki z internacjonalizacją
+
+W komponencie island `<a href="/about">` prowadzi francuskich czytelników na angielską stronę. Zlokalizuj swoje linki dla języka komponentu island za pomocą `localizeHref`:
+
+```tsx fileName="src/components/solid/LocalizedLink.tsx"
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const LocalizedLink = (
+  props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>
+) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+Linki zewnętrzne, ścieżki względne (`#faq`, `../`) i pliki (`/logo.png`) pozostają bez zmian.
+
+<Tabs group="localized-link">
+  <Tab label="Komponent" value="component">
+
+W komponencie island zlokalizuj cel `navigate` (`astro:transitions/client`) w ten sam sposób. Z poniższą funkcją `localizedNavigate("/about")` prowadzi do `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Opakuj `navigate` (`astro:transitions/client`) w `localize`, w komponencie island lub w `<script>`: `localizedNavigate("/about")` prowadzi do `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Przekaż `locale`, aby przejść do innego języka: `localize(navigate, { locale: "es" })("/about")` prowadzi do `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Opcja `navigation` lokalizuje `navigate` (`astro:transitions/client`) w Twoich komponentach island oraz elementy `<a>` Twoich plików `.astro` podczas builda, tylko w Twoim kodzie: importy się nie zmieniają, a `navigate("/about")` prowadzi do `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import solid from "@astrojs/solid-js";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), solid()],
+});
+```
+
+Elementy `<a>` Twoich komponentów island nadal używają `LocalizedLink`. W pliku `.astro` link do innego języka wskazuje go przez `hreflang`: `<a href="/about" hreflang="es">` prowadzi do `/es/about`.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="Dodanie przełącznika języków">

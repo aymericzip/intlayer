@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: remix-intlayer 패키지 문서
 description: Remix 3 애플리케이션에 국제화(i18n)를 제공하는 remix-intlayer 패키지의 내보내기 문서입니다.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`remix-intlayer/navigation` 및 `remix-intlayer/jsx-runtime` 서브패스 추가"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer 내보내기 초기 문서"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | 원시 마크다운 콘텐츠를 AST로 구문 분석합니다.         |
 | `useMarkdown`         | `Hook`     | 마크다운 프로바이더 컨텍스트를 가져오는 훅입니다.     |
 | `useMarkdownRenderer` | `Hook`     | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다. |
+
+### 현지화된 내비게이션
+
+요청의 로케일에 맞춰 링크와 리다이렉트를 현지화합니다. `/about`는 `/fr/about`로 이동합니다. [국제화된 링크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_remix_3.md)를 참고하세요.
+
+| 내보내기 (`remix-intlayer/navigation`) | 설명                                                                                           |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `localize`                             | `redirect`(`remix/response/redirect`) 같은 함수를 감싸 목적지가 요청의 로케일을 따르게 합니다. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+`tsconfig.json`에 `"jsxImportSource": "remix-intlayer"`(`remix-intlayer/jsx-runtime`)를 설정하면 `<a>` 요소의 `href`가 렌더링 시 현지화됩니다.
 
 ### 타입
 

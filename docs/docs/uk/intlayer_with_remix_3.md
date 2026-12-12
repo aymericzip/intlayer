@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Remix 3: визначення локалі в middleware роутера, перекладені обробники маршрутів і представлення, локалізовані URL."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Локалізовані посилання: `localizeHref`, `localize(redirect)` і JSX runtime `remix-intlayer`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Використання middleware та хуків remix-intlayer"
@@ -396,6 +399,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -485,7 +489,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="Аудит та автозаповнення перекладів">
+<Step number={9} title="Інтернаціоналізовані посилання" isOptional={true}>
+
+Middleware перенаправляє французьких відвідувачів з `/about` на `/fr/about`. Посилайтеся одразу на локалізований URL: так ви уникаєте редиректу, а пошукові системи бачать правильний URL. Цей компонент локалізує свій `href` для локалі запиту:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+В обробнику маршруту локалізуйте редирект так само. З функцією нижче `localizedRedirect("/about")` перенаправляє на `/fr/about`:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+В обробнику маршруту обгорніть `redirect` (`remix/response/redirect`) у `localize`: `localizedRedirect("/about")` перенаправляє на `/fr/about`.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- Передайте `locale`, щоб перенаправити на іншу мову: `localize(redirect, { locale: "es" })("/about")` перенаправляє на `/es/about`.
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Використовуйте `remix-intlayer` як джерело імпорту JSX замість `remix/component`: елементи `<a>` ваших представлень локалізуються під час рендерингу, без `LocalizedLink`, а `<a href="/about">` веде на `/fr/about`.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+З плагіном посилання слідують локалі запиту. Посилання на іншу мову, наприклад у перемикачі мови, вказує її через `hreflang`: `<a href="/about" hreflang="es">` веде на `/es/about`. Для редиректів використовуйте `localize(redirect)` (попередня вкладка).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="Аудит та автозаповнення перекладів">
 
 Intlayer надає зручний CLI для аудиту відсутніх перекладів та їх автоматичного заповнення за допомогою ШІ:
 

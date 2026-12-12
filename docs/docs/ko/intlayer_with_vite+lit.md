@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Lit i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Lit 앱에 Intlayer 설정: 반응형 컨트롤러로 번역된 웹 컴포넌트, 언어 전환기, 타입 콘텐츠."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 링크와 내비게이션에 `localize` 사용"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용법을 직접 속성 액세스로 업데이트"
@@ -712,6 +715,63 @@ bun run build # 또는 bun run dev
 ```
 
  </Tab>
+</Tabs>
+
+</Step>
+<Step number={14} title="국제화된 링크" isOptional={true}>
+
+요소 안의 `<a href="/about">`는 프랑스어 독자를 영어 페이지로 보냅니다. `render()`에서 `localizeHref`와 `useLocale` 컨트롤러의 로케일로 링크를 현지화하세요.
+
+```typescript fileName="src/app-nav.ts"
+import { localizeHref } from "intlayer";
+import { html, LitElement } from "lit";
+import { customElement } from "lit/decorators.js";
+import { useLocale } from "lit-intlayer";
+
+@customElement("app-nav")
+export class AppNav extends LitElement {
+  private locale = useLocale(this);
+
+  override render() {
+    return html`
+      <a href=${localizeHref("/about", this.locale.locale)}>About</a>
+    `;
+  }
+}
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 함수를 사용하면 `navigate("/about")`로 `/fr/about`에 이동합니다:
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "lit-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+내비게이션 함수를 `localize`로 감싸세요. `navigate("/about")`는 `/fr/about`로 이동합니다.
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "lit-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- 다른 로케일로 이동하려면 `locale`을 전달하세요. `localize(navigate, { locale: "es" })("/about")`는 `/es/about`로 이동합니다.
+
+  </Tab>
+
 </Tabs>
 
 </Step>

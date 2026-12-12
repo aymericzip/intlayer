@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vanilla JS i18n：完整翻译指南"
 description: "在不使用框架的 Vite 应用中配置 Intlayer：翻译 DOM、切换语言，并在 .content 文件中保持类型化内容。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "使用 `localize` 实现本地化链接和导航"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -706,6 +709,67 @@ bun run build # 或 bun run dev
 
  </Tab>
 </Tabs>
+</Step>
+<Step number={15} title="国际化链接" isOptional={true}>
+
+`<a href="/about">` 会把法语读者带到英文页面。下面的函数使用 `localizeHref` 本地化容器中的链接，并在语言变化时更新它们：
+
+```typescript fileName="src/localized-links.ts"
+import { type LocalesValues, localizeHref } from "intlayer";
+import { useLocale } from "vanilla-intlayer";
+
+export const localizeLinks = (container: ParentNode): (() => void) => {
+  const { locale, subscribe } = useLocale();
+
+  const update = (currentLocale: LocalesValues) => {
+    for (const link of container.querySelectorAll<HTMLAnchorElement>(
+      "a[href]"
+    )) {
+      link.dataset.href ??= link.getAttribute("href") ?? "";
+      link.setAttribute("href", localizeHref(link.dataset.href, currentLocale));
+    }
+  };
+
+  update(locale);
+
+  return subscribe(update);
+};
+```
+
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在代码中，以同样的方式本地化目标地址。使用下面的函数，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "vanilla-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包装你的导航函数：`navigate("/about")` 会跳转到 `/fr/about`。
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "vanilla-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- 传入 `locale` 即可跳转到其他语言：`localize(navigate, { locale: "es" })("/about")` 会跳转到 `/es/about`。
+
+  </Tab>
+
+</Tabs>
+
 </Step>
 
 </Steps>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: remix-intlayer Paketi Dokümantasyonu
 description: Remix 3 uygulamaları için uluslararasılaştırma (i18n) sağlayan remix-intlayer paketi dışa aktarım dokümantasyonu.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`remix-intlayer/navigation` ve `remix-intlayer/jsx-runtime` subpath'leri eklendi"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer dışa aktarımları başlangıç dokümantasyonu"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | Ham Markdown içeriğini bir AST'ye ayrıştırır.                       |
 | `useMarkdown`         | `Hook`     | Markdown sağlayıcı bağlamını alma hook'u.                           |
 | `useMarkdownRenderer` | `Hook`     | Önceden yapılandırılmış bir Markdown oluşturucu işlevi alma hook'u. |
+
+### Yerelleştirilmiş navigasyon
+
+Linkleri ve redirect'leri isteğin diline göre yerelleştirir: `/about` `/fr/about` adresine gider. Bkz. [Uluslararasılaştırılmış Bağlantılar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_remix_3.md).
+
+| Dışa Aktarım (`remix-intlayer/navigation`) | Açıklama                                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `localize`                                 | `redirect` (`remix/response/redirect`) gibi bir fonksiyonu, hedefleri isteğin dilini izleyecek şekilde sarar. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+`<a>` öğelerinizin `href` değerini render sırasında yerelleştirmek için `tsconfig.json` içinde `"jsxImportSource": "remix-intlayer"` (`remix-intlayer/jsx-runtime`) ayarlayın.
 
 ### Tipler
 

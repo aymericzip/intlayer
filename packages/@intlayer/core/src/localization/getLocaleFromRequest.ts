@@ -45,16 +45,19 @@ export type LocaleRequest = {
 };
 
 /**
- * Locale explicitly carried by the URL, or `undefined` when it carries none.
+ * Locale explicitly carried by the URL, or `undefined` when it carries none
+ * (`no-prefix` mode, or a URL without the locale its mode expects).
  *
  * Unlike {@link getLocaleFromPath}, a missing `?locale=` in `search-params`
  * mode is not read as the default locale: the request may still be served
  * without the proxy that appends the param, so the stored locale and
  * `Accept-Language` must get a chance to resolve it.
  */
-const getExplicitUrlLocale = (
+export const getExplicitUrlLocale = (
   url: string | URL
 ): DeclaredLocales | undefined => {
+  if (!TREE_SHAKE_NO_PREFIX && routing?.mode === 'no-prefix') return undefined;
+
   if (!TREE_SHAKE_SEARCH_PARAMS && routing?.mode === 'search-params') {
     const localeParam = new URL(
       url.toString(),
@@ -88,11 +91,9 @@ export const getLocaleFromRequest = async ({
   url,
   headers,
 }: LocaleRequest): Promise<DeclaredLocales> => {
-  if (TREE_SHAKE_NO_PREFIX || routing?.mode !== 'no-prefix') {
-    const urlLocale = getExplicitUrlLocale(url);
+  const urlLocale = getExplicitUrlLocale(url);
 
-    if (urlLocale) return urlLocale;
-  }
+  if (urlLocale) return urlLocale;
 
   return getLocale({
     getHeader: (name) => headers.get(name),

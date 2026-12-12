@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Documentazione del pacchetto remix-intlayer
 description: Integrazione di Remix 3 per Intlayer, fornendo middleware, contesto, hook e formattatori per il routing basato sulla locale e la gestione dei contenuti.
@@ -16,6 +16,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Aggiunti i subpath `remix-intlayer/navigation` e `remix-intlayer/jsx-runtime`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Documentazione unificata per tutte le esportazioni"
@@ -151,6 +154,20 @@ import {
 | `parseMarkdown`       | `Function` | Analizza il contenuto markdown non elaborato in un AST.              |
 | `useMarkdown`         | `Hook`     | Hook per accedere al contesto del provider markdown.                 |
 | `useMarkdownRenderer` | `Hook`     | Hook per ottenere una funzione di rendering Markdown preconfigurata. |
+
+### Navigazione localizzata
+
+Localizza link e redirect per la lingua della richiesta: `/about` porta a `/fr/about`. Vedi [Link Internazionalizzati](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_remix_3.md).
+
+| Esportazione (`remix-intlayer/navigation`) | Descrizione                                                                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                 | Avvolge una funzione, come `redirect` (`remix/response/redirect`), perché le sue destinazioni seguano la lingua della richiesta. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+Imposta `"jsxImportSource": "remix-intlayer"` in `tsconfig.json` (`remix-intlayer/jsx-runtime`) per localizzare l'`href` dei tuoi elementi `<a>` al rendering.
 
 ### Tipi
 

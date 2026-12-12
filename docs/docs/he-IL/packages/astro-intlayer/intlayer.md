@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד אינטגרציית intlayer | astro-intlayer
 description: גלה כיצד להגדיר ולהשתמש באינטגרציית Astro של intlayer ב-astro.config.mjs.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "נוספה האפשרות `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "עדכון תיעוד אינטגרציה עם פרטי middleware והוקים"
@@ -49,6 +52,12 @@ export default defineConfig({
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## אפשרויות
+
+| אפשרות       | טיפוס                          | ברירת מחדל | תיאור                                                                                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false`    | מבצע לוקליזציה לאלמנטי `<a>` של קבצי ה-`.astro` שלך ול-`navigate` (`astro:transitions/client`): בדף בצרפתית, `<a href="/about">` מוביל אל `/fr/about`. קישור לשפה אחרת מציין אותה עם `hreflang`. העבר aliases של ניווט מ-`vite-intlayer/navigation` במקום `true` כדי לבחור את הנתבים שיעברו לוקליזציה. |
 
 ## תיאור
 

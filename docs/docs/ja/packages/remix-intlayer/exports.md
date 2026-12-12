@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: remix-intlayer パッケージのドキュメント
 description: Remix 3 アプリケーションに国際化（i18n）を提供する remix-intlayer パッケージのエクスポートドキュメント。
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`remix-intlayer/navigation` と `remix-intlayer/jsx-runtime` サブパスを追加"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer エクスポートの初期ドキュメント"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | 生の Markdown コンテンツを AST に解析します。            |
 | `useMarkdown`         | `Hook`     | Markdown プロバイダーコンテキストを取得するフック。      |
 | `useMarkdownRenderer` | `Hook`     | 事前設定された Markdown レンダラー関数を取得するフック。 |
+
+### ローカライズされたナビゲーション
+
+リクエストのロケールに合わせてリンクとリダイレクトをローカライズします。`/about` は `/fr/about` に移動します。[国際化されたリンク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_remix_3.md) を参照してください。
+
+| エクスポート (`remix-intlayer/navigation`) | 説明                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `localize`                                 | `redirect`（`remix/response/redirect`）などの関数をラップし、遷移先をリクエストのロケールに従わせます。 |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+`tsconfig.json` に `"jsxImportSource": "remix-intlayer"`（`remix-intlayer/jsx-runtime`）を設定すると、`<a>` 要素の `href` がレンダリング時にローカライズされます。
 
 ### タイプ
 

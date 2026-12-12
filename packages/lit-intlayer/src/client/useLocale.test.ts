@@ -17,7 +17,7 @@ vi.mock('@intlayer/config/built', () => {
   return { ...config, default: config };
 });
 
-import { getIntlayerClient } from './installIntlayer';
+import { getIntlayerClient, installIntlayer } from './installIntlayer';
 import { LocaleController } from './useLocale';
 import { getLocaleInStorage } from './useLocaleStorage';
 
@@ -46,5 +46,22 @@ describe('LocaleController', () => {
     unsubscribe();
 
     expect(storedLocales).toEqual(['fr']);
+  });
+
+  it('takes the locale installed after the element constructs', () => {
+    getIntlayerClient().setLocale('en');
+    const requestUpdate = vi.fn();
+    const localeController = new LocaleController({
+      ...createHost(),
+      requestUpdate,
+    });
+    localeController.hostConnected();
+
+    // `installIntlayer` in `connectedCallback`, with the page locale
+    installIntlayer({ locale: 'fr' });
+    localeController.hostDisconnected();
+
+    expect(localeController.locale).toBe('fr');
+    expect(requestUpdate).toHaveBeenCalled();
   });
 });

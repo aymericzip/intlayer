@@ -240,6 +240,22 @@ export const svelteKitNavigation = (
   createAlias('$app/navigation', 'svelte', { goto: 'function' }, options),
 ];
 
+/**
+ * Astro: `navigate` from `astro:transitions/client`, the router of
+ * `<ClientRouter />`. The `<a>` elements of `.astro` files are localized by
+ * the `astro-intlayer` integration itself.
+ */
+export const astroNavigation = (
+  options?: NavigationPresetOptions
+): NavigationAlias[] => [
+  createAlias(
+    'astro:transitions/client',
+    'astro',
+    { navigate: 'function' },
+    options
+  ),
+];
+
 /** `preact-iso`: `useLocation`, whose `route()` navigates. */
 export const preactIsoNavigation = (
   options?: NavigationPresetOptions

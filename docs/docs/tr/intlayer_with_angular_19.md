@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 19 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Angular CLI kullanan Angular 19'da Intlayer kurulumu: bileşenlerin yanında tipli içerik, çalışma anında locale değişimi ve yerelleştirilmiş yönlendirme."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Yerelleştirilmiş route'lar ve linkler eklendi: `localeMap`, `localizeHref` ve `localize`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builder sürümü Angular ana sürümüne sabitlendi"
@@ -450,6 +453,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="Route'larınızı ve linklerinizi yerelleştirin" isOptional={true}>
+
+Varsayılan routing modunda (`prefix-no-default`) her dile kendi URL'lerini (`/about`, `/fr/about`) vermek için route'larınızı `localeMap` ile her dil için tanımlayın. Guard, route'un dilini ayarlar:
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+Dil değiştirici ardından mevcut sayfanın yerelleştirilmiş URL'sine gider:
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` Fransız okuyucuları İngilizce sayfaya götürür. Linklerinizi bu pipe ile mevcut dile göre yerelleştirin:
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+`LocalizeHrefPipe`'ı bileşeninizin `imports` listesine ekleyin, ardından:
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki fonksiyonla `navigate("/about")` `/fr/about` adresine gider:
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Router`'ı `localize` ile sarın: `router.navigateByUrl("/about")` ve `router.navigate(["/about"])` `/fr/about` adresine gider.
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- Başka bir dile gitmek için `locale` verin: `localize(inject(Router), { locale: "es" })`.
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 

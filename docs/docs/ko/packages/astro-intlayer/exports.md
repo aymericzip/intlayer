@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: astro-intlayer 패키지 문서
 description: 로케일 기반 라우팅, 미들웨어, 훅, 클라이언트 스토어 및 사전 관리를 위한 설정을 제공하는 Intlayer의 Astro 통합.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`astro-intlayer/navigation` 서브패스 추가"
   - version: 9.5.5
     date: 2026-09-19
     changes: "useIntlayer, useDictionary, useLocale 훅, 미들웨어 및 포맷터 문서 추가"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | 원시 마크다운 콘텐츠를 AST로 구문 분석합니다.         |
 | `useMarkdown`         | `Hook`     | 마크다운 프로바이더 컨텍스트를 가져오는 훅입니다.     |
 | `useMarkdownRenderer` | `Hook`     | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다. |
+
+### 현지화된 내비게이션
+
+island와 클라이언트 스크립트의 내비게이션을 현지화합니다. `navigate("/about")`는 `/fr/about`로 이동합니다. [국제화된 링크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_astro.md)를 참고하세요.
+
+| 내보내기 (`astro-intlayer/navigation`) | 설명                                                                                                            |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `localize`                             | `navigate`(`astro:transitions/client`) 같은 내비게이션 함수나 객체를 감싸 목적지가 현재 로케일을 따르게 합니다. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+코드를 바꾸지 않고 `.astro` 파일의 `<a>` 요소와 `navigate`를 현지화하려면 `intlayer()`에 `navigation: true`를 전달하세요. [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/astro-intlayer/intlayer.md)를 참고하세요.
 
 ### 타입
 

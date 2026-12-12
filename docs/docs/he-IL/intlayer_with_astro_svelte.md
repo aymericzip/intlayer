@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Svelte i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro עם islands של Svelte: רכיבים מתורגמים, נתיבים מותאמי שפה ו-hreflang, עם תוכן בעל טיפוסיות לכל רכיב."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "הוספת קישורים מותאמים לשפה: `localizeHref`, `localize` והאפשרות `navigation`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "עדכון הדוגמאות לתחביר Svelte 5 ותיקון קטעי קוד שבורים"
@@ -443,6 +446,82 @@ const { title } = useIntlayer("app");
 ```
 
 > ה-prop `locale` מועבר מדף ה-Astro (לאחר שזוהה בשרת) ומשמש לאתחול `setupIntlayer`, מה שהופך אותו ל-locale ההתחלתי עבור כל ה-stores ברכיב.
+
+### קישורים בינלאומיים (Internationalized Links)
+
+בתוך island, `<a href="/about">` מוביל קוראים צרפתים לדף באנגלית. בצעו לוקליזציה לקישורים שלכם לשפת ה-island עם `localizeHref`:
+
+```svelte fileName="src/components/svelte/LocalizedLink.svelte"
+<script lang="ts">
+  import { localizeHref } from "intlayer";
+  import type { HTMLAnchorAttributes } from "svelte/elements";
+  import { useLocale } from "svelte-intlayer";
+
+  let {
+    href,
+    children,
+    ...attributes
+  }: HTMLAnchorAttributes & { href: string } = $props();
+  const { locale } = useLocale();
+</script>
+
+<a {...attributes} href={localizeHref(href, $locale)}>{@render children?.()}</a>
+```
+
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+בתוך island, בצעו לוקליזציה ליעד של `navigate` (`astro:transitions/client`) באותה דרך. עם הפונקציה הבאה, `localizedNavigate("/about")` מוביל אל `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטפו את `navigate` (`astro:transitions/client`) ב-`localize`, בתוך island או `<script>`: `localizedNavigate("/about")` מוביל אל `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- העבר `locale` כדי לנווט לשפה אחרת: `localize(navigate, { locale: "es" })("/about")` מוביל אל `/es/about`.
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה ל-`navigate` (`astro:transitions/client`) ב-islands שלכם ולאלמנטי `<a>` של קבצי ה-`.astro` שלכם בזמן ה-build, רק בקוד שלכם: ה-imports לא משתנים ו-`navigate("/about")` מוביל אל `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import svelte from "@astrojs/svelte";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), svelte()],
+});
+```
+
+אלמנטי `<a>` של ה-islands שלכם ממשיכים להשתמש ב-`LocalizedLink`. בקובץ `.astro`, קישור לשפה אחרת מציין אותה עם `hreflang`: `<a href="/about" hreflang="es">` מוביל אל `/es/about`.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="הוספת בורר שפות (Locale Switcher)">

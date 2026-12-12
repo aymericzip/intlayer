@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד חבילת remix-intlayer
 description: אינטגרציית Remix 3 עבור Intlayer, המספקת תוכנת תיווך (middleware), קונטקסט, הוקים ומעצבי פורמט לניתוב מבוסס שפה וניהול תוכן.
@@ -16,6 +16,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "נוספו ה-subpaths `remix-intlayer/navigation` ו-`remix-intlayer/jsx-runtime`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "תיעוד מאוחד לכל הייצואים"
@@ -151,6 +154,20 @@ import {
 | `parseMarkdown`       | `Function` | מפענח תוכן Markdown גולמי ל-AST.                |
 | `useMarkdown`         | `Hook`     | הוק לקבלת קונטקסט ספק ה-Markdown.               |
 | `useMarkdownRenderer` | `Hook`     | הוק לקבלת פונקציית רינדור Markdown מוגדרת מראש. |
+
+### ניווט עם לוקליזציה
+
+מבצע לוקליזציה לקישורים ולהפניות לפי השפה של הבקשה: `/about` מוביל אל `/fr/about`. ראו [קישורים בינלאומיים (Internationalized Links)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_remix_3.md).
+
+| ייצוא (`remix-intlayer/navigation`) | תיאור                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `localize`                          | עוטף פונקציה, כמו `redirect` (`remix/response/redirect`), כדי שהיעדים שלה יעקבו אחר השפה של הבקשה. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+הגדירו `"jsxImportSource": "remix-intlayer"` ב-`tsconfig.json` (`remix-intlayer/jsx-runtime`) כדי לבצע לוקליזציה ל-`href` של אלמנטי `<a>` בזמן הרינדור.
 
 ### טיפוסים (Types)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 10
 title: "Astro i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Astro'da Intlayer kurulumu: yerelleştirilmiş rotalar, çevrilmiş .astro sayfaları ve adalar, hreflang etiketleri ve çok dilli sitemap."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Yerelleştirilmiş linkler eklendi: `localizeHref`, `localize` ve `navigation` seçeneği"
   - version: 9.5.5
     date: 2026-09-19
     changes: "astro-intlayer'a useIntlayer / useLocale hook'ları ve Astro.locals ara yazılımı eklendi"
@@ -381,6 +384,79 @@ const { title } = getIntlayer('app');
 
 Astro entegrasyonu, geliştirme sırasında dile duyarlı yönlendirme ve ortam tanımlamalarına yardımcı olan bir Vite ara yazılımı ekler. Ayrıca diller arasında bağlantı kurmak için kendi mantığınızı veya `intlayer` araçlarını (örneğin `getLocalizedUrl`) kullanabilirsiniz.
 
+### Uluslararasılaştırılmış Bağlantılar
+
+`<a href="/about">` Fransız okuyucuları İngilizce sayfaya götürür. Linklerinizi `localizeHref` ile mevcut dile göre yerelleştirin:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Bir `<script>` içinde hedefi aynı şekilde yerelleştirin. Aşağıdaki fonksiyonla `localizedNavigate("/about")` `/fr/about` adresine gider:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bir `<script>` içinde `navigate` (`astro:transitions/client`) fonksiyonunu `localize` ile sarın: `localizedNavigate("/about")` `/fr/about` adresine gider.
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Başka bir dile gitmek için `locale` geçin: `localize(navigate, { locale: "es" })("/about")` `/es/about` adresine gider.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, build sırasında yalnızca sizin kodunuzda `.astro` dosyalarınızın `<a>` öğelerini ve `navigate` (`astro:transitions/client`) fonksiyonunu yerelleştirir: `LocalizedLink` olmadan `<a href="/about">` `/fr/about` adresine gider.
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+Plugin ile linkler mevcut dili izler. Başka bir dile giden link, örneğin bir dil değiştiricide, o dili `hreflang` ile belirtir: `<a href="/about" hreflang="es">` `/es/about` adresine gider.
+
+  </Tab>
+</Tabs>
+
 </Step>
 <Step number={8} title="Dil Seçici Ekleme">
 
@@ -402,6 +478,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >

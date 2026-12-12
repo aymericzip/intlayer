@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: intlayer 統合ドキュメント | astro-intlayer
 description: astro.config.mjs で intlayer Astro 統合を設定および使用する方法を説明します。
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`navigation` オプションを追加"
   - version: 9.5.5
     date: 2026-09-19
     changes: "ミドルウェアとフックの詳細を含む統合ドキュメントを更新"
@@ -49,6 +52,12 @@ Astro CLI のコードモッド（`astro add astro-intlayer`）でもサポー�
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## オプション
+
+| オプション   | 型                             | デフォルト | 説明                                                                                                                                                                                                                                                                                                                                                    |
+| ------------ | ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false`    | `.astro` ファイルの `<a>` 要素と `navigate`（`astro:transitions/client`）をローカライズします。フランス語のページでは、`<a href="/about">` は `/fr/about` に移動します。別の言語へのリンクは `hreflang` でその言語を指定します。ローカライズするルーターを選ぶには、`true` の代わりに `vite-intlayer/navigation` のナビゲーションエイリアスを渡します。 |
 
 ## 説明
 

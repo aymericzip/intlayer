@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Svelte 아일랜드를 사용하는 Astro에 Intlayer 설정: 번역된 컴포넌트, 현지화된 라우트와 hreflang, 컴포넌트별 타입 콘텐츠."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 링크 추가: `localizeHref`, `localize`, `navigation` 옵션"
   - version: 9.11.0
     date: 2026-12-08
     changes: "예제를 Svelte 5 문법으로 업데이트하고 깨진 스니펫 수정"
@@ -440,6 +443,82 @@ Svelte 애플리케이션을 감싸는 아일랜드 컴포넌트를 생성합니
 ```
 
 > `locale` 프롭은 Astro 페이지(서버 감지)에서 전달되어 `setupIntlayer`를 초기화하는 데 사용되며, 이로 인해 컴포넌트 전반의 모든 스토어에 대한 초기 로케일이 결정됩니다.
+
+### 국제화된 링크
+
+아일랜드 안의 `<a href="/about">`는 프랑스어 독자를 영어 페이지로 보냅니다. `localizeHref`로 링크를 아일랜드의 로케일에 맞게 현지화하세요.
+
+```svelte fileName="src/components/svelte/LocalizedLink.svelte"
+<script lang="ts">
+  import { localizeHref } from "intlayer";
+  import type { HTMLAnchorAttributes } from "svelte/elements";
+  import { useLocale } from "svelte-intlayer";
+
+  let {
+    href,
+    children,
+    ...attributes
+  }: HTMLAnchorAttributes & { href: string } = $props();
+  const { locale } = useLocale();
+</script>
+
+<a {...attributes} href={localizeHref(href, $locale)}>{@render children?.()}</a>
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+아일랜드 안에서도 같은 방식으로 `navigate`(`astro:transitions/client`)의 목적지를 현지화합니다. 아래 함수에서 `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+아일랜드나 `<script>` 안에서 `navigate`(`astro:transitions/client`)를 `localize`로 감싸세요. `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- 다른 로케일로 이동하려면 `locale`을 전달하세요. `localize(navigate, { locale: "es" })("/about")`는 `/es/about`로 이동합니다.
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+`navigation` 옵션은 빌드 시 여러분의 코드에서만 아일랜드의 `navigate`(`astro:transitions/client`)와 `.astro` 파일의 `<a>` 요소를 현지화합니다. import는 그대로이고 `navigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="astro.config.ts"
+import svelte from "@astrojs/svelte";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), svelte()],
+});
+```
+
+아일랜드의 `<a>` 요소는 계속 `LocalizedLink`를 사용합니다. `.astro` 파일에서 다른 언어로 연결하는 링크는 `hreflang`으로 그 언어를 지정합니다. `<a href="/about" hreflang="es">`는 `/es/about`로 이동합니다.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="언어 전환기 추가">

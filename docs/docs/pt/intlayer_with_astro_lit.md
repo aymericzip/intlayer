@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Lit i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Astro com ilhas Lit: web components traduzidos, rotas localizadas e hreflang, com conteúdo tipado por componente."
@@ -20,6 +20,9 @@ slugs:
   - lit
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Adicionar links localizados: `localizeHref`, `localize` e a opção `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Uso dos hooks useIntlayer / useLocale do astro-intlayer na página Astro"
@@ -479,6 +482,77 @@ customElements.define("lit-demo", LitDemo);
 > O atributo `locale` é passado da página Astro (detecção no servidor) e usado para inicializar o `installIntlayer` no `connectedCallback`, definindo o idioma inicial para todos os hooks `ReactiveController` dentro do elemento.
 
 > `useIntlayer` é registrado como um `ReactiveController`. Ele solicita automaticamente uma nova renderização do elemento quando o idioma muda, portanto, nenhuma lógica de inscrição adicional é necessária.
+
+### Links Internacionalizados
+
+No seu elemento, `<a href="/about">` leva os leitores franceses à página em inglês. Em `render()`, localize seus links com `localizeHref` e a localidade do controller `useLocale`:
+
+```typescript fileName="src/components/lit/LitDemo.ts"
+import { localizeHref } from "intlayer";
+
+// ...
+
+override render() {
+  const { locale } = this._localeCtrl;
+
+  return html`<a href=${localizeHref("/about", locale)}>About</a>`;
+}
+```
+
+Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Em uma island, localize o destino de `navigate` (`astro:transitions/client`) da mesma forma. Com a função abaixo, `localizedNavigate("/about")` leva a `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envolva `navigate` (`astro:transitions/client`) com `localize`, em uma island ou em um `<script>`: `localizedNavigate("/about")` leva a `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Passe `locale` para navegar para outro idioma: `localize(navigate, { locale: "es" })("/about")` leva a `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `navigate` (`astro:transitions/client`) nas suas islands e os elementos `<a>` dos seus arquivos `.astro` no build, apenas no seu código: os imports não mudam e `navigate("/about")` leva a `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import lit from "@astrojs/lit";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), lit()],
+});
+```
+
+Os links dos seus elementos mantêm `localizeHref`. Em um arquivo `.astro`, um link para outro idioma o indica com `hreflang`: `<a href="/about" hreflang="es">` leva a `/es/about`.
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="Adicionar um Seletor de Idioma">

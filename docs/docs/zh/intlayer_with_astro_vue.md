@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-09
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Vue i18n - 翻译你的应用的完整指南"
 description: "在使用 Vue 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "新增本地化链接：`localizeHref`、`localize` 和 `navigation` 选项"
   - version: 9.5.5
     date: 2026-09-19
     changes: "在 Astro 页面中使用 astro-intlayer 的 useIntlayer / useLocale Hook"
@@ -442,6 +445,79 @@ const { title } = useIntlayer("app");
 ```
 
 > `locale` 属性从 Astro 页面（服务端检测）传递并用于初始化 `installIntlayer`，这决定了树中所有组合式函数的初始语言。
+
+### 国际化链接
+
+岛组件中的 `<a href="/about">` 会把法语读者带到英文页面。使用 `localizeHref` 将链接本地化为岛组件的语言：
+
+```vue fileName="src/components/vue/LocalizedLink.vue"
+<script setup lang="ts">
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+const props = defineProps<{ href: string }>();
+const { locale } = useLocale();
+</script>
+
+<template>
+  <a :href="localizeHref(props.href, locale)"><slot /></a>
+</template>
+```
+
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在岛组件中，以同样的方式本地化 `navigate`（`astro:transitions/client`）的目标地址。使用下面的函数，`localizedNavigate("/about")` 会跳转到 `/fr/about`：
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+在岛组件或 `<script>` 中，用 `localize` 包装 `navigate`（`astro:transitions/client`）：`localizedNavigate("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- 传入 `locale` 即可跳转到其他语言：`localize(navigate, { locale: "es" })("/about")` 会跳转到 `/es/about`。
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化岛组件里的 `navigate`（`astro:transitions/client`）和 `.astro` 文件的 `<a>` 元素：导入保持不变，`navigate("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="astro.config.ts"
+import vue from "@astrojs/vue";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), vue()],
+});
+```
+
+岛组件中的 `<a>` 元素继续使用 `LocalizedLink`。在 `.astro` 文件中，指向其他语言的链接用 `hreflang` 指明该语言：`<a href="/about" hreflang="es">` 会跳转到 `/es/about`。
+
+  </Tab>
+</Tabs>
 
 </Step>
 <Step number={8} title="添加语言切换器">

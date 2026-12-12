@@ -2420,6 +2420,7 @@
         "@intlayer/core": "workspace:*",
         "@intlayer/engine": "workspace:*",
         "@intlayer/types": "workspace:*",
+        "magic-string": "1.4.5",
         "vanilla-intlayer": "workspace:*",
         "vite-intlayer": "workspace:*",
       },

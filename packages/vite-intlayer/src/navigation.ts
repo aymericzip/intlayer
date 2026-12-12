@@ -10,6 +10,7 @@
  * ```
  */
 export {
+  astroNavigation,
   type NavigationAlias,
   type NavigationLocalizeOptions,
   type NavigationPresetOptions,

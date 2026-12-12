@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד חבילת astro-intlayer
 description: אינטגרציית Astro עבור Intlayer, המספקת הגדרות לניתוב מבוסס שפה, תוכנת תיווך (middleware), הוקים, חנות לקוח וניהול מילונים.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "נוסף ה-subpath `astro-intlayer/navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "הוספת תיעוד עבור useIntlayer, useDictionary, useLocale הוקים, middleware ומעצבי פורמטים (formatters)"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | מפענח תוכן Markdown גולמי ל-AST.                |
 | `useMarkdown`         | `Hook`     | הוק לקבלת קונטקסט ספק ה-Markdown.               |
 | `useMarkdownRenderer` | `Hook`     | הוק לקבלת פונקציית רינדור Markdown מוגדרת מראש. |
+
+### ניווט עם לוקליזציה
+
+מבצע לוקליזציה לניווט ב-islands ובסקריפטים בצד הלקוח: `navigate("/about")` מוביל אל `/fr/about`. ראו [קישורים בינלאומיים (Internationalized Links)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_astro.md).
+
+| ייצוא (`astro-intlayer/navigation`) | תיאור                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `localize`                          | עוטף פונקציה או אובייקט ניווט, כמו `navigate` (`astro:transitions/client`), כדי שהיעדים שלו יעקבו אחר השפה הנוכחית. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+כדי לבצע לוקליזציה לאלמנטי `<a>` בקבצי `.astro` ול-`navigate` בלי לשנות את הקוד, העבירו `navigation: true` ל-`intlayer()`. ראו [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/astro-intlayer/intlayer.md).
 
 ### טיפוסים (Types)
 

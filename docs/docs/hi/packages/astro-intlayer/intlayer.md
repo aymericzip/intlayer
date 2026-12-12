@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: intlayer एकीकरण प्रलेखन | astro-intlayer
 description: astro.config.mjs में intlayer Astro एकीकरण को कॉन्फ़िगर और उपयोग करने का तरीका देखें।
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`navigation` option जोड़ा गया"
   - version: 9.5.5
     date: 2026-09-19
     changes: "मिडलवेयर और हुक्स विवरण के साथ एकीकरण प्रलेखन अपडेट करें"
@@ -49,6 +52,12 @@ Astro CLI का कोडमोड (`astro add astro-intlayer`) भी एक �
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## विकल्प
+
+| विकल्प        | प्रकार                          | डिफ़ॉल्ट  | विवरण                                                                                                                                                                                                                                                                                                                          |
+| ------------ | ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false` | आपकी `.astro` फ़ाइलों के `<a>` elements और `navigate` (`astro:transitions/client`) को localize करता है: फ़्रेंच पेज पर `<a href="/about">` `/fr/about` पर ले जाता है। किसी दूसरी भाषा का लिंक उस भाषा को `hreflang` से बताता है। localize किए जाने वाले routers चुनने के लिए `true` की जगह `vite-intlayer/navigation` के navigation aliases पास करें। |
 
 ## विवरण
 

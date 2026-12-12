@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: astro-intlayer 软件包文档
 description: Intlayer 的 Astro 集成，提供基于语言环境的路由、中间件、Hook (hooks)、客户端存储以及字典管理配置。
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "新增 `astro-intlayer/navigation` 子路径"
   - version: 9.5.5
     date: 2026-09-19
     changes: "添加 useIntlayer、useDictionary、useLocale Hook、中间件和格式化工具文档"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | 将原始 Markdown 内容解析为 AST。         |
 | `useMarkdown`         | `Hook`     | 获取 Markdown 提供者上下文的Hook。       |
 | `useMarkdownRenderer` | `Hook`     | 获取预配置的 Markdown 渲染器函数的Hook。 |
+
+### 本地化导航
+
+本地化 island 和客户端脚本中的导航：`navigate("/about")` 会跳转到 `/fr/about`。参见 [国际化链接](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_astro.md)。
+
+| 导出 (`astro-intlayer/navigation`) | 说明                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `localize`                         | 包装导航函数或对象（例如 `navigate`，来自 `astro:transitions/client`），使其目标地址跟随当前语言。 |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+如需在不修改代码的情况下本地化 `.astro` 文件中的 `<a>` 元素和 `navigate`，请向 `intlayer()` 传入 `navigation: true`。参见 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/astro-intlayer/intlayer.md)。
 
 ### 类型
 
