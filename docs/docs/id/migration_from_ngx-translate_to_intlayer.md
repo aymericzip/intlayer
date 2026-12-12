@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "Migrasi dari ngx-translate ke Intlayer"
 description: "Migrasikan aplikasi Angular dari ngx-translate ke Intlayer langkah demi langkah. Pipe translate, directive translate, dan TranslateService tetap berfungsi dengan compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Mengganti custom builder esbuild dengan builder angular-intlayer"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ Perintah ini mendeteksi `@ngx-translate/core` dan menghubungkan Intlayer di bela
 - menginstal Intlayer, adapter `@intlayer/ngx-translate`, dan plugin `syncJSON`
 - memindahkan `@ngx-translate/core` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
 - membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- mengarahkan target `build`, `serve`, dan `test` di `angular.json` ke builder Intlayer, dengan plugin ngx-translate
 - tidak mengubah route, provider, dan layout Anda
 
 Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
@@ -104,7 +108,7 @@ Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
-Jika Anda menjalankan `init`, langkah 2 dan 3 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 4.
+Jika Anda menjalankan `init`, langkah 2 sampai 4 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 5.
 
 </Step>
 <Step number={2} title="Instal paket Intlayer">
@@ -113,22 +117,18 @@ Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > Biarkan `@ngx-translate/core` tetap terinstal: package ini menyediakan tipe TypeScript. `@ngx-translate/http-loader` dapat dihapus.
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/assets/i18n/en.json`) dengan key bersarang, gunakan `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
 
 </Step>
-<Step number={4} title="Tambahkan plugin esbuild">
+<Step number={4} title="Siapkan plugin ngx-translate">
 
-Angular CLI menerima plugin esbuild melalui `@angular-builders/custom-esbuild`. Buat file plugin:
+Plugin ini menjalankan build Intlayer dan meresolve `@ngx-translate/core` ke `@intlayer/ngx-translate`, tanpa perubahan pada file sumber.
+
+<Tabs>
+
+<Tab label="Builder Intlayer" value="intlayer-builders">
+
+Di `angular.json`, arahkan target `build`, `serve`, dan `test` ke builder Intlayer, lalu muat plugin ngx-translate melalui opsi `plugins`:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="Custom builder esbuild" value="custom-esbuild">
+
+Sudah menggunakan custom builder esbuild (`@angular-builders/custom-esbuild`, Nx)? Pertahankan builder tersebut dan tambahkan plugin ini ke plugin esbuild-nya:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-Lalu rujuk file tersebut di `angular.json`:
+Lalu cantumkan file tersebut di target `build` pada `angular.json`:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-Plugin ini menjalankan build Intlayer dan meresolve `@ngx-translate/core` ke `@intlayer/ngx-translate`, tanpa perubahan pada file sumber.
+Builder `angular-intlayer:unit-test` membaca plugin dari target `build`, dan `ng test --watch=false` berhenti setelah pengujian selesai.
 
-> Build dengan Vite (Analog)? Gunakan `ngxTranslateVitePlugin()` dari `@intlayer/ngx-translate/plugin` sebagai gantinya.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+Tambahkan plugin Vite di samping `analog()` dalam `vite.config.ts`:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+Plugin ini menerima opsi yang sama dengan plugin `intlayer()` dari `vite-intlayer`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="Hapus loader HTTP">

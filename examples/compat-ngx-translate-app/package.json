@@ -24,7 +24,6 @@
     "tslib": "2.8.1"
   },
   "devDependencies": {
-    "@angular-builders/custom-esbuild": "22.0.1",
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.0",

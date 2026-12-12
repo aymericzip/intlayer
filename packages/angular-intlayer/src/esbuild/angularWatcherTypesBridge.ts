@@ -24,11 +24,41 @@ export type AngularWatcher = AsyncIterableIterator<ChangedFilesLike> & {
   close: () => Promise<void>;
 };
 
-/** Exports of `@angular/build/src/tools/esbuild/watcher.js` the bridge uses. */
+/** Creates the watcher of a rebuild loop, synchronously or not. */
+type AngularWatcherFactory = (
+  options?: unknown
+) => AngularWatcher | Promise<AngularWatcher>;
+
+/**
+ * Exports of `@angular/build`'s watcher module the bridge uses:
+ * `src/tools/esbuild/watcher.js` up to 22.2, `src/utils/watcher.js` from 22.3.
+ */
 export type AngularWatcherModule = {
   createWatcher: (options?: unknown) => AngularWatcher;
+  /** From 22.3: what the build action calls; creates the watcher internally. */
+  setupWatcher?: (options?: unknown) => Promise<AngularWatcher>;
   ChangedFiles: new () => ChangedFilesLike;
 };
+
+/** Watcher module, relative to the build action, and the export it calls. */
+type AngularWatcherEntryPoint = {
+  modulePath: string;
+  factoryName: 'createWatcher' | 'setupWatcher';
+};
+
+/**
+ * Where each `@angular/build` version keeps the watcher its build action
+ * creates. From 22.3 the build action calls `setupWatcher`, which reaches
+ * `createWatcher` through a module-local reference, so only `setupWatcher`
+ * can be wrapped there.
+ */
+const ANGULAR_WATCHER_ENTRY_POINTS: AngularWatcherEntryPoint[] = [
+  { modulePath: '../../utils/watcher.js', factoryName: 'setupWatcher' },
+  {
+    modulePath: '../../tools/esbuild/watcher.js',
+    factoryName: 'createWatcher',
+  },
+];
 
 /** Module running `ng serve` / `ng build --watch` rebuild loops. */
 const BUILD_ACTION_MODULE_SUFFIX = [
@@ -279,33 +309,52 @@ const createTypesChangeSource = (
   };
 };
 
+/** Watcher module of a loaded build action and the factory it calls. */
+type AngularWatcherTarget = {
+  watcherModule: AngularWatcherModule;
+  factoryName: AngularWatcherEntryPoint['factoryName'];
+};
+
+/**
+ * Loads the watcher module a build action uses, trying each known layout of
+ * `@angular/build`.
+ */
+const findAngularWatcherTarget = (
+  buildActionPath: string
+): AngularWatcherTarget | undefined => {
+  const require = createRequire(import.meta.url);
+
+  for (const { modulePath, factoryName } of ANGULAR_WATCHER_ENTRY_POINTS) {
+    try {
+      const watcherModule = require(
+        join(dirname(buildActionPath), modulePath)
+      ) as AngularWatcherModule;
+
+      if (
+        typeof watcherModule?.[factoryName] === 'function' &&
+        typeof watcherModule.ChangedFiles === 'function'
+      ) {
+        return { watcherModule, factoryName };
+      }
+    } catch {
+      // Not this version's layout: try the next one.
+    }
+  }
+
+  return undefined;
+};
+
 /**
  * `@angular/build` watcher modules of the builders loaded in this process.
  * Located from the module cache rather than resolved, so the wrap hits the
  * copy the running builder uses even when several are installed.
  */
-const getAngularWatcherModules = (): AngularWatcherModule[] => {
-  const require = createRequire(import.meta.url);
-
-  return Object.keys(require.cache)
+const getAngularWatcherTargets = (): AngularWatcherTarget[] =>
+  Object.keys(createRequire(import.meta.url).cache)
     .filter((modulePath) => modulePath.endsWith(BUILD_ACTION_MODULE_SUFFIX))
-    .flatMap((buildActionPath) => {
-      try {
-        return [
-          require(
-            join(dirname(buildActionPath), '../../tools/esbuild/watcher.js')
-          ) as AngularWatcherModule,
-        ];
-      } catch {
-        return [];
-      }
-    })
-    .filter(
-      (watcherModule) =>
-        typeof watcherModule?.createWatcher === 'function' &&
-        typeof watcherModule.ChangedFiles === 'function'
+    .flatMap(
+      (buildActionPath) => findAngularWatcherTarget(buildActionPath) ?? []
     );
-};
 
 /**
  * Reports the declarations Intlayer rewrites under a dot-directory to the
@@ -314,8 +363,9 @@ const getAngularWatcherModules = (): AngularWatcherModule[] => {
  * That watcher ignores `<workspace>/**\/.*\/**`, so a rewritten
  * `.intlayer/types` file is never reported and the TypeScript cache keeps the
  * stale declaration: a key added to a dictionary fails template type-checking
- * until `ng serve` restarts. Wrapping `createWatcher` — read by the builder
- * only once the first build is done, after plugin setup — makes it yield the
+ * until `ng serve` restarts. Wrapping the watcher factory (`createWatcher`,
+ * or `setupWatcher` from Angular 22.3) — read by the builder only once the
+ * first build is done, after plugin setup — makes the watcher yield the
  * changed declarations too, so Angular rebuilds and re-reads them itself.
  *
  * @param directories - Absolute directories holding the generated declarations.
@@ -327,26 +377,34 @@ export const bridgeTypesToAngularWatcher = (
   directories: string[],
   revisionDirectory: string
 ): boolean => {
-  const watcherModules = getAngularWatcherModules();
+  const watcherTargets = getAngularWatcherTargets();
 
-  for (const watcherModule of watcherModules) {
+  for (const { watcherModule, factoryName } of watcherTargets) {
     const wrappableModule = watcherModule as AngularWatcherModule &
       Record<symbol, true>;
 
     if (wrappableModule[WRAPPED_MARKER]) continue;
 
-    const originalCreateWatcher = watcherModule.createWatcher;
+    const originalFactory = watcherModule[factoryName] as AngularWatcherFactory;
     const subscribe = createTypesChangeSource(
       directories,
       normalize(join(revisionDirectory, TYPES_REVISION_FILE_NAME)),
       watcherModule.ChangedFiles
     );
 
-    watcherModule.createWatcher = (options) =>
-      mergeInjectedChanges(originalCreateWatcher(options), subscribe);
+    const bridgedFactory: AngularWatcherFactory = (options) => {
+      const watcher = originalFactory(options);
 
+      return watcher instanceof Promise
+        ? watcher.then((createdWatcher) =>
+            mergeInjectedChanges(createdWatcher, subscribe)
+          )
+        : mergeInjectedChanges(watcher, subscribe);
+    };
+
+    Object.assign(watcherModule, { [factoryName]: bridgedFactory });
     wrappableModule[WRAPPED_MARKER] = true;
   }
 
-  return watcherModules.length > 0;
+  return watcherTargets.length > 0;
 };

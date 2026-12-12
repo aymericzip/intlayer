@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite を使う Angular 22 に Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語ごとのビルド不要なロケール切り替え、SEO。"
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "カスタム esbuild ビルダーを angular-intlayer ビルダーに置き換え"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builderのバージョンをAngularのメジャーバージョンに固定"
@@ -147,6 +150,7 @@ bunx intlayer init --interactive
 - スタックに合った Intlayer パッケージをインストールする
 - 設定ファイル `intlayer.config.ts` を作成する
 - Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `angular.json` の `build`、`serve`、`test` ターゲットを Intlayer ビルダーに切り替える
 - プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
 
 `--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
@@ -157,7 +161,7 @@ bunx intlayer init --interactive
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
-`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 4 に進んでください。
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
 
 </Step>
 <Step number={2} title="Intlayer パッケージのインストール">
@@ -166,22 +170,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   構成管理、翻訳、[コンテンツ宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)、トランスパイル、[CLIコマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)のための国際化ツールを提供するコアパッケージ。
 
 - **angular-intlayer**
-  IntlayerをAngularアプリケーションに統合するパッケージ。Angularの国際化のためのコンテキストプロバイダとフックを提供します。
-
-- **@angular-builders/custom-esbuild**
-  Angular CLIのesbuild構成をカスタマイズするために必要です。
+  IntlayerをAngularアプリケーションに統合するパッケージ。Angularの国際化のためのコンテキストプロバイダとフックに加え、コンテンツをビルドする Angular CLI ビルダーを提供します。
 
 </Step>
 <Step number={3} title="プロジェクトの構成">
 
 ### アーキテクチャ
 
-このアーキテクチャでは、`angular-intlayer` が `provideIntlayer()` を提供し、`src/app/app.config.ts` に登録されることで、すべてのコンポーネントが `useIntlayer` シグナルを通じてコンテンツを読み取れるようになります。Angular CLI はカスタム esbuild ビルダーに切り替えられ、`esbuild.plugins.ts` が Intlayer プラグインをビルドに登録してコンテンツ宣言を監視および再構築します。コンテンツ宣言は `src/app/` 内のコンポーネントと一緒に配置されます。
+このアーキテクチャでは、`angular-intlayer` が `provideIntlayer()` を提供し、`src/app/app.config.ts` に登録されることで、すべてのコンポーネントが `useIntlayer` シグナルを通じてコンテンツを読み取れるようになります。`angular.json` の `build`、`serve`、`test` ターゲットは `angular-intlayer` ビルダーを使用し、Intlayer プラグイン付きで Angular CLI を実行してコンテンツ宣言をビルドおよび監視します。コンテンツ宣言は `src/app/` 内のコンポーネントと一緒に配置されます。
 
 ```bash
 .
@@ -211,8 +208,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Angular構成へのIntlayerの統合">
 
-IntlayerをAngular CLIと統合するには、カスタムビルダーを使用する必要があります。このガイドでは、Vite/esbuild（Angular 21プロジェクトのデフォルト）を使用していることを前提としています。
+<Tabs>
 
-まず、カスタムesbuildビルダーを使用するように`angular.json`を変更します。`build`と`serve`の構成を更新します：
+<Tab label="Intlayer ビルダー" value="intlayer-builders">
+
+`angular.json` で、`build`、`serve`、`test` ターゲットを Intlayer ビルダーに切り替えます：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+これらのビルダーは Intlayer プラグイン付きで Angular 本来のビルダーを実行します。コンテンツ宣言はアプリと一緒にビルドされ、`ng serve` の実行中は再ビルドされ、`ng test` でも利用できます。`angular.json` のその他のオプションと `ng` のフラグはそのまま使えます。
+
+ほかの esbuild プラグインを追加するには、`build` ターゲットの `plugins` オプションにファイルまたはパッケージとして列挙します。それぞれ、プラグイン、プラグインの配列、またはそれらを返す関数を default export します：
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> プロジェクトがまだ `@angular-devkit/build-angular` でビルドしている場合は、Angular と同じメジャーバージョンの `@angular/build` を開発依存としてインストールしてください。
+
+</Tab>
+
+<Tab label="カスタム esbuild ビルダー" value="custom-esbuild">
+
+すでにカスタム esbuild ビルダー（`@angular-builders/custom-esbuild`、Nx）を使っていますか？そのビルダーはそのままにして、esbuild プラグインに Intlayer プラグインを追加します：
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+次に、`angular.json` の `build` ターゲットにこのファイルを指定します：
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ IntlayerをAngular CLIと統合するには、カスタムビルダーを使用�
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ IntlayerをAngular CLIと統合するには、カスタムビルダーを使用�
 }
 ```
 
-> `angular.json`内の`your-app-name`をプロジェクトの実際のプロジェクト名に置き換えることを忘れないでください。
+`angular-intlayer:unit-test` ビルダーは `build` ターゲットのプラグインを読み込み、`ng test --watch=false` はテストが終わると終了します。
 
-次に、プロジェクトのルートに`esbuild.plugins.ts`ファイルを作成します：
+`define` や `prebundle.exclude` オプションは不要です。プラグインが `process.env` を定義し、Intlayer パッケージを Vite の pre-bundling から除外します。
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx は TypeScript をコンパイルせずにプラグインファイルを読み込みます。ファイル名を `esbuild.plugins.mjs` にして、`angular.json` でそのファイルを参照してください。
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> `intlayerEsbuildPlugin`関数はesbuildにIntlayerを設定します。コンテンツ宣言ファイルを処理するプラグインを注入し、最適なパフォーマンスのためのエイリアスを設定します。
-
-> **NX ユーザー**: NX の Angular ビルダーは、Node のネイティブ ESM 解決を介してプラグインファイルをロードし、TypeScript プラグインファイルをその場でコンパイルしません。代わりに `.mjs` ファイルを使用し、それに応じて `angular.json` の `plugins` 参照を更新してください：
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> その後、`angular.json` で `"./esbuild.plugins.ts"` の代わりに `"./esbuild.plugins.mjs"` を指定します。
+</Tabs>
 
 </Step>
 <Step number={5} title="コンテンツの宣言">

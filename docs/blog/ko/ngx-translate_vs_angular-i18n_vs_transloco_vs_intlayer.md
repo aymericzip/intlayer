@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer 비교 (2026)"
 description: "Angular i18n 라이브러리 ngx-translate, @angular/localize, Transloco, Intlayer의 런타임 언어 전환, 타입 안전성, 지연 로딩, 복수형, SSR을 비교합니다."
@@ -34,7 +34,7 @@ Angular는 자체 i18n을 제공하는 유일한 주요 프레임워크이며, �
 - **`@angular/localize`** (Angular i18n): 런타임 비용이 없고 ICU를 기본 지원하지만, 로케일마다 빌드와 배포가 필요하며 언어 전환 시 앱을 다시 로드합니다.
 - **`ngx-translate`**: 가장 오래되고 단순한 런타임 방식입니다. 로케일별 JSON 파일을 HTTP로 로드하며, 키에 타입이 없고 복수형은 플러그인으로 처리합니다.
 - **Transloco**: 큰 앱을 위한 런타임 방식입니다. 스코프로 기능별 번역을 로드하며, 플러그인이 ICU, 로케일별 서식, 키 추출을 제공합니다.
-- **Intlayer**: 컴포넌트 옆에 콘텐츠를 선언하고 빌드 시 타입을 생성합니다. 컴포넌트와 로케일별로 분할하며 런타임 전환을 지원합니다. 커스텀 esbuild builder가 필요합니다.
+- **Intlayer**: 컴포넌트 옆에 콘텐츠를 선언하고 빌드 시 타입을 생성합니다. 컴포넌트와 로케일별로 분할하며 런타임 전환을 지원합니다. 자체 Angular CLI builder로 빌드합니다.
 
 > 각 라이브러리의 배경은 [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)를 참고하세요.
 
@@ -65,7 +65,7 @@ Angular는 자체 i18n을 제공하는 유일한 주요 프레임워크이며, �
 | **누락된 번역**      | 빌드 경고 또는 `i18nMissingTranslation` 설정으로 오류  | 런타임에 원시 키 표시                              | 런타임 대체 언어, CLI 검사                     | TypeScript로 감지, CI의 `intlayer test`                           |
 | **지연 로딩**        | 불필요, 빌드마다 한 로케일                             | 전체 로케일 파일, 수동 분할                        | ✅ 스코프별 (라우트 또는 컴포넌트)             | ✅ 컴포넌트 및 로케일별                                           |
 | **Signals**          | 해당 없음, 정적 텍스트                                 | Pipe와 Observable                                  | `translateSignal()`                            | `useIntlayer()`가 Signal 반환                                     |
-| **빌드 설정**        | `ng add @angular/localize`, `angular.json` 로케일 설정 | 없음                                               | 없음                                           | `@angular-builders/custom-esbuild` 및 esbuild 플러그인            |
+| **빌드 설정**        | `ng add @angular/localize`, `angular.json` 로케일 설정 | 없음                                               | 없음                                           | `angular.json`의 `angular-intlayer` builder                       |
 | **번역자 작업**      | ✅ TMS에서 사용하는 XLIFF                              | JSON                                               | JSON                                           | `.content.ts`/JSON, 동기화 플러그인, 시각적 편집기, CLI AI 채우기 |
 
 몇 가지는 설명이 더 필요합니다.
@@ -78,9 +78,102 @@ Angular는 자체 i18n을 제공하는 유일한 주요 프레임워크이며, �
 
 **Transloco의 스코프.** 스코프는 JSON 파일 폴더 (`i18n/cart/en.json`)로, 라우트나 컴포넌트가 제공할 때 로드됩니다. 런타임 라이브러리 중 컴포넌트별 콘텐츠에 가장 가깝습니다. 공유 컴포넌트가 다른 기능의 스코프에 접근하지 않는 한 잘 작동합니다.
 
-**Intlayer의 builder.** Angular CLI가 esbuild 플러그인을 노출하지 않아 `angular.json`에 `@angular-builders/custom-esbuild`가 필요합니다. 작은 변경이지만 Angular 업그레이드에 맞춰 서드파티 builder도 관리해야 합니다. 전체 설정은 [Angular 설정 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_angular_21.md)를 참고하세요.
+**Intlayer의 builder.** Angular CLI는 esbuild 플러그인을 노출하지 않으므로, `angular-intlayer`는 Intlayer 플러그인과 함께 Angular 빌더를 실행하는 자체 builder를 제공합니다. `intlayer init`이 `angular.json`을 이 builder로 변경하며, 다른 esbuild 플러그인은 `plugins` 옵션에 추가합니다. 전체 설정은 [Angular 설정 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_angular_21.md)를 참고하세요.
 
 - [Angular 설정 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Intlayer 빌더" value="intlayer-builders">
+
+`angular.json`에서 `build`, `serve`, `test` 타깃이 Intlayer 빌더를 사용하도록 변경하세요:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+이 빌더들은 Intlayer 플러그인과 함께 Angular 빌더를 실행합니다. 콘텐츠 선언은 앱과 함께 빌드되고, `ng serve`가 실행되는 동안 다시 빌드되며, `ng test`에서도 사용할 수 있습니다. `angular.json`의 다른 옵션과 `ng` 플래그는 그대로 사용할 수 있습니다.
+
+다른 esbuild 플러그인을 추가하려면 `build` 타깃의 `plugins` 옵션에 파일 또는 패키지로 나열하세요. 각 항목은 플러그인, 플러그인 배열 또는 이를 반환하는 함수를 default export합니다:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> 프로젝트가 아직 `@angular-devkit/build-angular`로 빌드되나요? Angular와 같은 메이저 버전의 `@angular/build`를 개발 의존성으로 설치하세요.
+
+</Tab>
+
+<Tab label="커스텀 esbuild 빌더" value="custom-esbuild">
+
+이미 커스텀 esbuild 빌더(`@angular-builders/custom-esbuild`, Nx)를 사용하고 있나요? 기존 빌더를 유지하고 해당 esbuild 플러그인 목록에 Intlayer 플러그인을 추가하세요:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+그런 다음 `angular.json`의 `build` 타깃에 이 파일을 지정하세요:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+`angular-intlayer:unit-test` 빌더는 `build` 타깃의 플러그인을 읽으며, `ng test --watch=false`는 테스트가 끝나면 종료됩니다.
+
+`define`이나 `prebundle.exclude` 옵션은 필요하지 않습니다. 플러그인이 `process.env`를 정의하고 Intlayer 패키지를 Vite의 pre-bundling에서 제외합니다.
+
+Nx는 TypeScript를 컴파일하지 않고 플러그인 파일을 로드합니다. 파일 이름을 `esbuild.plugins.mjs`로 지정하고 `angular.json`에서 해당 파일을 참조하세요.
+
+</Tab>
+
+</Tabs>
 
 ## 커밋 활동
 
@@ -329,7 +422,7 @@ Intlayer만 기본적으로 키에 타입을 제공합니다. `ngx-translate`와
 - **`@angular/localize`**: 로케일별 빌드와 배포, 언어 변경 시 재로드, 원문 변경으로 연결을 잃는 해시 ID가 부담입니다. 빌드 후 CMS에서 번역을 로드하려면 부트스트랩 처리를 우회해야 합니다.
 - **`ngx-translate`**: 키에 타입이 없고, 복수형과 ICU는 플러그인이 필요하며, 매 페이지에서 전체 로케일 파일을 가져옵니다. 비순수 pipe는 변경 감지마다 재평가하고 날짜와 숫자의 `LOCALE_ID`도 처리하지 않습니다.
 - **Transloco**: 키에 타입이 없고 ICU는 플러그인이 필요하며, 스코프는 보장이 아닌 규약입니다. `@angular/localize`의 기본 기능을 얻으려면 여러 플러그인을 조합해야 합니다.
-- **Intlayer**: `angular.json`에 서드파티 builder가 필요하며 Angular 커뮤니티는 다른 세 라이브러리보다 작습니다. ICU 지원도 부분적입니다. 콘텐츠가 코드 전반에 분산되는 설계이므로 번역자에게 한 파일로 내보내려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이나 CLI가 필요합니다.
+- **Intlayer**: `angular.json`에 자체 builder 설정이 필요하며 Angular 커뮤니티는 다른 세 라이브러리보다 작습니다. ICU 지원도 부분적입니다. 콘텐츠가 코드 전반에 분산되는 설계이므로 번역자에게 한 파일로 내보내려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이나 CLI가 필요합니다.
 
 - [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
 

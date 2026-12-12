@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "Migracja z ngx-translate do Intlayer"
 description: "Przenieś aplikację Angular z ngx-translate do Intlayer krok po kroku. Pipe translate, dyrektywa translate i TranslateService działają dalej dzięki compat adapterowi @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Zastąpienie niestandardowego buildera esbuild builderami angular-intlayer"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ Wykrywa `@ngx-translate/core` i podłącza za nią Intlayer, bez zmieniania Twoi
 - instaluje Intlayer, adapter `@intlayer/ngx-translate` oraz plugin `syncJSON`
 - przenosi `@ngx-translate/core` do `devDependencies`, ponieważ adapter zajmuje jej miejsce w bundlu
 - tworzy `intlayer.config.ts` z pluginem `syncJSON` wskazującym na Twoje istniejące pliki z komunikatami
+- kieruje cele `build`, `serve` i `test` w `angular.json` na buildery Intlayer, z pluginem ngx-translate
 - nie zmienia Twoich tras, providerów ani layoutów
 
 Z flagą `--interactive` możesz też dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
@@ -104,7 +108,7 @@ Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie ur
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
 
-Jeśli uruchomiono `init`, kroki 2 i 3 są już wykonane: sprawdź wygenerowane pliki, a potem przejdź do kroku 4.
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki, a potem przejdź do kroku 5.
 
 </Step>
 <Step number={2} title="Instalacja pakietów Intlayer">
@@ -113,22 +117,18 @@ Zainstaluj pakiety Intlayer i adapter zgodności:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > Pozostaw `@ngx-translate/core` zainstalowany: dostarcza typy TypeScript. `@ngx-translate/http-loader` można usunąć.
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` jest rozwiązywane do pola `title` słownika `home`. Jeśli używasz jednego pliku na locale (`src/assets/i18n/en.json`) z zagnieżdżonymi kluczami, użyj zamiast tego `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: każdy klucz najwyższego poziomu staje się słownikiem.
 
 </Step>
-<Step number={4} title="Dodanie pluginu esbuild">
+<Step number={4} title="Konfiguracja wtyczki ngx-translate">
 
-Angular CLI przyjmuje pluginy esbuild przez `@angular-builders/custom-esbuild`. Utwórz plik z pluginami:
+Plugin uruchamia build Intlayer i rozwiązuje `@ngx-translate/core` do `@intlayer/ngx-translate`, bez zmian w plikach źródłowych.
+
+<Tabs>
+
+<Tab label="Buildery Intlayer" value="intlayer-builders">
+
+W `angular.json` skieruj cele `build`, `serve` i `test` na buildery Intlayer i załaduj plugin ngx-translate przez opcję `plugins`:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="Niestandardowy builder esbuild" value="custom-esbuild">
+
+Używasz już niestandardowego buildera esbuild (`@angular-builders/custom-esbuild`, Nx)? Zachowaj go i dodaj plugin do jego pluginów esbuild:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-Następnie wskaż go w `angular.json`:
+Następnie wskaż ten plik w celu `build` w `angular.json`:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-Plugin uruchamia build Intlayer i rozwiązuje `@ngx-translate/core` do `@intlayer/ngx-translate`, bez zmian w plikach źródłowych.
+Builder `angular-intlayer:unit-test` odczytuje wtyczki celu `build`, a `ng test --watch=false` kończy działanie po zakończeniu testów.
 
-> Budujesz przez Vite (Analog)? Użyj zamiast tego `ngxTranslateVitePlugin()` z `@intlayer/ngx-translate/plugin`.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+Dodaj wtyczkę Vite obok `analog()` w `vite.config.ts`:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+Przyjmuje te same opcje co wtyczka `intlayer()` z `vite-intlayer`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="Usunięcie loadera HTTP">

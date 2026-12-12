@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "השוואת ngx-translate, Angular i18n, Transloco ו-Intlayer ‏(2026)"
 description: "באיזו ספריית i18n ל-Angular לבחור? השוואת ngx-translate, @angular/localize, Transloco ו-Intlayer בהחלפת שפה בזמן ריצה, בטיחות טיפוסים, טעינה עצלה, רבים ו-SSR."
@@ -34,7 +34,7 @@ Angular היא מסגרת העבודה המרכזית היחידה שמספקת 
 - **`@angular/localize`** ‏(Angular i18n): ללא עלות תרגום בזמן ריצה ועם ICU מובנה, אך נדרשות בנייה ופריסה לכל לוקאל, והחלפת שפה טוענת את היישום מחדש.
 - **`ngx-translate`**: האפשרות הוותיקה והפשוטה ביותר בזמן ריצה. קובץ JSON לכל לוקאל נטען ב-HTTP, המפתחות ללא טיפוסים, ורבים דורש תוסף.
 - **Transloco**: אפשרות זמן ריצה ליישומים גדולים. scopes טוענים תרגומים לפי תכונה, ותוספים מספקים ICU, עיצוב לפי לוקאל וחילוץ מפתחות.
-- **Intlayer**: תוכן לצד כל רכיב, טיפוסים בזמן הבנייה, חלוקה לפי רכיב ולוקאל והחלפה בזמן ריצה. דורשת builder מותאם ל-esbuild.
+- **Intlayer**: תוכן לצד כל רכיב, טיפוסים בזמן הבנייה, חלוקה לפי רכיב ולוקאל והחלפה בזמן ריצה. בונה דרך builders משלה ל-Angular CLI.
 
 > לרקע על הספריות, קראו את [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Angular היא מסגרת העבודה המרכזית היחידה שמספקת 
 | **תרגומים חסרים**   | אזהרת בנייה או שגיאה עם `i18nMissingTranslation`     | הצגת המפתח הגולמי בזמן ריצה                    | שפת גיבוי בזמן ריצה, בדיקת CLI             | זיהוי ב-TypeScript, ‏`intlayer test` ב-CI                     |
 | **טעינה עצלה**      | לא נדרשת, לוקאל יחיד לכל בנייה                       | קובץ לוקאל מלא, חלוקה ידנית                    | ✅ לפי scope, נתיב או רכיב                 | ✅ לפי רכיב ולוקאל                                           |
 | **Signals**         | לא רלוונטי, טקסט סטטי                                | Pipe ו-Observable                              | `translateSignal()`                        | `useIntlayer()` מחזירה Signal                                |
-| **הגדרת הבנייה**    | `ng add @angular/localize`, לוקאלים ב-`angular.json` | אין                                            | אין                                        | `@angular-builders/custom-esbuild` ותוסף esbuild             |
+| **הגדרת הבנייה**    | `ng add @angular/localize`, לוקאלים ב-`angular.json` | אין                                            | אין                                        | ה-builders של `angular-intlayer` ב-`angular.json`            |
 | **עבודת המתרגמים**  | ✅ XLIFF שמערכות TMS מצפות לו                        | JSON                                           | JSON                                       | `.content.ts`/JSON, תוספי סנכרון, עורך חזותי, מילוי AI ב-CLI |
 
 כמה שורות דורשות הקשר.
@@ -78,9 +78,102 @@ Angular היא מסגרת העבודה המרכזית היחידה שמספקת 
 
 **Scopes ב-Transloco.** scope הוא תיקיית JSON כמו `i18n/cart/en.json`, שנטענת כשנתיב או רכיב מספקים אותה. זו הגישה הקרובה ביותר לתוכן לפי רכיב בספריות זמן ריצה, והיא עובדת היטב כל עוד רכיבים משותפים לא ניגשים ל-scope של תכונה אחרת.
 
-**ה-builder של Intlayer.** Angular CLI אינה חושפת תוספי esbuild, ולכן Intlayer צריכה `@angular-builders/custom-esbuild` ב-`angular.json`. זה שינוי קטן, אבל יש לשמור על תאימות ה-builder החיצוני בשדרוגי Angular. התצורה המלאה ב[מדריך ההתקנה ל-Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_angular_21.md).
+**ה-builder של Intlayer.** ה-Angular CLI לא חושף תוספי esbuild, ולכן `angular-intlayer` מספקת builders משלה, שמריצים את אלה של Angular עם התוסף של Intlayer. `intlayer init` מפנה אליהם את `angular.json`, ותוספי esbuild אחרים נכנסים לאפשרות `plugins` שלהם. התצורה המלאה ב[מדריך ההתקנה ל-Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_angular_21.md).
 
 - [מדריך ההתקנה ל-Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="ה-builders של Intlayer" value="intlayer-builders">
+
+ב-`angular.json`, הפנו את ה-targets `build`, `serve` ו-`test` ל-builders של Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+ה-builders האלה מריצים את ה-builders של Angular עם התוסף של Intlayer: הצהרות התוכן שלכם נבנות יחד עם האפליקציה, נבנות מחדש בזמן ש-`ng serve` רץ, וזמינות ל-`ng test`. שאר האפשרויות של `angular.json` והדגלים של `ng` נשארים ללא שינוי.
+
+כדי להוסיף תוספי esbuild נוספים, ציינו אותם באפשרות `plugins` של ה-target `build`, כקבצים או כחבילות. כל אחד מהם מייצא כברירת מחדל תוסף, מערך של תוספים, או פונקציה שמחזירה אותם:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> הפרויקט שלכם עדיין נבנה עם `@angular-devkit/build-angular`? התקינו את `@angular/build` כתלות פיתוח, באותה גרסה ראשית של Angular.
+
+</Tab>
+
+<Tab label="custom esbuild builder" value="custom-esbuild">
+
+כבר משתמשים ב-custom esbuild builder (`@angular-builders/custom-esbuild`, Nx)? השאירו אותו והוסיפו את התוסף של Intlayer לתוספי ה-esbuild שלו:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+לאחר מכן ציינו את הקובץ הזה ב-target `build` של `angular.json`:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+ה-builder `angular-intlayer:unit-test` קורא את התוספים של ה-target `build`, ו-`ng test --watch=false` מסתיים כשהבדיקות מסתיימות.
+
+אין צורך באפשרויות `define` ו-`prebundle.exclude`: התוסף מגדיר את `process.env` ומשאיר את חבילות Intlayer מחוץ ל-pre-bundling של Vite.
+
+Nx טוען קבצי תוספים בלי לקמפל TypeScript: קראו לקובץ `esbuild.plugins.mjs` והפנו אליו ב-`angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## פעילות commits
 
@@ -333,7 +426,7 @@ Scopes של Transloco או Intlayer. שתיהן נמנעות משליחת מחר
 - **`@angular/localize`**: בנייה ופריסה לכל לוקאל, טעינה מחדש בהחלפת שפה, ומזהי hash שמנתקים תרגומים בשינוי המקור. טעינת תרגומים מ-CMS אחרי הבנייה דורשת התאמות אתחול מיוחדות.
 - **`ngx-translate`**: מפתחות ללא טיפוסים, רבים ו-ICU דרך תוסף, קובץ לוקאל מלא בכל דף, pipe לא טהור שמוערך מחדש בכל זיהוי שינויים, וללא טיפול ב-`LOCALE_ID` לתאריכים ולמספרים.
 - **Transloco**: מפתחות ללא טיפוסים, ICU דרך תוסף ו-scopes שהם מוסכמה ולא הבטחה. צריך להרכיב כמה תוספים כדי לקבל מה ש-`@angular/localize` מספקת מובנה.
-- **Intlayer**: builder חיצוני ב-`angular.json`, קהילת Angular קטנה יותר ותמיכת ICU חלקית. התוכן מפוזר בכוונה בקוד, ולכן ייצוא קובץ אחד למתרגם דורש [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) או CLI.
+- **Intlayer**: builders משלה ב-`angular.json`, קהילת Angular קטנה יותר ותמיכת ICU חלקית. התוכן מפוזר בכוונה בקוד, ולכן ייצוא קובץ אחד למתרגם דורש [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) או CLI.
 
 - [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
 

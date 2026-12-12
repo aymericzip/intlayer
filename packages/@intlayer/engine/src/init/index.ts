@@ -21,6 +21,10 @@ import { setupFramework } from './frameworkSetup';
 import { upgradeIntlayerPackages } from './upgradeIntlayerPackages';
 import type { CompatSyncConfig, RoutingMode } from './utils';
 import {
+  ANGULAR_WORKSPACE_FILE,
+  addAngularBuildPlugin,
+  registersAngularPlugin,
+  getCustomEsbuildOnlyOptions,
   addIntlayerPluginToPrettierConfig,
   addIntlayerPluginToPrettierScriptConfig,
   addIntlayerPluginToPrettierYamlConfig,
@@ -40,6 +44,9 @@ import {
   findTsConfigFiles,
   getGithubWorkflows,
   getMetroConfigTemplate,
+  hasAngularIntlayerBuilders,
+  INTLAYER_ESBUILD_PLUGIN,
+  NGX_TRANSLATE_ESBUILD_PLUGIN,
   hasIntlayerVitePlugin,
   hasTanStackRouterVitePlugin,
   hasLegacyEslint,
@@ -61,6 +68,7 @@ import {
   replaceViteConfigPluginImportSource,
   resolveGithubWorkflowsContext,
   SCRIPT_PRETTIER_CONFIG_FILES,
+  setAngularIntlayerBuilders,
   setTanStackRouteFileIgnorePattern,
   setupNextCompilerBabelConfig,
   type ToolConfigPatchResult,
@@ -1221,6 +1229,108 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
           );
         }
         break;
+      }
+    }
+
+    // CHECK ANGULAR WORKSPACE
+    // The `angular-intlayer` builders run Angular's own and register the
+    // Intlayer esbuild plugin, which also resolves the Intlayer aliases.
+    if (await exists(rootDir, ANGULAR_WORKSPACE_FILE)) {
+      hasAliasConfiguration = true;
+
+      const content = await readFileFromRoot(rootDir, ANGULAR_WORKSPACE_FILE);
+      const contentWithBuilders = setAngularIntlayerBuilders(content);
+      const usesNgxTranslate =
+        Boolean(
+          allDeps['@ngx-translate/core'] || allDeps['@intlayer/ngx-translate']
+        ) && !isCompatAdapterPending('@intlayer/ngx-translate');
+      const updatedContent = usesNgxTranslate
+        ? addAngularBuildPlugin(
+            contentWithBuilders,
+            NGX_TRANSLATE_ESBUILD_PLUGIN
+          )
+        : contentWithBuilders;
+      const workspaceFile = colorizePath(ANGULAR_WORKSPACE_FILE);
+
+      if (updatedContent !== content) {
+        await writeFileToRoot(rootDir, ANGULAR_WORKSPACE_FILE, updatedContent);
+      }
+
+      if (contentWithBuilders !== content) {
+        // custom-esbuild options can keep the build and serve targets as is.
+        const updatedTargets = contentWithBuilders.includes(
+          '"angular-intlayer:application"'
+        )
+          ? 'build, serve and test'
+          : 'test';
+
+        logger(
+          `${v} Updated ${workspaceFile} to ${updatedTargets} with the Intlayer builders`
+        );
+      } else if (hasAngularIntlayerBuilders(content)) {
+        logger(`${v} ${workspaceFile} already uses the Intlayer builders`);
+      }
+
+      if (updatedContent !== contentWithBuilders) {
+        logger(
+          `${v} Added ${colorize(NGX_TRANSLATE_ESBUILD_PLUGIN, ANSIColors.MAGENTA)} to the esbuild plugins of ${workspaceFile}`
+        );
+      }
+
+      const customEsbuildOnlyOptions =
+        getCustomEsbuildOnlyOptions(updatedContent);
+
+      if (
+        updatedContent.includes('"@angular-builders/custom-esbuild:') &&
+        customEsbuildOnlyOptions.length > 0
+      ) {
+        const keptBuildersMessage = `${workspaceFile} sets ${customEsbuildOnlyOptions.join(', ')}, which the Intlayer builders do not support: the build and serve targets keep the ${colorize('@angular-builders/custom-esbuild', ANSIColors.MAGENTA)} builders`;
+        const registersIntlayerPlugin =
+          (await registersAngularPlugin(
+            rootDir,
+            updatedContent,
+            INTLAYER_ESBUILD_PLUGIN
+          )) ||
+          (await registersAngularPlugin(
+            rootDir,
+            updatedContent,
+            NGX_TRANSLATE_ESBUILD_PLUGIN
+          ));
+
+        if (registersIntlayerPlugin) {
+          logger(`${v} ${keptBuildersMessage}, with the Intlayer plugin`);
+        } else {
+          logger(
+            `${x} ${keptBuildersMessage}. Register the Intlayer plugin in their esbuild plugins: ${colorizePath(guideUrl)}`,
+            { level: 'warn' }
+          );
+        }
+      } else if (!hasAngularIntlayerBuilders(updatedContent)) {
+        logger(
+          updatedContent.includes('"@angular-builders/')
+            ? `${x} ${workspaceFile} uses custom builders, kept as is. Register the Intlayer plugin in their configuration: ${colorizePath(guideUrl)}`
+            : `${x} Could not set the Intlayer builders in ${workspaceFile}: no ${colorize('@angular/build', ANSIColors.MAGENTA)} target found. Set them up manually: ${colorizePath(guideUrl)}`,
+          { level: 'warn' }
+        );
+      } else if (
+        usesNgxTranslate &&
+        !(await registersAngularPlugin(
+          rootDir,
+          updatedContent,
+          NGX_TRANSLATE_ESBUILD_PLUGIN
+        ))
+      ) {
+        const ngxTranslatePlugin = colorize(
+          NGX_TRANSLATE_ESBUILD_PLUGIN,
+          ANSIColors.MAGENTA
+        );
+
+        logger(
+          updatedContent.includes('"plugins"')
+            ? `${x} ${workspaceFile} already lists esbuild plugins: check that they register ${colorize('ngxTranslateEsbuildPlugin()', ANSIColors.MAGENTA)}, or add ${ngxTranslatePlugin} to them`
+            : `${x} Could not add ${ngxTranslatePlugin} to ${workspaceFile}: add it to the ${colorize('plugins', ANSIColors.MAGENTA)} option of the build target: ${colorizePath(guideUrl)}`,
+          { level: 'warn' }
+        );
       }
     }
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "ngx-translate'den Intlayer'a geçiş"
 description: "Bir Angular uygulamasını adım adım ngx-translate'den Intlayer'a taşıyın. translate pipe'ı, translate direktifi ve TranslateService @intlayer/ngx-translate compat adapter'ı ile çalışmaya devam eder."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Özel esbuild builder'ı, angular-intlayer builder'larıyla değiştirildi"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ Komut `@ngx-translate/core` kütüphanesini algılar ve bileşenlerinizi değiş
 - Intlayer'ı, `@intlayer/ngx-translate` adaptörünü ve `syncJSON` plugin'ini yükler
 - `@ngx-translate/core` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
 - mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- `angular.json` içindeki `build`, `serve` ve `test` hedeflerini ngx-translate plugin'iyle birlikte Intlayer builder'larına yönlendirir
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
 `--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
@@ -104,7 +108,7 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
-`init` komutunu çalıştırdıysanız 2. ve 3. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 4. adımla devam edin.
+`init` komutunu çalıştırdıysanız 2. adımdan 4. adıma kadar her şey tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 5. adımla devam edin.
 
 </Step>
 <Step number={2} title="Intlayer paketlerini yükleyin">
@@ -113,22 +117,18 @@ Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > `@ngx-translate/core` kurulu kalsın: TypeScript tiplerini sağlar. `@ngx-translate/http-loader` kaldırılabilir.
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/assets/i18n/en.json`) ve iç içe anahtarlar kullanıyorsanız bunun yerine `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` kullanın: her üst düzey anahtar bir sözlük olur.
 
 </Step>
-<Step number={4} title="esbuild plugin'ini ekleyin">
+<Step number={4} title="ngx-translate eklentisini kurun">
 
-Angular CLI, esbuild plugin'lerini `@angular-builders/custom-esbuild` aracılığıyla kabul eder. Bir plugin dosyası oluşturun:
+Plugin, Intlayer build'ini çalıştırır ve `@ngx-translate/core`'u `@intlayer/ngx-translate`'e çözümler; kaynak dosyalarınızda değişiklik gerekmez.
+
+<Tabs>
+
+<Tab label="Intlayer builder'ları" value="intlayer-builders">
+
+`angular.json` içinde `build`, `serve` ve `test` hedeflerini Intlayer builder'larına yönlendirin ve ngx-translate plugin'ini `plugins` seçeneğiyle yükleyin:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="Özel esbuild builder" value="custom-esbuild">
+
+Zaten özel bir esbuild builder'ı mı kullanıyorsunuz (`@angular-builders/custom-esbuild`, Nx)? Onu koruyun ve plugin'i onun esbuild plugin'lerine ekleyin:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-Ardından `angular.json` içinde bu dosyaya referans verin:
+Ardından bu dosyayı `angular.json` içindeki `build` hedefinde listeleyin:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-Plugin, Intlayer build'ini çalıştırır ve `@ngx-translate/core`'u `@intlayer/ngx-translate`'e çözümler; kaynak dosyalarınızda değişiklik gerekmez.
+`angular-intlayer:unit-test` builder'ı `build` hedefinin eklentilerini okur ve `ng test --watch=false` testler bittiğinde sonlanır.
 
-> Vite (Analog) ile mi build ediyorsunuz? Bunun yerine `@intlayer/ngx-translate/plugin` içindeki `ngxTranslateVitePlugin()` kullanın.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+`vite.config.ts` içinde Vite eklentisini `analog()` yanına ekleyin:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+`vite-intlayer` paketindeki `intlayer()` eklentisiyle aynı seçenekleri kabul eder.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="HTTP loader'ı kaldırın">

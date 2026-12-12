@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "So sánh ngx-translate, Angular i18n, Transloco và Intlayer (2026)"
 description: "Chọn ngx-translate, @angular/localize, Transloco hay Intlayer? So sánh thư viện Angular i18n về đổi ngôn ngữ khi chạy, an toàn kiểu, tải lười, số nhiều và SSR."
@@ -34,7 +34,7 @@ Bài viết so sánh bốn lựa chọn theo những yếu tố quyết định 
 - **`@angular/localize`** (Angular i18n): không có chi phí xử lý i18n khi chạy, hỗ trợ ICU sẵn, nhưng phải build và triển khai riêng cho từng locale; đổi ngôn ngữ sẽ tải lại ứng dụng.
 - **`ngx-translate`**: lựa chọn runtime lâu đời và đơn giản nhất. Tải một tệp JSON cho mỗi locale qua HTTP, khóa không có kiểu, số nhiều cần plugin.
 - **Transloco**: lựa chọn runtime cho ứng dụng lớn. Scope tải bản dịch theo tính năng; plugin hỗ trợ ICU, định dạng theo locale và trích xuất khóa.
-- **Intlayer**: khai báo nội dung cạnh component, tạo kiểu khi build, chia theo component và locale, đổi ngôn ngữ khi chạy. Cần esbuild builder tùy chỉnh.
+- **Intlayer**: khai báo nội dung cạnh component, tạo kiểu khi build, chia theo component và locale, đổi ngôn ngữ khi chạy. Build qua các builder Angular CLI riêng.
 
 > Để hiểu nguồn gốc các thư viện, đọc [lịch sử i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Một chi tiết Angular dễ bỏ sót: `DatePipe`, `CurrencyPipe` và `Decimal
 | **Thiếu bản dịch**                 | Cảnh báo build hoặc lỗi với `i18nMissingTranslation`    | Hiện khóa thô khi chạy                           | Ngôn ngữ dự phòng khi chạy, kiểm tra CLI      | TypeScript phát hiện, `intlayer test` trong CI                                  |
 | **Tải lười**                       | Không cần, mỗi build chỉ có một locale                  | Cả tệp locale, tự chia thủ công                  | ✅ Theo scope (route hoặc component)          | ✅ Theo component và locale                                                     |
 | **Signals**                        | Không áp dụng, văn bản tĩnh                             | Pipe và Observable                               | `translateSignal()`                           | `useIntlayer()` trả về Signal                                                   |
-| **Thiết lập build**                | `ng add @angular/localize`, locale trong `angular.json` | Không                                            | Không                                         | `@angular-builders/custom-esbuild` và plugin esbuild                            |
+| **Thiết lập build**                | `ng add @angular/localize`, locale trong `angular.json` | Không                                            | Không                                         | Builder `angular-intlayer` trong `angular.json`                                 |
 | **Quy trình dịch**                 | ✅ XLIFF, định dạng các TMS hỗ trợ                      | JSON                                             | JSON                                          | `.content.ts`/JSON, plugin đồng bộ, trình chỉnh sửa trực quan, CLI điền bằng AI |
 
 Một số dòng cần giải thích thêm.
@@ -78,9 +78,102 @@ Một số dòng cần giải thích thêm.
 
 **Scope trong Transloco.** Scope là thư mục JSON (`i18n/cart/en.json`), được tải khi route hoặc component cung cấp nó. Đây là cách gần với nội dung theo component nhất trong các thư viện runtime; hoạt động tốt khi component dùng chung không truy cập scope của tính năng khác.
 
-**Builder của Intlayer.** Angular CLI không cho truy cập plugin esbuild, nên Intlayer cần `@angular-builders/custom-esbuild` trong `angular.json`. Thay đổi nhỏ, nhưng phải giữ builder bên thứ ba tương thích khi nâng cấp Angular. Xem cấu hình đầy đủ trong [hướng dẫn Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_angular_21.md).
+**Builder của Intlayer.** Angular CLI không cho phép dùng plugin esbuild, nên `angular-intlayer` cung cấp các builder riêng, chạy builder của Angular cùng plugin Intlayer. `intlayer init` trỏ `angular.json` sang các builder này, còn các plugin esbuild khác được khai báo trong tùy chọn `plugins` của chúng. Xem cấu hình đầy đủ trong [hướng dẫn Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_angular_21.md).
 
 - [Hướng dẫn Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Builder của Intlayer" value="intlayer-builders">
+
+Trong `angular.json`, trỏ các target `build`, `serve` và `test` sang các builder của Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Các builder này chạy builder của Angular cùng plugin Intlayer: các khai báo nội dung của bạn được build cùng ứng dụng, được build lại khi `ng serve` đang chạy, và có sẵn cho `ng test`. Các tùy chọn khác của `angular.json` và các flag của `ng` vẫn giữ nguyên.
+
+Để thêm các plugin esbuild khác, hãy liệt kê chúng trong tùy chọn `plugins` của target `build`, dưới dạng tệp hoặc package. Mỗi mục default export một plugin, một mảng plugin, hoặc một hàm trả về chúng:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Dự án của bạn vẫn build bằng `@angular-devkit/build-angular`? Hãy cài `@angular/build` làm dev dependency, cùng phiên bản major với Angular.
+
+</Tab>
+
+<Tab label="Builder esbuild tùy chỉnh" value="custom-esbuild">
+
+Bạn đã dùng một builder esbuild tùy chỉnh (`@angular-builders/custom-esbuild`, Nx)? Giữ nguyên builder đó và thêm plugin Intlayer vào danh sách plugin esbuild của nó:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Sau đó, khai báo tệp này trong target `build` của `angular.json`:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Builder `angular-intlayer:unit-test` đọc các plugin của target `build`, và `ng test --watch=false` sẽ thoát khi các test chạy xong.
+
+Không cần các tùy chọn `define` hay `prebundle.exclude`: plugin định nghĩa `process.env` và giữ các package Intlayer nằm ngoài bước pre-bundling của Vite.
+
+Nx tải các tệp plugin mà không biên dịch TypeScript: đặt tên tệp là `esbuild.plugins.mjs` và tham chiếu đến tệp đó trong `angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## Hoạt động commit
 
@@ -329,7 +422,7 @@ Nội dung cạnh component cùng CLI điền locale thiếu là đường ngắ
 - **`@angular/localize`**: build và triển khai riêng theo locale, tải lại khi đổi ngôn ngữ, ID hash khiến bản dịch mất liên kết khi nguyên bản thay đổi. Muốn tải bản dịch từ CMS sau build phải can thiệp bootstrap.
 - **`ngx-translate`**: khóa không có kiểu, số nhiều và ICU qua plugin, tải cả tệp locale trên mỗi trang, pipe không thuần đánh giá lại ở mỗi chu kỳ change detection, không xử lý `LOCALE_ID` cho ngày và số.
 - **Transloco**: khóa không có kiểu, ICU qua plugin, scope là quy ước chứ không bảo đảm. Cần ghép nhiều plugin để có tính năng mà `@angular/localize` cung cấp sẵn.
-- **Intlayer**: cần builder bên thứ ba trong `angular.json`, cộng đồng Angular nhỏ hơn ba lựa chọn kia, hỗ trợ ICU một phần. Nội dung cố ý phân tán trong codebase, nên xuất một tệp cho người dịch cần [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) hoặc CLI.
+- **Intlayer**: cần builder riêng trong `angular.json`, cộng đồng Angular nhỏ hơn ba lựa chọn kia, hỗ trợ ICU một phần. Nội dung cố ý phân tán trong codebase, nên xuất một tệp cho người dịch cần [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) hoặc CLI.
 
 - [Plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
 

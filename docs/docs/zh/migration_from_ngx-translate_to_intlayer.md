@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "从 ngx-translate 迁移到 Intlayer"
 description: "分步将 Angular 应用从 ngx-translate 迁移到 Intlayer。借助 compat adapter @intlayer/ngx-translate，translate 管道、translate 指令和 TranslateService 照常工作。"
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "将自定义 esbuild 构建器替换为 angular-intlayer 构建器"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ bunx intlayer init --interactive
 - 安装 Intlayer、`@intlayer/ngx-translate` 适配器以及 `syncJSON` 插件
 - 将 `@ngx-translate/core` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
 - 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 将 `angular.json` 中的 `build`、`serve` 和 `test` 目标指向 Intlayer 构建器，并加入 ngx-translate 插件
 - 不改动你的路由、provider 和 layout
 
 使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
@@ -104,7 +108,7 @@ bunx intlayer init --interactive
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
-如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，然后继续第 4 步。
+如果你运行了 `init`，第 2 步到第 4 步已经完成：检查生成的文件，然后继续第 5 步。
 
 </Step>
 <Step number={2} title="安装 Intlayer 包">
@@ -113,22 +117,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > 保留 `@ngx-translate/core`：它提供 TypeScript 类型。`@ngx-translate/http-loader` 可以移除。
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/assets/i18n/en.json`）并带有嵌套键，请改用 `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``：每个顶层键都会成为一个字典。
 
 </Step>
-<Step number={4} title="添加 esbuild 插件">
+<Step number={4} title="设置 ngx-translate 插件">
 
-Angular CLI 通过 `@angular-builders/custom-esbuild` 支持 esbuild 插件。创建一个插件文件：
+该插件会运行 Intlayer 构建，并将 `@ngx-translate/core` 解析为 `@intlayer/ngx-translate`，无需修改源文件。
+
+<Tabs>
+
+<Tab label="Intlayer 构建器" value="intlayer-builders">
+
+在 `angular.json` 中，将 `build`、`serve` 和 `test` 目标指向 Intlayer 构建器，并通过 `plugins` 选项加载 ngx-translate 插件：
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="自定义 esbuild 构建器" value="custom-esbuild">
+
+已经在使用自定义 esbuild 构建器（`@angular-builders/custom-esbuild`、Nx）？保留它，并将该插件添加到它的 esbuild 插件中：
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-然后在 `angular.json` 中引用它：
+然后在 `angular.json` 的 `build` 目标中列出该文件：
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-该插件会运行 Intlayer 构建，并将 `@ngx-translate/core` 解析为 `@intlayer/ngx-translate`，无需修改源文件。
+`angular-intlayer:unit-test` 构建器会读取 `build` 目标的插件，`ng test --watch=false` 在测试结束后退出。
 
-> 使用 Vite（Analog）构建？请改用 `@intlayer/ngx-translate/plugin` 中的 `ngxTranslateVitePlugin()`。
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+在 `vite.config.ts` 中，将 Vite 插件添加到 `analog()` 旁边：
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+它接受与 `vite-intlayer` 的 `intlayer()` 插件相同的选项。
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="移除 HTTP 加载器">

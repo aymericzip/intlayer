@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "בינאום Angular 22 (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Angular 22 עם Vite: תוכן בעל טיפוסיות (typed) לצד רכיבים, החלפת שפה בזמן ריצה ללא צורך ב-build נפרד לכל שפה, ו-SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "החלפת ה-custom esbuild builder ב-builders של angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "נעילת גרסת ה-builder של Angular לגרסה הראשית של Angular"
@@ -147,6 +150,7 @@ bunx intlayer init --interactive
 - מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
 - יוצרת את קובץ התצורה `intlayer.config.ts`
 - מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מפנה את ה-targets `build`, `serve` ו-`test` ב-`angular.json` ל-builders של Intlayer
 - רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
 
 עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
@@ -157,7 +161,7 @@ bunx intlayer init --interactive
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
-אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
 
 </Step>
 <Step number={2} title="התקנת חבילות Intlayer">
@@ -166,22 +170,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   חבילת הליבה המספקת כלי בינאום לניהול תצורה, תרגום, [הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), טרנספילציה ו-[פקודות CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 
 - **angular-intlayer**
-  החבילה המשלבת את Intlayer באפליקציית Angular. היא מספקת ספקי הקשר (context providers) והוקים עבור בינאום ב-Angular.
-
-- **@angular-builders/custom-esbuild**
-  נדרש להתאמה אישית של תצורת esbuild של Angular CLI.
+  החבילה המשלבת את Intlayer באפליקציית Angular. היא מספקת ספקי הקשר (context providers) והוקים עבור בינאום ב-Angular, ואת ה-builders של Angular CLI שבונים את התוכן שלכם.
 
 </Step>
 <Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
-בארכיטקטורה זו, `angular-intlayer` מספקת את `provideIntlayer()`, שנרשמת ב-`src/app/app.config.ts` כך שכל רכיב יכול לקרוא את התוכן שלו באמצעות הסיגנל `useIntlayer`. ה-Angular CLI מוגדר לעבוד עם ה-custom esbuild builder, ו-`esbuild.plugins.ts` רושם את התוסף של Intlayer בבנייה כדי לעקוב ולבנות מחדש את הצהרות התוכן שלכם. הצהרות התוכן ממוקמות לצד הרכיבים ב-`src/app/`.
+בארכיטקטורה זו, `angular-intlayer` מספקת את `provideIntlayer()`, שנרשמת ב-`src/app/app.config.ts` כך שכל רכיב יכול לקרוא את התוכן שלו באמצעות הסיגנל `useIntlayer`. ה-targets `build`, `serve` ו-`test` ב-`angular.json` משתמשים ב-builders של `angular-intlayer`, שמריצים את ה-Angular CLI עם התוסף של Intlayer כדי לבנות ולעקוב אחר הצהרות התוכן שלכם. הצהרות התוכן ממוקמות לצד הרכיבים ב-`src/app/`.
 
 ```bash
 .
@@ -211,8 +208,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
 │   │   ├── app.content.ts            # הצהרת תוכן של האפליקציה
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder לבנייה ולהרצה
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() מתוך angular-intlayer/esbuild
+├── angular.json                      # builders של angular-intlayer לבנייה, להרצה ולבדיקות
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,11 @@ export default config;
 </Step>
 <Step number={4} title="שילוב Intlayer בתצורת Angular שלכם">
 
-כדי לשלב את Intlayer עם ה-Angular CLI, יש להשתמש ב-builder מותאם אישית. מדריך זה מניח שאתם משתמשים ב-Vite/esbuild (ברירת המחדל בפרויקטי Angular 22).
+<Tabs>
 
-ראשית, עדכנו את `angular.json` כדי להשתמש ב-custom esbuild builder. עדכנו את הגדרות `build` ו-`serve`:
+<Tab label="ה-builders של Intlayer" value="intlayer-builders">
+
+ב-`angular.json`, הפנו את ה-targets `build`, `serve` ו-`test` ל-builders של Intlayer:
 
 ```json5 fileName="angular.json"
 {
@@ -257,27 +255,15 @@ export default config;
     "your-app-name": {
       "architect": {
         "build": {
-          "builder": "@angular-builders/custom-esbuild:application", // מחליף את "@angular/build:application"
-          "options": {
-            "define": {
-              "process.env": "{}",
-            },
-            "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
-            // ...
-          },
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
         },
         "serve": {
-          "builder": "@angular-builders/custom-esbuild:dev-server", // מחליף את "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,9 +271,27 @@ export default config;
 }
 ```
 
-> הקפידו להחליף את `your-app-name` בשם האמיתי של הפרויקט שלכם ב-`angular.json`.
+ה-builders האלה מריצים את ה-builders של Angular עם התוסף של Intlayer: הצהרות התוכן שלכם נבנות יחד עם האפליקציה, נבנות מחדש בזמן ש-`ng serve` רץ, וזמינות ל-`ng test`. שאר האפשרויות של `angular.json` והדגלים של `ng` נשארים ללא שינוי.
 
-לאחר מכן, צרו קובץ `esbuild.plugins.ts` בשורש הפרויקט שלכם:
+כדי להוסיף תוספי esbuild נוספים, ציינו אותם באפשרות `plugins` של ה-target `build`, כקבצים או כחבילות. כל אחד מהם מייצא כברירת מחדל תוסף, מערך של תוספים, או פונקציה שמחזירה אותם:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> הפרויקט שלכם עדיין נבנה עם `@angular-devkit/build-angular`? התקינו את `@angular/build` כתלות פיתוח, באותה גרסה ראשית של Angular.
+
+</Tab>
+
+<Tab label="custom esbuild builder" value="custom-esbuild">
+
+כבר משתמשים ב-custom esbuild builder (`@angular-builders/custom-esbuild`, Nx)? השאירו אותו והוסיפו את התוסף של Intlayer לתוספי ה-esbuild שלו:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
@@ -295,17 +299,42 @@ import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
 export default [intlayerEsbuildPlugin()];
 ```
 
-> הפונקציה `intlayerEsbuildPlugin` מגדירה את esbuild עם Intlayer. היא מזריקה את התוסף לטיפול בקובצי הצהרת תוכן ומגדירה תצורות לביצועים מיטביים.
+לאחר מכן ציינו את הקובץ הזה ב-target `build` של `angular.json`:
 
-> **משתמשי NX**: ה-builders של NX עבור Angular טוענים קובצי פלאגין דרך פתרון ה-ESM הטבעי של Node ואינם מקמפלים קובצי פלאגין של TypeScript בזמן אמת. השתמשו בקובץ `.mjs` במקום זאת ועדכנו את ההפניה ל-`plugins` ב-`angular.json` בהתאם:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> לאחר מכן ב-`angular.json` הפנו אל `"./esbuild.plugins.mjs"` במקום `"./esbuild.plugins.ts"`.
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+ה-builder `angular-intlayer:unit-test` קורא את התוספים של ה-target `build`, ו-`ng test --watch=false` מסתיים כשהבדיקות מסתיימות.
+
+אין צורך באפשרויות `define` ו-`prebundle.exclude`: התוסף מגדיר את `process.env` ומשאיר את חבילות Intlayer מחוץ ל-pre-bundling של Vite.
+
+Nx טוען קבצי תוספים בלי לקמפל TypeScript: קראו לקובץ `esbuild.plugins.mjs` והפנו אליו ב-`angular.json`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="הצהרת התוכן שלכם">

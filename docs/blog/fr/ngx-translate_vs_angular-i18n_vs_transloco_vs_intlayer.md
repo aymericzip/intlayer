@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-24
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco ou Intlayer ? Comparez les bibliothèques i18n Angular : changement de langue à l'exécution, typage, lazy loading, pluriels et SSR."
@@ -34,7 +34,7 @@ Cet article compare les quatre sur ce qui décide du choix en pratique : comment
 - **`@angular/localize`** (Angular i18n) : aucun coût à l'exécution et ICU natif, mais un build et un déploiement par locale, et changer de langue recharge l'application.
 - **`ngx-translate`** : l'option runtime la plus ancienne et la plus simple. Un fichier JSON par locale chargé en HTTP, des clés non typées, les pluriels via un plugin.
 - **Transloco** : l'option runtime pensée pour les applications plus grandes. Les scopes chargent les traductions par fonctionnalité, et un écosystème de plugins couvre ICU, le formatage par locale et l'extraction des clés.
-- **Intlayer** : contenu déclaré à côté de chaque composant, typé au build, découpé par composant et par locale, avec changement de langue à l'exécution. Nécessite un builder esbuild personnalisé.
+- **Intlayer** : contenu déclaré à côté de chaque composant, typé au build, découpé par composant et par locale, avec changement de langue à l'exécution. Compile via ses propres builders Angular CLI.
 
 > Pour comprendre d'où vient chaque bibliothèque, lisez l'[histoire de l'i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Un détail d'Angular est facile à manquer avec les bibliothèques runtime : `Da
 | **Traductions manquantes**   | Avertissement au build, ou erreur avec `i18nMissingTranslation` | Affiche la clé brute à l'exécution                 | Langue de repli à l'exécution, vérification en CLI     | Signalées par TypeScript, `intlayer test` en CI                            |
 | **Lazy loading**             | Inutile, chaque build contient une seule locale                 | Fichier de locale entier, découpage à la main      | ✅ Par scope (route ou composant)                      | ✅ Par composant et par locale                                             |
 | **Signals**                  | Sans objet, le texte est statique                               | Pipe et Observables                                | `translateSignal()`                                    | `useIntlayer()` renvoie un Signal                                          |
-| **Configuration du build**   | `ng add @angular/localize`, locales dans `angular.json`         | Aucune                                             | Aucune                                                 | `@angular-builders/custom-esbuild` et un plugin esbuild                    |
+| **Configuration du build**   | `ng add @angular/localize`, locales dans `angular.json`         | Aucune                                             | Aucune                                                 | Builders `angular-intlayer` dans `angular.json`                            |
 | **Workflow des traducteurs** | ✅ XLIFF, le format attendu par les outils TMS                  | JSON                                               | JSON                                                   | `.content.ts`/JSON, plugins de sync, éditeur visuel, remplissage IA en CLI |
 
 Quelques lignes méritent du contexte.
@@ -78,9 +78,102 @@ Quelques lignes méritent du contexte.
 
 **Les scopes de Transloco.** Un scope est un dossier de fichiers JSON (`i18n/cart/en.json`) chargé quand une route ou un composant le fournit. C'est ce qui se rapproche le plus du contenu par composant dans les bibliothèques runtime, et cela fonctionne bien tant que les composants partagés ne piochent pas dans le scope d'une autre fonctionnalité.
 
-**Le builder d'Intlayer.** Angular CLI n'expose pas les plugins esbuild, donc Intlayer nécessite `@angular-builders/custom-esbuild` dans `angular.json`. C'est un petit changement, mais c'est un builder tiers à garder aligné avec les mises à jour d'Angular. Le [guide d'installation pour Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_angular_21.md) montre la configuration complète.
+**Le builder d'Intlayer.** Angular CLI n'expose pas les plugins esbuild, donc `angular-intlayer` fournit ses propres builders, qui lancent ceux d'Angular avec le plugin Intlayer. `intlayer init` y fait pointer `angular.json`, et les autres plugins esbuild se déclarent dans leur option `plugins`. Le [guide d'installation pour Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_angular_21.md) montre la configuration complète.
 
 - [guide d'installation pour Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Builders Intlayer" value="intlayer-builders">
+
+Dans `angular.json`, faites pointer les cibles `build`, `serve` et `test` vers les builders Intlayer :
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Ces builders lancent ceux d'Angular avec le plugin Intlayer : vos déclarations de contenu sont compilées avec l'application, recompilées pendant que `ng serve` tourne, et disponibles pour `ng test`. Les autres options de `angular.json` et les flags de `ng` restent les mêmes.
+
+Pour ajouter d'autres plugins esbuild, listez-les dans l'option `plugins` de la cible `build`, sous forme de fichiers ou de packages. Chacun exporte par défaut un plugin, un tableau de plugins, ou une fonction qui les renvoie :
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Votre projet utilise encore `@angular-devkit/build-angular` ? Installez `@angular/build` en dépendance de développement, dans la même version majeure qu'Angular.
+
+</Tab>
+
+<Tab label="Builder esbuild personnalisé" value="custom-esbuild">
+
+Vous utilisez déjà un builder esbuild personnalisé (`@angular-builders/custom-esbuild`, Nx) ? Gardez-le et ajoutez le plugin Intlayer à ses plugins esbuild :
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Puis listez ce fichier dans la cible `build` de `angular.json` :
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Le builder `angular-intlayer:unit-test` lit les plugins de la cible `build`, et `ng test --watch=false` s'arrête une fois les tests terminés.
+
+Les options `define` et `prebundle.exclude` ne sont pas nécessaires : le plugin définit `process.env` et tient les packages Intlayer à l'écart du pre-bundling de Vite.
+
+Nx charge les fichiers de plugins sans compiler le TypeScript : nommez le fichier `esbuild.plugins.mjs` et référencez ce fichier dans `angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## Activité des commits
 
@@ -330,7 +423,7 @@ Un contenu colocalisé et une CLI qui complète les locales manquantes forment l
 - **`@angular/localize`** : un build et un déploiement par locale, rechargement au changement de langue, des ID hashés qui orphelinent les traductions quand le texte source change, et aucun moyen de charger des traductions depuis un CMS après le build sans astuces au bootstrap.
 - **`ngx-translate`** : clés non typées, pluriels et ICU via un plugin, le fichier de locale complet sur chaque page, un pipe impur réévalué à chaque détection de changements, et aucune gestion de `LOCALE_ID` pour les dates et les nombres.
 - **Transloco** : clés non typées, ICU via un plugin, et des scopes qui sont une convention plutôt qu'une garantie. Plusieurs plugins à assembler pour ce que `@angular/localize` fournit nativement.
-- **Intlayer** : un builder tiers dans `angular.json`, une communauté Angular plus petite que les trois autres, un support ICU partiel, et un contenu réparti dans le codebase par conception, donc exporter un seul fichier pour un traducteur demande le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) ou la CLI.
+- **Intlayer** : ses propres builders dans `angular.json`, une communauté Angular plus petite que les trois autres, un support ICU partiel, et un contenu réparti dans le codebase par conception, donc exporter un seul fichier pour un traducteur demande le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) ou la CLI.
 
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
 

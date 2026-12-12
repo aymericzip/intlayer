@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-24
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco, atau Intlayer? Bandingkan library i18n Angular dari sisi pergantian bahasa saat runtime, type safety, lazy loading, bentuk jamak, dan SSR."
@@ -34,7 +34,7 @@ Artikel ini membandingkan keempatnya berdasarkan hal yang menentukan pilihan dal
 - **`@angular/localize`** (Angular i18n): tanpa biaya runtime dan ICU native, tetapi satu build dan satu deployment per locale, dan berganti bahasa memuat ulang aplikasi.
 - **`ngx-translate`**: opsi runtime tertua dan paling sederhana. Satu file JSON per locale dimuat lewat HTTP, key tanpa tipe, bentuk jamak lewat plugin.
 - **Transloco**: opsi runtime yang dibuat untuk aplikasi lebih besar. Scope memuat terjemahan per fitur, dan ekosistem plugin mencakup ICU, format locale, dan ekstraksi key.
-- **Intlayer**: konten dideklarasikan di samping setiap komponen, diberi tipe saat build, dipecah per komponen dan per locale, dengan pergantian bahasa saat runtime. Memerlukan builder esbuild kustom.
+- **Intlayer**: konten dideklarasikan di samping setiap komponen, diberi tipe saat build, dipecah per komponen dan per locale, dengan pergantian bahasa saat runtime. Build melalui builder Angular CLI miliknya sendiri.
 
 > Untuk melihat asal-usul tiap library, baca [sejarah i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Ada satu detail Angular yang mudah terlewat pada library runtime: `DatePipe`, `C
 | **Terjemahan yang hilang** | Peringatan build, atau error dengan `i18nMissingTranslation` | Menampilkan key mentah saat runtime                | Bahasa fallback saat runtime, pemeriksaan CLI              | Ditandai TypeScript, `intlayer test` di CI                             |
 | **Lazy loading**           | Tidak perlu, setiap build memuat satu locale                 | Seluruh file locale, dipecah manual                | ✅ Per scope (route atau komponen)                         | ✅ Per komponen dan per locale                                         |
 | **Signals**                | Tidak berlaku, teks statis                                   | Pipe dan Observables                               | `translateSignal()`                                        | `useIntlayer()` mengembalikan Signal                                   |
-| **Setup build**            | `ng add @angular/localize`, locale di `angular.json`         | Tidak ada                                          | Tidak ada                                                  | `@angular-builders/custom-esbuild` dan plugin esbuild                  |
+| **Setup build**            | `ng add @angular/localize`, locale di `angular.json`         | Tidak ada                                          | Tidak ada                                                  | Builder `angular-intlayer` di `angular.json`                           |
 | **Alur kerja penerjemah**  | ✅ XLIFF, format yang diharapkan alat TMS                    | JSON                                               | JSON                                                       | `.content.ts`/JSON, plugin sync, editor visual, pengisian AI lewat CLI |
 
 Beberapa baris perlu konteks.
@@ -78,9 +78,102 @@ Beberapa baris perlu konteks.
 
 **Scope di Transloco.** Scope adalah folder berisi file JSON (`i18n/cart/en.json`) yang dimuat saat sebuah route atau komponen menyediakannya. Ini yang paling mendekati konten per komponen pada library runtime, dan berjalan baik selama komponen bersama tidak menjangkau scope fitur lain.
 
-**Builder Intlayer.** Angular CLI tidak membuka plugin esbuild, jadi Intlayer memerlukan `@angular-builders/custom-esbuild` di `angular.json`. Ini perubahan kecil, tetapi merupakan builder pihak ketiga yang harus diselaraskan dengan upgrade Angular. [Panduan setup Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_angular_21.md) menunjukkan konfigurasi lengkapnya.
+**Builder Intlayer.** Angular CLI tidak mengekspos plugin esbuild, jadi `angular-intlayer` menyediakan builder sendiri yang menjalankan builder Angular dengan plugin Intlayer. `intlayer init` mengarahkan `angular.json` ke builder tersebut, dan plugin esbuild lain dimasukkan ke opsi `plugins`-nya. [Panduan setup Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_angular_21.md) menunjukkan konfigurasi lengkapnya.
 
 - [panduan setup Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Builder Intlayer" value="intlayer-builders">
+
+Di `angular.json`, arahkan target `build`, `serve`, dan `test` ke builder Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Builder ini menjalankan builder Angular dengan plugin Intlayer: deklarasi konten Anda dibangun bersama aplikasi, dibangun ulang selama `ng serve` berjalan, dan tersedia untuk `ng test`. Opsi `angular.json` lainnya dan flag `ng` tetap sama.
+
+Untuk menambahkan plugin esbuild lain, cantumkan di opsi `plugins` pada target `build`, sebagai file atau paket. Masing-masing mengekspor secara default sebuah plugin, array plugin, atau fungsi yang mengembalikannya:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Proyek Anda masih di-build dengan `@angular-devkit/build-angular`? Instal `@angular/build` sebagai dev dependency, dengan versi mayor yang sama dengan Angular.
+
+</Tab>
+
+<Tab label="Custom builder esbuild" value="custom-esbuild">
+
+Sudah menggunakan custom builder esbuild (`@angular-builders/custom-esbuild`, Nx)? Pertahankan builder tersebut dan tambahkan plugin Intlayer ke plugin esbuild-nya:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Lalu cantumkan file tersebut di target `build` pada `angular.json`:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Builder `angular-intlayer:unit-test` membaca plugin dari target `build`, dan `ng test --watch=false` berhenti setelah pengujian selesai.
+
+Opsi `define` dan `prebundle.exclude` tidak diperlukan: plugin ini mendefinisikan `process.env` dan menjaga paket Intlayer tetap di luar pre-bundling Vite.
+
+Nx memuat file plugin tanpa mengompilasi TypeScript: beri nama file `esbuild.plugins.mjs` dan rujuk file tersebut di `angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## Aktivitas commit
 
@@ -331,7 +424,7 @@ Konten di samping komponen ditambah CLI yang mengisi locale yang hilang adalah j
 - **`@angular/localize`**: satu build dan satu deployment per locale, reload saat berganti bahasa, ID ber-hash yang membuat terjemahan yatim saat teks sumber berubah, dan tidak ada cara memuat terjemahan dari CMS setelah build tanpa trik saat bootstrap.
 - **`ngx-translate`**: key tanpa tipe, bentuk jamak dan ICU lewat plugin, file locale penuh di setiap halaman, pipe impure yang dievaluasi ulang pada setiap change detection, dan tidak ada penanganan `LOCALE_ID` untuk tanggal dan angka.
 - **Transloco**: key tanpa tipe, ICU lewat plugin, dan scope yang merupakan konvensi, bukan jaminan. Beberapa plugin harus dirakit untuk apa yang diberikan `@angular/localize` secara native.
-- **Intlayer**: builder pihak ketiga di `angular.json`, komunitas Angular yang lebih kecil daripada tiga lainnya, dukungan ICU sebagian, dan konten yang tersebar di codebase secara desain, sehingga mengekspor satu file untuk penerjemah memerlukan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) atau CLI.
+- **Intlayer**: builder miliknya sendiri di `angular.json`, komunitas Angular yang lebih kecil daripada tiga lainnya, dukungan ICU sebagian, dan konten yang tersebar di codebase secara desain, sehingga mengekspor satu file untuk penerjemah memerlukan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) atau CLI.
 
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
 

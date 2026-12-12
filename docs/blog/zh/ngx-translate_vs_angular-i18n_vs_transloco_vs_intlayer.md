@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate、Angular i18n、Transloco 与 Intlayer 对比（2026）"
 description: "Angular 国际化该选 ngx-translate、@angular/localize、Transloco 还是 Intlayer？比较运行时语言切换、类型安全、懒加载、复数和 SSR。"
@@ -34,7 +34,7 @@ Angular 是唯一自带 i18n 的主流框架，其方案与社区库截然不同
 - **`@angular/localize`**（Angular i18n）：无运行时开销，原生支持 ICU，但每个 locale 需要独立构建和部署，切换语言会重新加载应用。
 - **`ngx-translate`**：历史最久、最简单的运行时方案。通过 HTTP 加载每个 locale 的 JSON 文件，键无类型，复数依赖插件。
 - **Transloco**：面向较大应用的运行时方案。scope 按功能加载翻译，插件提供 ICU、本地化格式和键提取。
-- **Intlayer**：内容与组件相邻，构建时生成类型，按组件和 locale 拆分，支持运行时切换。需要自定义 esbuild builder。
+- **Intlayer**：内容与组件相邻，构建时生成类型，按组件和 locale 拆分，支持运行时切换。通过自带的 Angular CLI builder 构建。
 
 > 想了解这些库的来历，可阅读 [JavaScript i18n 的历史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)。
 
@@ -65,7 +65,7 @@ Angular 是唯一自带 i18n 的主流框架，其方案与社区库截然不同
 | **缺失翻译**         | 构建警告，或用 `i18nMissingTranslation` 报错              | 运行时显示原始键                               | 运行时回退语言，CLI 检查                   | TypeScript 提示，CI 中用 `intlayer test`                |
 | **懒加载**           | 无需，每个构建只有一种语言                                | 加载完整 locale 文件，手动拆分                 | ✅ 按 scope（路由或组件）                  | ✅ 按组件和 locale                                      |
 | **Signals**          | 不适用，文本静态                                          | Pipe 与 Observable                             | `translateSignal()`                        | `useIntlayer()` 返回 Signal                             |
-| **构建配置**         | `ng add @angular/localize`，在 `angular.json` 配置 locale | 无                                             | 无                                         | `@angular-builders/custom-esbuild` 和 esbuild 插件      |
+| **构建配置**         | `ng add @angular/localize`，在 `angular.json` 配置 locale | 无                                             | 无                                         | `angular.json` 中的 `angular-intlayer` builder          |
 | **翻译人员工作流**   | ✅ TMS 通常支持的 XLIFF                                   | JSON                                           | JSON                                       | `.content.ts`/JSON、同步插件、可视化编辑器、CLI AI 补全 |
 
 有几项需要补充说明。
@@ -78,9 +78,102 @@ Angular 是唯一自带 i18n 的主流框架，其方案与社区库截然不同
 
 **Transloco 的 scope。** scope 是一个 JSON 文件目录（如 `i18n/cart/en.json`），在路由或组件提供它时加载。这是运行时库最接近组件级内容的方案，只要共享组件不访问其他功能的 scope，就能很好地工作。
 
-**Intlayer 的 builder。** Angular CLI 不开放 esbuild 插件，因此需要在 `angular.json` 中使用 `@angular-builders/custom-esbuild`。改动虽小，但 Angular 升级时也需维护第三方 builder 的兼容性。完整配置见 [Angular 安装指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_angular_21.md)。
+**Intlayer 的 builder。** Angular CLI 不开放 esbuild 插件，因此 `angular-intlayer` 提供了自己的 builder，在运行 Angular 构建器时加载 Intlayer 插件。`intlayer init` 会把 `angular.json` 指向这些 builder，其他 esbuild 插件则写在它们的 `plugins` 选项中。完整配置见 [Angular 安装指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_angular_21.md)。
 
 - [Angular 安装指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Intlayer 构建器" value="intlayer-builders">
+
+在 `angular.json` 中，将 `build`、`serve` 和 `test` 目标指向 Intlayer 构建器：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+这些构建器在 Angular 自带构建器的基础上加载 Intlayer 插件：你的内容声明会随应用一起构建，在 `ng serve` 运行期间重新构建，并可在 `ng test` 中使用。`angular.json` 的其他选项和 `ng` 命令参数保持不变。
+
+要添加其他 esbuild 插件，请在 `build` 目标的 `plugins` 选项中以文件或包的形式列出它们。每一项默认导出一个插件、一个插件数组，或一个返回它们的函数：
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> 你的项目仍在使用 `@angular-devkit/build-angular` 构建？请将 `@angular/build` 安装为开发依赖，主版本与 Angular 保持一致。
+
+</Tab>
+
+<Tab label="自定义 esbuild 构建器" value="custom-esbuild">
+
+已经在使用自定义 esbuild 构建器（`@angular-builders/custom-esbuild`、Nx）？保留它，并将 Intlayer 插件添加到它的 esbuild 插件中：
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+然后在 `angular.json` 的 `build` 目标中列出该文件：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+`angular-intlayer:unit-test` 构建器会读取 `build` 目标的插件，`ng test --watch=false` 在测试结束后退出。
+
+无需 `define` 或 `prebundle.exclude` 选项：插件会定义 `process.env`，并将 Intlayer 包排除在 Vite 的 pre-bundling 之外。
+
+Nx 加载插件文件时不会编译 TypeScript：将文件命名为 `esbuild.plugins.mjs`，并在 `angular.json` 中引用该文件。
+
+</Tab>
+
+</Tabs>
 
 ## 提交活跃度
 
@@ -329,7 +422,7 @@ export class CartSummaryComponent {
 - **`@angular/localize`**：每个 locale 需要独立构建和部署，切换语言会刷新，原文变化后哈希 ID 使翻译失去关联，构建后从 CMS 加载翻译需要特殊的启动处理。
 - **`ngx-translate`**：键无类型，复数和 ICU 依赖插件，每页加载完整 locale 文件，非纯 pipe 每次变更检测都重新求值，日期和数字不处理 `LOCALE_ID`。
 - **Transloco**：键无类型，ICU 依赖插件，scope 是约定而非保证。要组合多个插件，才能实现 `@angular/localize` 原生具备的功能。
-- **Intlayer**：`angular.json` 需配置第三方 builder，Angular 社区小于其他三者，ICU 支持不完整。内容有意分散在代码中，向译者导出单个文件需要 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)或 CLI。
+- **Intlayer**：`angular.json` 需配置自带的 builder，Angular 社区小于其他三者，ICU 支持不完整。内容有意分散在代码中，向译者导出单个文件需要 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)或 CLI。
 
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
 

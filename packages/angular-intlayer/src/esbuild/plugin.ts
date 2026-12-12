@@ -134,10 +134,41 @@ export interface EsbuildPluginBuild {
   ): void;
 }
 
+/**
+ * Marks a plugin that sets up Intlayer, so the `angular-intlayer` builders do
+ * not register a second one. Taken from the global symbol registry, so two
+ * copies of this package agree on it.
+ */
+export const INTLAYER_PLUGIN_MARKER: unique symbol = Symbol.for(
+  'angular-intlayer.plugin'
+);
+
+/** Value of {@link INTLAYER_PLUGIN_MARKER}: what the builders set on the plugin. */
+export type IntlayerPluginMarker = {
+  /**
+   * Sets the watch mode used when the plugin's `watch` option is unset: the
+   * builders pass theirs, so `ng test --watch=false` can exit.
+   */
+  setDefaultWatch: (watch: boolean) => void;
+};
+
 export interface EsbuildPlugin {
   name: string;
   setup(build: EsbuildPluginBuild): void | Promise<void>;
+  /**
+   * Set on plugins that set up Intlayer: see {@link INTLAYER_PLUGIN_MARKER}.
+   * A plugin wrapping the Intlayer one passes its marker on.
+   */
+  [INTLAYER_PLUGIN_MARKER]?: IntlayerPluginMarker;
 }
+
+/** Whether an esbuild plugin sets up Intlayer itself. */
+export const isIntlayerEsbuildPlugin = <Plugin extends object>(
+  plugin: Plugin
+): plugin is Plugin &
+  Required<Pick<EsbuildPlugin, typeof INTLAYER_PLUGIN_MARKER>> =>
+  typeof (plugin as EsbuildPlugin)[INTLAYER_PLUGIN_MARKER]?.setDefaultWatch ===
+  'function';
 
 export type IntlayerEsbuildPluginOptions = {
   configOptions?: GetConfigurationOptions;
@@ -194,7 +225,7 @@ const handleHiddenTypesDirectory = (
  * 3. Running `prepareIntlayer` (dictionary generation) before the first build.
  * 4. Starting the chokidar file-watcher in dev / serve mode.
  *
- * Compatible with:
+ * The `angular-intlayer` builders register it for you. Use it directly with:
  * - `@angular-builders/custom-esbuild` (`application` or `browser-esbuild` builder)
  * - NX `@nx/angular:browser-esbuild`
  * - Any raw esbuild setup that accepts the standard `Plugin` interface
@@ -225,9 +256,16 @@ export const intlayerEsbuildPlugin = (
   let isBuildMode = false;
   // The dev server rebuild loop is bridged once, whatever the context count.
   let hasHandledHiddenTypesDirectory = false;
+  // Watch mode of the builder running the plugin, when it tells it.
+  let defaultWatch: boolean | undefined;
 
   return {
     name: 'intlayer',
+    [INTLAYER_PLUGIN_MARKER]: {
+      setDefaultWatch: (watch) => {
+        defaultWatch = watch;
+      },
+    },
 
     async setup(build) {
       if (!config) {
@@ -444,9 +482,9 @@ export const intlayerEsbuildPlugin = (
 
         // Determine whether the watcher should run:
         // 1. Explicit option from the caller takes precedence
-        // 2. If any esbuild context detected a production build, skip
-        // 3. esbuild's own watch mode is a positive signal
-        const shouldWatch = options?.watch ?? !isBuildMode;
+        // 2. Then the watch mode of the builder running the plugin
+        // 3. If any esbuild context detected a production build, skip
+        const shouldWatch = options?.watch ?? defaultWatch ?? !isBuildMode;
 
         if (shouldWatch) {
           startContentWatcher(config!, { label: 'angular-intlayer' });

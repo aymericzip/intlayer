@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-24
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco чи Intlayer? Порівняння i18n-бібліотек для Angular: перемикання мови в runtime, типобезпека, лінива підгрузка, множина та SSR."
@@ -34,7 +34,7 @@ Angular є єдиним великим фреймворком, який пост
 - **`@angular/localize`** (Angular i18n): нульові витрати в runtime та нативний ICU, але по одній збірці й одному деплою на локаль, а зміна мови перезавантажує застосунок.
 - **`ngx-translate`**: найстаріший і найпростіший runtime-варіант. Один JSON-файл на локаль, що завантажується через HTTP, нетипізовані ключі, множина через плагін.
 - **Transloco**: runtime-варіант для більших застосунків. Scopes завантажують переклади по функціональності, а екосистема плагінів охоплює ICU, форматування за локаллю та вилучення ключів.
-- **Intlayer**: контент оголошується поруч із кожним компонентом, типізується під час збірки, ділиться за компонентами та за локалями, мова перемикається в runtime. Потребує кастомного esbuild-білдера.
+- **Intlayer**: контент оголошується поруч із кожним компонентом, типізується під час збірки, ділиться за компонентами та за локалями, мова перемикається в runtime. Збирається через власні білдери Angular CLI.
 
 > Щоб зрозуміти, звідки походить кожна бібліотека, прочитайте [історію i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Angular є єдиним великим фреймворком, який пост
 | **Відсутні переклади**           | Попередження під час збірки або помилка з `i18nMissingTranslation` | Показує сирий ключ у runtime                       | Резервна мова в runtime, перевірка через CLI           | Позначаються TypeScript, `intlayer test` у CI                                  |
 | **Лінива підгрузка**             | Не потрібна, кожна збірка містить одну локаль                      | Увесь файл локалі, поділ вручну                    | ✅ За scope (маршрут або компонент)                    | ✅ За компонентом і за локаллю                                                 |
 | **Signals**                      | Незастосовно, текст статичний                                      | Pipe та Observables                                | `translateSignal()`                                    | `useIntlayer()` повертає Signal                                                |
-| **Налаштування збірки**          | `ng add @angular/localize`, локалі в `angular.json`                | Немає                                              | Немає                                                  | `@angular-builders/custom-esbuild` і плагін esbuild                            |
+| **Налаштування збірки**          | `ng add @angular/localize`, локалі в `angular.json`                | Немає                                              | Немає                                                  | Білдери `angular-intlayer` в `angular.json`                                    |
 | **Процес для перекладачів**      | ✅ XLIFF, формат, якого очікують TMS-інструменти                   | JSON                                               | JSON                                                   | `.content.ts`/JSON, sync-плагіни, візуальний редактор, ШІ-заповнення через CLI |
 
 Деяким рядкам потрібен контекст.
@@ -78,9 +78,102 @@ Angular є єдиним великим фреймворком, який пост
 
 **Scopes у Transloco.** Scope це тека з JSON-файлами (`i18n/cart/en.json`), яка завантажується, коли її надає маршрут чи компонент. Це найближче до контенту за компонентами, що дають runtime-бібліотеки, і воно добре працює, доки спільні компоненти не лізуть у scope іншої функціональності.
 
-**Білдер Intlayer.** Angular CLI не відкриває плагіни esbuild, тому Intlayer потребує `@angular-builders/custom-esbuild` в `angular.json`. Це невелика зміна, але це сторонній білдер, який треба синхронізувати з оновленнями Angular. [Посібник із налаштування Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md) показує повну конфігурацію.
+**Білдер Intlayer.** Angular CLI не дає підключати esbuild-плагіни, тому `angular-intlayer` постачає власні білдери, які запускають білдери Angular з плагіном Intlayer. `intlayer init` перемикає на них `angular.json`, а інші esbuild-плагіни вказуються в їхній опції `plugins`. [Посібник із налаштування Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md) показує повну конфігурацію.
 
 - [посібник із налаштування Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Збирачі Intlayer" value="intlayer-builders">
+
+В `angular.json` перемкніть цілі `build`, `serve` і `test` на збирачі Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Ці збирачі запускають збирачі Angular з плагіном Intlayer: оголошення вмісту збираються разом із додатком, перезбираються, поки працює `ng serve`, і доступні в `ng test`. Інші опції `angular.json` і прапорці `ng` залишаються без змін.
+
+Щоб додати інші плагіни esbuild, перелічіть їх в опції `plugins` цілі `build` у вигляді файлів або пакетів. Кожен із них за замовчуванням експортує плагін, масив плагінів або функцію, яка їх повертає:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Ваш проєкт досі збирається через `@angular-devkit/build-angular`? Встановіть `@angular/build` як dev-залежність тієї ж мажорної версії, що й Angular.
+
+</Tab>
+
+<Tab label="Кастомний збирач esbuild" value="custom-esbuild">
+
+Уже використовуєте кастомний збирач esbuild (`@angular-builders/custom-esbuild`, Nx)? Залиште його і додайте плагін Intlayer до його плагінів esbuild:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Потім вкажіть цей файл у цілі `build` в `angular.json`:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Збирач `angular-intlayer:unit-test` читає плагіни цілі `build`, а `ng test --watch=false` завершується після виконання тестів.
+
+Опції `define` і `prebundle.exclude` не потрібні: плагін задає `process.env` і виключає пакети Intlayer з pre-bundling Vite.
+
+Nx завантажує файли плагінів без компіляції TypeScript: назвіть файл `esbuild.plugins.mjs` і вкажіть його в `angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## Активність комітів
 
@@ -336,7 +429,7 @@ Scopes Transloco або Intlayer. Обидва уникають надсилан
 - **`@angular/localize`**: одна збірка й один деплой на локаль, перезавантаження при зміні мови, хешовані ID, через які переклади осиротіють при зміні вихідного тексту, та неможливість завантажити переклади з CMS після збірки без хитрощів під час bootstrap.
 - **`ngx-translate`**: нетипізовані ключі, множина та ICU через плагін, повний файл локалі на кожній сторінці, нечистий pipe, що переобчислюється при кожній перевірці змін, та відсутність обробки `LOCALE_ID` для дат і чисел.
 - **Transloco**: нетипізовані ключі, ICU через плагін і scopes, які є конвенцією, а не гарантією. Кілька плагінів, які треба збирати, заради того, що `@angular/localize` дає нативно.
-- **Intlayer**: сторонній білдер в `angular.json`, менша спільнота Angular, ніж в інших трьох, часткова підтримка ICU та контент, за задумом розкиданий по codebase, тому вивантаження одного файлу для перекладача потребує [sync JSON плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) або CLI.
+- **Intlayer**: власні білдери в `angular.json`, менша спільнота Angular, ніж в інших трьох, часткова підтримка ICU та контент, за задумом розкиданий по codebase, тому вивантаження одного файлу для перекладача потребує [sync JSON плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) або CLI.
 
 - [sync JSON плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
 

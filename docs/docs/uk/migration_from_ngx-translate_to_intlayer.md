@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "Міграція з ngx-translate на Intlayer"
 description: "Покроково перенесіть Angular-застосунок з ngx-translate на Intlayer. Pipe translate, директива translate і TranslateService продовжують працювати з compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Кастомний збирач esbuild замінено збирачами angular-intlayer"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
@@ -97,6 +100,7 @@ bunx intlayer init --interactive
 - встановлює Intlayer, адаптер `@intlayer/ngx-translate` і плагін `syncJSON`
 - переносить `@ngx-translate/core` до `devDependencies`, бо адаптер займає її місце в бандлі
 - створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- перемикає цілі `build`, `serve` і `test` в `angular.json` на збирачі Intlayer із плагіном ngx-translate
 - не чіпає ваші маршрути, провайдери та layouts
 
 З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
@@ -107,7 +111,7 @@ bunx intlayer init --interactive
 
 - [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
 
-Якщо ви запустили `init`, кроки 2 і 3 уже виконано: перевірте створені файли, а потім переходьте до кроку 4.
+Якщо ви запустили `init`, кроки з 2 по 4 уже виконано: перевірте створені файли, а потім переходьте до кроку 5.
 
 </Step>
 <Step number={2} title="Встановлення пакетів Intlayer">
@@ -116,22 +120,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > Залиште `@ngx-translate/core` встановленим: він надає типи TypeScript. `@ngx-translate/http-loader` можна видалити.
@@ -166,9 +166,41 @@ export default config;
 > `'home.title' | translate` розв'язується в поле `title` словника `home`. Якщо ви використовуєте один файл на локаль (`src/assets/i18n/en.json`) із вкладеними ключами, натомість вкажіть `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: кожен ключ верхнього рівня стає словником.
 
 </Step>
-<Step number={4} title="Додавання esbuild-плагіна">
+<Step number={4} title="Налаштування плагіна ngx-translate">
 
-Angular CLI приймає esbuild-плагіни через `@angular-builders/custom-esbuild`. Створіть файл плагінів:
+Плагін запускає збірку Intlayer і перенаправляє `@ngx-translate/core` на `@intlayer/ngx-translate`, без змін у вихідних файлах.
+
+<Tabs>
+
+<Tab label="Збирачі Intlayer" value="intlayer-builders">
+
+В `angular.json` перемкніть цілі `build`, `serve` і `test` на збирачі Intlayer і підключіть плагін ngx-translate через опцію `plugins`:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="Кастомний збирач esbuild" value="custom-esbuild">
+
+Уже використовуєте кастомний збирач esbuild (`@angular-builders/custom-esbuild`, Nx)? Залиште його і додайте плагін до його плагінів esbuild:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -176,28 +208,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-Потім вкажіть його в `angular.json`:
+Потім вкажіть цей файл у цілі `build` в `angular.json`:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-Плагін запускає збірку Intlayer і перенаправляє `@ngx-translate/core` на `@intlayer/ngx-translate`, без змін у вихідних файлах.
+Збирач `angular-intlayer:unit-test` читає плагіни цілі `build`, а `ng test --watch=false` завершується після виконання тестів.
 
-> Збираєте через Vite (Analog)? Натомість використовуйте `ngxTranslateVitePlugin()` з `@intlayer/ngx-translate/plugin`.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+Додайте плагін Vite поруч з `analog()` у `vite.config.ts`:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+Він приймає ті самі опції, що й плагін `intlayer()` з `vite-intlayer`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="Видалення HTTP-завантажувача">

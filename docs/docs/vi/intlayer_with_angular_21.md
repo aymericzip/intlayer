@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Angular 22 với Vite: nội dung có kiểu cạnh component, chuyển locale không cần build riêng cho từng ngôn ngữ, và SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Thay builder esbuild tùy chỉnh bằng các builder của angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ghim phiên bản Angular builder theo phiên bản chính của Angular"
@@ -147,6 +150,7 @@ Lệnh này phát hiện framework và trình quản lý gói của bạn, sau �
 - cài đặt các gói Intlayer phù hợp với stack của bạn
 - tạo tệp cấu hình `intlayer.config.ts`
 - thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- trỏ các target `build`, `serve` và `test` trong `angular.json` sang các builder của Intlayer
 - đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
 
 Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
@@ -157,7 +161,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -166,22 +170,18 @@ Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Gói cốt lõi cung cấp các công cụ quốc tế hóa cho việc quản lý cấu hình, bản dịch, [khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md), chuyển mã (transpilation), và [các lệnh CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
 
 - **angular-intlayer**
-  Gói giúp tích hợp Intlayer vào ứng dụng Angular. Nó cung cấp các context providers và hooks cho quốc tế hóa trong Angular.
-
-- **@angular-builders/custom-esbuild**
-  Bắt buộc để tùy chỉnh cấu hình esbuild của Angular CLI.
+  Gói giúp tích hợp Intlayer vào ứng dụng Angular. Nó cung cấp các context providers và hooks cho quốc tế hóa trong Angular, cùng các builder Angular CLI biên dịch nội dung của bạn.
 
 </Step>
 <Step number={3} title="Cấu hình dự án của bạn">
 
 ### Kiến trúc
 
-Trong kiến trúc này, `angular-intlayer` cung cấp `provideIntlayer()`, được đăng ký trong `src/app/app.config.ts` để mọi component đều có thể đọc nội dung của nó thông qua signal `useIntlayer`. Angular CLI được chuyển sang builder esbuild tùy chỉnh, và `esbuild.plugins.ts` đăng ký plugin Intlayer vào bản dựng để theo dõi và xây dựng lại các khai báo nội dung của bạn. Các khai báo nội dung được đặt cùng với các component trong `src/app/`.
+Trong kiến trúc này, `angular-intlayer` cung cấp `provideIntlayer()`, được đăng ký trong `src/app/app.config.ts` để mọi component đều có thể đọc nội dung của nó thông qua signal `useIntlayer`. Các target `build`, `serve` và `test` trong `angular.json` dùng các builder của `angular-intlayer`, vốn chạy Angular CLI cùng plugin Intlayer để build và theo dõi các khai báo nội dung của bạn. Các khai báo nội dung được đặt cùng với các component trong `src/app/`.
 
 ```bash
 .
@@ -211,8 +208,7 @@ Trong kiến trúc này, `angular-intlayer` cung cấp `provideIntlayer()`, đư
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Tích hợp Intlayer vào Cấu hình Angular của bạn">
 
-Để tích hợp Intlayer với Angular CLI, bạn cần sử dụng một builder tùy chỉnh. Hướng dẫn này giả định bạn đang sử dụng Vite/esbuild (mặc định cho các dự án Angular 22).
+<Tabs>
 
-Trước tiên, sửa đổi tập tin `angular.json` của bạn để sử dụng builder esbuild tùy chỉnh. Cập nhật cấu hình `build` và `serve`:
+<Tab label="Builder của Intlayer" value="intlayer-builders">
+
+Trong `angular.json`, trỏ các target `build`, `serve` và `test` sang các builder của Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Các builder này chạy builder của Angular cùng plugin Intlayer: các khai báo nội dung của bạn được build cùng ứng dụng, được build lại khi `ng serve` đang chạy, và có sẵn cho `ng test`. Các tùy chọn khác của `angular.json` và các flag của `ng` vẫn giữ nguyên.
+
+Để thêm các plugin esbuild khác, hãy liệt kê chúng trong tùy chọn `plugins` của target `build`, dưới dạng tệp hoặc package. Mỗi mục default export một plugin, một mảng plugin, hoặc một hàm trả về chúng:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Dự án của bạn vẫn build bằng `@angular-devkit/build-angular`? Hãy cài `@angular/build` làm dev dependency, cùng phiên bản major với Angular.
+
+</Tab>
+
+<Tab label="Builder esbuild tùy chỉnh" value="custom-esbuild">
+
+Bạn đã dùng một builder esbuild tùy chỉnh (`@angular-builders/custom-esbuild`, Nx)? Giữ nguyên builder đó và thêm plugin Intlayer vào danh sách plugin esbuild của nó:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Sau đó, khai báo tệp này trong target `build` của `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ Trước tiên, sửa đổi tập tin `angular.json` của bạn để sử d�
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ Trước tiên, sửa đổi tập tin `angular.json` của bạn để sử d�
 }
 ```
 
-> Hãy chắc chắn thay thế `your-app-name` bằng tên thực tế của dự án của bạn trong tệp `angular.json`.
+Builder `angular-intlayer:unit-test` đọc các plugin của target `build`, và `ng test --watch=false` sẽ thoát khi các test chạy xong.
 
-Tiếp theo, hãy tạo một tệp `esbuild.plugins.ts` ở thư mục gốc của dự án:
+Không cần các tùy chọn `define` hay `prebundle.exclude`: plugin định nghĩa `process.env` và giữ các package Intlayer nằm ngoài bước pre-bundling của Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx tải các tệp plugin mà không biên dịch TypeScript: đặt tên tệp là `esbuild.plugins.mjs` và tham chiếu đến tệp đó trong `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> Hàm `intlayerEsbuildPlugin` sẽ cấu hình esbuild cho Intlayer. Nó nhúng plugin để xử lý các tập tin khai báo nội dung và thiết lập các cấu hình tối ưu hiệu suất.
-
-> **Người dùng NX**: Các trình xây dựng Angular của NX tải các tệp plugin thông qua độ phân giải ESM gốc của Node và không biên dịch các tệp plugin TypeScript trực tiếp. Thay vào đó, hãy sử dụng tệp `.mjs` và cập nhật tham chiếu `plugins` trong `angular.json` tương ứng:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Sau đó, trong `angular.json`, hãy trỏ đến `"./esbuild.plugins.mjs"` thay vì `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
 <Step number={5} title="Khai báo nội dung của bạn">

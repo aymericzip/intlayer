@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "ngx-translate から Intlayer への移行"
 description: "Angular アプリを ngx-translate から Intlayer へ段階的に移行します。compat adapter @intlayer/ngx-translate により、translate パイプ、translate ディレクティブ、TranslateService はそのまま動作します。"
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "カスタム esbuild ビルダーを angular-intlayer ビルダーに置き換え"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ bunx intlayer init --interactive
 - Intlayer、`@intlayer/ngx-translate` アダプタ、`syncJSON` プラグインをインストールする
 - `@ngx-translate/core` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
 - 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `angular.json` の `build`、`serve`、`test` ターゲットを ngx-translate プラグイン付きの Intlayer ビルダーに切り替える
 - ルート、プロバイダー、レイアウトには手を加えない
 
 `--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
@@ -104,7 +108,7 @@ bunx intlayer init --interactive
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
-`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認してから、ステップ 4 に進んでください。
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認してから、ステップ 5 に進んでください。
 
 </Step>
 <Step number={2} title="Intlayer パッケージのインストール">
@@ -113,22 +117,18 @@ Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > `@ngx-translate/core` はインストールしたままにしてください。TypeScript の型を提供します。`@ngx-translate/http-loader` は削除できます。
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/assets/i18n/en.json`）でネストしたキーを使っている場合は、代わりに `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
 
 </Step>
-<Step number={4} title="esbuild プラグインを追加する">
+<Step number={4} title="ngx-translate プラグインを設定する">
 
-Angular CLI は `@angular-builders/custom-esbuild` を通じて esbuild プラグインを受け付けます。プラグインファイルを作成します。
+このプラグインは Intlayer のビルドを実行し、`@ngx-translate/core` を `@intlayer/ngx-translate` に解決するため、ソースファイルの変更は不要です。
+
+<Tabs>
+
+<Tab label="Intlayer ビルダー" value="intlayer-builders">
+
+`angular.json` で、`build`、`serve`、`test` ターゲットを Intlayer ビルダーに切り替え、`plugins` オプションで ngx-translate プラグインを読み込みます。
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="カスタム esbuild ビルダー" value="custom-esbuild">
+
+すでにカスタム esbuild ビルダー（`@angular-builders/custom-esbuild`、Nx）を使っていますか？そのビルダーはそのままにして、esbuild プラグインにこのプラグインを追加します。
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-次に `angular.json` で参照します。
+次に、`angular.json` の `build` ターゲットにこのファイルを指定します：
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-このプラグインは Intlayer のビルドを実行し、`@ngx-translate/core` を `@intlayer/ngx-translate` に解決するため、ソースファイルの変更は不要です。
+`angular-intlayer:unit-test` ビルダーは `build` ターゲットのプラグインを読み込み、`ng test --watch=false` はテストが終わると終了します。
 
-> Vite（Analog）でビルドしていますか？ 代わりに `@intlayer/ngx-translate/plugin` の `ngxTranslateVitePlugin()` を使ってください。
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+`vite.config.ts` で `analog()` の隣に Vite プラグインを追加します：
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+`vite-intlayer` の `intlayer()` プラグインと同じオプションを受け付けます。
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="HTTP ローダーを削除する">

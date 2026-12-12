@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite वाले Angular 22 में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, हर भाषा के लिए अलग बिल्ड के बिना लोकेल बदलना, और SEO।"
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "कस्टम esbuild बिल्डर की जगह angular-intlayer बिल्डर्स का उपयोग"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builder के संस्करण को Angular के major संस्करण पर पिन किया गया"
@@ -147,6 +150,7 @@ bunx intlayer init --interactive
 - आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
 - `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
 - Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `angular.json` के `build`, `serve` और `test` टार्गेट को Intlayer बिल्डर्स पर सेट करता है
 - अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
 
 `--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
@@ -157,7 +161,7 @@ bunx intlayer init --interactive
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
-अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 4 पर जाएँ।
+अगर आपने `init` चलाया है, तो चरण 2 से 4 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
 
 </Step>
 <Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
@@ -166,22 +170,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   कोर पैकेज जो कॉन्फ़िगरेशन प्रबंधन, अनुवाद, [सामग्री घोषणा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md), ट्रांसपिलेशन, और [CLI कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) के लिए अंतर्राष्ट्रीयकरण उपकरण प्रदान करता है।
 
 - **angular-intlayer**
-  वह पैकेज जो Intlayer को Angular एप्लिकेशन के साथ एकीकृत करता है। यह Angular अंतर्राष्ट्रीयकरण के लिए संदर्भ प्रदाता (context providers) और हुक प्रदान करता है।
-
-- **@angular-builders/custom-esbuild**
-  Angular CLI के esbuild कॉन्फ़िगरेशन को अनुकूलित करने के लिए आवश्यक है।
+  वह पैकेज जो Intlayer को Angular एप्लिकेशन के साथ एकीकृत करता है। यह Angular अंतर्राष्ट्रीयकरण के लिए संदर्भ प्रदाता (context providers) और हुक, और आपकी कंटेंट को बिल्ड करने वाले Angular CLI बिल्डर्स प्रदान करता है।
 
 </Step>
 <Step number={3} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
 
 ### आर्किटेक्चर
 
-इस आर्किटेक्चर में, `angular-intlayer` `provideIntlayer()` प्रदान करता है, जो `src/app/app.config.ts` में पंजीकृत होता है ताकि प्रत्येक कंपोनेंट `useIntlayer` सिग्नल के माध्यम से अपनी कंटेंट पढ़ सके। Angular CLI को कस्टम esbuild बिल्डर पर स्विच किया जाता है, और `esbuild.plugins.ts` आपकी कंटेंट घोषणाओं को देखने और फिर से बनाने के लिए Intlayer प्लगइन को बिल्ड में पंजीकृत करता है। कंटेंट घोषणाएं `src/app/` में कंपोनेंट्स के साथ रखी जाती हैं।
+इस आर्किटेक्चर में, `angular-intlayer` `provideIntlayer()` प्रदान करता है, जो `src/app/app.config.ts` में पंजीकृत होता है ताकि प्रत्येक कंपोनेंट `useIntlayer` सिग्नल के माध्यम से अपनी कंटेंट पढ़ सके। `angular.json` के `build`, `serve` और `test` टार्गेट `angular-intlayer` बिल्डर्स का उपयोग करते हैं, जो आपकी कंटेंट घोषणाओं को बिल्ड करने और उन पर नज़र रखने के लिए Intlayer प्लगइन के साथ Angular CLI चलाते हैं। कंटेंट घोषणाएं `src/app/` में कंपोनेंट्स के साथ रखी जाती हैं।
 
 ```bash
 .
@@ -211,8 +208,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="अपने Angular कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
-Intlayer को Angular CLI के साथ एकीकृत करने के लिए, आपको एक कस्टम बिल्डर का उपयोग करने की आवश्यकता है। यह मार्गदर्शिका मानती है कि आप Vite/esbuild का उपयोग कर रहे हैं (Angular 22 परियोजनाओं के लिए डिफ़ॉल्ट)।
+<Tabs>
 
-सबसे पहले, कस्टम esbuild बिल्डर का उपयोग करने के लिए अपने `angular.json` को संशोधित करें। `build` और `serve` कॉन्फ़िगरेशन अपडेट करें:
+<Tab label="Intlayer बिल्डर्स" value="intlayer-builders">
+
+`angular.json` में, `build`, `serve` और `test` टार्गेट को Intlayer बिल्डर्स पर सेट करें:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+ये बिल्डर्स Intlayer प्लगइन के साथ Angular के अपने बिल्डर्स चलाते हैं: आपकी कंटेंट घोषणाएं ऐप के साथ बिल्ड होती हैं, `ng serve` चलने के दौरान फिर से बिल्ड होती हैं, और `ng test` में उपलब्ध रहती हैं। `angular.json` के बाकी विकल्प और `ng` फ़्लैग पहले जैसे ही रहते हैं।
+
+अन्य esbuild प्लगइन्स जोड़ने के लिए, उन्हें `build` टार्गेट के `plugins` विकल्प में फ़ाइलों या पैकेजों के रूप में सूचीबद्ध करें। हर एक डिफ़ॉल्ट रूप से एक प्लगइन, प्लगइन्स की एक array, या उन्हें लौटाने वाला एक फ़ंक्शन export करता है:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> क्या आपका प्रोजेक्ट अब भी `@angular-devkit/build-angular` से बिल्ड होता है? `@angular/build` को Angular के समान मेजर वर्ज़न में dev dependency के रूप में इंस्टॉल करें।
+
+</Tab>
+
+<Tab label="कस्टम esbuild बिल्डर" value="custom-esbuild">
+
+पहले से कोई कस्टम esbuild बिल्डर इस्तेमाल कर रहे हैं (`@angular-builders/custom-esbuild`, Nx)? उसे रखें और उसके esbuild प्लगइन्स में Intlayer प्लगइन जोड़ें:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+फिर इस फ़ाइल को `angular.json` के `build` टार्गेट में सूचीबद्ध करें:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ Intlayer को Angular CLI के साथ एकीकृत करने क
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ Intlayer को Angular CLI के साथ एकीकृत करने क
 }
 ```
 
-> सुनिश्चित करें कि आप `angular.json` में `your-app-name` को अपने प्रोजेक्ट के वास्तविक नाम से बदल दें।
+`angular-intlayer:unit-test` बिल्डर `build` टार्गेट के प्लगइन्स पढ़ता है, और टेस्ट पूरे होते ही `ng test --watch=false` बंद हो जाता है।
 
-अगला, अपने प्रोजेक्ट के रूट में एक `esbuild.plugins.ts` फ़ाइल बनाएँ:
+`define` या `prebundle.exclude` विकल्पों की ज़रूरत नहीं है: प्लगइन `process.env` को परिभाषित करता है और Intlayer पैकेजों को Vite की pre-bundling से बाहर रखता है।
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx TypeScript को कंपाइल किए बिना प्लगइन फ़ाइलें लोड करता है: फ़ाइल का नाम `esbuild.plugins.mjs` रखें और `angular.json` में उसी फ़ाइल का संदर्भ दें।
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> `intlayerEsbuildPlugin` फ़ंक्शन Intlayer के साथ esbuild को कॉन्फ़िगर करता है। यह सामग्री घोषणा फ़ाइलों को संभालने के लिए प्लगइन इंजेक्ट करता है और इष्टतम प्रदर्शन के लिए कॉन्फ़िगरेशन सेट करता है।
-
-> **NX उपयोगकर्ता**: NX के Angular बिल्डर्स Node के मूल ESM रिज़ॉल्यूशन के माध्यम से प्लगइन फ़ाइलों को लोड करते हैं और तुरंत TypeScript प्लगइन फ़ाइलों को संकलित नहीं करते हैं। इसके बजाय `.mjs` फ़ाइल का उपयोग करें और तदनुसार `angular.json` में `plugins` संदर्भ को अपडेट करें:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> फिर `angular.json` में `"./esbuild.plugins.ts"` के बजाय `"./esbuild.plugins.mjs"` को इंगित करें।
+</Tabs>
 
 </Step>
 <Step number={5} title="अपनी सामग्री की घोषणा करें">

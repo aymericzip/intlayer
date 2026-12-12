@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-24
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco mu Intlayer mı? Angular i18n kütüphanelerini çalışma zamanında dil değiştirme, tip güvenliği, lazy loading, çoğul biçimler ve SSR açısından karşılaştırın."
@@ -34,7 +34,7 @@ Bu yazı dördünü, pratikte seçimi belirleyen noktalar üzerinden karşılaş
 - **`@angular/localize`** (Angular i18n): sıfır çalışma zamanı maliyeti ve yerel ICU, ancak locale başına bir build ve bir dağıtım, dil değiştirmek ise uygulamayı yeniden yükler.
 - **`ngx-translate`**: en eski ve en basit çalışma zamanı seçeneği. Locale başına bir JSON dosyası HTTP ile yüklenir, anahtarlar tipsizdir, çoğul biçimler eklentiyle gelir.
 - **Transloco**: daha büyük uygulamalar için tasarlanmış çalışma zamanı seçeneği. Scope'lar çevirileri özellik bazında yükler, eklenti ekosistemi ICU, locale biçimlendirme ve anahtar çıkarmayı kapsar.
-- **Intlayer**: içerik her bileşenin yanında tanımlanır, derleme zamanında tiplenir, bileşen ve locale bazında bölünür, çalışma zamanında dil değiştirir. Özel bir esbuild builder gerektirir.
+- **Intlayer**: içerik her bileşenin yanında tanımlanır, derleme zamanında tiplenir, bileşen ve locale bazında bölünür, çalışma zamanında dil değiştirir. Kendi Angular CLI builder'larıyla derlenir.
 
 > Her kütüphanenin nereden geldiğini görmek için [JavaScript i18n tarihçesini](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) okuyun.
 
@@ -65,7 +65,7 @@ Bu yazı dördünü, pratikte seçimi belirleyen noktalar üzerinden karşılaş
 | **Eksik çeviriler**       | Build uyarısı veya `i18nMissingTranslation` ile hata         | Çalışma zamanında ham anahtarı gösterir             | Çalışma zamanında yedek dil, CLI kontrolü              | TypeScript işaretler, CI'da `intlayer test`                                      |
 | **Lazy loading**          | Gerekmez, her build tek locale içerir                        | Tüm locale dosyası, elle bölünür                    | ✅ Scope başına (route veya bileşen)                   | ✅ Bileşen ve locale başına                                                      |
 | **Signals**               | Uygulanamaz, metin statiktir                                 | Pipe ve Observables                                 | `translateSignal()`                                    | `useIntlayer()` bir Signal döndürür                                              |
-| **Build kurulumu**        | `ng add @angular/localize`, locale'ler `angular.json` içinde | Yok                                                 | Yok                                                    | `@angular-builders/custom-esbuild` ve bir esbuild eklentisi                      |
+| **Build kurulumu**        | `ng add @angular/localize`, locale'ler `angular.json` içinde | Yok                                                 | Yok                                                    | `angular.json` içinde `angular-intlayer` builder'ları                            |
 | **Çevirmen iş akışı**     | ✅ XLIFF, TMS araçlarının beklediği format                   | JSON                                                | JSON                                                   | `.content.ts`/JSON, sync eklentileri, görsel editör, CLI ile yapay zekâ doldurma |
 
 Birkaç satır bağlam gerektiriyor.
@@ -78,9 +78,102 @@ Birkaç satır bağlam gerektiriyor.
 
 **Transloco'da scope'lar.** Scope, bir route veya bileşen sağladığında yüklenen bir JSON dosyaları klasörüdür (`i18n/cart/en.json`). Çalışma zamanı kütüphanelerinin bileşen bazlı içeriğe en çok yaklaştığı yerdir ve paylaşılan bileşenler başka bir özelliğin scope'una uzanmadığı sürece iyi çalışır.
 
-**Intlayer'ın builder'ı.** Angular CLI esbuild eklentilerini açığa çıkarmaz, bu yüzden Intlayer `angular.json` içinde `@angular-builders/custom-esbuild` gerektirir. Küçük bir değişikliktir, ancak Angular güncellemeleriyle uyumlu tutulması gereken üçüncü taraf bir builder'dır. [Angular kurulum rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_angular_21.md) tam yapılandırmayı gösterir.
+**Intlayer'ın builder'ı.** Angular CLI esbuild plugin'lerini dışa açmaz, bu yüzden `angular-intlayer`, Angular builder'larını Intlayer plugin'iyle çalıştıran kendi builder'larını sunar. `intlayer init`, `angular.json` dosyasını bunlara yönlendirir; diğer esbuild plugin'leri ise `plugins` seçeneğine eklenir. [Angular kurulum rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_angular_21.md) tam yapılandırmayı gösterir.
 
 - [Angular kurulum rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Intlayer builder'ları" value="intlayer-builders">
+
+`angular.json` içinde `build`, `serve` ve `test` hedeflerini Intlayer builder'larına yönlendirin:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Bu builder'lar Angular'ın kendi builder'larını Intlayer eklentisiyle çalıştırır: içerik bildirimleriniz uygulamayla birlikte derlenir, `ng serve` çalışırken yeniden derlenir ve `ng test` için kullanılabilir olur. `angular.json` dosyasının diğer seçenekleri ve `ng` bayrakları aynı kalır.
+
+Başka esbuild eklentileri eklemek için bunları `build` hedefinin `plugins` seçeneğinde dosya veya paket olarak listeleyin. Her biri varsayılan olarak bir eklenti, bir eklenti dizisi ya da bunları döndüren bir fonksiyon dışa aktarır:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Projeniz hâlâ `@angular-devkit/build-angular` ile mi derleniyor? `@angular/build` paketini Angular ile aynı ana sürümde geliştirme bağımlılığı olarak yükleyin.
+
+</Tab>
+
+<Tab label="Özel esbuild builder" value="custom-esbuild">
+
+Zaten özel bir esbuild builder'ı mı kullanıyorsunuz (`@angular-builders/custom-esbuild`, Nx)? Onu koruyun ve Intlayer eklentisini onun esbuild eklentilerine ekleyin:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Ardından bu dosyayı `angular.json` içindeki `build` hedefinde listeleyin:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+`angular-intlayer:unit-test` builder'ı `build` hedefinin eklentilerini okur ve `ng test --watch=false` testler bittiğinde sonlanır.
+
+`define` ve `prebundle.exclude` seçeneklerine gerek yoktur: eklenti `process.env` değerini tanımlar ve Intlayer paketlerini Vite'ın pre-bundling adımının dışında tutar.
+
+Nx, eklenti dosyalarını TypeScript derlemeden yükler: dosyayı `esbuild.plugins.mjs` olarak adlandırın ve `angular.json` içinde bu dosyaya başvurun.
+
+</Tab>
+
+</Tabs>
 
 ## Commit etkinliği
 
@@ -331,7 +424,7 @@ Bileşenin yanındaki içerik ve eksik locale'leri dolduran bir CLI en kısa yol
 - **`@angular/localize`**: locale başına bir build ve bir dağıtım, dil değişiminde yeniden yükleme, kaynak metin değiştiğinde çevirileri sahipsiz bırakan hash'li ID'ler ve build sonrasında bootstrap hileleri olmadan bir CMS'ten çeviri yükleyememe.
 - **`ngx-translate`**: tipsiz anahtarlar, eklentiyle çoğul ve ICU, her sayfada tam locale dosyası, her change detection'da yeniden değerlendirilen impure pipe ve tarih ile sayılar için `LOCALE_ID` desteğinin olmaması.
 - **Transloco**: tipsiz anahtarlar, eklentiyle ICU ve garanti değil konvansiyon olan scope'lar. `@angular/localize`'ın yerel olarak sunduğu şey için bir araya getirilmesi gereken birkaç eklenti.
-- **Intlayer**: `angular.json` içinde üçüncü taraf bir builder, diğer üçünden daha küçük bir Angular topluluğu, kısmi ICU desteği ve tasarım gereği codebase'e yayılmış içerik, bu yüzden bir çevirmen için tek dosya dışa aktarmak [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) veya CLI gerektirir.
+- **Intlayer**: `angular.json` içinde kendi builder'ları, diğer üçünden daha küçük bir Angular topluluğu, kısmi ICU desteği ve tasarım gereği codebase'e yayılmış içerik, bu yüzden bir çevirmen için tek dosya dışa aktarmak [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) veya CLI gerektirir.
 
 - [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
 

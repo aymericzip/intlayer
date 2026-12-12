@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "ngx-translate से Intlayer पर माइग्रेट करें"
 description: "Angular ऐप को चरण-दर-चरण ngx-translate से Intlayer पर माइग्रेट करें। compat adapter @intlayer/ngx-translate के साथ translate pipe, translate directive और TranslateService काम करते रहते हैं।"
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "कस्टम esbuild बिल्डर की जगह angular-intlayer बिल्डर्स का उपयोग"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ bunx intlayer init --interactive
 - Intlayer, `@intlayer/ngx-translate` adapter और `syncJSON` प्लगइन इंस्टॉल करता है
 - `@ngx-translate/core` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - `intlayer.config.ts` बनाता है, जिसमें `syncJSON` प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- `angular.json` के `build`, `serve` और `test` टार्गेट को ngx-translate प्लगइन के साथ Intlayer बिल्डर्स पर सेट करता है
 - आपके routes, providers और layouts को नहीं छूता
 
 `--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
@@ -104,7 +108,7 @@ bunx intlayer init --interactive
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
-अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें, फिर चरण 4 पर जाएँ।
+अगर आपने `init` चलाया है, तो चरण 2 से 4 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें, फिर चरण 5 पर जाएँ।
 
 </Step>
 <Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
@@ -113,22 +117,18 @@ Intlayer पैकेज और compat adapter इंस्टॉल करे�
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > `@ngx-translate/core` इंस्टॉल रहने दें: यह TypeScript टाइप्स देता है। `@ngx-translate/http-loader` हटाया जा सकता है।
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/assets/i18n/en.json`) में नेस्टेड keys इस्तेमाल करते हैं, तो इसकी जगह `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
 
 </Step>
-<Step number={4} title="esbuild प्लगइन जोड़ें">
+<Step number={4} title="ngx-translate प्लगइन सेट अप करें">
 
-Angular CLI `@angular-builders/custom-esbuild` के ज़रिए esbuild प्लगइन स्वीकार करता है। एक प्लगइन फ़ाइल बनाएँ:
+यह प्लगइन Intlayer build चलाता है और `@ngx-translate/core` को `@intlayer/ngx-translate` पर रिज़ॉल्व करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
+
+<Tabs>
+
+<Tab label="Intlayer बिल्डर्स" value="intlayer-builders">
+
+`angular.json` में, `build`, `serve` और `test` टार्गेट को Intlayer बिल्डर्स पर सेट करें, और `plugins` विकल्प के ज़रिए ngx-translate प्लगइन लोड करें:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="कस्टम esbuild बिल्डर" value="custom-esbuild">
+
+पहले से कोई कस्टम esbuild बिल्डर इस्तेमाल कर रहे हैं (`@angular-builders/custom-esbuild`, Nx)? उसे रखें और उसके esbuild प्लगइन्स में यह प्लगइन जोड़ें:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-फिर `angular.json` में उसका रेफ़रेंस दें:
+फिर इस फ़ाइल को `angular.json` के `build` टार्गेट में सूचीबद्ध करें:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-यह प्लगइन Intlayer build चलाता है और `@ngx-translate/core` को `@intlayer/ngx-translate` पर रिज़ॉल्व करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
+`angular-intlayer:unit-test` बिल्डर `build` टार्गेट के प्लगइन्स पढ़ता है, और टेस्ट पूरे होते ही `ng test --watch=false` बंद हो जाता है।
 
-> Vite (Analog) से build करते हैं? इसकी जगह `@intlayer/ngx-translate/plugin` का `ngxTranslateVitePlugin()` इस्तेमाल करें।
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+`vite.config.ts` में `analog()` के साथ Vite प्लगइन जोड़ें:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+यह `vite-intlayer` के `intlayer()` प्लगइन वाले ही विकल्प लेता है।
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="HTTP loader हटाएँ">

@@ -1,3 +1,4 @@
+export * from './angularWorkspace';
 export * from './astImports';
 export * from './backendPackages';
 export * from './configManipulation';

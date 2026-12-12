@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "מעבר מ-ngx-translate ל-Intlayer"
 description: "העבירו אפליקציית Angular מ-ngx-translate ל-Intlayer שלב אחר שלב. ה-pipe ‏translate, הדירקטיבה translate ו-TranslateService ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "החלפת ה-custom esbuild builder ב-builders של angular-intlayer"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ bunx intlayer init --interactive
 - מתקינה את Intlayer, את המתאם `@intlayer/ngx-translate` ואת הפלאגין `syncJSON`
 - מעבירה את `@ngx-translate/core` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- מפנה את ה-targets `build`, `serve` ו-`test` ב-`angular.json` ל-builders של Intlayer, עם התוסף של ngx-translate
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
 עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
@@ -104,7 +108,7 @@ bunx intlayer init --interactive
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
-אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 4.
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 5.
 
 </Step>
 <Step number={2} title="התקנת חבילות Intlayer">
@@ -113,22 +117,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > השאירו את `@ngx-translate/core` מותקן: הוא מספק את טיפוסי TypeScript. אפשר להסיר את `@ngx-translate/http-loader`.
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` מפוענח לשדה `title` של המילון `home`. אם אתם משתמשים בקובץ יחיד לכל locale ‏(`src/assets/i18n/en.json`) עם מפתחות מקוננים, השתמשו במקום זאת ב-`source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: כל מפתח ברמה העליונה הופך למילון.
 
 </Step>
-<Step number={4} title="הוספת תוסף ה-esbuild">
+<Step number={4} title="הגדרת התוסף של ngx-translate">
 
-ה-Angular CLI מקבל תוספי esbuild דרך `@angular-builders/custom-esbuild`. צרו קובץ תוספים:
+התוסף מריץ את ה-build של Intlayer ומפנה את `@ngx-translate/core` אל `@intlayer/ngx-translate`, בלי שינוי בקובצי המקור.
+
+<Tabs>
+
+<Tab label="ה-builders של Intlayer" value="intlayer-builders">
+
+ב-`angular.json`, הפנו את ה-targets `build`, `serve` ו-`test` ל-builders של Intlayer, וטענו את התוסף של ngx-translate דרך האפשרות `plugins`:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="custom esbuild builder" value="custom-esbuild">
+
+כבר משתמשים ב-custom esbuild builder (`@angular-builders/custom-esbuild`, Nx)? השאירו אותו והוסיפו את התוסף לתוספי ה-esbuild שלו:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-לאחר מכן הפנו אליו ב-`angular.json`:
+לאחר מכן ציינו את הקובץ הזה ב-target `build` של `angular.json`:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-התוסף מריץ את ה-build של Intlayer ומפנה את `@ngx-translate/core` אל `@intlayer/ngx-translate`, בלי שינוי בקובצי המקור.
+ה-builder `angular-intlayer:unit-test` קורא את התוספים של ה-target `build`, ו-`ng test --watch=false` מסתיים כשהבדיקות מסתיימות.
 
-> בונים עם Vite ‏(Analog)? השתמשו במקום זאת ב-`ngxTranslateVitePlugin()` מתוך `@intlayer/ngx-translate/plugin`.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+הוסיפו את תוסף ה-Vite לצד `analog()` ב-`vite.config.ts`:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+הוא מקבל את אותן אפשרויות כמו התוסף `intlayer()` של `vite-intlayer`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="הסרת ה-HTTP loader">

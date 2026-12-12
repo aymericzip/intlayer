@@ -33,6 +33,7 @@
     "url": "git+https://github.com/aymericzip/intlayer.git"
   },
   "files": [
+    "./builders.json",
     "./dist",
     "./package.json"
   ],
@@ -131,6 +132,8 @@
     "defu": "6.1.7"
   },
   "devDependencies": {
+    "@angular-devkit/architect": "0.2203.0",
+    "@angular/build": "22.3.0",
     "@angular/common": "22.3.0",
     "@angular/core": "22.3.0",
     "@types/node": "^26",
@@ -145,12 +148,16 @@
     "vitest": "5.1.2"
   },
   "peerDependencies": {
+    "@angular/build": ">=18",
     "@angular/common": ">=15",
     "@angular/core": ">=15",
     "esbuild": ">=0.17",
     "rxjs": "6.0.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {
+    "@angular/build": {
+      "optional": true
+    },
     "esbuild": {
       "optional": true
     }
@@ -163,5 +170,6 @@
   },
   "bug": {
     "url": "https://github.com/aymericzip/intlayer/issues"
-  }
+  },
+  "builders": "./builders.json"
 }

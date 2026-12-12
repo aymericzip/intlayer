@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate・Angular i18n・Transloco・Intlayer の比較（2026）"
 description: "Angular の i18n ライブラリを比較。ngx-translate、@angular/localize、Transloco、Intlayer の言語切り替え、型安全性、遅延読み込み、複数形、SSR の違いを解説します。"
@@ -34,7 +34,7 @@ Angular は主要フレームワークで唯一、独自の i18n を標準搭載
 - **`@angular/localize`**（Angular i18n）：実行時のコストがなく、ICU を標準サポート。ただしロケールごとにビルドとデプロイが必要で、言語切り替え時にアプリを再読み込みします。
 - **`ngx-translate`**：最も歴史が長く、シンプルな実行時方式。ロケールごとの JSON を HTTP で取得します。キーに型はなく、複数形にはプラグインが必要です。
 - **Transloco**：大規模アプリ向けの実行時方式。スコープで機能単位に翻訳を読み込み、ICU、ロケール別の書式、キー抽出をプラグインで補います。
-- **Intlayer**：コンポーネントの隣にコンテンツを宣言し、ビルド時に型を生成。コンポーネントとロケール単位に分割し、実行時に言語を切り替えます。カスタム esbuild builder が必要です。
+- **Intlayer**：コンポーネントの隣にコンテンツを宣言し、ビルド時に型を生成。コンポーネントとロケール単位に分割し、実行時に言語を切り替えます。独自の Angular CLI builder でビルドします。
 
 > 各ライブラリの背景は [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)を参照してください。
 
@@ -65,7 +65,7 @@ Angular は主要フレームワークで唯一、独自の i18n を標準搭載
 | **翻訳の不足**             | ビルド警告、`i18nMissingTranslation` でエラーにも設定可     | 実行時にキーを表示                        | 実行時の言語フォールバック、CLI 検査      | TypeScript で検出、CI の `intlayer test`                               |
 | **遅延読み込み**           | 不要、各ビルドに一ロケール                                  | ロケール全体、分割は手動                  | ✅ スコープ単位（ルートやコンポーネント） | ✅ コンポーネント・ロケール単位                                        |
 | **Signals**                | 対象外、静的テキスト                                        | Pipe と Observable                        | `translateSignal()`                       | `useIntlayer()` が Signal を返す                                       |
-| **ビルド設定**             | `ng add @angular/localize` と `angular.json` のロケール設定 | 不要                                      | 不要                                      | `@angular-builders/custom-esbuild` と esbuild プラグイン               |
+| **ビルド設定**             | `ng add @angular/localize` と `angular.json` のロケール設定 | 不要                                      | 不要                                      | `angular.json` の `angular-intlayer` builder                           |
 | **翻訳者の作業**           | ✅ TMS 向けの XLIFF                                         | JSON                                      | JSON                                      | `.content.ts`/JSON、同期プラグイン、ビジュアルエディタ、CLI の AI 補完 |
 
 いくつか補足します。
@@ -78,9 +78,102 @@ Angular は主要フレームワークで唯一、独自の i18n を標準搭載
 
 **Transloco のスコープ。** JSON ファイルのフォルダ（`i18n/cart/en.json`）で、ルートやコンポーネントが提供すると読み込まれます。実行時ライブラリでコンポーネント別コンテンツに最も近い形です。共有コンポーネントが他機能のスコープに依存しなければ、うまく機能します。
 
-**Intlayer の builder。** Angular CLI は esbuild プラグインを公開しないため、`angular.json` に `@angular-builders/custom-esbuild` が必要です。変更は小さいものの、Angular の更新に合わせてサードパーティの builder も維持する必要があります。全設定は [Angular 導入ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_angular_21.md)を参照してください。
+**Intlayer の builder。** Angular CLI は esbuild プラグインを公開しないため、`angular-intlayer` は Intlayer プラグイン付きで Angular のビルダーを実行する独自の builder を提供します。`intlayer init` が `angular.json` をこれらの builder に切り替え、ほかの esbuild プラグインは `plugins` オプションに指定します。全設定は [Angular 導入ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_angular_21.md)を参照してください。
 
 - [Angular 導入ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Intlayer ビルダー" value="intlayer-builders">
+
+`angular.json` で、`build`、`serve`、`test` ターゲットを Intlayer ビルダーに切り替えます：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+これらのビルダーは Intlayer プラグイン付きで Angular 本来のビルダーを実行します。コンテンツ宣言はアプリと一緒にビルドされ、`ng serve` の実行中は再ビルドされ、`ng test` でも利用できます。`angular.json` のその他のオプションと `ng` のフラグはそのまま使えます。
+
+ほかの esbuild プラグインを追加するには、`build` ターゲットの `plugins` オプションにファイルまたはパッケージとして列挙します。それぞれ、プラグイン、プラグインの配列、またはそれらを返す関数を default export します：
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> プロジェクトがまだ `@angular-devkit/build-angular` でビルドしている場合は、Angular と同じメジャーバージョンの `@angular/build` を開発依存としてインストールしてください。
+
+</Tab>
+
+<Tab label="カスタム esbuild ビルダー" value="custom-esbuild">
+
+すでにカスタム esbuild ビルダー（`@angular-builders/custom-esbuild`、Nx）を使っていますか？そのビルダーはそのままにして、esbuild プラグインに Intlayer プラグインを追加します：
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+次に、`angular.json` の `build` ターゲットにこのファイルを指定します：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+`angular-intlayer:unit-test` ビルダーは `build` ターゲットのプラグインを読み込み、`ng test --watch=false` はテストが終わると終了します。
+
+`define` や `prebundle.exclude` オプションは不要です。プラグインが `process.env` を定義し、Intlayer パッケージを Vite の pre-bundling から除外します。
+
+Nx は TypeScript をコンパイルせずにプラグインファイルを読み込みます。ファイル名を `esbuild.plugins.mjs` にして、`angular.json` でそのファイルを参照してください。
+
+</Tab>
+
+</Tabs>
 
 ## コミットの状況
 
@@ -329,7 +422,7 @@ Transloco のスコープか Intlayer。どちらも全機能の文字列を全�
 - **`@angular/localize`**：ロケールごとにビルドとデプロイが必要で、言語変更時に再読み込みします。原文変更でハッシュ ID の翻訳が対応を失い、ビルド後に CMS から翻訳を取得するには起動処理の工夫が必要です。
 - **`ngx-translate`**：キーに型がなく、複数形と ICU はプラグイン依存。各ページでロケール全体を取得し、非 pure pipe が変更検知ごとに再評価されます。日付や数値の `LOCALE_ID` にも対応しません。
 - **Transloco**：キーに型がなく、ICU はプラグイン依存。スコープは規約であり保証ではありません。`@angular/localize` の標準機能を得るにも複数のプラグインが必要です。
-- **Intlayer**：`angular.json` にサードパーティの builder が必要で、Angular コミュニティは他の三つより小さく、ICU は部分対応です。コンテンツを分散する設計なので、翻訳者向けに一ファイルへ書き出すには [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)か CLI が必要です。
+- **Intlayer**：`angular.json` に独自の builder の設定が必要で、Angular コミュニティは他の三つより小さく、ICU は部分対応です。コンテンツを分散する設計なので、翻訳者向けに一ファイルへ書き出すには [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)か CLI が必要です。
 
 - [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite kullanan Angular 22'de Intlayer kurulumu: bileşenlerin yanında tipli içerik, dil başına ayrı derleme olmadan locale değişimi ve SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Özel esbuild builder'ı, angular-intlayer builder'larıyla değiştirildi"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builder sürümü Angular ana sürümüne sabitlendi"
@@ -147,6 +150,7 @@ Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 - stack'inize uygun Intlayer paketlerini yükler
 - `intlayer.config.ts` yapılandırma dosyasını oluşturur
 - Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `angular.json` içindeki `build`, `serve` ve `test` hedeflerini Intlayer builder'larına yönlendirir
 - projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
 
 `--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
@@ -157,7 +161,7 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
-`init` komutunu çalıştırdıysanız 2. ve 3. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 4. adımla devam edin.
+`init` komutunu çalıştırdıysanız 2. ila 4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
 
 </Step>
 <Step number={2} title="Intlayer paketlerini yükleyin">
@@ -166,22 +170,18 @@ Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Yapılandırma yönetimi, çeviri, [içerik bildirimi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md), dönüştürme ve [CLI komutları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) için uluslararasılaştırma araçları sağlayan çekirdek paket.
 
 - **angular-intlayer**
-  Intlayer'ı Angular uygulamasıyla bütünleştiren paket. Angular uluslararasılaştırması için bağlam sağlayıcılar ve kancalar sunar.
-
-- **@angular-builders/custom-esbuild**
-  Angular CLI'nin esbuild yapılandırmasını özelleştirmek için gereklidir.
+  Intlayer'ı Angular uygulamasıyla bütünleştiren paket. Angular uluslararasılaştırması için bağlam sağlayıcılar ve kancalar ile içeriğinizi derleyen Angular CLI builder'larını sunar.
 
 </Step>
 <Step number={3} title="Projenizin Yapılandırması">
 
 ### Mimari
 
-Bu mimaride, `angular-intlayer` her bileşenin içeriğini `useIntlayer` sinyali aracılığıyla okuyabilmesi için `src/app/app.config.ts` içinde kaydedilen `provideIntlayer()` işlevini sağlar. Angular CLI özel esbuild derleyicisine geçirilir ve `esbuild.plugins.ts`, içerik bildirimlerinizi izlemek ve yeniden derlemek için Intlayer eklentisini derleme sürecine kaydeder. İçerik bildirimleri `src/app/` içinde bileşenlerin yanında yer alır.
+Bu mimaride, `angular-intlayer` her bileşenin içeriğini `useIntlayer` sinyali aracılığıyla okuyabilmesi için `src/app/app.config.ts` içinde kaydedilen `provideIntlayer()` işlevini sağlar. `angular.json` içindeki `build`, `serve` ve `test` hedefleri, içerik bildirimlerinizi derlemek ve izlemek için Angular CLI'ı Intlayer eklentisiyle çalıştıran `angular-intlayer` builder'larını kullanır. İçerik bildirimleri `src/app/` içinde bileşenlerin yanında yer alır.
 
 ```bash
 .
@@ -211,8 +208,7 @@ Bu mimaride, `angular-intlayer` her bileşenin içeriğini `useIntlayer` sinyali
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Intlayer'ı Angular Yapılandırmanıza Entegre Edin">
 
-Intlayer'ı Angular CLI ile bütünleştirmek için özel bir oluşturucu (builder) kullanmanız gerekir. Bu kılavuz, Vite/esbuild kullandığınızı (Angular 22 projeleri için varsayılan) varsaymaktadır.
+<Tabs>
 
-Öncelikle, `angular.json` dosyanızı özel esbuild oluşturucuyu kullanacak şekilde değiştirin. `build` ve `serve` yapılandırmalarını güncelleyin:
+<Tab label="Intlayer builder'ları" value="intlayer-builders">
+
+`angular.json` içinde `build`, `serve` ve `test` hedeflerini Intlayer builder'larına yönlendirin:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Bu builder'lar Angular'ın kendi builder'larını Intlayer eklentisiyle çalıştırır: içerik bildirimleriniz uygulamayla birlikte derlenir, `ng serve` çalışırken yeniden derlenir ve `ng test` için kullanılabilir olur. `angular.json` dosyasının diğer seçenekleri ve `ng` bayrakları aynı kalır.
+
+Başka esbuild eklentileri eklemek için bunları `build` hedefinin `plugins` seçeneğinde dosya veya paket olarak listeleyin. Her biri varsayılan olarak bir eklenti, bir eklenti dizisi ya da bunları döndüren bir fonksiyon dışa aktarır:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Projeniz hâlâ `@angular-devkit/build-angular` ile mi derleniyor? `@angular/build` paketini Angular ile aynı ana sürümde geliştirme bağımlılığı olarak yükleyin.
+
+</Tab>
+
+<Tab label="Özel esbuild builder" value="custom-esbuild">
+
+Zaten özel bir esbuild builder'ı mı kullanıyorsunuz (`@angular-builders/custom-esbuild`, Nx)? Onu koruyun ve Intlayer eklentisini onun esbuild eklentilerine ekleyin:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Ardından bu dosyayı `angular.json` içindeki `build` hedefinde listeleyin:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ Intlayer'ı Angular CLI ile bütünleştirmek için özel bir oluşturucu (build
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ Intlayer'ı Angular CLI ile bütünleştirmek için özel bir oluşturucu (build
 }
 ```
 
-> `angular.json` içindeki `your-app-name` ifadesini projenizin gerçek adıyla değiştirdiğinizden emin olun.
+`angular-intlayer:unit-test` builder'ı `build` hedefinin eklentilerini okur ve `ng test --watch=false` testler bittiğinde sonlanır.
 
-Ardından, projenizin kök dizininde bir `esbuild.plugins.ts` dosyası oluşturun:
+`define` ve `prebundle.exclude` seçeneklerine gerek yoktur: eklenti `process.env` değerini tanımlar ve Intlayer paketlerini Vite'ın pre-bundling adımının dışında tutar.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx, eklenti dosyalarını TypeScript derlemeden yükler: dosyayı `esbuild.plugins.mjs` olarak adlandırın ve `angular.json` içinde bu dosyaya başvurun.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> `intlayerEsbuildPlugin` işlevi, esbuild'i Intlayer ile yapılandırır. İçerik beyan dosyalarını işlemek için eklentiyi yerleştirir ve optimum performans için takma adlar kurar.
-
-> **NX kullanıcıları**: NX'in Angular derleyicileri, eklenti dosyalarını Node'un yerel ESM çözünürlüğü aracılığıyla yükler ve TypeScript eklenti dosyalarını anında derlemez. Bunun yerine bir `.mjs` dosyası kullanın ve `angular.json` dosyasındaki `plugins` referansını buna göre güncelleyin:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Ardından `angular.json` içinde `"./esbuild.plugins.ts"` yerine `"./esbuild.plugins.mjs"` değerini gösterin.
+</Tabs>
 
 </Step>
 <Step number={5} title="İçeriğinizi Bildirin">

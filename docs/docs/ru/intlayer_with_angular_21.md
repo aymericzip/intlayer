@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Angular 22 с Vite: типизированный контент рядом с компонентами, смена локали без отдельной сборки на язык и SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Кастомный сборщик esbuild заменён сборщиками angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Версия Angular builder закреплена за мажорной версией Angular"
@@ -147,6 +150,7 @@ bunx intlayer init --interactive
 - устанавливает пакеты Intlayer для вашего стека
 - создаёт файл конфигурации `intlayer.config.ts`
 - добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- переключает цели `build`, `serve` и `test` в `angular.json` на сборщики Intlayer
 - подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
 
 С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
@@ -157,7 +161,7 @@ bunx intlayer init --interactive
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
 
-Если вы запустили `init`, шаги 2 и 3 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 4.
+Если вы запустили `init`, шаги со 2 по 4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
 
 </Step>
 <Step number={2} title="Установка пакетов Intlayer">
@@ -166,22 +170,18 @@ bunx intlayer init --interactive
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Основной пакет, предоставляющий инструменты интернационализации для управления конфигурацией, перевода, [объявления контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md), транспиляции и [CLI-команд](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md).
 
 - **angular-intlayer**
-  Пакет, который интегрирует Intlayer с приложением Angular. Он предоставляет контекстные провайдеры и хуки для интернационализации Angular.
-
-- **@angular-builders/custom-esbuild**
-  Необходим для настройки конфигурации esbuild в Angular CLI.
+  Пакет, который интегрирует Intlayer с приложением Angular. Он предоставляет контекстные провайдеры и хуки для интернационализации Angular, а также сборщики Angular CLI, которые компилируют ваш контент.
 
 </Step>
 <Step number={3} title="Настройка вашего проекта">
 
 ### Архитектура
 
-В этой архитектуре `angular-intlayer` предоставляет `provideIntlayer()`, зарегистрированный в `src/app/app.config.ts`, чтобы каждый компонент мог читать свой контент через сигнал `useIntlayer`. Angular CLI переключается на кастомный сборщик esbuild, а `esbuild.plugins.ts` регистрирует плагин Intlayer в сборке для отслеживания и пересборки объявлений контента. Объявления контента размещаются рядом с компонентами в `src/app/`.
+В этой архитектуре `angular-intlayer` предоставляет `provideIntlayer()`, зарегистрированный в `src/app/app.config.ts`, чтобы каждый компонент мог читать свой контент через сигнал `useIntlayer`. Цели `build`, `serve` и `test` в `angular.json` используют сборщики `angular-intlayer`, которые запускают Angular CLI с плагином Intlayer для сборки и отслеживания объявлений контента. Объявления контента размещаются рядом с компонентами в `src/app/`.
 
 ```bash
 .
@@ -211,8 +208,7 @@ bun add @angular-builders/custom-esbuild@22 --dev
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Интеграция Intlayer в конфигурацию Angular">
 
-Чтобы интегрировать Intlayer с Angular CLI, вам необходимо использовать кастомный сборщик. В этом руководстве предполагается, что вы используете Vite/esbuild (по умолчанию для проектов Angular 22).
+<Tabs>
 
-Сначала измените ваш `angular.json` для использования пользовательского esbuild. Обновите конфигурации `build` и `serve`:
+<Tab label="Сборщики Intlayer" value="intlayer-builders">
+
+В `angular.json` переключите цели `build`, `serve` и `test` на сборщики Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Эти сборщики запускают сборщики Angular с плагином Intlayer: объявления контента собираются вместе с приложением, пересобираются, пока работает `ng serve`, и доступны в `ng test`. Остальные опции `angular.json` и флаги `ng` остаются прежними.
+
+Чтобы добавить другие плагины esbuild, перечислите их в опции `plugins` цели `build` в виде файлов или пакетов. Каждый из них по умолчанию экспортирует плагин, массив плагинов или функцию, которая их возвращает:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Ваш проект всё ещё собирается через `@angular-devkit/build-angular`? Установите `@angular/build` как dev-зависимость той же мажорной версии, что и Angular.
+
+</Tab>
+
+<Tab label="Кастомный сборщик esbuild" value="custom-esbuild">
+
+Уже используете кастомный сборщик esbuild (`@angular-builders/custom-esbuild`, Nx)? Оставьте его и добавьте плагин Intlayer в его плагины esbuild:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Затем укажите этот файл в цели `build` в `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ export default config;
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ export default config;
 }
 ```
 
-> Не забудьте заменить `your-app-name` на фактическое название вашего проекта в `angular.json`.
+Сборщик `angular-intlayer:unit-test` читает плагины цели `build`, а `ng test --watch=false` завершается после выполнения тестов.
 
-Далее создайте файл `esbuild.plugins.ts` в корневом каталоге вашего проекта:
+Опции `define` и `prebundle.exclude` не нужны: плагин задаёт `process.env` и исключает пакеты Intlayer из pre-bundling Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx загружает файлы плагинов без компиляции TypeScript: назовите файл `esbuild.plugins.mjs` и укажите его в `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> Функция `intlayerEsbuildPlugin` конфигурирует esbuild с Intlayer. Она внедряет плагин для обработки файлов деклараций контента и устанавливает настройки для достижения максимальной производительности.
-
-> **Пользователи NX**: Сборщики Angular в NX загружают файлы плагинов через собственное разрешение ESM в Node и не компилируют файлы плагинов TypeScript на лету. Используйте вместо этого файл `.mjs` и соответствующим образом обновите ссылку `plugins` в `angular.json`:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Затем в `angular.json` укажите `"./esbuild.plugins.mjs"` вместо `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
 <Step number={5} title="Объявите свой контент">

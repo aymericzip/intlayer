@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 7
 title: "Di chuyển từ ngx-translate sang Intlayer"
 description: "Di chuyển ứng dụng Angular từ ngx-translate sang Intlayer từng bước. Giữ cho pipe translate, directive translate và TranslateService tiếp tục hoạt động với compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Thay builder esbuild tùy chỉnh bằng các builder của angular-intlayer"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -94,6 +97,7 @@ Lệnh này phát hiện `@ngx-translate/core` và kết nối Intlayer phía sa
 - cài đặt Intlayer, adapter `@intlayer/ngx-translate` và plugin `syncJSON`
 - chuyển `@ngx-translate/core` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
 - tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- trỏ các target `build`, `serve` và `test` trong `angular.json` sang các builder của Intlayer, kèm plugin ngx-translate
 - giữ nguyên các route, provider và layout của bạn
 
 Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
@@ -104,7 +108,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 4.
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 5.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -113,22 +117,18 @@ Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-npm install -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-pnpm add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-yarn add -D @angular-builders/custom-esbuild
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
-bun add -D @angular-builders/custom-esbuild
 ```
 
 > Giữ `@ngx-translate/core` đã cài: nó cung cấp kiểu TypeScript. Có thể gỡ `@ngx-translate/http-loader`.
@@ -163,9 +163,41 @@ export default config;
 > `'home.title' | translate` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/assets/i18n/en.json`) với các key lồng nhau, hãy dùng `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
 
 </Step>
-<Step number={4} title="Thêm plugin esbuild">
+<Step number={4} title="Thiết lập plugin ngx-translate">
 
-Angular CLI chấp nhận plugin esbuild thông qua `@angular-builders/custom-esbuild`. Tạo một file plugin:
+Plugin chạy build Intlayer và phân giải `@ngx-translate/core` sang `@intlayer/ngx-translate`, không cần thay đổi file nguồn.
+
+<Tabs>
+
+<Tab label="Builder của Intlayer" value="intlayer-builders">
+
+Trong `angular.json`, trỏ các target `build`, `serve` và `test` sang các builder của Intlayer, và nạp plugin ngx-translate qua tùy chọn `plugins`:
+
+```json5 fileName="angular.json"
+{
+  "architect": {
+    "build": {
+      "builder": "angular-intlayer:application", // replace "@angular/build:application"
+      "options": {
+        "plugins": ["@intlayer/ngx-translate/esbuild"],
+        // ... your existing options
+      },
+    },
+    "serve": {
+      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+    },
+  },
+}
+```
+
+</Tab>
+
+<Tab label="Builder esbuild tùy chỉnh" value="custom-esbuild">
+
+Bạn đã dùng một builder esbuild tùy chỉnh (`@angular-builders/custom-esbuild`, Nx)? Giữ nguyên builder đó và thêm plugin này vào danh sách plugin esbuild của nó:
 
 ```typescript fileName="esbuild.plugins.ts"
 import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
@@ -173,28 +205,51 @@ import { ngxTranslateEsbuildPlugin } from "@intlayer/ngx-translate/esbuild";
 export default [ngxTranslateEsbuildPlugin()];
 ```
 
-Sau đó tham chiếu nó trong `angular.json`:
+Sau đó, khai báo tệp này trong target `build` của `angular.json`:
 
 ```json5 fileName="angular.json"
 {
   "architect": {
     "build": {
-      "builder": "@angular-builders/custom-esbuild:application",
+      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
       "options": {
         "plugins": ["./esbuild.plugins.ts"],
         // ... your existing options
       },
     },
     "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server",
+      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+    },
+    "test": {
+      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
     },
   },
 }
 ```
 
-Plugin chạy build Intlayer và phân giải `@ngx-translate/core` sang `@intlayer/ngx-translate`, không cần thay đổi file nguồn.
+Builder `angular-intlayer:unit-test` đọc các plugin của target `build`, và `ng test --watch=false` sẽ thoát khi các test chạy xong.
 
-> Build bằng Vite (Analog)? Hãy dùng `ngxTranslateVitePlugin()` từ `@intlayer/ngx-translate/plugin` thay thế.
+</Tab>
+
+<Tab label="Vite (Analog)" value="vite">
+
+Thêm plugin Vite cạnh `analog()` trong `vite.config.ts`:
+
+```typescript fileName="vite.config.ts"
+import { defineConfig } from "vite";
+import analog from "@analogjs/platform";
+import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+
+export default defineConfig(() => ({
+  plugins: [analog(), ngxTranslateVitePlugin()],
+}));
+```
+
+Plugin này nhận các tùy chọn giống plugin `intlayer()` của `vite-intlayer`.
+
+</Tab>
+
+</Tabs>
 
 </Step>
 <Step number={5} title="Gỡ HTTP loader">

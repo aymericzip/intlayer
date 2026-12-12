@@ -244,9 +244,13 @@ describe('mergeInjectedChanges', () => {
 describe('bridgeTypesToAngularWatcher', () => {
   /**
    * Lays out a minimal `@angular/build` and loads its build action, as the
-   * running builder does before plugins are set up.
+   * running builder does before plugins are set up. Angular keeps the watcher
+   * in `tools/esbuild` up to 22.2 and in `utils` (behind an async
+   * `setupWatcher`) from 22.3.
    */
-  const loadFakeAngularBuild = (): AngularWatcherModule => {
+  const loadFakeAngularBuild = (
+    watcherLocation: 'tools/esbuild' | 'utils' = 'tools/esbuild'
+  ): AngularWatcherModule => {
     const packageDirectory = join(
       createTemporaryDirectory(),
       'node_modules',
@@ -259,13 +263,17 @@ describe('bridgeTypesToAngularWatcher', () => {
       'builders',
       'application'
     );
-    const watcherDirectory = join(packageDirectory, 'src', 'tools', 'esbuild');
+    const watcherDirectory = join(
+      packageDirectory,
+      'src',
+      ...watcherLocation.split('/')
+    );
     mkdirSync(buildActionDirectory, { recursive: true });
     mkdirSync(watcherDirectory, { recursive: true });
 
     writeFileSync(
       join(buildActionDirectory, 'build-action.js'),
-      "require('../../tools/esbuild/watcher.js');"
+      `require('../../${watcherLocation}/watcher.js');`
     );
     writeFileSync(
       join(watcherDirectory, 'watcher.js'),
@@ -275,7 +283,7 @@ describe('bridgeTypesToAngularWatcher', () => {
         '  get all() { return [...this.added, ...this.modified, ...this.removed]; }',
         '}',
         'exports.ChangedFiles = ChangedFiles;',
-        'exports.createWatcher = () => {',
+        'const createWatcher = () => {',
         '  const watcher = {',
         '    [Symbol.asyncIterator]: () => watcher,',
         '    next: () => new Promise(() => {}),',
@@ -283,6 +291,11 @@ describe('bridgeTypesToAngularWatcher', () => {
         '  };',
         '  return watcher;',
         '};',
+        'exports.createWatcher = createWatcher;',
+        // Like Angular 22.3, reach `createWatcher` through the local binding.
+        watcherLocation === 'utils'
+          ? 'exports.setupWatcher = async () => createWatcher();'
+          : '',
       ].join('\n')
     );
 
@@ -291,6 +304,27 @@ describe('bridgeTypesToAngularWatcher', () => {
 
     return require(join(watcherDirectory, 'watcher.js'));
   };
+
+  it('bridges the async setupWatcher of Angular 22.3+', async () => {
+    const watcherModule = loadFakeAngularBuild('utils');
+    const typesDirectory = createTemporaryDirectory();
+    const typeFilePath = normalize(join(typesDirectory, 'app.ts'));
+    writeFileSync(typeFilePath, 'export default { title: "Hello" };');
+
+    expect(bridgeTypesToAngularWatcher([typesDirectory], typesDirectory)).toBe(
+      true
+    );
+
+    const watcher = await watcherModule.setupWatcher!();
+    try {
+      const nextResult = watcher.next();
+      writeFileSync(typeFilePath, 'export default { title: "Hello", key: 1 };');
+
+      expect([...(await nextResult).value.modified]).toContain(typeFilePath);
+    } finally {
+      await watcher.close();
+    }
+  });
 
   it('makes the Angular watcher report rewritten declarations', async () => {
     const watcherModule = loadFakeAngularBuild();

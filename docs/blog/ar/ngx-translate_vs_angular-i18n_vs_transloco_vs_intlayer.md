@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "مقارنة ngx-translate وAngular i18n وTransloco وIntlayer ‏(2026)"
 description: "أي مكتبة تختار لتدويل Angular؟ مقارنة ngx-translate و@angular/localize وTransloco وIntlayer في تبديل اللغة وقت التشغيل وأمان الأنواع والتحميل الكسول والجمع وSSR."
@@ -34,7 +34,7 @@ Angular هو إطار العمل الرئيسي الوحيد الذي يوفر i
 - **`@angular/localize`** ‏(Angular i18n): بلا تكلفة ترجمة وقت التشغيل، مع ICU مدمج، لكن يحتاج بناءً ونشرًا لكل إعداد محلي، وتغيير اللغة يعيد تحميل التطبيق.
 - **`ngx-translate`**: أقدم خيارات وقت التشغيل وأبسطها. ملف JSON لكل إعداد محلي يُحمّل عبر HTTP، ومفاتيح بلا أنواع، والجمع عبر إضافة.
 - **Transloco**: خيار وقت التشغيل للتطبيقات الأكبر. تحمّل النطاقات الترجمات حسب الميزة، وتغطي الإضافات ICU والتنسيق المحلي واستخراج المفاتيح.
-- **Intlayer**: محتوى بجوار كل مكوّن، وأنواع وقت البناء، وتقسيم حسب المكوّن والإعداد المحلي، مع تبديل وقت التشغيل. يتطلب builder مخصصًا لـ esbuild.
+- **Intlayer**: محتوى بجوار كل مكوّن، وأنواع وقت البناء، وتقسيم حسب المكوّن والإعداد المحلي، مع تبديل وقت التشغيل. يبني عبر أدوات بناء Angular CLI الخاصة به.
 
 > لمعرفة خلفية كل مكتبة، اقرأ [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md).
 
@@ -65,7 +65,7 @@ Angular هو إطار العمل الرئيسي الوحيد الذي يوفر i
 | **الترجمات المفقودة**   | تحذير بناء أو خطأ مع `i18nMissingTranslation`                  | إظهار المفتاح الخام وقت التشغيل                 | لغة بديلة وقت التشغيل وفحص CLI                    | يكشفها TypeScript و`intlayer test` في CI                       |
 | **التحميل الكسول**      | غير مطلوب، لغة واحدة لكل بناء                                  | ملف الإعداد المحلي كاملًا، والتقسيم يدوي           | ✅ حسب النطاق، للمسار أو المكوّن                   | ✅ حسب المكوّن والإعداد المحلي                                   |
 | **Signals**             | لا ينطبق، نص ثابت                                               | Pipe وObservable                                | `translateSignal()`                               | تعيد `useIntlayer()` قيمة Signal                               |
-| **إعداد البناء**        | `ng add @angular/localize` والإعدادات المحلية في `angular.json` | لا شيء                                           | لا شيء                                             | `@angular-builders/custom-esbuild` وإضافة esbuild              |
+| **إعداد البناء**        | `ng add @angular/localize` والإعدادات المحلية في `angular.json` | لا شيء                                           | لا شيء                                             | أدوات البناء `angular-intlayer` في `angular.json`              |
 | **عمل المترجم**         | ✅ XLIFF الذي تدعمه أنظمة TMS                                  | JSON                                            | JSON                                              | `.content.ts`/JSON، إضافات مزامنة، محرر مرئي، تعبئة AI عبر CLI |
 
 بعض الصفوف تحتاج توضيحًا.
@@ -78,9 +78,102 @@ Angular هو إطار العمل الرئيسي الوحيد الذي يوفر i
 
 **النطاقات في Transloco.** النطاق مجلد JSON مثل `i18n/cart/en.json`، يُحمّل حين يوفره مسار أو مكوّن. هذا أقرب ما تقدمه مكتبات وقت التشغيل إلى محتوى خاص بالمكوّن، ويعمل جيدًا ما دامت المكوّنات المشتركة لا تصل إلى نطاق ميزة أخرى.
 
-**Builder الخاص بـ Intlayer.** لا يتيح Angular CLI إضافات esbuild، لذلك يحتاج Intlayer إلى `@angular-builders/custom-esbuild` في `angular.json`. تغيير صغير، لكنه builder خارجي يجب مواكبته لترقيات Angular. يعرض [دليل إعداد Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md) التكوين الكامل.
+**Builder الخاص بـ Intlayer.** لا يتيح Angular CLI إضافات esbuild، لذلك توفّر `angular-intlayer` أدوات بناء خاصة بها تشغّل أدوات Angular مع مكون Intlayer الإضافي. يوجّه `intlayer init` ملف `angular.json` إليها، وتُضاف إضافات esbuild الأخرى في خيارها `plugins`. يعرض [دليل إعداد Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md) التكوين الكامل.
 
 - [دليل إعداد Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="أدوات بناء Intlayer" value="intlayer-builders">
+
+في `angular.json`، وجّه الأهداف `build` و`serve` و`test` إلى أدوات البناء الخاصة بـ Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+تشغّل أدوات البناء هذه أدوات Angular نفسها مع مكون Intlayer الإضافي: تُبنى تصريحات المحتوى مع التطبيق، ويُعاد بناؤها أثناء تشغيل `ng serve`، وتكون متاحة لـ `ng test`. تبقى خيارات `angular.json` الأخرى وأعلام `ng` كما هي.
+
+لإضافة إضافات esbuild أخرى، أدرجها في الخيار `plugins` للهدف `build`، كملفات أو حزم. يصدّر كل منها افتراضيًا إضافة، أو مصفوفة من الإضافات، أو دالة تعيدها:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> لا يزال مشروعك يُبنى باستخدام `@angular-devkit/build-angular`؟ ثبّت `@angular/build` كاعتمادية تطوير، بنفس الإصدار الرئيسي لـ Angular.
+
+</Tab>
+
+<Tab label="أداة بناء esbuild مخصصة" value="custom-esbuild">
+
+تستخدم بالفعل أداة بناء esbuild مخصصة (`@angular-builders/custom-esbuild`، Nx)؟ احتفظ بها وأضف مكون Intlayer الإضافي إلى إضافات esbuild الخاصة بها:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+ثم أدرج هذا الملف في الهدف `build` داخل `angular.json`:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+تقرأ أداة البناء `angular-intlayer:unit-test` إضافات الهدف `build`، وينتهي `ng test --watch=false` بمجرد انتهاء الاختبارات.
+
+لا حاجة إلى الخيارين `define` و`prebundle.exclude`: تعرّف الإضافة `process.env` وتُبقي حزم Intlayer خارج pre-bundling في Vite.
+
+يحمّل Nx ملفات الإضافات دون تصريف TypeScript: سمِّ الملف `esbuild.plugins.mjs` وأشر إليه في `angular.json`.
+
+</Tab>
+
+</Tabs>
 
 ## نشاط الالتزامات
 
@@ -336,7 +429,7 @@ Intlayer وحده يوفر أنواع المفاتيح افتراضيًا. في 
 - **`@angular/localize`**: بناء ونشر لكل إعداد محلي، وإعادة تحميل عند تغيير اللغة، ومعرّفات hash تفصل الترجمات عند تعديل الأصل. تحميل ترجمات من CMS بعد البناء يحتاج حيلًا في الإقلاع.
 - **`ngx-translate`**: مفاتيح بلا أنواع، والجمع وICU عبر إضافة، وملف اللغة كاملًا لكل صفحة. الـ pipe غير النقي يعيد التقييم مع كل كشف تغييرات، ولا معالجة لـ `LOCALE_ID` للتواريخ والأرقام.
 - **Transloco**: مفاتيح بلا أنواع، وICU عبر إضافة، ونطاقات تعتمد على اتفاقية لا ضمان. يلزم تجميع عدة إضافات لما يوفره `@angular/localize` مباشرة.
-- **Intlayer**: builder خارجي في `angular.json`، ومجتمع Angular أصغر من الثلاثة، ودعم ICU جزئي. المحتوى موزع عمدًا في الشيفرة؛ لذا يحتاج تصدير ملف واحد للمترجم إلى [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) أو CLI.
+- **Intlayer**: أدوات بناء خاصة به في `angular.json`، ومجتمع Angular أصغر من الثلاثة، ودعم ICU جزئي. المحتوى موزع عمدًا في الشيفرة؛ لذا يحتاج تصدير ملف واحد للمترجم إلى [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) أو CLI.
 
 - [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
 

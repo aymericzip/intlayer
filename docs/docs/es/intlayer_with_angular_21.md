@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Angular 22 con Vite: contenido tipado junto a los componentes, cambio de locale sin un build por idioma, y SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Sustituir el builder personalizado de esbuild por los builders de angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Versión del builder de Angular fijada a la versión mayor de Angular"
@@ -147,6 +150,7 @@ Detecta tu framework y tu gestor de paquetes, y luego:
 - instala los paquetes de Intlayer para tu stack
 - crea el archivo de configuración `intlayer.config.ts`
 - añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- apunta los targets `build`, `serve` y `test` de `angular.json` a los builders de Intlayer
 - registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
 
 Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
@@ -157,7 +161,7 @@ El comando omite lo que ya está configurado, así que puedes volver a ejecutarl
 
 - [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
 
-Si ejecutaste `init`, los pasos 2 y 3 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 4.
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
 
 </Step>
 <Step number={2} title="Instalar los paquetes de Intlayer">
@@ -166,22 +170,18 @@ Instala los paquetes con tu gestor de paquetes:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   El paquete central que proporciona herramientas de internacionalización para la gestión de configuraciones, traducción, [declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md), transpilación y [comandos CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md).
 
 - **angular-intlayer**
-  El paquete que integra Intlayer con la aplicación Angular. Proporciona proveedores de contexto y hooks para la internacionalización en Angular.
-
-- **@angular-builders/custom-esbuild**
-  Requerido para personalizar la configuración esbuild de Angular CLI.
+  El paquete que integra Intlayer con la aplicación Angular. Proporciona proveedores de contexto y hooks para la internacionalización en Angular, y los builders de Angular CLI que compilan tu contenido.
 
 </Step>
 <Step number={3} title="Configuración de tu proyecto">
 
 ### Arquitectura
 
-En esta arquitectura, `angular-intlayer` proporciona `provideIntlayer()`, registrado en `src/app/app.config.ts` para que cada componente pueda leer su contenido a través de la señal `useIntlayer`. La CLI de Angular se cambia al builder personalizado de esbuild, y `esbuild.plugins.ts` registra el plugin de Intlayer en la compilación para observar y reconstruir tus declaraciones de contenido. Las declaraciones de contenido se ubican junto a los componentes en `src/app/`.
+En esta arquitectura, `angular-intlayer` proporciona `provideIntlayer()`, registrado en `src/app/app.config.ts` para que cada componente pueda leer su contenido a través de la señal `useIntlayer`. Los targets `build`, `serve` y `test` de `angular.json` usan los builders de `angular-intlayer`, que ejecutan la CLI de Angular con el plugin de Intlayer para compilar y observar tus declaraciones de contenido. Las declaraciones de contenido se ubican junto a los componentes en `src/app/`.
 
 ```bash
 .
@@ -211,8 +208,7 @@ En esta arquitectura, `angular-intlayer` proporciona `provideIntlayer()`, regist
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Integrar Intlayer en tu Configuración Angular">
 
-Para integrar Intlayer con la CLI de Angular, necesitas usar un constructor (builder) personalizado. Esta guía asume que estás usando Vite/esbuild (por defecto para proyectos Angular 22).
+<Tabs>
 
-Primero, modifica tu `angular.json` para usar el constructor esbuild personalizado. Actualiza las configuraciones `build` y `serve`:
+<Tab label="Builders de Intlayer" value="intlayer-builders">
+
+En `angular.json`, apunta los targets `build`, `serve` y `test` a los builders de Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Estos builders ejecutan los de Angular con el plugin de Intlayer: tus declaraciones de contenido se compilan con la app, se recompilan mientras `ng serve` está en marcha y están disponibles para `ng test`. Las demás opciones de `angular.json` y los flags de `ng` no cambian.
+
+Para añadir otros plugins de esbuild, indícalos en la opción `plugins` del target `build`, como archivos o paquetes. Cada uno exporta por defecto un plugin, un array de plugins o una función que los devuelve:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> ¿Tu proyecto todavía compila con `@angular-devkit/build-angular`? Instala `@angular/build` como dependencia de desarrollo, en la misma versión mayor que Angular.
+
+</Tab>
+
+<Tab label="Builder de esbuild personalizado" value="custom-esbuild">
+
+¿Ya usas un builder de esbuild personalizado (`@angular-builders/custom-esbuild`, Nx)? Consérvalo y añade el plugin de Intlayer a sus plugins de esbuild:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Después, indica ese archivo en el target `build` de `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ Primero, modifica tu `angular.json` para usar el constructor esbuild personaliza
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ Primero, modifica tu `angular.json` para usar el constructor esbuild personaliza
 }
 ```
 
-> Asegúrate de reemplazar `your-app-name` con el nombre real de tu proyecto en `angular.json`.
+El builder `angular-intlayer:unit-test` lee los plugins del target `build`, y `ng test --watch=false` termina cuando acaban los tests.
 
-Luego, crea un archivo `esbuild.plugins.ts` en la raíz de tu proyecto:
+No hacen falta las opciones `define` ni `prebundle.exclude`: el plugin define `process.env` y deja los paquetes de Intlayer fuera del pre-bundling de Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx carga los archivos de plugins sin compilar TypeScript: nombra el archivo `esbuild.plugins.mjs` y referéncialo en `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> La función `intlayerEsbuildPlugin` configura esbuild con Intlayer. Inyecta el plugin para manejar los archivos de declaración de contenido y establece las configuraciones para un rendimiento óptimo.
-
-> **Usuarios de NX**: Los constructores de Angular de NX cargan archivos de complementos a través de la resolución ESM nativa de Node y no compilan archivos de complementos de TypeScript sobre la marcha. Use un archivo `.mjs` en su lugar y actualice la referencia de `plugins` en `angular.json` en consecuencia:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Luego, en `angular.json`, apunte a `"./esbuild.plugins.mjs"` en lugar de `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
 <Step number={5} title="Declara tu Contenido">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-11-25
+updatedAt: 2026-12-11
 priority: 8
 title: "ngx-translate बनाम Angular i18n बनाम Transloco बनाम Intlayer (2026)"
 description: "Angular i18n के लिए ngx-translate, @angular/localize, Transloco या Intlayer? रनटाइम भाषा परिवर्तन, टाइप सुरक्षा, लेज़ी लोडिंग, बहुवचन और SSR की तुलना करें।"
@@ -34,7 +34,7 @@ Angular एकमात्र प्रमुख फ्रेमवर्क ह
 - **`@angular/localize`** (Angular i18n): रनटाइम पर अनुवाद का कोई खर्च नहीं और ICU का मूल समर्थन, लेकिन हर लोकेल के लिए अलग बिल्ड और डिप्लॉयमेंट चाहिए। भाषा बदलने पर ऐप फिर लोड होता है।
 - **`ngx-translate`**: सबसे पुराना और सरल रनटाइम विकल्प। हर लोकेल की एक JSON फ़ाइल HTTP से आती है; कुंजियों के टाइप नहीं होते और बहुवचन के लिए प्लगइन चाहिए।
 - **Transloco**: बड़े ऐप के लिए रनटाइम विकल्प। स्कोप हर फ़ीचर के अनुवाद अलग लोड करते हैं। प्लगइन ICU, लोकेल के अनुसार फ़ॉर्मैटिंग और कुंजी निकालने की सुविधा देते हैं।
-- **Intlayer**: सामग्री हर कंपोनेंट के पास घोषित होती है, बिल्ड पर टाइप मिलते हैं, कंपोनेंट और लोकेल के अनुसार विभाजन होता है और रनटाइम पर भाषा बदलती है। कस्टम esbuild builder चाहिए।
+- **Intlayer**: सामग्री हर कंपोनेंट के पास घोषित होती है, बिल्ड पर टाइप मिलते हैं, कंपोनेंट और लोकेल के अनुसार विभाजन होता है और रनटाइम पर भाषा बदलती है। अपने Angular CLI builders से बिल्ड होता है।
 
 > हर लाइब्रेरी की पृष्ठभूमि के लिए [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md) पढ़ें।
 
@@ -65,7 +65,7 @@ Angular एकमात्र प्रमुख फ्रेमवर्क ह
 | **गायब अनुवाद**          | बिल्ड चेतावनी या `i18nMissingTranslation` से त्रुटि    | रनटाइम पर मूल कुंजी दिखती है                        | रनटाइम पर वैकल्पिक भाषा, CLI जाँच                | TypeScript में संकेत, CI में `intlayer test`                    |
 | **लेज़ी लोडिंग**           | ज़रूरी नहीं, हर बिल्ड में एक लोकेल                       | पूरा लोकेल फ़ाइल, विभाजन मैन्युअल                     | ✅ स्कोप के अनुसार, रूट या कंपोनेंट                  | ✅ कंपोनेंट और लोकेल के अनुसार                                  |
 | **Signals**             | लागू नहीं, स्थिर पाठ                                 | Pipe और Observable                              | `translateSignal()`                           | `useIntlayer()` Signal लौटाता है                           |
-| **बिल्ड सेटअप**           | `ng add @angular/localize`, `angular.json` में लोकेल | कुछ नहीं                                          | कुछ नहीं                                        | `@angular-builders/custom-esbuild` और esbuild प्लगइन       |
+| **बिल्ड सेटअप**           | `ng add @angular/localize`, `angular.json` में लोकेल | कुछ नहीं                                          | कुछ नहीं                                        | `angular.json` में `angular-intlayer` बिल्डर्स                |
 | **अनुवादक का कार्यप्रवाह** | ✅ TMS के अनुकूल XLIFF                               | JSON                                            | JSON                                          | `.content.ts`/JSON, सिंक प्लगइन, विज़ुअल एडिटर, CLI में AI भरना |
 
 कुछ पंक्तियों के लिए संदर्भ ज़रूरी है।
@@ -78,9 +78,102 @@ Angular एकमात्र प्रमुख फ्रेमवर्क ह
 
 **Transloco में स्कोप।** स्कोप JSON फ़ाइलों का फ़ोल्डर है, जैसे `i18n/cart/en.json`, जो रूट या कंपोनेंट द्वारा दिए जाने पर लोड होता है। रनटाइम लाइब्रेरियों में यह कंपोनेंट-आधारित सामग्री के सबसे करीब है। यह तब तक अच्छा काम करता है जब तक साझा कंपोनेंट दूसरे फ़ीचर के स्कोप में नहीं जाते।
 
-**Intlayer का builder।** Angular CLI, esbuild प्लगइन उपलब्ध नहीं कराता, इसलिए `angular.json` में `@angular-builders/custom-esbuild` चाहिए। बदलाव छोटा है, लेकिन Angular अपग्रेड के साथ तीसरे पक्ष के builder की संगतता बनाए रखनी होती है। पूरा कॉन्फ़िगरेशन [Angular सेटअप गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_angular_21.md) में है।
+**Intlayer का builder।** Angular CLI esbuild प्लगइन्स उपलब्ध नहीं कराता, इसलिए `angular-intlayer` अपने बिल्डर्स देता है, जो Intlayer प्लगइन के साथ Angular के बिल्डर्स चलाते हैं। `intlayer init` `angular.json` को उन पर सेट करता है, और दूसरे esbuild प्लगइन्स उनके `plugins` विकल्प में जाते हैं। पूरा कॉन्फ़िगरेशन [Angular सेटअप गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_angular_21.md) में है।
 
 - [Angular सेटअप गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_angular_21.md)
+
+<Tabs>
+
+<Tab label="Intlayer बिल्डर्स" value="intlayer-builders">
+
+`angular.json` में, `build`, `serve` और `test` टार्गेट को Intlayer बिल्डर्स पर सेट करें:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+ये बिल्डर्स Intlayer प्लगइन के साथ Angular के अपने बिल्डर्स चलाते हैं: आपकी कंटेंट घोषणाएं ऐप के साथ बिल्ड होती हैं, `ng serve` चलने के दौरान फिर से बिल्ड होती हैं, और `ng test` में उपलब्ध रहती हैं। `angular.json` के बाकी विकल्प और `ng` फ़्लैग पहले जैसे ही रहते हैं।
+
+अन्य esbuild प्लगइन्स जोड़ने के लिए, उन्हें `build` टार्गेट के `plugins` विकल्प में फ़ाइलों या पैकेजों के रूप में सूचीबद्ध करें। हर एक डिफ़ॉल्ट रूप से एक प्लगइन, प्लगइन्स की एक array, या उन्हें लौटाने वाला एक फ़ंक्शन export करता है:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> क्या आपका प्रोजेक्ट अब भी `@angular-devkit/build-angular` से बिल्ड होता है? `@angular/build` को Angular के समान मेजर वर्ज़न में dev dependency के रूप में इंस्टॉल करें।
+
+</Tab>
+
+<Tab label="कस्टम esbuild बिल्डर" value="custom-esbuild">
+
+पहले से कोई कस्टम esbuild बिल्डर इस्तेमाल कर रहे हैं (`@angular-builders/custom-esbuild`, Nx)? उसे रखें और उसके esbuild प्लगइन्स में Intlayer प्लगइन जोड़ें:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+फिर इस फ़ाइल को `angular.json` के `build` टार्गेट में सूचीबद्ध करें:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
+          "options": {
+            "plugins": ["./esbuild.plugins.ts"],
+            // ...
+          },
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+`angular-intlayer:unit-test` बिल्डर `build` टार्गेट के प्लगइन्स पढ़ता है, और टेस्ट पूरे होते ही `ng test --watch=false` बंद हो जाता है।
+
+`define` या `prebundle.exclude` विकल्पों की ज़रूरत नहीं है: प्लगइन `process.env` को परिभाषित करता है और Intlayer पैकेजों को Vite की pre-bundling से बाहर रखता है।
+
+Nx TypeScript को कंपाइल किए बिना प्लगइन फ़ाइलें लोड करता है: फ़ाइल का नाम `esbuild.plugins.mjs` रखें और `angular.json` में उसी फ़ाइल का संदर्भ दें।
+
+</Tab>
+
+</Tabs>
 
 ## कमिट गतिविधि
 
@@ -329,7 +422,7 @@ Transloco स्कोप या Intlayer। दोनों हर रूट �
 - **`@angular/localize`**: हर लोकेल के लिए बिल्ड और डिप्लॉयमेंट, भाषा बदलने पर रीलोड, स्रोत बदलने से hash ID वाले अनुवाद का संबंध टूटना। बिल्ड के बाद CMS से अनुवाद लाने के लिए bootstrap में विशेष उपाय चाहिए।
 - **`ngx-translate`**: कुंजियों के टाइप नहीं, बहुवचन और ICU के लिए प्लगइन, हर पेज पर पूरा लोकेल फ़ाइल, हर change detection पर फिर मूल्यांकन करने वाला impure pipe और तारीखों व संख्याओं के लिए `LOCALE_ID` प्रबंधन नहीं।
 - **Transloco**: कुंजियों के टाइप नहीं, ICU के लिए प्लगइन और स्कोप केवल परिपाटी हैं, गारंटी नहीं। `@angular/localize` की मूल सुविधाएँ पाने के लिए कई प्लगइन जोड़ने पड़ते हैं।
-- **Intlayer**: `angular.json` में तीसरे पक्ष का builder, बाकी तीन से छोटा Angular समुदाय और आंशिक ICU समर्थन। सामग्री जानबूझकर codebase में फैली रहती है; अनुवादक के लिए एक फ़ाइल निर्यात करने को [JSON सिंक प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) या CLI चाहिए।
+- **Intlayer**: `angular.json` में उसके अपने builders, बाकी तीन से छोटा Angular समुदाय और आंशिक ICU समर्थन। सामग्री जानबूझकर codebase में फैली रहती है; अनुवादक के लिए एक फ़ाइल निर्यात करने को [JSON सिंक प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) या CLI चाहिए।
 
 - [JSON सिंक प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
 

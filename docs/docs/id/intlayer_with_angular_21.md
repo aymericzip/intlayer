@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-09
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Angular 22 dengan Vite: konten bertipe di samping komponen, ganti locale tanpa build per bahasa, dan SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Mengganti custom builder esbuild dengan builder angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Mengunci versi builder Angular ke versi mayor Angular"
@@ -147,6 +150,7 @@ Perintah ini mendeteksi framework dan package manager Anda, lalu:
 - menginstal paket Intlayer yang sesuai dengan stack Anda
 - membuat file konfigurasi `intlayer.config.ts`
 - menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- mengarahkan target `build`, `serve`, dan `test` di `angular.json` ke builder Intlayer
 - mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
 
 Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
@@ -157,7 +161,7 @@ Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
-Jika Anda menjalankan `init`, langkah 2 dan 3 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 4.
+Jika Anda menjalankan `init`, langkah 2 sampai 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
 
 </Step>
 <Step number={2} title="Instal paket Intlayer">
@@ -166,22 +170,18 @@ Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild@22 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild@22 --dev
 ```
 
 - **intlayer**
@@ -189,17 +189,14 @@ bun add @angular-builders/custom-esbuild@22 --dev
   Paket inti yang menyediakan alat internasionalisasi untuk manajemen konfigurasi, terjemahan, [deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), kompilasi silang, dan [perintah CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
 
 - **angular-intlayer**
-  Paket yang mengintegrasikan Intlayer dengan aplikasi Angular. Ini menyediakan context providers dan hooks untuk internasionalisasi Angular.
-
-- **@angular-builders/custom-esbuild**
-  Diperlukan untuk menyesuaikan konfigurasi esbuild dari Angular CLI.
+  Paket yang mengintegrasikan Intlayer dengan aplikasi Angular. Ini menyediakan context providers dan hooks untuk internasionalisasi Angular, serta builder Angular CLI yang mengompilasi konten Anda.
 
 </Step>
 <Step number={3} title="Konfigurasi proyek Anda">
 
 ### Arsitektur
 
-Dalam arsitektur ini, `angular-intlayer` menyediakan `provideIntlayer()`, yang didaftarkan di `src/app/app.config.ts` sehingga setiap komponen dapat membaca kontennya melalui sinyal `useIntlayer`. Angular CLI dialihkan ke custom builder esbuild, dan `esbuild.plugins.ts` mendaftarkan plugin Intlayer ke dalam build untuk memantau dan membangun kembali deklarasi konten Anda. Deklarasi konten ditempatkan bersama komponen di `src/app/`.
+Dalam arsitektur ini, `angular-intlayer` menyediakan `provideIntlayer()`, yang didaftarkan di `src/app/app.config.ts` sehingga setiap komponen dapat membaca kontennya melalui sinyal `useIntlayer`. Target `build`, `serve`, dan `test` di `angular.json` menggunakan builder `angular-intlayer`, yang menjalankan Angular CLI dengan plugin Intlayer untuk membangun dan memantau deklarasi konten Anda. Deklarasi konten ditempatkan bersama komponen di `src/app/`.
 
 ```bash
 .
@@ -211,8 +208,7 @@ Dalam arsitektur ini, `angular-intlayer` menyediakan `provideIntlayer()`, yang d
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -247,9 +243,63 @@ export default config;
 </Step>
 <Step number={4} title="Integrasikan Intlayer dalam Konfigurasi Angular Anda">
 
-Untuk mengintegrasikan Intlayer dengan Angular CLI, Anda perlu menggunakan pembuat (builder) kustom. Panduan ini mengasumsikan Anda menggunakan Vite/esbuild (default untuk proyek Angular 22).
+<Tabs>
 
-Pertama, modifikasi `angular.json` Anda untuk menggunakan pembuat esbuild kustom. Perbarui konfigurasi `build` dan `serve`:
+<Tab label="Builder Intlayer" value="intlayer-builders">
+
+Di `angular.json`, arahkan target `build`, `serve`, dan `test` ke builder Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Builder ini menjalankan builder Angular dengan plugin Intlayer: deklarasi konten Anda dibangun bersama aplikasi, dibangun ulang selama `ng serve` berjalan, dan tersedia untuk `ng test`. Opsi `angular.json` lainnya dan flag `ng` tetap sama.
+
+Untuk menambahkan plugin esbuild lain, cantumkan di opsi `plugins` pada target `build`, sebagai file atau paket. Masing-masing mengekspor secara default sebuah plugin, array plugin, atau fungsi yang mengembalikannya:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Proyek Anda masih di-build dengan `@angular-devkit/build-angular`? Instal `@angular/build` sebagai dev dependency, dengan versi mayor yang sama dengan Angular.
+
+</Tab>
+
+<Tab label="Custom builder esbuild" value="custom-esbuild">
+
+Sudah menggunakan custom builder esbuild (`@angular-builders/custom-esbuild`, Nx)? Pertahankan builder tersebut dan tambahkan plugin Intlayer ke plugin esbuild-nya:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Lalu cantumkan file tersebut di target `build` pada `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -259,25 +309,16 @@ Pertama, modifikasi `angular.json` Anda untuk menggunakan pembuat esbuild kustom
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -285,27 +326,15 @@ Pertama, modifikasi `angular.json` Anda untuk menggunakan pembuat esbuild kustom
 }
 ```
 
-> Pastikan untuk mengganti `your-app-name` dengan nama aktual proyek Anda di `angular.json`.
+Builder `angular-intlayer:unit-test` membaca plugin dari target `build`, dan `ng test --watch=false` berhenti setelah pengujian selesai.
 
-Selanjutnya, buat file `esbuild.plugins.ts` di root proyek Anda:
+Opsi `define` dan `prebundle.exclude` tidak diperlukan: plugin ini mendefinisikan `process.env` dan menjaga paket Intlayer tetap di luar pre-bundling Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx memuat file plugin tanpa mengompilasi TypeScript: beri nama file `esbuild.plugins.mjs` dan rujuk file tersebut di `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> Fungsi `intlayerEsbuildPlugin` mengonfigurasi esbuild dengan Intlayer. Ini memasukkan plugin untuk menangani file deklarasi konten dan mengatur konfigurasi untuk kinerja optimal.
-
-> **Pengguna NX**: Pembangun Angular NX memuat file plugin melalui resolusi ESM asli Node dan tidak mengkompilasi file plugin TypeScript secara langsung. Gunakan file `.mjs` sebagai gantinya dan perbarui referensi `plugins` di `angular.json` yang sesuai:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Kemudian di `angular.json` arahkan ke `"./esbuild.plugins.mjs"` alih-alih `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
 <Step number={5} title="Deklarasikan Konten Anda">
