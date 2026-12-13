@@ -1,15 +1,20 @@
 import { buildDatasetJsonLd } from '@intlayer/design-system/structured-data';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { JsonLd } from '~/components/JsonLd';
 import {
   loadDownloadCounts,
+  reloadDownloadCounts,
+} from '~/serverFunctions/repositoryStats';
+import {
+  type DownloadCountsByPeriod,
+  hasMissingDownloadCount,
+  mergeDownloadCounts,
   NPM_DOWNLOAD_PERIODS,
   type NpmDownloadPeriod,
-  type PeriodDownloadCounts,
-} from '~/serverFunctions/repositoryStats';
+} from '~/utils/repositoryStatsCounts';
 import { ComparisonBarChart } from './ComparisonBarChart';
 
 export type NpmDownloadsComparisonProps = {
@@ -18,8 +23,6 @@ export type NpmDownloadsComparisonProps = {
   /** Period selected first, `last-6-months` by default. */
   initialPeriod?: NpmDownloadPeriod;
 };
-
-type DownloadCountsByPeriod = Record<NpmDownloadPeriod, PeriodDownloadCounts>;
 
 type NpmDownloadsChartProps = {
   packageNames: string[];
@@ -110,11 +113,14 @@ const NpmDownloadsChart: FC<NpmDownloadsChartProps> = ({
 /**
  * Suspends on the counts of every period at once, so the prerender runs
  * `loadDownloadCounts` and bakes one payload that covers any period switch.
+ *
+ * A count the build could not get is asked again of the live server once the
+ * page runs in the browser, and the fresher payload replaces the baked one.
  */
 const NpmDownloadsResolved: FC<
   Omit<NpmDownloadsChartProps, 'downloadCountsByPeriod'>
 > = (props) => {
-  const { data: downloadCountsByPeriod } = useSuspenseQuery({
+  const { data: bakedDownloadCounts } = useSuspenseQuery({
     queryKey: ['npm-download-counts', props.packageNames],
     // No count beats an error boundary: the chart then shows them unavailable
     queryFn: (): Promise<DownloadCountsByPeriod | null> =>
@@ -125,10 +131,23 @@ const NpmDownloadsResolved: FC<
     retry: false,
   });
 
+  // Runs after hydration only: a query without suspense never fetches in SSR
+  const { data: reloadedDownloadCounts } = useQuery({
+    queryKey: ['npm-download-counts', 'reloaded', props.packageNames],
+    queryFn: () =>
+      reloadDownloadCounts({ data: { packageNames: props.packageNames } }),
+    enabled: hasMissingDownloadCount(bakedDownloadCounts),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: 1,
+  });
+
   return (
     <NpmDownloadsChart
       {...props}
-      downloadCountsByPeriod={downloadCountsByPeriod}
+      downloadCountsByPeriod={mergeDownloadCounts(
+        bakedDownloadCounts,
+        reloadedDownloadCounts
+      )}
     />
   );
 };

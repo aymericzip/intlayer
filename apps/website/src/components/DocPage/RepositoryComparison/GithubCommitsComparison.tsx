@@ -1,12 +1,17 @@
 import { buildDatasetJsonLd } from '@intlayer/design-system/structured-data';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { type FC, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { JsonLd } from '~/components/JsonLd';
 import {
   loadCommitCounts,
-  type RepositoryCommitCount,
+  reloadCommitCounts,
 } from '~/serverFunctions/repositoryStats';
+import {
+  hasMissingCommitCount,
+  mergeCommitCounts,
+  type RepositoryCommitCount,
+} from '~/utils/repositoryStatsCounts';
 import { ComparisonBarChart } from './ComparisonBarChart';
 
 export type GithubCommitsComparisonProps = {
@@ -72,11 +77,14 @@ const GithubCommitsChart: FC<GithubCommitsChartProps> = ({
 /**
  * Suspends on the counts, so the prerender runs `loadCommitCounts` and bakes
  * its payload for the browser to read back.
+ *
+ * A count the build could not get is asked again of the live server once the
+ * page runs in the browser, and the fresher payload replaces the baked one.
  */
 const GithubCommitsResolved: FC<GithubCommitsComparisonProps> = ({
   repositories,
 }) => {
-  const { data: commitCounts } = useSuspenseQuery({
+  const { data: bakedCommitCounts } = useSuspenseQuery({
     queryKey: ['github-commit-counts', repositories],
     // No count beats an error boundary: the chart then shows them unavailable
     queryFn: (): Promise<RepositoryCommitCount[]> =>
@@ -85,10 +93,19 @@ const GithubCommitsResolved: FC<GithubCommitsComparisonProps> = ({
     retry: false,
   });
 
+  // Runs after hydration only: a query without suspense never fetches in SSR
+  const { data: reloadedCommitCounts } = useQuery({
+    queryKey: ['github-commit-counts', 'reloaded', repositories],
+    queryFn: () => reloadCommitCounts({ data: { repositories } }),
+    enabled: hasMissingCommitCount(bakedCommitCounts, repositories),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: 1,
+  });
+
   return (
     <GithubCommitsChart
       repositories={repositories}
-      commitCounts={commitCounts}
+      commitCounts={mergeCommitCounts(bakedCommitCounts, reloadedCommitCounts)}
     />
   );
 };
