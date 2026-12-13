@@ -345,11 +345,11 @@ const LocaleLayout: Next14LayoutIntlayer = ({
   children,
   params: { locale },
 }) => (
-  <IntlayerProvider locale={locale}>
-    <html lang={locale} dir={getHTMLTextDir(locale)}>
-      <body className={inter.className}>{children}</body>
-    </html>
-  </IntlayerProvider>
+  <html lang={locale} dir={getHTMLTextDir(locale)}>
+    <body className={inter.className}>
+      <IntlayerProvider locale={locale}>{children}</IntlayerProvider>
+    </body>
+  </html>
 );
 
 export default LocaleLayout;
