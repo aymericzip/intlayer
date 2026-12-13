@@ -24,5 +24,5 @@ runs:
       run: |
         flags=()
         if [[ -n "$WORKSPACE" ]]; then flags+=(--filter=intlayer-monorepo "--filter=$WORKSPACE"); fi
-        if [[ "$ALL_PLATFORMS" == true ]]; then flags+=(--os='*' --cpu='*'); fi
+        if [[ "$ALL_PLATFORMS" == true ]]; then flags+=(--os='*' --cpu='*' --libc='*'); fi
         bun install --frozen-lockfile "${flags[@]}"

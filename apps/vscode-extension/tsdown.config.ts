@@ -102,7 +102,8 @@ const copyRuntimeDependency = async (pkgName: string, destRoot: string) => {
 
   // Native bindings live in sibling optional packages. A default `bun install`
   // only installs the host platform's; CI installs them all
-  // (`bun install --os='*' --cpu='*'`) and filters per VSCE_TARGET.
+  // (`bun install --os='*' --cpu='*' --libc='*'`) and filters per VSCE_TARGET.
+  // Without `--libc='*'`, bun skips the musl builds the alpine targets need.
   const { optionalDependencies = {} } = require(pkgJsonPath);
   let copied = 0;
 
@@ -128,7 +129,7 @@ const copyRuntimeDependency = async (pkgName: string, destRoot: string) => {
   if (vsceTarget && copied === 0) {
     throw new Error(
       `No native binding of ${pkgName} found for target ${vsceTarget}. ` +
-        `Run \`bun install --os='*' --cpu='*'\` first.`
+        `Run \`bun install --os='*' --cpu='*' --libc='*'\` first.`
     );
   }
 };
