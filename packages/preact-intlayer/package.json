@@ -60,6 +60,9 @@
       "markdown": [
         "./dist/types/markdown/index.d.ts"
       ],
+      "analytics": [
+        "./dist/types/analytics/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -95,6 +98,11 @@
       "types": "./dist/types/markdown/index.d.ts",
       "require": "./dist/cjs/markdown/index.cjs",
       "import": "./dist/esm/markdown/index.mjs"
+    },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "require": "./dist/cjs/analytics/index.cjs",
+      "import": "./dist/esm/analytics/index.mjs"
     },
     "./package.json": "./package.json"
   },

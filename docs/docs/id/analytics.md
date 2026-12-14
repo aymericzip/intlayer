@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Ekspor Analytics dipindahkan ke entry point `/analytics` (mis. `react-intlayer/analytics`) dan dihapus dari root package"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Mengaktifkan analitik secara default saat `@intlayer/analytics` terpasang"
@@ -58,6 +61,48 @@ Intlayer telah memungkinkan Anda mendeklarasikan [Varian (Variants)](https://git
 4. Titik-akhir (endpoint) terkait hasil eksperimen pada dasbor membandingkan tingkat konversi (conversion rates) dari setiap varian, termasuk dengan signifikansi statistik-nya (melalui z-test).
 
 - [Varian (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
+
+## Mengapa menggunakan Intlayer Analytics alih-alih Google Analytics?
+
+Google Analytics menghitung traffic. Intlayer Analytics juga memberi tahu Anda konten dan terjemahan mana yang dilihat setiap pengunjung, di platform yang sama tempat Anda mengedit konten tersebut.
+
+<AccordionGroup>
+<Accordion header="Ringan">
+
+Client-nya berukuran **sekitar 3,5 KB setelah gzip**, dimuat secara lazy dari bundle Anda sendiri, dan mengirim **satu request batch setiap ~20 detik**. Google Analytics memuat `gtag.js` dari domain pihak ketiga: sekitar 150 KB terkompresi, 450 KB JavaScript yang harus di-parse (diukur pada Desember 2026).
+
+</Accordion>
+<Accordion header="Platform all-in-one">
+
+Konten, terjemahan, varian, A/B test, konversi, dan analytics ada di **satu dashboard dan satu API**. Google Analytics tidak lagi memiliki A/B testing sejak Google Optimize ditutup pada September 2023, sehingga Anda butuh tool kedua dan kode untuk menghubungkan keduanya.
+
+</Accordion>
+<Accordion header="Dibuat untuk aplikasi multibahasa">
+
+Intlayer mencatat **locale yang benar-benar disajikan aplikasi Anda**, sedangkan dimensi Bahasa di Google Analytics mencerminkan pengaturan browser. Locale dan negara adalah laporan terpisah, karena tidak semua penutur bahasa Prancis tinggal di Prancis. Setiap exposure mencantumkan key kamus, locale, dan varian yang ditampilkan, sehingga Anda melihat terjemahan mana yang berkinerja baik.
+
+</Accordion>
+<Accordion header="Privasi">
+
+**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya, tidak pernah menyimpan alamat IP, dan hanya mencatat lokasi pengunjung di tingkat negara. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Tanpa tag script, tanpa tag manager, tanpa kode event. Instal `@intlayer/analytics`: provider Intlayer yang sudah Anda pasang akan mencatat page view, pergantian locale, dan exposure konten, menggunakan konfigurasi `editor` yang sudah ada.
+
+</Accordion>
+<Accordion header="Riwayat jangka panjang">
+
+Total harian page view, exposure konten, dan konversi **tidak pernah kedaluwarsa**, sehingga Anda bisa membandingkan dari tahun ke tahun. Pengguna aktif mencakup 400 hari terakhir. Pada properti Google Analytics 4 standar, data tingkat event yang digunakan di eksplorasi disimpan paling lama 14 bulan.
+
+</Accordion>
+<Accordion header="Agen AI">
+
+Dengan access key, [server MCP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) memberi agen AI Anda akses ke analytics sekaligus kamus. Agen dapat menemukan locale yang kinerjanya tertinggal, menulis ulang terjemahan atau call to action-nya, lalu membaca hasil A/B test.
+
+</Accordion>
+</AccordionGroup>
 
 ## Instalasi (Installation)
 
@@ -267,7 +312,7 @@ Titik masuknya berbeda untuk setiap framework, tetapi dalam semua kasus tetap te
     };
     ```
 
-    > Gunakan `provideIntlayerAnalytics()` sendiri hanya jika Anda mengelola provider secara terpisah.
+    > Gunakan `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) sendiri hanya jika Anda mengelola provider secara terpisah.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
     `variant` adalah string biasa.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
     `variant` adalah string biasa.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
     `variant` dan `isAssigned` adalah `Accessor`: panggil untuk membaca nilainya.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ Anda mesti menerapkan rincian `useConversion()` guna memandu sebuah tujuan akhir
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

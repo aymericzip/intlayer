@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-11-03
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "ייצואי Analytics הועברו לנקודת הכניסה `/analytics` (למשל `react-intlayer/analytics`) והוסרו משורש החבילה"
   - version: 9.3.3
     date: 2026-08-22
     changes: "הפעלת אנליטיקה כברירת מחדל, פעילה ברגע ש-@intlayer/analytics מותקנת"
@@ -58,6 +61,48 @@ Intlayer כבר מאפשרת לכם להגדיר [גרסאות תוכן (Variant
 4. נקודת הקצה של תוצאות הניסוי בלוח הבקרה משווה את שיעורי ההמרה לכל גרסה, כולל מובהקות סטטיסטית (z-test).
 
 - [גרסאות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
+
+## למה להשתמש ב-Intlayer Analytics במקום Google Analytics?
+
+Google Analytics סופר תנועה. Intlayer Analytics גם מראה לכם איזה תוכן ואיזה תרגום כל מבקר ראה, בתוך הפלטפורמה שבה אתם עורכים את התוכן הזה.
+
+<AccordionGroup>
+<Accordion header="קל משקל">
+
+הלקוח שוקל **כ-3.5 KB אחרי gzip**, נטען ב-lazy מתוך ה-bundle שלכם ושולח **בקשה מקובצת אחת בערך כל 20 שניות**. Google Analytics טוען את `gtag.js` מדומיין של צד שלישי: כ-150 KB דחוסים, ו-450 KB של JavaScript שצריך לפרסר (נמדד בדצמבר 2026).
+
+</Accordion>
+<Accordion header="פלטפורמת all-in-one">
+
+תוכן, תרגומים, וריאנטים, בדיקות A/B, המרות ו-analytics נמצאים **בדשבורד אחד וב-API אחד**. ב-Google Analytics אין בדיקות A/B מאז ש-Google Optimize נסגר בספטמבר 2023, ולכן צריך כלי נוסף וקוד שמחבר ביניהם.
+
+</Accordion>
+<Accordion header="בנוי לאפליקציות רב-לשוניות">
+
+Intlayer מתעד **את ה-locale שהאפליקציה שלכם הגישה בפועל**, בעוד שממד "שפה" ב-Google Analytics משקף את הגדרת הדפדפן. ה-locale והמדינה מוצגים בדוחות נפרדים, כי לא כל דוברי הצרפתית גרים בצרפת. כל חשיפה מציינת את מפתח המילון, ה-locale והווריאנט שהוצג, כך שאתם רואים איזה תרגום מצליח.
+
+</Accordion>
+<Accordion header="פרטיות">
+
+**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, אף פעם לא כתובת IP, ומאתר מבקרים ברמת המדינה בלבד. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+בלי תגית script, בלי tag manager, בלי קוד אירועים. התקינו את `@intlayer/analytics`: ה-provider של Intlayer שאתם כבר טוענים מתעד צפיות בדפים, החלפות locale וחשיפות תוכן, עם הגדרת ה-`editor` הקיימת שלכם.
+
+</Accordion>
+<Accordion header="היסטוריה ארוכת טווח">
+
+הסיכומים היומיים של צפיות בדפים, חשיפות תוכן והמרות **לעולם לא נמחקים**, כך שאפשר להשוות משנה לשנה. משתמשים פעילים מכסים את 400 הימים האחרונים. בנכסי Google Analytics 4 רגילים, נתונים ברמת האירוע שמשמשים לניתוחים (explorations) נשמרים 14 חודשים לכל היותר.
+
+</Accordion>
+<Accordion header="סוכני AI">
+
+עם מפתח גישה, [שרת ה-MCP של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) נותן לסוכן ה-AI שלכם גם את ה-analytics וגם את המילונים. הסוכן יכול לזהות את ה-locale שמפגר, לשכתב את התרגום או את ה-call to action שלו, ואז לקרוא את תוצאות בדיקת ה-A/B.
+
+</Accordion>
+</AccordionGroup>
 
 ## התקנה
 
@@ -268,7 +313,7 @@ export default config;
     };
     ```
 
-    > השתמשו ב-`provideIntlayerAnalytics()` בנפרד רק אם אתם מנהלים providers באופן פרטני.
+    > השתמשו ב-`provideIntlayerAnalytics()` (`angular-intlayer/analytics`) בנפרד רק אם אתם מנהלים providers באופן פרטני.
 
   </Tab>
 </Tabs>
@@ -285,7 +330,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -312,7 +357,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -340,7 +385,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -365,7 +410,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -386,7 +431,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -411,7 +456,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -437,7 +482,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -469,7 +514,7 @@ export default config;
     `variant` היא מחרוזת פשוטה.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -492,7 +537,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -514,7 +559,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -535,7 +580,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -555,7 +600,7 @@ export default config;
     `variant` היא מחרוזת פשוטה.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -576,7 +621,7 @@ export default config;
     `variant` ו-`isAssigned` הם `Accessor`s. קראו להם כפונקציה לקבלת הערך.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -601,7 +646,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Analytics एक्सपोर्ट `/analytics` एंट्री पॉइंट पर ले जाए गए (जैसे `react-intlayer/analytics`) और पैकेज रूट से हटा दिए गए"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` इंस्टॉल होने पर एनालिटिक्स डिफ़ॉल्ट रूप से सक्षम किया गया"
@@ -40,11 +43,11 @@ author: aymericzip
 
 `@intlayer/analytics` तीन प्रकार की अनाम घटनाओं को बैच में एकत्रित करता है:
 
-| घटना (Event)       | कहाँ कैप्चर होता है                            | यह आपको क्या बताता है                                                                                                                                      |
-| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `page_view`        | प्रोवाइडर स्तर (`IntlayerProvider`)            | प्रारंभिक लोड, मार्ग (route) परिवर्तन, या लोकेल स्विच पर एक सत्र (session) ने कौन सा पृष्ठ और लोकेल देखा।                                                  |
+| घटना (Event)       | कहाँ कैप्चर होता है                          | यह आपको क्या बताता है                                                                                                                         |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page_view`        | प्रोवाइडर स्तर (`IntlayerProvider`)        | प्रारंभिक लोड, मार्ग (route) परिवर्तन, या लोकेल स्विच पर एक सत्र (session) ने कौन सा पृष्ठ और लोकेल देखा।                                               |
 | `content_exposure` | नोड स्तर (`useIntlayer` / इंटरप्रेटर प्लगइन्स) | कौन सी डिक्शनरी कुंजी (dictionary key) / कुंजी पथ वास्तव में हल (resolved) और प्रदर्शित किया गया था, और यदि एक प्रयोग का हिस्सा है, तो कौन सा **वेरिएंट**। |
-| `conversion`       | जहाँ भी आप `useConversion()` कॉल करते हैं      | एक लक्ष्य पूरा हुआ (साइनअप, क्लिक, खरीदारी...) जो उस A/B वेरिएंट को जिम्मेदार ठहराया गया है जिसके संपर्क में सत्र आया था।                                  |
+| `conversion`       | जहाँ भी आप `useConversion()` कॉल करते हैं    | एक लक्ष्य पूरा हुआ (साइनअप, क्लिक, खरीदारी...) जो उस A/B वेरिएंट को जिम्मेदार ठहराया गया है जिसके संपर्क में सत्र आया था।                                   |
 
 घटनाएँ मेमोरी में एकत्रित की जाती हैं और **लगभग हर 20 सेकंड में एक एकल बैच अनुरोध** के रूप में भेजी जाती हैं, प्रत्येक कीस्ट्रोक या रेंडर पर कभी नहीं, इसलिए एनालिटिक्स कभी भी पहले रेंडर के समय को प्रभावित नहीं करता है या प्रति इंटरैक्शन एक अनुरोध नहीं जोड़ता है।
 
@@ -58,6 +61,48 @@ Intlayer आपको पहले से ही सामग्री [वे�
 4. डैशबोर्ड का प्रयोग परिणाम एंडपॉइंट सांख्यिकीय महत्व (ज़ेड-टेस्ट) सहित प्रति वेरिएंट रूपांतरण दरों (conversion rates) की तुलना करता है।
 
 - [वेरिएंट (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
+
+## Google Analytics के बजाय Intlayer Analytics क्यों इस्तेमाल करें?
+
+Google Analytics ट्रैफ़िक गिनता है। Intlayer Analytics यह भी बताता है कि हर विज़िटर ने कौन सा कंटेंट और कौन सा अनुवाद देखा, उसी प्लेटफ़ॉर्म में जहाँ आप वह कंटेंट एडिट करते हैं।
+
+<AccordionGroup>
+<Accordion header="हल्का (Lightweight)">
+
+क्लाइंट का साइज़ **gzip के बाद लगभग 3.5 KB** है, यह आपके अपने bundle से lazy लोड होता है और **लगभग हर 20 सेकंड में सिर्फ़ एक batched request** भेजता है। Google Analytics `gtag.js` को एक थर्ड-पार्टी डोमेन से लोड करता है: लगभग 150 KB कंप्रेस्ड, और parse करने के लिए 450 KB JavaScript (दिसंबर 2026 में मापा गया)।
+
+</Accordion>
+<Accordion header="ऑल-इन-वन प्लेटफ़ॉर्म">
+
+कंटेंट, अनुवाद, variants, A/B टेस्ट, conversions और analytics **एक ही dashboard और एक ही API** में रहते हैं। सितंबर 2023 में Google Optimize बंद होने के बाद से Google Analytics में A/B टेस्टिंग नहीं है, इसलिए आपको एक दूसरा टूल और दोनों को जोड़ने वाला कोड चाहिए।
+
+</Accordion>
+<Accordion header="बहुभाषी ऐप्स के लिए बना">
+
+Intlayer **वह locale रिकॉर्ड करता है जो आपके ऐप ने वास्तव में सर्व किया**, जबकि Google Analytics का Language डाइमेंशन ब्राउज़र की सेटिंग दिखाता है। Locale और देश अलग-अलग रिपोर्ट हैं, क्योंकि सभी फ़्रेंच बोलने वाले फ़्रांस में नहीं रहते। हर exposure डिक्शनरी key, locale और दिखाया गया variant बताता है, ताकि आप देख सकें कि कौन सा अनुवाद अच्छा परफ़ॉर्म करता है।
+
+</Accordion>
+<Accordion header="प्राइवेसी">
+
+**कोई cookies नहीं**, जबकि Google Analytics दो साल तक चलने वाली `_ga` cookies सेट करता है। Session ID हर टैब के लिए अलग और rotating होता है; backend सिर्फ़ उसका SHA-256 hash स्टोर करता है, कभी IP एड्रेस नहीं, और विज़िटर्स की लोकेशन सिर्फ़ देश के स्तर पर दर्ज करता है। Google के साथ कुछ भी शेयर नहीं होता, और डेटा को अपने इंफ्रास्ट्रक्चर पर रखने के लिए आप backend को [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) कर सकते हैं।
+
+</Accordion>
+<Accordion header="Plug and play">
+
+न script टैग, न tag manager, न इवेंट कोड। `@intlayer/analytics` इंस्टॉल करें: आप जो Intlayer provider पहले से माउंट करते हैं, वही आपकी मौजूदा `editor` कॉन्फ़िगरेशन के साथ पेज व्यूज़, locale बदलाव और कंटेंट exposure रिकॉर्ड करता है।
+
+</Accordion>
+<Accordion header="लंबी अवधि का इतिहास">
+
+पेज व्यूज़, कंटेंट exposure और conversions के दैनिक टोटल **कभी एक्सपायर नहीं होते**, ताकि आप साल-दर-साल तुलना कर सकें। एक्टिव यूज़र्स पिछले 400 दिनों को कवर करते हैं। स्टैंडर्ड Google Analytics 4 प्रॉपर्टीज़ में, explorations में इस्तेमाल होने वाला इवेंट-लेवल डेटा अधिकतम 14 महीने तक रखा जाता है।
+
+</Accordion>
+<Accordion header="AI एजेंट">
+
+एक्सेस key के साथ, [Intlayer MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md) आपके AI एजेंट को analytics और डिक्शनरी दोनों देता है। एजेंट कमज़ोर परफ़ॉर्म करने वाला locale ढूँढ सकता है, उसका अनुवाद या call to action दोबारा लिख सकता है, और फिर A/B टेस्ट के नतीजे पढ़ सकता है।
+
+</Accordion>
+</AccordionGroup>
 
 ## इंस्टालेशन (Installation)
 
@@ -267,7 +312,7 @@ export default config;
     };
     ```
 
-    > `provideIntlayerAnalytics()` का अकेले उपयोग केवल तभी करें जब आप प्रोवाइडर्स को अलग-अलग प्रबंधित करते हों।
+    > `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) का अकेले उपयोग केवल तभी करें जब आप प्रोवाइडर्स को अलग-अलग प्रबंधित करते हों।
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ export default config;
     `variant` एक सामान्य स्ट्रिंग है।
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ export default config;
     `variant` एक सामान्य स्ट्रिंग है।
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ export default config;
     `variant` और `isAssigned`, `Accessor` हैं: मान पढ़ने के लिए इन्हें कॉल करें।
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({
@@ -689,13 +734,13 @@ const variant = client?.getVariant("homepage-hero", [
 
 सभी रीड एंडपॉइंट्स (read endpoints) के लिए प्रमाणीकरण की आवश्यकता होती है; अंतर्ग्रहण (ingestion) सार्वजनिक है और बॉडी (body) में `clientId` द्वारा जिम्मेदार ठहराया जाता है।
 
-| विधि (Method) | एंडपॉइंट (Endpoint)                         | विवरण (Description)                                                                 |
-| ------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| विधि (Method) | एंडपॉइंट (Endpoint)                           | विवरण (Description)                                                    |
+| ------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
 | `POST`        | `/api/analytics/events`                     | घटनाओं का एक बैच अंतर्ग्रहण करें (सार्वजनिक, बॉडी में `clientId` द्वारा जिम्मेदार)। |
-| `GET`         | `/api/analytics/overview`                   | प्रमाणित प्रोजेक्ट के लिए पृष्ठ/लोकेल का कुल योग।                                   |
-| `GET`         | `/api/analytics/audience?days=30`           | विशिष्ट आगंतुक, पेज व्यू, दैनिक श्रृंखला, लोकेल + देश ब्रेकडाउन।                    |
-| `GET`         | `/api/analytics/content-stats`              | प्रति-सामग्री एक्सपोज़र का कुल योग, डिक्शनरी कुंजी / पथ / लोकेल द्वारा समूहीकृत।    |
-| `GET`         | `/api/analytics/experiments/:experimentKey` | A/B प्रयोग के लिए प्रति-वेरिएंट रूपांतरण दर और सांख्यिकीय महत्व।                    |
+| `GET`         | `/api/analytics/overview`                   | प्रमाणित प्रोजेक्ट के लिए पृष्ठ/लोकेल का कुल योग।                               |
+| `GET`         | `/api/analytics/audience?days=30`           | विशिष्ट आगंतुक, पेज व्यू, दैनिक श्रृंखला, लोकेल + देश ब्रेकडाउन।                     |
+| `GET`         | `/api/analytics/content-stats`              | प्रति-सामग्री एक्सपोज़र का कुल योग, डिक्शनरी कुंजी / पथ / लोकेल द्वारा समूहीकृत।   |
+| `GET`         | `/api/analytics/experiments/:experimentKey` | A/B प्रयोग के लिए प्रति-वेरिएंट रूपांतरण दर और सांख्यिकीय महत्व।                 |
 
 आप इन्हें [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) के साथ प्रोग्रामेटिक रूप से भी कॉल कर सकते हैं:
 

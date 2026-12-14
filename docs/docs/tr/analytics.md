@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Analytics dışa aktarımları `/analytics` giriş noktasına taşındı (ör. `react-intlayer/analytics`) ve paket kökünden kaldırıldı"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` kuruluyken analitiği varsayılan olarak etkinleştir"
@@ -58,6 +61,48 @@ Intlayer zaten içerik [Varyantları (Variants)](https://github.com/aymericzip/i
 4. Gösterge panelindeki deney sonuçları (experiment results) uç noktası, istatistiksel anlamlılık (z-testi) dahil olmak üzere varyant başına dönüşüm oranlarını (conversion rates) karşılaştırır.
 
 - [Varyantları (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
+
+## Neden Google Analytics yerine Intlayer Analytics?
+
+Google Analytics trafiği sayar. Intlayer Analytics ise her ziyaretçinin hangi içeriği ve hangi çeviriyi gördüğünü de, o içeriği düzenlediğiniz platformun içinde gösterir.
+
+<AccordionGroup>
+<Accordion header="Hafiflik">
+
+İstemci **gzip ile yaklaşık 3,5 KB** ağırlığındadır, kendi bundle'ınızdan lazy olarak yüklenir ve **yaklaşık 20 saniyede bir tek bir toplu istek** gönderir. Google Analytics `gtag.js` dosyasını üçüncü taraf bir alan adından yükler: sıkıştırılmış hâlde yaklaşık 150 KB, parse edilecek 450 KB JavaScript (Aralık 2026 ölçümü).
+
+</Accordion>
+<Accordion header="Hepsi bir arada platform">
+
+İçerik, çeviriler, varyantlar, A/B testleri, dönüşümler ve analytics **tek bir dashboard'da ve tek bir API'de** toplanır. Google Analytics, Google Optimize'ın Eylül 2023'te kapatılmasından beri A/B testi sunmuyor; bu yüzden ikinci bir araca ve ikisini bağlayan koda ihtiyaç duyarsınız.
+
+</Accordion>
+<Accordion header="Çok dilli uygulamalar için tasarlandı">
+
+Intlayer **uygulamanızın gerçekten sunduğu locale'i** kaydeder; Google Analytics'teki Dil boyutu ise tarayıcı ayarını yansıtır. Locale ve ülke ayrı raporlardır, çünkü Fransızca konuşanların hepsi Fransa'da yaşamaz. Her gösterim sözlük anahtarını, locale'i ve görüntülenen varyantı belirtir; böylece hangi çevirinin iyi performans gösterdiğini görürsünüz.
+
+</Accordion>
+<Accordion header="Gizlilik">
+
+**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum kimliği her sekmeye özeldir ve döner (rotating); backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz ve ziyaretçileri yalnızca ülke düzeyinde konumlandırır. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz.
+
+</Accordion>
+<Accordion header="Tak ve çalıştır">
+
+Script etiketi yok, tag manager yok, olay kodu yok. `@intlayer/analytics` paketini kurun: zaten kullandığınız Intlayer provider'ı, mevcut `editor` yapılandırmanızla sayfa görüntülemelerini, locale değişikliklerini ve içerik gösterimlerini kaydeder.
+
+</Accordion>
+<Accordion header="Uzun vadeli geçmiş">
+
+Sayfa görüntülemeleri, içerik gösterimleri ve dönüşümlerin günlük toplamları **hiçbir zaman silinmez**; böylece yıldan yıla karşılaştırma yapabilirsiniz. Aktif kullanıcılar son 400 günü kapsar. Standart Google Analytics 4 mülklerinde, keşiflerde kullanılan etkinlik düzeyindeki veriler en fazla 14 ay saklanır.
+
+</Accordion>
+<Accordion header="Yapay zekâ ajanları">
+
+Bir erişim anahtarıyla [Intlayer MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) yapay zekâ ajanınıza hem analytics verilerini hem de sözlükleri sunar. Ajan, geride kalan locale'i bulabilir, çevirisini veya call to action metnini yeniden yazabilir ve ardından A/B testinin sonuçlarını okuyabilir.
+
+</Accordion>
+</AccordionGroup>
 
 ## Kurulum
 
@@ -267,7 +312,7 @@ Giriş noktası her framework'te farklıdır, ancak her durumda Intlayer'ı zate
     };
     ```
 
-    > `provideIntlayerAnalytics()`'i tek başına yalnızca sağlayıcıları ayrı ayrı yönetiyorsanız kullanın.
+    > `provideIntlayerAnalytics()` (`angular-intlayer/analytics`)'i tek başına yalnızca sağlayıcıları ayrı ayrı yönetiyorsanız kullanın.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
     `variant` basit bir dizedir (string).
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
     `variant` basit bir dizedir (string).
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
     `variant` ve `isAssigned`, `Accessor`'lardır: değeri okumak için bunları çağırın.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ Bir oturumun (session) gördüğü varyanta bir hedef atfetmek için `useConvers
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

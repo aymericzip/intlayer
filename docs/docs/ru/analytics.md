@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: показы контента и A/B-тесты"
 description: Узнайте, как @intlayer/analytics отслеживает просмотры страниц/локалей и показы контента, а также как использовать это для проведения A/B-тестирования вашего контента Intlayer.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Экспорты Analytics перенесены в точку входа `/analytics` (например, `react-intlayer/analytics`) и удалены из корня пакета"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Аналитика включена по умолчанию, если установлен `@intlayer/analytics`"
@@ -58,6 +61,48 @@ Intlayer уже позволяет вам объявлять [Варианты](
 4. Эндпоинт результатов экспериментов в дашборде сравнивает коэффициенты конверсии по вариантам, включая статистическую значимость (z-тест).
 
 - [Варианты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
+
+## Почему Intlayer Analytics, а не Google Analytics?
+
+Google Analytics считает трафик. Intlayer Analytics также показывает, какой контент и какой перевод увидел каждый посетитель, прямо на платформе, где вы этот контент редактируете.
+
+<AccordionGroup>
+<Accordion header="Лёгкость">
+
+Клиент весит **около 3,5 KB в gzip**, загружается лениво (lazy) из вашего собственного бандла и отправляет **один пакетный запрос примерно раз в 20 секунд**. Google Analytics загружает `gtag.js` со стороннего домена: около 150 KB в сжатом виде и 450 KB JavaScript для парсинга (замер в декабре 2026).
+
+</Accordion>
+<Accordion header="Платформа «всё в одном»">
+
+Контент, переводы, варианты, A/B-тесты, конверсии и аналитика находятся в **одном дашборде и одном API**. В Google Analytics нет A/B-тестов с момента закрытия Google Optimize в сентябре 2023 года, поэтому нужен второй инструмент и код, который их связывает.
+
+</Accordion>
+<Accordion header="Создано для мультиязычных приложений">
+
+Intlayer записывает **локаль, которую ваше приложение действительно отдало**, тогда как параметр «Язык» в Google Analytics отражает настройку браузера. Локаль и страна выводятся в отдельных отчётах, ведь не все франкоязычные живут во Франции. Каждый показ указывает ключ словаря, локаль и отображённый вариант, поэтому вы видите, какой перевод работает.
+
+</Accordion>
+<Accordion header="Конфиденциальность">
+
+**Никаких cookies**, тогда как Google Analytics ставит cookies `_ga` сроком на два года. ID сессии свой для каждой вкладки и ротируется; бэкенд хранит только его SHA-256 хэш, никогда не хранит IP-адрес и определяет местоположение посетителей только до уровня страны. Ничего не передаётся в Google, а бэкенд можно [развернуть у себя](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md) (self-host), чтобы данные оставались на вашей инфраструктуре.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Никакого тега script, никакого tag manager, никакого кода событий. Установите `@intlayer/analytics`: провайдер Intlayer, который вы уже подключаете, записывает просмотры страниц, смены локали и показы контента, используя вашу существующую конфигурацию `editor`.
+
+</Accordion>
+<Accordion header="Долгая история">
+
+Дневные итоги просмотров страниц, показов контента и конверсий **никогда не удаляются**, так что можно сравнивать год к году. Активные пользователи охватывают последние 400 дней. В стандартных ресурсах Google Analytics 4 данные на уровне событий для исследований хранятся максимум 14 месяцев.
+
+</Accordion>
+<Accordion header="ИИ-агенты">
+
+С ключом доступа [MCP-сервер Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md) даёт вашему ИИ-агенту и аналитику, и словари. Агент может найти отстающую локаль, переписать её перевод или call to action, а затем прочитать результаты A/B-теста.
+
+</Accordion>
+</AccordionGroup>
 
 ## Установка
 
@@ -267,7 +312,7 @@ export default config;
     };
     ```
 
-    > Используйте `provideIntlayerAnalytics()` отдельно только если вы управляете провайдерами по отдельности.
+    > Используйте `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) отдельно только если вы управляете провайдерами по отдельности.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ export default config;
     `variant`: это обычная строка.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ export default config;
     `variant`: это обычная строка.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ export default config;
     `variant` и `isAssigned` это `Accessor`: вызывайте их, чтобы прочитать значение.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

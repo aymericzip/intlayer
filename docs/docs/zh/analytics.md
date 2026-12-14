@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-10-08
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
   - version: 9.3.3
     date: 2026-08-22
     changes: "安装 `@intlayer/analytics` 后默认启用分析功能"
@@ -58,6 +61,48 @@ Intlayer 已经允许您声明内容 [变体 (Variants)](https://github.com/ayme
 4. 仪表板的实验结果端点 (endpoint) 比较各变体的转化率，包括统计显著性（z 检验）。
 
 - [变体 (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
+
+## 为什么选择 Intlayer Analytics 而不是 Google Analytics？
+
+Google Analytics 统计的是流量。Intlayer Analytics 还会告诉你每位访客看到了哪段内容、哪个翻译，而且就在你编辑这些内容的同一个平台里。
+
+<AccordionGroup>
+<Accordion header="轻量">
+
+客户端 **gzip 后约 3.5 KB**，从你自己的 bundle 中懒加载（lazy），并且**大约每 20 秒只发送一次批量请求**。Google Analytics 则从第三方域名加载 `gtag.js`：压缩后约 150 KB，需要解析的 JavaScript 达 450 KB（2026 年 12 月实测）。
+
+</Accordion>
+<Accordion header="一体化平台">
+
+内容、翻译、变体、A/B 测试、转化和分析都集中在**同一个 dashboard 和同一套 API** 中。自 Google Optimize 于 2023 年 9 月停止服务后，Google Analytics 就不再提供 A/B 测试，你需要第二个工具，以及把两者连接起来的代码。
+
+</Accordion>
+<Accordion header="为多语言应用打造">
+
+Intlayer 记录的是**你的应用实际提供的 locale**，而 Google Analytics 的“语言”维度反映的是浏览器设置。locale 和国家是两份独立的报告，因为说法语的人并不都住在法国。每次曝光都会记录字典 key、locale 和所显示的变体，让你看清哪个翻译表现更好。
+
+</Accordion>
+<Accordion header="隐私">
+
+**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址，访客位置也只精确到国家。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。
+
+</Accordion>
+<Accordion header="即插即用">
+
+无需 script 标签，无需 tag manager，无需事件代码。安装 `@intlayer/analytics` 后，你已经挂载的 Intlayer provider 会使用现有的 `editor` 配置，自动记录页面浏览、locale 切换和内容曝光。
+
+</Accordion>
+<Accordion header="长期历史数据">
+
+页面浏览、内容曝光和转化的每日汇总**永不过期**，方便你做同比分析。活跃用户覆盖最近 400 天。在标准的 Google Analytics 4 媒体资源中，探索报告所用的事件级数据最多只保留 14 个月。
+
+</Accordion>
+<Accordion header="AI 代理">
+
+有了访问密钥，[Intlayer MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)就能同时向你的 AI 代理提供分析数据和字典。代理可以找出表现落后的 locale，重写它的翻译或 call to action，然后读取 A/B 测试的结果。
+
+</Accordion>
+</AccordionGroup>
 
 ## 安装
 
@@ -267,7 +312,7 @@ export default config;
     };
     ```
 
-    > 仅当你需要单独管理各个 provider 时，才单独使用 `provideIntlayerAnalytics()`。
+    > 仅当你需要单独管理各个 provider 时，才单独使用 `provideIntlayerAnalytics()` (`angular-intlayer/analytics`)。
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ export default config;
     `variant` 是一个普通字符串。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ export default config;
     `variant` 是一个普通字符串。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ export default config;
     `variant` 和 `isAssigned` 是 `Accessor`：调用它们即可读取值。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

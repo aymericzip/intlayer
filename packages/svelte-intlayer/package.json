@@ -71,6 +71,11 @@
       "svelte": "./dist/navigation/runtime.js",
       "default": "./dist/navigation/runtime.js"
     },
+    "./analytics": {
+      "types": "./dist/analytics/index.d.ts",
+      "svelte": "./dist/analytics/index.js",
+      "default": "./dist/analytics/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
