@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: Set Up Intlayer in Your Project"
 description: "Run intlayer init to add Intlayer to an existing project: it detects your framework or current i18n library, installs the packages, writes the config and wires your bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Add init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Document the framework scaffolding, the i18n library detection, the interactive questions and init repository"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` adds Intlayer to an existing project. It detects your framework, your package manager and the i18n library you already use, then installs the packages and writes the setup for you. Once it finishes, follow the guide of your framework to declare your content.
 
-Everything else (AI translation, CI workflows, agent skills, MCP server, editor tooling, CMS, infrastructure) is opt-in: pick it from the [`--interactive` checklist](#interactive-mode), or run its [dedicated sub-command](#set-up-one-step-at-a-time).
+Everything else (AI translation, CI workflows, agent skills, MCP server, editor tooling, CMS, analytics, infrastructure) is opt-in: pick it from the [`--interactive` checklist](#interactive-mode), or run its [dedicated sub-command](#set-up-one-step-at-a-time).
 
 ## Table of Contents
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) lets you choose what to set up:
 
-1. **A checklist of setup steps**, pre-selected except the Chrome extension and the infrastructure (lint and Prettier only when the project already uses them):
+1. **A checklist of setup steps**, pre-selected except the Chrome extension, analytics and the infrastructure (lint and Prettier only when the project already uses them):
    - **Codebase**: packages, project setup, AI translation, GitHub Actions workflows
    - **DevTools**: VS Code extension, lint rules, Prettier plugin, Chrome extension
    - **Coding assistant**: AI skills, MCP server, editor LSP
-   - **CMS**: CMS login, git repository, infrastructure (desktop app or self-hosting)
+   - **CMS**: CMS login, analytics, git repository, infrastructure (desktop app or self-hosting)
 2. **The locale routing** of web apps, as with `--routing`.
 3. **How you declare your content**, as with `--content`: the layout, its format and, for JSON catalogues, the message syntax.
 
@@ -165,6 +168,7 @@ Every step of the `--interactive` checklist has its own sub-command. They never 
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | The Intlayer MCP server                                                                           |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Opens the store page of the Intlayer browser extension                                            |
 | `intlayer init cms`                                                            | Logs in to the Intlayer CMS through your browser and stores the credentials in `.env`             |
+| `intlayer init analytics`                                                      | Installs `@intlayer/analytics` to track which content is shown and run A/B tests on it            |
 | `intlayer init repository`                                                     | Connects your git repository to the CMS project and sets its build settings, through your browser |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | The desktop app or a self-hosted stack                                                            |
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: আপনার প্রজেক্টে Intlayer সেট আপ করুন"
 description: "বিদ্যমান প্রজেক্টে Intlayer যোগ করতে intlayer init চালান: এটি আপনার ফ্রেমওয়ার্ক বা বর্তমান i18n লাইব্রেরি শনাক্ত করে, প্যাকেজ ইনস্টল করে, কনফিগারেশন লেখে এবং আপনার বান্ডলার যুক্ত করে।"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics যোগ করা হয়েছে"
   - version: 9.11.0
     date: 2026-12-09
     changes: "ফ্রেমওয়ার্ক সেটআপ, i18n লাইব্রেরি শনাক্তকরণ, ইন্টারঅ্যাক্টিভ প্রশ্ন এবং init repository নথিভুক্ত করা হয়েছে"
@@ -53,7 +56,7 @@ bunx intlayer init
 
 `intlayer init` একটি বিদ্যমান প্রজেক্টে Intlayer যোগ করে। এটি আপনার ফ্রেমওয়ার্ক, প্যাকেজ ম্যানেজার এবং আপনি যে i18n লাইব্রেরি আগে থেকেই ব্যবহার করছেন তা শনাক্ত করে, তারপর প্যাকেজ ইনস্টল করে এবং আপনার জন্য সেটআপ লিখে দেয়। এরপর কনটেন্ট ডিক্লেয়ার করতে আপনার ফ্রেমওয়ার্কের গাইড অনুসরণ করুন।
 
-বাকি সবকিছু (AI অনুবাদ, CI workflows, এজেন্ট skills, MCP সার্ভার, এডিটর টুল, CMS, ইনফ্রাস্ট্রাকচার) ঐচ্ছিক: এটি [`--interactive` চেকলিস্ট](#ইন্টারঅ্যাকটিভ-সেটআপ) থেকে বেছে নিন, অথবা এর [আলাদা সাবকমান্ড](#এক-এক-ধাপে-সেটআপ) চালান।
+বাকি সবকিছু (AI অনুবাদ, CI workflows, এজেন্ট skills, MCP সার্ভার, এডিটর টুল, CMS, অ্যানালিটিক্স, ইনফ্রাস্ট্রাকচার) ঐচ্ছিক: এটি [`--interactive` চেকলিস্ট](#ইন্টারঅ্যাকটিভ-সেটআপ) থেকে বেছে নিন, অথবা এর [আলাদা সাবকমান্ড](#এক-এক-ধাপে-সেটআপ) চালান।
 
 ## সূচিপত্র
 
@@ -109,11 +112,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) দিয়ে আপনি বেছে নিতে পারেন কী সেট আপ করবেন:
 
-1. **সেটআপ ধাপগুলোর একটি চেকলিস্ট**, Chrome এক্সটেনশন ও ইনফ্রাস্ট্রাকচার ছাড়া সব আগে থেকে নির্বাচিত (lint ও Prettier শুধু তখনই, যদি প্রজেক্ট সেগুলো আগে থেকেই ব্যবহার করে):
+1. **সেটআপ ধাপগুলোর একটি চেকলিস্ট**, Chrome এক্সটেনশন, অ্যানালিটিক্স ও ইনফ্রাস্ট্রাকচার ছাড়া সব আগে থেকে নির্বাচিত (lint ও Prettier শুধু তখনই, যদি প্রজেক্ট সেগুলো আগে থেকেই ব্যবহার করে):
    - **Codebase**: প্যাকেজ, প্রজেক্ট সেটআপ, AI অনুবাদ, GitHub Actions workflows
    - **DevTools**: VS Code এক্সটেনশন, lint রুল, Prettier প্লাগইন, Chrome এক্সটেনশন
    - **কোডিং অ্যাসিস্ট্যান্ট**: AI skills, MCP সার্ভার, এডিটর LSP
-   - **CMS**: CMS লগইন, git রিপোজিটরি, ইনফ্রাস্ট্রাকচার (ডেস্কটপ অ্যাপ বা self-hosting)
+   - **CMS**: CMS লগইন, অ্যানালিটিক্স, git রিপোজিটরি, ইনফ্রাস্ট্রাকচার (ডেস্কটপ অ্যাপ বা self-hosting)
 2. ওয়েব অ্যাপের **locale routing**, `--routing`-এর মতো।
 3. **আপনি কীভাবে কনটেন্ট ডিক্লেয়ার করেন**, `--content`-এর মতো: লেআউট, তার ফরম্যাট এবং JSON ক্যাটালগের জন্য মেসেজ সিনট্যাক্স।
 
@@ -148,22 +151,23 @@ npx intlayer init --interactive
 
 `--interactive` চেকলিস্টের প্রতিটি ধাপের নিজস্ব সাবকমান্ড আছে। মানগুলো flags হিসেবে দিলে এগুলো কোনো প্রশ্ন করে না, তাই আপনি এগুলো AI এজেন্ট বা CI job থেকে চালাতে পারেন।
 
-| কমান্ড                                                                           | কী সেট আপ করে                                                                                |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | অনুপস্থিত Intlayer প্যাকেজ ইনস্টল করে এবং পুরনোগুলো আপডেট করে                                       |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | কনফিগারেশন ফাইল, TypeScript, `.gitignore` এবং [ফ্রেমওয়ার্ক সেটআপ](#ফ্রেমওয়ার্ক-সেটআপ)                |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI প্রোভাইডারের SDK ইনস্টল করে, তার মডেলগুলো দেখায় এবং API key `.env`-এ সংরক্ষণ করে                  |
-| `intlayer init github-actions`                                                 | `fill` ও `test` GitHub Actions workflows                                                     |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json`-এ Intlayer এক্সটেনশন সুপারিশ করে                                      |
-| `intlayer init lsp`                                                            | `.vscode/settings.json`-এ Intlayer language server                                           |
-| `intlayer init eslint`                                                         | Intlayer lint রুল (ESLint / oxlint), যদি প্রজেক্ট আগে থেকেই lint করে                            |
-| `intlayer init prettier`                                                       | Intlayer Prettier প্লাগইন, যদি প্রজেক্ট আগে থেকেই Prettier দিয়ে ফরম্যাট করে                        |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI এজেন্ট skills হিসেবে Intlayer ডকুমেন্টেশন                                                    |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP সার্ভার                                                                            |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ব্রাউজার এক্সটেনশনের স্টোর পেজ খোলে                                                      |
-| `intlayer init cms`                                                            | আপনার ব্রাউজারের মাধ্যমে Intlayer CMS-এ লগইন করে এবং ক্রেডেনশিয়াল `.env`-এ সংরক্ষণ করে                |
-| `intlayer init repository`                                                     | আপনার ব্রাউজারের মাধ্যমে আপনার git রিপোজিটরিকে CMS প্রজেক্টের সাথে যুক্ত করে এবং তার build সেটিংস ঠিক করে |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | ডেস্কটপ অ্যাপ বা self-hosted stack                                                               |
+| কমান্ড                                                                           | কী সেট আপ করে                                                                                       |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | অনুপস্থিত Intlayer প্যাকেজ ইনস্টল করে এবং পুরনোগুলো আপডেট করে                                              |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | কনফিগারেশন ফাইল, TypeScript, `.gitignore` এবং [ফ্রেমওয়ার্ক সেটআপ](#ফ্রেমওয়ার্ক-সেটআপ)                       |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI প্রোভাইডারের SDK ইনস্টল করে, তার মডেলগুলো দেখায় এবং API key `.env`-এ সংরক্ষণ করে                         |
+| `intlayer init github-actions`                                                 | `fill` ও `test` GitHub Actions workflows                                                            |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json`-এ Intlayer এক্সটেনশন সুপারিশ করে                                             |
+| `intlayer init lsp`                                                            | `.vscode/settings.json`-এ Intlayer language server                                                  |
+| `intlayer init eslint`                                                         | Intlayer lint রুল (ESLint / oxlint), যদি প্রজেক্ট আগে থেকেই lint করে                                   |
+| `intlayer init prettier`                                                       | Intlayer Prettier প্লাগইন, যদি প্রজেক্ট আগে থেকেই Prettier দিয়ে ফরম্যাট করে                               |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI এজেন্ট skills হিসেবে Intlayer ডকুমেন্টেশন                                                           |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP সার্ভার                                                                                   |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ব্রাউজার এক্সটেনশনের স্টোর পেজ খোলে                                                             |
+| `intlayer init cms`                                                            | আপনার ব্রাউজারের মাধ্যমে Intlayer CMS-এ লগইন করে এবং ক্রেডেনশিয়াল `.env`-এ সংরক্ষণ করে                       |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` ইনস্টল করে, যাতে কোন কনটেন্ট দেখানো হচ্ছে তা ট্র্যাক করা যায় এবং তার উপর A/B টেস্ট চালানো যায় |
+| `intlayer init repository`                                                     | আপনার ব্রাউজারের মাধ্যমে আপনার git রিপোজিটরিকে CMS প্রজেক্টের সাথে যুক্ত করে এবং তার build সেটিংস ঠিক করে        |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | ডেস্কটপ অ্যাপ বা self-hosted stack                                                                      |
 
 ### AI এজেন্ট বা CI job থেকে
 

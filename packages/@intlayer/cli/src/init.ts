@@ -20,6 +20,7 @@ import {
 import { login } from './auth/login';
 import { setupRepository } from './auth/setupRepository';
 import { initAI } from './initAI';
+import { initAnalytics } from './initAnalytics';
 import { initChromeExtension } from './initChromeExtension';
 import { initInfra } from './initInfra';
 import { initMCP } from './initMCP';
@@ -68,6 +69,7 @@ export type InitStep =
   | 'mcp'
   | 'infra'
   | 'cms'
+  | 'analytics'
   | 'repository'
   | 'chromeExtension';
 
@@ -80,10 +82,15 @@ export type InitStepOption = {
 
 /**
  * Steps shown but not pre-selected. The infrastructure installer touches the
- * machine (downloads an app, pulls Docker images) and browser extensions open external URLs
- * rather than modifying the project, so they must be an explicit choice.
+ * machine (downloads an app, pulls Docker images), browser extensions open
+ * external URLs rather than modifying the project, and analytics tracks the
+ * app visitors, so they must be an explicit choice.
  */
-export const OPT_IN_INIT_STEPS: InitStep[] = ['infra', 'chromeExtension'];
+export const OPT_IN_INIT_STEPS: InitStep[] = [
+  'infra',
+  'chromeExtension',
+  'analytics',
+];
 
 /**
  * Steps run by `intlayer init` without `--interactive`: install the packages,
@@ -116,6 +123,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   mcp: 'intlayer init mcp [--platform <platform>] [--transport <stdio|sse>]',
   lsp: 'intlayer init lsp',
   cms: 'intlayer init cms',
+  analytics: 'intlayer init analytics',
   repository: 'intlayer init repository',
   infra: 'intlayer init infra --mode <desktop|docker|compose>',
 };
@@ -321,6 +329,11 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
       value: 'cms',
       label: 'CMS',
       hint: 'log in through your browser, then store the credentials in your .env',
+    },
+    {
+      value: 'analytics',
+      label: 'Analytics & A/B testing',
+      hint: 'install @intlayer/analytics to track which content is shown and run A/B tests on it (reports to the CMS project)',
     },
     {
       value: 'repository',
@@ -762,6 +775,13 @@ const runInteractiveInit = async (
 
   if (steps.includes('chromeExtension')) {
     await initChromeExtension();
+  }
+
+  if (steps.includes('analytics')) {
+    await initAnalytics(root, {
+      intlayerVersion: baseOptions?.upgradeToVersion,
+      hasCmsStep: steps.includes('cms'),
+    });
   }
 
   // CMS / visual editor runs last: the browser login persists the access-key

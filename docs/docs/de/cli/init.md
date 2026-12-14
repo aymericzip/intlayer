@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: Intlayer im Projekt einrichten"
 description: "Führen Sie intlayer init aus, um Intlayer zu einem bestehenden Projekt hinzuzufügen: Der Befehl erkennt Ihr Framework oder Ihre aktuelle i18n-Bibliothek, installiert die Pakete, schreibt die Konfiguration und bindet Ihren Bundler an."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics hinzugefügt"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Framework-Einrichtung, Erkennung von i18n-Bibliotheken, interaktive Fragen und init repository dokumentiert"
@@ -53,7 +56,7 @@ bunx intlayer init
 
 `intlayer init` fügt Intlayer zu einem bestehenden Projekt hinzu. Der Befehl erkennt Ihr Framework, Ihren Paketmanager und die i18n-Bibliothek, die Sie bereits verwenden, installiert dann die Pakete und schreibt die Einrichtung für Sie. Folgen Sie danach dem Leitfaden Ihres Frameworks, um Ihre Inhalte zu deklarieren.
 
-Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, CMS, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
+Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, CMS, Analytics, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
 
 ## Inhaltsverzeichnis
 
@@ -109,11 +112,11 @@ npx intlayer init --interactive
 
 Mit `--interactive` (`-i`) wählen Sie aus, was eingerichtet wird:
 
-1. **Eine Checkliste der Einrichtungsschritte**, vorausgewählt außer der Chrome-Erweiterung und der Infrastruktur (Lint und Prettier nur, wenn das Projekt sie bereits verwendet):
+1. **Eine Checkliste der Einrichtungsschritte**, vorausgewählt außer der Chrome-Erweiterung, Analytics und der Infrastruktur (Lint und Prettier nur, wenn das Projekt sie bereits verwendet):
    - **Codebase**: Pakete, Projekteinrichtung, KI-Übersetzung, GitHub-Actions-Workflows
    - **DevTools**: VS-Code-Erweiterung, Lint-Regeln, Prettier-Plugin, Chrome-Erweiterung
    - **Coding-Assistent**: KI-Skills, MCP-Server, Editor-LSP
-   - **CMS**: CMS-Anmeldung, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
+   - **CMS**: CMS-Anmeldung, Analytics, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
 2. **Das Locale-Routing** von Web-Apps, wie mit `--routing`.
 3. **Wie Sie Ihre Inhalte deklarieren**, wie mit `--content`: die Struktur, ihr Format und bei JSON-Katalogen die Nachrichtensyntax.
 
@@ -148,22 +151,23 @@ Die Fragen zu Routing und Inhalten entfallen, wenn eine vorhandene i18n-Biblioth
 
 Jeder Schritt der Checkliste von `--interactive` hat einen eigenen Unterbefehl. Werden ihre Werte als Flags übergeben, stellen sie keine Fragen und lassen sich daher gefahrlos aus einem KI-Agenten oder einem CI-Job ausführen.
 
-| Befehl                                                                         | Was er einrichtet                                                                                            |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `intlayer init packages`                                                       | Installiert fehlende Intlayer-Pakete und aktualisiert veraltete                                              |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Konfigurationsdatei, TypeScript, `.gitignore` und die [Framework-Einrichtung](#framework-einrichtung)        |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installiert das SDK des KI-Anbieters, listet seine Modelle auf und speichert den API-Schlüssel in `.env`     |
-| `intlayer init github-actions`                                                 | Die GitHub-Actions-Workflows `fill` und `test`                                                               |
-| `intlayer init vscode-extension`                                               | Empfiehlt die Intlayer-Erweiterung in `.vscode/extensions.json`                                              |
-| `intlayer init lsp`                                                            | Den Intlayer-Language-Server in `.vscode/settings.json`                                                      |
-| `intlayer init eslint`                                                         | Die Intlayer-Lint-Regeln (ESLint / oxlint), wenn das Projekt bereits lintet                                  |
-| `intlayer init prettier`                                                       | Das Intlayer-Prettier-Plugin, wenn das Projekt bereits mit Prettier formatiert                               |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Die Intlayer-Dokumentation als Skills für KI-Agenten                                                         |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Den Intlayer-MCP-Server                                                                                      |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Öffnet die Store-Seite der Intlayer-Browsererweiterung                                                       |
-| `intlayer init cms`                                                            | Meldet Sie über Ihren Browser beim Intlayer-CMS an und speichert die Zugangsdaten in `.env`                  |
-| `intlayer init repository`                                                     | Verbindet Ihr Git-Repository über Ihren Browser mit dem CMS-Projekt und legt dessen Build-Einstellungen fest |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Die Desktop-App oder einen selbst gehosteten Stack                                                           |
+| Befehl                                                                         | Was er einrichtet                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Installiert fehlende Intlayer-Pakete und aktualisiert veraltete                                                     |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Konfigurationsdatei, TypeScript, `.gitignore` und die [Framework-Einrichtung](#framework-einrichtung)               |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installiert das SDK des KI-Anbieters, listet seine Modelle auf und speichert den API-Schlüssel in `.env`            |
+| `intlayer init github-actions`                                                 | Die GitHub-Actions-Workflows `fill` und `test`                                                                      |
+| `intlayer init vscode-extension`                                               | Empfiehlt die Intlayer-Erweiterung in `.vscode/extensions.json`                                                     |
+| `intlayer init lsp`                                                            | Den Intlayer-Language-Server in `.vscode/settings.json`                                                             |
+| `intlayer init eslint`                                                         | Die Intlayer-Lint-Regeln (ESLint / oxlint), wenn das Projekt bereits lintet                                         |
+| `intlayer init prettier`                                                       | Das Intlayer-Prettier-Plugin, wenn das Projekt bereits mit Prettier formatiert                                      |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Die Intlayer-Dokumentation als Skills für KI-Agenten                                                                |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Den Intlayer-MCP-Server                                                                                             |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Öffnet die Store-Seite der Intlayer-Browsererweiterung                                                              |
+| `intlayer init cms`                                                            | Meldet Sie über Ihren Browser beim Intlayer-CMS an und speichert die Zugangsdaten in `.env`                         |
+| `intlayer init analytics`                                                      | Installiert `@intlayer/analytics`, um zu messen, welche Inhalte angezeigt werden, und A/B-Tests damit durchzuführen |
+| `intlayer init repository`                                                     | Verbindet Ihr Git-Repository über Ihren Browser mit dem CMS-Projekt und legt dessen Build-Einstellungen fest        |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Die Desktop-App oder einen selbst gehosteten Stack                                                                  |
 
 ### Aus einem KI-Agenten oder einem CI-Job
 

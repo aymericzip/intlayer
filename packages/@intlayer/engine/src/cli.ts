@@ -1,6 +1,7 @@
 export * from './detectFormatCommand';
 export * from './getContentDeclarationFileTemplate';
 export * from './init/aiSetup';
+export * from './init/analyticsSetup';
 export {
   type CmsCredentials,
   enableEditorInConfig,

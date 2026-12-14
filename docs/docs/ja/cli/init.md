@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics を追加"
   - version: 9.11.0
     date: 2026-12-09
     changes: "フレームワークのセットアップ、i18n ライブラリの検出、対話式の質問、init repository を記載"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` は既存のプロジェクトに Intlayer を追加します。フレームワーク、パッケージマネージャー、すでに使っている i18n ライブラリを検出し、パッケージのインストールとセットアップを自動で行います。完了したら、フレームワークのガイドに沿ってコンテンツを宣言してください。
 
-それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、CMS、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
+それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、CMS、アナリティクス、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
 
 ## 目次
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive`（`-i`）を使うと、セットアップする項目を選べます。
 
-1. **セットアップ手順のチェックリスト**。Chrome 拡張機能とインフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
+1. **セットアップ手順のチェックリスト**。Chrome 拡張機能、アナリティクス、インフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
    - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、GitHub Actions ワークフロー
    - **DevTools**: VS Code 拡張機能、lint ルール、Prettier プラグイン、Chrome 拡張機能
    - **コーディングアシスタント**: AI skills、MCP サーバー、エディター LSP
-   - **CMS**: CMS へのログイン、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
+   - **CMS**: CMS へのログイン、アナリティクス、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
 2. Web アプリの**ロケールルーティング**（`--routing` と同じ）。
 3. **コンテンツの宣言方法**（`--content` と同じ）: レイアウト、その形式、JSON カタログの場合はメッセージ構文。
 
@@ -165,6 +168,7 @@ npx intlayer init --interactive
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                              |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                   |
 | `intlayer init cms`                                                            | ブラウザー経由で Intlayer CMS にログインし、認証情報を `.env` に保存します                            |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします         |
 | `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを CMS プロジェクトに接続し、ビルド設定を行います                      |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                        |
 

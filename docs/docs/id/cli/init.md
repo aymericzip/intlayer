@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
 description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Menambahkan init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Dokumentasi penyiapan framework, deteksi library i18n, pertanyaan interaktif, dan init repository"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` menambahkan Intlayer ke proyek yang sudah ada. Perintah ini mendeteksi framework, package manager, dan library i18n yang sudah Anda gunakan, lalu memasang paket dan menulis setup untuk Anda. Setelah selesai, ikuti panduan framework Anda untuk mendeklarasikan konten.
 
-Semua hal lainnya (terjemahan AI, workflow CI, skills untuk agen, server MCP, tool editor, CMS, infrastruktur) bersifat opsional: pilih dari [checklist `--interactive`](#mode-interaktif), atau jalankan [subperintah khususnya](#setup-satu-per-satu).
+Semua hal lainnya (terjemahan AI, workflow CI, skills untuk agen, server MCP, tool editor, CMS, analitik, infrastruktur) bersifat opsional: pilih dari [checklist `--interactive`](#mode-interaktif), atau jalankan [subperintah khususnya](#setup-satu-per-satu).
 
 ## Daftar isi
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) memungkinkan Anda memilih apa yang akan disiapkan:
 
-1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
+1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome, analitik, dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
    - **Codebase**: paket, setup proyek, terjemahan AI, workflow GitHub Actions
    - **DevTools**: ekstensi VS Code, aturan lint, plugin Prettier, ekstensi Chrome
    - **Asisten coding**: AI skills, server MCP, LSP editor
-   - **CMS**: login CMS, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
+   - **CMS**: login CMS, analitik, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
 2. **Routing locale** untuk aplikasi web, seperti dengan `--routing`.
 3. **Cara Anda mendeklarasikan konten**, seperti dengan `--content`: tata letak, formatnya, dan untuk katalog JSON, sintaks pesan.
 
@@ -165,6 +168,7 @@ Setiap langkah dalam checklist `--interactive` punya subperintah sendiri. Subper
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                     |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                         |
 | `intlayer init cms`                                                            | Login ke Intlayer CMS melalui browser Anda dan menyimpan kredensial di `.env`                           |
+| `intlayer init analytics`                                                      | Memasang `@intlayer/analytics` untuk melacak konten yang ditampilkan dan menjalankan tes A/B padanya    |
 | `intlayer init repository`                                                     | Menghubungkan repositori git Anda ke proyek CMS dan mengatur pengaturan build-nya, melalui browser Anda |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Aplikasi desktop atau stack self-hosted                                                                 |
 

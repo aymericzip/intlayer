@@ -139,6 +139,21 @@ describe('chromeExtension in init flow', () => {
   });
 });
 
+describe('analytics in init flow', () => {
+  it('includes analytics in the CMS step group', () => {
+    expect(
+      INIT_STEP_GROUPS.CMS?.some((option) => option.value === 'analytics')
+    ).toBe(true);
+  });
+
+  it('is not selected by default (included in OPT_IN_INIT_STEPS)', () => {
+    expect(OPT_IN_INIT_STEPS).toContain('analytics');
+    expect(getInitialInitSteps({ react: '^19.0.0' })).not.toContain(
+      'analytics'
+    );
+  });
+});
+
 describe('isEslintInstalled', () => {
   it('detects eslint in dependencies', () => {
     expect(isEslintInstalled({ eslint: '^9.0.0' })).toBe(true);

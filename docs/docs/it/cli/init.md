@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: configurare Intlayer nel progetto"
 description: "Esegui intlayer init per aggiungere Intlayer a un progetto esistente: rileva il tuo framework o la tua libreria i18n attuale, installa i pacchetti, scrive la configurazione e collega il tuo bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Aggiunto init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Documentati la configurazione dei framework, il rilevamento delle librerie i18n, le domande interattive e init repository"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` aggiunge Intlayer a un progetto esistente. Rileva il tuo framework, il tuo package manager e la libreria i18n che usi già, poi installa i pacchetti e scrive la configurazione per te. Al termine, segui la guida del tuo framework per dichiarare i tuoi contenuti.
 
-Tutto il resto (traduzione con IA, workflow di CI, skill per agenti, server MCP, strumenti per l'editor, CMS, infrastruttura) è opzionale: sceglilo dalla [checklist di `--interactive`](#modalita-interattiva) oppure esegui il suo [sottocomando dedicato](#configurare-un-passo-alla-volta).
+Tutto il resto (traduzione con IA, workflow di CI, skill per agenti, server MCP, strumenti per l'editor, CMS, analytics, infrastruttura) è opzionale: sceglilo dalla [checklist di `--interactive`](#modalita-interattiva) oppure esegui il suo [sottocomando dedicato](#configurare-un-passo-alla-volta).
 
 ## Indice
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) ti permette di scegliere cosa configurare:
 
-1. **Una checklist dei passi di configurazione**, preselezionati tranne l'estensione Chrome e l'infrastruttura (lint e Prettier solo se il progetto li usa già):
+1. **Una checklist dei passi di configurazione**, preselezionati tranne l'estensione Chrome, gli analytics e l'infrastruttura (lint e Prettier solo se il progetto li usa già):
    - **Codebase**: pacchetti, configurazione del progetto, traduzione con IA, workflow GitHub Actions
    - **DevTools**: estensione VS Code, regole di lint, plugin Prettier, estensione Chrome
    - **Assistente di codice**: skill IA, server MCP, LSP dell'editor
-   - **CMS**: login al CMS, repository git, infrastruttura (app desktop o self-hosting)
+   - **CMS**: login al CMS, analytics, repository git, infrastruttura (app desktop o self-hosting)
 2. **Il routing per locale** delle app web, come con `--routing`.
 3. **Come dichiari i tuoi contenuti**, come con `--content`: l'organizzazione, il suo formato e, per i cataloghi JSON, la sintassi dei messaggi.
 
@@ -165,6 +168,7 @@ Ogni passo della checklist di `--interactive` ha il proprio sottocomando. Non fa
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Il server MCP di Intlayer                                                                                           |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Apre la pagina dello store dell'estensione browser di Intlayer                                                      |
 | `intlayer init cms`                                                            | Esegue il login al CMS di Intlayer dal tuo browser e salva le credenziali in `.env`                                 |
+| `intlayer init analytics`                                                      | Installa `@intlayer/analytics` per tracciare quali contenuti vengono mostrati ed eseguire test A/B su di essi       |
 | `intlayer init repository`                                                     | Collega il tuo repository git al progetto del CMS e imposta le sue impostazioni di build, dal tuo browser           |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | L'app desktop o uno stack self-hosted                                                                               |
 
