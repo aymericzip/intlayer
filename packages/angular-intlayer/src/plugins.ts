@@ -11,6 +11,7 @@ import {
   getInsertion,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
+  type MergedTextFields,
   nestedPlugin,
   type Plugins,
   pluralPlugin,
@@ -27,6 +28,7 @@ import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
   LocalesValues,
+  ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -114,9 +116,19 @@ const compileToHtml = (
  *  INTLAYER NODE PLUGIN
  *  --------------------------------------------- */
 
-export type IntlayerNodeCond<T> = T extends number | string
-  ? IntlayerNode<T>
-  : never;
+/** One node per field, holding the values of every locale. */
+type IntlayerNodeFields<T> = { [K in keyof T]: IntlayerNode<T[K]> };
+
+/**
+ * Text becomes an `IntlayerNode`. With the editor a node is not typed as its
+ * value, so the locales merge into one node per field instead of one per locale.
+ */
+export type IntlayerNodeCond<T> = ResolvedEditor<
+  T extends number | string ? IntlayerNode<T> : never,
+  [Extract<T, number | string>] extends [never]
+    ? IntlayerNodeFields<MergedTextFields<T>>
+    : IntlayerNode<Extract<T, number | string>>
+>;
 
 export type { IntlayerNode };
 

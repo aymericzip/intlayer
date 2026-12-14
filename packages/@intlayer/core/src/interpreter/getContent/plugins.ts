@@ -102,6 +102,17 @@ export type ValueAtKey<T, K> = T extends unknown
     : never
   : never;
 
+/**
+ * Locale records holding text under the same keys, merged into one record:
+ * `{ a: 'Hi' } | { a: 'Salut' }` gives `{ a: 'Hi' | 'Salut' }`. `never` for
+ * other content. Renderers use it to type one editable node per field.
+ */
+export type MergedTextFields<T> = [T] extends [never]
+  ? never
+  : [T] extends [Record<UnionKeys<T>, string | number> & { nodeType?: never }]
+    ? Pick<T, keyof T> // Keeps `readonly` without distributing over T
+    : never;
+
 export type TranslationCond<T, S, L extends LocalesValues> = T extends {
   nodeType: NodeType | string;
   [NodeTypes.TRANSLATION]: infer U;

@@ -8,7 +8,8 @@ export type IntlayerNode<T = string> = ResolvedEditor<
     render: (props?: any) => VNodeChild; // component renderer
     value: T;
   },
-  VNodeChild & {
+  ((props?: any) => VNodeChild) & {
+    // Functional component, rendered with `<node />`
     raw: T; // primitive value (reactive)
     render: (props?: any) => VNodeChild; // component renderer
     toString: () => string; // string interpolation
