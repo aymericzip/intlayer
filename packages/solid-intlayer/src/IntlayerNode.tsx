@@ -9,15 +9,15 @@ import type { SolidElement } from './solidTypes';
  *
  * Without the editor it is typed as its value (`"Hello" & { value: "Hello" }`)
  * so it can go straight into string props (`aria-label={content.title}`).
- * With the editor, it is a JSX element wrapping the editable selector, so
- * string props must use `.value`.
+ * With the editor, it is an array of JSX elements wrapping the editable
+ * selector, so string props must use `.value`.
  */
 export type IntlayerNode<
   T = NodeProps['children'],
   AdditionalProps = unknown,
 > = ResolvedEditor<
   T & { value: T } & AdditionalProps,
-  SolidElement & { value: T } & AdditionalProps
+  SolidElement[] & { value: T } & AdditionalProps
 >;
 
 type RenderIntlayerNodeProps<T> = ParentProps<{

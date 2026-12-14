@@ -8,6 +8,7 @@ import {
   genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
+  type MergedTextFields,
   nestedPlugin,
   type Plugins,
   pluralPlugin,
@@ -27,6 +28,7 @@ import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
   LocalesValues,
+  ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -158,6 +160,20 @@ export type DeepTransformContent<
   T,
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
+
+/** One node per field, holding the values of every locale. */
+type IntlayerNodeFields<T> = { [K in keyof T]: IntlayerNode<T[K]> };
+
+/**
+ * Text becomes an `IntlayerNode`. With the editor a node is not typed as its
+ * value, so the locales merge into one node per field instead of one per locale.
+ */
+export type IntlayerNodeCond<T> = ResolvedEditor<
+  T extends number | string ? IntlayerNode<T> : never,
+  [Extract<T, number | string>] extends [never]
+    ? IntlayerNodeFields<MergedTextFields<T>>
+    : IntlayerNode<Extract<T, number | string>>
+>;
 
 /**
  * Basic Intlayer node plugins for content handling
@@ -535,7 +551,7 @@ export const htmlPlugin: Plugins =
       };
 
 export interface IInterpreterPluginSvelte<T, S, L extends LocalesValues> {
-  svelteIntlayerNode: T extends string | number ? IntlayerNode<T> : never;
+  svelteIntlayerNode: IntlayerNodeCond<T>;
   svelteInsertion: InsertionCond<T, S, L>;
   svelteMarkdown: MarkdownCond<T, S, L>;
   svelteHtml: HTMLPluginCond<T>;

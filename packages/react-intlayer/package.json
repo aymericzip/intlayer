@@ -160,7 +160,7 @@
     "publish:canary": "bun publish --access public --tag canary || true",
     "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts* && bun check --no-follow-imports test-d/*.test-d.ts' && bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },

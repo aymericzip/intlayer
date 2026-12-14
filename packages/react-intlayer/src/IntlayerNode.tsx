@@ -1,23 +1,25 @@
 import type { NodeProps } from '@intlayer/core/interpreter';
 import { getIntlayerNodePrototype } from '@intlayer/core/utils';
 import type { ResolvedEditor } from '@intlayer/types/module_augmentation';
-import { isValidElement, type PropsWithChildren, type ReactNode } from 'react';
+import {
+  isValidElement,
+  type PropsWithChildren,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 /**
  * Content node returned by `useIntlayer`.
  *
  * Without the editor it is typed as its value (`"Hello" & { value: "Hello" }`)
  * so it can go straight into string props (`aria-label={content.title}`).
- * With the editor, it is a React node wrapping the editable selector, so
+ * With the editor, it is a React element wrapping the editable selector, so
  * string props must use `.value`.
  */
 export type IntlayerNode<
   T = NodeProps['children'],
   AdditionalProps = unknown,
-> = ResolvedEditor<
-  T & { value: T } & AdditionalProps,
-  ReactNode & { value: T } & AdditionalProps
->;
+> = { value: T } & ResolvedEditor<T, ReactElement> & AdditionalProps;
 
 type RenderIntlayerNodeProps<T> = PropsWithChildren<{
   value: T;
