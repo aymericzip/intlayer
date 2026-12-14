@@ -582,6 +582,19 @@ export const setAPI = (): Command => {
     });
 
   initCmd
+    .command('analytics')
+    .description(
+      'Install @intlayer/analytics to track which content is shown and run A/B tests on it'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initAnalytics } = await import('./initAnalytics');
+      return initAnalytics(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
     .command('repository')
     .description(
       'Connect the git repository of the project (GitHub, GitLab, Bitbucket, Codeberg, Gitee) to its CMS project and set its build settings, through your browser'

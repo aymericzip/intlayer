@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
 description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "新增 init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "补充框架设置、i18n 库检测、交互式问题和 init repository 的文档"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` 将 Intlayer 添加到现有项目。它会检测你的框架、包管理器以及你已经在用的 i18n 库，然后安装依赖包并为你写好配置。完成后，按照对应框架的指南声明你的内容。
 
-其他一切（AI 翻译、CI workflows、代理 skills、MCP 服务器、编辑器工具、CMS、基础设施）都是可选的：在 [`--interactive` 的清单](#交互模式)中选择，或者运行对应的[子命令](#逐步配置)。
+其他一切（AI 翻译、CI workflows、代理 skills、MCP 服务器、编辑器工具、CMS、数据分析、基础设施）都是可选的：在 [`--interactive` 的清单](#交互模式)中选择，或者运行对应的[子命令](#逐步配置)。
 
 ## 目录
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive`（`-i`）让你选择要配置的内容：
 
-1. **配置步骤清单**，除 Chrome 扩展和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
+1. **配置步骤清单**，除 Chrome 扩展、数据分析和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
    - **Codebase**：依赖包、项目配置、AI 翻译、GitHub Actions workflows
    - **DevTools**：VS Code 扩展、lint 规则、Prettier 插件、Chrome 扩展
    - **编码助手**：AI skills、MCP 服务器、编辑器 LSP
-   - **CMS**：CMS 登录、git 仓库、基础设施（桌面应用或自托管）
+   - **CMS**：CMS 登录、数据分析、git 仓库、基础设施（桌面应用或自托管）
 2. Web 应用的 **locale 路由**，与 `--routing` 相同。
 3. **你如何声明内容**，与 `--content` 相同：组织方式、格式，以及 JSON 目录的消息语法。
 
@@ -151,22 +154,23 @@ npx intlayer init --interactive
 
 `--interactive` 清单中的每个步骤都有自己的子命令。当值通过 flags 传入时，它们不会提问，因此可以在 AI 代理或 CI 任务中运行。
 
-| 命令                                                                           | 配置内容                                                       |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `intlayer init packages`                                                       | 安装缺失的 Intlayer 包并更新过时的包                           |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | 配置文件、TypeScript、`.gitignore` 以及[框架配置](#框架配置)   |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | 安装 AI 提供商的 SDK，列出其模型，并将 API key 保存到 `.env`   |
-| `intlayer init github-actions`                                                 | `fill` 和 `test` GitHub Actions workflows                      |
-| `intlayer init vscode-extension`                                               | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展              |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` 中的 Intlayer 语言服务器               |
-| `intlayer init eslint`                                                         | Intlayer lint 规则（ESLint / oxlint），前提是项目已在进行 lint |
-| `intlayer init prettier`                                                       | Intlayer Prettier 插件，前提是项目已在使用 Prettier 格式化     |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                     |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                            |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                             |
-| `intlayer init cms`                                                            | 通过浏览器登录 Intlayer CMS，并将凭据保存到 `.env`             |
-| `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 CMS 项目，并设置其构建参数     |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                         |
+| 命令                                                                           | 配置内容                                                          |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `intlayer init packages`                                                       | 安装缺失的 Intlayer 包并更新过时的包                              |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 配置文件、TypeScript、`.gitignore` 以及[框架配置](#框架配置)      |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | 安装 AI 提供商的 SDK，列出其模型，并将 API key 保存到 `.env`      |
+| `intlayer init github-actions`                                                 | `fill` 和 `test` GitHub Actions workflows                         |
+| `intlayer init vscode-extension`                                               | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展                 |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` 中的 Intlayer 语言服务器                  |
+| `intlayer init eslint`                                                         | Intlayer lint 规则（ESLint / oxlint），前提是项目已在进行 lint    |
+| `intlayer init prettier`                                                       | Intlayer Prettier 插件，前提是项目已在使用 Prettier 格式化        |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                        |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                               |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                                |
+| `intlayer init cms`                                                            | 通过浏览器登录 Intlayer CMS，并将凭据保存到 `.env`                |
+| `intlayer init analytics`                                                      | 安装 `@intlayer/analytics`，统计实际展示的内容并对其进行 A/B 测试 |
+| `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 CMS 项目，并设置其构建参数        |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                            |
 
 ### 在 AI 代理或 CI 任务中运行
 

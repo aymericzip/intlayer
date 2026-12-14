@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-13
 priority: 5
 title: "intlayer init: Intlayer instellen in uw project"
 description: "Voer intlayer init uit om Intlayer aan een bestaand project toe te voegen: het detecteert uw framework of huidige i18n-library, installeert de pakketten, schrijft de configuratie en koppelt uw bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics toegevoegd"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Configuratie van frameworks, detectie van i18n-libraries, interactieve vragen en init repository gedocumenteerd"
@@ -53,7 +56,7 @@ bunx intlayer init
 
 `intlayer init` voegt Intlayer toe aan een bestaand project. Het detecteert uw framework, uw package manager en de i18n-library die u al gebruikt, installeert daarna de pakketten en schrijft de setup voor u. Volg daarna de gids van uw framework om uw content te declareren.
 
-Al het andere (AI-vertaling, CI-workflows, agent skills, MCP-server, editor-tooling, CMS, infrastructuur) is optioneel: kies het in de [checklist van `--interactive`](#interactieve-modus), of voer het [bijbehorende subcommando](#stap-voor-stap-instellen) uit.
+Al het andere (AI-vertaling, CI-workflows, agent skills, MCP-server, editor-tooling, CMS, analytics, infrastructuur) is optioneel: kies het in de [checklist van `--interactive`](#interactieve-modus), of voer het [bijbehorende subcommando](#stap-voor-stap-instellen) uit.
 
 ## Inhoudsopgave
 
@@ -109,11 +112,11 @@ npx intlayer init --interactive
 
 Met `--interactive` (`-i`) kiest u wat er wordt ingesteld:
 
-1. **Een checklist met setup-stappen**, vooraf geselecteerd behalve de Chrome-extensie en de infrastructuur (lint en Prettier alleen als het project ze al gebruikt):
+1. **Een checklist met setup-stappen**, vooraf geselecteerd behalve de Chrome-extensie, analytics en de infrastructuur (lint en Prettier alleen als het project ze al gebruikt):
    - **Codebase**: pakketten, projectsetup, AI-vertaling, GitHub Actions-workflows
    - **DevTools**: VS Code-extensie, lint-regels, Prettier-plugin, Chrome-extensie
    - **Coding-assistent**: AI-skills, MCP-server, editor-LSP
-   - **CMS**: inloggen bij het CMS, git-repository, infrastructuur (desktop-app of self-hosting)
+   - **CMS**: inloggen bij het CMS, analytics, git-repository, infrastructuur (desktop-app of self-hosting)
 2. **De locale-routing** van webapps, zoals met `--routing`.
 3. **Hoe u uw content declareert**, zoals met `--content`: de indeling, het formaat en, voor JSON-catalogi, de syntaxis van de berichten.
 
@@ -148,22 +151,23 @@ De vragen over routing en content worden overgeslagen als een bestaande i18n-lib
 
 Elke stap van de checklist van `--interactive` heeft een eigen subcommando. Ze stellen geen vragen als hun waarden als flags worden meegegeven, dus u kunt ze veilig vanuit een AI-agent of een CI-job uitvoeren.
 
-| Commando                                                                       | Wat het instelt                                                                                |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Installeert ontbrekende Intlayer-pakketten en werkt verouderde bij                             |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Configuratiebestand, TypeScript, `.gitignore` en de [framework-setup](#framework-setup)        |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installeert de SDK van de AI-provider, toont de modellen en slaat de API-sleutel op in `.env`  |
-| `intlayer init github-actions`                                                 | De GitHub Actions-workflows `fill` en `test`                                                   |
-| `intlayer init vscode-extension`                                               | Beveelt de Intlayer-extensie aan in `.vscode/extensions.json`                                  |
-| `intlayer init lsp`                                                            | De Intlayer-languageserver in `.vscode/settings.json`                                          |
-| `intlayer init eslint`                                                         | De Intlayer-lintregels (ESLint / oxlint), als het project al lint                              |
-| `intlayer init prettier`                                                       | De Intlayer Prettier-plugin, als het project al met Prettier formatteert                       |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | De Intlayer-documentatie als skills voor AI-agents                                             |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | De Intlayer MCP-server                                                                         |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Opent de store-pagina van de Intlayer-browserextensie                                          |
-| `intlayer init cms`                                                            | Logt via uw browser in bij het Intlayer CMS en slaat de inloggegevens op in `.env`             |
-| `intlayer init repository`                                                     | Koppelt via uw browser uw git-repository aan het CMS-project en stelt de build-instellingen in |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | De desktop-app of een self-hosted stack                                                        |
+| Commando                                                                       | Wat het instelt                                                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `intlayer init packages`                                                       | Installeert ontbrekende Intlayer-pakketten en werkt verouderde bij                                           |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Configuratiebestand, TypeScript, `.gitignore` en de [framework-setup](#framework-setup)                      |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installeert de SDK van de AI-provider, toont de modellen en slaat de API-sleutel op in `.env`                |
+| `intlayer init github-actions`                                                 | De GitHub Actions-workflows `fill` en `test`                                                                 |
+| `intlayer init vscode-extension`                                               | Beveelt de Intlayer-extensie aan in `.vscode/extensions.json`                                                |
+| `intlayer init lsp`                                                            | De Intlayer-languageserver in `.vscode/settings.json`                                                        |
+| `intlayer init eslint`                                                         | De Intlayer-lintregels (ESLint / oxlint), als het project al lint                                            |
+| `intlayer init prettier`                                                       | De Intlayer Prettier-plugin, als het project al met Prettier formatteert                                     |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | De Intlayer-documentatie als skills voor AI-agents                                                           |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | De Intlayer MCP-server                                                                                       |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Opent de store-pagina van de Intlayer-browserextensie                                                        |
+| `intlayer init cms`                                                            | Logt via uw browser in bij het Intlayer CMS en slaat de inloggegevens op in `.env`                           |
+| `intlayer init analytics`                                                      | Installeert `@intlayer/analytics` om bij te houden welke content wordt getoond en er A/B-tests op te draaien |
+| `intlayer init repository`                                                     | Koppelt via uw browser uw git-repository aan het CMS-project en stelt de build-instellingen in               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | De desktop-app of een self-hosted stack                                                                      |
 
 ### Vanuit een AI-agent of een CI-job
 

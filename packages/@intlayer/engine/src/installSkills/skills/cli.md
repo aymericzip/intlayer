@@ -38,6 +38,7 @@ npm install intlayer-cli
 | `npx intlayer init mcp --platform <p> --transport stdio`  | The Intlayer MCP server, inside the project               |
 | `npx intlayer init extension --browser chrome`            | Opens the browser extension store page                    |
 | `npx intlayer init cms`                                   | CMS login through the browser (needs a person)            |
+| `npx intlayer init analytics`                             | Installs `@intlayer/analytics` (content tracking, A/B)    |
 | `npx intlayer init infra --mode <desktop/docker/compose>` | Desktop app or self-hosted stack                          |
 
 `--routing` accepts `prefix-no-default` (default), `prefix-all`, `no-prefix`, `search-params` or `none`.
