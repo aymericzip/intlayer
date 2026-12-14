@@ -33,10 +33,10 @@ export const radioVariants = cva(
         default: '',
       },
       size: {
-        xs: 'size-3',
-        sm: 'size-4',
-        md: 'size-5',
-        lg: 'size-6',
+        xs: 'size-4',
+        sm: 'size-6',
+        md: 'size-7',
+        lg: 'size-9',
       },
       color: {
         neutral:
