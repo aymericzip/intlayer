@@ -83,6 +83,11 @@ WORKDIR /workspace/apps/website
 
 ENV NODE_ENV=production
 
+# Refresh the npm and GitHub counts compared in the docs: one call per package
+# and repository. Any count that fails keeps its committed value.
+RUN bun run update:repository-stats \
+    || echo '⚠️  repository stats partly refreshed (non-fatal) — committed counts kept'
+
 # Build the React Router website 
 # (Note: postbuild script in package.json will auto-trigger generate-sw.ts)
 RUN --mount=type=secret,id=INTLAYER_CLIENT_SECRET,env=INTLAYER_CLIENT_SECRET \
