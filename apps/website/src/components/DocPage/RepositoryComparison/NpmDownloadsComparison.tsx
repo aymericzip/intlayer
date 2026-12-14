@@ -114,8 +114,9 @@ const NpmDownloadsChart: FC<NpmDownloadsChartProps> = ({
  * Suspends on the counts of every period at once, so the prerender runs
  * `loadDownloadCounts` and bakes one payload that covers any period switch.
  *
- * A count the build could not get is asked again of the live server once the
- * page runs in the browser, and the fresher payload replaces the baked one.
+ * The build reads the counts from the committed snapshot. A package it lacks
+ * (named by the docs since its last refresh) is asked of the live server once
+ * the page runs in the browser, and that payload fills the baked one.
  */
 const NpmDownloadsResolved: FC<
   Omit<NpmDownloadsChartProps, 'downloadCountsByPeriod'>

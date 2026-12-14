@@ -1,0 +1,215 @@
+{
+  "githubCommits": {
+    "QuiiBz/next-international": 156,
+    "amannn/next-intl": 1541,
+    "aralroca/next-translate": 589,
+    "aymericzip/intlayer": 8221,
+    "codingcommons/typesafe-i18n": 1592,
+    "fluent-vue/fluent-vue": 1461,
+    "formatjs/formatjs": 8253,
+    "generaltranslation/gt": 4071,
+    "i18next/i18next": 2822,
+    "i18next/next-i18next": 1402,
+    "i18next/react-i18next": 2089,
+    "intlify/vue-i18n": 3795,
+    "kaisermann/svelte-i18n": 336,
+    "lingodotdev/lingo.dev": 1962,
+    "lingui/js-lingui": 2849,
+    "mbarzda/solid-i18next": 56,
+    "opral/paraglide-js": 2628,
+    "solidjs-community/solid-primitives": 5527,
+    "tolgee/tolgee-js": 2538,
+    "wuchalejs/wuchale": 1301
+  },
+  "npmDownloads": {
+    "lastDay": "2026-12-12",
+    "packages": {
+      "@inlang/paraglide-js": {
+        "last-week": 1465817,
+        "last-month": 5954917,
+        "last-6-months": 21150537,
+        "last-year": 25817454
+      },
+      "@lingui/core": {
+        "last-week": 3218274,
+        "last-month": 12620860,
+        "last-6-months": 51198673,
+        "last-year": 77065410
+      },
+      "@lingui/react": {
+        "last-week": 2366305,
+        "last-month": 9377822,
+        "last-6-months": 36464519,
+        "last-year": 49655405
+      },
+      "@mbarzda/solid-i18next": {
+        "last-week": 992,
+        "last-month": 7123,
+        "last-6-months": 38632,
+        "last-year": 68692
+      },
+      "@solid-primitives/i18n": {
+        "last-week": 485429,
+        "last-month": 2009333,
+        "last-6-months": 5512565,
+        "last-year": 6361576
+      },
+      "@tolgee/react": {
+        "last-week": 136094,
+        "last-month": 554567,
+        "last-6-months": 2701196,
+        "last-year": 4201982
+      },
+      "@tolgee/svelte": {
+        "last-week": 23282,
+        "last-month": 88282,
+        "last-6-months": 262515,
+        "last-year": 315304
+      },
+      "@tolgee/vue": {
+        "last-week": 10766,
+        "last-month": 51657,
+        "last-6-months": 315035,
+        "last-year": 501034
+      },
+      "@tolgee/web": {
+        "last-week": 250883,
+        "last-month": 937200,
+        "last-6-months": 4191158,
+        "last-year": 6277440
+      },
+      "fluent-vue": {
+        "last-week": 7956,
+        "last-month": 40471,
+        "last-6-months": 171784,
+        "last-year": 320646
+      },
+      "gt-next": {
+        "last-week": 359382,
+        "last-month": 1274192,
+        "last-6-months": 2744831,
+        "last-year": 3164981
+      },
+      "gt-react": {
+        "last-week": 651268,
+        "last-month": 2137684,
+        "last-6-months": 4248192,
+        "last-year": 4804446
+      },
+      "i18next": {
+        "last-week": 40840448,
+        "last-month": 161090555,
+        "last-6-months": 694354101,
+        "last-year": 1053104766
+      },
+      "intlayer": {
+        "last-week": 145781,
+        "last-month": 542772,
+        "last-6-months": 2444779,
+        "last-year": 4525457
+      },
+      "lingo.dev": {
+        "last-week": 70873,
+        "last-month": 324683,
+        "last-6-months": 1824459,
+        "last-year": 2311163
+      },
+      "next-i18next": {
+        "last-week": 770862,
+        "last-month": 3016729,
+        "last-6-months": 16976773,
+        "last-year": 29426202
+      },
+      "next-international": {
+        "last-week": 96110,
+        "last-month": 439644,
+        "last-6-months": 2060313,
+        "last-year": 3133312
+      },
+      "next-intl": {
+        "last-week": 10316905,
+        "last-month": 42861751,
+        "last-6-months": 179522648,
+        "last-year": 236011481
+      },
+      "next-intlayer": {
+        "last-week": 84206,
+        "last-month": 349341,
+        "last-6-months": 1610445,
+        "last-year": 3041600
+      },
+      "next-translate": {
+        "last-week": 125132,
+        "last-month": 455273,
+        "last-6-months": 2334008,
+        "last-year": 4068356
+      },
+      "react-i18next": {
+        "last-week": 29866017,
+        "last-month": 119126269,
+        "last-6-months": 507120861,
+        "last-year": 754488641
+      },
+      "react-intl": {
+        "last-week": 5742020,
+        "last-month": 21512897,
+        "last-6-months": 100729484,
+        "last-year": 167812782
+      },
+      "react-intlayer": {
+        "last-week": 115833,
+        "last-month": 475339,
+        "last-6-months": 2035129,
+        "last-year": 3752065
+      },
+      "solid-intlayer": {
+        "last-week": 8103,
+        "last-month": 30963,
+        "last-6-months": 125265,
+        "last-year": 200713
+      },
+      "svelte-i18n": {
+        "last-week": 170254,
+        "last-month": 730029,
+        "last-6-months": 3460989,
+        "last-year": 5637145
+      },
+      "svelte-intlayer": {
+        "last-week": 9459,
+        "last-month": 35902,
+        "last-6-months": 136852,
+        "last-year": 225327
+      },
+      "typesafe-i18n": {
+        "last-week": 95456,
+        "last-month": 385392,
+        "last-6-months": 1893295,
+        "last-year": 3022489
+      },
+      "use-intl": {
+        "last-week": 11264246,
+        "last-month": 46161015,
+        "last-6-months": 186173216,
+        "last-year": 243066934
+      },
+      "vue-i18n": {
+        "last-week": 5738248,
+        "last-month": 22602478,
+        "last-6-months": 109842717,
+        "last-year": 173570919
+      },
+      "vue-intlayer": {
+        "last-week": 11614,
+        "last-month": 43529,
+        "last-6-months": 195453,
+        "last-year": 361586
+      },
+      "wuchale": {
+        "last-week": 18417,
+        "last-month": 64763,
+        "last-6-months": 369099,
+        "last-year": 547223
+      }
+    }
+  }
+}
