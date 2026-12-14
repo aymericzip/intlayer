@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: ekspozycja treści i testy A/B"
 description: Dowiedz się, w jaki sposób @intlayer/analytics śledzi wyświetlenia stron/języków i ekspozycję treści oraz jak z niego korzystać do przeprowadzania testów A/B zawartości Intlayer.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Eksporty Analytics przeniesione do punktu wejścia `/analytics` (np. `react-intlayer/analytics`) i usunięte z głównego modułu pakietu"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Domyślne włączenie analityki, gdy zainstalowano `@intlayer/analytics`"
@@ -58,6 +61,48 @@ Intlayer pozwala ci już deklarować [Warianty (Variants)](https://github.com/ay
 4. Punkt końcowy (endpoint) z wynikami eksperymentu na dashboardzie porównuje współczynniki konwersji (conversion rates) wariantów, wliczając w to istotność statystyczną (test-z).
 
 - [Warianty (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md)
+
+## Dlaczego Intlayer Analytics zamiast Google Analytics?
+
+Google Analytics liczy ruch. Intlayer Analytics pokazuje też, jaką treść i jakie tłumaczenie zobaczył każdy odwiedzający, na tej samej platformie, na której edytujesz tę treść.
+
+<AccordionGroup>
+<Accordion header="Lekkość">
+
+Klient waży **około 3,5 KB po gzip**, jest ładowany lazy z twojego własnego bundla i wysyła **jedno zbiorcze żądanie co ~20 sekund**. Google Analytics ładuje `gtag.js` z zewnętrznej domeny: około 150 KB po kompresji, 450 KB JavaScriptu do sparsowania (pomiar z grudnia 2026).
+
+</Accordion>
+<Accordion header="Platforma all-in-one">
+
+Treści, tłumaczenia, warianty, testy A/B, konwersje i analityka są w **jednym dashboardzie i jednym API**. Google Analytics nie ma testów A/B od zamknięcia Google Optimize we wrześniu 2023, więc potrzebujesz drugiego narzędzia i kodu, który je połączy.
+
+</Accordion>
+<Accordion header="Stworzone dla aplikacji wielojęzycznych">
+
+Intlayer zapisuje **locale, które twoja aplikacja faktycznie wyświetliła**, a wymiar Język w Google Analytics odzwierciedla ustawienie przeglądarki. Locale i kraj to osobne raporty, bo nie wszyscy francuskojęzyczni mieszkają we Francji. Każda ekspozycja podaje klucz słownika, locale i wyświetlony wariant, więc widzisz, które tłumaczenie działa.
+
+</Accordion>
+<Accordion header="Prywatność">
+
+**Bez cookies**, podczas gdy Google Analytics ustawia cookies `_ga` ważne dwa lata. ID sesji jest osobne dla każdej karty i rotowane; backend przechowuje tylko jego hash SHA-256, nigdy adresu IP, i lokalizuje odwiedzających tylko na poziomie kraju. Nic nie trafia do Google, a backend możesz [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md), aby trzymać dane na własnej infrastrukturze.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Bez tagu script, bez tag managera, bez kodu zdarzeń. Zainstaluj `@intlayer/analytics`: provider Intlayer, który już montujesz, zapisuje odsłony, zmiany locale i ekspozycje treści, korzystając z twojej istniejącej konfiguracji `editor`.
+
+</Accordion>
+<Accordion header="Długa historia">
+
+Dzienne sumy odsłon, ekspozycji treści i konwersji **nigdy nie wygasają**, więc możesz porównywać rok do roku. Aktywni użytkownicy obejmują ostatnie 400 dni. W standardowych usługach Google Analytics 4 dane na poziomie zdarzeń używane w eksploracjach są przechowywane maksymalnie 14 miesięcy.
+
+</Accordion>
+<Accordion header="Agenci AI">
+
+Z kluczem dostępu [serwer MCP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md) daje twojemu agentowi AI zarówno analitykę, jak i słowniki. Agent może znaleźć locale, które radzi sobie najgorzej, przepisać jego tłumaczenie lub call to action, a potem odczytać wyniki testu A/B.
+
+</Accordion>
+</AccordionGroup>
 
 ## Instalacja
 
@@ -267,7 +312,7 @@ Punkt wejścia różni się w zależności od frameworka, ale w każdym przypadk
     };
     ```
 
-    > Używaj `provideIntlayerAnalytics()` samodzielnie tylko wtedy, gdy zarządzasz providerami indywidualnie.
+    > Używaj `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) samodzielnie tylko wtedy, gdy zarządzasz providerami indywidualnie.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
     `variant` jest zwykłym ciągiem znaków (string).
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
     `variant` jest zwykłym ciągiem znaków (string).
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
     `variant` i `isAssigned` to `Accessor`y: wywołaj je, aby odczytać wartość.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ Wykorzystaj `useConversion()`, aby przypisać cel do wariantu, z którym wchodzo
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

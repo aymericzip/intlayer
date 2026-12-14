@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Analytics のエクスポートを `/analytics` エントリーポイントに移動（例: `react-intlayer/analytics`）し、パッケージのルートから削除"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` がインストールされている場合、アナリティクスをデフォルトで有効化"
@@ -58,6 +61,48 @@ Intlayerでは、すでにコンテンツの[バリアント (Variants)](https:/
 4. ダッシュボードの実験結果エンドポイントでは、統計的有意性（Z検定）を含むバリアントごとのコンバージョン率を比較します。
 
 - [バリアント (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
+
+## Google Analytics ではなく Intlayer Analytics を使う理由
+
+Google Analytics が数えるのはトラフィックです。Intlayer Analytics は、各訪問者がどのコンテンツとどの翻訳を見たかまで、そのコンテンツを編集するのと同じプラットフォーム上で示します。
+
+<AccordionGroup>
+<Accordion header="軽量">
+
+クライアントは **gzip 後で約 3.5 KB**。自分のバンドルから lazy ロードされ、**約 20 秒ごとに 1 回のバッチリクエスト**だけを送信します。Google Analytics はサードパーティのドメインから `gtag.js` を読み込みます。圧縮後で約 150 KB、パースが必要な JavaScript は 450 KB です（2026 年 12 月時点の計測）。
+
+</Accordion>
+<Accordion header="オールインワンのプラットフォーム">
+
+コンテンツ、翻訳、バリアント、A/B テスト、コンバージョン、アナリティクスが **1 つのダッシュボードと 1 つの API** にまとまっています。Google Analytics には、2023 年 9 月に Google Optimize が終了して以来 A/B テスト機能がないため、別のツールと、両者をつなぐコードが必要になります。
+
+</Accordion>
+<Accordion header="多言語アプリのための設計">
+
+Intlayer は**アプリが実際に配信したロケール**を記録します。一方、Google Analytics の「言語」ディメンションはブラウザの設定を反映したものです。フランス語話者が全員フランスに住んでいるわけではないため、ロケールと国は別々のレポートになっています。各露出には辞書キー、ロケール、表示されたバリアントが含まれるため、どの翻訳が成果を上げているかがわかります。
+
+</Accordion>
+<Accordion header="プライバシー">
+
+**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存せず、訪問者の位置は国単位でのみ記録します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。
+
+</Accordion>
+<Accordion header="プラグアンドプレイ">
+
+script タグも、タグマネージャーも、イベント用のコードも不要です。`@intlayer/analytics` をインストールするだけで、すでにマウントしている Intlayer プロバイダーが、既存の `editor` 設定を使ってページビュー、ロケールの切り替え、コンテンツの露出を記録します。
+
+</Accordion>
+<Accordion header="長期の履歴">
+
+ページビュー、コンテンツ露出、コンバージョンの日次合計は**期限切れになりません**。前年との比較が可能です。アクティブユーザーは直近 400 日分をカバーします。標準の Google Analytics 4 プロパティでは、探索レポートで使うイベント単位のデータの保持期間は最長 14 か月です。
+
+</Accordion>
+<Accordion header="AI エージェント">
+
+アクセスキーがあれば、[Intlayer MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)が AI エージェントにアナリティクスと辞書の両方を提供します。エージェントは伸び悩んでいるロケールを見つけ、その翻訳や CTA（call to action）を書き直し、A/B テストの結果を読み取れます。
+
+</Accordion>
+</AccordionGroup>
 
 ## インストール
 
@@ -267,7 +312,7 @@ export default config;
     };
     ```
 
-    > プロバイダを個別に管理する場合のみ、`provideIntlayerAnalytics()`を単独で使用してください。
+    > プロバイダを個別に管理する場合のみ、`provideIntlayerAnalytics()` (`angular-intlayer/analytics`)を単独で使用してください。
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ export default config;
     `variant`は単純な文字列です。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ export default config;
     `variant`は単純な文字列です。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ export default config;
     `variant`と`isAssigned`は`Accessor`です。値を読み取るには呼び出してください。
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

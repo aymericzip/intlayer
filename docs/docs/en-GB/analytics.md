@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Analytics exports moved to the `/analytics` entry point (e.g. `react-intlayer/analytics`) and removed from the package root"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Enable analytics by default - active as soon as `@intlayer/analytics` is installed"
@@ -58,6 +61,48 @@ Intlayer already lets you declare content [Variants](https://github.com/aymericz
 4. The dashboard's experiment results endpoint compares conversion rates per variant, including statistical significance (a z-test).
 
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md)
+
+## Why use Intlayer Analytics instead of Google Analytics?
+
+Google Analytics counts traffic. Intlayer Analytics also tells you which content and which translation each visitor saw, in the platform where you edit that content.
+
+<AccordionGroup>
+<Accordion header="Lightweight">
+
+The client weighs **about 3.5 KB gzipped**, is loaded lazily from your own bundle, and sends **one batched request every ~20 seconds**. Google Analytics loads `gtag.js` from a third-party domain: about 150 KB compressed, 450 KB of JavaScript to parse (measured in December 2026).
+
+</Accordion>
+<Accordion header="All-in-one platform">
+
+Content, translations, variants, A/B tests, conversions and analytics live in **one dashboard and one API**. Google Analytics has had no A/B testing since Google Optimize shut down in September 2023, so it needs a second tool and the code that connects both.
+
+</Accordion>
+<Accordion header="Built for multilingual apps">
+
+Intlayer records **the locale your app actually served**, while the Language dimension of Google Analytics reports the browser setting. Locale and country are separate reports, since French speakers do not all live in France. Each exposure names the dictionary key, locale and variant displayed, so you see which translation performs.
+
+</Accordion>
+<Accordion header="Privacy">
+
+**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash, never an IP address, and locates visitors by country only. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md) the backend to keep the data on your own infrastructure.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+No script tag, no tag manager, no event code. Install `@intlayer/analytics`: the Intlayer provider you already mount records page views, locale switches and content exposure, using your existing `editor` configuration.
+
+</Accordion>
+<Accordion header="Long-term history">
+
+Daily totals of page views, content exposure and conversions **never expire**, so you can compare year over year. Active users cover the last 400 days. On standard Google Analytics 4 properties, event-level data used in explorations is kept 14 months at most.
+
+</Accordion>
+<Accordion header="AI agents">
+
+With an access key, the [Intlayer MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md) gives your AI agent both the analytics and the dictionaries. It can spot the locale that underperforms, rewrite its translation or call to action, then read the A/B test results.
+
+</Accordion>
+</AccordionGroup>
 
 ## Installation
 
@@ -268,7 +313,7 @@ The entry point differs per framework - but in every case it is the same one you
     };
     ```
 
-    > Use `provideIntlayerAnalytics()` on its own only if you manage providers individually.
+    > Use `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) on its own only if you manage providers individually.
 
   </Tab>
 </Tabs>
@@ -285,7 +330,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -312,7 +357,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -340,7 +385,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -365,7 +410,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -386,7 +431,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -411,7 +456,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -437,7 +482,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -469,7 +514,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
     `variant` is a plain string.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -492,7 +537,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -514,7 +559,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -535,7 +580,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -555,7 +600,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
     `variant` is a plain string.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -576,7 +621,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
     `variant` and `isAssigned` are `Accessor`s - call them to read the value.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -601,7 +646,7 @@ Every time `useIntlayer` resolves a piece of content for display, the interprete
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

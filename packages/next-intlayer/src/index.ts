@@ -1,6 +1,4 @@
 export {
-  type ConversionParams,
-  type ExperimentState,
   getDictionary,
   getDictionaryAsync,
   getIntlayer,
@@ -13,11 +11,9 @@ export {
   setLocaleCookie,
   setLocaleInStorage,
   t,
-  useConversion,
   useDictionary,
   useDictionaryAsync,
   useDictionaryDynamic,
-  useExperiment,
   useI18n,
   useIntl,
   useIntlayer,

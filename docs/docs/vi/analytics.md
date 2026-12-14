@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Bật phân tích theo mặc định khi `@intlayer/analytics` được cài đặt"
@@ -58,6 +61,48 @@ Intlayer đã cho phép bạn khai báo [Biến thể (Variants)](https://github
 4. Điểm cuối (endpoint) kết quả thử nghiệm trên dashboard sẽ so sánh tỷ lệ chuyển đổi trên mỗi biến thể, bao gồm cả ý nghĩa thống kê (kiểm định z).
 
 - [Biến thể (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
+
+## Vì sao nên dùng Intlayer Analytics thay vì Google Analytics?
+
+Google Analytics đếm lưu lượng truy cập. Intlayer Analytics còn cho bạn biết mỗi khách truy cập đã thấy nội dung nào và bản dịch nào, ngay trên nền tảng nơi bạn chỉnh sửa nội dung đó.
+
+<AccordionGroup>
+<Accordion header="Nhẹ">
+
+Client chỉ nặng **khoảng 3,5 KB sau gzip**, được tải lazy từ chính bundle của bạn và gửi **một request gộp duy nhất khoảng mỗi 20 giây**. Google Analytics tải `gtag.js` từ một domain bên thứ ba: khoảng 150 KB đã nén, tức 450 KB JavaScript cần parse (đo vào tháng 12/2026).
+
+</Accordion>
+<Accordion header="Nền tảng all-in-one">
+
+Nội dung, bản dịch, variant, A/B test, chuyển đổi và analytics nằm trong **một dashboard và một API duy nhất**. Google Analytics không còn A/B testing kể từ khi Google Optimize ngừng hoạt động vào tháng 9/2023, nên bạn cần thêm một công cụ thứ hai và đoạn code để kết nối hai bên.
+
+</Accordion>
+<Accordion header="Xây dựng cho ứng dụng đa ngôn ngữ">
+
+Intlayer ghi lại **locale mà ứng dụng của bạn thực sự phục vụ**, trong khi chiều Ngôn ngữ của Google Analytics phản ánh cài đặt trình duyệt. Locale và quốc gia là hai báo cáo riêng, vì không phải người nói tiếng Pháp nào cũng sống ở Pháp. Mỗi lần hiển thị (exposure) đều ghi rõ key từ điển, locale và variant được hiển thị, để bạn thấy bản dịch nào hiệu quả.
+
+</Accordion>
+<Accordion header="Quyền riêng tư">
+
+**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó, không bao giờ lưu địa chỉ IP, và chỉ định vị khách truy cập ở cấp quốc gia. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Không thẻ script, không tag manager, không code sự kiện. Cài `@intlayer/analytics`: provider Intlayer mà bạn đã mount sẵn sẽ ghi lại lượt xem trang, việc đổi locale và các lần hiển thị nội dung, dùng cấu hình `editor` hiện có của bạn.
+
+</Accordion>
+<Accordion header="Lịch sử dài hạn">
+
+Tổng số theo ngày của lượt xem trang, lượt hiển thị nội dung và chuyển đổi **không bao giờ hết hạn**, nên bạn có thể so sánh theo từng năm. Người dùng hoạt động bao phủ 400 ngày gần nhất. Với các thuộc tính Google Analytics 4 tiêu chuẩn, dữ liệu cấp sự kiện dùng trong phần khám phá chỉ được lưu tối đa 14 tháng.
+
+</Accordion>
+<Accordion header="Agent AI">
+
+Với một access key, [máy chủ MCP của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) cung cấp cho agent AI của bạn cả analytics lẫn từ điển. Agent có thể tìm ra locale đang kém hiệu quả, viết lại bản dịch hoặc call to action của nó, rồi đọc kết quả A/B test.
+
+</Accordion>
+</AccordionGroup>
 
 ## Cài đặt
 
@@ -267,7 +312,7 @@ Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được c�
     };
     ```
 
-    > Chỉ dùng riêng `provideIntlayerAnalytics()` nếu bạn quản lý các provider một cách độc lập.
+    > Chỉ dùng riêng `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) nếu bạn quản lý các provider một cách độc lập.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
     `variant` là một chuỗi thông thường.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
     `variant` là một chuỗi thông thường.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
     `variant` và `isAssigned` là các `Accessor`: hãy gọi chúng để đọc giá trị.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ Sử dụng `useConversion()` để quy một mục tiêu cho biến thể mà m
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({

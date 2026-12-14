@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-13
 priority: 8
 title: "Intlayer Analytics: ظهور المحتوى واختبارات A/B"
 description: اكتشف كيف يقوم @intlayer/analytics بتتبع مشاهدات الصفحات/اللغات وعرض المحتوى، وكيفية استخدامه لإجراء اختبارات A/B على محتوى Intlayer الخاص بك.
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 9.13.0
+    date: 2026-12-13
+    changes: "نُقلت صادرات Analytics إلى نقطة الدخول `/analytics` (مثل `react-intlayer/analytics`) وأُزيلت من جذر الحزمة"
   - version: 9.3.3
     date: 2026-08-22
     changes: "تفعيل التحليلات افتراضيًا عند تثبيت `@intlayer/analytics`"
@@ -40,8 +43,8 @@ author: aymericzip
 
 تجمع حزمة `@intlayer/analytics` ثلاثة أنواع من الأحداث المجهولة في دفعات:
 
-| الحدث (Event)      | أين يتم التقاطه                                  | ماذا يخبرك                                                                                                |
-| ------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| الحدث (Event)      | أين يتم التقاطه                                  | ماذا يخبرك                                                                                               |
+| ------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `page_view`        | على مستوى المزود (`IntlayerProvider`)            | أي صفحة ولغة شاهدتها الجلسة، عند التحميل الأولي، أو تغيير المسار، أو تبديل اللغة.                         |
 | `content_exposure` | على مستوى العقدة (`useIntlayer` / إضافات المفسر) | أي مفتاح قاموس / مسار مفتاح تم حله وعرضه بالفعل، وإذا كان جزءًا من تجربة، أي **متغير (variant)** تم عرضه. |
 | `conversion`       | أينما تستدعي `useConversion()`                   | هدف تم تحقيقه (تسجيل، نقرة، شراء...) يُنسب إلى متغير A/B الذي تعرضت له الجلسة.                            |
@@ -58,6 +61,48 @@ author: aymericzip
 4. تقارن نقطة نهاية (endpoint) نتائج التجربة في لوحة التحكم معدلات التحويل لكل متغير، بما في ذلك الدلالة الإحصائية (اختبار z).
 
 - [متغيرات المحتوى (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
+
+## لماذا تستخدم Intlayer Analytics بدلًا من Google Analytics؟
+
+يحصي Google Analytics حركة المرور. أما Intlayer Analytics فيخبرك أيضًا بالمحتوى والترجمة التي رآها كل زائر، داخل المنصة نفسها التي تعدّل فيها هذا المحتوى.
+
+<AccordionGroup>
+<Accordion header="خفة الوزن">
+
+يزن العميل **نحو 3.5 KB بعد ضغط gzip**، ويُحمَّل بشكل lazy من الـ bundle الخاص بك، ويرسل **طلبًا مجمّعًا واحدًا كل 20 ثانية تقريبًا**. أما Google Analytics فيحمّل `gtag.js` من نطاق تابع لجهة خارجية: نحو 150 KB مضغوطة، و450 KB من JavaScript يجب تحليلها (قياس ديسمبر 2026).
+
+</Accordion>
+<Accordion header="منصة متكاملة (all-in-one)">
+
+المحتوى والترجمات والمتغيرات (variants) واختبارات A/B والتحويلات والتحليلات كلها في **لوحة تحكم واحدة وواجهة API واحدة**. لم يعد Google Analytics يوفّر اختبارات A/B منذ إيقاف Google Optimize في سبتمبر 2023، لذا تحتاج إلى أداة ثانية وإلى الكود الذي يربط بينهما.
+
+</Accordion>
+<Accordion header="مصمّم للتطبيقات متعددة اللغات">
+
+يسجّل Intlayer **اللغة (locale) التي قدّمها تطبيقك فعلًا**، بينما يعكس بُعد "اللغة" في Google Analytics إعداد المتصفح. اللغة والبلد تقريران منفصلان، فليس كل المتحدثين بالفرنسية يعيشون في فرنسا. يحدّد كل عرض مفتاح القاموس واللغة والمتغير المعروض، فترى أي ترجمة تحقق أداءً أفضل.
+
+</Accordion>
+<Accordion header="الخصوصية">
+
+**بدون cookies**، بينما يضع Google Analytics ملفات cookies باسم `_ga` تدوم سنتين. معرّف الجلسة خاص بكل تبويب ويتغيّر دوريًا؛ ولا تخزّن الواجهة الخلفية (backend) سوى تجزئة SHA-256 الخاصة به، ولا تخزّن عنوان IP أبدًا، وتحدّد موقع الزوار على مستوى البلد فقط. لا تتم مشاركة أي شيء مع Google، ويمكنك [استضافة الـ backend ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) للاحتفاظ بالبيانات على بنيتك التحتية الخاصة.
+
+</Accordion>
+<Accordion header="جاهز للاستخدام (Plug and play)">
+
+لا وسم script، ولا tag manager، ولا كود للأحداث. ثبّت `@intlayer/analytics`: يسجّل الـ provider الخاص بـ Intlayer الذي تستخدمه بالفعل مشاهدات الصفحات وتغييرات اللغة وعروض المحتوى، باستخدام إعدادات `editor` الحالية لديك.
+
+</Accordion>
+<Accordion header="سجل طويل الأمد">
+
+المجاميع اليومية لمشاهدات الصفحات وعروض المحتوى والتحويلات **لا تنتهي صلاحيتها أبدًا**، لتتمكن من المقارنة من سنة إلى أخرى. يغطي المستخدمون النشطون آخر 400 يوم. في الخصائص القياسية لـ Google Analytics 4، تُحفظ البيانات على مستوى الأحداث المستخدمة في الاستكشافات لمدة 14 شهرًا كحد أقصى.
+
+</Accordion>
+<Accordion header="وكلاء الذكاء الاصطناعي">
+
+باستخدام مفتاح وصول، يمنح [خادم MCP الخاص بـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md) وكيل الذكاء الاصطناعي لديك التحليلات والقواميس معًا. يمكنه رصد اللغة الأضعف أداءً، وإعادة كتابة ترجمتها أو الـ call to action، ثم قراءة نتائج اختبار A/B.
+
+</Accordion>
+</AccordionGroup>
 
 ## التثبيت
 
@@ -267,7 +312,7 @@ export default config;
     };
     ```
 
-    > استخدم `provideIntlayerAnalytics()` بمفردها فقط إذا كنت تدير الموفرين (providers) بشكل فردي.
+    > استخدم `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) بمفردها فقط إذا كنت تدير الموفرين (providers) بشكل فردي.
 
   </Tab>
 </Tabs>
@@ -284,7 +329,7 @@ export default config;
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useConversion } from "react-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -311,7 +356,7 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useConversion } from "next-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -339,7 +384,7 @@ export default config;
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useConversion } from "vue-intlayer/analytics";
 
     const trackConversion = useConversion();
     </script>
@@ -364,7 +409,7 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useConversion } from "svelte-intlayer/analytics";
 
       const trackConversion = useConversion();
     </script>
@@ -385,7 +430,7 @@ export default config;
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useConversion } from "preact-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -410,7 +455,7 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useConversion } from "solid-intlayer/analytics";
 
     const CTAButton = () => {
       const trackConversion = useConversion();
@@ -436,7 +481,7 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useConversion } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
@@ -468,7 +513,7 @@ export default config;
     `variant` هي سلسلة نصية بسيطة.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
+    import { useExperiment } from "react-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -491,7 +536,7 @@ export default config;
     ```tsx fileName="Hero.tsx"
     "use client";
 
-    import { useExperiment } from "next-intlayer";
+    import { useExperiment } from "next-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -513,7 +558,7 @@ export default config;
 
     ```vue fileName="Hero.vue"
     <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
+    import { useExperiment } from "vue-intlayer/analytics";
     import HeroBanner from "./HeroBanner.vue";
 
     const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -534,7 +579,7 @@ export default config;
 
     ```svelte fileName="Hero.svelte"
     <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
+      import { useExperiment } from "svelte-intlayer/analytics";
       import HeroBanner from "./HeroBanner.svelte";
 
       const { variant, isAssigned } = useExperiment("homepage-hero", [
@@ -554,7 +599,7 @@ export default config;
     `variant` هي سلسلة نصية بسيطة.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
+    import { useExperiment } from "preact-intlayer/analytics";
     import { HeroBanner } from "./HeroBanner";
 
     export const Hero = () => {
@@ -575,7 +620,7 @@ export default config;
     `variant` و `isAssigned` عبارة عن `Accessor`: استدعهما لقراءة القيمة.
 
     ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
+    import { useExperiment } from "solid-intlayer/analytics";
     import { Show } from "solid-js";
     import { HeroBanner } from "./HeroBanner";
 
@@ -600,7 +645,7 @@ export default config;
 
     ```typescript fileName="hero.component.ts"
     import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
+    import { useExperiment } from "angular-intlayer/analytics";
     import { HeroBannerComponent } from "./hero-banner.component";
 
     @Component({
@@ -691,11 +736,11 @@ const variant = client?.getVariant("homepage-hero", [
 
 | الطريقة (Method) | نقطة النهاية (Endpoint)                     | الوصف (Description)                                                    |
 | ---------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `POST`           | `/api/analytics/events`                     | استيعاب دفعة من الأحداث (عام، يُنسب بواسطة `clientId` في جسم الطلب).   |
+| `POST`           | `/api/analytics/events`                     | استيعاب دفعة من الأحداث (عام، يُنسب بواسطة `clientId` في جسم الطلب).     |
 | `GET`            | `/api/analytics/overview`                   | إجماليات الصفحة/اللغة للمشروع الموثق.                                  |
-| `GET`            | `/api/analytics/audience?days=30`           | زوار فريدون، مشاهدات الصفحة، سلاسل يومية، تفصيلات اللغة + البلد.       |
+| `GET`            | `/api/analytics/audience?days=30`           | زوار فريدون، مشاهدات الصفحة، سلاسل يومية، تفصيلات اللغة + البلد.         |
 | `GET`            | `/api/analytics/content-stats`              | إجماليات عرض كل محتوى، مجمعة حسب مفتاح القاموس / مسار المفتاح / اللغة. |
-| `GET`            | `/api/analytics/experiments/:experimentKey` | معدلات التحويل لكل متغير والدلالة الإحصائية لتجربة A/B.                |
+| `GET`            | `/api/analytics/experiments/:experimentKey` | معدلات التحويل لكل متغير والدلالة الإحصائية لتجربة A/B.                   |
 
 يمكنك أيضًا استدعاء هذه النقاط برمجيًا باستخدام [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md):
 

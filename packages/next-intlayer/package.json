@@ -76,6 +76,9 @@
       "navigation-loader": [
         "./dist/types/navigationLoader.d.ts"
       ],
+      "analytics": [
+        "./dist/types/analytics/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -162,6 +165,11 @@
       "types": "./dist/types/navigationLoader.d.ts",
       "require": "./dist/cjs/navigationLoader.cjs",
       "import": "./dist/esm/navigationLoader.mjs"
+    },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "require": "./dist/cjs/analytics/index.cjs",
+      "import": "./dist/esm/analytics/index.mjs"
     },
     "./package.json": "./package.json"
   },

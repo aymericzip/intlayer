@@ -65,6 +65,9 @@
       "ssr": [
         "./dist/types/ssr/index.d.ts"
       ],
+      "analytics": [
+        "./dist/types/analytics/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -105,6 +108,11 @@
       "types": "./dist/types/ssr/index.d.ts",
       "require": "./dist/cjs/ssr/index.cjs",
       "import": "./dist/esm/ssr/index.mjs"
+    },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "require": "./dist/cjs/analytics/index.cjs",
+      "import": "./dist/esm/analytics/index.mjs"
     },
     "./package.json": "./package.json"
   },

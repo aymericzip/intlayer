@@ -117,7 +117,8 @@ export const useAnalytics = (client?: IntlayerProvider | null): void => {
  * @example
  * ```ts
  * // app.config.ts
- * import { provideIntlayer, provideIntlayerAnalytics } from 'angular-intlayer';
+ * import { provideIntlayer } from 'angular-intlayer';
+ * import { provideIntlayerAnalytics } from 'angular-intlayer/analytics';
  *
  * export const appConfig: ApplicationConfig = {
  *   providers: [provideIntlayer(), provideIntlayerAnalytics()],
