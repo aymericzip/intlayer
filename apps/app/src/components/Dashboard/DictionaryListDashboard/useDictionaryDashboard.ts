@@ -1,6 +1,6 @@
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
 import {
-  useDeleteDictionary,
+  useDeleteDictionaries,
   useGetDictionaries,
   usePushDictionaries,
 } from '@intlayer/design-system/api';
@@ -115,8 +115,8 @@ export const useDictionaryDashboard = (
     keys: activeVisualEditorKeys,
   });
 
-  const { mutateAsync: deleteDict, isPending: isDeleting } =
-    useDeleteDictionary();
+  const { mutateAsync: deleteDictionaries, isPending: isDeleting } =
+    useDeleteDictionaries();
   const { mutateAsync: pushDicts, isPending: isMerging } =
     usePushDictionaries();
 
@@ -178,58 +178,77 @@ export const useDictionaryDashboard = (
     return pairs;
   }, [filteredLocaleOnlyDicts, data?.data]);
 
+  // One request for the whole selection: a single toast and a single refresh
   const onConfirmDelete = useCallback(async () => {
     if (!dictionaryToDelete) return;
-    const ids = Array.isArray(dictionaryToDelete)
-      ? dictionaryToDelete
-      : [dictionaryToDelete];
-    const allDicts = [...filteredLocaleOnlyDicts, ...(data?.data ?? [])];
-    await Promise.all(
-      ids.map((idOrKey) => {
-        const dict = allDicts.find(
-          (d) => d.id === idOrKey || d.key === idOrKey
-        );
-        if (dict?.id) {
-          return deleteDict({ dictionaryId: dict.id });
-        }
-        return Promise.resolve();
-      })
-    );
-    setDictionaryToDelete(null);
-    setRowSelection({});
-    refetch();
+
+    const rowIds = [dictionaryToDelete].flat();
+    const allDictionaries = [...filteredLocaleOnlyDicts, ...(data?.data ?? [])];
+    // Rows of local-only dictionaries have no backend id: nothing to delete
+    const dictionaryIds = rowIds.flatMap((rowId) => {
+      const dictionary = allDictionaries.find(
+        ({ id, key }) => id === rowId || key === rowId
+      );
+
+      return dictionary?.id ? [dictionary.id] : [];
+    });
+
+    try {
+      if (dictionaryIds.length > 0) {
+        await deleteDictionaries({ dictionaryIds });
+      }
+
+      setDictionaryToDelete(null);
+      setRowSelection({});
+    } catch {
+      // The query provider toasts the error; the modal stays open to retry
+    } finally {
+      await refetch();
+    }
   }, [
     dictionaryToDelete,
-    deleteDict,
+    deleteDictionaries,
     refetch,
     setRowSelection,
     filteredLocaleOnlyDicts,
     data?.data,
   ]);
 
-  // Each entry: target values win; source fills missing keys; source is deleted after
+  // Each entry: target values win; source fills missing keys; sources are
+  // deleted after every target is pushed, both in a single request
   const onConfirmMerge = useCallback(
     async (pairs: { target: Dictionary; source: Dictionary }[]) => {
-      await Promise.all(
-        pairs.map(async ({ target, source }) => {
-          const merged = mergeDictionaries([target, source]);
-
-          if (target.id) {
-            await pushDicts({
-              dictionaries: [{ ...target, content: merged.content }],
-            });
-          }
-
-          if (source.id) {
-            await deleteDict({ dictionaryId: source.id });
-          }
-        })
+      const mergedTargets = pairs.flatMap(({ target, source }) =>
+        target.id
+          ? [
+              {
+                ...target,
+                content: mergeDictionaries([target, source]).content,
+              },
+            ]
+          : []
+      );
+      const sourceIds = pairs.flatMap(({ source }) =>
+        source.id ? [source.id] : []
       );
 
-      setIsMergeModalOpen(false);
-      refetch();
+      try {
+        if (mergedTargets.length > 0) {
+          await pushDicts({ dictionaries: mergedTargets });
+        }
+
+        if (sourceIds.length > 0) {
+          await deleteDictionaries({ dictionaryIds: sourceIds });
+        }
+
+        setIsMergeModalOpen(false);
+      } catch {
+        // The query provider toasts the error; the modal stays open to retry
+      } finally {
+        await refetch();
+      }
     },
-    [pushDicts, deleteDict, refetch]
+    [pushDicts, deleteDictionaries, refetch]
   );
 
   return {
