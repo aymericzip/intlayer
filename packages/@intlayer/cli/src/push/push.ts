@@ -23,6 +23,7 @@ import { loadPrompts } from '../loadPrompts';
 import { PushLogger, type PushStatus } from '../pushLog';
 import { checkCMSAuth, getAuthenticatedAPI } from '../utils/checkAccess';
 import { selectCmsEnvironment } from '../utils/selectCmsEnvironment';
+import { formatPushError } from './formatPushError';
 
 type PushOptions = {
   deleteLocaleDictionary?: boolean;
@@ -272,7 +273,7 @@ export const push = async (options?: PushOptions): Promise<void> => {
       } catch (error) {
         statusObj.status = 'error';
         statusObj.error = error as Error;
-        statusObj.errorMessage = `Error pushing dictionary ${statusObj.dictionary.key}: ${error}`;
+        statusObj.errorMessage = formatPushError(statusObj.dictionary, error);
         logger.update([
           { dictionaryKey: statusObj.dictionary.key, status: 'error' },
         ]);
