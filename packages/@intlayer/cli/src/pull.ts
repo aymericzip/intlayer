@@ -88,17 +88,14 @@ export const pull = async (
       );
     }
 
-    // Filter by location
+    // Only `hybrid` dictionaries declared locally receive the CMS content:
+    // remote ones live in the CMS only and are never written to disk
     distantDictionariesUpdateTimeStamp = Object.fromEntries(
-      Object.entries(distantDictionariesUpdateTimeStamp).filter(([key]) => {
-        const localDictionaries = unmergedDictionariesRecord[key];
-        const location =
-          localDictionaries?.[0]?.location ??
-          config.dictionary?.location ??
-          'remote';
-
-        return location === 'remote' || location === 'hybrid';
-      })
+      Object.entries(distantDictionariesUpdateTimeStamp).filter(([key]) =>
+        unmergedDictionariesRecord[key]?.some(
+          ({ location }) => location === 'hybrid'
+        )
+      )
     );
 
     // Load local cached remote dictionaries (if any)

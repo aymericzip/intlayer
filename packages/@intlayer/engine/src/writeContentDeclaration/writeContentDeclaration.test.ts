@@ -58,6 +58,35 @@ describe('writeContentDeclaration (JSON)', () => {
     expect(written.endsWith('}\n')).toBe(true);
   });
 
+  it('refuses to write a remote dictionary', async () => {
+    await expect(
+      write({ ...buildDictionary('Hello'), location: 'remote' })
+    ).rejects.toThrow('is remote');
+  });
+
+  it('never writes the CMS database fields, even for hybrid', async () => {
+    await write({
+      ...buildDictionary('Hello'),
+      id: 'dictionary-id',
+      location: 'hybrid',
+      creatorId: 'creator-id',
+      environmentId: null,
+      createdAt: '2026-02-21T16:34:26.757Z',
+      updatedAt: '2026-02-21T16:34:26.757Z',
+      __v: 0,
+      version: 'v1',
+      versionList: ['v1'],
+    } as unknown as Dictionary);
+
+    const written = JSON.parse(
+      await readFile(join(baseDir, 'app.content.json'), 'utf-8')
+    );
+
+    expect(Object.keys(written).sort()).toEqual(
+      ['$schema', 'content', 'id', 'key', 'location'].sort()
+    );
+  });
+
   it('leaves an unchanged declaration untouched', async () => {
     await write(buildDictionary('Hello'));
 
