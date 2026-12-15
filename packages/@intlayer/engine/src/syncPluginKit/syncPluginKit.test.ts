@@ -307,6 +307,67 @@ describe('syncPluginKit', () => {
       expect(englishKeys).toEqual(['Hero', 'Nav']);
     });
 
+    it.each([
+      { splitKeys: true, source: './messages/{{locale}}.json' },
+      { splitKeys: false, source: './messages/{{locale}}/{{key}}.json' },
+    ] as const)(
+      'ignores `$schema` on read and keeps it on write-back (splitKeys: $splitKeys)',
+      async ({ splitKeys, source }) => {
+        const filePath = join(
+          testDir,
+          splitKeys ? 'messages/en.json' : 'messages/en/Hero.json'
+        );
+        const schemaUrl = 'https://intlayer.org/schema.json';
+        const fileContent = splitKeys
+          ? { $schema: schemaUrl, Hero: { title: 'Hello' } }
+          : { $schema: schemaUrl, title: 'Hello' };
+        await writeFixture(filePath, fileContent);
+
+        const plugin = createSyncPlugin({
+          name: 'sync-json-test',
+          adapter: createFileAdapter({ source, codec: jsonCodec }),
+          location: 'test-location',
+          splitKeys,
+        });
+
+        const dictionaries = (await plugin.loadDictionaries?.({
+          configuration,
+        })) as Dictionary[];
+        const englishDictionaries = dictionaries.filter(
+          (dictionary) => dictionary.locale === 'en'
+        );
+
+        expect(englishDictionaries.map((dictionary) => dictionary.key)).toEqual(
+          ['Hero']
+        );
+        expect(englishDictionaries[0]?.content).toEqual({ title: 'Hello' });
+
+        await plugin.afterBuild?.({
+          dictionaries: {
+            unmergedDictionaries: {},
+            mergedDictionaries: {
+              Hero: {
+                dictionary: {
+                  key: 'Hero',
+                  location: 'test-location',
+                  content: { title: 'Hello updated' },
+                },
+              },
+            },
+          },
+          configuration,
+        });
+
+        const written = JSON.parse(await readFile(filePath, 'utf-8'));
+        expect(Object.keys(written)[0]).toBe('$schema');
+        expect(written).toEqual(
+          splitKeys
+            ? { $schema: schemaUrl, Hero: { title: 'Hello updated' } }
+            : { $schema: schemaUrl, title: 'Hello updated' }
+        );
+      }
+    );
+
     it('does not implement write-back hooks in pull direction', async () => {
       const plugin = createSyncPlugin({
         name: 'load-json-test',

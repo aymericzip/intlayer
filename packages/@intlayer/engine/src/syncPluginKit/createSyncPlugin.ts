@@ -15,6 +15,29 @@ import type {
 const KEY_PREFIX_SEPARATOR = '.';
 
 /**
+ * Editor hint (`"$schema": "https://…"`) a source file may declare. It is
+ * metadata, not a message: never ingested, but kept on write-back.
+ */
+const SCHEMA_KEY = '$schema';
+
+/** Copy of `content` without its {@link SCHEMA_KEY} entry. */
+const omitSchemaKey = (content: SyncContent): SyncContent => {
+  if (!Object.hasOwn(content, SCHEMA_KEY)) return content;
+
+  const { [SCHEMA_KEY]: _schema, ...rest } = content;
+  return rest;
+};
+
+/** Put the {@link SCHEMA_KEY} of `source` (if any) back at the top of `content`. */
+const restoreSchemaKey = (
+  content: SyncContent,
+  source: SyncContent | undefined
+): SyncContent =>
+  source && Object.hasOwn(source, SCHEMA_KEY)
+    ? { [SCHEMA_KEY]: source[SCHEMA_KEY], ...omitSchemaKey(content) }
+    : content;
+
+/**
  * Groups a flat map of dotted ids by their first segment.
  *
  * `{ 'footer.github': 'GitHub', 'footer.contact': 'Contact', 'banner': '!' }`
@@ -194,7 +217,7 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
     const dictionaries: Dictionary[] = [];
 
     for (const entry of entries) {
-      const content = (await adapter.read(entry, context)) ?? {};
+      const content = omitSchemaKey((await adapter.read(entry, context)) ?? {});
 
       const relativeFilePath = entry.filePath
         ? normalizePath(relative(baseDir, entry.filePath))
@@ -374,6 +397,8 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
       return;
     }
 
+    const entries = await adapter.list(context);
+
     const writeTasks = ownedDictionaries.flatMap(({ key, dictionary }) =>
       locales.map((locale) => ({ key, dictionary, locale }))
     );
@@ -390,7 +415,21 @@ export const createSyncPlugin = (options: CreateSyncPluginOptions): Plugin => {
 
       if (isEmptyContent(content)) return;
 
-      await adapter.write({ key, locale }, content as SyncContent, context);
+      const target = { key, locale };
+      const uri = await adapter.resolveUri?.(target, context);
+      const entry =
+        uri === undefined
+          ? undefined
+          : entries.find(
+              (entry) => entry.locale === locale && entry.uri === uri
+            );
+      const source = entry ? await adapter.read(entry, context) : undefined;
+
+      await adapter.write(
+        target,
+        restoreSchemaKey(content as SyncContent, source),
+        context
+      );
     });
   };
 
