@@ -235,6 +235,44 @@ describe('runIntlayerPurgePipeline', () => {
     expect(pruneContext.dictionaryKeyToFieldRenameMap.size).toBe(0);
   });
 
+  it('keeps a translated Markdown root intact without warning about field usage', () => {
+    const dictionary = {
+      key: 'about',
+      content: {
+        nodeType: 'translation',
+        translation: {
+          en: { nodeType: 'markdown', markdown: '# About' },
+          fr: { nodeType: 'markdown', markdown: '# À propos' },
+        },
+      },
+    };
+    writeFileSync(
+      join(fixture.dictionariesDir, 'about.json'),
+      JSON.stringify(dictionary)
+    );
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useIntlayer } from 'react-intlayer';
+        export const Component = () => {
+          const markdown = useIntlayer('about');
+          return <>{markdown}</>;
+        };
+      `
+    );
+
+    const { warnings, logConfig } = captureLogs();
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        logConfig,
+        dictionaryFieldNames: getDictionaryFieldNames([dictionary]),
+      })
+    );
+
+    expect(readDictionary(fixture.dictionariesDir)).toEqual(dictionary);
+    expect(warnings).toEqual([]);
+  });
+
   it('warns about a dictionary whose consumption cannot be tracked', () => {
     writeFileSync(
       fixture.componentFilePath,

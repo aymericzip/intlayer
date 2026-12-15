@@ -7,6 +7,7 @@ import {
   getCollectionDictionaryKeys,
   getDictionaryFieldNames,
   INTLAYER_USAGE_REGEX,
+  logUntrackedBindings,
   optimizeSourceFile,
   type PruneContext,
   preserveCollectionListReads,
@@ -19,7 +20,6 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   colorize,
-  colorizeKey,
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
@@ -488,50 +488,36 @@ export const intlayerOptimize = async (
 
           // Phase 2.5: Keep `nest()` targets resolvable — must run before the
           // rename maps of Phase 4 are built.
+          const { dictionaries, nestedDictionaryReferences } =
+            getDictionaryBuildData();
           preserveNestedDictionaryFields(
             pruneContext,
-            getDictionaryBuildData().nestedDictionaryReferences
+            nestedDictionaryReferences
           );
 
           // A collection read as a list (`items.map(…)`) keeps every field:
           // the item fields are read in callbacks the analysis does not follow.
           preserveCollectionListReads(
             pruneContext,
-            getCollectionDictionaryKeys(getDictionaryBuildData().dictionaries)
+            getCollectionDictionaryKeys(dictionaries)
           );
 
-          // A compat key its namespace lacks may be served by a fallback
-          // namespace (i18next `fallbackNS`): keep that field wherever it is
-          // declared — also before the rename maps, which must skip it.
+          // Fallback namespaces need the fields of every dictionary. Otherwise
+          // only inspect dictionaries whose usage could trigger a warning.
+          const { dictionaryKeysWithUntrackedBindings } = pruneContext;
+          const dictionaryFieldNames = getDictionaryFieldNames(
+            compatCallers?.length
+              ? dictionaries
+              : dictionaries.filter(({ key }) =>
+                  dictionaryKeysWithUntrackedBindings.has(key)
+                )
+          );
           if (compatCallers?.length) {
-            preserveFallbackNamespaceFields(
-              pruneContext,
-              getDictionaryFieldNames(getDictionaryBuildData().dictionaries)
-            );
+            preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
           }
 
-          // Phase 3: Warn about untracked bindings (plain variable assignments)
-          for (const [
-            dictionaryKey,
-            sourceFilePaths,
-          ] of pruneContext.dictionaryKeysWithUntrackedBindings) {
-            logger(
-              [
-                `Dictionary`,
-                colorizeKey(dictionaryKey),
-                `cannot be purged or minified.`,
-                `\n    Reason: the result of`,
-                `${colorize(`useIntlayer(`, ANSIColors.GREY_LIGHT)}${colorizeKey(
-                  `'${dictionaryKey}'`
-                )}${colorize(`)`, ANSIColors.GREY_LIGHT)}`,
-                `is assigned to a plain variable in:`,
-                ...sourceFilePaths.map(
-                  (filePath) => `\n      - ${formatPath(filePath)}`
-                ),
-              ],
-              { level: 'warn' }
-            );
-          }
+          // Phase 3: Warn about untracked field reads.
+          logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
 
           // Phase 4: Build field-rename map for minification
           // Reads each compiled dictionary JSON to discover the full nested

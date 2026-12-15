@@ -72,9 +72,8 @@ export type PruneContext = {
   hasUnparsableSourceFiles: boolean;
 
   /**
-   * Maps dictionary keys to the source file paths where the result of
-   * `useIntlayer` / `getIntlayer` was assigned to a plain variable, making
-   * static field analysis impossible.
+   * Maps dictionary keys to source files where a content reference escapes
+   * static field analysis.
    */
   dictionaryKeysWithUntrackedBindings: Map<string, string[]>;
 
@@ -105,7 +104,8 @@ export type PruneContext = {
    * Dictionary keys for which field-key renaming must be skipped even if a
    * finite field-usage set was determined.
    *
-   * Populated for dictionaries whose plain-variable bindings were resolved by
+   * Includes dictionaries read through a shared array callback, where
+   * entries may have different aliases, and bindings resolved by
    * the framework-specific extractor (Vue / Svelte SFCs), because the Babel
    * rename plugin cannot update the source-code property accesses for those
    * indirect patterns (Vue `.value.field` / Svelte `$store.field`).
@@ -410,13 +410,18 @@ export const readTopLevelFieldNames = (content: unknown): string[] | null => {
   if (content.nodeType === 'translation') {
     if (!isPlainRecord(content.translation)) return null;
 
-    const firstLocaleValue = Object.values(content.translation)[0];
-    return isPlainRecord(firstLocaleValue)
-      ? Object.keys(firstLocaleValue)
-      : null;
+    const fieldNames = new Set<string>();
+    for (const localeContent of Object.values(content.translation)) {
+      const localeFields = readTopLevelFieldNames(localeContent);
+      if (!localeFields) return null;
+      for (const fieldName of localeFields) fieldNames.add(fieldName);
+    }
+    return [...fieldNames];
   }
 
-  return Object.keys(content);
+  // Runtime nodes such as Markdown render as one value. Their internal
+  // properties are not user-defined fields.
+  return typeof content.nodeType === 'string' ? [] : Object.keys(content);
 };
 
 /**

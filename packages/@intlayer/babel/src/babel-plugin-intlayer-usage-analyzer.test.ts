@@ -228,19 +228,42 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
     });
 
-    it('records "all" when the variable escapes into an array literal', () => {
-      // Canonical meta-record / collection access pattern: the bindings are
-      // collected into an array and their fields read through iteration, which
-      // Babel cannot follow back to the dictionary. Pruning to the (empty) set
-      // of statically-visible fields would wipe the content, so we keep all.
-      const ctx = analyze(`
+    it('tracks variant fields through an inline map without renaming them', () => {
+      const context = analyze(`
         import { useIntlayer } from 'react-intlayer';
-        const appleWatch = useIntlayer('product', { id: 'apple-watch' });
-        const airpods = useIntlayer('product', { id: 'airpods-pro' });
-        [appleWatch, airpods].map((entry) => entry?.name);
+        const appleWatch = useIntlayer('product', { variant: { id: 'apple-watch' } });
+        const airpods = useIntlayer('product', { variant: { id: 'airpods-pro' } });
+        [appleWatch, airpods].map((entry) => (
+          <div key={String(entry?.name)}>{entry?.price} {entry?.description}</div>
+        ));
       `);
 
-      expect(ctx.dictionaryKeyToFieldUsageMap.get('product')).toBe('all');
+      expect(context.dictionaryKeyToFieldUsageMap.get('product')).toEqual(
+        new Set(['name', 'price', 'description'])
+      );
+      expect(context.dictionariesSkippingFieldRename.has('product')).toBe(true);
+      expect(context.dictionaryKeysWithUntrackedBindings.size).toBe(0);
+    });
+
+    it.each([
+      'render([product])',
+      '[product].map(render)',
+      '[product].map((entry) => render(entry))',
+      '[product].map((entry) => entry[field])',
+      '[product].map((entry, index, items) => items[index].name)',
+      '[product].map((entry, ...args) => args[1][0].name)',
+      '[product].map(function () { return arguments[0].name })',
+    ])('keeps every field when an array escapes through %s', (expression) => {
+      const context = analyze(`
+        import { useIntlayer } from 'react-intlayer';
+        const product = useIntlayer('product');
+        ${expression};
+      `);
+
+      expect(context.dictionaryKeyToFieldUsageMap.get('product')).toBe('all');
+      expect(context.dictionaryKeysWithUntrackedBindings.has('product')).toBe(
+        true
+      );
     });
   });
 
@@ -1998,7 +2021,10 @@ describe('getDictionaryFieldNames', () => {
         key: 'perLocale',
         content: {
           nodeType: 'translation',
-          translation: { en: { heading: 'a' }, fr: { heading: 'b' } },
+          translation: {
+            en: { heading: 'a' },
+            fr: { heading: 'b', subtitle: 'c' },
+          },
         },
       },
       {
@@ -2015,6 +2041,7 @@ describe('getDictionaryFieldNames', () => {
     ]);
     expect([...(dictionaryFieldNames.get('perLocale') ?? [])]).toEqual([
       'heading',
+      'subtitle',
     ]);
     expect([...(dictionaryFieldNames.get('group') ?? [])]).toEqual([
       'name',

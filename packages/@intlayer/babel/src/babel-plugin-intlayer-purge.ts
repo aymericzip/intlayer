@@ -906,24 +906,24 @@ const logFieldRenameDisabledByEditor = (logger: PurgeLogger): void =>
  * Reports the dictionaries whose consumption could not be tracked statically,
  * with the source files responsible — those keep their full content.
  */
-const logUntrackedBindings = (
+export const logUntrackedBindings = (
   logger: PurgeLogger,
-  pruneContext: PruneContext
+  pruneContext: PruneContext,
+  dictionaryFieldNames?: DictionaryFieldNames
 ): void => {
   for (const [
     dictionaryKey,
     sourceFilePaths,
   ] of pruneContext.dictionaryKeysWithUntrackedBindings) {
+    // Reading the entire value is expected when there are no fields to prune.
+    if (dictionaryFieldNames?.get(dictionaryKey)?.size === 0) continue;
+
     logger(
       [
         `Dictionary`,
         colorizeKey(dictionaryKey),
         `cannot be purged or minified.`,
-        `\n    Reason: the result of`,
-        `${colorize(`useIntlayer(`, ANSIColors.GREY_LIGHT)}${colorizeKey(
-          `'${dictionaryKey}'`
-        )}${colorize(`)`, ANSIColors.GREY_LIGHT)}`,
-        `is assigned to a plain variable in:`,
+        `\n    Static analysis could not determine which fields these files use.`,
         ...sourceFilePaths.map(
           (filePath) => `\n      - ${formatPath(filePath)}`
         ),
@@ -1020,7 +1020,7 @@ export const runIntlayerPurgePipeline = (
   }
 
   // Phase 1.6: Warn about the dictionaries the analysis could not follow.
-  logUntrackedBindings(logger, pruneContext);
+  logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
 
   // Phase 2: Build field-rename maps (minify only, editor disabled only).
   if (isFieldRenameEnabled) {

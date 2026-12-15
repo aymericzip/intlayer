@@ -93,6 +93,41 @@ export const isInsideComponentOrHook = (
 };
 
 /**
+ * Only follow a literal array mapped by an inline arrow. A third parameter,
+ * rest parameter or regular function's `arguments` can expose the whole array.
+ */
+const getInlineMapCall = (
+  arrayPath: NodePath<BabelTypes.Node>
+): NodePath<BabelTypes.CallExpression> | undefined => {
+  const memberPath = arrayPath.parentPath;
+  if (
+    !memberPath?.isMemberExpression({ computed: false }) ||
+    memberPath.node.object !== arrayPath.node ||
+    !memberPath.get('property').isIdentifier({ name: 'map' })
+  ) {
+    return;
+  }
+
+  const callPath = memberPath.parentPath;
+  if (
+    !callPath?.isCallExpression() ||
+    callPath.node.callee !== memberPath.node ||
+    callPath.node.arguments.length !== 1
+  ) {
+    return;
+  }
+
+  const [callback] = callPath.get('arguments');
+  if (
+    callback?.isArrowFunctionExpression() &&
+    callback.node.params.length <= 2 &&
+    !callback.get('params').some((parameter) => parameter.isRestElement())
+  ) {
+    return callPath;
+  }
+};
+
+/**
  * Analyses how the result of a single `useIntlayer('key')` / `getIntlayer('key')`
  * call expression is consumed, then records the field usage into `pruneContext`.
  *
@@ -432,13 +467,13 @@ export const analyzeCallExpressionUsage = (
   };
 
   /**
-   * Analyses the callbacks handed to a chainable runtime helper.
+   * Analyses callbacks receiving a content root from a runtime helper or array map.
    *
    * The callback receives the freshly-resolved content root, so its parameter
    * is walked exactly like `const content = useIntlayer('key')` — either as a
    * plain binding or as a destructuring pattern.
    */
-  const analyzeChainedCallbackArguments = (
+  const analyzeContentCallbacks = (
     callPath: NodePath<BabelTypes.Node>
   ): void => {
     const argumentPaths = callPath.get(
@@ -556,7 +591,7 @@ export const analyzeCallExpressionUsage = (
             fieldName
           );
           if (chainedCallPath) {
-            analyzeChainedCallbackArguments(chainedCallPath);
+            analyzeContentCallbacks(chainedCallPath);
             analyzeContentRoot(chainedCallPath);
             continue;
           }
@@ -572,13 +607,15 @@ export const analyzeCallExpressionUsage = (
           return true;
         }
       } else if (babelTypes.isArrayExpression(referenceParentNode)) {
-        // The binding's value escapes into an array literal
-        // (e.g. `[appleWatch, airpods].map((entry) => entry.name)`). Its fields
-        // are then accessed through iteration that Babel cannot follow back to
-        // this dictionary, so we cannot know which fields are used. This is the
-        // canonical meta-record / collection access pattern — conservatively
-        // keep every field rather than pruning the content to nothing.
-        return true;
+        // SFC templates can also read the binding outside Babel's scope.
+        if (isSfcFile) return true;
+        const mapCall = getInlineMapCall(variableReferencePath.parentPath);
+        if (!mapCall) return true;
+
+        // The callback may receive entries from different dictionaries with
+        // incompatible aliases. Prune unused fields but keep the shared names.
+        pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+        analyzeContentCallbacks(mapCall);
       } else if (
         // Solid / Angular: content() signal accessor → content().field
         (babelTypes.isCallExpression(referenceParentNode) ||
@@ -621,7 +658,7 @@ export const analyzeCallExpressionUsage = (
               fieldName
             );
             if (chainedCallPath) {
-              analyzeChainedCallbackArguments(chainedCallPath);
+              analyzeContentCallbacks(chainedCallPath);
               analyzeContentRoot(chainedCallPath);
               continue;
             }
@@ -772,7 +809,7 @@ export const analyzeCallExpressionUsage = (
           fieldName
         );
         if (chainedCallPath) {
-          analyzeChainedCallbackArguments(chainedCallPath);
+          analyzeContentCallbacks(chainedCallPath);
           analyzeContentRoot(chainedCallPath);
           return;
         }
