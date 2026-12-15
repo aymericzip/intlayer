@@ -1,18 +1,4 @@
 import { createHash } from 'node:crypto';
-import intlayerAngularSkill from '../../../../.agents/skills/intlayer-angular/SKILL.md';
-import intlayerAstroSkill from '../../../../.agents/skills/intlayer-astro/SKILL.md';
-import intlayerCliSkill from '../../../../.agents/skills/intlayer-cli/SKILL.md';
-import intlayerCompilerSkill from '../../../../.agents/skills/intlayer-compiler/SKILL.md';
-import intlayerConfigSkill from '../../../../.agents/skills/intlayer-config/SKILL.md';
-import intlayerContentSkill from '../../../../.agents/skills/intlayer-content/SKILL.md';
-import intlayerNextJsSkill from '../../../../.agents/skills/intlayer-next-js/SKILL.md';
-import intlayerPreactSkill from '../../../../.agents/skills/intlayer-preact/SKILL.md';
-import intlayerReactSkill from '../../../../.agents/skills/intlayer-react/SKILL.md';
-import intlayerRemoteContentSkill from '../../../../.agents/skills/intlayer-remote-content/SKILL.md';
-import intlayerSolidSkill from '../../../../.agents/skills/intlayer-solid/SKILL.md';
-import intlayerSvelteSkill from '../../../../.agents/skills/intlayer-svelte/SKILL.md';
-import intlayerUsageSkill from '../../../../.agents/skills/intlayer-usage/SKILL.md';
-import intlayerVueSkill from '../../../../.agents/skills/intlayer-vue/SKILL.md';
 
 /**
  * A single agent skill published under `/.well-known/agent-skills/`, as
@@ -32,28 +18,26 @@ export type AgentSkill = {
 };
 
 /**
- * Every SKILL.md shipped from the repository's `.agents/skills` directory.
+ * Every skill document bundled with `@intlayer/engine` (the source the CLI
+ * installs from).
  *
- * Inlined at build time by the Vite raw-markdown plugin rather than read from
- * disk, so the documents survive into the standalone server output, which does
- * not copy `.agents/`.
+ * Read from the package source rather than the repository's `.agents/skills`,
+ * which is excluded from the Docker build context. Discovered with
+ * `import.meta.glob` so a new skill is published without touching this file,
+ * and inlined at build time by the Vite raw-markdown plugin, so the documents
+ * survive into the standalone server output.
  */
-const SKILL_DOCUMENTS: readonly string[] = [
-  intlayerAngularSkill,
-  intlayerAstroSkill,
-  intlayerCliSkill,
-  intlayerCompilerSkill,
-  intlayerConfigSkill,
-  intlayerContentSkill,
-  intlayerNextJsSkill,
-  intlayerPreactSkill,
-  intlayerReactSkill,
-  intlayerRemoteContentSkill,
-  intlayerSolidSkill,
-  intlayerSvelteSkill,
-  intlayerUsageSkill,
-  intlayerVueSkill,
-];
+const SKILL_DOCUMENTS: readonly string[] = Object.entries(
+  import.meta.glob<string>(
+    '../../../../packages/@intlayer/engine/src/installSkills/skills/*.md',
+    {
+      eager: true,
+      import: 'default',
+    }
+  )
+)
+  .sort(([leftPath], [rightPath]) => leftPath.localeCompare(rightPath))
+  .map(([, document]) => document);
 
 const FRONT_MATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/;
 

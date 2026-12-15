@@ -12,7 +12,6 @@ build/
 .git/
 .github/
 .husky/
-.changeset/
 
 # IDE and editor files
 .vscode/
@@ -83,3 +82,5 @@ tsconfig.json
 # Storybook
 storybook-static/
 
+# Agent skills
+.agents/
