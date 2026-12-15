@@ -100,12 +100,12 @@ export const LastUsedIndicator: FC<LastUsedIndicatorProps> = ({
         <Tag
           color="neutral"
           border="with"
-          size="sm"
+          size="xs"
           className={cn(
-            'pointer-events-none border-neutral! bg-background! text-text!',
+            'pointer-events-none absolute border-neutral! bg-background! text-text!',
             isInsideButton
-              ? 'absolute end-2 top-1/2 -translate-y-1/2'
-              : 'self-end'
+              ? 'inset-e-2 top-1/2 -translate-y-1/2'
+              : 'top-1 translate-x-3 -translate-y-1/2 self-end'
           )}
         >
           {label}
