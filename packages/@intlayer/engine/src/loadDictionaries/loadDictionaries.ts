@@ -1,20 +1,22 @@
-import * as ANSIColors from '@intlayer/config/colors';
-import {
-  colon,
-  colorize,
-  colorizeKey,
-  getAppLogger,
-} from '@intlayer/config/logger';
+import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { formatDictionaries } from '../formatDictionary';
+import {
+  type DictionaryStatusLabel,
+  type DictionaryStatusRow,
+  type DictionaryStatusTone,
+  formatDictionaryStatusRows,
+} from '../utils/formatDictionaryStatusRows';
 import { loadContentDeclarations } from './loadContentDeclaration';
 import { loadRemoteDictionaries } from './loadRemoteDictionaries';
-import { DictionariesLogger } from './log';
+import { DictionariesLogger, getDictionaryStatusId } from './log';
 
 export type DictionariesStatus = {
   dictionaryKey: string;
+  /** Set for local declarations: several files can declare the same key. */
+  localId?: string;
   type: 'local' | 'remote';
   status:
     | 'pending' // Key found but not fetched yet
@@ -35,9 +37,9 @@ const setLoadDictionariesStatus = (statuses: DictionariesStatus[]) => {
   const updated: DictionariesStatus[] = [...loadDictionariesStatus];
 
   for (const incoming of statuses) {
+    const incomingId = getDictionaryStatusId(incoming);
     const index = updated.findIndex(
-      (s) =>
-        s.dictionaryKey === incoming.dictionaryKey && s.type === incoming.type
+      (status) => getDictionaryStatusId(status) === incomingId
     );
     if (index >= 0) {
       updated[index] = incoming;
@@ -52,103 +54,94 @@ const setLoadDictionariesStatus = (statuses: DictionariesStatus[]) => {
   return updated;
 };
 
-type StatusRecord = {
-  local?: DictionariesStatus['status'];
-  remote?: DictionariesStatus['status'];
-};
-
-const iconFor = (status: DictionariesStatus['status']) => {
+const getStatusTone = (
+  status: DictionariesStatus['status']
+): DictionaryStatusTone => {
   switch (status) {
     case 'built':
     case 'imported':
     case 'fetched':
-      return '✔';
+      return 'success';
     case 'error':
-      return '✖';
+      return 'error';
     default:
-      return '⏲';
+      return 'pending';
   }
 };
 
-const colorFor = (status: DictionariesStatus['status']) => {
-  switch (status) {
-    case 'built':
-    case 'imported':
-    case 'fetched':
-      return ANSIColors.GREEN;
-    case 'error':
-      return ANSIColors.RED;
-    default:
-      return ANSIColors.BLUE;
+const toStatusLabel = (
+  name: string,
+  status: DictionariesStatus | undefined
+): DictionaryStatusLabel | undefined =>
+  status && { name, status: status.status, tone: getStatusTone(status.status) };
+
+/**
+ * Builds one row per local declaration. The distant status of a key goes on
+ * its first row, or on a row of its own when the key has no local declaration.
+ */
+const getSummaryRows = (
+  statuses: DictionariesStatus[]
+): DictionaryStatusRow[] => {
+  const remoteStatusByKey = new Map(
+    statuses
+      .filter(({ type }) => type === 'remote')
+      .map((status) => [status.dictionaryKey, status])
+  );
+  const localStatuses = statuses
+    .filter(({ type }) => type === 'local')
+    .sort((statusA, statusB) =>
+      (statusA.localId ?? '').localeCompare(statusB.localId ?? '')
+    );
+
+  const rows: DictionaryStatusRow[] = [];
+  const keysWithRemoteLabel = new Set<string>();
+
+  for (const localStatus of localStatuses) {
+    const { dictionaryKey } = localStatus;
+    const remoteStatus = keysWithRemoteLabel.has(dictionaryKey)
+      ? undefined
+      : remoteStatusByKey.get(dictionaryKey);
+    keysWithRemoteLabel.add(dictionaryKey);
+
+    rows.push({
+      dictionaryKey,
+      localId: localStatus.localId,
+      labels: [
+        toStatusLabel('local', localStatus),
+        toStatusLabel('distant', remoteStatus),
+      ],
+    });
   }
+
+  for (const [dictionaryKey, remoteStatus] of remoteStatusByKey) {
+    if (keysWithRemoteLabel.has(dictionaryKey)) continue;
+
+    rows.push({
+      dictionaryKey,
+      labels: [undefined, toStatusLabel('distant', remoteStatus)],
+    });
+  }
+
+  return rows;
 };
 
-const printSummary = (configuration: IntlayerConfig) => {
+const printSummary = (
+  configuration: IntlayerConfig,
+  hasPluginDictionaries: boolean
+) => {
   if (configuration.log.mode !== 'verbose') return;
 
   const appLogger = getAppLogger(configuration);
+  const hasRemoteDictionaries = loadDictionariesStatus.some(
+    ({ type }) => type === 'remote'
+  );
 
-  // Aggregate by dictionary key
-  const byKey = new Map<string, StatusRecord>();
-  for (const status of loadDictionariesStatus) {
-    const rec = byKey.get(status.dictionaryKey) ?? {};
-    if (status.type === 'local') rec.local = status.status;
-    if (status.type === 'remote') rec.remote = status.status;
-    byKey.set(status.dictionaryKey, rec);
-  }
-
-  const keys = Array.from(byKey.keys()).sort((a, b) => a.localeCompare(b));
-
-  // Compute the max visible length of the local label to align distant labels
-  let maxLocalLabelLen = 0;
-  for (const key of keys) {
-    const rec = byKey.get(key)!;
-    if (rec.local) {
-      const visibleLocal = `[local: ${iconFor(rec.local)} ${rec.local}]`;
-      if (visibleLocal.length > maxLocalLabelLen) {
-        maxLocalLabelLen = visibleLocal.length;
-      }
-    }
-  }
-
-  for (const key of keys) {
-    const rec = byKey.get(key)!;
-    const labels: string[] = [];
-
-    if (rec.local) {
-      const inner = colorize(
-        `${iconFor(rec.local)} ${rec.local}`,
-        colorFor(rec.local)
-      );
-      const coloredLocal = `${ANSIColors.GREY}[${colorize(
-        'local: ',
-        ANSIColors.GREY
-      )}${inner}${ANSIColors.GREY}]${ANSIColors.RESET}`;
-
-      // Pad to align distant label across rows
-      const visibleLocal = `[local: ${iconFor(rec.local)} ${rec.local}]`;
-      const pad = Math.max(0, maxLocalLabelLen - visibleLocal.length);
-      labels.push(coloredLocal + ' '.repeat(pad));
-    } else {
-      // If no local label, insert spaces to keep distant aligned
-      labels.push(' '.repeat(maxLocalLabelLen));
-    }
-
-    if (rec.remote) {
-      const inner = colorize(
-        `${iconFor(rec.remote)} ${rec.remote}`,
-        colorFor(rec.remote)
-      );
-      labels.push(
-        `${ANSIColors.GREY}[${colorize('distant: ', ANSIColors.GREY)}${
-          inner
-        }${ANSIColors.GREY}]${ANSIColors.RESET}`
-      );
-    }
-
-    appLogger(
-      ` - ${colon(colorizeKey(key), { colSize: keys })} ${labels.join(' ')}`
-    );
+  for (const line of formatDictionaryStatusRows(
+    getSummaryRows(loadDictionariesStatus),
+    // Name the source only when local content is not the only one
+    { showLocation: hasRemoteDictionaries || hasPluginDictionaries }
+  )) {
+    appLogger(line);
   }
 };
 
@@ -256,6 +249,7 @@ export const loadDictionaries = async (
     (dictionary) =>
       ({
         dictionaryKey: dictionary.key,
+        localId: dictionary.localId,
         type: 'local',
         status: 'built',
       }) as const
@@ -270,7 +264,7 @@ export const loadDictionaries = async (
   // Stop spinner and show final progress line(s)
   logger.finish();
 
-  printSummary(configuration);
+  printSummary(configuration, pluginDictionaries.length > 0);
 
   return {
     localDictionaries,

@@ -1,12 +1,11 @@
 import * as ANSIColors from '@intlayer/config/colors';
-import {
-  colorize,
-  colorizeNumber,
-  spinnerFrames,
-} from '@intlayer/config/logger';
+import { colorize, colorizeNumber } from '@intlayer/config/logger';
+import { LiveLogRenderer } from '@intlayer/engine/utils';
 
 export type PushStatus = {
   dictionaryKey: string;
+  /** Tells apart declarations that share a key. */
+  localId?: string;
   status:
     | 'pending'
     | 'pushing'
@@ -17,62 +16,42 @@ export type PushStatus = {
   errorMessage?: string;
 };
 
-export class PushLogger {
-  private statuses: PushStatus[] = [];
-  private spinnerTimer: NodeJS.Timeout | null = null;
-  private spinnerIndex = 0;
-  private renderedLines = 0;
-  private readonly spinnerFrames = spinnerFrames;
-  private isFinished = false;
-  private lastRenderedState: string = '';
+/** Identifies one pushed declaration across status updates. */
+const getPushStatusId = ({ dictionaryKey, localId }: PushStatus): string =>
+  `${dictionaryKey}|${localId ?? ''}`;
 
-  update(newStatuses: PushStatus[]) {
-    if (this.isFinished) return;
+/** Live progress line of `intlayer push`, one count per declaration. */
+export class PushLogger {
+  private readonly statuses = new Map<string, PushStatus>();
+  private readonly renderer = new LiveLogRenderer((spinnerFrame) =>
+    this.getLines(spinnerFrame)
+  );
+
+  update = (newStatuses: PushStatus[]): void => {
+    if (this.renderer.finished) return;
+
     for (const status of newStatuses) {
-      const index = this.statuses.findIndex(
-        (s) => s.dictionaryKey === status.dictionaryKey
-      );
-      if (index >= 0) {
-        this.statuses[index] = status;
-      } else {
-        this.statuses.push(status);
-      }
+      this.statuses.set(getPushStatusId(status), status);
     }
 
-    this.startSpinner();
-    this.render();
-  }
+    this.renderer.startSpinner();
+    this.renderer.render();
+  };
 
-  finish() {
-    this.isFinished = true;
-    this.stopSpinner();
-    this.render();
-  }
+  finish = (): void => this.renderer.finish();
 
-  private startSpinner() {
-    if (this.spinnerTimer || this.isFinished) return;
-    this.spinnerTimer = setInterval(() => {
-      this.spinnerIndex = (this.spinnerIndex + 1) % this.spinnerFrames.length;
-      this.render();
-    }, 100);
-  }
+  private getLines = (spinnerFrame: string): string[] => {
+    const statuses = [...this.statuses.values()];
+    const countStatus = (status: PushStatus['status']): number =>
+      statuses.filter((pushStatus) => pushStatus.status === status).length;
 
-  private stopSpinner() {
-    if (!this.spinnerTimer) return;
-    clearInterval(this.spinnerTimer);
-    this.spinnerTimer = null;
-  }
+    const pushed = countStatus('pushed');
+    const modified = countStatus('modified');
+    const upToDate = countStatus('up-to-date');
+    const errors = countStatus('error');
+    const done = pushed + modified + upToDate + errors;
+    const total = statuses.length;
 
-  private render() {
-    const { total, done, pushed, modified, upToDate, errors } =
-      this.computeProgress();
-
-    const frame = this.spinnerFrames[this.spinnerIndex];
-    const lines: string[] = [];
-
-    const isDone = done === total;
-
-    const progressLabel = `dictionaries: ${colorizeNumber(done)}/${colorizeNumber(total)}`;
     const details: string[] = [];
     if (pushed > 0) details.push(`new: ${colorizeNumber(pushed)}`);
     if (modified > 0) details.push(`modified: ${colorizeNumber(modified)}`);
@@ -85,61 +64,19 @@ export class PushLogger {
         colorize(`errors: ${colorizeNumber(errors)}`, ANSIColors.RED)
       );
 
+    const progressLabel = `dictionaries: ${colorizeNumber(done)}/${colorizeNumber(total)}`;
     const suffix = details.length > 0 ? ` (${details.join(', ')})` : '';
 
-    if (isDone) {
-      lines.push(
-        `${colorize('✔', ANSIColors.GREEN)} pushed ${progressLabel}${suffix}`
-      );
-    } else {
-      lines.push(
-        `${colorize(frame, ANSIColors.BLUE)} pushing ${progressLabel}${suffix}`
-      );
+    if (done === total) {
+      const icon =
+        errors > 0
+          ? colorize('✖', ANSIColors.RED)
+          : colorize('✔', ANSIColors.GREEN);
+      return [`${icon} pushed ${progressLabel}${suffix}`];
     }
 
-    const currentState = lines.join('\n');
-    if (currentState === this.lastRenderedState) {
-      return;
-    }
-    this.lastRenderedState = currentState;
-
-    if (this.renderedLines > 0) {
-      process.stdout.write(`\x1b[${this.renderedLines}F`);
-    }
-
-    const totalLinesToClear = Math.max(this.renderedLines, lines.length);
-    for (let i = 0; i < totalLinesToClear; i++) {
-      process.stdout.write('\x1b[2K');
-      const line = lines[i];
-      if (line !== undefined) {
-        process.stdout.write(line);
-      }
-      process.stdout.write('\n');
-    }
-
-    this.renderedLines = lines.length;
-  }
-
-  private computeProgress() {
-    const keys = new Set(this.statuses.map((s) => s.dictionaryKey));
-
-    const pushed = this.statuses.filter((s) => s.status === 'pushed').length;
-    const modified = this.statuses.filter(
-      (s) => s.status === 'modified'
-    ).length;
-    const upToDate = this.statuses.filter(
-      (s) => s.status === 'up-to-date'
-    ).length;
-    const errors = this.statuses.filter((s) => s.status === 'error').length;
-    const done = pushed + modified + upToDate + errors;
-
-    return {
-      total: keys.size,
-      done,
-      pushed,
-      modified,
-      upToDate,
-      errors,
-    } as const;
-  }
+    return [
+      `${colorize(spinnerFrame, ANSIColors.BLUE)} pushing ${progressLabel}${suffix}`,
+    ];
+  };
 }

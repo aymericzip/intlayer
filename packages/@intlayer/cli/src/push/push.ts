@@ -17,7 +17,11 @@ import {
   listGitFiles,
   logConfigDetails,
 } from '@intlayer/engine/cli';
-import { formatPath } from '@intlayer/engine/utils';
+import {
+  type DictionaryStatusTone,
+  formatDictionaryStatusRows,
+  formatPath,
+} from '@intlayer/engine/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { loadPrompts } from '../loadPrompts';
 import { PushLogger, type PushStatus } from '../pushLog';
@@ -36,32 +40,18 @@ type PushOptions = {
 
 type DictionariesStatus = {
   dictionary: Dictionary;
-  status:
-    | 'pending'
-    | 'pushing'
-    | 'modified'
-    | 'pushed'
-    | 'up-to-date'
-    | 'unknown'
-    | 'error';
+  status: PushStatus['status'];
   error?: Error;
   errorMessage?: string;
 };
 
-// Print per-dictionary summary similar to loadDictionaries
-const statusIconsAndColors = {
-  pushed: { icon: '✔', color: ANSIColors.GREEN },
-  modified: { icon: '✔', color: ANSIColors.GREEN },
-  'up-to-date': { icon: '=', color: ANSIColors.GREY },
-  error: { icon: '✖', color: ANSIColors.RED },
-  default: { icon: '⏲', color: ANSIColors.BLUE },
-};
-
-const getIconAndColor = (status: DictionariesStatus['status']) => {
-  return (
-    statusIconsAndColors[status as keyof typeof statusIconsAndColors] ??
-    statusIconsAndColors.default
-  );
+const statusTones: Record<PushStatus['status'], DictionaryStatusTone> = {
+  pending: 'pending',
+  pushing: 'pending',
+  pushed: 'success',
+  modified: 'success',
+  'up-to-date': 'neutral',
+  error: 'error',
 };
 
 /**
@@ -188,34 +178,63 @@ export const push = async (options?: PushOptions): Promise<void> => {
       })
     );
 
-    // Initialize aggregated logger similar to loadDictionaries
     const logger = new PushLogger();
-    logger.update(
-      dictionariesStatuses.map<PushStatus>((s) => ({
-        dictionaryKey: s.dictionary.key,
-        status: 'pending',
-      }))
-    );
+    const setStatus = (
+      statusObj: DictionariesStatus,
+      status: PushStatus['status']
+    ): void => {
+      statusObj.status = status;
+      logger.update([
+        {
+          dictionaryKey: statusObj.dictionary.key,
+          localId: statusObj.dictionary.localId,
+          status,
+        },
+      ]);
+    };
+    const setError = (statusObj: DictionariesStatus, error: unknown): void => {
+      statusObj.error = error instanceof Error ? error : undefined;
+      statusObj.errorMessage = formatPushError(statusObj.dictionary, error);
+      setStatus(statusObj, 'error');
+    };
+
+    for (const statusObj of dictionariesStatuses) {
+      setStatus(statusObj, 'pending');
+    }
 
     const successfullyPushedDictionaries: Dictionary[] = [];
 
     const processDictionary = async (
       statusObj: DictionariesStatus
     ): Promise<void> => {
-      statusObj.status = 'pushing';
-      logger.update([
-        { dictionaryKey: statusObj.dictionary.key, status: 'pushing' },
-      ]);
+      setStatus(statusObj, 'pushing');
 
       try {
         const pushResult = await intlayerAPI.dictionary.pushDictionaries([
           statusObj.dictionary,
         ]);
 
-        const updatedDictionaries = pushResult.data?.updatedDictionaries ?? [];
-        const newDictionaries = pushResult.data?.newDictionaries ?? [];
-        const upToDateDictionaries =
-          pushResult.data?.upToDateDictionaries ?? [];
+        const {
+          newDictionaries = [],
+          updatedDictionaries = [],
+          upToDateDictionaries = [],
+          error: rejectedDictionaries = [],
+        } = pushResult.data ?? {};
+
+        const matchesDeclaration = (dictionary: {
+          key: string;
+          localId?: string;
+        }) =>
+          dictionary.key === statusObj.dictionary.key &&
+          dictionary.localId === statusObj.dictionary.localId;
+
+        // The backend reports rejected dictionaries in the response body
+        // instead of failing the request.
+        const rejected = rejectedDictionaries.find(matchesDeclaration);
+        if (rejected) {
+          setError(statusObj, new Error(rejected.message));
+          return;
+        }
 
         const allDictionaries = [
           ...updatedDictionaries,
@@ -238,45 +257,22 @@ export const push = async (options?: PushOptions): Promise<void> => {
           );
         }
 
-        if (
-          updatedDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'modified';
+        if (updatedDictionaries.some(matchesDeclaration)) {
           successfullyPushedDictionaries.push(statusObj.dictionary);
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'modified' },
-          ]);
-        } else if (
-          newDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'pushed';
+          setStatus(statusObj, 'modified');
+        } else if (newDictionaries.some(matchesDeclaration)) {
           successfullyPushedDictionaries.push(statusObj.dictionary);
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'pushed' },
-          ]);
-        } else if (
-          upToDateDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'up-to-date';
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'up-to-date' },
-          ]);
+          setStatus(statusObj, 'pushed');
+        } else if (upToDateDictionaries.some(matchesDeclaration)) {
+          setStatus(statusObj, 'up-to-date');
         } else {
-          statusObj.status = 'unknown';
+          setError(
+            statusObj,
+            new Error('The server response does not include this dictionary')
+          );
         }
       } catch (error) {
-        statusObj.status = 'error';
-        statusObj.error = error as Error;
-        statusObj.errorMessage = formatPushError(statusObj.dictionary, error);
-        logger.update([
-          { dictionaryKey: statusObj.dictionary.key, status: 'error' },
-        ]);
+        setError(statusObj, error);
       }
     };
 
@@ -286,11 +282,14 @@ export const push = async (options?: PushOptions): Promise<void> => {
     // Stop the logger and render final state
     logger.finish();
 
-    for (const dictionaryStatus of dictionariesStatuses) {
-      const { icon, color } = getIconAndColor(dictionaryStatus.status);
-      appLogger(
-        ` - ${colorizeKey(dictionaryStatus.dictionary.key)} ${ANSIColors.GREY}[${color}${icon} ${dictionaryStatus.status}${ANSIColors.GREY}]${ANSIColors.RESET}`
-      );
+    for (const line of formatDictionaryStatusRows(
+      dictionariesStatuses.map(({ dictionary, status }) => ({
+        dictionaryKey: dictionary.key,
+        localId: dictionary.localId,
+        labels: [{ status, tone: statusTones[status] }],
+      }))
+    )) {
+      appLogger(line);
     }
 
     // Output any error messages

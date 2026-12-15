@@ -239,6 +239,7 @@ export const loadContentDeclarations = async (
 
     const listFoundDictionaries = contentDeclarations.map((declaration) => ({
       dictionaryKey: declaration.key,
+      localId: declaration.localId,
       type: 'local' as const,
       status: 'found' as const,
     }));
@@ -255,6 +256,7 @@ export const loadContentDeclarations = async (
         onStatusUpdate?.([
           {
             dictionaryKey: contentDeclaration.key,
+            localId: contentDeclaration.localId,
             type: 'local',
             status: 'building',
           },
@@ -272,6 +274,7 @@ export const loadContentDeclarations = async (
         onStatusUpdate?.([
           {
             dictionaryKey: processedContentDeclaration.key,
+            localId: processedContentDeclaration.localId,
             type: 'local',
             status: 'built',
           },

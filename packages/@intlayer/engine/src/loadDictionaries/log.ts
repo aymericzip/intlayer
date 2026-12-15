@@ -1,24 +1,24 @@
 import { log } from '@intlayer/config/built';
 import * as ANSIColors from '@intlayer/config/colors';
-import {
-  colorize,
-  getPrefix,
-  spinnerFrames,
-  v,
-  x,
-} from '@intlayer/config/logger';
+import { colorize, getPrefix, v, x } from '@intlayer/config/logger';
 import { extractErrorMessage } from '@intlayer/config/utils';
+import { LiveLogRenderer } from '../utils/liveLogRenderer';
 import type { DictionariesStatus } from './loadDictionaries';
 
+/** Identifies one dictionary entry across status updates. */
+export const getDictionaryStatusId = ({
+  type,
+  dictionaryKey,
+  localId,
+}: Pick<DictionariesStatus, 'type' | 'dictionaryKey' | 'localId'>): string =>
+  `${type}|${dictionaryKey}|${localId ?? ''}`;
+
 export class DictionariesLogger {
-  private statuses: DictionariesStatus[] = [];
-  private spinnerTimer: NodeJS.Timeout | null = null;
-  private spinnerIndex = 0;
-  private renderedLines = 0;
-  private readonly spinnerFrames = spinnerFrames;
-  private isFinished = false;
+  private statuses = new Map<string, DictionariesStatus>();
+  private readonly renderer = new LiveLogRenderer((spinnerFrame) =>
+    this.getLines(spinnerFrame)
+  );
   private readonly prefix: string;
-  private lastRenderedState: string = '';
   private remoteCheckInProgress = false;
   private expectRemote = false;
   private remoteError: string | undefined;
@@ -36,7 +36,7 @@ export class DictionariesLogger {
   }
 
   startRemoteCheck() {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     this.remoteCheckInProgress = true;
     this.startSpinner();
     this.render();
@@ -47,17 +47,9 @@ export class DictionariesLogger {
   }
 
   update(newStatuses: DictionariesStatus[]) {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     for (const status of newStatuses) {
-      const index = this.statuses.findIndex(
-        (s) =>
-          s.dictionaryKey === status.dictionaryKey && s.type === status.type
-      );
-      if (index >= 0) {
-        this.statuses[index] = status;
-      } else {
-        this.statuses.push(status);
-      }
+      this.statuses.set(getDictionaryStatusId(status), status);
     }
 
     // If we expect remote fetch later, avoid rendering a local-only line first
@@ -72,24 +64,16 @@ export class DictionariesLogger {
   }
 
   finish() {
-    this.isFinished = true;
-    this.stopSpinner();
     // Render final state and keep it visible
-    this.render();
+    this.renderer.finish();
   }
 
   private startSpinner() {
-    if (this.spinnerTimer || this.isFinished) return;
-    this.spinnerTimer = setInterval(() => {
-      this.spinnerIndex = (this.spinnerIndex + 1) % this.spinnerFrames.length;
-      this.render();
-    }, 100);
+    this.renderer.startSpinner();
   }
 
-  private stopSpinner() {
-    if (!this.spinnerTimer) return;
-    clearInterval(this.spinnerTimer);
-    this.spinnerTimer = null;
+  private render() {
+    this.renderer.render();
   }
 
   public setRemoteError = (error?: Error) => {
@@ -108,14 +92,14 @@ export class DictionariesLogger {
    * @param names - Names of the plugins exposing a `loadDictionaries` hook
    */
   setPluginNames(names: string[]) {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     // Guard against plugins declared without a name at runtime
     this.pluginNames = names.filter((name) => Boolean(name));
     this.render();
   }
 
   setPluginTotal(total: number) {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     this.pluginTotal = total;
     if (total > 0) {
       this.startSpinner();
@@ -124,7 +108,7 @@ export class DictionariesLogger {
   }
 
   setPluginDone(done: number) {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     this.pluginDone = done;
     this.render();
   }
@@ -136,7 +120,7 @@ export class DictionariesLogger {
    * @param pluginName - Name of the plugin that threw, prefixed to the message
    */
   setPluginError(error?: Error, pluginName?: string) {
-    if (this.isFinished) return;
+    if (this.renderer.finished) return;
     const errorMessage = extractErrorMessage(error);
     this.pluginError = pluginName
       ? `${pluginName}: ${errorMessage}`
@@ -144,7 +128,7 @@ export class DictionariesLogger {
     this.render();
   }
 
-  private render() {
+  private getLines(spinnerFrame: string): string[] {
     const {
       localTotal,
       localDone,
@@ -154,8 +138,7 @@ export class DictionariesLogger {
       pluginDone,
     } = this.computeProgress();
 
-    const frame = this.spinnerFrames[this.spinnerIndex] ?? '';
-    const clock = colorize(frame, ANSIColors.BLUE);
+    const clock = colorize(spinnerFrame, ANSIColors.BLUE);
     const lines: string[] = [];
 
     const isLocalDone = localDone === localTotal;
@@ -226,69 +209,26 @@ export class DictionariesLogger {
       }
     }
 
-    // Check if the state has changed to avoid duplicate rendering
-    const currentState = lines.join('\n');
-    if (currentState === this.lastRenderedState) {
-      return;
-    }
-    this.lastRenderedState = currentState;
-
-    if (this.renderedLines > 0) {
-      process.stdout.write(`\x1b[${this.renderedLines}F`);
-    }
-
-    const totalLinesToClear = Math.max(this.renderedLines, lines.length);
-    for (let i = 0; i < totalLinesToClear; i++) {
-      process.stdout.write('\x1b[2K');
-      const line = lines[i];
-      if (line !== undefined) {
-        process.stdout.write(line);
-      }
-      process.stdout.write('\n');
-    }
-
-    this.renderedLines = lines.length;
+    return lines;
   }
 
   private computeProgress() {
-    const localKeys = new Set(
-      this.statuses
-        .filter((s) => s.type === 'local')
-        .map((s) => s.dictionaryKey)
-    );
-
-    const localDoneKeys = new Set(
-      this.statuses
-        .filter(
-          (s) =>
-            s.type === 'local' && (s.status === 'built' || s.status === 'error')
-        )
-        .map((s) => s.dictionaryKey)
-    );
-
-    const remoteKeys = new Set(
-      this.statuses
-        .filter((s) => s.type === 'remote')
-        .map((s) => s.dictionaryKey)
-    );
-
-    const remoteDoneKeys = new Set(
-      this.statuses
-        .filter(
-          (s) =>
-            s.type === 'remote' &&
-            (s.status === 'fetched' ||
-              s.status === 'imported' ||
-              s.status === 'error')
-        )
-        .map((s) => s.dictionaryKey)
-    );
+    const statuses = [...this.statuses.values()];
+    const countStatuses = (
+      type: DictionariesStatus['type'],
+      doneStatuses?: DictionariesStatus['status'][]
+    ): number =>
+      statuses.filter(
+        (status) =>
+          status.type === type &&
+          (!doneStatuses || doneStatuses.includes(status.status))
+      ).length;
 
     return {
-      localTotal: localKeys.size,
-      localDone: localDoneKeys.size,
-      remoteTotal: remoteKeys.size,
-      remoteDone: remoteDoneKeys.size,
+      localTotal: countStatuses('local'),
+      localDone: countStatuses('local', ['built', 'error']),
+      remoteTotal: countStatuses('remote'),
+      remoteDone: countStatuses('remote', ['fetched', 'imported', 'error']),
       pluginTotal: this.pluginTotal,
       pluginDone: this.pluginDone,
     } as const;
