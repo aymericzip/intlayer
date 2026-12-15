@@ -20,6 +20,24 @@ import { transformJSFile } from './transformJSFile';
 import { transformJSONFile } from './transformJSONFile';
 
 /**
+ * Fields the CMS database adds to a dictionary. They describe the stored
+ * record, not the content, and never belong in a local file (`hybrid`
+ * included). `id` is kept: it links a local declaration to its CMS record.
+ */
+const DATABASE_FIELDS = [
+  '_id',
+  '__v',
+  'creatorId',
+  'environmentId',
+  'createdAt',
+  'updatedAt',
+  'version',
+  'versions',
+  'versionList',
+  'sourceSync',
+] as const;
+
+/**
  * Fields that are internal to the build and must never be persisted in a
  * content declaration file.
  */
@@ -29,6 +47,8 @@ const INTERNAL_FIELDS = new Set<string>([
   'localId',
   'localIds',
   'projectIds',
+  'nestedDictionaries',
+  ...DATABASE_FIELDS,
 ]);
 
 /** Fields that are auto-generated or runtime-only, not persisted in YAML. */

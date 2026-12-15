@@ -7,7 +7,6 @@ import type {
 import {
   getAuthenticatedAPI,
   IntlayerEventListener,
-  pull,
   readCliSessionToken,
 } from '@intlayer/cli';
 import {
@@ -24,7 +23,6 @@ import { findAllProjectRoots } from '../utils/findProjectRoot';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 import { prefix } from '../utils/logFunctions';
 import {
-  resolveDictionaryLocation,
   resolveTargetEnvironment,
   shouldPullDictionary,
 } from './cmsSyncPolicy';
@@ -71,39 +69,18 @@ const selectSessionEnvironment = async (
   await intlayerAPI.environment.selectEnvironment(environment.id);
 };
 
-/** Keys of the remote dictionaries to write locally, by location. */
-type PulledDictionaryKeys = {
-  remote: string[];
-  /** Synced through git: pulled then committed by the extension */
-  hybrid: string[];
-};
-
-/**
- * Keys of the remote dictionaries to write locally. `remoteLocations` holds
- * the location the remote copy declares, when known.
- */
+/** Keys of the CMS dictionaries to write to their local `hybrid` file. */
 const filterPulledDictionaryKeys = (
-  remoteLocations: Map<string, DictionaryAPI['location']>,
+  dictionaryKeys: string[],
   configuration: IntlayerConfig,
   isCommittedToRepository: boolean
-): PulledDictionaryKeys => {
+): string[] => {
   const unmergedDictionaries: Record<string, Dictionary[] | undefined> =
     getUnmergedDictionaries(configuration);
-  const pulledDictionaryKeys: PulledDictionaryKeys = { remote: [], hybrid: [] };
 
-  for (const [key, remoteLocation] of remoteLocations) {
-    const location = resolveDictionaryLocation(
-      unmergedDictionaries[key],
-      remoteLocation,
-      configuration.dictionary?.location
-    );
-
-    if (!shouldPullDictionary(location, isCommittedToRepository)) continue;
-
-    pulledDictionaryKeys[location === 'hybrid' ? 'hybrid' : 'remote'].push(key);
-  }
-
-  return pulledDictionaryKeys;
+  return dictionaryKeys.filter((key) =>
+    shouldPullDictionary(unmergedDictionaries[key], isCommittedToRepository)
+  );
 };
 
 /**
@@ -205,22 +182,13 @@ const startProjectSync = async (
   let pullQueue: Promise<void> = Promise.resolve();
   const reportHybridSync = createHybridSyncReporter();
 
-  const enqueuePull = (
-    remoteLocations: Map<string, DictionaryAPI['location']>
-  ): Promise<void> => {
+  const enqueuePull = (dictionaryKeys: string[]): Promise<void> => {
     pullQueue = pullQueue.then(async () => {
-      const { remote, hybrid } = filterPulledDictionaryKeys(
-        remoteLocations,
+      const hybrid = filterPulledDictionaryKeys(
+        dictionaryKeys,
         configuration,
         isCommittedToRepository
       );
-
-      if (remote.length) {
-        await pull({
-          configOptions: configurationOptions,
-          dictionaries: remote,
-        });
-      }
 
       if (!hybrid.length) return;
 
@@ -249,8 +217,8 @@ const startProjectSync = async (
     getListenerConfiguration(configuration)
   );
 
-  const onRemoteDictionaryChange = ({ key, location }: DictionaryAPI) =>
-    enqueuePull(new Map([[key, location]]));
+  const onRemoteDictionaryChange = ({ key }: DictionaryAPI) =>
+    enqueuePull([key]);
 
   eventListener.onDictionaryAdded = onRemoteDictionaryChange;
   eventListener.onDictionaryChange = onRemoteDictionaryChange;
@@ -262,9 +230,7 @@ const startProjectSync = async (
     const { data: remoteDictionaryKeys } =
       await intlayerAPI.dictionary.getDictionariesKeys();
 
-    await enqueuePull(
-      new Map((remoteDictionaryKeys ?? []).map((key) => [key, undefined]))
-    );
+    await enqueuePull(remoteDictionaryKeys ?? []);
   } catch (error) {
     eventListener.cleanup();
     throw error;

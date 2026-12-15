@@ -42,6 +42,14 @@ export const writeContentDeclaration = async (
   configuration: IntlayerConfig,
   options?: WriteContentDeclarationOptions
 ): Promise<{ status: DictionaryStatus; path: string }> => {
+  // A remote dictionary lives in the CMS only: writing it would create a
+  // local declaration the build then merges with the CMS copy
+  if (dictionary.location === 'remote') {
+    throw new Error(
+      `Dictionary "${dictionary.key}" is remote: it cannot be written to a local content file`
+    );
+  }
+
   const { system, compiler } = configuration;
   const { baseDir } = system;
 

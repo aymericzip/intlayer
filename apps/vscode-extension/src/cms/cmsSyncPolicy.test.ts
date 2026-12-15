@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   getSyncCommitMessage,
-  resolveDictionaryLocation,
   resolveTargetEnvironment,
   SYNC_COMMIT_SUBJECT,
   shouldPullDictionary,
@@ -36,40 +35,26 @@ describe('resolveTargetEnvironment', () => {
   });
 });
 
-describe('resolveDictionaryLocation', () => {
-  const localDictionary = { key: 'home', location: 'local' } as Dictionary;
-
-  it('prefers the local declaration location', () => {
-    expect(
-      resolveDictionaryLocation([localDictionary], 'hybrid', 'remote')
-    ).toBe('local');
-  });
-
-  it('falls back to the remote, then the configured location', () => {
-    expect(resolveDictionaryLocation(undefined, 'hybrid', 'local')).toBe(
-      'hybrid'
-    );
-    expect(resolveDictionaryLocation(undefined, undefined, 'local')).toBe(
-      'local'
-    );
-    expect(resolveDictionaryLocation([], undefined, undefined)).toBe('remote');
-  });
-});
-
 describe('shouldPullDictionary', () => {
-  it('always pulls remote dictionaries', () => {
-    expect(shouldPullDictionary('remote', false)).toBe(true);
-    expect(shouldPullDictionary('remote', true)).toBe(true);
+  const declaration = (location: Dictionary['location']) =>
+    [{ key: 'home', content: {}, location }] as Dictionary[];
+
+  it('pulls hybrid dictionaries declared locally', () => {
+    expect(shouldPullDictionary(declaration('hybrid'), false)).toBe(true);
   });
 
   it('skips hybrid dictionaries the CMS commits to the repository', () => {
-    expect(shouldPullDictionary('hybrid', false)).toBe(true);
-    expect(shouldPullDictionary('hybrid', true)).toBe(false);
+    expect(shouldPullDictionary(declaration('hybrid'), true)).toBe(false);
+  });
+
+  it('never writes remote-only dictionaries to disk', () => {
+    expect(shouldPullDictionary(undefined, false)).toBe(false);
+    expect(shouldPullDictionary(declaration('remote'), false)).toBe(false);
   });
 
   it('never pulls local or plugin dictionaries', () => {
-    expect(shouldPullDictionary('local', false)).toBe(false);
-    expect(shouldPullDictionary('plugin', false)).toBe(false);
+    expect(shouldPullDictionary(declaration('local'), false)).toBe(false);
+    expect(shouldPullDictionary(declaration('plugin'), false)).toBe(false);
   });
 });
 
