@@ -22,3 +22,5 @@ export * from './splitTextByLine';
 export * from './startContentWatcher';
 export * from './verifyIdenticObjectFormat';
 export * from './withFileLock';
+export * from './formatDictionaryStatusRows';
+export * from './liveLogRenderer';
