@@ -1339,3 +1339,99 @@ export const deleteDictionary = async (
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
 };
+
+/**
+ * Deletes several dictionaries of the project in one request, so the client
+ * gets a single response. Ids already deleted are skipped, not an error.
+ */
+export const deleteDictionaries = async (
+  request: ContractRequest<DictionaryRoutes['deleteDictionaries']>,
+  reply: FastifyReply
+): Promise<void> => {
+  const { project, roles } = request.session || {};
+  const { dictionaryIds } = request.body;
+
+  if (!project) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'PROJECT_NOT_DEFINED'
+    );
+  }
+
+  if (!hasPermission(roles || [], 'dictionary:admin')(request.session ?? {})) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  try {
+    const deletedDictionaries = await dictionaryService.deleteDictionariesByIds(
+      [...new Set(dictionaryIds)],
+      project.id
+    );
+    const deletedDictionariesAPI = deletedDictionaries.map((dictionary) =>
+      mapDictionaryToAPI(dictionary)
+    );
+
+    logger.info(
+      `Dictionaries deleted: ${deletedDictionariesAPI.map(({ id }) => id).join(', ')}`
+    );
+
+    const responseData = formatResponse<{ deletedIds: string[] }>({
+      message: t({
+        en: 'Dictionaries deleted successfully',
+        'en-GB': 'Dictionaries deleted successfully',
+        fr: 'Dictionnaires supprimés avec succès',
+        es: 'Diccionarios eliminados con éxito',
+        ru: 'Словари успешно удалены',
+        ja: '辞書が正常に削除されました',
+        ko: '사전이 성공적으로 삭제되었습니다',
+        zh: '字典已成功删除',
+        de: 'Wörterbücher erfolgreich gelöscht',
+        ar: 'تم حذف القواميس بنجاح',
+        it: 'Dizionari eliminati con successo',
+        pt: 'Dicionários excluídos com sucesso',
+        hi: 'शब्दकोश सफलतापूर्वक हटा दिए गए',
+        tr: 'Sözlükler başarıyla silindi',
+        pl: 'Słowniki zostały pomyślnie usunięte',
+        id: 'Kamus berhasil dihapus',
+        vi: 'Các từ điển đã được xóa thành công',
+        uk: 'Словники успішно видалено',
+        'he-IL': 'המילונים נמחקו בהצלחה',
+      }),
+      description: t({
+        en: 'The selected dictionaries have been deleted',
+        'en-GB': 'The selected dictionaries have been deleted',
+        fr: 'Les dictionnaires sélectionnés ont été supprimés',
+        es: 'Los diccionarios seleccionados han sido eliminados',
+        ru: 'Выбранные словари были удалены',
+        ja: '選択した辞書は削除されました',
+        ko: '선택한 사전이 삭제되었습니다',
+        zh: '所选字典已被删除',
+        de: 'Die ausgewählten Wörterbücher wurden gelöscht',
+        ar: 'تم حذف القواميس المحددة',
+        it: 'I dizionari selezionati sono stati eliminati',
+        pt: 'Os dicionários selecionados foram excluídos',
+        hi: 'चयनित शब्दकोश हटा दिए गए हैं',
+        tr: 'Seçilen sözlükler silindi',
+        pl: 'Wybrane słowniki zostały usunięte',
+        id: 'Kamus yang dipilih telah dihapus',
+        vi: 'Các từ điển đã chọn đã bị xóa',
+        uk: 'Вибрані словники видалено',
+        'he-IL': 'המילונים שנבחרו נמחקו',
+      }),
+      data: { deletedIds: deletedDictionariesAPI.map(({ id }) => id) },
+    });
+
+    if (deletedDictionariesAPI.length > 0) {
+      eventListener.sendDictionaryUpdate(
+        deletedDictionariesAPI.map((dictionary) => ({
+          dictionary,
+          status: 'DELETED',
+        }))
+      );
+    }
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};

@@ -3,6 +3,8 @@ import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
 import type {
   AddDictionaryBody,
   AddDictionaryResult,
+  DeleteDictionariesBody,
+  DeleteDictionariesResult,
   DeleteDictionaryParam,
   DeleteDictionaryResult,
   DictionaryRoutes,
@@ -45,6 +47,7 @@ const dictionaryEndpoints = {
   pushDictionaries: { method: 'PATCH', path: '/' },
   updateDictionary: { method: 'PUT', path: '/:dictionaryId' },
   deleteDictionary: { method: 'DELETE', path: '/:dictionaryId' },
+  deleteDictionaries: { method: 'POST', path: '/delete' },
 } as const satisfies RouteEndpoints<DictionaryRoutes>;
 
 export const getDictionaryAPI = (
@@ -252,6 +255,29 @@ export const getDictionaryAPI = (
       }
     );
 
+  /**
+   * Deletes several dictionaries in one request. Ids already deleted are
+   * skipped; the result lists the ids actually deleted.
+   * @param body - IDs of the dictionaries to delete.
+   */
+  const deleteDictionaries = async (
+    body: DeleteDictionariesBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteDictionariesResult>(
+      buildRouteURL(
+        backendURL,
+        dictionaryGroup,
+        dictionaryEndpoints.deleteDictionaries
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: dictionaryEndpoints.deleteDictionaries.method,
+        body,
+      }
+    );
+
   return {
     getDictionaries,
     getDictionariesKeys,
@@ -262,6 +288,7 @@ export const getDictionaryAPI = (
     addDictionary,
     updateDictionary,
     deleteDictionary,
+    deleteDictionaries,
   };
 };
 
