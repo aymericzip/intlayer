@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "CLI Intlayer: mọi lệnh cho ứng dụng đa ngôn ngữ"
 description: Tìm hiểu cách sử dụng Intlayer CLI để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "Đã xóa `intlayer-cli`, cài đặt CLI bằng `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "Thêm lệnh upgrade"
@@ -89,26 +92,26 @@ author: aymericzip
 Cài đặt các gói cần thiết bằng npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > Nếu gói `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt. Bạn có thể bỏ qua bước này.
 
-## Gói intlayer-cli
+## Gói @intlayer/cli
 
-Gói `intlayer-cli` được thiết kế để chuyển đổi các [khai báo Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md) của bạn vào các từ điển.
+Gói `@intlayer/cli` được thiết kế để chuyển đổi các [khai báo Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md) của bạn vào các từ điển.
 
 - [khai báo Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 

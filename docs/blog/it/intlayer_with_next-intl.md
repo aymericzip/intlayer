@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-10
+updatedAt: 2026-12-16
 priority: 8
 title: "Automatizzare le traduzioni JSON di next-intl con Intlayer"
 description: Automatizza le tue traduzioni JSON con Intlayer e next-intl per una migliore internazionalizzazione nelle applicazioni Next.js.
@@ -81,7 +81,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+> il flag `--interactive` è opzionale. Usa `npx intlayer init` se sei un agente IA.
 
 > Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
 

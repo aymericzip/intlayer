@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "Wie Intlayer funktioniert: Architektur"
 description: Erfahren Sie, wie Intlayer intern funktioniert. Verstehen Sie die Architektur und die Komponenten, die Intlayer leistungsstark machen.
@@ -363,11 +363,6 @@ Diese Pakete treiben die anderen Intlayer-Pakete an. Sie müssen sie in der Rege
 Das `@intlayer/core` Paket ist das Hauptpaket von Intlayer. Es enthält Funktionen zur Übersetzung und Wörterbuchverwaltung. `@intlayer/core` ist plattformübergreifend und wird von anderen Paketen verwendet, um Wörterbücher zu interpretieren.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-Das `@intlayer/cli` Paket ist ein NPM-Paket, das verwendet wird, um Skripte im Zusammenhang mit den Intlayer-Befehlszeilenschnittstellen zu deklarieren. Es stellt die Einheitlichkeit aller Intlayer-CLI-Befehle sicher. Dieses Paket wird insbesondere von den Paketen [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer-cli/exports.md) und [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/exports.md) verwendet.
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 Das `@intlayer/engine` Paket wird verwendet, um Inhaltsdateien zu überwachen und das geänderte Wörterbuch bei jeder Änderung neu zu generieren.
@@ -415,9 +410,9 @@ Das `@intlayer/design-system`-Paket teilt die UI-Komponenten zwischen dem CMS un
 Tools für Ihr Terminal, Ihren Code-Editor, Ihren Linter und Ihre KI-Agenten.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-Das `intlayer-cli` Paket kann verwendet werden, um Wörterbücher mit dem Befehl `npx intlayer dictionaries build` zu generieren. Wenn `intlayer` bereits installiert ist, wird die CLI automatisch installiert und dieses Paket ist nicht erforderlich.
+Das `@intlayer/cli` Paket kann verwendet werden, um Wörterbücher mit dem Befehl `npx intlayer dictionaries build` zu generieren. Wenn `intlayer` bereits installiert ist, wird die CLI automatisch installiert und dieses Paket ist nicht erforderlich.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

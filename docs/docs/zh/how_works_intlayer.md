@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -357,11 +357,6 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 `@intlayer/core` 包是 Intlayer 的核心包。它包含翻译和字典管理功能。`@intlayer/core` 是跨平台的，并被其他包用来执行字典的解析。
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli` 包是一个 NPM 包，用于声明与 Intlayer 命令行接口相关的脚本。它确保了所有 Intlayer CLI 命令的一致性。此包主要被 [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer-cli/exports.md) 和 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/exports.md) 包所使用。
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine` 包用于监视内容文件，并在每次修改时重新生成被修改的字典。
@@ -409,9 +404,9 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 面向终端、代码编辑器、linter 和 AI 代理的工具。
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
+`@intlayer/cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

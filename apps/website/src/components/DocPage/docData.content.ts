@@ -1411,10 +1411,10 @@ const docDataContent: Dictionary = {
                 },
               },
             },
-            'intlayer-cli': {
-              title: 'intlayer-cli',
+            '@intlayer/cli': {
+              title: '@intlayer/cli',
               default: getDocMetadata(
-                './docs/en/packages/intlayer-cli/exports.md'
+                './docs/en/packages/@intlayer_cli/exports.md'
               ),
               frameworks: ['all', 'js'],
             },

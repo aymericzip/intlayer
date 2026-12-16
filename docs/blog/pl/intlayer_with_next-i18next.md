@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: Intlayer i next-i18next
 description: Integracja Intlayer z next-i18next dla kompleksowego rozwiązania internacjonalizacji Next.js
@@ -84,7 +84,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+> flaga `--interactive` jest opcjonalna. Użyj `npx intlayer init`, jeśli jesteś agentem AI.
 
 > To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
 

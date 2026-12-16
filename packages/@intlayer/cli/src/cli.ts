@@ -239,21 +239,11 @@ const extractConfigOptions = (
 };
 
 /**
- * Set the API for the CLI
- *
- * Example of commands:
- *
- * npm run intlayer build --watch
- * npm run intlayer push --dictionaries id1 id2 id3 --deleteLocaleDir
+ * Builds the `intlayer` command tree without parsing any argument.
+ * Also read at build time to generate the man pages.
  */
-export const setAPI = (): Command => {
-  const isWithCommand = process.argv.includes('--with');
-
-  if (!isWithCommand) {
-    setPrefix('');
-  }
-
-  const program = new Command();
+export const createProgram = (): Command => {
+  const program = new Command('intlayer');
 
   program
     .version(
@@ -281,6 +271,35 @@ export const setAPI = (): Command => {
       // Keeping output minimal to align with common CLI behavior
       console.log(packageJson.version ?? 'unknown');
     });
+
+  program
+    .command('man')
+    .description(
+      'Open the manual page of intlayer, or of a command (intlayer man fill)'
+    )
+    .argument('[command]', 'Command to open the manual page of')
+    .option(
+      '--install [directory]',
+      'Link the manual pages into <directory>/man1 so `man intlayer` works. Defaults to the share/man folder next to the intlayer binary'
+    )
+    .action(
+      async (
+        command: string | undefined,
+        options: { install?: boolean | string }
+      ) => {
+        const { installManPages, openManPage } = await import('./man');
+
+        if (options.install) {
+          installManPages({
+            directory:
+              typeof options.install === 'string' ? options.install : undefined,
+          });
+          return;
+        }
+
+        openManPage({ command });
+      }
+    );
 
   /**
    * AUTH
@@ -1493,6 +1512,26 @@ export const setAPI = (): Command => {
   // `init` can let its subcommands own the options it declares too (see
   // `initCmd`). Set last: commands created before do not inherit it.
   program.enablePositionalOptions();
+
+  return program;
+};
+
+/**
+ * Set the API for the CLI
+ *
+ * Example of commands:
+ *
+ * npm run intlayer build --watch
+ * npm run intlayer push --dictionaries id1 id2 id3 --deleteLocaleDir
+ */
+export const setAPI = (): Command => {
+  const isWithCommand = process.argv.includes('--with');
+
+  if (!isWithCommand) {
+    setPrefix('');
+  }
+
+  const program = createProgram();
 
   // Every command must be registered before parsing: commander dispatches
   // synchronously, so anything added after this line is an unknown command.

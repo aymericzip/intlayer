@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: I get an error related to sub-packages @intlayer/*
 description: "Fix errors from mismatched @intlayer/* sub-package versions: align every Intlayer package to the same version and clear your lockfile cache."
@@ -108,7 +108,7 @@ bun pm ls --depth=3 | grep intlayer
 
 4. Check global installation
 
-We recommend to install `intlayer` or `intlayer-cli` globally to access the CLI commands. If the global version is not the same as the local version, the package manager may consider the wrong version.
+We recommend to install `intlayer` or `@intlayer/cli` globally to access the CLI commands. If the global version is not the same as the local version, the package manager may consider the wrong version.
 
 **Check if a package is installed globally**
 
@@ -133,19 +133,19 @@ bun pm ls -g --depth=3 | grep intlayer
 **Fix potential global dependency conflicts**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer intlayer-cli
+bun pm rm -g intlayer @intlayer/cli
 ```
 
 5. Try cleaning the cache

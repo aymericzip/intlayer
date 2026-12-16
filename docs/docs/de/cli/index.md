@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Intlayer CLI: alle Befehle für mehrsprachige Apps"
 description: Erfahren Sie, wie Sie das Intlayer-CLI zur Verwaltung Ihrer mehrsprachigen Website verwenden. Folgen Sie den Schritten in dieser Online-Dokumentation, um Ihr Projekt in wenigen Minuten einzurichten.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` entfernt, installieren Sie das CLI mit `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "Befehl upgrade hinzufügen"
@@ -89,26 +92,26 @@ author: aymericzip
 Installieren Sie die erforderlichen Pakete mit npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > Wenn das Paket `intlayer` bereits installiert ist, wird das CLI automatisch mitinstalliert. Sie können diesen Schritt überspringen.
 
-## Paket intlayer-cli
+## Paket @intlayer/cli
 
-Das Paket `intlayer-cli` dient dazu, Ihre [Intlayer-Deklarationen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md) in Wörterbücher zu transpilieren.
+Das Paket `@intlayer/cli` dient dazu, Ihre [Intlayer-Deklarationen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md) in Wörterbücher zu transpilieren.
 
 - [Intlayer-Deklarationen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md)
 

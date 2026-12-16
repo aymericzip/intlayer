@@ -44,6 +44,15 @@ describe('redirects middleware', () => {
     ).toBe('/doc/environment/nextjs/next-with-page-router');
   });
 
+  it('redirects the removed intlayer-cli package doc to @intlayer/cli', () => {
+    expect(getRedirectLocation('/doc/packages/intlayer-cli/exports')).toBe(
+      '/doc/packages/@intlayer/cli/exports'
+    );
+    expect(getRedirectLocation('/ja/doc/packages/intlayer-cli')).toBe(
+      '/ja/doc/packages/@intlayer/cli/exports'
+    );
+  });
+
   it('matches paths carrying a query string or trailing slash', () => {
     expect(getRedirectLocation('/blog/i18n-meaning?utm_source=x')).toBe(
       '/blog/what-is-internationalization?utm_source=x'

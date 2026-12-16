@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Integracja Intlayer z CI/CD dla tłumaczeń"
 description: Dowiedz się, jak zintegrować Intlayer z Twoim pipeline CI/CD do automatycznego zarządzania treścią i wdrażania.
@@ -164,7 +164,7 @@ jobs:
 
       # Krok 4: Zainstaluj globalnie Intlayer CLI do zarządzania tłumaczeniami
       - name: 📦 Zainstaluj Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Krok 5: Zbuduj projekt Intlayer, aby wygenerować pliki tłumaczeń
       - name: ⚙️ Zbuduj projekt Intlayer

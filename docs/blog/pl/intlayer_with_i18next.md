@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-12-10
+updatedAt: 2026-12-16
 priority: 8
 title: "Automatyzacja tłumaczeń JSON i18next z Intlayer"
 description: Automatyzuj swoje tłumaczenia JSON za pomocą Intlayer i i18next, aby poprawić internacjonalizację w aplikacjach JavaScript.
@@ -89,7 +89,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+> flaga `--interactive` jest opcjonalna. Użyj `npx intlayer init`, jeśli jesteś agentem AI.
 
 > To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
 

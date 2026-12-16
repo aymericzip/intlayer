@@ -19,7 +19,7 @@ slugs:
   - concept
   - analytics
 history:
-  - version: 9.13.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
   - version: 9.3.3

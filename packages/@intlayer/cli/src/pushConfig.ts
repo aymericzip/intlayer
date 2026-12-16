@@ -60,6 +60,24 @@ export const pushConfig = async (options?: PushOptions) => {
     appLogger(colorize('--------------------------------', GREY_DARK));
   }
 
+  // The flags of `flags`, on the same environment
+  const flagDeclarations = config.flags ?? {};
+
+  if (!options?.dryRun && Object.keys(flagDeclarations).length > 0) {
+    const pushFlagsResult = await intlayerAPI.flag.pushFlagDeclarations({
+      flags: flagDeclarations,
+    });
+
+    if (!pushFlagsResult.data) {
+      appLogger('Error pushing the feature flags', { level: 'error' });
+      process.exitCode = 1;
+    } else {
+      appLogger(
+        `Feature flags pushed: ${pushFlagsResult.data.map((flag) => colorize(flag.key, CYAN)).join(', ')}`
+      );
+    }
+  }
+
   // Then the tables of `database.tables`, on the same environment
   if (!hasDatabaseTables(config)) return;
 

@@ -5,7 +5,7 @@ const ctaSectionContent = {
   content: {
     code: t({
       en: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# translate docs',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -14,7 +14,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       ar: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# ترجمة الوثائق',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -23,7 +23,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       de: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# Dokumentation übersetzen',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -32,7 +32,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       'en-GB': [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# translate docs',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -41,7 +41,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       es: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# traducir documentación',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -50,7 +50,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       fr: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# traduire la documentation',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -59,7 +59,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       'he-IL': [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# תרגום תיעוד',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -68,7 +68,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       hi: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# दस्तावेज़ अनुवाद करें',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -77,7 +77,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       id: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# terjemahkan dokumen',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -86,7 +86,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       it: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# traduci documentazione',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -95,7 +95,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       ja: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# ドキュメントを翻訳',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -104,7 +104,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       ko: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# 문서 번역',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -113,7 +113,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       pl: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# przetłumacz dokumentację',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -122,7 +122,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       pt: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# traduzir documentação',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -131,7 +131,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       ru: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# перевести документацию',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -140,7 +140,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       tr: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# belgeleri çevir',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -149,7 +149,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       uk: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# перекласти документацію',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -158,7 +158,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       vi: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# dịch tài liệu',
         'npx intlayer doc translate --base-locale en --locales fr es',
@@ -167,7 +167,7 @@ const ctaSectionContent = {
         'npx intlayer fill',
       ].join('\n'),
       zh: [
-        'npm install -g intlayer-cli',
+        'npm install -g @intlayer/cli',
         '',
         '# 翻译文档',
         'npx intlayer doc translate --base-locale en --locales fr es',

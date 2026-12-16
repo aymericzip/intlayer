@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: "Automatizzare le traduzioni JSON di vue-i18n con Intlayer"
 description: Integra Intlayer con vue-i18n per una soluzione completa di internazionalizzazione in Vue.js
@@ -85,7 +85,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+> il flag `--interactive` è opzionale. Usa `npx intlayer init` se sei un agente IA.
 
 > Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
 

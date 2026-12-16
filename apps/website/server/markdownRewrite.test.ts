@@ -91,13 +91,13 @@ describe('mdRawRewrite', () => {
   );
 
   it('serves a .md URL from its raw counterpart without redirecting', () => {
-    const event = createEvent('/doc/packages/intlayer-cli/exports.md');
+    const event = createEvent('/doc/packages/@intlayer/cli/exports.md');
 
     const result = mdRawRewrite(event);
 
     // A `301` here breaks any client fetching with `redirect: 'error'`.
     expect(result).toBeUndefined();
-    expect(event.url.pathname).toBe('/doc/raw/packages/intlayer-cli/exports');
+    expect(event.url.pathname).toBe('/doc/raw/packages/@intlayer/cli/exports');
     expect(event.url.searchParams.get('format')).toBe('txt');
   });
 
