@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, relative } from 'node:path';
-import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
+import { loadExternalFile } from '@intlayer/config/file';
 import {
   cacheDisk,
   getPackageJsonPath,
@@ -10,7 +10,6 @@ import {
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type { Plugin } from '@intlayer/types/plugin';
 import { processContentDeclaration } from '../buildIntlayerDictionary/processContentDeclaration';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { getIntlayerBundle } from './getIntlayerBundle';
@@ -49,11 +48,6 @@ export const ensureIntlayerBundle = async (
   }
 
   return filePath;
-};
-
-type ContentDeclarationPlugin = Plugin & {
-  /** esbuild plugins used when bundling content declaration files. */
-  esbuildPlugins?: ESBuildPlugin[];
 };
 
 type LoadContentDeclarationOptions = {
@@ -127,9 +121,7 @@ export const loadContentDeclaration = async (
     bundleFilePath ?? (await ensureIntlayerBundle(configuration));
 
   try {
-    const resolvedPlugins: ContentDeclarationPlugin[] = await Promise.all(
-      configuration.plugins ?? []
-    );
+    const resolvedPlugins = await Promise.all(configuration.plugins ?? []);
     const dictionary = await loadExternalFile(path, {
       logError: options?.logError,
       projectRequire: build.require ?? getProjectRequire(),
