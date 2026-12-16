@@ -1,4 +1,10 @@
+import type { Locale } from '@intlayer/types/allLocales';
 import { SessionModel } from '@schemas/session.schema';
+import {
+  copyDatabaseAndRecordJob,
+  type EnvironmentCopyReport,
+} from '@services/database/databaseEnvironmentCopy.service';
+import { getStorageLimitBytes } from '@services/database/databaseStorage.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
@@ -10,6 +16,7 @@ import { hasPermission } from '@utils/permissions';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
+import { Types } from 'mongoose';
 import type { EnvironmentAPI, EnvironmentData } from '@/types/project.types';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -488,11 +495,16 @@ export type MigrateEnvironmentBody = {
   strategy: 'overwrite' | 'fill-missing';
   migrateContent?: boolean;
   migrateConfiguration?: boolean;
+  migrateDatabase?: boolean;
 };
 export type MigrateEnvironmentResult = ResponseData<{
   migratedDictionaries: number;
   skippedDictionaries: number;
   configurationMigrated: boolean;
+  /** Database records copied, when `migrateDatabase` (spec §8.4). */
+  migratedRecords?: number;
+  skippedRecords?: number;
+  failedRecords?: number;
 }>;
 
 export const migrateEnvironment = async (
@@ -506,6 +518,7 @@ export const migrateEnvironment = async (
     strategy,
     migrateContent = true,
     migrateConfiguration = false,
+    migrateDatabase = false,
   } = request.body;
 
   if (!user)
@@ -532,6 +545,20 @@ export const migrateEnvironment = async (
     );
   if (sourceEnvironmentId === targetEnvironmentId)
     return ErrorHandler.handleGenericErrorResponse(reply, 'INVALID_MIGRATION');
+  // Checked before anything is copied, so a migration is never partial
+  const permissionTarget = {
+    ...request.session,
+    targetProjectIds: [String(project.id)],
+  };
+
+  if (
+    migrateDatabase &&
+    !(
+      hasPermission(roles || [], 'databaseSchema:write')(permissionTarget) &&
+      hasPermission(roles || [], 'databaseRecord:write')(permissionTarget)
+    )
+  )
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
 
   try {
     const projectDoc = await projectService.getProjectById(project.id);
@@ -641,6 +668,45 @@ export const migrateEnvironment = async (
       }
     }
 
+    let databaseReport: EnvironmentCopyReport | null = null;
+
+    if (migrateDatabase) {
+      const toScope = (environmentId: string, isDefault: boolean) => ({
+        organizationId: new Types.ObjectId(String(project.organizationId)),
+        projectId: new Types.ObjectId(String(project.id)),
+        environmentId: isDefault ? null : new Types.ObjectId(environmentId),
+      });
+      const internationalization =
+        projectDoc.configuration?.internationalization;
+      const defaultLocale = (internationalization?.defaultLocale ??
+        internationalization?.locales?.[0] ??
+        'en') as Locale;
+
+      databaseReport = await copyDatabaseAndRecordJob({
+        source: toScope(
+          sourceEnvironmentId,
+          Boolean(sourceEnvironment.isDefault)
+        ),
+        target: toScope(
+          targetEnvironmentId,
+          Boolean(targetEnvironment.isDefault)
+        ),
+        strategy,
+        locales: {
+          defaultLocale,
+          locales: (internationalization?.locales?.length
+            ? internationalization.locales
+            : [defaultLocale]) as Locale[],
+        },
+        actor: { kind: 'user', id: String(user.id) },
+        storageLimitBytes: getStorageLimitBytes(
+          request.session?.organization as Parameters<
+            typeof getStorageLimitBytes
+          >[0]
+        ),
+      });
+    }
+
     if (migrateConfiguration && (sourceEnvironment as any).configuration) {
       (targetEnvironment as any).configuration = (
         sourceEnvironment as any
@@ -650,11 +716,7 @@ export const migrateEnvironment = async (
     }
 
     return reply.send(
-      formatResponse<{
-        migratedDictionaries: number;
-        skippedDictionaries: number;
-        configurationMigrated: boolean;
-      }>({
+      formatResponse<MigrateEnvironmentResult['data']>({
         message: t({
           en: 'Migration completed',
           'en-GB': 'Migration completed',
@@ -680,6 +742,13 @@ export const migrateEnvironment = async (
           migratedDictionaries,
           skippedDictionaries,
           configurationMigrated,
+          ...(databaseReport
+            ? {
+                migratedRecords: databaseReport.copiedRecords,
+                skippedRecords: databaseReport.skippedRecords,
+                failedRecords: databaseReport.failures.length,
+              }
+            : {}),
         },
       })
     );

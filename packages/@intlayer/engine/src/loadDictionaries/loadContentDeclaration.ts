@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, relative } from 'node:path';
+import { LOCATION } from '@intlayer/config/defaultValues';
 import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
 import {
   cacheDisk,
@@ -25,7 +26,7 @@ export const formatLocalDictionaries = (
 ): Dictionary[] =>
   Object.entries(dictionariesRecord).map(([relativePath, dict]) => ({
     ...dict,
-    location: dict.location ?? configuration.dictionary?.location ?? 'local',
+    location: dict.location ?? configuration.dictionary?.location ?? LOCATION,
     localId: `${dict.key}::local::${relativePath}`,
     filePath: relativePath,
   }));
@@ -189,7 +190,10 @@ export const loadContentDeclarations = async (
   contentDeclarationFilePath: string[],
   configuration: IntlayerConfig,
   onStatusUpdate?: (status: DictionariesStatus[]) => void,
-  options?: LoadContentDeclarationOptions
+  options?: LoadContentDeclarationOptions & {
+    /** Load local files destined for the CMS only during a push. */
+    remoteOnly?: boolean;
+  }
 ): Promise<Dictionary[]> => {
   const { build, system } = configuration;
 
@@ -235,7 +239,11 @@ export const loadContentDeclarations = async (
     const contentDeclarations: Dictionary[] = formatLocalDictionaries(
       dictionariesRecord,
       configuration
-    ).filter((dictionary) => dictionary.location !== 'remote');
+    ).filter((dictionary) =>
+      options?.remoteOnly
+        ? dictionary.location === 'remote'
+        : dictionary.location !== 'remote'
+    );
 
     const listFoundDictionaries = contentDeclarations.map((declaration) => ({
       dictionaryKey: declaration.key,
@@ -285,7 +293,7 @@ export const loadContentDeclarations = async (
     );
 
     return filterInvalidDictionaries(processedDictionaries, configuration, {
-      checkSchema: false,
+      checkSchema: options?.remoteOnly ?? false,
     });
   } catch {
     console.error('Error loading content declarations');

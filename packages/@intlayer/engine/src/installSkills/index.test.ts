@@ -73,6 +73,12 @@ describe('getInitialSkills', () => {
     [{ '@nestjs/core': '11.0.0', express: '5.0.0' }, ['Backend']],
     [{ next: '16.0.0', 'next-intl': '4.0.0' }, ['Compat', 'NextJS']],
     [{ '@intlayer/react-i18next': '9.0.0' }, ['Compat']],
+    [{ '@intlayer/db': '9.12.0', zod: '4.0.0' }, ['Database']],
+    [{ '@intlayer/analytics': '9.12.0' }, ['Analytics']],
+    [
+      { react: '19.0.0', '@intlayer/analytics': '9.12.0' },
+      ['Analytics', 'React'],
+    ],
   ])('detects the framework skills of %o', (dependencies, expectedSkills) => {
     expect(getInitialSkills(dependencies)).toEqual([
       ...BASE_SKILLS,

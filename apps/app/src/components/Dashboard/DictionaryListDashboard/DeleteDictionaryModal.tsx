@@ -34,6 +34,7 @@ export const DeleteDictionaryModal: FC<DeleteDictionaryModalProps> = ({
       hasCloseButton
       border
       borderColor="neutral"
+      roundedSize="2xl"
     >
       <form className="size-full px-3">
         <p className="py-4 text-sm text-neutral">

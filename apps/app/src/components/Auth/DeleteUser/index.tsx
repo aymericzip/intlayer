@@ -84,6 +84,7 @@ export const DeleteUser: FC = () => {
         hasCloseButton
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         {isModalOpen && (
           <div className="mt-6 flex w-full flex-col gap-6">

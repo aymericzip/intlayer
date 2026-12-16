@@ -2,6 +2,7 @@ import { type Dictionary, t } from 'intlayer';
 
 const appContent = {
   key: 'app',
+
   content: {
     reactLogoLabel: t({
       en: 'React logo',
@@ -21,6 +22,8 @@ const appContent = {
       fr: 'Logo Vite',
     }),
   },
+
+  id: '6b218ed75fc16c1e8844e646',
 } satisfies Dictionary;
 
 export default appContent;

@@ -17,7 +17,7 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
   const TagSchema = useTagSchema();
   const { mutate: addTag, isPending } = useAddTag();
   const form = useForm(TagSchema);
-  const { nameInput, createTagButton } = useIntlayer('tag-form');
+  const { keyInput, createTagButton } = useIntlayer('tag-form');
 
   const onSubmitSuccess: (data: TagFormData) => Promise<void> = async (data) =>
     addTag(data, {
@@ -37,9 +37,9 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
       <FormInput
         name="key"
         id="tag-key-input"
-        label={nameInput.label.value}
-        description={nameInput.description}
-        placeholder={nameInput.placeholder.value}
+        label={keyInput.label.value}
+        description={keyInput.description}
+        placeholder={keyInput.placeholder.value}
         isRequired
       />
 

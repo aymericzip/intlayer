@@ -1729,6 +1729,27 @@ const pricing = {
 const pricingContent = {
   key: 'pricing',
   content: {
+    loadingError: t({
+      en: 'Pricing could not be loaded. Please try again later.',
+      ar: 'تعذّر تحميل الأسعار. يرجى المحاولة لاحقاً.',
+      de: 'Die Preise konnten nicht geladen werden. Bitte versuchen Sie es später erneut.',
+      'en-GB': 'Pricing could not be loaded. Please try again later.',
+      es: 'No se pudieron cargar los precios. Inténtalo de nuevo más tarde.',
+      fr: 'Les tarifs n’ont pas pu être chargés. Réessayez plus tard.',
+      'he-IL': 'לא ניתן היה לטעון את המחירים. נסו שוב מאוחר יותר.',
+      hi: 'मूल्य निर्धारण लोड नहीं हो सका। कृपया बाद में पुनः प्रयास करें।',
+      id: 'Harga tidak dapat dimuat. Silakan coba lagi nanti.',
+      it: 'Impossibile caricare i prezzi. Riprova più tardi.',
+      ja: '料金を読み込めませんでした。しばらくしてからもう一度お試しください。',
+      ko: '요금 정보를 불러올 수 없습니다. 나중에 다시 시도하세요.',
+      pl: 'Nie udało się wczytać cennika. Spróbuj ponownie później.',
+      pt: 'Não foi possível carregar os preços. Tente novamente mais tarde.',
+      ru: 'Не удалось загрузить тарифы. Повторите попытку позже.',
+      tr: 'Fiyatlar yüklenemedi. Lütfen daha sonra tekrar deneyin.',
+      uk: 'Не вдалося завантажити тарифи. Спробуйте пізніше.',
+      vi: 'Không thể tải bảng giá. Vui lòng thử lại sau.',
+      zh: '无法加载价格信息，请稍后重试。',
+    }),
     comparisonTable: {
       categories: {
         ai: t({

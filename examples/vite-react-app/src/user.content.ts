@@ -4,6 +4,7 @@ import { t } from 'intlayer';
 const userContent: Dictionary = {
   key: 'user',
   schema: 'user',
+
   content: {
     age: t({
       en: 30,
@@ -16,6 +17,8 @@ const userContent: Dictionary = {
       fr: 'Jean Dupont',
     }),
   },
+
+  id: '6b21a719e7af86222e82faa6',
 } satisfies Dictionary;
 
 interface User {

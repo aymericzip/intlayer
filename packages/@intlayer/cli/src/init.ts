@@ -22,6 +22,7 @@ import { setupRepository } from './auth/setupRepository';
 import { initAI } from './initAI';
 import { initAnalytics } from './initAnalytics';
 import { initChromeExtension } from './initChromeExtension';
+import { initDatabase } from './initDatabase';
 import { initInfra } from './initInfra';
 import { initMCP } from './initMCP';
 import { initSkills } from './initSkills';
@@ -70,6 +71,7 @@ export type InitStep =
   | 'infra'
   | 'cms'
   | 'analytics'
+  | 'database'
   | 'repository'
   | 'chromeExtension';
 
@@ -83,13 +85,15 @@ export type InitStepOption = {
 /**
  * Steps shown but not pre-selected. The infrastructure installer touches the
  * machine (downloads an app, pulls Docker images), browser extensions open
- * external URLs rather than modifying the project, and analytics tracks the
- * app visitors, so they must be an explicit choice.
+ * external URLs rather than modifying the project, analytics tracks the app
+ * visitors, and the database adds a runtime client most apps don't need, so
+ * they must be an explicit choice.
  */
 export const OPT_IN_INIT_STEPS: InitStep[] = [
   'infra',
   'chromeExtension',
   'analytics',
+  'database',
 ];
 
 /**
@@ -124,6 +128,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   lsp: 'intlayer init lsp',
   cms: 'intlayer init cms',
   analytics: 'intlayer init analytics',
+  database: 'intlayer init database',
   repository: 'intlayer init repository',
   infra: 'intlayer init infra --mode <desktop|docker|compose>',
 };
@@ -334,6 +339,11 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
       value: 'analytics',
       label: 'Analytics & A/B testing',
       hint: 'install @intlayer/analytics to track which content is shown and run A/B tests on it (reports to the CMS project)',
+    },
+    {
+      value: 'database',
+      label: 'Database',
+      hint: 'install @intlayer/db to store products, articles or user content in multilingual tables translated by AI',
     },
     {
       value: 'repository',
@@ -753,6 +763,15 @@ const runInteractiveInit = async (
   };
 
   const { guideUrl } = await initIntlayer(root, options);
+
+  // Before the skills, so the installed `@intlayer/db` preselects the
+  // Database skill.
+  if (steps.includes('database')) {
+    await initDatabase(root, {
+      intlayerVersion: baseOptions?.upgradeToVersion,
+      hasCmsStep: steps.includes('cms'),
+    });
+  }
 
   // Skills ask for the platform after the skill selection; MCP reuses it.
   const skillsPlatform = steps.includes('skills')

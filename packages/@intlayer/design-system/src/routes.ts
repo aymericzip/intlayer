@@ -67,6 +67,7 @@ export const App_Dashboard_Scanner_Path = '/scanner' as const;
 export const App_Dashboard_Assets_Path = '/assets' as const;
 export const App_Dashboard_Analytics_Path = '/analytics' as const;
 export const App_Dashboard_AI_Usage_Path = '/ai-usage' as const;
+export const App_Dashboard_Database_Path = '/database' as const;
 
 export const App_Pricing_Path = '/pricing' as const;
 export const App_Affiliation_Path = '/affiliation' as const;
@@ -123,6 +124,18 @@ export const getAppAdminOrganizationRoute = (id: string) =>
   `${App_Admin_Organizations_Path}/${id}` as const;
 export const getAppAdminProjectRoute = (id: string) =>
   `${App_Admin_Projects_Path}/${id}` as const;
+/** Records of a table. */
+export const getAppDatabaseTableRoute = (table: string) =>
+  `${App_Dashboard_Database_Path}/${encodeURIComponent(table)}` as const;
+/** Form of a record; `new` creates one. */
+export const getAppDatabaseRecordRoute = (table: string, recordId: string) =>
+  `${getAppDatabaseTableRoute(table)}/${encodeURIComponent(recordId)}` as const;
+/** Schema and versions of a table. */
+export const getAppDatabaseTableSchemaRoute = (table: string) =>
+  `${getAppDatabaseTableRoute(table)}/schema` as const;
+/** Settings of a table. */
+export const getAppDatabaseTableSettingsRoute = (table: string) =>
+  `${getAppDatabaseTableRoute(table)}/settings` as const;
 export const getAppOnboardingFlowRoute = (step: string) =>
   `${App_Onboarding_Path}/${step}` as const;
 
@@ -156,6 +169,8 @@ export const App_Dashboard_Analytics =
   `${App_Origin}${App_Dashboard_Analytics_Path}` as const;
 export const App_Dashboard_AI_Usage =
   `${App_Origin}${App_Dashboard_AI_Usage_Path}` as const;
+export const App_Dashboard_Database =
+  `${App_Origin}${App_Dashboard_Database_Path}` as const;
 
 export const App_Pricing = `${App_Origin}${App_Pricing_Path}` as const;
 export const App_Affiliation = `${App_Origin}${App_Affiliation_Path}` as const;

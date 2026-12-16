@@ -20,6 +20,7 @@ import { getMongoDBUri } from '../src/utils/mongoDB/getMongoDBUri';
 import {
   computeEffectivePermission,
   getSessionRoles,
+  isDatabasePermission,
 } from '../src/utils/permissions';
 
 const shouldApply = process.argv.includes('--apply');
@@ -43,6 +44,7 @@ const backfillAccessKeyGrants = async (): Promise<void> => {
 
       const creator = await UserModel.findById(accessKey.userId).lean();
 
+      // Legacy keys never had database access: the backfill keeps it that way
       const creatorPermissions =
         creator && organization
           ? computeEffectivePermission(
@@ -51,7 +53,7 @@ const backfillAccessKeyGrants = async (): Promise<void> => {
                 organization: { ...organization, id: organization._id },
                 project: { ...project, id: project._id },
               } as unknown as SessionContext)
-            )
+            ).filter((permission) => !isDatabasePermission(permission))
           : [];
 
       console.info(

@@ -120,6 +120,7 @@ export const ChangePasswordModal: FC<ChangePasswordModalProps> = ({
         padding="lg"
         className="max-h-[80vh]"
         border
+        roundedSize="2xl"
         borderColor="neutral"
       >
         {isOpen && <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />}

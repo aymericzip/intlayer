@@ -54,6 +54,7 @@ export const AddPasskeyModal: FC<AddPasskeyModalProps> = ({
       padding="md"
       border
       borderColor="neutral"
+      roundedSize="2xl"
     >
       <div className="space-y-4">
         <div className="space-y-2">

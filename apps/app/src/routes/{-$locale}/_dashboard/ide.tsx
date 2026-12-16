@@ -14,11 +14,13 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
+import { FolderOpen, GitBranch } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
   component: IDEPage,
@@ -124,13 +126,17 @@ function IDEPage() {
       <DashboardContentLayout title={title}>
         <div className="flex w-full flex-1 flex-col items-center p-2">
           {!project ? (
-            <div className="flex size-full items-center justify-center">
-              <p className="text-lg text-neutral">{noProject}</p>
-            </div>
+            <EmptyState
+              Icon={FolderOpen}
+              title={noProject}
+              className="size-full justify-center"
+            />
           ) : !isGithub || !connectedRepository ? (
-            <div className="flex size-full items-center justify-center">
-              <p className="text-lg text-neutral">{noGithubRepo}</p>
-            </div>
+            <EmptyState
+              Icon={GitBranch}
+              title={noGithubRepo}
+              className="size-full justify-center"
+            />
           ) : (
             <Container
               roundedSize="2xl"

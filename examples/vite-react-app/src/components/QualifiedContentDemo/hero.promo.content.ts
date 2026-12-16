@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const heroPromo = {
   key: 'hero',
   variant: 'promo',
+
   content: {
     ctaLabel: t({
       en: 'Claim discount',
@@ -20,6 +21,8 @@ const heroPromo = {
       fr: "Offre à durée limitée. Passez à la version supérieure dès aujourd'hui et bénéficiez de votre réduction à vie.",
     }),
   },
+
+  id: '6b218edd5fc16c1e8844e71f',
 } satisfies Dictionary;
 
 export default heroPromo;

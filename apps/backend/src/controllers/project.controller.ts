@@ -520,11 +520,19 @@ export const updateProject = async (
   }
 };
 
-type UserAndAdmin = { user: User; isAdmin: boolean };
+type ProjectMemberRole = 'admin' | 'member' | 'reviewer';
+type UserAndRole = { user: User; role: ProjectMemberRole };
 export type ProjectMemberByIdOption = {
   userId: string | Types.ObjectId;
+  /** @deprecated Use `role`. */
   isAdmin?: boolean;
+  role?: ProjectMemberRole;
 };
+
+/** Role of a member entry; `role` wins over the legacy `isAdmin` flag. */
+const getProjectMemberRole = (
+  member: ProjectMemberByIdOption
+): ProjectMemberRole => member.role ?? (member.isAdmin ? 'admin' : 'member');
 
 export type UpdateProjectMembersBody = Partial<{
   membersIds: ProjectMemberByIdOption[];
@@ -566,7 +574,10 @@ export const updateProjectMembers = async (
     );
   }
 
-  if (membersIds?.map((el) => el.isAdmin)?.length === 0) {
+  if (
+    membersIds &&
+    !membersIds.some((member) => getProjectMemberRole(member) === 'admin')
+  ) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'PROJECT_MUST_HAVE_ADMIN'
@@ -586,7 +597,7 @@ export const updateProjectMembers = async (
   }
 
   try {
-    const existingUsers: UserAndAdmin[] = [];
+    const existingUsers: UserAndRole[] = [];
 
     if (membersIds) {
       // Compare as strings: the client sends string ids while the
@@ -603,24 +614,45 @@ export const updateProjectMembers = async (
       const users = await userService.getUsersByIds(userIdList);
 
       if (users) {
-        const userMap: UserAndAdmin[] = users.map((user) => ({
-          user,
-          isAdmin:
-            membersIds.find(
-              (member) => String(member.userId) === String(user.id)
-            )?.isAdmin ?? false,
-        }));
+        const userMap: UserAndRole[] = users.map((user) => {
+          const member = membersIds.find(
+            (memberEntry) => String(memberEntry.userId) === String(user.id)
+          );
+
+          return {
+            user,
+            role: member ? getProjectMemberRole(member) : 'member',
+          };
+        });
 
         existingUsers.push(...userMap);
       }
     }
 
-    const formattedMembers: Types.ObjectId[] = existingUsers.map(
-      (user) => user.user.id
-    );
+    const formattedMembers: Types.ObjectId[] = existingUsers
+      .filter((member) => member.role !== 'reviewer')
+      .map((member) => member.user.id);
     const formattedAdmin: Types.ObjectId[] = existingUsers
-      .filter((el) => el.isAdmin)
-      .map((user) => user.user.id);
+      .filter((member) => member.role === 'admin')
+      .map((member) => member.user.id);
+
+    // Clients unaware of roles never send `role`: their viewers are kept as is
+    const isRoleAwareRequest = membersIds?.some((member) => member.role);
+    const organizationMemberIdSet = new Set(
+      organization.membersIds.map(String)
+    );
+    const formattedViewers: Types.ObjectId[] = isRoleAwareRequest
+      ? [
+          // Viewers outside the organization (demo accounts) are not listed
+          // to admins, so they are never removed from here
+          ...(project.viewersIds ?? []).filter(
+            (viewerId) => !organizationMemberIdSet.has(String(viewerId))
+          ),
+          ...existingUsers
+            .filter((member) => member.role === 'reviewer')
+            .map((member) => member.user.id),
+        ]
+      : (project.viewersIds ?? []);
 
     const updatedOrganization = await projectService.updateProjectById(
       project.id,
@@ -628,6 +660,7 @@ export const updateProjectMembers = async (
         ...project,
         membersIds: formattedMembers,
         adminsIds: formattedAdmin,
+        viewersIds: formattedViewers,
       }
     );
 

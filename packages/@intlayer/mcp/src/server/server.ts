@@ -1,22 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { dirname as pathDirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { isESModule } from '@intlayer/config/utils';
+import { createRequire } from 'node:module';
 import { z } from 'zod/mini';
 import { loadAnalyticsTools } from '../tools/analytics';
 import { loadAPITools } from '../tools/api';
 import { loadCLITools } from '../tools/cli';
+import { loadDatabaseTools } from '../tools/database';
 import { loadDocsTools } from '../tools/docs';
 import { loadInstallLSPTool } from '../tools/installLSP';
 import { loadInstallSkillsTool } from '../tools/installSkills';
 import { type McpRequestContext, mcpRequestContext } from './requestContext';
 
-export const dirname: string = isESModule
-  ? pathDirname(fileURLToPath(import.meta.url))
-  : __dirname;
-
-const packageJson: Record<string, any> = JSON.parse(
-  readFileSync(resolve(dirname, '../../../package.json'), 'utf8')
+const packageJson: { version: string } = createRequire(import.meta.url)(
+  '@intlayer/mcp/package.json'
 );
 
 type ToolResult = {
@@ -197,6 +191,12 @@ export const loadServer: LoadServer = ({ isLocal }) => {
     loadAnalyticsTools(server, apiToolsOptions);
   } catch (error) {
     console.error('Error loading analytics tools:', error);
+  }
+
+  try {
+    loadDatabaseTools(server, apiToolsOptions);
+  } catch (error) {
+    console.error('Error loading database tools:', error);
   }
 
   return server;

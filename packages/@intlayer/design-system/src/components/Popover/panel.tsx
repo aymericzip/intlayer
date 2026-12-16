@@ -44,7 +44,7 @@ export type PopoverPanelProps = Omit<
  * Places the panel next to its trigger, on the preferred side when it fits,
  * otherwise on the side with the most room, and always inside the viewport.
  */
-const positionPanel = (
+export const positionPanel = (
   trigger: HTMLElement,
   panel: HTMLElement,
   xAlign: PopoverPanelXAlign,

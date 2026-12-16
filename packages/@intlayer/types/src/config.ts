@@ -1060,6 +1060,229 @@ export type CompilerConfig = {
 /**
  * Custom configuration that can be provided to override default settings
  */
+/**
+ * Index declared on a table: a list of field paths (`['price']`), or an object
+ * to make it unique. A unique index on a translatable field applies per locale.
+ */
+export type DatabaseTableIndex =
+  | string[]
+  | {
+      fields: string[];
+      unique?: boolean;
+    };
+
+/**
+ * Auto-fill options of a table: which locales the AI fills, and how.
+ */
+export type DatabaseAutoFillOptions = {
+  /**
+   * Locales to fill. Default: every locale of the project.
+   */
+  locales?: Locale[];
+  /**
+   * `'complete'` fills missing translations only; `'review'` also proposes
+   * changes to existing ones. Same meaning as for dictionaries.
+   */
+  mode?: 'complete' | 'review';
+  /**
+   * Overwrite translations written by hand when the source changes.
+   *
+   * Default: `false`
+   */
+  overwriteManual?: boolean;
+};
+
+/**
+ * Named relation that `include` can load.
+ *
+ * - Direct: `{ field: 'authorId' }`, where `authorId` is an `id()` field of
+ *   this table.
+ * - Inverse: `{ table: 'comment', field: 'postId' }`, the records of `comment`
+ *   whose `postId` references this one.
+ */
+export type DatabaseRelationConfig = {
+  /**
+   * Table holding the reference, for an inverse relation.
+   */
+  table?: string;
+  /**
+   * Reference field (`id()`) carrying the relation.
+   */
+  field: string;
+};
+
+/**
+ * Variants accepted by the records of a table (A/B tests, campaigns,
+ * per-tenant overrides).
+ *
+ * `true` accepts any named variant and object variants.
+ */
+export type DatabaseVariantsConfig =
+  | boolean
+  | {
+      /**
+       * Allowed named variants. Omitted: any name.
+       */
+      names?: string[];
+      /**
+       * Accept object variants (`{ tenant: 'school1' }`).
+       *
+       * Default: `false`
+       */
+      objects?: boolean;
+    };
+
+/**
+ * What the public token reads from a table, applied by the backend.
+ */
+export type DatabasePublicReadConfig = {
+  /**
+   * Filter of the readable records (filter DSL of `db.<table>.list`). The
+   * backend adds it to every public read: a client can narrow it, never widen
+   * it.
+   *
+   * Example: `{ status: 'published' }`
+   */
+  where?: Record<string, unknown>;
+  /**
+   * Top-level fields the public token reads. The others are never returned,
+   * and filtering, sorting or selecting on them is refused.
+   *
+   * Default: every field
+   */
+  fields?: string[];
+};
+
+/** Operation an end user may run on the records they own. */
+export type DatabaseOwnerOperation = 'read' | 'insert' | 'update' | 'delete';
+
+/**
+ * Ownership rule of a table: each record belongs to the end user whose id is
+ * in `field`. Needs `database.auth`.
+ */
+export type DatabaseOwnerConfig = {
+  /**
+   * Indexed `z.string()` field holding the `sub` of the owner's token. Set by
+   * the backend on insert, never writable with a user token.
+   */
+  field: string;
+  /**
+   * Operations allowed on the records the user owns.
+   */
+  allow: DatabaseOwnerOperation[];
+  /**
+   * Top-level fields the user may write. Required when `allow` holds
+   * `insert` or `update`: the other fields (a moderation `status`…) are
+   * written with the server access key only.
+   */
+  writableFields?: string[];
+};
+
+/**
+ * JSON Web Token issuer trusted for end users, usually the application's
+ * authentication provider (Better Auth `jwt` plugin, Clerk, Firebase Auth,
+ * Supabase Auth, Auth0…).
+ */
+export type DatabaseJwtConfig = {
+  /**
+   * URL of the public keys (JWKS) of the issuer.
+   *
+   * Example: `'https://example.com/api/auth/jwks'`
+   */
+  jwksURL: string;
+  /**
+   * Expected `iss` claim, compared exactly.
+   */
+  issuer: string;
+  /**
+   * Expected `aud` claim, compared exactly.
+   */
+  audience: string;
+};
+
+/**
+ * End-user authentication of Intlayer Database: lets the browser and native
+ * apps write the records an ownership rule (`owner`) gives them.
+ */
+export type DatabaseAuthConfig = {
+  /**
+   * Trusted issuer. Several during a change of authentication provider.
+   */
+  jwt: DatabaseJwtConfig | DatabaseJwtConfig[];
+};
+
+/**
+ * Options of a table declared in `database.tables`. Its shape comes from the
+ * zod schema of the same key in `schemas`.
+ */
+export type DatabaseTableConfig = {
+  /**
+   * Indexes, created as real indexes once the table uses dedicated storage.
+   */
+  indexes?: DatabaseTableIndex[];
+  /**
+   * Translate multilingual fields with AI after each write.
+   *
+   * Default: `false`
+   */
+  autoFill?: boolean | DatabaseAutoFillOptions;
+  /**
+   * Allow reading the table from the browser with the public token. `true`
+   * opens every record and every field; the object form restricts both.
+   *
+   * Default: `false`
+   */
+  publicRead?: boolean | DatabasePublicReadConfig;
+  /**
+   * Ownership rule: end users read and write their own records directly,
+   * authenticated by `database.auth`.
+   */
+  owner?: DatabaseOwnerConfig;
+  /**
+   * Named relations available to `include`.
+   */
+  relations?: Record<string, DatabaseRelationConfig>;
+  /**
+   * Record variants.
+   *
+   * Default: `false`
+   */
+  variants?: DatabaseVariantsConfig;
+  /**
+   * Keys of the dictionary tags attached to the table, to group and filter
+   * tables in the CMS.
+   */
+  tags?: string[];
+};
+
+/**
+ * Intlayer Database configuration.
+ */
+export type DatabaseConfig = {
+  /**
+   * Tables to materialize, keyed by their schema name in `schemas`.
+   */
+  tables?: Record<string, DatabaseTableConfig>;
+  /**
+   * End-user authentication, for the tables with an `owner` rule.
+   */
+  auth?: DatabaseAuthConfig;
+  /**
+   * Directory of migration files, relative to the project root.
+   *
+   * Default: `'./db/migrations'`
+   */
+  migrationsDir?: string;
+  /**
+   * Module exporting the `query` and `mutation` functions, relative to the
+   * project root. They are called with `functions.<name>()` of
+   * `@intlayer/db`, on the server and in the browser alike.
+   *
+   * Example: `'./src/db/functions.ts'`
+   */
+  functions?: string;
+};
+
 export type CustomIntlayerConfig = {
   /**
    * Configuration file(s) this one inherits from, merged under it.
@@ -1147,6 +1370,24 @@ export type CustomIntlayerConfig = {
    * ```
    */
   schemas?: Record<string, ConfigSchema>;
+
+  /**
+   * Intlayer Database: which `schemas` become tables, and their options.
+   *
+   * Server and CLI only: never part of the generated client configuration.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  database: {
+   *   tables: {
+   *     item: { indexes: [['price']], autoFill: true, publicRead: true },
+   *   },
+   *  },
+   * }
+   * ```
+   */
+  database?: DatabaseConfig;
 
   /**
    * Custom plugins configuration
@@ -1407,6 +1648,11 @@ export type IntlayerConfig = {
    * Custom schemas to validate the dictionaries content.
    */
   schemas?: Record<string, ConfigSchema>;
+
+  /**
+   * Intlayer Database tables and their options. Server and CLI only.
+   */
+  database?: DatabaseConfig;
 
   /**
    * Plugins configuration

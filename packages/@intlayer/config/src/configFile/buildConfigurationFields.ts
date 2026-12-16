@@ -728,7 +728,7 @@ const buildDictionaryFields = (
     /**
      * The location of the dictionary.
      *
-     * Default: `"local"`
+     * Default: `"hybrid"`
      */
     location: customConfiguration?.location ?? LOCATION,
 
@@ -862,6 +862,7 @@ export const buildConfigurationFields = (
     dictionary: buildDictionaryFields(customConfiguration?.dictionary),
     plugins: customConfiguration?.plugins,
     schemas: customConfiguration?.schemas,
+    database: customConfiguration?.database,
   } as IntlayerConfig;
 
   return storedConfiguration;

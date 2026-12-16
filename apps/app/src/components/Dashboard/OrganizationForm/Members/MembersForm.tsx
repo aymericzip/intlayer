@@ -1,4 +1,7 @@
-import type { AddOrganizationMemberBody } from '@intlayer/backend-contract/organization';
+import type {
+  OrganizationMemberRole,
+  UpdateOrganizationMembersBody,
+} from '@intlayer/backend-contract/organization';
 import type { UserAPI } from '@intlayer/backend-contract/user';
 import {
   useAddOrganizationMember,
@@ -6,102 +9,149 @@ import {
   useSession,
   useUpdateOrganizationMembers,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
-  FormDescription,
   FormInput,
-  FormLabel,
-  FormMultiSelect,
   useForm,
 } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
-import { Loader } from '@intlayer/design-system/loader';
-import { MultiSelect } from '@intlayer/design-system/select';
-import { Plus, Users, X } from 'lucide-react';
-import { type FC, useEffect, useMemo, useState } from 'react';
+import { UserPlus, Users } from 'lucide-react';
+import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import {
+  type MemberRow,
+  MembersTable,
+  type RoleOption,
+  RoleSelect,
+} from '#components/Dashboard/Members/MembersTable';
+import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
 import { RemoveMemberModal } from './RemoveMemberModal';
-import { useOrganizationMembersSchema } from './useMembersFormSchema';
 import { useOrganizationNewMembersSchema } from './useNewMembersFormSchema';
 
+/**
+ * Members of the selected organization: invite by email with a role, change
+ * roles inline, remove members.
+ */
 export const MembersForm: FC = () => {
   const { session } = useSession();
-  const { organization } = session ?? {};
-  const MembersFormSchema = useOrganizationMembersSchema();
-  const NewMembersFormSchema = useOrganizationNewMembersSchema();
-  const form = useForm(MembersFormSchema, {
-    defaultValues: {
-      membersIds: organization?.membersIds ?? [],
-      adminsIds: organization?.adminsIds ?? [],
-    },
-  });
-
-  const newUserForm = useForm(NewMembersFormSchema);
+  const { organization, user: currentUser } = session ?? {};
+  const { title } = useIntlayer('organization-members-form');
   const {
-    title,
-    description,
-    addMembersButton,
-    newMemberEmailInput,
-    adminsSelect,
-    deleteMemberButton,
-    newMemberSubmitButton,
-    noMembers,
-  } = useIntlayer('organization-members-form');
-  const { mutate: updateOrganizationMembers } = useUpdateOrganizationMembers();
-  const { mutate: addOrganizationMember } = useAddOrganizationMember();
-  const { data: usersResponse, isPending: isLoadingUsers } = useGetUsers({
-    ids: organization?.membersIds ?? [],
-  });
+    organizationRoles,
+    inviteTitle,
+    inviteDescription,
+    emailLabel,
+    emailPlaceholder,
+    inviteButton,
+    roleColumn,
+    lastAdmin,
+  } = useIntlayer('member-roles');
 
-  /** Members whose user record was retrieved, keyed by id. Unresolved ids are hidden. */
-  const usersById = useMemo(
-    () =>
-      new Map<string, UserAPI>(
-        (usersResponse?.data ?? []).map((user: UserAPI) => [
-          String(user.id),
-          user,
-        ])
-      ),
-    [usersResponse]
-  );
-  const resolvedMembersIds = useMemo(
-    () =>
-      (organization?.membersIds ?? []).filter((memberId) =>
-        usersById.has(String(memberId))
-      ),
-    [organization?.membersIds, usersById]
-  );
+  const newMemberForm = useForm(useOrganizationNewMembersSchema());
+  const [newMemberRole, setNewMemberRole] =
+    useState<OrganizationMemberRole>('member');
   const [memberIdToRemove, setMemberIdToRemove] = useState<string>();
-  const isOrganizationAdmin =
-    session?.roles.includes('org_admin') || session?.roles.includes('admin');
 
-  const onSubmitSuccessAddMember = () => {
-    const userEmail = newUserForm.getValues('userEmail');
-    const formattedData: AddOrganizationMemberBody = {
-      userEmail,
-    };
+  const { mutate: addOrganizationMember, isPending: isInviting } =
+    useAddOrganizationMember();
+  const { mutate: updateOrganizationMembers } = useUpdateOrganizationMembers();
 
-    addOrganizationMember(formattedData);
+  const membersIds = useMemo(
+    () => (organization?.membersIds ?? []).map(String),
+    [organization?.membersIds]
+  );
+  const adminsIds = useMemo(
+    () => (organization?.adminsIds ?? []).map(String),
+    [organization?.adminsIds]
+  );
+
+  const { data: usersResponse, isPending: isLoadingUsers } = useGetUsers(
+    { ids: membersIds },
+    { enabled: membersIds.length > 0 }
+  );
+
+  const isOrganizationAdmin = Boolean(
+    session?.roles.includes('org_admin') || session?.roles.includes('admin')
+  );
+
+  const roleOptions: RoleOption<OrganizationMemberRole>[] = [
+    {
+      value: 'admin',
+      name: organizationRoles.admin.name.value,
+      description: organizationRoles.admin.description.value,
+    },
+    {
+      value: 'member',
+      name: organizationRoles.member.name.value,
+      description: organizationRoles.member.description.value,
+    },
+  ];
+
+  const members: MemberRow<OrganizationMemberRole>[] = useMemo(() => {
+    const usersById = new Map<string, UserAPI>(
+      (usersResponse?.data ?? []).map((user: UserAPI) => [
+        String(user.id),
+        user,
+      ])
+    );
+
+    return (
+      membersIds
+        // Once users are loaded, hide ids that no longer resolve to a user
+        .filter((memberId) => !usersResponse || usersById.has(memberId))
+        .map((memberId): MemberRow<OrganizationMemberRole> => ({
+          id: memberId,
+          user: usersById.get(memberId),
+          role: adminsIds.includes(memberId) ? 'admin' : 'member',
+        }))
+        // Admins first, then by name
+        .sort(
+          (memberA, memberB) =>
+            Number(memberB.role === 'admin') -
+              Number(memberA.role === 'admin') ||
+            (memberA.user?.name ?? '').localeCompare(memberB.user?.name ?? '')
+        )
+    );
+  }, [membersIds, adminsIds, usersResponse]);
+
+  const getRoleLockReason = (member: MemberRow<OrganizationMemberRole>) =>
+    member.role === 'admin' && adminsIds.length <= 1
+      ? lastAdmin.value
+      : undefined;
+
+  const handleRoleChange = (
+    member: MemberRow<OrganizationMemberRole>,
+    role: OrganizationMemberRole
+  ) => {
+    if (role === member.role) return;
+
+    updateOrganizationMembers({
+      membersIds,
+      adminsIds:
+        role === 'admin'
+          ? [...adminsIds, member.id]
+          : adminsIds.filter((adminId) => adminId !== member.id),
+    } satisfies UpdateOrganizationMembersBody);
   };
 
-  useEffect(() => {
-    // Until users are loaded, keep raw ids; afterwards drop the ones that no longer resolve
-    const isResolved = (userId: UserAPI['id'] | string) =>
-      !usersResponse || usersById.has(String(userId));
+  const handleInvite = () =>
+    addOrganizationMember(
+      {
+        userEmail: newMemberForm.getValues('userEmail'),
+        role: newMemberRole,
+      },
+      {
+        onSuccess: () => {
+          newMemberForm.reset({ userEmail: '' });
+          setNewMemberRole('member');
+        },
+      }
+    );
 
-    form.reset({
-      membersIds: (organization?.membersIds ?? []).filter(isResolved),
-      adminsIds: (organization?.adminsIds ?? []).filter(isResolved),
-    });
-  }, [organization, form, usersResponse, usersById]);
-
-  /** Display name of a member; never falls back to the raw id. */
-  const getUserName = (memberId: UserAPI['id'] | string): string => {
-    const user = usersById.get(String(memberId));
-
-    return user?.name ?? user?.email ?? '…';
+  const memberCountByRole: Record<OrganizationMemberRole, number> = {
+    admin: members.filter((member) => member.role === 'admin').length,
+    member: members.filter((member) => member.role === 'member').length,
   };
 
   return (
@@ -113,118 +163,73 @@ export const MembersForm: FC = () => {
         onClose={() => setMemberIdToRemove(undefined)}
         onRemove={() => setMemberIdToRemove(undefined)}
       />
-      <div className="mb-8 flex items-center gap-2">
+
+      <div className="mb-6 flex items-center gap-2">
         <Users className="size-5" />
         <H3 className="mb-0">{title}</H3>
+        <span className="text-sm text-neutral tabular-nums">
+          {members.length}
+        </span>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-8">
         {isOrganizationAdmin && (
-          <Form
-            onSubmitSuccess={onSubmitSuccessAddMember}
-            className="flex flex-row items-end gap-3 align-bottom"
-            autoComplete={false}
-            form={newUserForm}
-          >
-            <FormInput
-              name="userEmail"
-              type="email"
-              label={newMemberEmailInput.label.value}
-              placeholder={newMemberEmailInput.placeholder.value}
-            />
-            <FormButton
-              className="mb-2"
-              type="submit"
-              color="text"
-              size="icon-lg"
-              label={newMemberSubmitButton.label.value}
-              Icon={Plus}
-            />
-          </Form>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h4 className="text-sm font-semibold">{inviteTitle}</h4>
+              <p className="text-xs text-neutral">{inviteDescription}</p>
+            </div>
+            <Form
+              form={newMemberForm}
+              onSubmitSuccess={handleInvite}
+              autoComplete={false}
+              className="flex flex-row flex-wrap items-end gap-2"
+            >
+              <div className="min-w-60 flex-1">
+                <FormInput
+                  name="userEmail"
+                  type="email"
+                  label={emailLabel.value}
+                  placeholder={emailPlaceholder.value}
+                />
+              </div>
+              <div className="mb-2">
+                <RoleSelect
+                  value={newMemberRole}
+                  roleOptions={roleOptions}
+                  label={roleColumn.value}
+                  onChange={setNewMemberRole}
+                />
+              </div>
+              <FormButton
+                className="mb-2"
+                type="submit"
+                color="text"
+                Icon={UserPlus}
+                isLoading={isInviting}
+                label={inviteButton.value}
+              >
+                {inviteButton}
+              </FormButton>
+            </Form>
+          </section>
         )}
 
-        <Form
-          className="w-full"
-          onSubmitSuccess={updateOrganizationMembers}
-          form={form}
-        >
-          <div className="flex flex-col gap-2 px-3">
-            <FormLabel>{title}</FormLabel>
-            <FormDescription>{description}</FormDescription>
-            <Loader isLoading={isLoadingUsers}>
-              {!resolvedMembersIds.length && (
-                <span className="flex size-full justify-center text-sm text-neutral">
-                  {noMembers}
-                </span>
-              )}
+        <MembersTable
+          members={members}
+          roleOptions={roleOptions}
+          canManage={isOrganizationAdmin}
+          currentUserId={currentUser?.id ? String(currentUser.id) : undefined}
+          isLoading={membersIds.length > 0 && isLoadingUsers}
+          getRoleLockReason={getRoleLockReason}
+          onRoleChange={handleRoleChange}
+          onRemove={(member) => setMemberIdToRemove(member.id)}
+        />
 
-              <Container
-                roundedSize="2xl"
-                border={true}
-                borderColor="text"
-                className="max-h-48 flex-col gap-2 overflow-auto p-2"
-              >
-                {resolvedMembersIds.map((memberId) => (
-                  <div
-                    key={String(memberId)}
-                    className="flex items-center justify-between rounded-lg bg-text/10 px-2 py-1"
-                  >
-                    <span>{getUserName(memberId)}</span>
-                    {isOrganizationAdmin && (
-                      <FormButton
-                        color="text"
-                        label={deleteMemberButton.label.value}
-                        variant="hoverable"
-                        size="icon-md"
-                        onClick={() => setMemberIdToRemove(memberId)}
-                      >
-                        <X size={16} />
-                      </FormButton>
-                    )}
-                  </div>
-                ))}
-              </Container>
-            </Loader>
-          </div>
-
-          <FormMultiSelect
-            name="adminsIds"
-            label={adminsSelect.label.value}
-            placeholder={adminsSelect.placeholder.value}
-            description={adminsSelect.description.value}
-          >
-            <MultiSelect.Trigger getBadgeValue={(value) => getUserName(value)}>
-              <MultiSelect.Input placeholder={adminsSelect.placeholder.value} />
-            </MultiSelect.Trigger>
-            <Loader isLoading={isLoadingUsers}>
-              <MultiSelect.Content>
-                <MultiSelect.List>
-                  {resolvedMembersIds.map((memberId) => (
-                    <MultiSelect.Item
-                      value={String(memberId)}
-                      key={String(memberId)}
-                    >
-                      {getUserName(memberId)}
-                    </MultiSelect.Item>
-                  ))}
-                </MultiSelect.List>
-              </MultiSelect.Content>
-            </Loader>
-          </FormMultiSelect>
-
-          {isOrganizationAdmin && (
-            <FormButton
-              className="w-full"
-              type="submit"
-              color="text"
-              disabled={isLoadingUsers}
-              label={addMembersButton.label.value}
-              onClick={() => null}
-            >
-              {addMembersButton.text}
-            </FormButton>
-          )}
-        </Form>
+        <RolesOverview
+          roleOptions={roleOptions}
+          memberCountByRole={memberCountByRole}
+        />
       </div>
     </>
   );

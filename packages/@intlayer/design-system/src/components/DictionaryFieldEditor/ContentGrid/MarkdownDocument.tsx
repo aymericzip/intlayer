@@ -6,11 +6,11 @@ import { Container } from '@components/Container';
 import { Loader } from '@components/Loader';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
-  SwitchSelector,
-  type SwitchSelectorChoices,
-} from '@components/SwitchSelector';
+  MarkdownModeView,
+  type MarkdownViewMode,
+  MarkdownViewModeSelector,
+} from '@components/MarkdownField';
 import { TabSelector } from '@components/TabSelector';
-import { AutoSizedTextArea } from '@components/TextArea';
 import { cn } from '@utils/cn';
 import { Columns2 } from 'lucide-react';
 import { type FC, lazy, Suspense, useMemo, useRef, useState } from 'react';
@@ -23,20 +23,11 @@ import {
   splitFrontMatter,
 } from './markdownOutline';
 
-// Lazy so the Tiptap bundle only loads when a document is opened
-const LazyMarkdownEditor = lazy(() =>
-  import('@components/MarkdownEditor').then((module) => ({
-    default: module.MarkdownEditor,
-  }))
-);
-
 const LazyMarkdownRenderer = lazy(() =>
   import('@components/MarkDownRender').then((module) => ({
     default: module.MarkdownRenderer,
   }))
 );
-
-type DocumentViewMode = 'edit' | 'raw' | 'preview';
 
 type FrontMatter = Record<string, unknown>;
 
@@ -52,7 +43,7 @@ export const MarkdownDocument: FC = () => {
     useContentGrid();
   const { selectedLocales } = useLocaleSwitcherContent();
   const content = useIntlayer('markdown-document');
-  const [viewMode, setViewMode] = useState<DocumentViewMode>('edit');
+  const [viewMode, setViewMode] = useState<MarkdownViewMode>('edit');
   const [isComparing, setIsComparing] = useState(false);
   const documentRef = useRef<HTMLDivElement>(null);
 
@@ -92,12 +83,6 @@ export const MarkdownDocument: FC = () => {
   const canCompare =
     Boolean(row?.isLocalized) && activeCellKey !== sourceLocale;
   const showSource = canCompare && isComparing;
-
-  const viewChoices: SwitchSelectorChoices<DocumentViewMode> = [
-    { content: content.editMode.value, value: 'edit' },
-    { content: content.rawMode.value, value: 'raw' },
-    { content: content.previewMode.value, value: 'preview' },
-  ];
 
   /** Scrolls the rendered document to the heading with the given text. */
   const scrollToHeading = (headingText: string) => {
@@ -163,13 +148,7 @@ export const MarkdownDocument: FC = () => {
               onClick={() => setIsComparing((previous) => !previous)}
             />
           )}
-          <SwitchSelector
-            choices={viewChoices}
-            value={viewMode}
-            onChange={setViewMode}
-            color="text"
-            size="sm"
-          />
+          <MarkdownViewModeSelector value={viewMode} onChange={setViewMode} />
         </div>
       </div>
 
@@ -235,29 +214,12 @@ export const MarkdownDocument: FC = () => {
             dir="auto"
             className="mx-auto flex w-full max-w-3xl flex-col gap-2 text-base leading-relaxed"
           >
-            <Suspense fallback={<Loader />}>
-              {viewMode === 'edit' && (
-                <LazyMarkdownEditor
-                  key={activeCellKey}
-                  defaultValue={markdown}
-                  onChange={updateMarkdown}
-                />
-              )}
-              {viewMode === 'raw' && (
-                <AutoSizedTextArea
-                  key={activeCellKey}
-                  value={markdown}
-                  onChange={(event) =>
-                    updateMarkdown(event.currentTarget.value)
-                  }
-                  className="font-mono text-sm"
-                  aria-label={content.rawMode.value}
-                />
-              )}
-              {viewMode === 'preview' && (
-                <LazyMarkdownRenderer>{markdown}</LazyMarkdownRenderer>
-              )}
-            </Suspense>
+            <MarkdownModeView
+              mode={viewMode}
+              value={markdown}
+              onChange={updateMarkdown}
+              editorKey={activeCellKey}
+            />
             <span className="text-xs text-muted-foreground @4xl:hidden">
               {content.wordCount({ count: wordCount })}
             </span>

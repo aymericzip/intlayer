@@ -1,9 +1,8 @@
 import type { UserAPI } from '@intlayer/backend-contract/user';
 import { useRegister } from '@intlayer/design-system/api';
-import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
 import { useSearch } from '@tanstack/react-router';
-import { type FC, useRef } from 'react';
+import { type FC, useRef, useState } from 'react';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { VerifyEmailForm as VerifyEmailFormUI } from '../VerifyEmail';
 import type { SignUp } from './SignUpForm';
@@ -13,7 +12,9 @@ export const SignUpForm: FC = () => {
   const navigate = useLocalizedNavigate();
   const search = useSearch({ strict: false }) as any;
   const userId = search[''] as string | undefined;
-  const [user, setUser] = usePersistedStore<UserAPI | null>('user', null);
+  // Account awaiting email verification. Kept in memory only: persisting it
+  // made every later visit skip the sign-up form for a stale registration.
+  const [user, setUser] = useState<UserAPI | null>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const email = search.email ?? undefined;
 

@@ -5,17 +5,20 @@ import type {
 } from '@intlayer/backend-contract/project';
 import {
   useGetProjects,
+  useGetUserById,
   useUpdateMemberAccess,
 } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
+import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import type { Locale } from '@intlayer/types/allLocales';
-import { Settings } from 'lucide-react';
+import { Settings, UserX } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
 import { UserDeleteAction } from '../../UserForm/UserDeleteAction';
 import { UserEditForm } from '../../UserForm/UserEditForm';
@@ -325,10 +328,28 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
   );
 };
 
-export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => (
-  <div className="m-auto flex w-full max-w-6xl flex-col items-center justify-center gap-8">
-    <UserEditForm userId={userId} />
-    <ProjectAccessSection userId={userId} />
-    <UserDeleteAction userId={userId} />
-  </div>
-);
+export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
+  const { data: userResponse, isLoading } = useGetUserById(userId);
+  const { userNotFound } = useIntlayer('user-delete-action');
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <Loader />
+      </div>
+    );
+  }
+
+  // One empty state instead of an error in every section
+  if (!userResponse?.data) {
+    return <EmptyState Icon={UserX} title={userNotFound} className="flex-1" />;
+  }
+
+  return (
+    <div className="m-auto flex w-full max-w-6xl flex-col items-center justify-center gap-8">
+      <UserEditForm userId={userId} />
+      <ProjectAccessSection userId={userId} />
+      <UserDeleteAction userId={userId} />
+    </div>
+  );
+};

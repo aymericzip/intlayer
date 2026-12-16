@@ -17,6 +17,9 @@ declare module 'intlayer' {
     test: {};
   }
 
+  // Left empty so the database types exercise their untyped fallback.
+  interface __DatabaseRegistry {}
+
   interface __EditorRegistry {
     enabled: false;
   }

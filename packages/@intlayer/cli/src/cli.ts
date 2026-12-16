@@ -595,6 +595,19 @@ export const setAPI = (): Command => {
     });
 
   initCmd
+    .command('database')
+    .description(
+      'Install @intlayer/db and zod to store app data in multilingual tables translated by AI'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initDatabase } = await import('./initDatabase');
+      return initDatabase(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
     .command('repository')
     .description(
       'Connect the git repository of the project (GitHub, GitLab, Bitbucket, Codeberg, Gitee) to its CMS project and set its build settings, through your browser'
@@ -827,7 +840,7 @@ export const setAPI = (): Command => {
       ],
       [
         '-r, --delete-locale-dictionary',
-        'Delete the local dictionaries after pushing',
+        'Delete local files for successfully pushed remote dictionaries',
       ],
       [
         '-k, --keep-locale-dictionary',
@@ -836,7 +849,7 @@ export const setAPI = (): Command => {
       // Backward-compatibility for older tests/flags (camelCase)
       [
         '--deleteLocaleDictionary',
-        '[alias] Delete the local dictionaries after pushing',
+        '[alias] Delete local files for successfully pushed remote dictionaries',
       ],
       [
         '--keepLocaleDictionary',
@@ -923,16 +936,84 @@ export const setAPI = (): Command => {
     });
   });
 
+  /** Flags of the commands that push the tables of `database.tables`. */
+  const databasePushOptions = [
+    ['--dry-run', 'Report the table changes without applying them'],
+    [
+      '--force',
+      'Apply incompatible table changes; records failing the new schema are marked invalid',
+    ],
+  ];
+
   // Define the `push config` subcommand and add it to the `push` command
   const configPushCmd = configurationProgram
     .command('push')
-    .description('Push the configuration');
+    .description(
+      'Push the configuration, then the tables of database.tables if any'
+    );
 
+  applyOptions(configPushCmd, databasePushOptions);
   applyConfigOptions(configPushCmd);
   configPushCmd.action(async (options) => {
     const { pushConfig } = await import('./pushConfig');
     pushConfig({
       ...options,
+      dryRun: options.dryRun === true,
+      force: options.force === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  /**
+   * DATABASE
+   */
+
+  const databaseProgram = program
+    .command('database')
+    .alias('db')
+    .description('Intlayer Database operations');
+
+  const databasePushCmd = databaseProgram
+    .command('push')
+    .description('Push the tables of database.tables only');
+
+  applyOptions(databasePushCmd, databasePushOptions);
+  applyConfigOptions(databasePushCmd);
+  databasePushCmd.action(async (options) => {
+    const { pushDatabase } = await import('./pushDatabase');
+    return pushDatabase({
+      dryRun: options.dryRun === true,
+      force: options.force === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  const databaseMigrateCmd = databaseProgram
+    .command('migrate')
+    .description(
+      'Run the pending migrations written as a function (db/migrations)'
+    );
+
+  applyConfigOptions(databaseMigrateCmd);
+  databaseMigrateCmd.action(async (options) => {
+    const { migrateDatabase } = await import('./migrateDatabase');
+    return migrateDatabase({ configOptions: extractConfigOptions(options) });
+  });
+
+  const databaseMigrationProgram = databaseProgram
+    .command('migration')
+    .description('Manage the migrations of Intlayer Database');
+
+  const databaseRevertCmd = databaseMigrationProgram
+    .command('revert <id>')
+    .description(
+      'Undo an applied migration outside production (file name without extension)'
+    );
+
+  applyConfigOptions(databaseRevertCmd);
+  databaseRevertCmd.action(async (migrationId: string, options) => {
+    const { revertDatabaseMigration } = await import('./migrateDatabase');
+    return revertDatabaseMigration(migrationId, {
       configOptions: extractConfigOptions(options),
     });
   });

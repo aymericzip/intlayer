@@ -3,6 +3,27 @@ import { type Dictionary, insert, t } from 'intlayer';
 const discussionsAdminPageContent = {
   key: 'discussion-admin-detail',
   content: {
+    noDiscussions: t({
+      en: 'No discussions found',
+      ar: 'لم يتم العثور على مناقشات',
+      de: 'Keine Diskussionen gefunden',
+      'en-GB': 'No discussions found',
+      es: 'No se encontraron conversaciones',
+      fr: 'Aucune discussion trouvée',
+      'he-IL': 'לא נמצאו שיחות',
+      hi: 'कोई चर्चा नहीं मिली',
+      id: 'Tidak ada diskusi ditemukan',
+      it: 'Nessuna discussione trovata',
+      ja: 'ディスカッションが見つかりません',
+      ko: '대화를 찾을 수 없습니다',
+      pl: 'Nie znaleziono rozmów',
+      pt: 'Nenhuma conversa encontrada',
+      ru: 'Обсуждения не найдены',
+      tr: 'Sohbet bulunamadı',
+      uk: 'Обговорень не знайдено',
+      vi: 'Không tìm thấy cuộc trò chuyện nào',
+      zh: '未找到讨论',
+    }),
     errorMessages: {
       loadingError: t({
         en: 'Error loading discussions',

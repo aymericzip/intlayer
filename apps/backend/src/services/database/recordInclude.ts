@@ -1,0 +1,379 @@
+import type {
+  DatabaseIncludedRelationAPI,
+  DatabaseRecordAPI,
+} from '@intlayer/backend-contract/database';
+import {
+  DatabaseError,
+  type FilterNode,
+  type IncludeOptions,
+  type IncludeRelationOptions,
+  isPlainObject,
+  type PlainObject,
+  parseFilter,
+  type RecordVariantChain,
+  type WhereInput,
+} from '@intlayer/db/core';
+import type { Locale } from '@intlayer/types/allLocales';
+import type { Types } from 'mongoose';
+import type { RecordDocument } from '@/types/database.types';
+import {
+  listRecords,
+  loadServedVariants,
+  type RecordOperationContext,
+} from './databaseRecord.service';
+import { filterToMongo, toRecordObjectId } from './filterToMongo';
+import { toRecordAPI } from './recordRead';
+import type { TableContext } from './tableContext';
+
+/** Relations loaded by one request, every depth included (spec §4.6). */
+const MAX_RELATIONS = 5;
+
+/** Depth of nested `include`. */
+const MAX_DEPTH = 2;
+
+/** Page size of an inverse relation. */
+const DEFAULT_INVERSE_LIMIT = 20;
+const MAX_INVERSE_LIMIT = 100;
+
+/**
+ * What the caller may read in an included table: checked before loading it.
+ * The CMS and access keys check `databaseRecord:read`; the public token
+ * applies `publicRead` (spec §10.2.6).
+ */
+export type IncludedTableAccess = {
+  /** Records the caller may read, `null` for every record. */
+  accessFilter: FilterNode | null;
+  /** Shapes a loaded record (hidden fields removed). */
+  shapeRecord: (record: DatabaseRecordAPI) => DatabaseRecordAPI;
+};
+
+/** Options of {@link loadIncludedRelations}. */
+export type LoadIncludedRelationsInput = {
+  operationContext: RecordOperationContext;
+  context: TableContext;
+  /** Parent records, as stored. */
+  records: RecordDocument[];
+  include: IncludeOptions | PlainObject | undefined;
+  /** `get` loads inverse relations as pages; `list` as counts only. */
+  mode: 'get' | 'list';
+  locale?: Locale;
+  fallbackLocale?: Locale;
+  variant?: RecordVariantChain;
+  /** Checks and scopes an included table. */
+  resolveTableAccess: (table: string) => IncludedTableAccess;
+};
+
+/** Raises `INVALID_ARGUMENTS` for an `include` the table cannot serve. */
+const invalidInclude = (table: string, message: string): never => {
+  throw new DatabaseError(
+    'INVALID_ARGUMENTS',
+    { table, field: 'include' },
+    message
+  );
+};
+
+/** Options of one relation: `true` means the defaults. */
+const toRelationOptions = (
+  value: unknown,
+  table: string,
+  name: string
+): IncludeRelationOptions => {
+  if (value === true) return {};
+  if (isPlainObject(value)) return value as IncludeRelationOptions;
+
+  return invalidInclude(table, `include.${name} must be true or an object.`);
+};
+
+/** Ids held by a reference field: one id, or an array of ids. */
+const getReferencedIds = (value: unknown): string[] => {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === 'string');
+  }
+
+  return [];
+};
+
+/** Counts the relations of an `include`, nested ones included. */
+const countRelations = (include: PlainObject, depth: number): number => {
+  if (depth > MAX_DEPTH) return Number.POSITIVE_INFINITY;
+
+  return Object.values(include).reduce<number>((total, value) => {
+    const nested = isPlainObject(value) ? value.include : undefined;
+
+    return (
+      total +
+      1 +
+      (isPlainObject(nested) ? countRelations(nested, depth + 1) : 0)
+    );
+  }, 0);
+};
+
+/**
+ * Checks the size of an `include` (spec §4.6): at most five relations and
+ * two levels.
+ *
+ * @throws DatabaseError `INVALID_ARGUMENTS`.
+ */
+export const assertIncludeLimits = (
+  table: string,
+  include: PlainObject | undefined
+): void => {
+  if (!include) return;
+
+  const relationCount = countRelations(include, 1);
+
+  if (relationCount > MAX_RELATIONS) {
+    invalidInclude(
+      table,
+      `include loads at most ${MAX_RELATIONS} relations on ${MAX_DEPTH} levels.`
+    );
+  }
+};
+
+/** Converts loaded records to their API form, with their own relations. */
+const toIncludedRecords = async (
+  input: LoadIncludedRelationsInput,
+  targetContext: TableContext,
+  records: RecordDocument[],
+  options: IncludeRelationOptions,
+  access: IncludedTableAccess,
+  depth: number
+): Promise<Map<string, DatabaseRecordAPI>> => {
+  const table = targetContext.definition.name;
+  const servedVariants = targetContext.definition.options.variants.enabled
+    ? await loadServedVariants(
+        input.operationContext.store,
+        table,
+        records,
+        input.variant
+      )
+    : new Map<string, RecordDocument>();
+  const nestedRelations = options.include
+    ? await loadRelations(
+        {
+          ...input,
+          context: targetContext,
+          records,
+          include: options.include,
+          // A nested inverse relation of a list counts only
+          mode: records.length > 1 ? 'list' : input.mode,
+        },
+        depth + 1
+      )
+    : new Map<string, Record<string, DatabaseIncludedRelationAPI>>();
+
+  return new Map(
+    records.map((record) => {
+      const recordId = record._id.toHexString();
+      const apiRecord = toRecordAPI(
+        targetContext,
+        record,
+        servedVariants.get(recordId) ?? null,
+        {
+          locale: input.locale,
+          fallbackLocale: input.fallbackLocale,
+          select: options.select,
+        }
+      );
+      const included = nestedRelations.get(recordId);
+
+      return [
+        recordId,
+        access.shapeRecord(included ? { ...apiRecord, included } : apiRecord),
+      ];
+    })
+  );
+};
+
+/** Loads the records of a table by id, within the caller's access. */
+const findAccessibleRecords = async (
+  input: LoadIncludedRelationsInput,
+  table: string,
+  ids: Types.ObjectId[],
+  access: IncludedTableAccess
+): Promise<RecordDocument[]> => {
+  if (ids.length === 0) return [];
+
+  const { store } = input.operationContext;
+
+  return (await store.queryRecords(table, {
+    filter: {
+      $and: [
+        { _id: { $in: ids } },
+        ...(access.accessFilter ? [filterToMongo(access.accessFilter)] : []),
+      ],
+    },
+    sort: { _id: 1 },
+    limit: ids.length,
+  })) as RecordDocument[];
+};
+
+/** Loads the relations of every record, by record id. */
+const loadRelations = async (
+  input: LoadIncludedRelationsInput,
+  depth: number
+): Promise<Map<string, Record<string, DatabaseIncludedRelationAPI>>> => {
+  const { context, records, operationContext } = input;
+  const table = context.definition.name;
+  const include = (input.include ?? {}) as PlainObject;
+  const relations = context.definition.options.relations ?? {};
+  const result = new Map<string, Record<string, DatabaseIncludedRelationAPI>>(
+    records.map((record) => [record._id.toHexString(), {}])
+  );
+
+  for (const [name, value] of Object.entries(include)) {
+    const relation = relations[name];
+
+    if (!relation) {
+      invalidInclude(table, `"${name}" is not a relation of "${table}".`);
+      continue;
+    }
+
+    const options = toRelationOptions(value, table, name);
+
+    if (!relation.table) {
+      // Direct relation: the reference field of this table
+      const field = context.analysis.fieldsByPath.get(relation.field);
+      const targetTable = field?.reference?.ref;
+
+      if (!field || !targetTable) {
+        invalidInclude(table, `"${relation.field}" is not a reference.`);
+        continue;
+      }
+
+      const access = input.resolveTableAccess(targetTable);
+      const targetContext = await operationContext.getTable(targetTable);
+      const ids = [
+        ...new Set(
+          records.flatMap((record) =>
+            getReferencedIds(record.data[relation.field])
+          )
+        ),
+      ].flatMap((id) => {
+        const objectId = toRecordObjectId(id);
+
+        return objectId ? [objectId] : [];
+      });
+      const loaded = await toIncludedRecords(
+        input,
+        targetContext,
+        await findAccessibleRecords(input, targetTable, ids, access),
+        options,
+        access,
+        depth
+      );
+
+      for (const record of records) {
+        const value = record.data[relation.field];
+        const relationsOfRecord = result.get(record._id.toHexString());
+
+        if (!relationsOfRecord) continue;
+
+        // An orphan reference reads `null`, and leaves an array
+        relationsOfRecord[name] = field.reference?.many
+          ? {
+              kind: 'many',
+              records: getReferencedIds(value).flatMap((id) => {
+                const loadedRecord = loaded.get(id);
+
+                return loadedRecord ? [loadedRecord] : [];
+              }),
+            }
+          : {
+              kind: 'one',
+              record:
+                typeof value === 'string' ? (loaded.get(value) ?? null) : null,
+            };
+      }
+      continue;
+    }
+
+    // Inverse relation: the records of another table referencing this one
+    const access = input.resolveTableAccess(relation.table);
+    const targetContext = await operationContext.getTable(relation.table);
+    const targetField = targetContext.analysis.fieldsByPath.get(relation.field);
+    const isArrayField = targetField?.kind === 'array';
+    const defaultLocale = input.locale ?? targetContext.locales.defaultLocale;
+
+    for (const record of records) {
+      const recordId = record._id.toHexString();
+      const relationsOfRecord = result.get(recordId);
+
+      if (!relationsOfRecord) continue;
+
+      const where: WhereInput = {
+        ...(options.where ?? {}),
+        [relation.field]: isArrayField ? { has: recordId } : recordId,
+      } as WhereInput;
+
+      if (options.count || input.mode === 'list') {
+        const filter = parseFilter(where, targetContext.analysis, {
+          locale: defaultLocale,
+        });
+
+        relationsOfRecord[name] = {
+          kind: 'count',
+          count: await operationContext.store.countRecords(relation.table, {
+            $and: [
+              filterToMongo(filter),
+              ...(access.accessFilter
+                ? [filterToMongo(access.accessFilter)]
+                : []),
+            ],
+          }),
+        };
+        continue;
+      }
+
+      const page = await listRecords(operationContext, relation.table, {
+        where,
+        orderBy: options.orderBy,
+        limit: Math.min(
+          Math.max(options.limit ?? DEFAULT_INVERSE_LIMIT, 1),
+          MAX_INVERSE_LIMIT
+        ),
+        locale: input.locale,
+        fallbackLocale: input.fallbackLocale,
+        select: options.select,
+        variant: targetContext.definition.options.variants.enabled
+          ? input.variant
+          : undefined,
+        include: depth < MAX_DEPTH ? options.include : undefined,
+        accessFilter: access.accessFilter,
+        resolveTableAccess: input.resolveTableAccess,
+      });
+
+      relationsOfRecord[name] = {
+        kind: 'page',
+        records: page.records.map(access.shapeRecord),
+        cursor: page.cursor,
+      };
+    }
+  }
+
+  return result;
+};
+
+/**
+ * Loads the relations asked by `include` for a page of records (spec §4.6):
+ * one `in` query per direct relation for the whole page; inverse relations
+ * as a page on `get`, as a count on `list`. Included records are read in the
+ * same locale and variant, within the caller's access to their table.
+ *
+ * @param input - Parent table and records, `include`, read options.
+ * @returns The relations of each record, by record id.
+ * @throws DatabaseError `INVALID_ARGUMENTS` for an unknown relation or an
+ * `include` beyond the limits.
+ */
+export const loadIncludedRelations = async (
+  input: LoadIncludedRelationsInput
+): Promise<Map<string, Record<string, DatabaseIncludedRelationAPI>>> => {
+  const include = input.include as PlainObject | undefined;
+
+  if (!include || Object.keys(include).length === 0) return new Map();
+
+  assertIncludeLimits(input.context.definition.name, include);
+
+  return loadRelations(input, 1);
+};

@@ -1,0 +1,586 @@
+import { isDatabaseError, type PlainObject } from '@intlayer/db/core';
+import type { Locale } from '@intlayer/types/allLocales';
+import { Types } from 'mongoose';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  DatabaseScope,
+  RecordDocument,
+  ReferenceDocument,
+  UniqueKeyDocument,
+} from '@/types/database.types';
+import {
+  deleteRecords,
+  getRecord,
+  insertRecords,
+  listRecords,
+  type RecordOperationContext,
+  runBatch,
+  updateRecord,
+  upsertRecordVariant,
+} from './databaseRecord.service';
+import { getTestTableContext } from './databaseTestFixtures';
+import type { RecordStore } from './recordStore';
+
+vi.mock('./databaseStorage.service', () => ({
+  reserveStorage: vi.fn(async () => undefined),
+  adjustTableCounters: vi.fn(async () => undefined),
+}));
+
+/** In-memory data plane with the behavior of `recordStore.ts`. */
+const createMemoryStore = (scope: DatabaseScope) => {
+  const records: RecordDocument[] = [];
+  const references: ReferenceDocument[] = [];
+  const uniqueKeys: UniqueKeyDocument[] = [];
+  const isSameId = (left: Types.ObjectId, right: Types.ObjectId) =>
+    left.toHexString() === right.toHexString();
+  const isBase = (record: RecordDocument, table: string) =>
+    record.table === table && record.variantOf === null;
+
+  const store = {
+    scope,
+    session: undefined,
+    findRecord: async (table: string, recordId: Types.ObjectId) =>
+      records.find(
+        (record) => isBase(record, table) && isSameId(record._id, recordId)
+      ) ?? null,
+    findRecords: async (table: string, recordIds: Types.ObjectId[]) =>
+      records.filter(
+        (record) =>
+          isBase(record, table) &&
+          recordIds.some((recordId) => isSameId(record._id, recordId))
+      ),
+    findExistingIds: async (table: string, recordIds: Types.ObjectId[]) =>
+      new Set(
+        records
+          .filter(
+            (record) =>
+              isBase(record, table) &&
+              recordIds.some((recordId) => isSameId(record._id, recordId))
+          )
+          .map((record) => record._id.toHexString())
+      ),
+    insertRecords: async (inserted: RecordDocument[]) => {
+      records.push(...inserted);
+    },
+    replaceRecordFields: async (
+      table: string,
+      recordId: Types.ObjectId,
+      expectedUpdatedAt: Date,
+      fields: Partial<RecordDocument>
+    ) => {
+      const index = records.findIndex(
+        (record) =>
+          record.table === table &&
+          isSameId(record._id, recordId) &&
+          record.updatedAt.getTime() === expectedUpdatedAt.getTime()
+      );
+
+      if (index === -1) return false;
+      records[index] = { ...(records[index] as RecordDocument), ...fields };
+      return true;
+    },
+    deleteRecords: async (table: string, recordIds: Types.ObjectId[]) => {
+      const removed = records.filter(
+        (record) =>
+          record.table === table &&
+          recordIds.some(
+            (recordId) =>
+              isSameId(record._id, recordId) ||
+              (record.variantOf !== null &&
+                isSameId(record.variantOf, recordId))
+          )
+      );
+
+      for (const record of removed) records.splice(records.indexOf(record), 1);
+      return removed;
+    },
+    findVariants: async (
+      table: string,
+      baseIds: Types.ObjectId[],
+      variantKeys?: string[]
+    ) =>
+      records.filter(
+        (record) =>
+          record.table === table &&
+          record.variantOf !== null &&
+          baseIds.some((baseId) =>
+            isSameId(baseId, record.variantOf as Types.ObjectId)
+          ) &&
+          (!variantKeys || variantKeys.includes(record.variantKey ?? ''))
+      ),
+    insertVariant: async (variant: RecordDocument) => {
+      records.push(variant);
+    },
+    findIncomingReferences: async (toTable: string, toIds: Types.ObjectId[]) =>
+      references.filter(
+        (reference) =>
+          reference.toTable === toTable &&
+          toIds.some((toId) => isSameId(reference.toId, toId))
+      ),
+    replaceOutgoingReferences: async (
+      fromTable: string,
+      fromId: Types.ObjectId,
+      held: Omit<
+        ReferenceDocument,
+        'projectId' | 'environmentId' | 'fromTable' | 'fromId'
+      >[]
+    ) => {
+      for (const reference of references.filter(
+        (candidate) =>
+          candidate.fromTable === fromTable &&
+          isSameId(candidate.fromId, fromId)
+      )) {
+        references.splice(references.indexOf(reference), 1);
+      }
+      references.push(
+        ...held.map((reference) => ({
+          ...reference,
+          projectId: scope.projectId,
+          environmentId: scope.environmentId,
+          fromTable,
+          fromId,
+        }))
+      );
+    },
+    deleteOutgoingReferences: async (
+      fromTable: string,
+      fromIds: Types.ObjectId[]
+    ) => {
+      for (const reference of references.filter(
+        (candidate) =>
+          candidate.fromTable === fromTable &&
+          fromIds.some((fromId) => isSameId(candidate.fromId, fromId))
+      )) {
+        references.splice(references.indexOf(reference), 1);
+      }
+    },
+    replaceUniqueKeys: async (
+      table: string,
+      recordId: Types.ObjectId,
+      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[]
+    ) => {
+      const conflict = keys.find((key) =>
+        uniqueKeys.some(
+          (existing) =>
+            existing.table === table &&
+            existing.field === key.field &&
+            existing.locale === key.locale &&
+            existing.value === key.value &&
+            !isSameId(existing.recordId, recordId)
+        )
+      );
+
+      if (conflict) throw Object.assign(new Error('E11000'), { code: 11000 });
+
+      for (const existing of uniqueKeys.filter(
+        (candidate) =>
+          candidate.table === table && isSameId(candidate.recordId, recordId)
+      )) {
+        uniqueKeys.splice(uniqueKeys.indexOf(existing), 1);
+      }
+      uniqueKeys.push(
+        ...keys.map((key) => ({
+          ...key,
+          projectId: scope.projectId,
+          environmentId: scope.environmentId,
+          table,
+          recordId,
+        }))
+      );
+    },
+    findUniqueConflict: async (
+      table: string,
+      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[],
+      recordId: Types.ObjectId
+    ) =>
+      uniqueKeys.find(
+        (existing) =>
+          existing.table === table &&
+          !isSameId(existing.recordId, recordId) &&
+          keys.some(
+            (key) =>
+              key.field === existing.field && key.value === existing.value
+          )
+      ) ?? null,
+    deleteUniqueKeys: async (table: string, recordIds: Types.ObjectId[]) => {
+      for (const existing of uniqueKeys.filter(
+        (candidate) =>
+          candidate.table === table &&
+          recordIds.some((recordId) => isSameId(candidate.recordId, recordId))
+      )) {
+        uniqueKeys.splice(uniqueKeys.indexOf(existing), 1);
+      }
+    },
+    withTransaction: async <Result>(
+      work: (transactionStore: RecordStore) => Promise<Result>
+    ) => work(store as unknown as RecordStore),
+  };
+
+  return { store: store as unknown as RecordStore, records, references };
+};
+
+const scope: DatabaseScope = {
+  organizationId: new Types.ObjectId(),
+  projectId: new Types.ObjectId(),
+  environmentId: null,
+};
+
+let memory: ReturnType<typeof createMemoryStore>;
+let operationContext: RecordOperationContext;
+
+beforeEach(() => {
+  memory = createMemoryStore(scope);
+  operationContext = {
+    store: memory.store,
+    getTable: async (name) => getTestTableContext(name),
+    actor: { kind: 'user', id: 'user-1' },
+    storageLimitBytes: null,
+  };
+});
+
+/** Inserts one record and returns its id. */
+const insertOne = async (table: string, data: PlainObject) => {
+  const [id] = await insertRecords(operationContext, table, [data], {});
+
+  return id as string;
+};
+
+/** Awaits `work` and returns the `DatabaseError` it raises. */
+const catchDatabaseError = async (work: () => Promise<unknown>) => {
+  try {
+    await work();
+  } catch (error) {
+    if (isDatabaseError(error)) return error;
+    throw error;
+  }
+  throw new Error('Expected a DatabaseError.');
+};
+
+describe('record writes', () => {
+  it('checks references and stores them', async () => {
+    const authorId = await insertOne('author', { name: 'Ada' });
+    const postId = await insertOne('post', {
+      title: 'Hello',
+      slug: 'hello',
+      authorId,
+    });
+
+    expect(memory.references).toEqual([
+      expect.objectContaining({
+        fromTable: 'post',
+        field: 'authorId',
+        toTable: 'author',
+      }),
+    ]);
+    expect(
+      memory.records.find((record) => record._id.toHexString() === postId)
+        ?.createdBy
+    ).toEqual({
+      kind: 'user',
+      id: 'user-1',
+    });
+
+    const error = await catchDatabaseError(() =>
+      insertOne('post', {
+        title: 'Other',
+        slug: 'other',
+        authorId: new Types.ObjectId().toHexString(),
+      })
+    );
+
+    expect(error.code).toBe('REFERENCE_NOT_FOUND');
+    expect(error.details.field).toBe('authorId');
+  });
+
+  it('refuses a duplicate unique value', async () => {
+    await insertOne('post', { title: 'A', slug: 'same' });
+
+    const error = await catchDatabaseError(() =>
+      insertOne('post', { title: 'B', slug: 'same' })
+    );
+
+    expect(error.code).toBe('UNIQUE_CONSTRAINT_FAILED');
+    expect(error.details.field).toBe('slug');
+  });
+
+  it('refuses an update based on an outdated version', async () => {
+    const postId = await insertOne('post', { title: 'A', slug: 'a' });
+
+    const error = await catchDatabaseError(() =>
+      updateRecord(
+        operationContext,
+        'post',
+        postId,
+        { slug: 'b' },
+        { expectedUpdatedAt: '2020-01-01T00:00:00.000Z' }
+      )
+    );
+
+    expect(error.code).toBe('RECORD_MODIFIED');
+
+    const updated = await updateRecord(
+      operationContext,
+      'post',
+      postId,
+      {
+        slug: 'b',
+      },
+      {}
+    );
+
+    expect(updated.data.slug).toBe('b');
+  });
+});
+
+describe('onDelete', () => {
+  it('refuses to delete a record still referenced with restrict', async () => {
+    const authorId = await insertOne('author', { name: 'Ada' });
+
+    await insertOne('post', { title: 'A', slug: 'a', authorId });
+
+    const error = await catchDatabaseError(() =>
+      deleteRecords(operationContext, 'author', [authorId])
+    );
+
+    expect(error.code).toBe('REFERENCE_CONSTRAINT_FAILED');
+    expect(memory.records).toHaveLength(2);
+  });
+
+  it('cascades to referencing records and unlinks the others', async () => {
+    const tagId = await insertOne('tag', { label: 'news' });
+    const postId = await insertOne('post', {
+      title: 'A',
+      slug: 'a',
+      tagIds: [tagId],
+    });
+
+    await insertOne('comment', { body: 'Nice', postId });
+
+    expect(await deleteRecords(operationContext, 'post', [postId])).toBe(1);
+    expect(memory.records.map((record) => record.table)).toEqual(['tag']);
+    expect(memory.references).toEqual([]);
+
+    const otherPostId = await insertOne('post', {
+      title: 'B',
+      slug: 'b',
+      tagIds: [tagId],
+    });
+
+    await deleteRecords(operationContext, 'tag', [tagId]);
+
+    const otherPost = memory.records.find(
+      (record) => record._id.toHexString() === otherPostId
+    );
+
+    expect(otherPost?.data.tagIds).toEqual([]);
+  });
+});
+
+describe('batch and variants', () => {
+  it('resolves the id of an earlier insertion', async () => {
+    const { results } = await runBatch(operationContext, [
+      {
+        type: 'insert',
+        table: 'author',
+        operationId: 'ada',
+        data: { name: 'Ada' },
+      },
+      {
+        type: 'insert',
+        table: 'post',
+        operationId: 'post',
+        data: { title: 'A', slug: 'a', authorId: 'intlayer:insert:ada' },
+      },
+    ]);
+    const authorId = results[0]?.id;
+
+    expect(
+      memory.records.find((record) => record.table === 'post')?.data.authorId
+    ).toBe(authorId);
+  });
+
+  it('refuses a variant overriding a unique field', async () => {
+    const postId = await insertOne('post', { title: 'A', slug: 'a' });
+
+    const error = await catchDatabaseError(() =>
+      upsertRecordVariant(
+        operationContext,
+        'post',
+        postId,
+        'short',
+        'short',
+        {
+          slug: 'b',
+        },
+        {}
+      )
+    );
+
+    expect(error.code).toBe('INVALID_ARGUMENTS');
+
+    const { variant } = await upsertRecordVariant(
+      operationContext,
+      'post',
+      postId,
+      'short',
+      'short',
+      { title: 'Short' },
+      {}
+    );
+
+    expect(variant.data).toEqual({ title: { en: 'Short' } });
+    expect(variant.variantOf?.toHexString()).toBe(postId);
+  });
+});
+
+describe('listRecords', () => {
+  it('filters and sorts separate translations without projecting the other locales away', async () => {
+    const title = { en: 'Hello', fr: 'Bonjour' };
+    await insertOne('post', { title, slug: 'hello' });
+    const queryRecords = vi.fn(async () => memory.records);
+    memory.store.queryRecords = queryRecords;
+    memory.store.countVariantsByRecord = async () => new Map();
+    const result = await listRecords(operationContext, 'post', {
+      filterLocale: 'fr',
+      sortLocale: 'en',
+      where: { title: { contains: 'Bon' } },
+      orderBy: { title: 'asc' },
+      withTranslationStatus: true,
+    });
+    expect(queryRecords).toHaveBeenCalledWith(
+      'post',
+      expect.objectContaining({
+        filter: {
+          $and: [{ 'data.title.fr': { $regex: 'Bon', $options: 'i' } }],
+        },
+        sort: expect.objectContaining({ 'data.title.en': 1 }),
+      })
+    );
+    expect(result.records[0]?.data.title).toEqual(title);
+  });
+});
+
+/** Whether a stored record matches the MongoDB filter of the services. */
+const matchesFilter = (record: RecordDocument, filter: PlainObject): boolean =>
+  Object.entries(filter).every(([key, condition]) => {
+    if (key === '$and') {
+      return (condition as PlainObject[]).every((nested) =>
+        matchesFilter(record, nested)
+      );
+    }
+    if (key === '$or') {
+      return (condition as PlainObject[]).some((nested) =>
+        matchesFilter(record, nested)
+      );
+    }
+
+    const value = key
+      .split('.')
+      .reduce<unknown>(
+        (current, segment) => (current as PlainObject | undefined)?.[segment],
+        record
+      );
+    const isSame = (candidate: unknown, expected: unknown) =>
+      String(candidate) === String(expected);
+    const matchesOne = (expected: unknown) =>
+      Array.isArray(value)
+        ? value.some((item) => isSame(item, expected))
+        : isSame(value, expected);
+    const operand = condition as { $in?: unknown[] } | unknown;
+
+    return typeof operand === 'object' &&
+      operand !== null &&
+      '$in' in (operand as PlainObject)
+      ? ((operand as { $in: unknown[] }).$in ?? []).some(matchesOne)
+      : matchesOne(condition);
+  });
+
+describe('include', () => {
+  beforeEach(() => {
+    const isBase = (record: RecordDocument, table: string) =>
+      record.table === table && record.variantOf === null;
+
+    memory.store.queryRecords = (async (
+      table: string,
+      query: { filter: PlainObject; limit: number }
+    ) =>
+      memory.records
+        .filter(
+          (record) =>
+            isBase(record, table) && matchesFilter(record, query.filter)
+        )
+        .slice(0, query.limit)) as RecordStore['queryRecords'];
+    memory.store.countRecords = (async (table: string, filter: PlainObject) =>
+      memory.records.filter(
+        (record) => isBase(record, table) && matchesFilter(record, filter)
+      ).length) as RecordStore['countRecords'];
+    memory.store.countVariantsByRecord = async () => new Map();
+  });
+
+  it('loads direct relations, one and many, in the requested locale', async () => {
+    const authorId = await insertOne('author', { name: 'Ada' });
+    const tagId = await insertOne('tag', { label: 'news' });
+    const postId = await insertOne('post', {
+      title: 'Hello',
+      slug: 'hello',
+      authorId,
+      tagIds: [tagId],
+    });
+
+    const record = await getRecord(operationContext, 'post', postId, {
+      locale: 'en' as Locale,
+      include: { author: true, tags: { select: ['label'] } },
+    });
+
+    expect(record.included?.author).toEqual({
+      kind: 'one',
+      record: expect.objectContaining({ data: { name: 'Ada' } }),
+    });
+    expect(record.included?.tags).toEqual({
+      kind: 'many',
+      records: [expect.objectContaining({ data: { label: 'news' } })],
+    });
+  });
+
+  it('pages inverse relations on get and counts them on list', async () => {
+    const postId = await insertOne('post', { title: 'Hello', slug: 'hello' });
+    await insertOne('comment', { body: 'First', postId });
+    await insertOne('comment', { body: 'Second', postId });
+
+    const record = await getRecord(operationContext, 'post', postId, {
+      include: { comments: { limit: 1 } },
+    });
+    const page = await listRecords(operationContext, 'post', {
+      include: { comments: true },
+    });
+
+    expect(record.included?.comments).toMatchObject({
+      kind: 'page',
+      records: [expect.objectContaining({ table: 'comment' })],
+    });
+    expect(page.records[0]?.included?.comments).toEqual({
+      kind: 'count',
+      count: 2,
+    });
+  });
+
+  it('refuses an unknown relation and checks the access of included tables', async () => {
+    const postId = await insertOne('post', { title: 'Hello', slug: 'hello' });
+
+    const unknownRelation = await catchDatabaseError(() =>
+      getRecord(operationContext, 'post', postId, { include: { editor: true } })
+    );
+    const resolveTableAccess = vi.fn(() => {
+      throw new Error('PERMISSION_DENIED');
+    });
+
+    expect(unknownRelation.code).toBe('INVALID_ARGUMENTS');
+    await expect(
+      getRecord(operationContext, 'post', postId, {
+        include: { author: true },
+        resolveTableAccess,
+      })
+    ).rejects.toThrow('PERMISSION_DENIED');
+    expect(resolveTableAccess).toHaveBeenCalledWith('author');
+  });
+});

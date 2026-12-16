@@ -27,9 +27,11 @@ import {
   type RowSelectionState,
   type SortingState,
 } from '@tanstack/react-table';
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2, Users } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -37,6 +39,7 @@ import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { UsersAdminSkeleton } from './UsersAdminSkeleton';
 
 export const UsersAdminPageContent: FC = () => {
+  const formatDate = useDate();
   type SortOrder = 'asc' | 'desc';
 
   const { params, setParam, setParams } = useSearchParamState({
@@ -286,9 +289,7 @@ export const UsersAdminPageContent: FC = () => {
         const user = row.original as UserAPI;
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
-            {user.createdAt
-              ? new Date(user.createdAt).toLocaleDateString()
-              : noData}
+            {user.createdAt ? formatDate(user.createdAt) : noData}
           </div>
         );
       },
@@ -317,9 +318,7 @@ export const UsersAdminPageContent: FC = () => {
         const user = row.original as UserAPI;
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
-            {user.updatedAt
-              ? new Date(user.updatedAt).toLocaleDateString()
-              : noData}
+            {user.updatedAt ? formatDate(user.updatedAt) : noData}
           </div>
         );
       },
@@ -465,11 +464,7 @@ export const UsersAdminPageContent: FC = () => {
         {isFetching && users.length === 0 ? (
           <UsersAdminSkeleton showToolBar={false} />
         ) : users.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">
-              {noUsersMessage}
-            </p>
-          </div>
+          <EmptyState Icon={Users} title={noUsersMessage} />
         ) : (
           <div className="h-full flex-1 space-y-4">
             {selectedUserIds.length > 0 && (

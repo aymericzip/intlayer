@@ -5,17 +5,42 @@ import { REPOSITORY_PROVIDERS } from '../RepositoryLink/providers';
 import { ProviderSelector } from '../RepositoryLink/ProviderSelector';
 import type { RepositoryProvider } from '../RepositoryLink/types';
 
-type GitImportPromptProps = {
-  /** `create`: no project yet, the import creates it. `connect`: link the active project. */
+type GitImportOptionsProps = {
   mode: 'create' | 'connect';
+  selectedProvider?: RepositoryProvider | null;
+  onSelectProvider: (provider: RepositoryProvider) => void;
 };
 
-/**
- * Provider picker opening the repository import: pick a repository, its
- * `intlayer.config` is detected and loaded (creating the project if needed).
- */
-export const GitImportPrompt: FC<GitImportPromptProps> = ({ mode }) => {
+/** Provider choices shared by project creation and repository settings. */
+export const GitImportOptions: FC<GitImportOptionsProps> = ({
+  mode,
+  selectedProvider = null,
+  onSelectProvider,
+}) => {
   const content = useIntlayer('git-import-prompt');
+
+  return (
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-1.5 text-center">
+        <strong className="text-base font-semibold">
+          {content[mode].title}
+        </strong>
+        <p className="text-sm text-balance text-neutral">
+          {content[mode].description}
+        </p>
+      </div>
+
+      <ProviderSelector
+        selectedProvider={selectedProvider}
+        onSelectProvider={onSelectProvider}
+        isCheckingProvider={false}
+      />
+    </div>
+  );
+};
+
+/** Connect a repository to the active project. */
+export const GitImportPrompt: FC = () => {
   const [importProvider, setImportProvider] =
     useState<RepositoryProvider | null>(null);
 
@@ -32,27 +57,17 @@ export const GitImportPrompt: FC<GitImportPromptProps> = ({ mode }) => {
   }, []);
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-col gap-1.5 text-center">
-        <strong className="text-base font-semibold">
-          {content[mode].title}
-        </strong>
-        <p className="text-sm text-balance text-neutral">
-          {content[mode].description}
-        </p>
-      </div>
-
-      <ProviderSelector
+    <>
+      <GitImportOptions
+        mode="connect"
         selectedProvider={importProvider}
         onSelectProvider={setImportProvider}
-        isCheckingProvider={false}
       />
-
       <ConfigImportFlow
         isOpen={importProvider !== null}
         initialProvider={importProvider}
         onClose={() => setImportProvider(null)}
       />
-    </div>
+    </>
   );
 };

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Client } from '@node-oauth/oauth2-server';
 import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
 import { ProjectModel } from '@schemas/project.schema';
@@ -8,7 +8,10 @@ import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
 import { getTokenExpireAt, shouldExtendOAuth2Token } from '@utils/oAuth2';
-import type { Permission } from '@utils/permissions';
+import {
+  LEGACY_ACCESS_KEY_PERMISSIONS,
+  type Permission,
+} from '@utils/permissions';
 import type { Types } from 'mongoose';
 import type { OAuth2Token } from '@/types/oAuth2.types';
 import type { Organization } from '@/types/organization.types';
@@ -53,16 +56,19 @@ export const isAccessKeyExpired = (
   new Date(accessKey.expiresAt as Date).getTime() <= now.getTime();
 
 /**
- * Permissions an access key restricts its sessions to, or `undefined` for a
- * legacy key that still carries its creator's full permissions.
+ * Permissions an access key restricts its sessions to. A legacy key (grants
+ * not enforced) keeps its creator's permissions, except database access,
+ * which a key only gets when its grants list it (spec §10.2.1, finding 3).
  *
  * @param accessKey - The access key.
  * @returns The enforced grants.
  */
 export const getAccessKeyEnforcedPermissions = (
   accessKey: Pick<OAuth2Access, 'grants' | 'grantsEnforced'>
-): Permission[] | undefined =>
-  accessKey.grantsEnforced ? (accessKey.grants as Permission[]) : undefined;
+): Permission[] =>
+  accessKey.grantsEnforced
+    ? (accessKey.grants as Permission[])
+    : LEGACY_ACCESS_KEY_PERMISSIONS;
 
 /**
  * Method to get the client and the project
@@ -114,6 +120,27 @@ export const getClientAndProjectByClientId = async (
 };
 
 /**
+ * Compares a stored secret with a received one in constant time, so the
+ * response time does not reveal how many leading characters match.
+ *
+ * @param storedSecret - The secret kept in the database.
+ * @param receivedSecret - The secret sent by the client.
+ */
+const isSameSecret = (
+  storedSecret: string,
+  receivedSecret: string
+): boolean => {
+  const storedBuffer = Buffer.from(storedSecret);
+  const receivedBuffer = Buffer.from(receivedSecret);
+
+  // Length is checked first: `timingSafeEqual` throws on a mismatch.
+  return (
+    storedBuffer.length === receivedBuffer.length &&
+    timingSafeEqual(storedBuffer, receivedBuffer)
+  );
+};
+
+/**
  * Get the client and verify that the client secret is correct
  *
  * @param clientId - The client id
@@ -132,7 +159,11 @@ export const getClient = async (
 
   const { client } = result;
 
-  if (!client || client.clientSecret !== clientSecret) {
+  if (
+    !client?.clientSecret ||
+    typeof clientSecret !== 'string' ||
+    !isSameSecret(client.clientSecret, clientSecret)
+  ) {
     return false;
   }
 
@@ -420,5 +451,6 @@ export const getOAuth2AccessTokenContext = async (
     allowedEnvironmentIds:
       (oAuth2Access as OAuth2Access).allowedEnvironmentIds ?? null,
     allowedLocales: (oAuth2Access as OAuth2Access).allowedLocales ?? null,
+    accessKeyId: String(clientId),
   };
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init: instalar Intlayer en tu proyecto"
 description: "Ejecuta intlayer init para añadir Intlayer a un proyecto existente: detecta tu framework o tu librería de i18n actual, instala los paquetes, escribe la configuración y conecta tu bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Se añade init database"
   - version: 9.12.1
     date: 2026-12-13
     changes: "Se añade init analytics"
@@ -59,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` añade Intlayer a un proyecto existente. Detecta tu framework, tu gestor de paquetes y la librería de i18n que ya usas, y luego instala los paquetes y escribe la configuración por ti. Cuando termine, sigue la guía de tu framework para declarar tu contenido.
 
-Todo lo demás (traducción con IA, workflows de CI, skills para agentes, servidor MCP, herramientas del editor, CMS, analítica, infraestructura) es opcional: elígelo en la [checklist de `--interactive`](#modo-interactivo) o ejecuta su [subcomando dedicado](#configurar-un-paso-a-la-vez).
+Todo lo demás (traducción con IA, workflows de CI, skills para agentes, servidor MCP, herramientas del editor, CMS, analítica, base de datos, infraestructura) es opcional: elígelo en la [checklist de `--interactive`](#modo-interactivo) o ejecuta su [subcomando dedicado](#configurar-un-paso-a-la-vez).
 
 ## Tabla de contenidos
 
@@ -115,11 +118,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) te deja elegir qué configurar:
 
-1. **Una checklist de pasos de configuración**, preseleccionados salvo la extensión de Chrome, la analítica y la infraestructura (lint y Prettier solo si el proyecto ya los usa):
+1. **Una checklist de pasos de configuración**, preseleccionados salvo la extensión de Chrome, la analítica, la base de datos y la infraestructura (lint y Prettier solo si el proyecto ya los usa):
    - **Codebase**: paquetes, configuración del proyecto, traducción con IA, workflows de GitHub Actions
    - **DevTools**: extensión de VS Code, reglas de lint, plugin de Prettier, extensión de Chrome
    - **Asistente de código**: skills de IA, servidor MCP, LSP del editor
-   - **CMS**: inicio de sesión en el CMS, analítica, repositorio git, infraestructura (app de escritorio o self-hosting)
+   - **CMS**: inicio de sesión en el CMS, analítica, base de datos, repositorio git, infraestructura (app de escritorio o self-hosting)
 2. **El routing por locale** de las apps web, como con `--routing`.
 3. **Cómo declaras tu contenido**, como con `--content`: la organización, su formato y, para los catálogos JSON, la sintaxis de los mensajes.
 
@@ -169,6 +172,7 @@ Cada paso de la checklist de `--interactive` tiene su propio subcomando. Nunca h
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Abre la página de la tienda de la extensión de navegador de Intlayer                                                |
 | `intlayer init cms`                                                            | Inicia sesión en el CMS de Intlayer desde tu navegador y guarda las credenciales en `.env`                          |
 | `intlayer init analytics`                                                      | Instala `@intlayer/analytics` para medir qué contenido se muestra y hacer tests A/B sobre él                        |
+| `intlayer init database`                                                       | Instala `@intlayer/db` y `zod` para almacenar los datos de la aplicación en tablas multilingües                     |
 | `intlayer init repository`                                                     | Conecta tu repositorio git al proyecto del CMS y define su configuración de build, desde tu navegador               |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | La app de escritorio o un stack self-hosted                                                                         |
 

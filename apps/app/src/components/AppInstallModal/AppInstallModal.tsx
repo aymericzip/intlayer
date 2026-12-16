@@ -94,6 +94,7 @@ export const AppInstallModal = () => {
       padding="md"
       border
       borderColor="neutral"
+      roundedSize="2xl"
     >
       <div className="flex flex-col gap-10">
         <div className="flex items-center gap-10">

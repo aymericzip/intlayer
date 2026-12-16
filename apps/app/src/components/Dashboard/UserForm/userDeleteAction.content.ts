@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const userDeleteActionContent = {
   key: 'user-delete-action',
   content: {
+    userNotFound: t({
+      en: 'User not found',
+      ar: 'المستخدم غير موجود',
+      de: 'Benutzer nicht gefunden',
+      'en-GB': 'User not found',
+      es: 'Usuario no encontrado',
+      fr: 'Utilisateur introuvable',
+      'he-IL': 'המשתמש לא נמצא',
+      hi: 'उपयोगकर्ता नहीं मिला',
+      id: 'Pengguna tidak ditemukan',
+      it: 'Utente non trovato',
+      ja: 'ユーザーが見つかりません',
+      ko: '사용자를 찾을 수 없습니다',
+      pl: 'Nie znaleziono użytkownika',
+      pt: 'Usuário não encontrado',
+      ru: 'Пользователь не найден',
+      tr: 'Kullanıcı bulunamadı',
+      uk: 'Користувача не знайдено',
+      vi: 'Không tìm thấy người dùng',
+      zh: '未找到用户',
+    }),
     deleteSection: {
       button: t({
         en: 'Delete User',

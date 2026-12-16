@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 type SortHeaderProps = {
   /** Column this header sorts. */
@@ -10,6 +10,8 @@ type SortHeaderProps = {
   sortBy: string | undefined;
   sortOrder: string | undefined;
   onSort: (columnId: string) => void;
+  /** Shown instead of the label (label plus a locale chip…). */
+  children?: ReactNode;
 };
 
 /**
@@ -24,6 +26,7 @@ export const SortHeader: FC<SortHeaderProps> = ({
   sortBy,
   sortOrder,
   onSort,
+  children,
 }) => {
   const isSorted = sortBy === columnId;
   const SortIcon = !isSorted
@@ -42,7 +45,7 @@ export const SortHeader: FC<SortHeaderProps> = ({
       Icon={SortIcon}
       label={label}
     >
-      {label}
+      {children ?? label}
     </Button>
   );
 };

@@ -46,6 +46,14 @@ const withConfigurationPushFlag = (
   return searchParams;
 };
 
+/**
+ * Whether the backend masked the secret of an access key: only members who
+ * can manage the project's keys see it, so the key can't be sent to the CLI.
+ * The two-hour session login stays available to everyone.
+ */
+const isAccessKeySecretMasked = (accessKey: OAuth2AccessAPI): boolean =>
+  accessKey.clientSecret.endsWith('*');
+
 const AccessKeySelector: FC<{
   onSelect: (key: OAuth2AccessAPI) => Promise<void>;
 }> = ({ onSelect }) => {
@@ -80,9 +88,11 @@ const AccessKeySelector: FC<{
         onClose={() => setIsCreationModalOpen(false)}
         hasCloseButton
         padding="md"
+        roundedSize="2xl"
         isScrollable
         border
         borderColor="neutral"
+        title={createAccessKey.label.value}
       >
         <AccessKeyCreationForm
           onAccessKeyCreated={(response) => {
@@ -134,17 +144,24 @@ const AccessKeySelector: FC<{
                   <span className="text-sm font-bold">
                     {labels.clientSecret}
                   </span>
-                  <HideShow
-                    text={accessKey.clientSecret}
-                    visiblePrefixChars={6}
-                    className="ms-1 p-1 text-sm text-neutral"
-                  />
+                  {isAccessKeySecretMasked(accessKey) ? (
+                    <span className="ms-1 p-1 text-sm break-all text-neutral">
+                      {accessKey.clientSecret}
+                    </span>
+                  ) : (
+                    <HideShow
+                      text={accessKey.clientSecret}
+                      visiblePrefixChars={6}
+                      className="ms-1 p-1 text-sm text-neutral"
+                    />
+                  )}
                 </div>
               </div>
             </div>
             <Button
               onClick={() => handleSelect(accessKey)}
               isLoading={loadingKeyId === String(accessKey.id)}
+              disabled={isAccessKeySecretMasked(accessKey)}
               label={selectThisKey.value}
               color="text"
               Icon={Check}
@@ -293,6 +310,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
     context,
     accountSelector,
     quickCreateProject,
+    noPortDefined,
   } = useIntlayer('cli-login-flow');
 
   const userId = session?.user ? String(session.user.id) : undefined;
@@ -386,7 +404,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
   if (!port) {
     return (
       <Container className="flex h-screen w-screen items-center justify-center">
-        <span className="text-error">No port defined</span>
+        <span className="text-error">{noPortDefined}</span>
       </Container>
     );
   }

@@ -98,9 +98,13 @@ function EditorLayout() {
   const { showCollections, showVariants, showTags } =
     useDynamicDictionarySections();
 
-  const isEditorActive = getPathWithoutLocale(pathname).startsWith(
-    App_Dashboard_Editor_Path
-  );
+  const pathWithoutLocale = getPathWithoutLocale(pathname);
+
+  /** Whether the current page belongs to the given section. */
+  const isSectionActive = (sectionPath: string) =>
+    pathWithoutLocale.startsWith(sectionPath);
+
+  const isEditorActive = isSectionActive(App_Dashboard_Editor_Path);
 
   // We want to keep the editor alive once it has been mounted
   const [isEditorInitialized, setIsEditorInitialized] =
@@ -128,7 +132,7 @@ function EditorLayout() {
       value: App_Dashboard_Dictionaries_Path,
       icon: Book,
     },
-    ...(showCollections
+    ...(showCollections || isSectionActive(App_Dashboard_Collections_Path)
       ? [
           {
             label: tabLabels.collections,
@@ -137,7 +141,7 @@ function EditorLayout() {
           },
         ]
       : []),
-    ...(showVariants
+    ...(showVariants || isSectionActive(App_Dashboard_Variants_Path)
       ? [
           {
             label: tabLabels.variants,
@@ -146,7 +150,7 @@ function EditorLayout() {
           },
         ]
       : []),
-    ...(showTags
+    ...(showTags || isSectionActive(App_Dashboard_Tags_Path)
       ? [
           {
             label: tabLabels.tags,

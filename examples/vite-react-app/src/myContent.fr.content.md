@@ -1,9 +1,12 @@
 ---
 key: my-markdown-content
+locale: fr
 title: Mon contenu
 description: Mon contenu
-locale: fr
-tags: [test]
+tags:
+  - "test"
+location: hybrid
+id: 6b218ee35fc16c1e8844e7ef
 ---
 
 # Mon contenu

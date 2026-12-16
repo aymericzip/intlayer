@@ -1,0 +1,685 @@
+import { logger } from '@logger';
+// Default import: Bun does not expose `connection` as a named export of the
+// CommonJS build of Mongoose
+import mongoose, { type mongo, type Types } from 'mongoose';
+import type {
+  DatabaseScope,
+  RecordDocument,
+  ReferenceDocument,
+  UniqueKeyDocument,
+} from '@/types/database.types';
+import type { RecordFilter } from './filterToMongo';
+
+/*
+ * Data plane of Intlayer Database on MongoDB (spec §6.1, §6.3): the only
+ * module that reads or writes `database_records`, `database_references` and
+ * `database_unique_keys`. Every query goes through `scoped()`, which injects
+ * the project and environment of the session: a caller cannot forget them.
+ */
+
+/** Collection of the records of every table in shared storage. */
+const RECORDS_COLLECTION = 'database_records';
+/** Index of the references between records (spec §4.6). */
+const REFERENCES_COLLECTION = 'database_references';
+/** Values of the `unique` indexes in shared storage (spec §6.3). */
+const UNIQUE_KEYS_COLLECTION = 'database_unique_keys';
+
+/** Code of a MongoDB duplicate key error. */
+const DUPLICATE_KEY_ERROR_CODE = 11000;
+
+/** Whether an error is a duplicate key error of MongoDB. */
+export const isDuplicateKeyError = (error: unknown): boolean =>
+  (error as { code?: number } | null)?.code === DUPLICATE_KEY_ERROR_CODE;
+
+/** Database of the Mongoose connection. */
+const getDatabase = (): mongo.Db => {
+  const database = mongoose.connection.db;
+
+  if (!database) throw new Error('MongoDB is not connected.');
+
+  return database;
+};
+
+const getRecordsCollection = () =>
+  getDatabase().collection<RecordDocument>(RECORDS_COLLECTION);
+const getReferencesCollection = () =>
+  getDatabase().collection<ReferenceDocument>(REFERENCES_COLLECTION);
+const getUniqueKeysCollection = () =>
+  getDatabase().collection<UniqueKeyDocument>(UNIQUE_KEYS_COLLECTION);
+
+/** Volume of one table of one environment, measured on its documents. */
+export type MeasuredTable = {
+  projectId: Types.ObjectId;
+  environmentId: Types.ObjectId | null;
+  table: string;
+  /** Base records, variants excluded. */
+  recordCount: number;
+  /** Bytes of every document, variants included. */
+  storageBytes: number;
+};
+
+/**
+ * Measures the tables of projects from their stored documents, for the
+ * reconciliation of the storage counters (spec §6.6).
+ *
+ * @param projectIds - Projects of one organization.
+ */
+export const measureProjectTables = (
+  projectIds: Types.ObjectId[]
+): Promise<MeasuredTable[]> =>
+  getRecordsCollection()
+    .aggregate<MeasuredTable>([
+      { $match: { projectId: { $in: projectIds } } },
+      {
+        $group: {
+          _id: {
+            projectId: '$projectId',
+            environmentId: '$environmentId',
+            table: '$table',
+          },
+          recordCount: {
+            $sum: { $cond: [{ $eq: ['$variantOf', null] }, 1, 0] },
+          },
+          storageBytes: { $sum: { $ifNull: ['$sizeBytes', 0] } },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          projectId: '$_id.projectId',
+          environmentId: '$_id.environmentId',
+          table: '$_id.table',
+          recordCount: 1,
+          storageBytes: 1,
+        },
+      },
+    ])
+    .toArray();
+
+/**
+ * Creates the indexes of the data plane. Shared storage only indexes the
+ * scope (spec §6.3): a table is scanned within its scope, bounded by the
+ * promotion threshold.
+ */
+export const ensureRecordStoreIndexes = async (): Promise<void> => {
+  await getRecordsCollection().createIndexes([
+    {
+      key: { projectId: 1, environmentId: 1, table: 1, variantOf: 1, _id: 1 },
+      name: 'scope_table_variantOf_id',
+    },
+    {
+      key: { projectId: 1, environmentId: 1, table: 1, updatedAt: -1 },
+      name: 'scope_table_updatedAt',
+    },
+    {
+      // Records Auto-fill still has to translate (spec §7.4)
+      key: { projectId: 1, environmentId: 1, table: 1, _id: 1 },
+      name: 'scope_table_pendingTranslations',
+      partialFilterExpression: { hasPendingTranslations: true },
+    },
+  ]);
+  await getReferencesCollection().createIndexes([
+    {
+      key: { projectId: 1, environmentId: 1, toTable: 1, toId: 1 },
+      name: 'scope_target',
+    },
+    {
+      key: { projectId: 1, environmentId: 1, fromTable: 1, fromId: 1 },
+      name: 'scope_source',
+    },
+  ]);
+  await getUniqueKeysCollection().createIndexes([
+    {
+      key: {
+        projectId: 1,
+        environmentId: 1,
+        table: 1,
+        field: 1,
+        locale: 1,
+        value: 1,
+      },
+      name: 'scope_unique_value',
+      unique: true,
+    },
+    {
+      key: { projectId: 1, environmentId: 1, table: 1, recordId: 1 },
+      name: 'scope_record',
+    },
+  ]);
+};
+
+/** Whether the server accepts transactions: a replica set or a mongos. */
+let transactionSupport: Promise<boolean> | null = null;
+
+const supportsTransactions = (): Promise<boolean> => {
+  transactionSupport ??= getDatabase()
+    .admin()
+    .command({ hello: 1 })
+    .then((hello) => {
+      const isSupported =
+        typeof hello.setName === 'string' || hello.msg === 'isdbgrid';
+
+      if (!isSupported) {
+        logger.warn(
+          'Intlayer Database: MongoDB is a standalone server, batches and cascades run without a transaction.'
+        );
+      }
+
+      return isSupported;
+    })
+    .catch(() => false);
+
+  return transactionSupport;
+};
+
+/**
+ * Sets `hasPendingTranslations` from the translation states written: the
+ * indexed flag Auto-fill selects its records with, whatever the path that
+ * wrote them (CMS, SDK, import, migration, copy between environments).
+ */
+export const withPendingTranslationsFlag = <
+  Fields extends Partial<RecordDocument>,
+>(
+  fields: Fields
+): Fields & Pick<RecordDocument, 'hasPendingTranslations'> => {
+  if (!fields.translations) return fields;
+
+  const hasPendingTranslations = Object.values(fields.translations).some(
+    (fieldTranslations) =>
+      Object.values(fieldTranslations ?? {}).some(
+        (state) => state?.status === 'pending'
+      )
+  );
+
+  return { ...fields, hasPendingTranslations };
+};
+
+/** A record id with the table it belongs to. */
+export type TableRecordId = { table: string; id: Types.ObjectId };
+
+/** Operations of the data plane of one scope. */
+const createRecordOperations = (
+  scope: DatabaseScope,
+  session?: mongo.ClientSession
+) => {
+  const scopeFilter = {
+    projectId: scope.projectId,
+    environmentId: scope.environmentId,
+  };
+  const options = session ? { session } : {};
+
+  /** Filter of the base records of a table. */
+  const scoped = (table: string, filter: RecordFilter = {}): RecordFilter => ({
+    ...filter,
+    ...scopeFilter,
+    table,
+    variantOf: null,
+  });
+
+  /** Filter of the variants of base records. */
+  const scopedVariants = (
+    table: string,
+    baseIds: Types.ObjectId[],
+    filter: RecordFilter = {}
+  ): RecordFilter => ({
+    ...filter,
+    ...scopeFilter,
+    table,
+    variantOf: { $in: baseIds },
+  });
+
+  return {
+    scope,
+
+    findRecord: (table: string, recordId: Types.ObjectId) =>
+      getRecordsCollection().findOne(scoped(table, { _id: recordId }), options),
+
+    findRecords: (table: string, recordIds: Types.ObjectId[]) =>
+      getRecordsCollection()
+        .find(scoped(table, { _id: { $in: recordIds } }), options)
+        .toArray(),
+
+    /** Ids of `recordIds` that exist as base records of `table`. */
+    findExistingIds: async (
+      table: string,
+      recordIds: Types.ObjectId[]
+    ): Promise<Set<string>> => {
+      const records = await getRecordsCollection()
+        .find(scoped(table, { _id: { $in: recordIds } }), {
+          ...options,
+          projection: { _id: 1 },
+        })
+        .toArray();
+
+      return new Set(records.map((record) => record._id.toHexString()));
+    },
+
+    queryRecords: (
+      table: string,
+      query: {
+        filter: RecordFilter;
+        sort: Record<string, 1 | -1>;
+        limit: number;
+        collation?: mongo.CollationOptions;
+      }
+    ) =>
+      getRecordsCollection()
+        .find(scoped(table, query.filter), {
+          ...options,
+          sort: query.sort,
+          limit: query.limit,
+          ...(query.collation ? { collation: query.collation } : {}),
+          maxTimeMS: 2_000,
+        })
+        .toArray(),
+
+    /** Every base record of a table, in id order, for exports and checks. */
+    iterateRecords: (table: string, filter: RecordFilter = {}) =>
+      getRecordsCollection().find(scoped(table, filter), {
+        ...options,
+        sort: { _id: 1 },
+      }),
+
+    countRecords: (table: string, filter: RecordFilter = {}) =>
+      getRecordsCollection().countDocuments(scoped(table, filter), options),
+
+    insertRecords: async (records: RecordDocument[]): Promise<void> => {
+      if (records.length === 0) return;
+
+      await getRecordsCollection().insertMany(
+        records.map(withPendingTranslationsFlag),
+        options
+      );
+    },
+
+    /**
+     * Replaces the stored fields of a record, if it was not modified since
+     * `expectedUpdatedAt`.
+     *
+     * @returns `false` when the record changed or disappeared.
+     */
+    replaceRecordFields: async (
+      table: string,
+      recordId: Types.ObjectId,
+      expectedUpdatedAt: Date,
+      fields: Partial<RecordDocument>
+    ): Promise<boolean> => {
+      const result = await getRecordsCollection().updateOne(
+        {
+          ...scopeFilter,
+          table,
+          _id: recordId,
+          updatedAt: expectedUpdatedAt,
+        },
+        { $set: withPendingTranslationsFlag(fields) },
+        options
+      );
+
+      return result.matchedCount === 1;
+    },
+
+    /**
+     * Deletes base records and their variants.
+     *
+     * @returns The documents deleted, variants included.
+     */
+    deleteRecords: async (
+      table: string,
+      recordIds: Types.ObjectId[]
+    ): Promise<RecordDocument[]> => {
+      const filter: RecordFilter = {
+        ...scopeFilter,
+        table,
+        $or: [{ _id: { $in: recordIds } }, { variantOf: { $in: recordIds } }],
+      };
+      const documents = await getRecordsCollection()
+        .find(filter, { ...options, projection: { data: 0, translations: 0 } })
+        .toArray();
+
+      await getRecordsCollection().deleteMany(filter, options);
+
+      return documents;
+    },
+
+    findVariants: (
+      table: string,
+      baseIds: Types.ObjectId[],
+      variantKeys?: string[]
+    ) =>
+      getRecordsCollection()
+        .find(
+          scopedVariants(
+            table,
+            baseIds,
+            variantKeys ? { variantKey: { $in: variantKeys } } : {}
+          ),
+          { ...options, sort: { createdAt: 1 } }
+        )
+        .toArray(),
+
+    insertVariant: async (variant: RecordDocument): Promise<void> => {
+      await getRecordsCollection().insertOne(variant, options);
+    },
+
+    deleteVariant: async (
+      table: string,
+      baseId: Types.ObjectId,
+      variantKey: string
+    ): Promise<RecordDocument | null> =>
+      getRecordsCollection().findOneAndDelete(
+        scopedVariants(table, [baseId], { variantKey }),
+        options
+      ),
+
+    /** Number of variants of each base record. */
+    countVariantsByRecord: async (
+      table: string,
+      baseIds: Types.ObjectId[]
+    ): Promise<Map<string, number>> => {
+      if (baseIds.length === 0) return new Map();
+
+      const counts = await getRecordsCollection()
+        .aggregate<{ _id: Types.ObjectId; count: number }>(
+          [
+            { $match: scopedVariants(table, baseIds) },
+            { $group: { _id: '$variantOf', count: { $sum: 1 } } },
+          ],
+          options
+        )
+        .toArray();
+
+      return new Map(
+        counts.map((count) => [count._id.toHexString(), count.count])
+      );
+    },
+
+    /** Variant keys used in a table, with their number of records. */
+    summarizeVariants: (table: string) =>
+      getRecordsCollection()
+        .aggregate<{
+          _id: string;
+          variant: RecordDocument['variant'];
+          recordCount: number;
+        }>(
+          [
+            {
+              $match: {
+                ...scopeFilter,
+                table,
+                variantOf: { $ne: null },
+              },
+            },
+            {
+              $group: {
+                _id: '$variantKey',
+                variant: { $first: '$variant' },
+                recordCount: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          options
+        )
+        .toArray(),
+
+    /** Variants of a table with the given key. */
+    findTableVariants: (table: string, variantKey: string) =>
+      getRecordsCollection()
+        .find(
+          { ...scopeFilter, table, variantOf: { $ne: null }, variantKey },
+          options
+        )
+        .toArray(),
+
+    /** Records referencing the given records (spec §4.6). */
+    findIncomingReferences: (toTable: string, toIds: Types.ObjectId[]) =>
+      getReferencesCollection()
+        .find({ ...scopeFilter, toTable, toId: { $in: toIds } }, options)
+        .toArray(),
+
+    /** Replaces the references held by one record. */
+    replaceOutgoingReferences: async (
+      fromTable: string,
+      fromId: Types.ObjectId,
+      references: Omit<
+        ReferenceDocument,
+        'projectId' | 'environmentId' | 'fromTable' | 'fromId'
+      >[]
+    ): Promise<void> => {
+      await getReferencesCollection().deleteMany(
+        { ...scopeFilter, fromTable, fromId },
+        options
+      );
+
+      if (references.length === 0) return;
+
+      await getReferencesCollection().insertMany(
+        references.map((reference) => ({
+          ...reference,
+          ...scopeFilter,
+          fromTable,
+          fromId,
+        })),
+        options
+      );
+    },
+
+    deleteOutgoingReferences: async (
+      fromTable: string,
+      fromIds: Types.ObjectId[]
+    ): Promise<void> => {
+      await getReferencesCollection().deleteMany(
+        { ...scopeFilter, fromTable, fromId: { $in: fromIds } },
+        options
+      );
+    },
+
+    /**
+     * Replaces the `unique` index values of a record. A value already held by
+     * another record raises the duplicate key error of MongoDB.
+     */
+    replaceUniqueKeys: async (
+      table: string,
+      recordId: Types.ObjectId,
+      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[]
+    ): Promise<void> => {
+      const recordFilter = { ...scopeFilter, table, recordId };
+      const previousKeys = await getUniqueKeysCollection()
+        .find(recordFilter, options)
+        .toArray();
+      const toKey = (
+        key: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>
+      ) => `${key.field}\0${key.locale ?? ''}\0${key.value}`;
+      const previousKeySet = new Set(previousKeys.map(toKey));
+      const nextKeySet = new Set(keys.map(toKey));
+      const addedKeys = keys.filter((key) => !previousKeySet.has(toKey(key)));
+      const removedKeys = previousKeys.filter(
+        (key) => !nextKeySet.has(toKey(key))
+      );
+
+      if (addedKeys.length) {
+        try {
+          await getUniqueKeysCollection().insertMany(
+            addedKeys.map((key) => ({ ...key, ...recordFilter })),
+            { ...options, ordered: true }
+          );
+        } catch (error) {
+          // Without a transaction, undo the keys inserted before the conflict
+          if (!session) {
+            await getUniqueKeysCollection().deleteMany({
+              ...recordFilter,
+              $or: addedKeys.map(({ field, locale, value }) => ({
+                field,
+                locale,
+                value,
+              })),
+            });
+          }
+          throw error;
+        }
+      }
+
+      if (removedKeys.length) {
+        await getUniqueKeysCollection().deleteMany(
+          { _id: { $in: removedKeys.map((key) => key._id) } },
+          options
+        );
+      }
+    },
+
+    /** Field of the `unique` index a value conflicts with, if any. */
+    findUniqueConflict: async (
+      table: string,
+      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[],
+      recordId: Types.ObjectId
+    ): Promise<UniqueKeyDocument | null> =>
+      keys.length === 0
+        ? null
+        : getUniqueKeysCollection().findOne(
+            {
+              ...scopeFilter,
+              table,
+              recordId: { $ne: recordId },
+              $or: keys.map(({ field, locale, value }) => ({
+                field,
+                locale,
+                value,
+              })),
+            },
+            options
+          ),
+
+    deleteUniqueKeys: async (
+      table: string,
+      recordIds: Types.ObjectId[]
+    ): Promise<void> => {
+      await getUniqueKeysCollection().deleteMany(
+        { ...scopeFilter, table, recordId: { $in: recordIds } },
+        options
+      );
+    },
+
+    /** Sets a value on the records that lack it (`setDefault` step, spec §5.5.1). */
+    setMissingValue: async (
+      table: string,
+      path: string,
+      value: unknown
+    ): Promise<number> => {
+      const result = await getRecordsCollection().updateMany(
+        scoped(table, { [`data.${path}`]: { $exists: false } }),
+        { $set: { [`data.${path}`]: value } },
+        options
+      );
+
+      return result.modifiedCount;
+    },
+
+    /** Marks records valid or invalid against the current schema version. */
+    markSchemaValidity: async (
+      table: string,
+      recordIds: Types.ObjectId[],
+      schemaValid: boolean,
+      schemaVersion: number
+    ): Promise<void> => {
+      if (recordIds.length === 0) return;
+
+      await getRecordsCollection().updateMany(
+        { ...scopeFilter, table, _id: { $in: recordIds } },
+        { $set: { schemaValid, schemaVersion } },
+        options
+      );
+    },
+
+    /**
+     * Deletes every record of a table, its references and unique values.
+     *
+     * @returns The number of base records and the bytes freed.
+     */
+    clearTable: async (
+      table: string
+    ): Promise<{ recordCount: number; freedBytes: number }> => {
+      const [measure] = await getRecordsCollection()
+        .aggregate<{ recordCount: number; freedBytes: number }>(
+          [
+            { $match: { ...scopeFilter, table } },
+            {
+              $group: {
+                _id: null,
+                recordCount: {
+                  $sum: { $cond: [{ $eq: ['$variantOf', null] }, 1, 0] },
+                },
+                freedBytes: { $sum: '$sizeBytes' },
+              },
+            },
+          ],
+          options
+        )
+        .toArray();
+
+      await getRecordsCollection().deleteMany(
+        { ...scopeFilter, table },
+        options
+      );
+      await getReferencesCollection().deleteMany(
+        { ...scopeFilter, $or: [{ fromTable: table }, { toTable: table }] },
+        options
+      );
+      await getUniqueKeysCollection().deleteMany(
+        { ...scopeFilter, table },
+        options
+      );
+
+      return {
+        recordCount: measure?.recordCount ?? 0,
+        freedBytes: measure?.freedBytes ?? 0,
+      };
+    },
+
+    /** Transaction of this store, for the Mongoose writes of the same unit. */
+    session,
+  };
+};
+
+/** Data plane bound to one project and one environment. */
+export type RecordStore = ReturnType<typeof createRecordOperations> & {
+  /**
+   * Runs `work` in a transaction when the server supports them (replica
+   * set, Atlas); runs it as is on a standalone server.
+   */
+  withTransaction: <Result>(
+    work: (transactionStore: RecordStore) => Promise<Result>
+  ) => Promise<Result>;
+};
+
+/**
+ * Creates the data plane of one scope (spec §6.1). Built by the controllers
+ * from the session; `session` joins every call to a transaction.
+ *
+ * @param scope - Project and environment of the session.
+ * @param session - Transaction of {@link RecordStore.withTransaction}.
+ */
+export const createRecordStore = (
+  scope: DatabaseScope,
+  session?: mongo.ClientSession
+): RecordStore => ({
+  ...createRecordOperations(scope, session),
+  withTransaction: async (work) => {
+    if (session || !(await supportsTransactions())) {
+      return work(createRecordStore(scope, session));
+    }
+
+    const transactionSession = mongoose.connection.getClient().startSession();
+
+    try {
+      let result: Awaited<ReturnType<typeof work>> | undefined;
+
+      await transactionSession.withTransaction(async () => {
+        result = await work(createRecordStore(scope, transactionSession));
+      });
+
+      return result as Awaited<ReturnType<typeof work>>;
+    } finally {
+      await transactionSession.endSession();
+    }
+  },
+});

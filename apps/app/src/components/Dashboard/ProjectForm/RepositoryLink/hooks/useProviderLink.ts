@@ -14,6 +14,8 @@ import {
 import type { RepositoryProvider } from '../types';
 
 type UseProviderLinkOptions = {
+  /** Return to creation after consent, independently of the active project. */
+  createProject?: boolean;
   /** Provider selected on mount */
   initialProvider?: RepositoryProvider;
   /** GitLab instance used on mount */
@@ -21,6 +23,7 @@ type UseProviderLinkOptions = {
 };
 
 export const useProviderLink = ({
+  createProject,
   initialProvider,
   initialGitlabInstanceUrl,
 }: UseProviderLinkOptions = {}) => {
@@ -63,7 +66,7 @@ export const useProviderLink = ({
         setIsProviderLinked(hasProvider);
       } catch (error) {
         toast({
-          title: authentication?.failed,
+          title: authentication?.failed.value,
           description: (error as Error).message,
           variant: 'error',
         });
@@ -111,7 +114,11 @@ export const useProviderLink = ({
 
     // Keeps the current search params (ex: the CLI login context)
     const callbackURL = new URL(window.location.href);
-    callbackURL.searchParams.set(`${selectedProvider}_linked`, 'true');
+    if (createProject) {
+      callbackURL.searchParams.set('createProjectFrom', selectedProvider);
+    } else {
+      callbackURL.searchParams.set(`${selectedProvider}_linked`, 'true');
+    }
 
     try {
       setIsLinking(true);
@@ -129,7 +136,8 @@ export const useProviderLink = ({
       if (error) {
         setIsLinking(false);
         toast({
-          title: (error as { title?: string }).title ?? authentication?.failed,
+          title:
+            (error as { title?: string }).title ?? authentication?.failed.value,
           description: error.message,
           variant: 'error',
         });
@@ -137,7 +145,7 @@ export const useProviderLink = ({
     } catch (error) {
       setIsLinking(false);
       toast({
-        title: authentication?.failed,
+        title: authentication?.failed.value,
         description: (error as Error).message,
         variant: 'error',
       });

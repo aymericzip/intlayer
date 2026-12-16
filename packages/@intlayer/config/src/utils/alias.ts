@@ -20,6 +20,12 @@ const DICTIONARIES_ENTRY_SUBPATH_FILES = {
   fetch: 'fetch_dictionaries',
 } as const;
 
+/**
+ * Generated entry of `.intlayer/main` that re-exports the module of
+ * `database.functions`, resolved through `@intlayer/db-functions-entry`.
+ */
+export const DATABASE_FUNCTIONS_ENTRY_FILE_NAME = 'database_functions';
+
 type DictionariesEntrySubpath = keyof typeof DICTIONARIES_ENTRY_SUBPATH_FILES;
 
 type DictionariesEntrySubpathAlias = {
@@ -70,5 +76,14 @@ export const getAlias = ({
     '@intlayer/config/built': toAliasPath(
       join(configDir, `configuration.${extension}`)
     ),
+    // Only the server entry of `@intlayer/db` imports it: the functions never
+    // enter a client bundle
+    ...(configuration.database?.functions
+      ? {
+          '@intlayer/db-functions-entry': toAliasPath(
+            join(mainDir, `${DATABASE_FUNCTIONS_ENTRY_FILE_NAME}.${extension}`)
+          ),
+        }
+      : {}),
   };
 };

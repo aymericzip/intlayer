@@ -364,22 +364,19 @@ export const Button: FC<ButtonProps> = ({
   const resolvedTextAlign = textAlign ?? (IconRight ? 'left' : 'center');
 
   /**
-   * Centered text-only buttons lay out as `[loader | text | empty]` in a flex
-   * row: the two `flex-1 basis-0` side slots grow equally so the text stays
-   * centered when the loader appears, the loader slot never shrinks below the
-   * spinner, and the empty end slot collapses to 0 when space runs out.
+   * Centered text buttons lay out as `[start slot | text | end slot]` in a
+   * flex row: the two `flex-1 basis-0` side slots grow equally so the text
+   * stays centered whatever the icon or loader takes. `Icon` sits at the
+   * start edge and `IconRight` at the end edge, the loader next to the text;
+   * a slot never shrinks below its icon, and an empty slot collapses to 0.
    * Flex (not grid) keeps the text's min-content width as the button's
    * minimum, so it cannot collapse in a shrinking row (navbar locale switcher)
    * while a constrained width still truncates the text.
    */
-  const isCenteredTextOnly =
-    resolvedTextAlign === 'center' &&
-    Boolean(children) &&
-    !Icon &&
-    !IconRight &&
-    !isSquareButton;
+  const isCenteredText =
+    resolvedTextAlign === 'center' && Boolean(children) && !isSquareButton;
 
-  if (isCenteredTextOnly) {
+  if (isCenteredText) {
     return (
       <button
         disabled={isLoading || disabled}
@@ -398,11 +395,20 @@ export const Button: FC<ButtonProps> = ({
         {...props}
       >
         <span className="flex min-w-0 grow items-center">
-          <span className="flex flex-1 basis-0 justify-end">
+          <span className="flex flex-1 basis-0 justify-start">
+            {Icon && !isLoading && (
+              <Icon
+                className={buttonIconVariants({
+                  size,
+                  className: cn('me-3', iconClassName),
+                })}
+                aria-hidden="true"
+              />
+            )}
             <Loader
               className={buttonIconVariants({
                 size,
-                className: cn('me-3', iconClassName),
+                className: cn('ms-auto me-3', iconClassName),
               })}
               isLoading={isLoading}
               aria-hidden="true"
@@ -410,7 +416,17 @@ export const Button: FC<ButtonProps> = ({
             />
           </span>
           <span className="min-w-0 truncate whitespace-nowrap">{children}</span>
-          <span className="flex-1 basis-0" aria-hidden="true" />
+          <span className="flex flex-1 basis-0 justify-end">
+            {IconRight && (
+              <IconRight
+                className={buttonIconVariants({
+                  size,
+                  className: cn('ms-3', iconClassName),
+                })}
+                aria-hidden="true"
+              />
+            )}
+          </span>
         </span>
       </button>
     );

@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const heroDefault = {
   key: 'hero',
   variant: 'default',
+
   content: {
     ctaLabel: t({
       en: 'Get started',
@@ -20,6 +21,8 @@ const heroDefault = {
       fr: 'Intlayer garde votre contenu près de vos composants — sans spaghetti JSON.',
     }),
   },
+
+  id: '6b218edd5fc16c1e8844e719',
 } satisfies Dictionary;
 
 export default heroDefault;

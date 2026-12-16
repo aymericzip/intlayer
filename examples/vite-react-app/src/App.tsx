@@ -15,6 +15,7 @@ import { HTMLProvider } from 'react-intlayer/html';
 import './App.css';
 import { MarkdownProvider } from 'react-intlayer/markdown';
 import reactLogo from './assets/react.svg';
+import { DatabaseDemo } from './components/DatabaseDemo';
 import { LocaleSwitcher } from './components/LangSwitcherDropDown';
 import { QualifiedContentDemo } from './components/QualifiedContentDemo';
 import { LocaleRouter } from './Router';
@@ -425,6 +426,8 @@ const AppContent: FC = () => {
       <BenchmarkTable />
 
       <QualifiedContentDemo />
+
+      <DatabaseDemo />
 
       <PoTestSection />
 

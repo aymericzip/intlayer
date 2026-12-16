@@ -201,6 +201,7 @@ export const EnableTwoFactor: FC = () => {
         className="max-h-[80vh]"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         {renderModalContent()}
       </Modal>

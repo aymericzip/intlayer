@@ -1,9 +1,15 @@
+import { logger } from '@logger';
 import * as assetService from '@services/asset.service';
 import {
   deleteAssetFromS3,
   uploadAsset as uploadAssetToS3,
   validateAssetUpload,
 } from '@services/blog/assetUpload.service';
+import {
+  assertStorageAvailable,
+  getStorageLimitBytes,
+  setAssetsBytes,
+} from '@services/database/databaseStorage.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import { hasPermission } from '@utils/permissions';
 import {
@@ -14,6 +20,7 @@ import {
 } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
+import { Types } from 'mongoose';
 import type { AssetAPI } from '@/types/asset.types';
 
 export type GetAssetsResult = PaginatedResponse<AssetAPI>;
@@ -25,6 +32,20 @@ export type DeleteAssetResult = ResponseData<null>;
 /**
  * Lists all assets for the session's current project, paginated.
  */
+/** Recomputes the bytes of the assets counted in the storage limit. */
+const refreshAssetsBytes = async (
+  organizationId: Types.ObjectId
+): Promise<void> => {
+  try {
+    await setAssetsBytes(
+      organizationId,
+      await assetService.getOrganizationAssetsBytes(organizationId)
+    );
+  } catch (error) {
+    logger.warn('Asset storage counter not refreshed', { error });
+  }
+};
+
 export const getAssets = async (
   request: FastifyRequest<{
     Querystring: { page?: string; pageSize?: string };
@@ -176,6 +197,23 @@ export const uploadAsset = async (
     );
   }
 
+  const organizationId = new Types.ObjectId(String(project.organizationId));
+
+  try {
+    // Assets and database records share the storage limit of the plan
+    await assertStorageAvailable(
+      organizationId,
+      contentLength,
+      getStorageLimitBytes(
+        request.session?.organization as Parameters<
+          typeof getStorageLimitBytes
+        >[0]
+      )
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+
   const buffer = request.body as Buffer;
   const originalName =
     (request.headers['x-file-name'] as string | undefined) ?? 'upload';
@@ -202,6 +240,8 @@ export const uploadAsset = async (
       ...(alt && { alt }),
       ...(caption && { caption }),
     });
+
+    await refreshAssetsBytes(organizationId);
 
     const assetJSON =
       (asset as unknown as { toJSON(): AssetAPI }).toJSON?.() ??
@@ -310,6 +350,9 @@ export const deleteAsset = async (
     );
 
     await deleteAssetFromS3(s3Key);
+    await refreshAssetsBytes(
+      new Types.ObjectId(String(request.session?.project?.organizationId))
+    );
 
     const responseData = formatResponse<null>({
       message: t({

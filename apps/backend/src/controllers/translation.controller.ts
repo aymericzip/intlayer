@@ -230,8 +230,8 @@ export const getTranslationStatus = async (
   const { project, user } = request.session || {};
 
   if (!user) {
-    reply.raw.statusCode = 401;
-    reply.raw.end();
+    // Through Fastify, not reply.raw: keeps the CORS headers on the error
+    reply.code(401).send();
     return;
   }
 

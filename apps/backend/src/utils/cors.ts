@@ -48,6 +48,9 @@ export const corsOptions: FastifyCorsOptions = {
         'x-alt-text',
         'x-caption',
         'x-intlayer-locale',
+        // Intlayer Database SDK: end-user token and schema version (§5.5.2, §9.7)
+        'x-intlayer-user-token',
+        'x-intlayer-schema-hash',
       ],
       exposedHeaders: [],
       methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'],

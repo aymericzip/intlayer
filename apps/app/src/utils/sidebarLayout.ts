@@ -4,7 +4,7 @@ import type { SidebarNavigationItem } from '#components/Dashboard/DashboardSideb
 export type DropPlacement = 'before' | 'after';
 
 /** Kinds of sidebar entries the user can pin. */
-export type PinnedEntryKind = 'dictionary' | 'tag' | 'editor-page';
+export type PinnedEntryKind = 'dictionary' | 'tag' | 'editor-page' | 'database';
 
 export type PinnedEntryReference = {
   kind: PinnedEntryKind;
@@ -21,6 +21,31 @@ export type SidebarMove = {
 export type SidebarOrders = Record<string, string[]>;
 export const SIDEBAR_ROOT = '';
 
+/** Saved orders before and after editor and assets became root items. */
+type VersionedOrders = { version: 2; orders: SidebarOrders };
+export type SavedSidebarOrders = string[] | SidebarOrders | VersionedOrders;
+
+const isVersioned = (
+  saved: SidebarOrders | VersionedOrders
+): saved is VersionedOrders => saved.version === 2;
+
+/** Older sibling lists implicitly put editor and assets back under Content. */
+export const readSidebarOrders = (
+  saved?: SavedSidebarOrders
+): SidebarOrders => {
+  if (!saved) return {};
+  if (Array.isArray(saved)) return { [SIDEBAR_ROOT]: saved };
+  if (isVersioned(saved)) return saved.orders;
+  const content = saved['content-group'];
+  if (!content) return saved;
+  return {
+    ...saved,
+    'content-group': content.filter(
+      (key) => key !== 'editor' && key !== 'assets'
+    ),
+  };
+};
+
 export type SidebarMoveResult = {
   draggedKey: string;
   parentKey: string;
@@ -29,6 +54,7 @@ export type SidebarMoveResult = {
 };
 
 const PINNED_ENTRY_PREFIXES: [PinnedEntryKind, string][] = [
+  ['database', 'database-'],
   ['editor-page', 'editor-page-'],
   ['dictionary', 'dictionary-'],
   ['tag', 'tag-'],

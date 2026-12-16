@@ -87,6 +87,7 @@
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
+    "@intlayer/db": "workspace:*",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
@@ -96,10 +97,14 @@
     "typescript": "7.1.2"
   },
   "peerDependencies": {
-    "@intlayer/ai": "workspace:*"
+    "@intlayer/ai": "workspace:*",
+    "@intlayer/db": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@intlayer/ai": {
+      "optional": true
+    },
+    "@intlayer/db": {
       "optional": true
     }
   },

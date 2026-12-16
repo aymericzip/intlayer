@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const productAppleWatch = {
   key: 'product',
   variant: { id: 'apple-watch', category: 'wearables' },
+
   content: {
     description: t({
       en: 'The thinnest Apple Watch ever, with the largest display.',
@@ -20,6 +21,8 @@ const productAppleWatch = {
       fr: '399 €',
     }),
   },
+
+  id: '6b218eec5fc16c1e8844e9b2',
 } satisfies Dictionary;
 
 export default productAppleWatch;

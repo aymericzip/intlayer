@@ -6,9 +6,10 @@ import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
 import { toast } from '@intlayer/design-system/toaster';
-import { Trash2, TriangleAlert } from 'lucide-react';
+import { Trash2, TriangleAlert, UserX } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 
 export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
@@ -19,7 +20,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
 
   const deleteUserMutation = useDeleteUser();
 
-  const { errorMessages, deleteSection, successMessages } =
+  const { errorMessages, deleteSection, successMessages, userNotFound } =
     useIntlayer('user-delete-action');
 
   const user: UserAPI | undefined = userResponse?.data ?? undefined;
@@ -93,11 +94,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
             </div>
           </Container>
         ) : (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">
-              User not found
-            </p>
-          </div>
+          <EmptyState Icon={UserX} title={userNotFound} />
         )}
       </Loader>
 
@@ -107,6 +104,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
         title={deleteSection.modalTitle.value}
         hasCloseButton
         padding="md"
+        roundedSize="2xl"
         border
         borderColor="neutral"
       >

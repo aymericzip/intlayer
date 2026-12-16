@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init: projenize Intlayer kurun"
 description: "Mevcut bir projeye Intlayer eklemek için intlayer init çalıştırın: framework'ünüzü veya mevcut i18n kütüphanenizi algılar, paketleri yükler, yapılandırmayı yazar ve bundler'ınızı bağlar."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database eklendi"
   - version: 9.12.1
     date: 2026-12-13
     changes: "init analytics eklendi"
@@ -59,7 +62,7 @@ bunx intlayer init
 
 `intlayer init`, mevcut bir projeye Intlayer ekler. Framework'ünüzü, paket yöneticinizi ve hâlihazırda kullandığınız i18n kütüphanesini algılar, ardından paketleri yükler ve kurulumu sizin için yazar. Bittiğinde, içeriğinizi tanımlamak için framework'ünüzün rehberini izleyin.
 
-Geri kalan her şey (AI ile çeviri, CI workflow'ları, agent skill'leri, MCP sunucusu, editör araçları, CMS, analitik, altyapı) isteğe bağlıdır: [`--interactive` kontrol listesinden](#interaktif-mod) seçin veya [ilgili alt komutu](#adım-adım-kurulum) çalıştırın.
+Geri kalan her şey (AI ile çeviri, CI workflow'ları, agent skill'leri, MCP sunucusu, editör araçları, CMS, analitik, veritabanı, altyapı) isteğe bağlıdır: [`--interactive` kontrol listesinden](#interaktif-mod) seçin veya [ilgili alt komutu](#adım-adım-kurulum) çalıştırın.
 
 ## İçindekiler
 
@@ -115,11 +118,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) neyin kurulacağını seçmenizi sağlar:
 
-1. **Kurulum adımlarının kontrol listesi**, Chrome eklentisi, analitik ve altyapı dışında hepsi önceden seçili (lint ve Prettier yalnızca proje bunları zaten kullanıyorsa):
+1. **Kurulum adımlarının kontrol listesi**, Chrome eklentisi, analitik, veritabanı ve altyapı dışında hepsi önceden seçili (lint ve Prettier yalnızca proje bunları zaten kullanıyorsa):
    - **Codebase**: paketler, proje kurulumu, AI ile çeviri, GitHub Actions workflow'ları
    - **DevTools**: VS Code eklentisi, lint kuralları, Prettier plugin'i, Chrome eklentisi
    - **Kodlama asistanı**: AI skill'leri, MCP sunucusu, editör LSP'si
-   - **CMS**: CMS girişi, analitik, git deposu, altyapı (masaüstü uygulaması veya self-hosting)
+   - **CMS**: CMS girişi, analitik, veritabanı, git deposu, altyapı (masaüstü uygulaması veya self-hosting)
 2. Web uygulamalarının **locale routing'i**, `--routing` ile olduğu gibi.
 3. **İçeriğinizi nasıl tanımladığınız**, `--content` ile olduğu gibi: düzen, biçimi ve JSON kataloglar için mesaj sözdizimi.
 
@@ -169,6 +172,7 @@ Mevcut bir i18n kütüphanesi algılandığında routing ve içerik soruları at
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer tarayıcı eklentisinin mağaza sayfasını açar                                                            |
 | `intlayer init cms`                                                            | Tarayıcınız üzerinden Intlayer CMS'e giriş yapar ve kimlik bilgilerini `.env` dosyasına kaydeder                |
 | `intlayer init analytics`                                                      | Hangi içeriğin gösterildiğini izlemek ve üzerinde A/B testleri yapmak için `@intlayer/analytics` paketini kurar |
+| `intlayer init database`                                                       | Uygulama verilerini çok dilli tablolarda saklamak için `@intlayer/db` ve `zod` paketlerini kurar                |
 | `intlayer init repository`                                                     | Tarayıcınız üzerinden git deponuzu CMS projesine bağlar ve build ayarlarını yapar                               |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Masaüstü uygulaması veya self-hosted bir stack                                                                  |
 

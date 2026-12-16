@@ -114,7 +114,7 @@ export const SignInForm: FC<SignInFormProps> = ({
 
         <FormCheckbox
           name="rememberMe"
-          size="sm"
+          size="md"
           color="text"
           inputLabel={rememberMeCheckbox.description}
         />

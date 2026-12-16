@@ -13,7 +13,8 @@ type PricingPageProps = {
 
 export const PricingPage: FC<PricingPageProps> = ({ pricings }) => {
   const [focusedPeriod, setFocusedPeriod] = useState<Period>(Period.Yearly);
-  const { title, periodSwitchLabel, description } = useIntlayer('pricing');
+  const { title, periodSwitchLabel, description, loadingError } =
+    useIntlayer('pricing');
 
   return (
     <div className="m-auto w-full max-w-full">
@@ -43,9 +44,7 @@ export const PricingPage: FC<PricingPageProps> = ({ pricings }) => {
         </Suspense>
       ) : (
         <div className="m-auto flex size-full items-center justify-center">
-          <p className="text-sm text-neutral">
-            Failed to fetch pricing data. Please try again later.
-          </p>
+          <p className="text-sm text-neutral">{loadingError}</p>
         </div>
       )}
       <PricingComparisonTable />
