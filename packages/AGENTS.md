@@ -1,1 +1,2 @@
 - For engine, CLI packages, vscode extension, vite-plugin or any system that run in local, ensure path are compatible with Windows
+- Intlayer has published packages, like intlayer, react-intlayer etc. Users use it. As a result, you can't change the external function API of exported function without validation
