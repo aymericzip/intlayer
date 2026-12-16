@@ -2,6 +2,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import type { Passkey } from './types';
 
 type PasskeyItemProps = {
@@ -11,6 +12,7 @@ type PasskeyItemProps = {
 
 export const PasskeyItem: FC<PasskeyItemProps> = ({ passkey, onDelete }) => {
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const formatDate = useDate();
   const { createdAt, deletePasskeyButton, confirmDelete, cancelButton } =
     useIntlayer('passkey-item');
 
@@ -22,7 +24,7 @@ export const PasskeyItem: FC<PasskeyItemProps> = ({ passkey, onDelete }) => {
     onDelete(passkey.id);
   };
 
-  const formattedDate = new Date(passkey.createdAt).toLocaleDateString();
+  const formattedDate = formatDate(passkey.createdAt);
 
   return (
     <Container className="p-4" roundedSize="xl">

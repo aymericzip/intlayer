@@ -13,6 +13,7 @@ import { Modal } from '@intlayer/design-system/modal';
 import { Key, KeyRound, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
 
@@ -20,6 +21,7 @@ const AccessKeyItem: FC<{
   value: OAuth2AccessAPI;
   hasProjectWritePermission: boolean;
 }> = ({ value: accessKey, hasProjectWritePermission }) => {
+  const formatDate = useDate();
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const { mutate: deleteAccessKey, isPending: isDeleting } =
@@ -50,6 +52,7 @@ const AccessKeyItem: FC<{
         isOpen={isDeletionModalOpen}
         onClose={() => setIsDeletionModalOpen(false)}
         size="lg"
+        roundedSize="2xl"
         title={modal.deleteTitle.value}
         hasCloseButton
         isScrollable="y"
@@ -74,6 +77,7 @@ const AccessKeyItem: FC<{
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
         size="lg"
+        roundedSize="2xl"
         title={modal.updateTitle.value}
         className="p-3"
         hasCloseButton
@@ -191,6 +195,30 @@ const AccessKeyItem: FC<{
                   ? rights.read
                   : '-'}
               </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.databaseSchema}</span>
+                {accessKey?.grants?.includes('databaseSchema:read')
+                  ? rights.read
+                  : '- '}
+                {accessKey?.grants?.includes('databaseSchema:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('databaseSchema:admin')
+                  ? rights.admin
+                  : '-'}
+              </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.databaseRecord}</span>
+                {accessKey?.grants?.includes('databaseRecord:read')
+                  ? rights.read
+                  : '- '}
+                {accessKey?.grants?.includes('databaseRecord:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('databaseRecord:admin')
+                  ? rights.admin
+                  : '-'}
+              </span>
             </div>
             <div className="flex gap-3">
               <div className="flex flex-1 flex-col gap-1">
@@ -198,7 +226,7 @@ const AccessKeyItem: FC<{
                   {labels.addedOn}
                 </span>
                 <span className="ms-1 text-xs break-all text-neutral">
-                  {new Date(accessKey.createdAt).toLocaleDateString()}
+                  {formatDate(accessKey.createdAt)}
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-1">
@@ -206,9 +234,7 @@ const AccessKeyItem: FC<{
                   {labels.expireOn}
                 </span>
                 <span className="ms-1 text-xs break-all text-neutral">
-                  {accessKey.expiresAt
-                    ? new Date(accessKey.expiresAt).toLocaleDateString()
-                    : '-'}
+                  {accessKey.expiresAt ? formatDate(accessKey.expiresAt) : '-'}
                 </span>
               </div>
             </div>
@@ -273,8 +299,9 @@ export const AccessKeyForm: FC = () => {
         onClose={() => setIsCreationModalOpen(false)}
         hasCloseButton
         isScrollable="y"
+        roundedSize="2xl"
         padding="md"
-        title={createAccessKey.text as string}
+        title={createAccessKey.text.value}
         border
         borderColor="neutral"
       >
@@ -325,7 +352,6 @@ export const AccessKeyForm: FC = () => {
             <span className="text-sm text-error">{warningMessage}</span>
           </>
         )}
-
         <FormButton
           className="w-full"
           type="submit"

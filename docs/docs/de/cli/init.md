@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init: Intlayer im Projekt einrichten"
 description: "Führen Sie intlayer init aus, um Intlayer zu einem bestehenden Projekt hinzuzufügen: Der Befehl erkennt Ihr Framework oder Ihre aktuelle i18n-Bibliothek, installiert die Pakete, schreibt die Konfiguration und bindet Ihren Bundler an."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database hinzugefügt"
   - version: 9.12.1
     date: 2026-12-13
     changes: "init analytics hinzugefügt"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` fügt Intlayer zu einem bestehenden Projekt hinzu. Der Befehl erkennt Ihr Framework, Ihren Paketmanager und die i18n-Bibliothek, die Sie bereits verwenden, installiert dann die Pakete und schreibt die Einrichtung für Sie. Folgen Sie danach dem Leitfaden Ihres Frameworks, um Ihre Inhalte zu deklarieren.
 
-Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, CMS, Analytics, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
+Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, CMS, Analytics, Datenbank, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
 
 ## Inhaltsverzeichnis
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 Mit `--interactive` (`-i`) wählen Sie aus, was eingerichtet wird:
 
-1. **Eine Checkliste der Einrichtungsschritte**, vorausgewählt außer der Chrome-Erweiterung, Analytics und der Infrastruktur (Lint und Prettier nur, wenn das Projekt sie bereits verwendet):
+1. **Eine Checkliste der Einrichtungsschritte**, vorausgewählt außer der Chrome-Erweiterung, Analytics, der Datenbank und der Infrastruktur (Lint und Prettier nur, wenn das Projekt sie bereits verwendet):
    - **Codebase**: Pakete, Projekteinrichtung, KI-Übersetzung, GitHub-Actions-Workflows
    - **DevTools**: VS-Code-Erweiterung, Lint-Regeln, Prettier-Plugin, Chrome-Erweiterung
    - **Coding-Assistent**: KI-Skills, MCP-Server, Editor-LSP
-   - **CMS**: CMS-Anmeldung, Analytics, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
+   - **CMS**: CMS-Anmeldung, Analytics, Datenbank, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
 2. **Das Locale-Routing** von Web-Apps, wie mit `--routing`.
 3. **Wie Sie Ihre Inhalte deklarieren**, wie mit `--content`: die Struktur, ihr Format und bei JSON-Katalogen die Nachrichtensyntax.
 
@@ -166,6 +169,7 @@ Jeder Schritt der Checkliste von `--interactive` hat einen eigenen Unterbefehl. 
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Öffnet die Store-Seite der Intlayer-Browsererweiterung                                                              |
 | `intlayer init cms`                                                            | Meldet Sie über Ihren Browser beim Intlayer-CMS an und speichert die Zugangsdaten in `.env`                         |
 | `intlayer init analytics`                                                      | Installiert `@intlayer/analytics`, um zu messen, welche Inhalte angezeigt werden, und A/B-Tests damit durchzuführen |
+| `intlayer init database`                                                       | Installiert `@intlayer/db` und `zod`, um App-Daten in mehrsprachigen Tabellen zu speichern                          |
 | `intlayer init repository`                                                     | Verbindet Ihr Git-Repository über Ihren Browser mit dem CMS-Projekt und legt dessen Build-Einstellungen fest        |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Die Desktop-App oder einen selbst gehosteten Stack                                                                  |
 

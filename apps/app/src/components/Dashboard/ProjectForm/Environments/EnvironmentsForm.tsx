@@ -103,6 +103,12 @@ export const EnvironmentsForm: FC = () => {
   >('fill-missing');
   const [migrateContent, setMigrateContent] = useState(true);
   const [migrateConfiguration, setMigrateConfiguration] = useState(false);
+  const [migrateDatabase, setMigrateDatabase] = useState(false);
+  // Copying tables and records needs both permissions (spec §10.2.2)
+  const canMigrateDatabase =
+    (session?.permissions?.includes('databaseSchema:write') &&
+      session.permissions.includes('databaseRecord:write')) ??
+    false;
 
   const handleSelectEntry = (entry: EnvironmentEntry) => {
     if (entry.id === activeEntryId || isSelecting) return;
@@ -155,6 +161,7 @@ export const EnvironmentsForm: FC = () => {
         strategy: migrateStrategy,
         migrateContent,
         migrateConfiguration,
+        migrateDatabase: canMigrateDatabase && migrateDatabase,
       },
       { onSuccess: handleCloseMigrateModal }
     );
@@ -329,6 +336,7 @@ export const EnvironmentsForm: FC = () => {
         padding="md"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
@@ -420,6 +428,18 @@ export const EnvironmentsForm: FC = () => {
               />
               {content.configuration}
             </label>
+            {canMigrateDatabase && (
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox
+                  type="checkbox"
+                  name="migrate-database"
+                  checked={migrateDatabase}
+                  onChange={(e) => setMigrateDatabase(e.target.checked)}
+                  className="accent-text"
+                />
+                {content.databaseContent}
+              </label>
+            )}
           </div>
 
           {migrateModal?.targetId && (
@@ -476,7 +496,11 @@ export const EnvironmentsForm: FC = () => {
               label={content.runMigration.value}
               onClick={handleMigrate}
               isLoading={isMigrating}
-              disabled={!migrateModal?.sourceId || !migrateModal?.targetId}
+              disabled={
+                !migrateModal?.sourceId ||
+                !migrateModal?.targetId ||
+                !(migrateContent || migrateConfiguration || migrateDatabase)
+              }
               Icon={ArrowRight}
             >
               {content.migrateModal.title}

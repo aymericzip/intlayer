@@ -209,7 +209,7 @@ export const ProjectFormContent: FC = () => {
           <>
             {isProjectAdmin && !project.repository && (
               <SettingsCard>
-                <GitImportPrompt mode="connect" />
+                <GitImportPrompt />
               </SettingsCard>
             )}
             <SettingsCard>

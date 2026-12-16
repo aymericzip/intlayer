@@ -48,6 +48,7 @@ export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
         hasCloseButton
         title={content.createDictionaryButton.label.value}
         border
+        roundedSize="2xl"
         borderColor="neutral"
       >
         <Suspense>

@@ -136,6 +136,17 @@ export const environmentSchema = z.looseObject({
 });
 
 /** Granular per-member access, overlaid on the member's role. */
+/**
+ * Role a user holds in a project:
+ * - `admin`: manages the project, its members and its content
+ * - `member`: works on the content of the project
+ * - `reviewer`: reads the content and reviews translations
+ */
+export const projectMemberRoleSchema = z.enum(['admin', 'member', 'reviewer']);
+
+/** Role a user holds in a project. */
+export type ProjectMemberRole = z.output<typeof projectMemberRoleSchema>;
+
 export const projectMemberGranularAccessSchema = z.object({
   userId: z.string(),
   allowedEnvironmentIds: allowedEnvironmentIdsSchema,
@@ -312,7 +323,10 @@ export const projectContract = defineRouteGroup({
             z.array(
               z.object({
                 userId: objectIdSchema,
+                /** @deprecated Use `role`. */
                 isAdmin: z.optional(z.boolean()),
+                /** Takes precedence over `isAdmin` when given. */
+                role: z.optional(projectMemberRoleSchema),
               })
             )
           ),

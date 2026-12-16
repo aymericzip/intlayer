@@ -49,6 +49,10 @@ export const useUpdateUser = () => {
   return useMutation({
     mutationKey: ['users'],
     mutationFn: (args: UpdateUserBody) => userAPI.updateUser(args),
+    meta: {
+      // The signed-in user's name and avatar are read from the session
+      invalidateQueries: [['users'], ['session']],
+    },
   });
 };
 

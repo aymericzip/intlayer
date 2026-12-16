@@ -24,7 +24,7 @@ import {
   WORLD_MAP_WIDTH,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
+import { ChartLine, ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
 import {
   type FC,
   lazy,
@@ -37,6 +37,7 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { CommandEmptyState } from '#components/CommandEmptyState/CommandEmptyState';
 import { Skeleton } from '#components/Skeleton';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
@@ -47,6 +48,9 @@ import {
   type LiveVisitorSelection,
   selectLiveMinute,
 } from './WorldMap/liveVisitorSelection';
+
+/** Installs the package that collects audience data. */
+const INSTALL_ANALYTICS_COMMAND = 'npm install @intlayer/analytics';
 
 /** The map ships ~70 KB of country outlines, so it loads in its own chunk. */
 const WorldMap = lazy(() =>
@@ -786,9 +790,12 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
           border
           borderColor="neutral"
         >
-          <p className="max-w-sm text-center text-sm text-neutral">
-            {content.noData}
-          </p>
+          <CommandEmptyState
+            Icon={ChartLine}
+            title={content.noData.title}
+            description={content.noData.description}
+            commands={[INSTALL_ANALYTICS_COMMAND]}
+          />
         </Container>
       ) : (
         <div

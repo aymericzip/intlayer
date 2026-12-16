@@ -4,6 +4,7 @@ import { Input } from '@intlayer/design-system/input';
 import Fuse, { type IFuseOptions } from 'fuse.js';
 import { ChevronDown } from 'lucide-react';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
 
 export type Country = { code: string; name: string };
 
@@ -155,22 +156,33 @@ type CountrySelectorProps = {
 export const CountrySelector: FC<CountrySelectorProps> = ({
   value,
   onChange,
-  placeholder = 'Select your country…',
+  placeholder,
 }) => {
+  const { selectCountry, openSelector, searchPlaceholder, noResults } =
+    useIntlayer('country-selector');
+  const { locale } = useLocale();
   const [query, setQuery] = useState('');
+
+  // Country names in the interface language, English as fallback
+  const countries = useMemo<Country[]>(() => {
+    const regionNames = new Intl.DisplayNames([locale], { type: 'region' });
+
+    return STRIPE_COUNTRIES.map((country) => ({
+      code: country.code,
+      name: regionNames.of(country.code) ?? country.name,
+    })).sort((first, second) => first.name.localeCompare(second.name, locale));
+  }, [locale]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const fuse = useMemo(() => new Fuse(STRIPE_COUNTRIES, FUSE_OPTIONS), []);
+  const fuse = useMemo(() => new Fuse(countries, FUSE_OPTIONS), [countries]);
 
   const results = useMemo<Country[]>(
     () =>
-      query.trim()
-        ? fuse.search(query.trim()).map((r) => r.item)
-        : STRIPE_COUNTRIES,
-    [fuse, query]
+      query.trim() ? fuse.search(query.trim()).map((r) => r.item) : countries,
+    [fuse, query, countries]
   );
 
-  const selected = STRIPE_COUNTRIES.find((c) => c.code === value) ?? null;
+  const selected = countries.find((country) => country.code === value) ?? null;
 
   const handleSelect = useCallback(
     (code: string) => {
@@ -189,7 +201,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
         variant="outline"
         color="text"
         className="flex w-full flex-row justify-between px-3 py-2 font-normal"
-        label="Open country selector"
+        label={openSelector.value}
         IconRight={ChevronDown}
         onClick={() => setTimeout(() => inputRef.current?.focus(), 0)}
       >
@@ -201,7 +213,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
             <span>{selected.name}</span>
           </div>
         ) : (
-          <span className="text-text/50">{placeholder}</span>
+          <span className="text-text/50">{placeholder ?? selectCountry}</span>
         )}
       </DropDown.Trigger>
 
@@ -220,7 +232,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
             <Input
               ref={inputRef}
               type="search"
-              placeholder="Search…"
+              placeholder={searchPlaceholder.value}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-8 text-sm"
@@ -229,7 +241,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
 
           <ul className="separator-y separator-text/10 overflow-y-auto p-1">
             {results.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-neutral/50">No results</li>
+              <li className="px-3 py-2 text-sm text-neutral/50">{noResults}</li>
             ) : (
               results.map(({ code, name }) => (
                 <li key={code}>

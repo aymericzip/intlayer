@@ -7,6 +7,7 @@ import {
   DashboardRightPanelId,
   useDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
+import { useDatabaseTranslationJobs } from '#hooks/useDatabaseTranslationJobs';
 import {
   getJobPercentage,
   isRichProgress,
@@ -15,25 +16,35 @@ import {
 
 /**
  * Slim live-translation progress bar pinned at the bottom of the dashboard
- * main content. Fed by the same SSE store as the TranslationStatusAside
- * drawer; clicking it opens the drawer with the full per-dictionary detail.
+ * main content. Fed by the same SSE stores as the TranslationStatusAside
+ * drawer (dictionaries and database records); clicking it opens the drawer
+ * with the full detail.
  *
  * Rendered only while at least one translation job is running.
  */
 export const TranslationStatusBar: FC = () => {
   const content = useIntlayer('translation-status-bar');
   const { runningJobs } = useTranslationJobs();
+  const { runningJobs: databaseRunningJobs } = useDatabaseTranslationJobs();
   const { open: openPanel } = useDashboardRightPanel();
+  const runningCount = runningJobs.length + databaseRunningJobs.length;
 
-  if (runningJobs.length === 0) return null;
+  if (runningCount === 0) return null;
 
+  // Dictionaries and database records share the bar
   const percentage =
-    runningJobs.reduce((sum, job) => sum + getJobPercentage(job.progress), 0) /
-    runningJobs.length;
+    (runningJobs.reduce((sum, job) => sum + getJobPercentage(job.progress), 0) +
+      databaseRunningJobs.reduce(
+        (sum, job) =>
+          sum + (job.total > 0 ? (job.processed / job.total) * 100 : 0),
+        0
+      )) /
+    runningCount;
 
-  const isPaused = runningJobs.every(
-    (job) => job.isPaused || job.pendingAction === 'pausing'
-  );
+  const isPaused =
+    runningJobs.every(
+      (job) => job.isPaused || job.pendingAction === 'pausing'
+    ) && databaseRunningJobs.every((job) => job.status === 'paused');
 
   /** Dictionaries currently being translated across every running job */
   const activeTasks = runningJobs.flatMap((job) =>
@@ -42,8 +53,17 @@ export const TranslationStatusBar: FC = () => {
       : []
   );
 
-  const displayedTasks = activeTasks.slice(0, 2);
-  const hiddenTaskCount = activeTasks.length - displayedTasks.length;
+  /** Labels of the running work: dictionaries, then database tables. */
+  const activeLabels = [
+    ...activeTasks.map((task) =>
+      task.currentLocale
+        ? `${task.dictionaryKey} (${task.currentLocale})`
+        : task.dictionaryKey
+    ),
+    ...databaseRunningJobs.flatMap((job) => (job.table ? [job.table] : [])),
+  ];
+  const displayedLabels = activeLabels.slice(0, 2);
+  const hiddenLabelCount = activeLabels.length - displayedLabels.length;
 
   return (
     <button
@@ -83,16 +103,10 @@ export const TranslationStatusBar: FC = () => {
         <span className="shrink-0 text-xs font-medium text-text">
           {content.statusText(isPaused)}
         </span>
-        {displayedTasks.length > 0 && (
+        {displayedLabels.length > 0 && (
           <span className="truncate font-mono text-xs text-neutral-500">
-            {displayedTasks
-              .map((task) =>
-                task.currentLocale
-                  ? `${task.dictionaryKey} (${task.currentLocale})`
-                  : task.dictionaryKey
-              )
-              .join(', ')}
-            {hiddenTaskCount > 0 ? ` +${hiddenTaskCount}` : ''}
+            {displayedLabels.join(', ')}
+            {hiddenLabelCount > 0 ? ` +${hiddenLabelCount}` : ''}
           </span>
         )}
       </span>

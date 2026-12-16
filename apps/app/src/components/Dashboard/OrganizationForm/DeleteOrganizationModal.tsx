@@ -52,6 +52,7 @@ export const DeleteOrganizationModal: FC<DeleteOrganizationModalProps> = ({
       padding="md"
       border
       borderColor="neutral"
+      roundedSize="2xl"
     >
       <form className="size-full px-3">
         <p className="py-4 text-sm text-neutral">{description}</p>

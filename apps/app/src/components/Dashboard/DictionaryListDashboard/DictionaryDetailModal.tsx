@@ -31,6 +31,7 @@ export const DictionaryDetailModal: FC<DictionaryDetailModalProps> = ({
       size="lg"
       className="h-full"
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       {!dictionary || isPending ? (

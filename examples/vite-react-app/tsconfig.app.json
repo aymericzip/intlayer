@@ -23,5 +23,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", ".intlayer/types/*.ts"]
+  "include": ["src", "db", ".intlayer/types/*.ts"]
 }

@@ -24,15 +24,18 @@ import { Tag, type TagColor } from '@intlayer/design-system/tag';
 import { TextArea } from '@intlayer/design-system/text-area';
 import {
   Check,
-  EyeOff,
   ExternalLink,
+  EyeOff,
   Heart,
+  MessageSquare,
   MessageSquareReply,
   Trash2,
   X,
 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
@@ -70,6 +73,7 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
   comment,
   onFilterByPost,
 }) => {
+  const formatDate = useDate();
   const {
     statusFilters,
     inReplyTo,
@@ -148,7 +152,7 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
             <span className="tabular-nums">{comment.likeCount}</span>
           </span>
           <time dateTime={comment.createdAt}>
-            {new Date(comment.createdAt).toLocaleString()}
+            {formatDate(comment.createdAt, 'short')}
           </time>
         </div>
       </div>
@@ -406,7 +410,7 @@ export const BlogCommentsAdminPageContent: FC = () => {
       </div>
 
       {comments.length === 0 && !commentsQuery.isFetching ? (
-        <p className="py-12 text-center text-neutral">{noComments}</p>
+        <EmptyState Icon={MessageSquare} title={noComments} />
       ) : (
         <ul className="flex flex-col gap-3">
           {comments.map((comment) => (

@@ -151,6 +151,7 @@ export const SSOButton: FC<SSOButtonProps> = ({
         size="sm"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <div className="flex flex-col gap-4 p-4">
           {showDomainInput && (

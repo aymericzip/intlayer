@@ -11,6 +11,7 @@ const initMCPMock = vi.hoisted(() => vi.fn());
 const initInfraMock = vi.hoisted(() => vi.fn());
 const initChromeExtensionMock = vi.hoisted(() => vi.fn());
 const initAnalyticsMock = vi.hoisted(() => vi.fn());
+const initDatabaseMock = vi.hoisted(() => vi.fn());
 
 vi.mock('./init', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./init')>()),
@@ -45,6 +46,11 @@ vi.mock('./initAnalytics', async (importOriginal) => ({
   initAnalytics: initAnalyticsMock,
 }));
 
+vi.mock('./initDatabase', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./initDatabase')>()),
+  initDatabase: initDatabaseMock,
+}));
+
 const ORIGINAL_ARGV = [...process.argv];
 
 /** Runs the CLI with the given arguments and waits for the async action. */
@@ -63,6 +69,7 @@ const runCli = async (args: string[]): Promise<Command> => {
       initInfraMock,
       initChromeExtensionMock,
       initAnalyticsMock,
+      initDatabaseMock,
     ].flatMap((mock) => mock.mock.calls);
     expect(calls.length).toBeGreaterThan(0);
   });
@@ -173,6 +180,14 @@ describe('intlayer init subcommands', () => {
     await runCli(['init', 'analytics', '--project-root', 'app']);
 
     expect(initAnalyticsMock).toHaveBeenCalledWith('app', {
+      intlayerVersion: expect.any(String),
+    });
+  });
+
+  it('installs the database packages at the CLI version', async () => {
+    await runCli(['init', 'database', '--project-root', 'app']);
+
+    expect(initDatabaseMock).toHaveBeenCalledWith('app', {
       intlayerVersion: expect.any(String),
     });
   });

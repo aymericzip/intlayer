@@ -204,6 +204,86 @@ export const dictionarySchema = z.object({
   title: z.optional(z.string()),
 });
 
+const databaseTableIndexSchema = z.union([
+  z.array(z.string()),
+  z.object({
+    fields: z.array(z.string()),
+    unique: z.optional(z.boolean()),
+  }),
+]);
+
+/** Trusted issuer of end-user tokens (`database.auth.jwt`). */
+const databaseJwtSchema = z.object({
+  jwksURL: z.url(),
+  issuer: z.string().check(z.minLength(1)),
+  audience: z.string().check(z.minLength(1)),
+});
+
+export const databaseSchema = z.object({
+  tables: z.optional(
+    z.record(
+      z.string(),
+      z.object({
+        indexes: z.optional(z.array(databaseTableIndexSchema)),
+        autoFill: z.optional(
+          z.union([
+            z.boolean(),
+            z.object({
+              locales: z.optional(z.array(z.string())),
+              mode: z.optional(z.enum(['complete', 'review'])),
+              overwriteManual: z.optional(z.boolean()),
+            }),
+          ])
+        ),
+        publicRead: z.optional(
+          z.union([
+            z.boolean(),
+            z.object({
+              where: z.optional(z.record(z.string(), z.unknown())),
+              fields: z.optional(z.array(z.string())),
+            }),
+          ])
+        ),
+        owner: z.optional(
+          z.object({
+            field: z.string().check(z.minLength(1)),
+            allow: z
+              .array(z.enum(['read', 'insert', 'update', 'delete']))
+              .check(z.minLength(1)),
+            writableFields: z.optional(z.array(z.string())),
+          })
+        ),
+        relations: z.optional(
+          z.record(
+            z.string(),
+            z.object({
+              table: z.optional(z.string()),
+              field: z.string(),
+            })
+          )
+        ),
+        variants: z.optional(
+          z.union([
+            z.boolean(),
+            z.object({
+              names: z.optional(z.array(z.string())),
+              objects: z.optional(z.boolean()),
+            }),
+          ])
+        ),
+        tags: z.optional(z.array(z.string().check(z.minLength(1)))),
+      })
+    )
+  ),
+  auth: z.optional(
+    z.object({
+      jwt: z.union([databaseJwtSchema, z.array(databaseJwtSchema)]),
+    })
+  ),
+  migrationsDir: z.optional(z.string()),
+  functions: z.optional(z.string().check(z.minLength(1))),
+});
+
 export const intlayerConfigSchema = z.object({
   preset: z.optional(z.union([z.string(), z.array(z.string())])),
   internationalization: z.optional(internationalizationSchema),
@@ -219,6 +299,7 @@ export const intlayerConfigSchema = z.object({
   dictionary: z.optional(dictionarySchema),
   plugins: z.optional(z.array(z.unknown())),
   schemas: z.optional(z.record(z.string(), z.unknown())),
+  database: z.optional(databaseSchema),
   metadata: z.optional(
     z.object({
       name: z.optional(z.string()),

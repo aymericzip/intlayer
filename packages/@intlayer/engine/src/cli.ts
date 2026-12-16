@@ -2,6 +2,7 @@ export * from './detectFormatCommand';
 export * from './getContentDeclarationFileTemplate';
 export * from './init/aiSetup';
 export * from './init/analyticsSetup';
+export * from './init/databaseSetup';
 export {
   type CmsCredentials,
   enableEditorInConfig,

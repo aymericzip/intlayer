@@ -11,7 +11,7 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
 
   return (
     <main className="page-wrap relative flex min-h-[60vh] flex-1 flex-col items-center justify-center overflow-hidden px-4 py-12 text-center">
-      <p className="text-350px pointer-events-none absolute top-1/4 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-bold text-text/10">
+      <p className="pointer-events-none absolute top-1/4 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 text-[350px] leading-none font-bold text-text/10">
         Error
       </p>
 
@@ -45,7 +45,7 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
             reset();
             window.location.href = '/';
           }}
-          label={content.backToHome}
+          label={content.backToHome.value}
           variant="button"
           color="text"
           size="xl"

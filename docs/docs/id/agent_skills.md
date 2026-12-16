@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-14
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Memandu agen dalam migrasi dari i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n, atau Lingui dengan adapter kompatibilitas yang mempertahankan API asli, sehingga panggilan terjemahan tidak perlu ditulis ulang.
+
+**intlayer-database**
+
+- Mengajarkan agen cara mendeklarasikan tabel multibahasa dengan Zod, membaca dan menulis data menggunakan `@intlayer/db`, menerjemahkan kolom dengan Auto Fill, serta mengizinkan pengguna mengedit data miliknya dari browser.
+
+**intlayer-analytics**
+
+- Mengajarkan agen cara melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, menjalankan A/B test pada varian konten dengan `useExperiment` dan `useConversion`, serta membaca hasilnya per varian.

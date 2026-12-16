@@ -79,7 +79,8 @@ export const environmentContract = defineRouteGroup({
     migrateEnvironment: defineRoute({
       method: 'POST',
       path: '/migrate',
-      summary: 'Copy dictionaries and configuration between environments',
+      summary:
+        'Copy dictionaries, configuration and database tables between environments',
       schemas: {
         body: z.object({
           /** Environment id, or `production` for the default environment. */
@@ -88,6 +89,8 @@ export const environmentContract = defineRouteGroup({
           strategy: z.enum(['overwrite', 'fill-missing']),
           migrateContent: z.optional(z.boolean()),
           migrateConfiguration: z.optional(z.boolean()),
+          /** Tables and records of Intlayer Database (spec §8.4). */
+          migrateDatabase: z.optional(z.boolean()),
         }),
         response: {
           200: responseDataSchema(
@@ -95,6 +98,10 @@ export const environmentContract = defineRouteGroup({
               migratedDictionaries: z.number(),
               skippedDictionaries: z.number(),
               configurationMigrated: z.boolean(),
+              /** Database records copied, when `migrateDatabase` (spec §8.4). */
+              migratedRecords: z.optional(z.number()),
+              skippedRecords: z.optional(z.number()),
+              failedRecords: z.optional(z.number()),
             })
           ),
         },
@@ -134,4 +141,7 @@ export type MigrateEnvironmentResult = ResponseData<{
   migratedDictionaries: number;
   skippedDictionaries: number;
   configurationMigrated: boolean;
+  migratedRecords?: number;
+  skippedRecords?: number;
+  failedRecords?: number;
 }>;

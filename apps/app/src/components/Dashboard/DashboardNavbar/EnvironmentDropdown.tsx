@@ -15,7 +15,11 @@ type EnvironmentDropdownProps = Partial<
 
 export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
   const { session } = useSession();
-  const { mutate: selectEnvironment, isPending } = useSelectEnvironment();
+  const {
+    mutate: selectEnvironment,
+    isPending: isSelectingEnvironment,
+    variables: selectedEnvironmentId,
+  } = useSelectEnvironment();
   const { environmentTrigger, switchEnvironment, defaultEnv, productionEnv } =
     useIntlayer('dashboard-navbar');
 
@@ -26,7 +30,7 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
   if (environments.length <= 1) return null;
 
   const otherEnvironments = environments.filter(
-    (e) => String(e.id) !== String(environment?.id)
+    ({ id }) => id !== environment?.id
   );
 
   return (
@@ -59,18 +63,21 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
         >
           <div className="flex flex-col gap-3">
             <span className="text-sm font-bold">{switchEnvironment}</span>
-            {otherEnvironments.map((env) => (
+            {otherEnvironments.map(({ id, name, isDefault }) => (
               <Button
-                key={String(env.id)}
+                key={id}
                 variant="outline"
                 color="text"
-                label={env.name}
-                onClick={() => selectEnvironment(String(env.id))}
-                isLoading={isPending}
+                label={name}
+                onClick={() => selectEnvironment(id)}
+                disabled={isSelectingEnvironment}
+                isLoading={
+                  isSelectingEnvironment && selectedEnvironmentId === id
+                }
               >
                 <span className="flex items-center gap-2">
-                  {env.name}
-                  {env.isDefault && (
+                  {name}
+                  {isDefault && (
                     <span className="rounded bg-text/10 px-1 py-0.5 text-xs">
                       {defaultEnv}
                     </span>

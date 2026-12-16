@@ -25,6 +25,7 @@ const config: CustomIntlayerConfig = {
   //   },
   // },
   editor: {
+    enabled: true,
     applicationURL: 'http://localhost:3000', // process.env.VITE_SITE_URL,
   },
   compiler: {

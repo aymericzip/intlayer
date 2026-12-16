@@ -41,6 +41,7 @@ export const DeleteProjectModal: FC<DeleteProjectModalProps> = ({
       size="md"
       hasCloseButton
       padding="md"
+      roundedSize="2xl"
       border
       borderColor="neutral"
     >

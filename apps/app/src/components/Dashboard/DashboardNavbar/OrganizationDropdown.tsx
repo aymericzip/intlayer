@@ -3,16 +3,17 @@ import {
   useSelectOrganization,
   useSession,
   useUnselectOrganization,
-  useUnselectProject,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
 import { Modal } from '@intlayer/design-system/modal';
+import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import { ChevronsUpDown } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { OrganizationCreationForm } from '../OrganizationForm/OrganizationCreationForm';
 
 export const OrganizationDropdown: FC = () => {
@@ -20,13 +21,16 @@ export const OrganizationDropdown: FC = () => {
   const isMounted = useIsMounted();
   const { data: organizations } = useGetOrganizations();
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
-  const { mutate: selectOrganization, isPending: isSelectOrganizationLoading } =
-    useSelectOrganization();
+  const {
+    mutate: selectOrganization,
+    isPending: isSelectingOrganization,
+    variables: selectedOrganizationId,
+  } = useSelectOrganization();
   const {
     mutate: unselectOrganization,
     isPending: isUnselectOrganizationLoading,
   } = useUnselectOrganization();
-  const { mutate: unselectProject } = useUnselectProject();
+  const navigate = useLocalizedNavigate();
   const {
     organizationTrigger,
     organizationLogout,
@@ -41,16 +45,9 @@ export const OrganizationDropdown: FC = () => {
     unselectOrganization(undefined);
   };
 
-  const handleSelectOrganization = (organizationId: string) => {
-    selectOrganization(organizationId);
-  };
-
   const otherOrganizations = isMounted
     ? (organizations?.data ?? [])
-        .filter(
-          (organizationEl: any) =>
-            String(organizationEl.id) !== String(organization?.id)
-        )
+        .filter(({ id }) => id !== organization?.id)
         .slice(0, 10)
     : [];
 
@@ -60,14 +57,14 @@ export const OrganizationDropdown: FC = () => {
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
         padding="md"
+        roundedSize="2xl"
         border
         borderColor="neutral"
       >
         <OrganizationCreationForm
-          onOrganizationCreated={(organization) => {
+          onOrganizationCreated={() => {
             setIsCreationModalOpen(false);
-            unselectProject();
-            handleSelectOrganization(String(organization.id));
+            navigate({ to: App_Dashboard_Projects_Path });
           }}
         />
       </Modal>
@@ -92,18 +89,19 @@ export const OrganizationDropdown: FC = () => {
             <div className="flex flex-col gap-3">
               <span className="font-bold">{selectOrganizationInstruction}</span>
               {otherOrganizations.length ? (
-                otherOrganizations.map((organization: any) => (
+                otherOrganizations.map(({ id, name }) => (
                   <Button
-                    key={String(organization.id)}
+                    key={id}
                     variant="outline"
                     color="text"
-                    label={organization.name}
-                    onClick={() =>
-                      handleSelectOrganization(String(organization.id))
+                    label={name}
+                    onClick={() => selectOrganization(id)}
+                    disabled={isSelectingOrganization}
+                    isLoading={
+                      isSelectingOrganization && selectedOrganizationId === id
                     }
-                    isLoading={isSelectOrganizationLoading}
                   >
-                    {organization.name}
+                    {name}
                   </Button>
                 ))
               ) : (

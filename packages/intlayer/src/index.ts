@@ -239,6 +239,8 @@ export interface __DictionaryRegistry {} // id -> interfaceof ictionary
 export interface __DeclaredLocalesRegistry {} // 'fr': 1, 'en': 1, ...
 export interface __RequiredLocalesRegistry {} // 'en': 1, ...
 export interface __SchemaRegistry {} // id -> interface of schema
+export interface __DatabaseRegistry {} // table -> { fields, translatable, references, relations }
+export interface __DatabaseFunctionsRegistry {} // { module: typeof import('<database.functions>') }
 export interface __StrictModeRegistry {} // one of: { strict: true } | { inclusive: true } | { loose: true }
 export interface __EditorRegistry {} // one of: { enabled: true } | { enabled: false }
 export interface __RoutingRegistry {} // { mode: 'prefix-no-default'; defaultLocale: 'en' }

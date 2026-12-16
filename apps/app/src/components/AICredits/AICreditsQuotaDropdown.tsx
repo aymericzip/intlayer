@@ -6,10 +6,10 @@ import {
   App_Dashboard_AI_Usage_Path,
   App_Pricing_Path,
 } from '@intlayer/design-system/routes';
-import { cn } from '@intlayer/design-system/utils';
 import { BarChart3, ChevronsUp, Sparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { QuotaRing } from '#components/QuotaRing/QuotaRing';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import {
   AICreditGauge,
@@ -24,55 +24,6 @@ import {
 } from './AIUsageSections';
 
 const DROPDOWN_IDENTIFIER = 'ai-credits-quota';
-
-/** Size (px) and stroke of the circular quota indicator of the trigger. */
-const RING_SIZE = 16;
-const RING_STROKE = 2;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-type QuotaRingProps = {
-  /** Share of the allowance already used, in `[0, 1]`. */
-  usageRatio: number;
-};
-
-/** Circular gauge filled with the used share of the monthly allowance. */
-const QuotaRing: FC<QuotaRingProps> = ({ usageRatio }) => (
-  <svg
-    width={RING_SIZE}
-    height={RING_SIZE}
-    viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-    className="-rotate-90"
-    aria-hidden="true"
-  >
-    <circle
-      cx={RING_SIZE / 2}
-      cy={RING_SIZE / 2}
-      r={RING_RADIUS}
-      fill="none"
-      strokeWidth={RING_STROKE}
-      className="stroke-neutral/20"
-    />
-    <circle
-      cx={RING_SIZE / 2}
-      cy={RING_SIZE / 2}
-      r={RING_RADIUS}
-      fill="none"
-      strokeWidth={RING_STROKE}
-      strokeLinecap="round"
-      strokeDasharray={RING_CIRCUMFERENCE}
-      strokeDashoffset={RING_CIRCUMFERENCE * (1 - usageRatio)}
-      className={cn(
-        'transition-all duration-500',
-        usageRatio >= 1
-          ? 'stroke-error'
-          : usageRatio >= WARNING_USAGE_RATIO
-            ? 'stroke-warning'
-            : 'stroke-text'
-      )}
-    />
-  </svg>
-);
 
 /**
  * Navbar quota indicator: a usage ring; hovering it opens a panel split into
@@ -105,7 +56,10 @@ export const AICreditsQuotaDropdown: FC = () => {
         size="icon-md"
       >
         {balance.hasCreditAllowance ? (
-          <QuotaRing usageRatio={getUsageRatio(balance)} />
+          <QuotaRing
+            usageRatio={getUsageRatio(balance)}
+            warningRatio={WARNING_USAGE_RATIO}
+          />
         ) : (
           <Sparkles className="size-4" />
         )}

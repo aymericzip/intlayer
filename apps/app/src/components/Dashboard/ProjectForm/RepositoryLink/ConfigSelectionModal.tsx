@@ -17,6 +17,8 @@ type ConfigSelectionModalProps = {
   detectedConfigs: string[];
   onConfigFetched: (configPreview: ConfigPreviewState) => void;
   onBack: () => void;
+  /** When creating, save the selected file directly on the new project. */
+  onProjectCreated?: () => void;
   handleViewCurrentConfig?: (onLoadStart: () => void) => Promise<void>;
 };
 
@@ -27,9 +29,11 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
   detectedConfigs,
   onConfigFetched,
   onBack,
+  onProjectCreated,
   handleViewCurrentConfig: handleViewCurrentConfigProp,
 }) => {
   const {
+    createProjectFromConfig,
     handlePushConfig,
     hasExistingConfig,
     handleViewCurrentConfig: handleViewCurrentConfigHook,
@@ -55,6 +59,12 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
       );
 
       const configPreview = { repo, configPath, content: fileContent };
+
+      if (onProjectCreated) {
+        const createdProject = await createProjectFromConfig(configPreview);
+        if (createdProject) onProjectCreated();
+        return;
+      }
 
       if (hasExistingConfig) {
         await handleViewCurrentConfig(() => {});
@@ -87,6 +97,7 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
       size="md"
       padding="lg"
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       <div className="flex max-h-96 w-full flex-col gap-4">
@@ -140,7 +151,7 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
             variant="outline"
             color="text"
             onClick={onBack}
-            label={content.modal?.back}
+            label={content.modal?.back.value}
           >
             {content.modal?.back}
           </Button>

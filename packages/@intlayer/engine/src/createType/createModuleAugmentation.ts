@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { basename, extname, join, relative } from 'node:path';
 import { kebabCaseToCamelCase, normalizePath } from '@intlayer/config/utils';
 import {
@@ -9,8 +9,13 @@ import {
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig, RoutingConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
+import { getDatabaseFunctionsSpecifier } from '../createDictionaryEntryPoint/writeDatabaseFunctionsEntry';
 import { getPathHash } from '../utils';
 import { writeFileIfChanged } from '../writeFileIfChanged';
+import { formatDatabaseRegistry } from './formatDatabaseRegistry';
+import { zodToTsString } from './zodToTsString';
+
+export { zodToTsString } from './zodToTsString';
 
 export const getTypeName = (key: string): string =>
   `${kebabCaseToCamelCase(key)}Content`;
@@ -80,93 +85,72 @@ export const formatDomains = (domains: RoutingConfig['domains']): string => {
   return `; domains: { ${formattedDomains} }`;
 };
 
-export const zodToTsString = (schema: any): string => {
-  if (!schema) return 'any';
+/** Name of the module augmentation file, in `system.moduleAugmentationDir`. */
+const MODULE_AUGMENTATION_FILE_NAME = 'intlayer.d.ts';
 
-  // Support both real Zod objects (_def) and serialized versions (def or nested)
-  const def = schema._def ?? schema.def ?? schema;
+/** TypeScript source extensions, dropped from a type import specifier. */
+const TYPESCRIPT_EXTENSION_REGEX = /\.(?:ts|tsx)$/;
 
-  // Handle serialized type names (sometimes 'type' instead of 'typeName')
-  const typeName = def.typeName ?? def.type;
+/**
+ * `__DatabaseFunctionsRegistry` block: the type of the `database.functions`
+ * module, so `functions.<name>()` of `@intlayer/db` is typed. Type only: the
+ * module is never imported at runtime from here.
+ */
+const formatDatabaseFunctionsRegistryInterface = (
+  configuration: IntlayerConfig
+): string => {
+  const specifier = getDatabaseFunctionsSpecifier(
+    configuration,
+    configuration.system.moduleAugmentationDir
+  );
 
-  switch (typeName) {
-    case 'ZodString':
-    case 'string':
-      return 'string';
-    case 'ZodNumber':
-    case 'number':
-      return 'number';
-    case 'ZodBoolean':
-    case 'boolean':
-      return 'boolean';
-    case 'ZodNull':
-    case 'null':
-      return 'null';
-    case 'ZodUndefined':
-    case 'undefined':
-      return 'undefined';
-    case 'ZodArray':
-    case 'array':
-      return `Array<${zodToTsString(def.element ?? def.type)}>`;
-    case 'ZodObject':
-    case 'object': {
-      const shape = typeof def.shape === 'function' ? def.shape() : def.shape;
-      if (!shape) return 'Record<string, any>';
+  if (!specifier) return `  interface __DatabaseFunctionsRegistry {}\n\n`;
 
-      const entries = Object.entries(shape)
-        .map(
-          ([k, v]: [string, any]) =>
-            `      ${JSON.stringify(k)}${['optional', 'ZodOptional', 'default', 'ZodDefault'].includes(v?._def?.type ?? v?._def?.typeName) ? '?' : ''}: ${zodToTsString(v)};`
-        )
-        .join('\n');
-      return `{\n${entries}\n    }`;
-    }
-    case 'ZodOptional':
-    case 'optional':
-      return `${zodToTsString(def.innerType ?? def.wrapped)} | undefined`;
-    case 'ZodNullable':
-    case 'nullable':
-      return `${zodToTsString(def.innerType ?? def.wrapped)} | null`;
-    case 'ZodUnion':
-    case 'union': {
-      const options = def.options ?? [];
-      return options.map(zodToTsString).join(' | ');
-    }
-    case 'ZodDefault':
-    case 'default':
-    case 'ZodCatch':
-    case 'catch':
-    case 'ZodReadonly':
-    case 'readonly':
-      return zodToTsString(def.innerType);
-    case 'ZodRecord':
-    case 'record':
-      return `Record<${zodToTsString(def.keyType)}, ${zodToTsString(def.valueType)}>`;
-    case 'ZodTuple':
-    case 'tuple':
-      return `[${(def.items ?? []).map(zodToTsString).join(', ')}${def.rest ? `, ...${zodToTsString(def.rest)}[]` : ''}]`;
-    case 'ZodIntersection':
-    case 'intersection':
-      return `${zodToTsString(def.left)} & ${zodToTsString(def.right)}`;
-    case 'ZodEnum':
-    case 'enum': {
-      const values = def.values ?? Object.values(def.entries ?? {});
-      return (
-        values.map((value: unknown) => JSON.stringify(value)).join(' | ') ||
-        'never'
-      );
-    }
-    case 'ZodLiteral':
-    case 'literal': {
-      const values = def.values ?? [def.value];
-      return values.map((value: unknown) => JSON.stringify(value)).join(' | ');
-    }
-    default:
-      return 'any';
+  return `  interface __DatabaseFunctionsRegistry {\n    module: typeof import(${JSON.stringify(
+    specifier
+      .replace(TYPESCRIPT_EXTENSION_REGEX, '')
+      .replace(/\.mts$/, '.mjs')
+      .replace(/\.cts$/, '.cjs')
+  )});\n  }\n\n`;
+};
+
+/** `__DatabaseRegistry` and `__DatabaseFunctionsRegistry` blocks. */
+const formatDatabaseRegistryInterface = (
+  configuration: IntlayerConfig
+): string =>
+  `  interface __DatabaseRegistry {\n${formatDatabaseRegistry(
+    configuration.schemas,
+    configuration.database
+  )}\n  }\n\n${formatDatabaseFunctionsRegistryInterface(configuration)}`;
+
+/**
+ * Whether the written module augmentation types the tables of the
+ * configuration as they are now. The built configuration cannot tell: it holds
+ * neither `database` nor the `translatable()` / `id()` metadata of schemas.
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ */
+export const isDatabaseRegistryUpToDate = async (
+  configuration: IntlayerConfig
+): Promise<boolean> => {
+  try {
+    const writtenContent = await readFile(
+      join(
+        configuration.system.moduleAugmentationDir,
+        MODULE_AUGMENTATION_FILE_NAME
+      ),
+      'utf8'
+    );
+
+    return writtenContent.includes(
+      formatDatabaseRegistryInterface(configuration)
+    );
+  } catch {
+    // Not written yet
+    return false;
   }
 };
 
-/** Generate the content of the module augmentation file */
 const generateTypeIndexContent = (
   typeFiles: string[],
   configuration: IntlayerConfig
@@ -240,6 +224,8 @@ const generateTypeIndexContent = (
   fileContent += `  interface __RequiredLocalesRegistry {\n${formattedRequiredLocales}\n  }\n\n`;
   // Schema registry
   fileContent += `  interface __SchemaRegistry {\n${formattedSchemas}\n  }\n\n`;
+  // Database registry (tables of `database.tables`)
+  fileContent += formatDatabaseRegistryInterface(configuration);
   // Resolved strict mode (narrow the literal at build time)
   fileContent += `  interface __StrictModeRegistry { mode: '${strictKey}' }\n\n`;
   // Editor registry
@@ -273,6 +259,6 @@ export const createModuleAugmentation = async (
     configuration
   );
 
-  const tsFilePath = join(moduleAugmentationDir, 'intlayer.d.ts');
+  const tsFilePath = join(moduleAugmentationDir, MODULE_AUGMENTATION_FILE_NAME);
   await writeFileIfChanged(tsFilePath, tsContent);
 };

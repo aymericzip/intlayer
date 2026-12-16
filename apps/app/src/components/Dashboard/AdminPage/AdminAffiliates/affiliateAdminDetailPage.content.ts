@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const affiliateAdminDetailPageContent = {
   key: 'affiliate-admin-detail-page',
   content: {
+    user: t({
+      en: 'User',
+      ar: 'المستخدم',
+      de: 'Benutzer',
+      'en-GB': 'User',
+      es: 'Usuario',
+      fr: 'Utilisateur',
+      'he-IL': 'משתמש',
+      hi: 'उपयोगकर्ता',
+      id: 'Pengguna',
+      it: 'Utente',
+      ja: 'ユーザー',
+      ko: '사용자',
+      pl: 'Użytkownik',
+      pt: 'Usuário',
+      ru: 'Пользователь',
+      tr: 'Kullanıcı',
+      uk: 'Користувач',
+      vi: 'Người dùng',
+      zh: '用户',
+    }),
     addPromoCode: t({
       en: 'Add Promo Code',
       ar: 'إضافة رمز ترويج',

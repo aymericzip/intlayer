@@ -6,8 +6,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 
 msgid "test_key"
-msgstr "Ceci est un message de test provenant du fichier PO"
+msgstr "This is a test message from PO file"
 
 msgid "welcome_message"
-msgstr "Bienvenue au test PO !"
-
+msgstr "Welcome to the PO test!"

@@ -39,6 +39,11 @@ const TranslationStatusAside = lazy(() =>
     default: m.TranslationStatusAside,
   }))
 );
+const StorageQuotaDropdown = lazy(() =>
+  import('#components/Database/StorageQuotaDropdown').then((module) => ({
+    default: module.StorageQuotaDropdown,
+  }))
+);
 const DashboardChatBot = lazy(() =>
   import('#components/Dashboard/DashboardChatBot').then((m) => ({
     default: m.DashboardChatBot,
@@ -118,11 +123,11 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                   tabIndex={0}
                   onClick={() => setIsBreadcrumbOpen(false)}
                   onKeyDown={(e) => {
-                    if (e.key === content.enter.value || e.key === ' ') {
+                    if (e.key === 'Enter' || e.key === ' ') {
                       setIsBreadcrumbOpen(false);
                     }
                   }}
-                  aria-label="Close breadcrumb"
+                  aria-label={content.closeBreadcrumb.value}
                 />
               )}
               <Button
@@ -174,6 +179,11 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           <div className="me-1 flex items-center gap-2">
             {organization && (
               <Suspense fallback={null}>
+                <StorageQuotaDropdown />
+              </Suspense>
+            )}
+            {organization && (
+              <Suspense fallback={null}>
                 <AICreditsQuotaDropdown />
               </Suspense>
             )}
@@ -211,7 +221,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             transparency="xs"
             onClick={() => setIsMenuOpen(false)}
             onKeyDown={(e) => {
-              if (e.key === content.enter.value || e.key === ' ') {
+              if (e.key === 'Enter' || e.key === ' ') {
                 setIsMenuOpen(false);
               }
             }}

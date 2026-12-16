@@ -22,6 +22,35 @@ const defu = createDefu((obj, key, value) => {
   }
 });
 
+/** Repository details saved with an imported configuration. */
+const getRepositoryConnection = ({
+  repo,
+  configPath,
+}: NonNullable<ConfigPreviewState>): RepositoryConnection => {
+  const baseRepository = {
+    owner: repo.owner?.login ?? repo.namespace?.path ?? '',
+    repository: repo.name,
+    branch: repo.defaultBranch,
+    url: repo.url,
+    configFilePath: configPath,
+  };
+
+  return repo.provider === 'gitlab'
+    ? {
+        provider: 'gitlab',
+        ...baseRepository,
+        projectId: repo.projectId,
+        instanceUrl: repo.instanceUrl,
+      }
+    : repo.provider === 'bitbucket'
+      ? {
+          provider: 'bitbucket',
+          ...baseRepository,
+          workspace: repo.workspace?.slug ?? '',
+        }
+      : { provider: repo.provider, ...baseRepository };
+};
+
 export const useProjectConfigActions = () => {
   const { session } = useSession();
   const { project } = session ?? {};
@@ -99,7 +128,7 @@ export const useProjectConfigActions = () => {
       setViewOnlyConfigContent(fileContent);
     } catch (error) {
       toast({
-        title: content.modal?.failedToLoad,
+        title: content.modal?.failedToLoad.value,
         description: (error as Error).message,
         variant: 'error',
       });
@@ -134,14 +163,14 @@ export const useProjectConfigActions = () => {
         setViewOnlyConfigContent(fileContent);
 
         toast({
-          title: content.status?.configurationRefreshed,
+          title: content.status?.configurationRefreshed.value,
           description: content.status?.yourConfigurationHasBeenUpdated,
           variant: 'success',
         });
       }
     } catch (error) {
       toast({
-        title: content.status?.errorRefreshingConfiguration,
+        title: content.status?.errorRefreshingConfiguration.value,
         description: (error as Error).message,
         variant: 'error',
       });
@@ -150,53 +179,28 @@ export const useProjectConfigActions = () => {
     return null;
   };
 
+  /** Creation never writes to the active project, even when it already has a configuration. */
+  const createProjectFromConfig = async (
+    preview: NonNullable<ConfigPreviewState>
+  ) => {
+    const configuration = await parseConfig(preview.content);
+    const result = await addProject({
+      name: preview.repo.name,
+      repository: getRepositoryConnection(preview),
+      configuration,
+    });
+
+    return result.data;
+  };
+
   const handlePushConfig = async (
     configPreview: ConfigPreviewState,
     onSuccess?: () => void
   ) => {
-    if (!configPreview) return;
+    if (!configPreview || !project?.id) return;
 
-    const { repo, configPath, content: fileContent } = configPreview;
-
-    const baseRepository = {
-      owner: repo.owner?.login ?? repo.namespace?.path ?? '',
-      repository: repo.name,
-      branch: repo.defaultBranch,
-      url: repo.url,
-      configFilePath: configPath,
-    };
-    const repositoryData: RepositoryConnection =
-      repo.provider === 'gitlab'
-        ? {
-            provider: 'gitlab',
-            ...baseRepository,
-            projectId: repo.projectId,
-            instanceUrl: repo.instanceUrl,
-          }
-        : repo.provider === 'bitbucket'
-          ? {
-              provider: 'bitbucket',
-              ...baseRepository,
-              workspace: repo.workspace?.slug ?? '',
-            }
-          : { provider: repo.provider, ...baseRepository };
-
-    const parsedConfig = await parseConfig(fileContent);
-
-    if (!project?.id) {
-      // Importing from the project creation step: one call creates the
-      // project (named after the repository) with its repository and
-      // configuration, and makes it the active project.
-      await addProject({
-        name: repo.name,
-        repository: repositoryData,
-        configuration: parsedConfig,
-      });
-
-      onSuccess?.();
-      return;
-    }
-
+    const parsedConfig = await parseConfig(configPreview.content);
+    const repositoryData = getRepositoryConnection(configPreview);
     await updateProjectAsync({ repository: repositoryData });
 
     await pushProjectConfiguration(defu(parsedConfig, project.configuration));
@@ -212,6 +216,7 @@ export const useProjectConfigActions = () => {
     handleDisconnect,
     handleViewCurrentConfig,
     handleRefreshConfig,
+    createProjectFromConfig,
     handlePushConfig,
     viewOnlyConfigContent,
     setViewOnlyConfigContent,

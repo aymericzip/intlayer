@@ -1,7 +1,11 @@
 import type { AnalyticsRollup } from '@/types/analytics.types';
 import type { Dictionary, DictionaryAPI } from '@/types/dictionary.types';
 import type { Organization, OrganizationAPI } from '@/types/organization.types';
-import type { Project, ProjectAPI } from '@/types/project.types';
+import type {
+  EnvironmentAPI,
+  Project,
+  ProjectAPI,
+} from '@/types/project.types';
 import type { SessionContext } from '@/types/session.types';
 import type { Tag, TagAPI } from '@/types/tag.types';
 import type { User, UserAPI } from '@/types/user.types';
@@ -38,6 +42,24 @@ export type Resource = {
   dictionary: Dictionary;
   tag: Tag;
   user: User;
+  /** Tables of Intlayer Database: schemas, versions, migrations, storage. */
+  databaseSchema: DatabaseTableTarget;
+  /** Records of Intlayer Database tables. */
+  databaseRecord: DatabaseRecordTarget;
+};
+
+/** Table targeted by a `databaseSchema:*` check. */
+export type DatabaseTableTarget = {
+  projectId: string;
+  /** `null` for production. */
+  environmentId: string | null;
+  name: string;
+};
+
+/** Record targeted by a `databaseRecord:*` check. */
+export type DatabaseRecordTarget = {
+  table: string;
+  recordId?: string;
 };
 
 /**
@@ -51,6 +73,45 @@ type CheckPrivilege = (
 ) => boolean | undefined | Promise<boolean> | Promise<undefined>;
 
 type RolePolicy = Record<Roles, Partial<Record<Permission, CheckPrivilege>>>;
+
+/** Whether the session user administers the session project. */
+const isSessionProjectAdmin = ({ project, user }: SessionContext): boolean =>
+  Boolean(project?.adminsIds?.map(String).includes(String(user?.id)));
+
+/** Whether the session user is a member of the session project. */
+const isSessionProjectMember = ({ project, user }: SessionContext): boolean =>
+  Boolean(project?.membersIds?.map(String).includes(String(user?.id)));
+
+/** Whether the session user reviews the session project. */
+const isSessionProjectViewer = ({ project, user }: SessionContext): boolean =>
+  Boolean(project?.viewersIds?.map(String).includes(String(user?.id)));
+
+/** Whether the session project belongs to the session organization. */
+const isSessionProjectInOrganization = ({
+  organization,
+  project,
+}: SessionContext): boolean =>
+  Boolean(project) &&
+  String(project?.organizationId) === String(organization?.id);
+
+/**
+ * Whether the session environment is production: no environment selected, or
+ * the default one (spec §5.6).
+ *
+ * @param environment - Environment of the session.
+ */
+export const isProductionEnvironment = (
+  environment: Pick<EnvironmentAPI, 'isDefault'> | null | undefined
+): boolean => !environment || environment.isDefault;
+
+/**
+ * Target of a `databaseRecord:write` check by a reviewer: the write only
+ * touches translatable values outside the source locale, or triggers
+ * Auto-fill (spec §10.2.3, note 4). Computed by the controller.
+ */
+export type DatabaseTranslationOnlyTarget = {
+  targetTranslationsOnly?: boolean;
+};
 
 export const ROLE_POLICY = {
   admin: {
@@ -70,6 +131,8 @@ export const ROLE_POLICY = {
     'user:write': () => true,
     'user:admin': () => true,
     'analytics:read': () => true,
+    // The Intlayer team sees the tables, never the records of its customers
+    'databaseSchema:read': () => true,
   },
   user: {
     'user:read': ({
@@ -155,6 +218,10 @@ export const ROLE_POLICY = {
     'analytics:read': ({ organization, project }: SessionContext) =>
       String(project?.organizationId) === String(organization?.id),
 
+    // Frees the storage quota of the organization without reading records
+    'databaseSchema:read': isSessionProjectInOrganization,
+    'databaseSchema:admin': isSessionProjectInOrganization,
+
     'user:write': ({
       organization,
       targetUsers,
@@ -180,8 +247,11 @@ export const ROLE_POLICY = {
     }: SessionContext & {
       targetProjects: (Project | ProjectAPI)[];
     }) =>
-      targetProjects?.every((project) =>
-        project?.membersIds?.map(String).includes(String(user?.id))
+      targetProjects?.every(
+        (project) =>
+          project?.membersIds?.map(String).includes(String(user?.id)) ||
+          // Reviewers open the project to review it
+          project?.viewersIds?.map(String).includes(String(user?.id))
       ),
 
     'user:read': ({
@@ -254,6 +324,13 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ project, user }: SessionContext) =>
       project?.adminsIds?.map(String).includes(String(user?.id)),
+
+    'databaseSchema:read': isSessionProjectAdmin,
+    'databaseSchema:write': isSessionProjectAdmin,
+    'databaseSchema:admin': isSessionProjectAdmin,
+    'databaseRecord:read': isSessionProjectAdmin,
+    'databaseRecord:write': isSessionProjectAdmin,
+    'databaseRecord:admin': isSessionProjectAdmin,
   },
   project_user: {
     'project:read': ({ user, organization, project }: SessionContext) =>
@@ -313,6 +390,14 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ user, project }: SessionContext) =>
       project?.membersIds?.map(String).includes(String(user?.id)),
+
+    'databaseSchema:read': isSessionProjectMember,
+    // The development loop: pushing schemas anywhere but production
+    'databaseSchema:write': (context: SessionContext) =>
+      isSessionProjectMember(context) &&
+      !isProductionEnvironment(context.environment),
+    'databaseRecord:read': isSessionProjectMember,
+    'databaseRecord:write': isSessionProjectMember,
   },
   project_reviewer: {
     'project:read': ({ user, project }: SessionContext) =>
@@ -323,6 +408,14 @@ export const ROLE_POLICY = {
     // Read-only demo / reviewer access includes the audience dashboard.
     'analytics:read': ({ user, project }: SessionContext) =>
       (project as any)?.viewersIds?.map(String).includes(String(user?.id)),
+
+    'databaseSchema:read': isSessionProjectViewer,
+    'databaseRecord:read': isSessionProjectViewer,
+    'databaseRecord:write': (
+      context: SessionContext & DatabaseTranslationOnlyTarget
+    ) =>
+      isSessionProjectViewer(context) &&
+      context.targetTranslationsOnly === true,
   },
 } as const satisfies RolePolicy;
 
@@ -400,6 +493,29 @@ export const computeEffectivePermission = (roles: Roles[]): Permission[] =>
       roles.flatMap((role) => Object.keys(ROLE_POLICY[role]) as Permission[])
     )
   );
+
+/** Every permission some role can hold. */
+export const ALL_PERMISSIONS: Permission[] = computeEffectivePermission(
+  Object.keys(ROLE_POLICY) as Roles[]
+);
+
+/**
+ * Whether a permission opens Intlayer Database (`databaseSchema:*`,
+ * `databaseRecord:*`).
+ *
+ * @param permission - Permission to check.
+ */
+export const isDatabasePermission = (permission: Permission): boolean =>
+  permission.startsWith('databaseSchema:') ||
+  permission.startsWith('databaseRecord:');
+
+/**
+ * Permissions of an access key created before grants were enforced: its
+ * creator's permissions, without database access (spec §10.2.1, finding 3).
+ * Database permissions go to keys whose grants list them explicitly.
+ */
+export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
+  ALL_PERMISSIONS.filter((permission) => !isDatabasePermission(permission));
 
 /**
  * Intersect two permission lists

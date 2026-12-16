@@ -3,6 +3,27 @@ import { type Dictionary, insert, t } from 'intlayer';
 const dictionaryListDrawerContent = {
   key: 'dictionary-list-drawer',
   content: {
+    searchPlaceholder: t({
+      en: 'Search dictionaries',
+      ar: 'البحث في القواميس',
+      de: 'Wörterbücher durchsuchen',
+      'en-GB': 'Search dictionaries',
+      es: 'Buscar diccionarios',
+      fr: 'Rechercher un dictionnaire',
+      'he-IL': 'חיפוש מילונים',
+      hi: 'शब्दकोश खोजें',
+      id: 'Cari kamus',
+      it: 'Cerca dizionari',
+      ja: '辞書を検索',
+      ko: '사전 검색',
+      pl: 'Szukaj słowników',
+      pt: 'Pesquisar dicionários',
+      ru: 'Поиск словарей',
+      tr: 'Sözlüklerde ara',
+      uk: 'Пошук словників',
+      vi: 'Tìm kiếm từ điển',
+      zh: '搜索字典',
+    }),
     buttonLabel: {
       label: insert(
         t({

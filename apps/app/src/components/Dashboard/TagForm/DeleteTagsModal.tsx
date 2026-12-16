@@ -30,6 +30,7 @@ export const DeleteTagsModal: FC<DeleteTagsModalProps> = ({
       padding="md"
       hasCloseButton
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       <form className="size-full px-3">

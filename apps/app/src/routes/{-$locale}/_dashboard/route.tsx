@@ -4,6 +4,7 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
@@ -15,8 +16,9 @@ import {
   App_Dashboard_Translate_Path,
   App_Dashboard_Variants_Path,
   App_Home_Path,
+  getAppDatabaseTableRoute,
 } from '@intlayer/design-system/routes';
-import { cn } from '@intlayer/design-system/utils';
+import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
 import { WithResizer } from '@intlayer/design-system/with-resizer';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getPathWithoutLocale } from 'intlayer';
@@ -39,6 +41,7 @@ import {
   setDashboardRightPanelContainer,
   useDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
+import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
 import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
@@ -100,6 +103,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
 function DashboardLayout() {
   const { locale } = useLocale();
   const { session } = useSession();
+  const databaseSidebar = useDatabaseSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();
   const { orders, saveMove } = useSidebarRootOrder();
@@ -180,27 +184,27 @@ function DashboardLayout() {
       description: navigation.overview.description.value,
     },
     {
-      key: 'content-group',
+      key: 'editor',
       href: App_Dashboard_Editor_Path,
+      icon: 'PenTool',
+      label: navigation.editor.label.value,
+      title: navigation.editor.title.value,
+      description: navigation.editor.description.value,
+      items: editorPageSidebarKeys.map((path) => ({
+        key: `editor-page-${path}`,
+        href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
+        label: path,
+        title: path,
+      })),
+    },
+    {
+      key: 'content-group',
+      href: App_Dashboard_Dictionaries_Path,
       icon: 'FileText',
       label: navigation.content.label.value,
       title: navigation.content.title.value,
       description: navigation.content.description.value,
       items: [
-        {
-          key: 'editor',
-          href: App_Dashboard_Editor_Path,
-          icon: 'PenTool',
-          label: navigation.editor.label.value,
-          title: navigation.editor.title.value,
-          description: navigation.editor.description.value,
-          items: editorPageSidebarKeys.map((path) => ({
-            key: `editor-page-${path}`,
-            href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
-            label: path,
-            title: path,
-          })),
-        },
         {
           key: 'translate',
           href: App_Dashboard_Translate_Path,
@@ -219,8 +223,8 @@ function DashboardLayout() {
           items: sidebarKeys.map((dictionaryKey) => ({
             key: `dictionary-${dictionaryKey}`,
             href: `${App_Dashboard_Dictionaries_Path}/${dictionaryKey}`,
-            label: dictionaryKey,
-            title: dictionaryKey,
+            label: formatFieldLabel(dictionaryKey),
+            title: formatFieldLabel(dictionaryKey),
           })),
         },
         ...(showCollections
@@ -265,15 +269,34 @@ function DashboardLayout() {
               },
             ]
           : []),
-        {
-          key: 'assets',
-          href: App_Dashboard_Assets_Path,
-          icon: 'Image',
-          label: navigation.assets.label.value,
-          title: navigation.assets.title.value,
-          description: navigation.assets.description.value,
-        },
       ],
+    },
+    // Hidden without `databaseSchema:read` (UI-80)
+    ...(session?.permissions?.includes('databaseSchema:read')
+      ? [
+          {
+            key: 'database',
+            href: App_Dashboard_Database_Path,
+            icon: 'Database',
+            label: navigation.database.label.value,
+            title: navigation.database.title.value,
+            description: navigation.database.description.value,
+            items: databaseSidebar.sidebarEntries.map((name) => ({
+              key: getPinnedItemKey('database', name),
+              href: getAppDatabaseTableRoute(name),
+              label: formatFieldLabel(name),
+              title: formatFieldLabel(name),
+            })),
+          },
+        ]
+      : []),
+    {
+      key: 'assets',
+      href: App_Dashboard_Assets_Path,
+      icon: 'Image',
+      label: navigation.assets.label.value,
+      title: navigation.assets.title.value,
+      description: navigation.assets.description.value,
     },
     {
       key: 'scanner',
@@ -330,13 +353,21 @@ function DashboardLayout() {
   const pinnedItemKeys = useMemo(
     () =>
       new Set([
+        ...databaseSidebar.pinnedEntries.map((key) =>
+          getPinnedItemKey('database', key)
+        ),
         ...pinnedKeys.map((key) => getPinnedItemKey('dictionary', key)),
         ...pinnedTagKeys.map((key) => getPinnedItemKey('tag', key)),
         ...pinnedEditorPageKeys.map((key) =>
           getPinnedItemKey('editor-page', key)
         ),
       ]),
-    [pinnedKeys, pinnedTagKeys, pinnedEditorPageKeys]
+    [
+      pinnedKeys,
+      pinnedTagKeys,
+      pinnedEditorPageKeys,
+      databaseSidebar.pinnedEntries,
+    ]
   );
 
   const sidebarItems = applyItemLabels(
@@ -348,6 +379,7 @@ function DashboardLayout() {
   const handleSidebarMoveResult = (move: SidebarMoveResult) => {
     if (move.pin) {
       const pinEntry = {
+        database: databaseSidebar.pin,
         dictionary: pin,
         tag: pinTag,
         'editor-page': pinEditorPage,
@@ -376,6 +408,7 @@ function DashboardLayout() {
           <DashboardSidebar
             items={sidebarItems}
             pinnedItemKeys={pinnedItemKeys}
+            databaseSidebar={databaseSidebar}
             onMoveResult={handleSidebarMoveResult}
             onRenameItem={renameItem}
             onPinDictionary={pin}

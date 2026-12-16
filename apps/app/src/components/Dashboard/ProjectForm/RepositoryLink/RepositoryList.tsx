@@ -76,7 +76,10 @@ export const RepositoryList: FC<RepositoryListProps> = ({
       </div>
 
       {/* The Scrollable Container */}
-      <div ref={parentRef} className="flex flex-1 flex-col overflow-y-auto">
+      <div
+        ref={parentRef}
+        className="flex flex-1 flex-col overflow-y-auto py-6"
+      >
         {isLoadingRepos ? (
           <div className="py-8 text-center">
             <p className="text-sm text-neutral">{repositoryList.loading}</p>
@@ -106,7 +109,7 @@ export const RepositoryList: FC<RepositoryListProps> = ({
               return (
                 <div
                   key={virtualRow.key}
-                  className="pb-2"
+                  className="px-4 pb-4"
                   style={{
                     paddingBottom: '8px',
                     position: 'absolute',

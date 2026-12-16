@@ -13,6 +13,7 @@ import { getAuditAPI } from '@intlayer/api/audit';
 import { getBitbucketAPI } from '@intlayer/api/bitbucket';
 import { getBlogCommentAPI } from '@intlayer/api/blogComment';
 import { getCodebergAPI } from '@intlayer/api/codeberg';
+import { getDatabaseAPI } from '@intlayer/api/database';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
 import { getEnvironmentAPI } from '@intlayer/api/environment';
@@ -162,6 +163,13 @@ export const useAnalyticsAPI = (
 ): ReturnType<typeof getAnalyticsAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getAnalyticsAPI(options, resolvedConfig);
+};
+
+export const useDatabaseAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getDatabaseAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getDatabaseAPI(options, resolvedConfig);
 };
 
 export const useTagAPI = (

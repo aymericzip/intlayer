@@ -1,6 +1,7 @@
 export * from './configFile/buildBrowserConfiguration';
 export { chunkArray } from './utils/chunkArray';
 export { extractErrorMessage } from './utils/extractErrorMessage';
+export { getPushableDictionaries } from './utils/getPushableDictionaries';
 export { logStack } from './utils/logStack';
 export { normalizePath } from './utils/normalizePath';
 export { parallelize } from './utils/parallelize';

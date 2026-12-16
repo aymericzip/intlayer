@@ -19,10 +19,12 @@ import { getAppAdminAffiliateRoute } from '@intlayer/design-system/routes';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type SortingState } from '@tanstack/react-table';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Handshake } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import { SendInvitationModal } from '#components/AffiliatePage/SendInvitationModal';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -39,6 +41,7 @@ const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
 const INVITATIONS_PARAMS = { page: 1, pageSize: 100 };
 
 const PendingInvitationsSection: FC = () => {
+  const formatDate = useDate();
   const content = useIntlayer('affiliates-admin-page');
   const { data: invitationsData } =
     useGetAffiliateInvitations(INVITATIONS_PARAMS);
@@ -108,9 +111,7 @@ const PendingInvitationsSection: FC = () => {
               </td>
               <td className="px-4 py-3 whitespace-nowrap">
                 <span className="text-sm text-neutral-500 dark:text-neutral-400">
-                  {inv.createdAt
-                    ? new Date(inv.createdAt).toLocaleDateString()
-                    : '—'}
+                  {inv.createdAt ? formatDate(inv.createdAt) : '—'}
                 </span>
               </td>
             </tr>
@@ -122,6 +123,7 @@ const PendingInvitationsSection: FC = () => {
 };
 
 export const AffiliatesAdminPage: FC = () => {
+  const formatDate = useDate();
   const content = useIntlayer('affiliates-admin-page');
 
   type SortOrder = 'asc' | 'desc';
@@ -243,9 +245,7 @@ export const AffiliatesAdminPage: FC = () => {
       ),
       cell: ({ row }) => (
         <span className="text-sm text-neutral-500 dark:text-neutral-400">
-          {row.original.createdAt
-            ? new Date(row.original.createdAt).toLocaleDateString()
-            : '—'}
+          {row.original.createdAt ? formatDate(row.original.createdAt) : '—'}
         </span>
       ),
     },
@@ -307,9 +307,7 @@ export const AffiliatesAdminPage: FC = () => {
         {isFetching && affiliates.length === 0 ? (
           <AffiliatesAdminSkeleton />
         ) : affiliates.length === 0 ? (
-          <div className="flex size-full items-center justify-center py-12 text-center">
-            <p className="text-neutral">{content.noAffiliatesYet}</p>
-          </div>
+          <EmptyState Icon={Handshake} title={content.noAffiliatesYet} />
         ) : (
           <Table className="w-full border-separate border-spacing-0 overflow-scroll">
             <thead>

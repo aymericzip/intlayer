@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
 description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "新增 init database"
   - version: 9.12.1
     date: 2026-12-13
     changes: "新增 init analytics"
@@ -59,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` 将 Intlayer 添加到现有项目。它会检测你的框架、包管理器以及你已经在用的 i18n 库，然后安装依赖包并为你写好配置。完成后，按照对应框架的指南声明你的内容。
 
-其他一切（AI 翻译、CI workflows、代理 skills、MCP 服务器、编辑器工具、CMS、数据分析、基础设施）都是可选的：在 [`--interactive` 的清单](#交互模式)中选择，或者运行对应的[子命令](#逐步配置)。
+其他一切（AI 翻译、CI workflows、代理 skills、MCP 服务器、编辑器工具、CMS、数据分析、数据库、基础设施）都是可选的：在 [`--interactive` 的清单](#交互模式)中选择，或者运行对应的[子命令](#逐步配置)。
 
 ## 目录
 
@@ -115,11 +118,11 @@ npx intlayer init --interactive
 
 `--interactive`（`-i`）让你选择要配置的内容：
 
-1. **配置步骤清单**，除 Chrome 扩展、数据分析和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
+1. **配置步骤清单**，除 Chrome 扩展、数据分析、数据库和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
    - **Codebase**：依赖包、项目配置、AI 翻译、GitHub Actions workflows
    - **DevTools**：VS Code 扩展、lint 规则、Prettier 插件、Chrome 扩展
    - **编码助手**：AI skills、MCP 服务器、编辑器 LSP
-   - **CMS**：CMS 登录、数据分析、git 仓库、基础设施（桌面应用或自托管）
+   - **CMS**：CMS 登录、数据分析、数据库、git 仓库、基础设施（桌面应用或自托管）
 2. Web 应用的 **locale 路由**，与 `--routing` 相同。
 3. **你如何声明内容**，与 `--content` 相同：组织方式、格式，以及 JSON 目录的消息语法。
 
@@ -169,6 +172,7 @@ npx intlayer init --interactive
 | `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                                |
 | `intlayer init cms`                                                            | 通过浏览器登录 Intlayer CMS，并将凭据保存到 `.env`                |
 | `intlayer init analytics`                                                      | 安装 `@intlayer/analytics`，统计实际展示的内容并对其进行 A/B 测试 |
+| `intlayer init database`                                                       | 安装 `@intlayer/db` 和 `zod`，将应用数据存储在多语言表中          |
 | `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 CMS 项目，并设置其构建参数        |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                            |
 

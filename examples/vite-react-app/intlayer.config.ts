@@ -1,3 +1,4 @@
+import { id, translatable } from '@intlayer/db/schema';
 import { syncJSON } from '@intlayer/sync-json-plugin';
 import { syncPO } from '@intlayer/sync-po-plugin';
 import { type IntlayerConfig, Locales } from 'intlayer';
@@ -5,7 +6,7 @@ import { z } from 'zod';
 
 const config: IntlayerConfig = {
   internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.ITALIAN],
     defaultLocale: Locales.ENGLISH,
   },
   editor: {
@@ -14,8 +15,8 @@ const config: IntlayerConfig = {
     editorURL: 'http://localhost:8000',
     cmsURL: 'http://localhost:3000',
     backendURL: 'http://localhost:3100',
-    // clientId: process.env.INTLAYER_CLIENT_ID,
-    // clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   ai: {
     provider: 'openai',
@@ -55,6 +56,59 @@ const config: IntlayerConfig = {
       name: z.string(),
       age: z.number(),
     }),
+
+    // Intlayer Database: the schemas listed in `database.tables` become tables.
+    // Fields are monolingual by default; `translatable()` stores one value per
+    // locale and lets Auto-fill translate it. `id()` references another table.
+    author: z.object({
+      name: z.string().max(80),
+      bio: translatable(z.string().max(500)),
+    }),
+    tag: z.object({
+      label: translatable(z.string().max(40)),
+    }),
+    blogPost: z.object({
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      title: translatable(z.string().max(120)),
+      excerpt: translatable(z.string().max(280)),
+      content: translatable(z.string(), { format: 'markdown' }),
+      authorId: id('author'), // `restrict`: an author with posts can't be deleted
+      tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20),
+      publishedAt: z.date(),
+    }),
+    comment: z.object({
+      postId: id('blogPost', { onDelete: 'cascade' }), // deleted with its post
+      authorName: z.string().max(80),
+      body: z.string().max(2000),
+    }),
+  },
+  database: {
+    tables: {
+      author: {
+        publicRead: true,
+        autoFill: true,
+        relations: { posts: { table: 'blogPost', field: 'authorId' } },
+      },
+      tag: {
+        publicRead: true,
+        autoFill: true,
+      },
+      blogPost: {
+        publicRead: true, // read from the browser with the public token
+        autoFill: true,
+        indexes: [{ fields: ['slug'], unique: true }, ['publishedAt']],
+        variants: { names: ['short_title'] }, // A/B test on the title
+        relations: {
+          author: { field: 'authorId' },
+          tags: { field: 'tagIds' },
+          comments: { table: 'comment', field: 'postId' },
+        },
+      },
+      comment: {
+        publicRead: true,
+        indexes: [['postId']],
+      },
+    },
   },
   plugins: [
     syncJSON({

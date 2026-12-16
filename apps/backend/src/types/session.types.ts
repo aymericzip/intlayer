@@ -34,6 +34,8 @@ export type SessionContext = {
   allowedEnvironmentIds?: (string | null)[] | null;
   /** null = unrestricted; [] = no locale access; array = restricted to listed locales. */
   allowedLocales?: Locale[] | null;
+  /** Public id (`clientId`) of the access key of an OAuth2 session. */
+  accessKeyId?: string;
 };
 
 export type Session = {
@@ -51,6 +53,8 @@ export type Session = {
   allowedLocales?: Locale[] | null;
   /** True for the shared read-only demo account. */
   isDemo?: boolean;
+  /** Public id (`clientId`) of the access key of an OAuth2 session. */
+  accessKeyId?: string;
 };
 
 export type SessionAPI = ObjectIdToString<Session>;

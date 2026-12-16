@@ -55,11 +55,16 @@ export const handleAppErrorResponse = (
     const errorKey =
       err.errorKey ?? err.error ?? err.code ?? err.name ?? 'UNKNOWN_ERROR';
 
+    // A malformed id in the request (mongoose `CastError`) is a client error
+    const isInvalidIdError = err.name === 'CastError';
+
     const statusCode =
       err.httpStatusCode ??
       err.statusCode ??
       err.status ??
-      HttpStatusCodes.INTERNAL_SERVER_ERROR_500;
+      (isInvalidIdError
+        ? HttpStatusCodes.BAD_REQUEST_400
+        : HttpStatusCodes.INTERNAL_SERVER_ERROR_500);
 
     const logDetails: Record<string, unknown> = {};
     if (err.url) logDetails.url = err.url;

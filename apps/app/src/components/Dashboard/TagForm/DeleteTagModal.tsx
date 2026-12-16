@@ -44,6 +44,7 @@ export const DeleteTagModal: FC<DeleteTagModalProps> = ({
       title={title.value}
       size="md"
       border
+      roundedSize="2xl"
       borderColor="neutral"
       hasCloseButton
     >

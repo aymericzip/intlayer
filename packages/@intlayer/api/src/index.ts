@@ -9,6 +9,7 @@ export * from './getIntlayerAPI/audit';
 export * from './getIntlayerAPI/blogComment';
 export * from './getIntlayerAPI/bitbucket';
 export * from './getIntlayerAPI/codeberg';
+export * from './getIntlayerAPI/database';
 export * from './getIntlayerAPI/dictionary';
 export * from './getIntlayerAPI/editor';
 export * from './getIntlayerAPI/environment';

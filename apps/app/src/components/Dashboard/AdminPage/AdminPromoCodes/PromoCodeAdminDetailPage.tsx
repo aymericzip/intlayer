@@ -13,12 +13,15 @@ import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
-import { Trash2 } from 'lucide-react';
-import type { FC } from 'react';
+import { TicketPercent, Trash2 } from 'lucide-react';
+import type { FC, ReactNode } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 
-const Field: FC<{ label: string; children: React.ReactNode }> = ({
+const Field: FC<{ label: string; children: ReactNode }> = ({
   label,
   children,
 }) => (
@@ -33,6 +36,8 @@ const Field: FC<{ label: string; children: React.ReactNode }> = ({
 export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   promoCodeId,
 }) => {
+  const formatDate = useDate();
+  const content = useIntlayer('admin-promo-codes');
   const navigate = useLocalizedNavigate();
   const { data, isLoading } = useGetPromoCodeById(promoCodeId);
   const promoCode = (data?.data as PromoCodeAPI | undefined) ?? null;
@@ -50,14 +55,16 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
 
   if (!promoCode) {
     return (
-      <div className="flex flex-1 items-center justify-center p-10 text-center">
-        <p className="text-sm text-neutral/60">Promo code not found.</p>
-      </div>
+      <EmptyState
+        Icon={TicketPercent}
+        title={content.promoCodeNotFound}
+        className="flex-1"
+      />
     );
   }
 
   const handleDelete = async () => {
-    if (confirm('Are you sure you want to delete this promo code?')) {
+    if (confirm(content.deleteConfirm.value)) {
       await deletePromoCode({ id: promoCodeId });
       navigate({ to: App_Admin_PromoCodes_Path });
     }
@@ -76,10 +83,10 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
               updatePromoCode({ id: promoCodeId, active: !promoCode.active })
             }
           >
-            {promoCode.active ? 'Active' : 'Inactive'}
+            {promoCode.active ? content.activeStatus : content.inactiveStatus}
           </Badge>
           <Button
-            label="Delete promo code"
+            label={content.deleteAction.value}
             color="text"
             variant="outline"
             className="h-auto p-2"
@@ -99,19 +106,19 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
         className="w-full"
       >
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-          <Field label="ID">
+          <Field label={content.idCol.value}>
             <CopyToClipboard text={promoCode.id} size={10}>
               <span className="font-mono">...{promoCode.id.slice(-8)}</span>
             </CopyToClipboard>
           </Field>
 
-          <Field label="Code">
+          <Field label={content.codeCol.value}>
             <CopyToClipboard text={promoCode.code} size={10}>
               <span className="font-mono font-bold">{promoCode.code}</span>
             </CopyToClipboard>
           </Field>
 
-          <Field label="Discount">
+          <Field label={content.discountCol.value}>
             <span className="font-semibold">
               {promoCode.discountType === 'percentage'
                 ? `${promoCode.discountValue}%`
@@ -119,17 +126,21 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
             </span>
           </Field>
 
-          <Field label="Type">
-            <span className="capitalize">{promoCode.discountType}</span>
+          <Field label={content.discountTypeLabel.value}>
+            <span>
+              {promoCode.discountType === 'percentage'
+                ? content.percentage
+                : content.amount}
+            </span>
           </Field>
 
           {promoCode.currency && (
-            <Field label="Currency">
+            <Field label={content.currencyLabel.value}>
               <span className="uppercase">{promoCode.currency}</span>
             </Field>
           )}
 
-          <Field label="Times Redeemed">
+          <Field label={content.timesRedeemedLabel.value}>
             <span>
               {promoCode.timesRedeemed}
               {promoCode.maxRedemptions != null
@@ -138,22 +149,16 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
             </span>
           </Field>
 
-          <Field label="Expires At">
-            {promoCode.expiresAt
-              ? new Date(promoCode.expiresAt).toLocaleDateString()
-              : '—'}
+          <Field label={content.expiresAtLabel.value}>
+            {promoCode.expiresAt ? formatDate(promoCode.expiresAt) : '—'}
           </Field>
 
-          <Field label="Created">
-            {promoCode.createdAt
-              ? new Date(promoCode.createdAt).toLocaleDateString()
-              : '—'}
+          <Field label={content.createdCol.value}>
+            {promoCode.createdAt ? formatDate(promoCode.createdAt) : '—'}
           </Field>
 
-          <Field label="Updated">
-            {promoCode.updatedAt
-              ? new Date(promoCode.updatedAt).toLocaleDateString()
-              : '—'}
+          <Field label={content.updatedLabel.value}>
+            {promoCode.updatedAt ? formatDate(promoCode.updatedAt) : '—'}
           </Field>
         </div>
       </Container>
@@ -168,7 +173,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {promoCode.stripeCouponId && (
-              <Field label="Stripe Coupon ID">
+              <Field label={content.stripeCouponIdLabel.value}>
                 <CopyToClipboard text={promoCode.stripeCouponId} size={10}>
                   <span className="font-mono text-xs">
                     {promoCode.stripeCouponId}
@@ -177,7 +182,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
               </Field>
             )}
             {promoCode.stripePromotionCodeId && (
-              <Field label="Stripe Promotion Code ID">
+              <Field label={content.stripePromotionCodeIdLabel.value}>
                 <CopyToClipboard
                   text={promoCode.stripePromotionCodeId}
                   size={10}
@@ -200,10 +205,10 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
           borderColor="neutral"
           className="w-full"
         >
-          <Field label="Linked Affiliate">
+          <Field label={content.linkedAffiliateLabel.value}>
             <Link
               to={getAppAdminAffiliateRoute(promoCode.affiliateId as string)}
-              label="View affiliate"
+              label={content.viewAffiliate.value}
               color="text"
               variant="hoverable"
             >

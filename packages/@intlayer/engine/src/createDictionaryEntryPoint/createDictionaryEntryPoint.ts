@@ -9,6 +9,7 @@ import { getBuiltDynamicDictionariesPath } from './getBuiltDynamicDictionariesPa
 import { getBuiltFetchDictionariesPath } from './getBuiltFetchDictionariesPath';
 import { getBuiltRemoteDictionariesPath } from './getBuiltRemoteDictionariesPath';
 import { getBuiltUnmergedDictionariesPath } from './getBuiltUnmergedDictionariesPath';
+import { writeDatabaseFunctionsEntry } from './writeDatabaseFunctionsEntry';
 
 const writeDictionaryFiles = async (
   paths: Promise<string[]>,
@@ -128,4 +129,7 @@ export const createDictionaryEntryPoint = async (
         configuration
       )
   );
+
+  // Entry of the Intlayer Database functions, next to the dictionaries
+  await writeDatabaseFunctionsEntry(configuration, outputFormats);
 };

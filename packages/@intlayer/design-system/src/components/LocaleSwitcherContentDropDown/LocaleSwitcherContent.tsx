@@ -210,12 +210,10 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
           <Container
             className="max-h-[60vh] min-w-28"
             separator="y"
-            role="listbox"
             transparency="xs"
             border={border ?? true}
             roundedSize={roundedSize ?? '3xl'}
             borderColor={borderColor ?? 'text'}
-            aria-label={languageListLabel.value}
           >
             {isMultilingual && (
               <div className="m-auto p-2">
@@ -224,7 +222,8 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
                   onChange={handleSeeAllLocales}
                   color="text"
                   size="sm"
-                  className="mx-3 !w-60"
+                  className="w-80! max-w-[calc(100vw-4rem)]"
+                  itemClassName="text-balance whitespace-normal"
                   choices={[
                     {
                       content: seeAllLocalesSwitch.true.value,
@@ -252,7 +251,10 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
               </div>
             )}
             {/* Kept in "see all" mode too, where it only reorders */}
-            <ol className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1">
+            <ol
+              aria-label={languageListLabel.value}
+              className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1"
+            >
               {results.map(
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (
                   <li

@@ -1371,8 +1371,8 @@ export const chatSSE = async (
 ): Promise<void> => {
   const user = request.session?.user;
   if (!user) {
-    reply.raw.statusCode = 401;
-    reply.raw.end();
+    // Through Fastify, not reply.raw: keeps the CORS headers on the error
+    reply.code(401).send();
     return;
   }
 
@@ -1380,8 +1380,7 @@ export const chatSSE = async (
     request.params.missionId
   );
   if (!mission) {
-    reply.raw.statusCode = 404;
-    reply.raw.end();
+    reply.code(404).send();
     return;
   }
 
@@ -1392,8 +1391,7 @@ export const chatSSE = async (
     profile && String(mission.reviewerId) === String(profile.id);
 
   if (!isClient && !isReviewer) {
-    reply.raw.statusCode = 403;
-    reply.raw.end();
+    reply.code(403).send();
     return;
   }
 

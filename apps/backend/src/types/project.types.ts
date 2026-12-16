@@ -168,6 +168,8 @@ export type OAuth2AccessContext = {
   permissions?: Permission[];
   allowedEnvironmentIds?: (string | null)[] | null;
   allowedLocales?: Locale[] | null;
+  /** Public id (`clientId`) of the access key the token was issued for. */
+  accessKeyId?: string;
 };
 
 /**

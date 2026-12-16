@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-14
 priority: 6
 title: "AI 코딩 에이전트를 위한 Intlayer Agent Skills"
 description: "AI 코딩 에이전트에 Intlayer 스킬을 제공하세요: 콘텐츠, 메타데이터, 사이트맵, Server Actions 설정 가이드."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - 원래 API를 유지하는 호환 어댑터를 사용하여 i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n 또는 Lingui에서 마이그레이션하도록 에이전트를 안내하므로 번역 호출을 다시 작성할 필요가 없습니다.
+
+**intlayer-database**
+
+- 에이전트에게 Zod로 다국어 테이블을 선언하고 `@intlayer/db`로 데이터를 읽고 쓰며 Auto Fill로 번역하는 방법을 알려 줍니다. 사용자가 브라우저에서 자신의 레코드를 편집할 수 있도록 설정하는 방법도 안내합니다.
+
+**intlayer-analytics**
+
+- 에이전트에게 `@intlayer/analytics`로 페이지 뷰와 노출된 콘텐츠를 측정하고, `useExperiment`와 `useConversion`으로 콘텐츠 변형의 A/B 테스트를 실행하며, 변형별 결과를 확인하는 방법을 알려 줍니다.

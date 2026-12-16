@@ -10,15 +10,15 @@ describe('getPushableDictionaries', () => {
     { key: 'undeclared' },
   ];
 
-  it('keeps remote, hybrid and custom locations', () => {
+  it('keeps remote, hybrid, custom and undeclared locations', () => {
     expect(getPushableDictionaries(dictionaries).map(({ key }) => key)).toEqual(
-      ['remote', 'hybrid', 'custom']
+      ['remote', 'hybrid', 'custom', 'undeclared']
     );
   });
 
   it('applies the configured location to undeclared dictionaries', () => {
     expect(
-      getPushableDictionaries(dictionaries, 'hybrid').map(({ key }) => key)
-    ).toEqual(['remote', 'hybrid', 'custom', 'undeclared']);
+      getPushableDictionaries(dictionaries, 'local').map(({ key }) => key)
+    ).toEqual(['remote', 'hybrid', 'custom']);
   });
 });

@@ -33,6 +33,7 @@ import { Route as Char123LocaleChar125DashboardProjectsRouteImport } from './rou
 import { Route as Char123LocaleChar125DashboardScannerRouteImport } from './routes/{-$locale}/_dashboard/scanner'
 import { Route as Char123LocaleChar125OtherPricingRouteImport } from './routes/{-$locale}/_other/pricing'
 import { Route as Char123LocaleChar125DashboardEditorContentRouteRouteImport } from './routes/{-$locale}/_dashboard/_editor/_content/route'
+import { Route as Char123LocaleChar125DashboardDatabaseIndexRouteImport } from './routes/{-$locale}/_dashboard/database/index'
 import { Route as Char123LocaleChar125OtherAffiliationIndexRouteImport } from './routes/{-$locale}/_other/affiliation/index'
 import { Route as Char123LocaleChar125OtherAffiliationInvitationIdRouteImport } from './routes/{-$locale}/_other/affiliation/$invitationId'
 import { Route as Char123LocaleChar125OtherAuthAuthenticatedRouteRouteImport } from './routes/{-$locale}/_other/auth/_authenticated/route'
@@ -52,6 +53,10 @@ import { Route as Char123LocaleChar125DashboardAdminAdminScansRouteImport } from
 import { Route as Char123LocaleChar125DashboardAdminAdminUsersRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/users/route'
 import { Route as Char123LocaleChar125DashboardEditorContentEditorRouteImport } from './routes/{-$locale}/_dashboard/_editor/_content/editor'
 import { Route as Char123LocaleChar125DashboardEditorContentTranslateRouteImport } from './routes/{-$locale}/_dashboard/_editor/_content/translate'
+import { Route as Char123LocaleChar125DashboardDatabaseTableIndexRouteImport } from './routes/{-$locale}/_dashboard/database/$table/index'
+import { Route as Char123LocaleChar125DashboardDatabaseTableRecordIdRouteImport } from './routes/{-$locale}/_dashboard/database/$table/$recordId'
+import { Route as Char123LocaleChar125DashboardDatabaseTableSchemaRouteImport } from './routes/{-$locale}/_dashboard/database/$table/schema'
+import { Route as Char123LocaleChar125DashboardDatabaseTableSettingsRouteImport } from './routes/{-$locale}/_dashboard/database/$table/settings'
 import { Route as Char123LocaleChar125OtherAuthAuthentication2faRouteImport } from './routes/{-$locale}/_other/auth/_authentication/2fa'
 import { Route as Char123LocaleChar125OtherAuthAuthenticationLoginRouteImport } from './routes/{-$locale}/_other/auth/_authentication/login'
 import { Route as Char123LocaleChar125OtherAuthAuthenticationRegisterRouteImport } from './routes/{-$locale}/_other/auth/_authentication/register'
@@ -213,6 +218,12 @@ const Char123LocaleChar125DashboardEditorContentRouteRoute =
     id: '/_editor/_content',
     getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
   } as any)
+const Char123LocaleChar125DashboardDatabaseIndexRoute =
+  Char123LocaleChar125DashboardDatabaseIndexRouteImport.update({
+    id: '/database/',
+    path: '/database/',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
 const Char123LocaleChar125OtherAffiliationIndexRoute =
   Char123LocaleChar125OtherAffiliationIndexRouteImport.update({
     id: '/affiliation/',
@@ -326,6 +337,30 @@ const Char123LocaleChar125DashboardEditorContentTranslateRoute =
     id: '/translate',
     path: '/translate',
     getParentRoute: () => Char123LocaleChar125DashboardEditorContentRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardDatabaseTableIndexRoute =
+  Char123LocaleChar125DashboardDatabaseTableIndexRouteImport.update({
+    id: '/database/$table/',
+    path: '/database/$table/',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardDatabaseTableRecordIdRoute =
+  Char123LocaleChar125DashboardDatabaseTableRecordIdRouteImport.update({
+    id: '/database/$table/$recordId',
+    path: '/database/$table/$recordId',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardDatabaseTableSchemaRoute =
+  Char123LocaleChar125DashboardDatabaseTableSchemaRouteImport.update({
+    id: '/database/$table/schema',
+    path: '/database/$table/schema',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardDatabaseTableSettingsRoute =
+  Char123LocaleChar125DashboardDatabaseTableSettingsRouteImport.update({
+    id: '/database/$table/settings',
+    path: '/database/$table/settings',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
   } as any)
 const Char123LocaleChar125OtherAuthAuthentication2faRoute =
   Char123LocaleChar125OtherAuthAuthentication2faRouteImport.update({
@@ -535,6 +570,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/auth/cli-repository': typeof Char123LocaleChar125OtherAuthCliRepositoryRoute
   '/{-$locale}/auth/demo': typeof Char123LocaleChar125OtherAuthDemoRoute
   '/{-$locale}/onboarding/$step': typeof Char123LocaleChar125OtherOnboardingStepRoute
+  '/{-$locale}/database/': typeof Char123LocaleChar125DashboardDatabaseIndexRoute
   '/{-$locale}/affiliation/': typeof Char123LocaleChar125OtherAffiliationIndexRoute
   '/{-$locale}/admin/affiliate': typeof Char123LocaleChar125DashboardAdminAdminAffiliateRouteRouteWithChildren
   '/{-$locale}/admin/organizations': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteWithChildren
@@ -547,9 +583,13 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
   '/{-$locale}/translate': typeof Char123LocaleChar125DashboardEditorContentTranslateRoute
+  '/{-$locale}/database/$table/$recordId': typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
+  '/{-$locale}/database/$table/schema': typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
+  '/{-$locale}/database/$table/settings': typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
   '/{-$locale}/auth/2fa': typeof Char123LocaleChar125OtherAuthAuthentication2faRoute
   '/{-$locale}/auth/login': typeof Char123LocaleChar125OtherAuthAuthenticationLoginRoute
   '/{-$locale}/auth/register': typeof Char123LocaleChar125OtherAuthAuthenticationRegisterRoute
+  '/{-$locale}/database/$table/': typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
   '/{-$locale}/admin/affiliate/$id': typeof Char123LocaleChar125DashboardAdminAdminAffiliateIdRoute
   '/{-$locale}/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
@@ -600,15 +640,20 @@ export interface FileRoutesByTo {
   '/{-$locale}/auth/cli-repository': typeof Char123LocaleChar125OtherAuthCliRepositoryRoute
   '/{-$locale}/auth/demo': typeof Char123LocaleChar125OtherAuthDemoRoute
   '/{-$locale}/onboarding/$step': typeof Char123LocaleChar125OtherOnboardingStepRoute
+  '/{-$locale}/database': typeof Char123LocaleChar125DashboardDatabaseIndexRoute
   '/{-$locale}/affiliation': typeof Char123LocaleChar125OtherAffiliationIndexRoute
   '/{-$locale}/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
   '/{-$locale}/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
   '/{-$locale}/translate': typeof Char123LocaleChar125DashboardEditorContentTranslateRoute
+  '/{-$locale}/database/$table/$recordId': typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
+  '/{-$locale}/database/$table/schema': typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
+  '/{-$locale}/database/$table/settings': typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
   '/{-$locale}/auth/2fa': typeof Char123LocaleChar125OtherAuthAuthentication2faRoute
   '/{-$locale}/auth/login': typeof Char123LocaleChar125OtherAuthAuthenticationLoginRoute
   '/{-$locale}/auth/register': typeof Char123LocaleChar125OtherAuthAuthenticationRegisterRoute
+  '/{-$locale}/database/$table': typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
   '/{-$locale}/admin/affiliate/$id': typeof Char123LocaleChar125DashboardAdminAdminAffiliateIdRoute
   '/{-$locale}/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
@@ -666,6 +711,7 @@ export interface FileRoutesById {
   '/{-$locale}/_other/auth/cli-repository': typeof Char123LocaleChar125OtherAuthCliRepositoryRoute
   '/{-$locale}/_other/auth/demo': typeof Char123LocaleChar125OtherAuthDemoRoute
   '/{-$locale}/_other/onboarding/$step': typeof Char123LocaleChar125OtherOnboardingStepRoute
+  '/{-$locale}/_dashboard/database/': typeof Char123LocaleChar125DashboardDatabaseIndexRoute
   '/{-$locale}/_other/affiliation/': typeof Char123LocaleChar125OtherAffiliationIndexRoute
   '/{-$locale}/_dashboard/_admin/admin/affiliate': typeof Char123LocaleChar125DashboardAdminAdminAffiliateRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/organizations': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteWithChildren
@@ -678,9 +724,13 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/_admin/admin/scans': typeof Char123LocaleChar125DashboardAdminAdminScansRoute
   '/{-$locale}/_dashboard/_editor/_content/editor': typeof Char123LocaleChar125DashboardEditorContentEditorRoute
   '/{-$locale}/_dashboard/_editor/_content/translate': typeof Char123LocaleChar125DashboardEditorContentTranslateRoute
+  '/{-$locale}/_dashboard/database/$table/$recordId': typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
+  '/{-$locale}/_dashboard/database/$table/schema': typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
+  '/{-$locale}/_dashboard/database/$table/settings': typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
   '/{-$locale}/_other/auth/_authentication/2fa': typeof Char123LocaleChar125OtherAuthAuthentication2faRoute
   '/{-$locale}/_other/auth/_authentication/login': typeof Char123LocaleChar125OtherAuthAuthenticationLoginRoute
   '/{-$locale}/_other/auth/_authentication/register': typeof Char123LocaleChar125OtherAuthAuthenticationRegisterRoute
+  '/{-$locale}/_dashboard/database/$table/': typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
   '/{-$locale}/_dashboard/_admin/admin/affiliate/$id': typeof Char123LocaleChar125DashboardAdminAdminAffiliateIdRoute
   '/{-$locale}/_dashboard/_admin/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/_dashboard/_admin/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
@@ -734,6 +784,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/auth/cli-repository'
     | '/{-$locale}/auth/demo'
     | '/{-$locale}/onboarding/$step'
+    | '/{-$locale}/database/'
     | '/{-$locale}/affiliation/'
     | '/{-$locale}/admin/affiliate'
     | '/{-$locale}/admin/organizations'
@@ -746,9 +797,13 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/scans'
     | '/{-$locale}/editor'
     | '/{-$locale}/translate'
+    | '/{-$locale}/database/$table/$recordId'
+    | '/{-$locale}/database/$table/schema'
+    | '/{-$locale}/database/$table/settings'
     | '/{-$locale}/auth/2fa'
     | '/{-$locale}/auth/login'
     | '/{-$locale}/auth/register'
+    | '/{-$locale}/database/$table/'
     | '/{-$locale}/admin/affiliate/$id'
     | '/{-$locale}/admin/organizations/$id'
     | '/{-$locale}/admin/projects/$id'
@@ -799,15 +854,20 @@ export interface FileRouteTypes {
     | '/{-$locale}/auth/cli-repository'
     | '/{-$locale}/auth/demo'
     | '/{-$locale}/onboarding/$step'
+    | '/{-$locale}/database'
     | '/{-$locale}/affiliation'
     | '/{-$locale}/admin/blog-comments'
     | '/{-$locale}/admin/discussions'
     | '/{-$locale}/admin/scans'
     | '/{-$locale}/editor'
     | '/{-$locale}/translate'
+    | '/{-$locale}/database/$table/$recordId'
+    | '/{-$locale}/database/$table/schema'
+    | '/{-$locale}/database/$table/settings'
     | '/{-$locale}/auth/2fa'
     | '/{-$locale}/auth/login'
     | '/{-$locale}/auth/register'
+    | '/{-$locale}/database/$table'
     | '/{-$locale}/admin/affiliate/$id'
     | '/{-$locale}/admin/organizations/$id'
     | '/{-$locale}/admin/projects/$id'
@@ -864,6 +924,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/_other/auth/cli-repository'
     | '/{-$locale}/_other/auth/demo'
     | '/{-$locale}/_other/onboarding/$step'
+    | '/{-$locale}/_dashboard/database/'
     | '/{-$locale}/_other/affiliation/'
     | '/{-$locale}/_dashboard/_admin/admin/affiliate'
     | '/{-$locale}/_dashboard/_admin/admin/organizations'
@@ -876,9 +937,13 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/_admin/admin/scans'
     | '/{-$locale}/_dashboard/_editor/_content/editor'
     | '/{-$locale}/_dashboard/_editor/_content/translate'
+    | '/{-$locale}/_dashboard/database/$table/$recordId'
+    | '/{-$locale}/_dashboard/database/$table/schema'
+    | '/{-$locale}/_dashboard/database/$table/settings'
     | '/{-$locale}/_other/auth/_authentication/2fa'
     | '/{-$locale}/_other/auth/_authentication/login'
     | '/{-$locale}/_other/auth/_authentication/register'
+    | '/{-$locale}/_dashboard/database/$table/'
     | '/{-$locale}/_dashboard/_admin/admin/affiliate/$id'
     | '/{-$locale}/_dashboard/_admin/admin/organizations/$id'
     | '/{-$locale}/_dashboard/_admin/admin/projects/$id'
@@ -1083,6 +1148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DashboardEditorContentRouteRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
     }
+    '/{-$locale}/_dashboard/database/': {
+      id: '/{-$locale}/_dashboard/database/'
+      path: '/database'
+      fullPath: '/{-$locale}/database/'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
     '/{-$locale}/_other/affiliation/': {
       id: '/{-$locale}/_other/affiliation/'
       path: '/affiliation'
@@ -1215,6 +1287,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/translate'
       preLoaderRoute: typeof Char123LocaleChar125DashboardEditorContentTranslateRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardEditorContentRouteRoute
+    }
+    '/{-$locale}/_dashboard/database/$table/': {
+      id: '/{-$locale}/_dashboard/database/$table/'
+      path: '/database/$table'
+      fullPath: '/{-$locale}/database/$table/'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
+    '/{-$locale}/_dashboard/database/$table/$recordId': {
+      id: '/{-$locale}/_dashboard/database/$table/$recordId'
+      path: '/database/$table/$recordId'
+      fullPath: '/{-$locale}/database/$table/$recordId'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
+    '/{-$locale}/_dashboard/database/$table/schema': {
+      id: '/{-$locale}/_dashboard/database/$table/schema'
+      path: '/database/$table/schema'
+      fullPath: '/{-$locale}/database/$table/schema'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableSchemaRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
+    '/{-$locale}/_dashboard/database/$table/settings': {
+      id: '/{-$locale}/_dashboard/database/$table/settings'
+      path: '/database/$table/settings'
+      fullPath: '/{-$locale}/database/$table/settings'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableSettingsRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
     }
     '/{-$locale}/_other/auth/_authentication/2fa': {
       id: '/{-$locale}/_other/auth/_authentication/2fa'
@@ -1602,6 +1702,11 @@ interface Char123LocaleChar125DashboardRouteRouteChildren {
   Char123LocaleChar125DashboardScannerRoute: typeof Char123LocaleChar125DashboardScannerRoute
   Char123LocaleChar125DashboardIndexRoute: typeof Char123LocaleChar125DashboardIndexRoute
   Char123LocaleChar125DashboardEditorContentRouteRoute: typeof Char123LocaleChar125DashboardEditorContentRouteRouteWithChildren
+  Char123LocaleChar125DashboardDatabaseIndexRoute: typeof Char123LocaleChar125DashboardDatabaseIndexRoute
+  Char123LocaleChar125DashboardDatabaseTableRecordIdRoute: typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
+  Char123LocaleChar125DashboardDatabaseTableSchemaRoute: typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
+  Char123LocaleChar125DashboardDatabaseTableSettingsRoute: typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
+  Char123LocaleChar125DashboardDatabaseTableIndexRoute: typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
 }
 
 const Char123LocaleChar125DashboardRouteRouteChildren: Char123LocaleChar125DashboardRouteRouteChildren =
@@ -1628,6 +1733,16 @@ const Char123LocaleChar125DashboardRouteRouteChildren: Char123LocaleChar125Dashb
       Char123LocaleChar125DashboardIndexRoute,
     Char123LocaleChar125DashboardEditorContentRouteRoute:
       Char123LocaleChar125DashboardEditorContentRouteRouteWithChildren,
+    Char123LocaleChar125DashboardDatabaseIndexRoute:
+      Char123LocaleChar125DashboardDatabaseIndexRoute,
+    Char123LocaleChar125DashboardDatabaseTableRecordIdRoute:
+      Char123LocaleChar125DashboardDatabaseTableRecordIdRoute,
+    Char123LocaleChar125DashboardDatabaseTableSchemaRoute:
+      Char123LocaleChar125DashboardDatabaseTableSchemaRoute,
+    Char123LocaleChar125DashboardDatabaseTableSettingsRoute:
+      Char123LocaleChar125DashboardDatabaseTableSettingsRoute,
+    Char123LocaleChar125DashboardDatabaseTableIndexRoute:
+      Char123LocaleChar125DashboardDatabaseTableIndexRoute,
   }
 
 const Char123LocaleChar125DashboardRouteRouteWithChildren =

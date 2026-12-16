@@ -124,6 +124,7 @@ export const FiltersModal: FC<FiltersModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       padding="lg"
+      roundedSize="xl"
       border
       borderColor="neutral"
     >

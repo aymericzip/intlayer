@@ -80,7 +80,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
 
         <FormCheckbox
           name="termsAndConditions"
-          size="sm"
+          size="md"
           color="text"
           inputLabel={termsAndConditionsCheckbox.description}
         />

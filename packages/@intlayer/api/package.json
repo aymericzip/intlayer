@@ -65,6 +65,9 @@
       "codeberg": [
         "./dist/types/getIntlayerAPI/codeberg.d.ts"
       ],
+      "database": [
+        "./dist/types/getIntlayerAPI/database.d.ts"
+      ],
       "asset": [
         "./dist/types/getIntlayerAPI/asset.d.ts"
       ],
@@ -177,6 +180,11 @@
       "types": "./dist/types/getIntlayerAPI/codeberg.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/codeberg.cjs",
       "import": "./dist/esm/getIntlayerAPI/codeberg.mjs"
+    },
+    "./database": {
+      "types": "./dist/types/getIntlayerAPI/database.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/database.cjs",
+      "import": "./dist/esm/getIntlayerAPI/database.mjs"
     },
     "./cms": {
       "types": "./dist/types/cms/index.d.ts",

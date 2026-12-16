@@ -74,7 +74,7 @@ bun run typecheck    # bun check -p tsconfig.types.json
 
 - **Roles**: `user`, `admin`, `org_admin`, `org_user`, `project_admin`, `project_user`, `project_reviewer`
 - **Permissions**: `resource:action` — e.g., `project:write`, `dictionary:read`
-- **Resources**: `organization`, `project`, `dictionary`, `tag`, `user`, `analytics` (read only)
+- **Resources**: `organization`, `project`, `dictionary`, `tag`, `user`, `analytics` (read only), `databaseSchema`, `databaseRecord` (Intlayer Database: matrix in `packages/@intlayer/db/___SPEC/___SPEC.md` §10.2.3; legacy access keys never get them)
 - `hasPermission` also denies anything outside `session.permissions`: OAuth2 sessions get the role permissions narrowed to the access key `grants` (keys with `grantsEnforced`; legacy keys need `scripts/backfill-access-key-grants.ts`)
 - **Actions**: `read`, `write`, `admin`
 - Call `hasPermission(session, 'resource:action')` in controllers only, never services.
@@ -99,6 +99,12 @@ All error strings in `src/utils/errors/errorCodes.ts`. Throw `new AppError('ERRO
 ### Mapper pattern
 
 Raw Mongoose docs → API types before returning. Each domain: `src/utils/mapper/<domain>.ts` with `mapXxxToAPI()` / `mapXxxsToAPI()`. Converts `ObjectId` → `string`, strips internal fields.
+
+### Intlayer Database
+
+- Routes in `src/routes/database.routes.ts` (contract `@intlayer/backend-contract/database`); state and gaps in `packages/@intlayer/db/___SPEC/___SPEC.md` §10.3.
+- Only `src/services/database/recordStore.ts` touches the record collections (`database_records`, `database_references`, `database_unique_keys`), always within the session project and environment. The control plane (`database_tables`…) uses Mongoose models.
+- Controllers build their scope with `getDatabaseRequestContext` (`src/utils/database/databaseRequest.ts`) and wrap their body in `handleDatabaseRequest`, which answers a `DatabaseError` of `@intlayer/db/core` with its own code.
 
 ### i18n in backend
 

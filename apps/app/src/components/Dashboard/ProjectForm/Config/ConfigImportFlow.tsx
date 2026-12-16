@@ -25,12 +25,15 @@ type ConfigImportFlowProps = {
    * linked, the flow skips straight to the repository list.
    */
   initialProvider?: RepositoryProvider | null;
+  /** Import into a new project instead of the current one. */
+  onProjectCreated?: () => void;
 };
 
 export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
   isOpen,
   onClose,
   initialProvider,
+  onProjectCreated,
 }) => {
   const content = useIntlayer('repository-link');
 
@@ -52,7 +55,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
     setGitlabInstanceUrl,
     handleProviderSelect,
     handleConnectClick,
-  } = useProviderLink();
+  } = useProviderLink({ createProject: Boolean(onProjectCreated) });
 
   const {
     handleViewCurrentConfig,
@@ -105,8 +108,11 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
         onClose={handleClose}
         hasCloseButton
         title={content.title}
-        size="md"
+        size="unset"
+        className="max-w-xl"
+        isScrollable="y"
         padding="lg"
+        roundedSize="3xl"
         border
         borderColor="neutral"
       >
@@ -142,9 +148,11 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
             <div className="flex justify-center pt-2">
               <Button
                 onClick={handleConnectClick}
-                label={content.actions?.connectWithProvider({
-                  provider: PROVIDER_NAMES[selectedProvider],
-                })}
+                label={
+                  content.actions?.connectWithProvider({
+                    provider: PROVIDER_NAMES[selectedProvider],
+                  }).value
+                }
                 isLoading={isLinking}
                 Icon={Link}
                 color="text"
@@ -162,7 +170,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
                 onClick={handleConnectClick}
                 isLoading={isLinking}
                 disabled={isLinking}
-                label={content.actions?.renewAuth}
+                label={content.actions?.renewAuth.value}
                 variant="outline"
                 color="text"
                 Icon={RotateCcw}
@@ -172,7 +180,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
               <Button
                 onClick={() => setIsRepoListOpen(true)}
                 disabled={isLinking}
-                label={content.actions?.browseRepos}
+                label={content.actions?.browseRepos.value}
                 color="text"
                 Icon={Search}
               >
@@ -195,8 +203,8 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
         }
         hasCloseButton
         size="lg"
-        padding="md"
         border
+        roundedSize="3xl"
         borderColor="neutral"
       >
         <RepositoryList
@@ -214,6 +222,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
 
       <ConfigSelectionModal
         isOpen={isConfigSelectionOpen}
+        onProjectCreated={onProjectCreated}
         onClose={handleClose}
         selectedRepo={selectedRepo}
         detectedConfigs={detectedConfigs}

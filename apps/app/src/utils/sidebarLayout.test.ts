@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import type { SidebarNavigationItem } from '#components/Dashboard/DashboardSidebar/DashboardSidebar';
 import {
   applyItemLabels,
+  readSidebarOrders,
   arrangeSidebarItems,
   updateSidebarOrders,
   moveKey,
@@ -64,30 +65,33 @@ describe('sidebar layout', () => {
     );
   });
 
-  it.each(['dictionary-a', 'tag-a', 'editor-page-/home', 'translate'])(
-    'moves %s from a nested section to the root',
-    (key) => {
-      const tree = [
-        createItem('section', [createItem(key)]),
-        createItem('overview'),
-      ];
-      const move = resolveSidebarMove({
-        arrangedItems: tree,
-        pinnedItemKeys: new Set(),
-        draggedKey: key,
-        targetKey: 'overview',
-        placement: 'after',
-      })!;
-      expect(Boolean(move.pin)).toBe(key !== 'translate');
-      expect(
-        arrangeSidebarItems(tree, updateSidebarOrders({}, move), new Set([key]))
-      ).toEqual([
-        createItem('section', []),
-        createItem('overview'),
-        createItem(key),
-      ]);
-    }
-  );
+  it.each([
+    'dictionary-a',
+    'database-products',
+    'tag-a',
+    'editor-page-/home',
+    'translate',
+  ])('moves %s from a nested section to the root', (key) => {
+    const tree = [
+      createItem('section', [createItem(key)]),
+      createItem('overview'),
+    ];
+    const move = resolveSidebarMove({
+      arrangedItems: tree,
+      pinnedItemKeys: new Set(),
+      draggedKey: key,
+      targetKey: 'overview',
+      placement: 'after',
+    })!;
+    expect(Boolean(move.pin)).toBe(key !== 'translate');
+    expect(
+      arrangeSidebarItems(tree, updateSidebarOrders({}, move), new Set([key]))
+    ).toEqual([
+      createItem('section', []),
+      createItem('overview'),
+      createItem(key),
+    ]);
+  });
 
   it('moves a whole section between parents, then reorders a sibling beside it', () => {
     const section = createItem('section', [createItem('child')]);
@@ -157,5 +161,35 @@ describe('applyItemLabels', () => {
 
     expect(labeled[1].items?.[0].title).toBe('Home copy');
     expect(labeled[2].title).toBe('projects');
+  });
+});
+
+describe('saved Content order', () => {
+  it('promotes the editor and assets while keeping the order of the other items', () => {
+    const tree = [
+      createItem('overview'),
+      createItem('editor'),
+      createItem('content-group', [
+        createItem('translate'),
+        createItem('dictionaries'),
+      ]),
+      createItem('database'),
+      createItem('assets'),
+    ];
+    const orders = {
+      '': ['overview', 'content-group', 'database'],
+      'content-group': ['dictionaries', 'editor', 'translate', 'assets'],
+    };
+    const restored = arrangeSidebarItems(
+      tree,
+      readSidebarOrders(orders),
+      new Set()
+    );
+    expect(getKeys(restored)).toEqual(getKeys(tree));
+    expect(getKeys(restored[2]?.items ?? [])).toEqual([
+      'dictionaries',
+      'translate',
+    ]);
+    expect(readSidebarOrders({ version: 2, orders })).toEqual(orders);
   });
 });

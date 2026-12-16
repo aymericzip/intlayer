@@ -21,6 +21,10 @@ export const SKILLS_METADATA = {
   DynamicDictionaries:
     'Collections (item) and variants (A/B tests, CMS records, ambient variant)',
   RemoteContent: 'How to use Intlayer with Remote/CMS/Server-side content',
+  Database:
+    'Intlayer Database: typed multilingual tables, Auto Fill, user-owned records',
+  Analytics:
+    'Intlayer Analytics: page views, content exposure, A/B tests and conversions',
   DevTools: 'ESLint, LSP, VS Code & Chrome extensions, MCP server and CI/CD',
   Compat:
     'Migrate from i18next, next-intl, react-intl, vue-i18n, Lingui… keeping their API',
@@ -105,6 +109,8 @@ const SKILL_TRIGGER_PACKAGES: Partial<Record<Skill, string[]>> = {
     '@intlayer/sync-json-plugin',
     '@intlayer/sync-po-plugin',
   ],
+  Database: ['@intlayer/db'],
+  Analytics: ['@intlayer/analytics'],
   Backend: [
     'express',
     'fastify',

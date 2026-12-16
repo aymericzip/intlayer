@@ -27,11 +27,12 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Pencil, Trash2, Upload } from 'lucide-react';
+import { Images, Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
 const searchParams = {
@@ -88,7 +89,8 @@ function AssetsPage() {
     deleteConfirm,
     cancelLabel,
     confirmLabel,
-    emptyState,
+    emptyStateTitle,
+    emptyStateDescription,
     uploading,
   } = useIntlayer('assets-dashboard-page');
   const { locale } = useLocale();
@@ -214,11 +216,12 @@ function AssetsPage() {
               <Loader />
             </div>
           ) : assets.length === 0 ? (
-            <div className="flex-1 items-center justify-center">
-              <p className="dark:text-neutral-dark text-sm text-neutral">
-                {emptyState}
-              </p>
-            </div>
+            <EmptyState
+              Icon={Images}
+              title={emptyStateTitle}
+              description={emptyStateDescription}
+              className="flex-1"
+            />
           ) : (
             <>
               <div className="mt-10 grid grid-cols-2 gap-4 px-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">

@@ -23,15 +23,18 @@ import {
   type RowSelectionState,
   type SortingState,
 } from '@tanstack/react-table';
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { Building2, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { OrganizationsAdminSkeleton } from './OrganizationsAdminSkeleton';
 
 export const OrganizationsAdminPageContent: FC = () => {
+  const formatDate = useDate();
   type SortOrder = 'asc' | 'desc';
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -56,8 +59,15 @@ export const OrganizationsAdminPageContent: FC = () => {
   });
 
   const { data, error, isFetching } = organizationsQuery;
-  const { tableHeaders, noData, errorMessages, searchPlaceholder } =
-    useIntlayer('organization-admin-page');
+  const {
+    tableHeaders,
+    noData,
+    errorMessages,
+    searchPlaceholder,
+    noOrganizations,
+    deleteSelected,
+    deleteSelectedConfirm,
+  } = useIntlayer('organization-admin-page');
 
   const organizationsResponse = data as GetOrganizationsResult | undefined;
   const organizations = organizationsResponse?.data ?? [];
@@ -192,7 +202,7 @@ export const OrganizationsAdminPageContent: FC = () => {
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
             {organization.createdAt
-              ? new Date(organization.createdAt).toLocaleDateString()
+              ? formatDate(organization.createdAt)
               : noData.value}
           </div>
         );
@@ -223,7 +233,7 @@ export const OrganizationsAdminPageContent: FC = () => {
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
             {organization.updatedAt
-              ? new Date(organization.updatedAt).toLocaleDateString()
+              ? formatDate(organization.updatedAt)
               : noData}
           </div>
         );
@@ -298,16 +308,18 @@ export const OrganizationsAdminPageContent: FC = () => {
               color="error"
               variant="outline"
               Icon={Trash2}
-              label={`Delete selected (${selectedOrgIds.length})`}
+              label={`${deleteSelected.value} (${selectedOrgIds.length})`}
               isLoading={isDeleting}
               onClick={async () => {
+                if (!confirm(deleteSelectedConfirm.value)) return;
+
                 for (const id of selectedOrgIds) {
                   await deleteOrgById(id);
                 }
                 setRowSelection({});
               }}
             >
-              Delete selected ({selectedOrgIds.length})
+              {deleteSelected} ({selectedOrgIds.length})
             </Button>
           </div>
         )}
@@ -315,11 +327,7 @@ export const OrganizationsAdminPageContent: FC = () => {
         {isFetching && organizations.length === 0 ? (
           <OrganizationsAdminSkeleton showToolBar={false} />
         ) : organizations.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">
-              {noData.value}
-            </p>
-          </div>
+          <EmptyState Icon={Building2} title={noOrganizations} />
         ) : (
           <div className="flex flex-1 items-start justify-start space-y-4">
             <Table className="w-full border-separate border-spacing-0">

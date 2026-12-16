@@ -1,6 +1,7 @@
 import type { UserAPI } from '@intlayer/backend-contract/user';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 
 interface UserDatesProps {
   user: UserAPI;
@@ -8,6 +9,7 @@ interface UserDatesProps {
 
 export const UserDates: FC<UserDatesProps> = ({ user }) => {
   const { formLabels } = useIntlayer('user-edit-form');
+  const formatDate = useDate();
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -16,7 +18,7 @@ export const UserDates: FC<UserDatesProps> = ({ user }) => {
           {formLabels.createdAt}
         </div>
         <p className="text-neutral-900 dark:text-neutral-100">
-          {user.createdAt ? new Date(user.createdAt).toLocaleString() : 'N/A'}
+          {user.createdAt ? formatDate(user.createdAt, 'short') : 'N/A'}
         </p>
       </div>
       <div>
@@ -24,7 +26,7 @@ export const UserDates: FC<UserDatesProps> = ({ user }) => {
           {formLabels.updatedAt}
         </div>
         <p className="text-neutral-900 dark:text-neutral-100">
-          {user.updatedAt ? new Date(user.updatedAt).toLocaleString() : 'N/A'}
+          {user.updatedAt ? formatDate(user.updatedAt, 'short') : 'N/A'}
         </p>
       </div>
     </div>

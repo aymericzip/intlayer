@@ -1,0 +1,41 @@
+import { installDatabasePackages } from '@intlayer/engine/cli';
+import { resolveProjectRoot } from './init';
+import { loadPrompts } from './loadPrompts';
+
+/** Options of {@link initDatabase}. */
+export type InitDatabaseOptions = {
+  /** Version to install `@intlayer/db` at (the running CLI version). */
+  intlayerVersion?: string;
+  /** Leaves out the CMS reminder, when the CMS step runs in the same flow. */
+  hasCmsStep?: boolean;
+};
+
+/** What to do once the packages are installed. */
+export const DATABASE_NEXT_STEPS_MESSAGE =
+  'Declare your tables in `schemas` and `database.tables` of your config, then run `intlayer config push`. Guide: https://intlayer.org/doc/concept/database';
+
+/** Reminds that the tables live in the CMS project of `editor.clientId`. */
+export const DATABASE_CMS_MESSAGE =
+  'Intlayer Database stores your tables in your Intlayer CMS project. Run `intlayer init cms` if the project is not connected yet.';
+
+/**
+ * Sets up Intlayer Database: installs `@intlayer/db` and `zod`, then prints
+ * the next steps. Never prompts.
+ */
+export const initDatabase = async (
+  projectRoot?: string,
+  options: InitDatabaseOptions = {}
+): Promise<void> => {
+  await installDatabasePackages(
+    resolveProjectRoot(projectRoot),
+    options.intlayerVersion
+  );
+
+  const p = await loadPrompts();
+
+  p.log.info(DATABASE_NEXT_STEPS_MESSAGE);
+
+  if (options.hasCmsStep) return;
+
+  p.log.info(DATABASE_CMS_MESSAGE);
+};

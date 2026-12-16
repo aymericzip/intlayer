@@ -16,9 +16,11 @@ import {
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type SortingState } from '@tanstack/react-table';
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, TicketPercent, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -26,6 +28,7 @@ import { CreatePromoCodeModal } from './CreatePromoCodeModal';
 import { PromoCodesAdminSkeleton } from './PromoCodesAdminSkeleton';
 
 export const PromoCodesAdminPage: FC = () => {
+  const formatDate = useDate();
   const content = useIntlayer('admin-promo-codes');
 
   type SortOrder = 'asc' | 'desc';
@@ -176,9 +179,7 @@ export const PromoCodesAdminPage: FC = () => {
       ),
       cell: ({ row }) => (
         <span className="text-sm text-neutral-500 dark:text-neutral-400">
-          {row.original.createdAt
-            ? new Date(row.original.createdAt).toLocaleDateString()
-            : '—'}
+          {row.original.createdAt ? formatDate(row.original.createdAt) : '—'}
         </span>
       ),
     },
@@ -243,9 +244,7 @@ export const PromoCodesAdminPage: FC = () => {
         {isFetching && promoCodes.length === 0 ? (
           <PromoCodesAdminSkeleton />
         ) : promoCodes.length === 0 ? (
-          <div className="flex size-full items-center justify-center py-12 text-center">
-            <p className="text-neutral">{content.noPromoCodesYet.value}</p>
-          </div>
+          <EmptyState Icon={TicketPercent} title={content.noPromoCodesYet} />
         ) : (
           <Table className="w-full border-separate border-spacing-0 overflow-scroll">
             <thead>
