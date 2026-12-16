@@ -5,7 +5,7 @@ import * as organizationService from '@services/organization.service';
 import * as projectService from '@services/project.service';
 import { setActiveSessionContext } from '@services/session.service';
 import * as userService from '@services/user.service';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
 import {
   getOrganizationFiltersAndPagination,
@@ -416,6 +416,8 @@ export const updateOrganizationMailerConfig = async (
 
 export type AddOrganizationMemberBody = {
   userEmail: string;
+  /** Role granted on arrival. Defaults to `member`. */
+  role?: 'admin' | 'member';
 };
 export type AddOrganizationMemberResult = ResponseData<OrganizationAPI>;
 
@@ -427,7 +429,7 @@ export const addOrganizationMember = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { organization, user, roles } = request.session || {};
-  const { userEmail } = request.body;
+  const { userEmail, role } = request.body;
 
   if (!organization) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -486,9 +488,22 @@ export const addOrganizationMember = async (
       newMember = newUser;
     }
 
+    const isAlreadyMember = organization.membersIds
+      .map(String)
+      .includes(String(newMember.id));
+    const isAlreadyAdmin = organization.adminsIds
+      .map(String)
+      .includes(String(newMember.id));
+
     const updatedOrganization =
       await organizationService.updateOrganizationById(organization.id, {
-        membersIds: [...organization.membersIds, newMember.id],
+        membersIds: isAlreadyMember
+          ? organization.membersIds
+          : [...organization.membersIds, newMember.id],
+        adminsIds:
+          role === 'admin' && !isAlreadyAdmin
+            ? [...organization.adminsIds, newMember.id]
+            : organization.adminsIds,
       });
 
     await sendEmail({
@@ -818,6 +833,43 @@ export const updateOrganizationMembersById = async (
 
 export type DeleteOrganizationResult = ResponseData<OrganizationAPI>;
 
+/** Local data can reference subscriptions missing from the Stripe sandbox. */
+const cancelSubscriptionBeforeDeletion = async (
+  subscriptionId: string
+): Promise<void> => {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const isDevelopment =
+    (process.env.NODE_ENV || 'development') === 'development';
+
+  if (!secretKey) {
+    if (!isDevelopment) throw new GenericError('CANNOT_CANCEL_SUBSCRIPTION');
+
+    logger.warn(
+      'Skipping subscription cancellation in development because Stripe is not configured.'
+    );
+    return;
+  }
+
+  const stripe = new Stripe(secretKey);
+  try {
+    await stripe.subscriptions.cancel(subscriptionId);
+  } catch (error) {
+    const isTestKey =
+      secretKey.startsWith('sk_test_') || secretKey.startsWith('rk_test_');
+    if (
+      !isDevelopment ||
+      !isTestKey ||
+      !(error instanceof Stripe.errors.StripeError)
+    ) {
+      throw error;
+    }
+
+    logger.warn(
+      `Continuing organization deletion after Stripe test subscription cancellation failed for ${subscriptionId} (${error.code ?? error.type}).`
+    );
+  }
+};
+
 /**
  * Deletes an organization from the database by its ID.
  */
@@ -825,7 +877,6 @@ export const deleteOrganization = async (
   _request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
   const { organization, session, roles, user } = _request.session || {};
 
   if (!organization) {
@@ -865,9 +916,8 @@ export const deleteOrganization = async (
   }
 
   try {
-    // Cancel the subscription on Stripe if it exists
     if (organization.plan?.subscriptionId) {
-      await stripe.subscriptions.cancel(organization.plan.subscriptionId);
+      await cancelSubscriptionBeforeDeletion(organization.plan.subscriptionId);
     }
 
     const deletedOrganization =

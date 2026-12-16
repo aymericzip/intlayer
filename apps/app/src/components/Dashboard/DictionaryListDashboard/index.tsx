@@ -28,6 +28,7 @@ import { DictionaryListSkeleton } from './DictionaryListSkeleton';
 import { DictionaryModals } from './DictionaryModals';
 import { DictionaryTable } from './DictionaryTable';
 import { DictionaryToolbar } from './DictionaryToolbar';
+import { EmptyDictionaries } from './EmptyDictionaries';
 import { SortHeader } from './SortHeader';
 import { SourceSyncStatus } from './SourceSyncStatus';
 import { useDictionaryDashboard } from './useDictionaryDashboard';
@@ -441,6 +442,15 @@ export const DictionaryListDashboardContent: FC<
     enableRowSelection: (row) => !!row.original.id,
   });
 
+  // A filtered empty list means "no match", not "nothing pushed yet"
+  const isUnfiltered =
+    !dashboard.fixedTag &&
+    !dashboard.params.search &&
+    !dashboard.params.tags &&
+    !dashboard.params.type &&
+    dashboard.params.location === 'none' &&
+    dashboard.params.page === 1;
+
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
       <DictionaryToolbar dashboard={dashboard} table={table} />
@@ -449,6 +459,7 @@ export const DictionaryListDashboardContent: FC<
         table={table}
         isPending={dashboard.data.isPending}
         noDataFound={content.noDictionaryFound.value}
+        emptyState={isUnfiltered ? <EmptyDictionaries /> : undefined}
         onRowClick={(row) => {
           setFocusedContent({
             dictionaryKey: row.original.key,

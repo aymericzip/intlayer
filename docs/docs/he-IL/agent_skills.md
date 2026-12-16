@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-11-03
+updatedAt: 2026-12-14
 priority: 6
 title: "כישורי סוכן Intlayer עבור סוכני קידוד AI (Agent Skills)"
 description: "העניקו לסוכן הקידוד שלכם מבוסס AI כישורי Intlayer: מדריכי הגדרה לתוכן, מטא-דאטה, מפות אתר ו-server actions שהוא יכול לבצע בפרויקט שלכם."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - מנחה את הסוכן בתהליך הגירה מ-i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n או Lingui באמצעות מתאמי תאימות (compat adapters) ששומרים על ה-API המקורי, כך שאין צורך לשכתב קריאות תרגום.
+
+**intlayer-database**
+
+- מלמד את הסוכן להגדיר טבלאות רב־לשוניות באמצעות Zod, לקרוא ולכתוב נתונים באמצעות `@intlayer/db`, לתרגם אותם בעזרת Auto Fill ולאפשר למשתמשים לערוך את הרשומות שלהם בדפדפן.
+
+**intlayer-analytics**
+
+- מלמד את הסוכן למדוד צפיות בדפים ואת התוכן המוצג באמצעות `@intlayer/analytics`, להריץ מבחני A/B על וריאנטים של תוכן עם `useExperiment` ו־`useConversion` ולקרוא את התוצאות לכל וריאנט.

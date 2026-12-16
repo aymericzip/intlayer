@@ -1,5 +1,7 @@
 import { AssetModel } from '@schemas/asset.schema';
+import { ProjectModel } from '@schemas/project.schema';
 import { GenericError } from '@utils/errors';
+import { Types } from 'mongoose';
 import type { Asset, AssetDocument } from '@/types/asset.types';
 
 export type CreateAssetData = Pick<
@@ -121,4 +123,28 @@ export const deleteAsset = async (
   }
 
   return { s3Key: (asset as unknown as Asset).s3Key };
+};
+
+/**
+ * Total size, in bytes, of the assets uploaded to the projects of an
+ * organization.
+ *
+ * @param organizationId - Organization owning the projects.
+ */
+export const getOrganizationAssetsBytes = async (
+  organizationId: Types.ObjectId | string
+): Promise<number> => {
+  const projects = await ProjectModel.find(
+    { organizationId: new Types.ObjectId(String(organizationId)) },
+    { _id: 1 }
+  ).lean();
+
+  if (projects.length === 0) return 0;
+
+  const [total] = await AssetModel.aggregate<{ sizeBytes: number }>([
+    { $match: { projectId: { $in: projects.map((project) => project._id) } } },
+    { $group: { _id: null, sizeBytes: { $sum: '$size' } } },
+  ]);
+
+  return Math.max(total?.sizeBytes ?? 0, 0);
 };

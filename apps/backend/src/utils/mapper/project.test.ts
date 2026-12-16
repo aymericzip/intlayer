@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { ProjectAPI } from '@/types/project.types';
-import { mapProjectToAPI } from './project';
+import { mapProjectToAPI, maskAccessKeySecret } from './project';
 
 const project = {
   id: '0123456789abcdef01234567',
@@ -40,8 +40,33 @@ describe('mapProjectToAPI', () => {
     const accessKey = mapProjectToAPI(project).oAuth2Access[0];
 
     expect(accessKey).not.toHaveProperty('accessToken');
-    // The secret is still shown to members (dashboard copy + CLI login)
+  });
+
+  it('masks the access key secrets by default', () => {
+    const { clientSecret } = mapProjectToAPI(project).oAuth2Access[0];
+
+    expect(clientSecret).not.toContain('client-secret');
+    expect(clientSecret.startsWith('clie')).toBe(true);
+    // The dashboard reads a trailing `*` as "masked, not copyable"
+    expect(clientSecret.endsWith('*')).toBe(true);
+  });
+
+  it('keeps the access key secrets when asked to reveal them', () => {
+    const accessKey = mapProjectToAPI(project, {
+      revealAccessKeySecrets: true,
+    }).oAuth2Access[0];
+
     expect(accessKey.clientSecret).toBe('client-secret');
+    expect(accessKey).not.toHaveProperty('accessToken');
+  });
+
+  it('masks secrets idempotently', () => {
+    const masked = maskAccessKeySecret('client-secret');
+
+    expect(maskAccessKeySecret(masked)).toBe(masked);
+    expect(
+      mapProjectToAPI(mapProjectToAPI(project)).oAuth2Access[0].clientSecret
+    ).toBe(masked);
   });
 
   it('removes the repo-scoped git provider token', () => {

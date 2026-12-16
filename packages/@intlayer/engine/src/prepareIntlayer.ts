@@ -9,7 +9,11 @@ import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictiona
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
 import { cleanOutputDir } from './cleanOutputDir';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
-import { createModuleAugmentation, createTypes } from './createType/index';
+import {
+  createModuleAugmentation,
+  createTypes,
+  isDatabaseRegistryUpToDate,
+} from './createType/index';
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
 import { runOnce } from './utils/runOnce';
@@ -54,6 +58,10 @@ export const prepareIntlayer = async (
   );
 
   const isConfigSimilar = await isCachedConfigurationUpToDate(configuration);
+  // A table added to `database.tables`, or a field made `translatable()`,
+  // leaves the built configuration unchanged: compare the generated types.
+  const isDatabaseRegistrySimilar =
+    await isDatabaseRegistryUpToDate(configuration);
 
   // Check if any dictionary has been changed to force a new rebuild
   const dictionariesWithStats = await listDictionariesWithStats(configuration);
@@ -77,6 +85,7 @@ export const prepareIntlayer = async (
     forceRun:
       !isCorrectVersion ||
       !isConfigSimilar ||
+      !isDatabaseRegistrySimilar ||
       isDictionaryChanged ||
       hasPluginLoadDictionaries,
     ...(options ?? {}),

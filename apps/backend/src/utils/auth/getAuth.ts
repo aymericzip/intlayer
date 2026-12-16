@@ -2,6 +2,7 @@ import { passkey } from '@better-auth/passkey';
 import { sso } from '@better-auth/sso';
 import { sendVerificationUpdate } from '@controllers/user.controller';
 import { logger } from '@logger';
+import { ensureDefaultWorkspace } from '@services/defaultWorkspace.service';
 import { sendEmail } from '@services/email.service';
 import { resolveSessionEnvironment } from '@services/environment.service';
 import { getOrganizationById } from '@services/organization.service';
@@ -93,6 +94,7 @@ export const formatSession = (session: SessionContext): Session => {
     roles,
     allowedEnvironmentIds: session.allowedEnvironmentIds ?? null,
     allowedLocales: session.allowedLocales ?? null,
+    ...(session.accessKeyId ? { accessKeyId: session.accessKeyId } : {}),
     isDemo: isDemoUserEmail(session.user?.email) ? true : undefined,
     ...(session.session?.id && {
       id: new Types.ObjectId(session.session.id),
@@ -125,9 +127,20 @@ export const getAuth = (dbClient: MongoClient): Auth => {
       user: {
         create: {
           // Runs once, immediately after the INSERT
-          after: async (user) => {
+          after: async (user, context) => {
             // Self-hosted first run: super admin + workspace for the first user
             await bootstrapFirstSelfHostedUser(user);
+
+            // Onboarding opens the new account's workspace. Email sign-ups get
+            // it once verified (`/verify-email` below); OAuth, SSO and magic
+            // link accounts are usable now, even when the provider reports an
+            // unverified email.
+            const isAwaitingEmailVerification =
+              !user?.emailVerified && context?.path === '/sign-up/email';
+
+            if (!isAwaitingEmailVerification) {
+              await ensureDefaultWorkspace(user);
+            }
 
             if (!user?.emailVerified) return;
 
@@ -173,6 +186,10 @@ export const getAuth = (dbClient: MongoClient): Auth => {
             email: user.email,
             userId: user.id,
           });
+
+          // Email sign-up now active: onboarding opens its workspace. Runs
+          // before the redirect, so the new session already has it.
+          await ensureDefaultWorkspace(user);
 
           await sendEmail({
             type: 'welcome',
@@ -290,8 +307,10 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         let organizationAPI: OrganizationAPI | null = organizationData
           ? mapOrganizationToAPI(organizationData)
           : null;
+        // Secrets kept here: `mapSessionToAPI` masks them unless the session
+        // may manage the project's access keys
         let projectAPI: ProjectAPI | null = projectData
-          ? mapProjectToAPI(projectData)
+          ? mapProjectToAPI(projectData, { revealAccessKeySecrets: true })
           : null;
 
         // Resolve the active environment; null resolvedEnvironmentId = production

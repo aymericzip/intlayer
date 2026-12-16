@@ -766,14 +766,12 @@ export const OTPInput: FC<OTPInputProps> = ({
     setSelection,
   };
 
-  const renderedChildren =
-    render !== undefined ? (
-      render(contextValue)
-    ) : (
-      <OTPInputContext.Provider value={contextValue}>
-        {children}
-      </OTPInputContext.Provider>
-    );
+  // Slots read the context, so it is provided for the render prop too
+  const renderedChildren = (
+    <OTPInputContext.Provider value={contextValue}>
+      {render !== undefined ? render(contextValue) : children}
+    </OTPInputContext.Provider>
+  );
 
   return (
     <>
@@ -853,7 +851,7 @@ export const InputOTPSlot: FC<InputOTPSlotProps> = ({
   ...props
 }) => {
   const inputOTPContext = useContext(OTPInputContext);
-  const { char, isActive } = inputOTPContext?.slots[index] ?? {};
+  const { char, isActive } = inputOTPContext?.slots?.[index] ?? {};
   const { setSelection } = inputOTPContext ?? {};
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {

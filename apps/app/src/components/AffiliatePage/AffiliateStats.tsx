@@ -1,27 +1,31 @@
 import type { AffiliateStats } from '@intlayer/backend-contract/stripe';
 import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useCurrency } from 'react-intlayer/format';
 
 type AffiliateStatsProps = {
   stats: AffiliateStats;
 };
 
-const formatCents = (cents: number, currency = 'EUR'): string =>
-  new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: currency.toUpperCase(),
-  }).format(cents / 100);
+export const AffiliateStatsPanel: FC<AffiliateStatsProps> = ({ stats }) => {
+  const { totalReferrals, converted, pending, commissionEarned } =
+    useIntlayer('affiliate-stats');
+  const formatCurrency = useCurrency();
 
-export const AffiliateStatsPanel: FC<AffiliateStatsProps> = ({ stats }) => (
-  <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-    <StatCard label="Total referrals" value={stats.totalReferrals} />
-    <StatCard label="Converted" value={stats.convertedReferrals} />
-    <StatCard label="Pending" value={stats.pendingReferrals} />
-    <StatCard
-      label="Commission earned"
-      value={formatCents(stats.totalCommissionEarned)}
-    />
-  </div>
-);
+  return (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <StatCard label={totalReferrals.value} value={stats.totalReferrals} />
+      <StatCard label={converted.value} value={stats.convertedReferrals} />
+      <StatCard label={pending.value} value={stats.pendingReferrals} />
+      <StatCard
+        label={commissionEarned.value}
+        value={formatCurrency(stats.totalCommissionEarned / 100, {
+          currency: 'EUR',
+        })}
+      />
+    </div>
+  );
+};
 
 const StatCard: FC<{ label: string; value: string | number }> = ({
   label,

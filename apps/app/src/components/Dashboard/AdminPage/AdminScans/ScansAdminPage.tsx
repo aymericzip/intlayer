@@ -17,9 +17,11 @@ import {
   ShowingResultsNumberItems,
 } from '@intlayer/design-system/pagination';
 import { Table } from '@intlayer/design-system/table';
-import { X } from 'lucide-react';
+import { ScanSearch, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { ScannedHostDetail } from './ScannedHostDetail';
 import { TechnologyTags } from './TechnologyTags';
@@ -47,6 +49,7 @@ const toCategoryFilter = (value: string | undefined): CategoryFilter =>
  * TMS, translation proxy and framework each host uses, with its scan history.
  */
 export const ScansAdminPageContent: FC = () => {
+  const formatDate = useDate();
   const {
     categories,
     usageTitle,
@@ -200,7 +203,7 @@ export const ScansAdminPageContent: FC = () => {
         </div>
 
         {scannedHosts.length === 0 && !scannedHostsQuery.isFetching ? (
-          <p className="py-12 text-center text-neutral">{noData}</p>
+          <EmptyState Icon={ScanSearch} title={noData} />
         ) : (
           <Container
             roundedSize="2xl"
@@ -272,7 +275,7 @@ export const ScansAdminPageContent: FC = () => {
                       {scannedHost.scanCount}
                     </td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral">
-                      {new Date(scannedHost.lastScannedAt).toLocaleString()}
+                      {formatDate(scannedHost.lastScannedAt, 'short')}
                     </td>
                   </tr>
                 ))}

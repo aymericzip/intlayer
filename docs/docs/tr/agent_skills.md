@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-14
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Ajanı, orijinal API'yi koruyan uyumluluk adaptörleriyle i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n veya Lingui'den geçiş sürecinde yönlendirir; böylece çeviri çağrılarının yeniden yazılması gerekmez.
+
+**intlayer-database**
+
+- Ajana Zod ile çok dilli tablolar tanımlamayı, `@intlayer/db` ile veri okuyup yazmayı, alanları Auto Fill ile çevirmeyi ve kullanıcıların kendi kayıtlarını tarayıcıdan düzenlemesine olanak tanımayı öğretir.
+
+**intlayer-analytics**
+
+- Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useExperiment` ve `useConversion` ile içerik varyantları üzerinde A/B testleri yapmayı ve sonuçları varyant bazında okumayı öğretir.

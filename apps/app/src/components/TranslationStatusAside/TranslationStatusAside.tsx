@@ -31,12 +31,14 @@ import {
 import { type FC, memo, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
+import { JobProgress } from '#components/Database/JobProgress';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
   useDashboardRightPanelContainer,
   useRegisterDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
+import { useDatabaseTranslationJobs } from '#hooks/useDatabaseTranslationJobs';
 import {
   getJobPercentage,
   isJobRunning,
@@ -450,6 +452,10 @@ export const TranslationStatusAside: FC = () => {
     completePendingAction,
     clearPendingAction,
   } = useTranslationJobs();
+  // Translations of the database records, live on the database events stream
+  const { runningJobs: databaseRunningJobs, recentJobs: databaseRecentJobs } =
+    useDatabaseTranslationJobs();
+  const databaseJobs = [...databaseRunningJobs, ...databaseRecentJobs];
 
   const { toggle: togglePanel, isOpen: checkIsOpen } = useDashboardRightPanel();
   useRegisterDashboardRightPanel(DashboardRightPanelId.TranslationStatus);
@@ -552,11 +558,15 @@ export const TranslationStatusAside: FC = () => {
 
   // ── Derived data ──────────────────────────────────────────────────────────
 
-  const hasUnseenChanges = visibleJobs.some(
-    (job) =>
-      ['completed', 'failed'].includes(job.state) &&
-      (job.updatedAt ?? 0) > lastSeenTimestamp
-  );
+  const hasUnseenChanges =
+    visibleJobs.some(
+      (job) =>
+        ['completed', 'failed'].includes(job.state) &&
+        (job.updatedAt ?? 0) > lastSeenTimestamp
+    ) ||
+    databaseRecentJobs.some(
+      (job) => new Date(job.updatedAt).getTime() > lastSeenTimestamp
+    );
 
   // Stable content object so JobCard memo never breaks on every render
   const cardContent: JobCardContent = {
@@ -573,7 +583,8 @@ export const TranslationStatusAside: FC = () => {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const isProcessingGlobal = visibleJobs.some(isJobRunning);
+  const isProcessingGlobal =
+    visibleJobs.some(isJobRunning) || databaseRunningJobs.length > 0;
 
   return (
     <>
@@ -617,7 +628,9 @@ export const TranslationStatusAside: FC = () => {
 
             {/* ── Active / visible jobs ── */}
             <div className="flex flex-col gap-3">
-              {visibleJobs.length === 0 && !hasConnectionError ? (
+              {visibleJobs.length === 0 &&
+              databaseJobs.length === 0 &&
+              !hasConnectionError ? (
                 <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
                   <div className="mb-3 rounded-full bg-neutral/20 p-4">
                     <Globe className="h-8 w-8 text-neutral" />
@@ -645,6 +658,21 @@ export const TranslationStatusAside: FC = () => {
                 ))
               )}
             </div>
+
+            {/* ── Database record translations ── */}
+            {databaseJobs.length > 0 && (
+              <section
+                className="flex flex-col gap-2"
+                aria-label={content.databaseTranslations.value}
+              >
+                <h3 className="text-xs font-medium text-neutral">
+                  {content.databaseTranslations}
+                </h3>
+                {databaseJobs.map((job) => (
+                  <JobProgress key={job.id} job={job} />
+                ))}
+              </section>
+            )}
 
             {/* ── Archive section ── */}
             {archivedJobs.length > 0 && (

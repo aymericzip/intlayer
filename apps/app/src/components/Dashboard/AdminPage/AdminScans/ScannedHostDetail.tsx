@@ -4,10 +4,12 @@ import { Loader } from '@intlayer/design-system/loader';
 import { Table } from '@intlayer/design-system/table';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import { TechnologyTags } from './TechnologyTags';
 
 /** Scan history of a host: one row per stored scan, newest first. */
 export const ScannedHostDetail: FC<{ host: string }> = ({ host }) => {
+  const formatDate = useDate();
   const { scanHeaders, sources, noData, loadingError } =
     useIntlayer('scans-admin-page');
   const { data, error, isFetching } = useGetScannedHost({ host });
@@ -65,7 +67,7 @@ export const ScannedHostDetail: FC<{ host: string }> = ({ host }) => {
                 <TechnologyTags technologies={scan.technologies} />
               </td>
               <td className="px-3 py-2 text-xs whitespace-nowrap text-neutral">
-                {new Date(scan.scannedAt).toLocaleString()}
+                {formatDate(scan.scannedAt, 'short')}
               </td>
             </tr>
           ))}

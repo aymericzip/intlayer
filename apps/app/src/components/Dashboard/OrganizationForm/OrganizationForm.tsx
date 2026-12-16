@@ -13,6 +13,7 @@ import {
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AICredits } from '#components/AICredits/AICredits';
+import { OrganizationStorage } from '#components/Database/TableList/OrganizationStorage';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
@@ -86,9 +87,12 @@ const OrganizationFormContent: FC = () => {
                 <PlanDetails />
               </SettingsCard>
             )}
-            <SettingsCard>
-              <AICredits />
-            </SettingsCard>
+            <div className="grid items-start gap-5 xl:grid-cols-2">
+              <SettingsCard>
+                <AICredits />
+              </SettingsCard>
+              <OrganizationStorage />
+            </div>
           </>
         ),
       },
@@ -165,6 +169,7 @@ const OrganizationFormContent: FC = () => {
           padding="md"
           border
           borderColor="neutral"
+          roundedSize="2xl"
         >
           <OrganizationCreationForm
             onOrganizationCreated={() => {

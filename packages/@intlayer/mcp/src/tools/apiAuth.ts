@@ -10,7 +10,7 @@ import {
 /** Options shared by the API-backed tool loaders. */
 export type APIToolsOptions = {
   /**
-   * Fall back to the project configuration / `INTLAYER_CLIENT_*` env vars when
+   * Fall back to `editor.clientId` and `INTLAYER_CLIENT_SECRET` when
    * a call carries no credentials. Only for a local (stdio) server: on a hosted
    * server it would let any caller act as the server's own access key.
    */
@@ -144,7 +144,7 @@ export const getAuthenticatedAPI = async (
   if (!accessToken) {
     throw new Error(
       options.allowEnvironmentCredentials
-        ? 'Intlayer credentials not found. Provide clientId/clientSecret or set INTLAYER_CLIENT_ID/INTLAYER_CLIENT_SECRET.'
+        ? 'Intlayer credentials not found. Set editor.clientId in intlayer.config.ts (e.g. process.env.INTLAYER_CLIENT_ID) and provide INTLAYER_CLIENT_SECRET in the MCP server environment.'
         : 'Intlayer credentials not found. Send an `Authorization: Bearer <access token>` header, or the `x-intlayer-client-id` and `x-intlayer-client-secret` headers.'
     );
   }

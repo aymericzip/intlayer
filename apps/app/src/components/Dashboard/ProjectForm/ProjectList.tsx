@@ -4,7 +4,6 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
-import { Modal } from '@intlayer/design-system/modal';
 import {
   Pagination,
   ShowingResultsNumberItems,
@@ -12,10 +11,9 @@ import {
 import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { NoProjectView } from './NoProjectView';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
-import { ProjectCreationForm } from './ProjectCreationForm';
+import { ProjectCreation } from './ProjectCreation';
 
 export const ProjectList: FC = () => {
   const { search, setSearch } = useSearch({});
@@ -49,6 +47,19 @@ export const ProjectList: FC = () => {
   const handleSelectProject = (projectId: string) => {
     selectProject(projectId);
   };
+
+  if (!isPending && projectsResponse && projects.length === 0 && !search) {
+    return (
+      <Container
+        roundedSize="3xl"
+        className="m-auto w-full max-w-xl p-6"
+        border
+        borderColor="neutral"
+      >
+        <ProjectCreation inline />
+      </Container>
+    );
+  }
 
   return (
     <div className="flex size-full flex-1 flex-col gap-10">
@@ -91,19 +102,13 @@ export const ProjectList: FC = () => {
         </div>
       ) : (
         <Container roundedSize="3xl" className="m-auto flex justify-center p-6">
-          {search ? (
-            <span className="m-auto text-sm text-neutral">
-              {noProjectFound}
-            </span>
-          ) : (
-            <NoProjectView
-              onClickCreateProject={() => setIsCreationModalOpen(true)}
-            />
-          )}
+          <span className="text-center text-sm text-neutral">
+            {noProjectFound}
+          </span>
         </Container>
       )}
       <Button
-        type="submit"
+        type="button"
         color="text"
         label={createProjectButton.ariaLabel.value}
         className="ms-auto mt-12"
@@ -132,19 +137,12 @@ export const ProjectList: FC = () => {
         />
       </div>
 
-      <Modal
-        isOpen={isCreationModalOpen}
-        onClose={() => setIsCreationModalOpen(false)}
-        padding="md"
-        hasCloseButton
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
-      >
-        <ProjectCreationForm
-          onProjectCreated={() => setIsCreationModalOpen(false)}
+      {!isPending && (
+        <ProjectCreation
+          isOpen={isCreationModalOpen}
+          onClose={() => setIsCreationModalOpen(false)}
         />
-      </Modal>
+      )}
     </div>
   );
 };

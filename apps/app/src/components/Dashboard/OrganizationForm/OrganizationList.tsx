@@ -193,6 +193,7 @@ export const OrganizationList: FC<OrganizationListProps> = ({
         padding="md"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <OrganizationCreationForm />
       </Modal>

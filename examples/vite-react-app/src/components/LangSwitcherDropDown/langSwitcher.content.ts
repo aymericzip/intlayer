@@ -2,6 +2,7 @@ import { type Dictionary, t } from 'intlayer';
 
 const langSwitcherContent = {
   key: 'lang-switcher',
+
   content: {
     langButtonLabel: t({
       en: 'Switch to ',
@@ -19,7 +20,8 @@ const langSwitcherContent = {
       fr: 'Changer de langue ⬍',
     }),
   },
-  id: '696bd486200a5ac2eabb8d2e',
+
+  id: '6b21a715e7af86222e82fa1a',
 } satisfies Dictionary;
 
 export default langSwitcherContent;

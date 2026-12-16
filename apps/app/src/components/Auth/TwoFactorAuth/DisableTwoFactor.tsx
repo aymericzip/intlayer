@@ -73,6 +73,7 @@ export const DisableTwoFactor: FC = () => {
         className="max-h-[80vh]"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         {isOpen && (
           <div className="mt-6 flex w-full flex-col gap-6">

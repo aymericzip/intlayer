@@ -21,6 +21,8 @@ export const useGetTags = (
     // placeholderData: keepPreviousData,
     requireUser: true,
     requireOrganization: true,
+    // Tags belong to a project: the backend denies the list without one
+    requireProject: true,
     ...options,
   });
 };

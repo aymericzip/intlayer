@@ -4,6 +4,19 @@ import { AnalyticsShortTermRollupModel } from '@schemas/analyticsEvent.schema';
 import { AuditModel } from '@schemas/audit.schema';
 import { AuditJobModel } from '@schemas/auditJob.schema';
 import { AuditPageModel } from '@schemas/auditPage.schema';
+import {
+  DatabasePublicTokenModel,
+  DatabaseAuthModel,
+  DatabaseStorageUsageModel,
+} from '@schemas/databaseAccess.schema';
+import {
+  DatabaseJobModel,
+  DatabaseMigrationModel,
+} from '@schemas/databaseJob.schema';
+import {
+  DatabaseTableModel,
+  DatabaseTableVersionModel,
+} from '@schemas/databaseTable.schema';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { DiscussionModel } from '@schemas/discussion.schema';
 import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
@@ -13,6 +26,7 @@ import { ScannedHostModel } from '@schemas/scannedHost.schema';
 import { ShowcaseProjectModel } from '@schemas/showcaseProject.schema';
 import { TagModel } from '@schemas/tag.schema';
 import { UserModel } from '@schemas/user.schema';
+import { ensureRecordStoreIndexes } from '@services/database/recordStore';
 import { connect, type mongo } from 'mongoose';
 import { getMongoDBUri } from './getMongoDBUri';
 
@@ -52,6 +66,15 @@ export const connectDB = async (): Promise<mongo.MongoClient> => {
     // (project, slot, locale) unique index is dropped — it would otherwise
     // reject sub-day counters for a second page in the same slot.
     await AnalyticsShortTermRollupModel.syncIndexes();
+    // Intlayer Database: control plane, then the data plane (spec §6.2)
+    await DatabaseTableModel.createIndexes();
+    await DatabaseTableVersionModel.createIndexes();
+    await DatabaseJobModel.createIndexes();
+    await DatabaseMigrationModel.createIndexes();
+    await DatabasePublicTokenModel.createIndexes();
+    await DatabaseStorageUsageModel.createIndexes();
+    await DatabaseAuthModel.createIndexes();
+    await ensureRecordStoreIndexes();
 
     dbClientInstance = client.connection.getClient();
 

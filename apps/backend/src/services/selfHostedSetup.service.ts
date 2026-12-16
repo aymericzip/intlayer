@@ -1,33 +1,13 @@
 import { logger } from '@logger';
-import { createOrganization } from '@services/organization.service';
+import {
+  createDefaultWorkspace,
+  type WorkspaceOwner,
+} from '@services/defaultWorkspace.service';
 import { countUsers, updateUserById } from '@services/user.service';
 import { isSelfHosted } from '@utils/isSelfHosted';
-import { NAME_MAX_LENGTH } from '@utils/validation/validateOrganization';
-
-const WORKSPACE_NAME_SUFFIX = "'s workspace";
-const FALLBACK_OWNER_NAME = 'Admin';
 
 /** Fields of a freshly inserted user that the first-run bootstrap reads. */
-export type FirstUser = {
-  id: string;
-  email?: string | null;
-  name?: string | null;
-};
-
-/**
- * Name of the workspace created for the first administrator, e.g.
- * `admin's workspace`. Falls back to the email local part, as the setup form
- * does, and fits the organization name length limit.
- */
-export const getDefaultWorkspaceName = ({
-  name,
-  email,
-}: Pick<FirstUser, 'name' | 'email'>): string => {
-  const ownerName = name?.trim() || email?.split('@')[0] || FALLBACK_OWNER_NAME;
-  const maxOwnerNameLength = NAME_MAX_LENGTH - WORKSPACE_NAME_SUFFIX.length;
-
-  return `${ownerName.slice(0, maxOwnerNameLength)}${WORKSPACE_NAME_SUFFIX}`;
-};
+export type FirstUser = WorkspaceOwner;
 
 /**
  * Self-hosted first-run bootstrap, run right after a user is inserted. The
@@ -53,14 +33,8 @@ export const bootstrapFirstSelfHostedUser = async (
 
   // The workspace is a convenience: the admin can still create one by hand
   try {
-    const workspace = await createOrganization(
-      { name: getDefaultWorkspaceName(user) },
-      user.id
-    );
+    const workspace = await createDefaultWorkspace(user);
 
-    await updateUserById(user.id, {
-      lastActiveOrganizationId: String(workspace.id),
-    });
     logger.info('First user workspace created', {
       email: user.email,
       organizationId: String(workspace.id),

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-14
 priority: 6
 title: "面向 AI 编程代理的 Intlayer Agent Skills"
 description: "为你的 AI 编程代理提供 Intlayer 技能：内容、元数据、站点地图和 Server Actions 的配置指南。"
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - 指导代理借助保留原有 API 的兼容适配器，从 i18next、react-i18next、next-intl、next-i18next、react-intl、vue-i18n 或 Lingui 迁移，无需重写翻译调用。
+
+**intlayer-database**
+
+- 指导代理用 Zod 声明多语言表，通过 `@intlayer/db` 读写数据，使用 Auto Fill 自动翻译多语言字段，并允许用户在浏览器中编辑自己的记录。
+
+**intlayer-analytics**
+
+- 指导代理使用 `@intlayer/analytics` 统计页面浏览量和内容曝光，通过 `useExperiment` 和 `useConversion` 对内容变体进行 A/B 测试，并按变体查看结果。

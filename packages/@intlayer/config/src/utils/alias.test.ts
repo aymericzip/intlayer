@@ -27,6 +27,23 @@ describe('getAlias', () => {
     });
   });
 
+  it('maps @intlayer/db-functions-entry only when database.functions is set', () => {
+    expect(getAlias({ configuration })).not.toHaveProperty(
+      '@intlayer/db-functions-entry'
+    );
+    expect(
+      getAlias({
+        configuration: {
+          ...configuration,
+          database: { functions: './src/db/functions.ts' },
+        } as IntlayerConfig,
+      })
+    ).toHaveProperty(
+      '@intlayer/db-functions-entry',
+      '.intlayer/main/database_functions.mjs'
+    );
+  });
+
   it('lists the bare @intlayer/dictionaries-entry key after all of its subpaths', () => {
     // webpack and Vite match string aliases by prefix and stop at the first
     // hit: a bare-root key listed first would hijack every subpath request.

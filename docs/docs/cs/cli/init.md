@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init: nastavení Intlayeru v projektu"
 description: "Spusťte intlayer init a přidejte Intlayer do existujícího projektu: příkaz rozpozná váš framework nebo současnou i18n knihovnu, nainstaluje balíčky, zapíše konfiguraci a zapojí bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Přidán init database"
   - version: 9.12.1
     date: 2026-12-13
     changes: "Přidán init analytics"
@@ -56,7 +59,7 @@ bunx intlayer init
 
 `intlayer init` přidá Intlayer do existujícího projektu. Rozpozná váš framework, správce balíčků a i18n knihovnu, kterou už používáte, poté nainstaluje balíčky a vše za vás nastaví. Potom pokračujte podle průvodce pro váš framework a deklarujte obsah.
 
-Vše ostatní (překlad pomocí AI, CI workflowy, skills pro agenty, MCP server, nástroje pro editor, CMS, analytika, infrastruktura) je volitelné: vyberte to v [checklistu `--interactive`](#interaktivni-rezim), nebo spusťte [samostatný podpříkaz](#nastaveni-po-jednotlivych-krocich).
+Vše ostatní (překlad pomocí AI, CI workflowy, skills pro agenty, MCP server, nástroje pro editor, CMS, analytika, databáze, infrastruktura) je volitelné: vyberte to v [checklistu `--interactive`](#interaktivni-rezim), nebo spusťte [samostatný podpříkaz](#nastaveni-po-jednotlivych-krocich).
 
 ## Obsah
 
@@ -112,11 +115,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) vám umožní vybrat, co se má nastavit:
 
-1. **Checklist kroků nastavení**, předvybraných kromě rozšíření pro Chrome, analytiky a infrastruktury (lint a Prettier jen tehdy, když je projekt už používá):
+1. **Checklist kroků nastavení**, předvybraných kromě rozšíření pro Chrome, analytiky, databáze a infrastruktury (lint a Prettier jen tehdy, když je projekt už používá):
    - **Codebase**: balíčky, nastavení projektu, překlad pomocí AI, workflowy GitHub Actions
    - **DevTools**: rozšíření VS Code, pravidla lintu, plugin Prettier, rozšíření pro Chrome
    - **Asistent pro kódování**: AI skills, MCP server, LSP pro editor
-   - **CMS**: přihlášení do CMS, analytika, git repozitář, infrastruktura (desktopová aplikace nebo self-hosting)
+   - **CMS**: přihlášení do CMS, analytika, databáze, git repozitář, infrastruktura (desktopová aplikace nebo self-hosting)
 2. **Routing podle locale** u webových aplikací, stejně jako s `--routing`.
 3. **Způsob deklarace obsahu**, stejně jako s `--content`: rozvržení, jeho formát a u JSON katalogů syntaxe zpráv.
 
@@ -166,6 +169,7 @@ Každý krok checklistu `--interactive` má vlastní podpříkaz. Když jim pře
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Otevře stránku prohlížečového rozšíření Intlayer v obchodě                                           |
 | `intlayer init cms`                                                            | Přihlásí vás přes prohlížeč do CMS Intlayeru a uloží přihlašovací údaje do `.env`                    |
 | `intlayer init analytics`                                                      | Nainstaluje `@intlayer/analytics`, který sleduje, jaký obsah se zobrazuje, a umožní na něm A/B testy |
+| `intlayer init database`                                                       | Nainstaluje `@intlayer/db` a `zod` pro ukládání dat aplikace do vícejazyčných tabulek                |
 | `intlayer init repository`                                                     | Přes prohlížeč propojí váš git repozitář s projektem v CMS a nastaví jeho build                      |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Desktopovou aplikaci nebo self-hosted stack                                                          |
 

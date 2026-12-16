@@ -52,6 +52,7 @@ import {
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useVisualEditorKeys } from '#hooks/useVisualEditorKeys';
 import { useDashboardScroll } from '../DashboardScrollContext';
+import { EmptyDictionaries } from '../DictionaryListDashboard/EmptyDictionaries';
 import { FiltersModal } from '../DictionaryListDashboard/FiltersModal';
 import {
   type FlattenedDictionaryNode,
@@ -392,6 +393,7 @@ const TranslateDashboardList: FC = () => {
   const {
     searchPlaceholder,
     noDictionaries,
+    noTranslatableContent,
     scrollToTop,
     filterLabels,
     translateDictionary,
@@ -553,6 +555,12 @@ const TranslateDashboardList: FC = () => {
     () => mergeFlattenedNodes(flattenedNodes),
     [flattenedNodes]
   );
+
+  // Dictionaries can exist without any field to translate (empty content)
+  const hasLoadedDictionaries =
+    localeOnlyForDisplay.length > 0 ||
+    (pages?.some((page: any) => (page.data as Dictionary[]).length > 0) ??
+      false);
 
   // though rangeChanged usually handles this once the list mounts.
   useEffect(() => {
@@ -780,6 +788,15 @@ const TranslateDashboardList: FC = () => {
             context={{ isFetchingNextPage }}
             components={virtuosoComponents}
           />
+        ) : hasLoadedDictionaries ? (
+          <div className="flex min-h-60 items-center justify-center text-sm">
+            <p className="text-center text-neutral">{noTranslatableContent}</p>
+          </div>
+        ) : !activeVisualEditorKeys &&
+          !params.search &&
+          !params.tags &&
+          params.location === 'none' ? (
+          <EmptyDictionaries />
         ) : (
           <div className="flex min-h-60 items-center justify-center text-sm">
             <p className="text-center text-neutral">{noDictionaries}</p>

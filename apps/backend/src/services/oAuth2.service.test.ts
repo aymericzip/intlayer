@@ -41,9 +41,28 @@ describe('getAccessKeyEnforcedPermissions', () => {
     ).toEqual([]);
   });
 
-  it('leaves legacy keys unrestricted until backfilled', () => {
+  it('keeps the creator permissions of a legacy key, without database access', () => {
+    const permissions = getAccessKeyEnforcedPermissions({
+      grants: ['dictionary:read'],
+    });
+
+    expect(permissions).toContain('dictionary:write');
+    expect(permissions).toContain('project:admin');
     expect(
-      getAccessKeyEnforcedPermissions({ grants: ['dictionary:read'] })
-    ).toBeUndefined();
+      permissions.filter(
+        (permission) =>
+          permission.startsWith('databaseSchema:') ||
+          permission.startsWith('databaseRecord:')
+      )
+    ).toEqual([]);
+  });
+
+  it('gives database access to a key whose grants list it', () => {
+    expect(
+      getAccessKeyEnforcedPermissions({
+        grants: ['databaseRecord:read', 'databaseRecord:write'],
+        grantsEnforced: true,
+      })
+    ).toEqual(['databaseRecord:read', 'databaseRecord:write']);
   });
 });

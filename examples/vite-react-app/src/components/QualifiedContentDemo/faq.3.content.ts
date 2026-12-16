@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const faq3 = {
   key: 'faq',
   item: 3,
+
   content: {
     answer: t({
       en: 'Yes. Intlayer ships server-side hooks (`useIntlayer` from `react-intlayer/server`) and integrates with Next.js App Router out of the box.',
@@ -15,6 +16,8 @@ const faq3 = {
       fr: 'Intlayer prend-il en charge le rendu côté serveur ?',
     }),
   },
+
+  id: '6b218eda5fc16c1e8844e6b1',
 } satisfies Dictionary;
 
 export default faq3;

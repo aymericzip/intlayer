@@ -23,9 +23,11 @@ import {
   type RowSelectionState,
   type SortingState,
 } from '@tanstack/react-table';
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -34,6 +36,7 @@ import { ProjectsAdminSkeleton } from './ProjectsAdminSkeleton';
 type SortOrder = 'asc' | 'desc';
 
 export const ProjectsAdminPageContent: FC = () => {
+  const formatDate = useDate();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const { mutateAsync: deleteProjectById, isPending: isDeleting } =
     useDeleteProjectById();
@@ -61,8 +64,15 @@ export const ProjectsAdminPageContent: FC = () => {
   );
 
   const { data, error, isFetching } = projectsQuery;
-  const { tableHeaders, noData, errorMessages, searchPlaceholder } =
-    useIntlayer('project-admin-page');
+  const {
+    tableHeaders,
+    noData,
+    errorMessages,
+    searchPlaceholder,
+    noProjects,
+    deleteSelected,
+    deleteSelectedConfirm,
+  } = useIntlayer('project-admin-page');
 
   const projectsResponse = data as GetProjectsResult | undefined;
   const projects = projectsResponse?.data ?? [];
@@ -194,9 +204,7 @@ export const ProjectsAdminPageContent: FC = () => {
         const project = row.original as ProjectAPI;
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
-            {project.createdAt
-              ? new Date(project.createdAt).toLocaleDateString()
-              : noData}
+            {project.createdAt ? formatDate(project.createdAt) : noData}
           </div>
         );
       },
@@ -225,9 +233,7 @@ export const ProjectsAdminPageContent: FC = () => {
         const project = row.original as ProjectAPI;
         return (
           <div className="text-sm text-neutral-500 dark:text-neutral-400">
-            {project.updatedAt
-              ? new Date(project.updatedAt).toLocaleDateString()
-              : noData}
+            {project.updatedAt ? formatDate(project.updatedAt) : noData}
           </div>
         );
       },
@@ -298,16 +304,18 @@ export const ProjectsAdminPageContent: FC = () => {
               color="error"
               variant="outline"
               Icon={Trash2}
-              label={`Delete selected (${selectedProjectIds.length})`}
+              label={`${deleteSelected.value} (${selectedProjectIds.length})`}
               isLoading={isDeleting}
               onClick={async () => {
+                if (!confirm(deleteSelectedConfirm.value)) return;
+
                 for (const id of selectedProjectIds) {
                   await deleteProjectById(id);
                 }
                 setRowSelection({});
               }}
             >
-              Delete selected ({selectedProjectIds.length})
+              {deleteSelected} ({selectedProjectIds.length})
             </Button>
           </div>
         )}
@@ -315,9 +323,7 @@ export const ProjectsAdminPageContent: FC = () => {
         {isFetching && projects.length === 0 ? (
           <ProjectsAdminSkeleton showToolBar={false} />
         ) : projects.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">{noData}</p>
-          </div>
+          <EmptyState Icon={FolderOpen} title={noProjects} />
         ) : (
           <div className="flex flex-1 items-start justify-start space-y-4">
             <Table className="w-full border-separate border-spacing-0">

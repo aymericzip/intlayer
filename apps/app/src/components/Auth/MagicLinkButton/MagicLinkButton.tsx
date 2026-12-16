@@ -99,6 +99,7 @@ export const MagicLinkButton: FC<MagicLinkButtonProps> = ({
         hasCloseButton
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <div className="mt-6 flex w-full flex-col gap-6">
           <p className="text-sm text-neutral">{modal.description}</p>

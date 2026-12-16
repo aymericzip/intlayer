@@ -89,6 +89,10 @@ import {
 } from '@emails/AffiliateWelcomeEmail';
 import { BlogCommentSubmittedEmailEN } from '@emails/BlogCommentSubmittedEmail';
 import {
+  createDatabaseStorageQuotaEmail,
+  getDatabaseStorageQuotaSubject,
+} from '@emails/DatabaseStorageQuotaEmail';
+import {
   InviteUserEmailAR,
   InviteUserEmailDE,
   InviteUserEmailEN,
@@ -431,6 +435,14 @@ const getEmailComponents = (locale?: Locale) =>
     organizationInactivity: {
       template: createOrganizationInactivityEmail(locale),
       subject: getOrganizationInactivitySubject(locale),
+    },
+    databaseStorageWarning: {
+      template: createDatabaseStorageQuotaEmail('warning', locale),
+      subject: getDatabaseStorageQuotaSubject('warning', locale),
+    },
+    databaseStorageReached: {
+      template: createDatabaseStorageQuotaEmail('reached', locale),
+      subject: getDatabaseStorageQuotaSubject('reached', locale),
     },
     affiliateInvitation: {
       template: t(

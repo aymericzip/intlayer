@@ -230,6 +230,27 @@ export const environmentsFormContent = {
       })
     ),
 
+    databaseContent: t({
+      en: 'Database tables and records',
+      ar: 'جداول قاعدة البيانات وسجلاتها',
+      de: 'Datenbanktabellen und Datensätze',
+      'en-GB': 'Database tables and records',
+      es: 'Tablas y registros de la base de datos',
+      fr: 'Tables et documents de la base de données',
+      'he-IL': 'טבלאות ורשומות של מסד הנתונים',
+      hi: 'डेटाबेस टेबल और रिकॉर्ड',
+      id: 'Tabel dan record database',
+      it: 'Tabelle e record del database',
+      ja: 'データベースのテーブルとレコード',
+      ko: '데이터베이스 테이블과 레코드',
+      pl: 'Tabele i rekordy bazy danych',
+      pt: 'Tabelas e registros do banco de dados',
+      ru: 'Таблицы и записи базы данных',
+      tr: 'Veritabanı tabloları ve kayıtları',
+      uk: 'Таблиці та записи бази даних',
+      vi: 'Bảng và bản ghi cơ sở dữ liệu',
+      zh: '数据库表和记录',
+    }),
     dictionaryContent: t({
       en: 'Dictionary content',
       ar: 'محتوى القاموس',

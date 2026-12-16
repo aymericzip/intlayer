@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-13
+updatedAt: 2026-12-14
 priority: 5
 title: "intlayer init: 프로젝트에 Intlayer 설정"
 description: "intlayer init을 실행해 기존 프로젝트에 Intlayer를 추가하세요. 프레임워크나 현재 i18n 라이브러리를 감지하고, 패키지를 설치하고, 설정을 작성하고, 번들러를 연결합니다."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database 추가"
   - version: 9.12.1
     date: 2026-12-13
     changes: "init analytics 추가"
@@ -59,7 +62,7 @@ bunx intlayer init
 
 `intlayer init`은 기존 프로젝트에 Intlayer를 추가합니다. 프레임워크, 패키지 매니저, 이미 사용 중인 i18n 라이브러리를 감지한 다음 패키지를 설치하고 설정을 대신 작성합니다. 완료되면 프레임워크 가이드를 따라 콘텐츠를 선언하세요.
 
-그 외의 모든 것(AI 번역, CI 워크플로, 에이전트 skills, MCP 서버, 에디터 도구, CMS, 애널리틱스, 인프라)은 선택 사항입니다. [`--interactive` 체크리스트](#인터랙티브-모드)에서 선택하거나 [전용 하위 명령](#단계별로-설정하기)을 실행하세요.
+그 외의 모든 것(AI 번역, CI 워크플로, 에이전트 skills, MCP 서버, 에디터 도구, CMS, 애널리틱스, 데이터베이스, 인프라)은 선택 사항입니다. [`--interactive` 체크리스트](#인터랙티브-모드)에서 선택하거나 [전용 하위 명령](#단계별로-설정하기)을 실행하세요.
 
 ## 목차
 
@@ -115,11 +118,11 @@ npx intlayer init --interactive
 
 `--interactive`(`-i`)를 사용하면 무엇을 설정할지 선택할 수 있습니다.
 
-1. **설정 단계 체크리스트**. Chrome 확장 프로그램, 애널리틱스, 인프라를 제외하고 모두 미리 선택되어 있습니다(lint와 Prettier는 프로젝트가 이미 사용하는 경우에만).
+1. **설정 단계 체크리스트**. Chrome 확장 프로그램, 애널리틱스, 데이터베이스, 인프라를 제외하고 모두 미리 선택되어 있습니다(lint와 Prettier는 프로젝트가 이미 사용하는 경우에만).
    - **Codebase**: 패키지, 프로젝트 설정, AI 번역, GitHub Actions 워크플로
    - **DevTools**: VS Code 확장 프로그램, lint 규칙, Prettier 플러그인, Chrome 확장 프로그램
    - **코딩 어시스턴트**: AI skills, MCP 서버, 에디터 LSP
-   - **CMS**: CMS 로그인, 애널리틱스, git 저장소, 인프라(데스크톱 앱 또는 셀프 호스팅)
+   - **CMS**: CMS 로그인, 애널리틱스, 데이터베이스, git 저장소, 인프라(데스크톱 앱 또는 셀프 호스팅)
 2. 웹 앱의 **로케일 라우팅**(`--routing`과 동일).
 3. **콘텐츠 선언 방식**(`--content`와 동일): 구성, 형식, 그리고 JSON 카탈로그의 경우 메시지 문법.
 
@@ -169,6 +172,7 @@ npx intlayer init --interactive
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer 브라우저 확장 프로그램의 스토어 페이지를 엽니다                                 |
 | `intlayer init cms`                                                            | 브라우저를 통해 Intlayer CMS에 로그인하고 자격 증명을 `.env`에 저장합니다                |
 | `intlayer init analytics`                                                      | `@intlayer/analytics`를 설치해 어떤 콘텐츠가 표시되는지 추적하고 A/B 테스트를 실행합니다 |
+| `intlayer init database`                                                       | `@intlayer/db`와 `zod`를 설치해 앱 데이터를 다국어 테이블에 저장할 수 있도록 합니다      |
 | `intlayer init repository`                                                     | 브라우저를 통해 git 저장소를 CMS 프로젝트에 연결하고 빌드 설정을 지정합니다              |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | 데스크톱 앱 또는 셀프 호스팅 스택                                                        |
 

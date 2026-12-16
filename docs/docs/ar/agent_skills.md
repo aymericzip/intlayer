@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-14
 priority: 6
 title: "مهارات Intlayer لوكلاء البرمجة بالذكاء الاصطناعي"
 description: "امنح وكيل البرمجة بالذكاء الاصطناعي مهارات Intlayer: أدلة إعداد للمحتوى والبيانات الوصفية وخرائط الموقع وserver actions."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - يُرشد الوكيل خلال الانتقال من i18next أو react-i18next أو next-intl أو next-i18next أو react-intl أو vue-i18n أو Lingui باستخدام محولات توافق تحافظ على الـ API الأصلية، فلا حاجة لإعادة كتابة استدعاءات الترجمة.
+
+**intlayer-database**
+
+- يعلّم الوكيل كيفية تعريف جداول متعددة اللغات باستخدام Zod، وقراءة بياناتها وكتابتها باستخدام `@intlayer/db`، وترجمتها عبر Auto Fill، وتمكين المستخدمين من تعديل سجلاتهم من المتصفح.
+
+**intlayer-analytics**
+
+- يعلّم الوكيل كيفية قياس مشاهدات الصفحات والمحتوى المعروض باستخدام `@intlayer/analytics`، وإجراء اختبارات A/B على متغيرات المحتوى عبر `useExperiment` و`useConversion`، وقراءة النتائج لكل متغير.

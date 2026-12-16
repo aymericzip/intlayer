@@ -11,22 +11,6 @@ const { analyticsAPI } = vi.hoisted(() => ({
   },
 }));
 
-// server.ts reads its package.json through a dist-relative path at import.
-vi.mock('node:fs', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('node:fs')>();
-
-  return {
-    ...actual,
-    readFileSync: ((path: string, ...rest: unknown[]) =>
-      String(path).endsWith('package.json')
-        ? '{"version":"0.0.0"}'
-        : (actual.readFileSync as (...args: unknown[]) => unknown)(
-            path,
-            ...rest
-          )) as typeof actual.readFileSync,
-  };
-});
-
 vi.mock('./apiAuth', () => ({
   getAuthenticatedAPI: async () => ({ analytics: analyticsAPI }),
 }));

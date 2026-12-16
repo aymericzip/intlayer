@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-14
 priority: 6
 title: "Agent Skills Intlayer pour les agents de code IA"
 description: "Donnez à votre agent de code IA les skills Intlayer : des guides de mise en place pour le contenu, les métadonnées, les sitemaps et les server actions."
@@ -143,3 +143,11 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Guide l'agent dans la migration depuis i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n ou Lingui grâce à des adaptateurs de compatibilité qui conservent l'API d'origine, sans avoir à réécrire les appels de traduction.
+
+**intlayer-database**
+
+- Montre à l'agent comment déclarer des tables multilingues avec Zod, lire et écrire des données avec `@intlayer/db`, faire traduire les champs par Auto Fill et permettre aux utilisateurs de modifier leurs propres enregistrements depuis le navigateur.
+
+**intlayer-analytics**
+
+- Montre à l'agent comment mesurer les pages vues et les contenus affichés avec `@intlayer/analytics`, lancer des tests A/B sur des variantes de contenu avec `useExperiment` et `useConversion`, puis lire les résultats par variante.

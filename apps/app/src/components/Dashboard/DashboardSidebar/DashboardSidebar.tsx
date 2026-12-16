@@ -1,4 +1,4 @@
-import { useSelectEnvironment, useSession } from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
@@ -12,6 +12,7 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
@@ -24,7 +25,6 @@ import {
   App_Home_Path,
 } from '@intlayer/design-system/routes';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
-import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import {
@@ -40,8 +40,8 @@ import {
   BarChart3,
   Book,
   Building2,
-  Check,
-  ChevronsUpDown,
+  Database,
+  Table2,
   FileText,
   FolderKanban,
   Globe,
@@ -74,8 +74,10 @@ import {
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
+  parsePinnedItemKey,
   type SidebarMove,
   resolveSidebarMove,
   type SidebarMoveResult,
@@ -103,6 +105,7 @@ export const iconMap: Record<string, LucideIcon> = {
   SquareCode,
   MessageSquare,
   BarChart3,
+  Database,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -122,6 +125,7 @@ export const shouldHaveProjectRoutes = [
   App_Dashboard_Scanner_Path,
   App_Dashboard_Assets_Path,
   App_Dashboard_Analytics_Path,
+  App_Dashboard_Database_Path,
 ] as string[];
 
 export const shouldHaveAdminRoutes = [
@@ -142,6 +146,10 @@ export type SidebarNavigationItem = {
 };
 
 export type DashboardSidebarProps = {
+  databaseSidebar?: Pick<
+    UseScopedSidebarEntriesReturn,
+    'pin' | 'unpin' | 'removeRecent' | 'isPinned'
+  >;
   className?: string;
   items: SidebarNavigationItem[];
   /** Called when the user pins a recent dictionary to the sidebar. */
@@ -347,6 +355,7 @@ const SidebarTreeConnector: FC<SidebarTreeConnectorProps> = ({
 };
 
 type SidebarTabItemProps = {
+  databaseSidebar?: DashboardSidebarProps['databaseSidebar'];
   item: FlatSidebarItem;
   activeKey: string;
   isCollapsed: boolean;
@@ -386,6 +395,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       item,
       activeKey,
       isCollapsed,
+      databaseSidebar,
       pinnedDictionaryKeys,
       pinnedTagKeys,
       pinnedEditorPageKeys,
@@ -417,29 +427,15 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
     },
     ref
   ) => {
-    const isDictionaryItem = item.key.startsWith('dictionary-');
-    const dictKey = isDictionaryItem
-      ? item.key.slice('dictionary-'.length)
+    const entry = parsePinnedItemKey(item.key);
+    const FallbackIcon = entry
+      ? {
+          dictionary: Book,
+          tag: Tags,
+          'editor-page': FileText,
+          database: Table2,
+        }[entry.kind]
       : null;
-    const isDictItemPinned =
-      dictKey !== null && pinnedDictionaryKeys.includes(dictKey);
-
-    const isTagItem = item.key.startsWith('tag-');
-    const tagKey = isTagItem ? item.key.slice('tag-'.length) : null;
-    const isTagItemPinned = tagKey !== null && pinnedTagKeys.includes(tagKey);
-
-    const isEditorPageItem = item.key.startsWith('editor-page-');
-    const editorPagePath = isEditorPageItem
-      ? item.key.slice('editor-page-'.length)
-      : null;
-    const isEditorPageItemPinned =
-      editorPagePath !== null && pinnedEditorPageKeys.includes(editorPagePath);
-
-    let FallbackIcon: LucideIcon | null = null;
-    if (isDictionaryItem) FallbackIcon = Book;
-    else if (isTagItem) FallbackIcon = Tags;
-    else if (isEditorPageItem) FallbackIcon = FileText;
-
     const IconComponent = item.icon
       ? (iconMap[item.icon] ?? null)
       : FallbackIcon;
@@ -459,33 +455,36 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       }
     };
 
-    const isPinnableItem = isDictionaryItem || isTagItem || isEditorPageItem;
-    const isItemPinned =
-      isDictItemPinned || isTagItemPinned || isEditorPageItemPinned;
-
-    const pinItem = () => {
-      if (isDictionaryItem && dictKey) onPinDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onPinTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onPinEditorPage?.(editorPagePath);
-      }
-    };
-
-    const unpinItem = () => {
-      if (isDictionaryItem && dictKey) onUnpinDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onUnpinTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onUnpinEditorPage?.(editorPagePath);
-      }
-    };
-
+    const isPinnableItem = entry !== null;
+    const actions =
+      entry &&
+      {
+        dictionary: {
+          pin: onPinDictionary,
+          unpin: onUnpinDictionary,
+          removeRecent: onRemoveDictionary,
+          isPinned: (key: string) => pinnedDictionaryKeys.includes(key),
+        },
+        tag: {
+          pin: onPinTag,
+          unpin: onUnpinTag,
+          removeRecent: onRemoveTag,
+          isPinned: (key: string) => pinnedTagKeys.includes(key),
+        },
+        'editor-page': {
+          pin: onPinEditorPage,
+          unpin: onUnpinEditorPage,
+          removeRecent: onRemoveEditorPage,
+          isPinned: (key: string) => pinnedEditorPageKeys.includes(key),
+        },
+        database: databaseSidebar,
+      }[entry.kind];
+    const isItemPinned = entry && actions?.isPinned(entry.entry);
+    const pinItem = () => entry && actions?.pin?.(entry.entry);
+    const unpinItem = () => entry && actions?.unpin?.(entry.entry);
     const removeItem = () => {
       unpinItem();
-      if (isDictionaryItem && dictKey) onRemoveDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onRemoveTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onRemoveEditorPage?.(editorPagePath);
-      }
+      if (entry) actions?.removeRecent?.(entry.entry);
     };
 
     return (
@@ -742,6 +741,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   onPinEditorPage,
   onUnpinEditorPage,
   onRemoveEditorPage,
+  databaseSidebar,
   pinnedDictionaryKeys = [],
   pinnedTagKeys = [],
   pinnedEditorPageKeys = [],
@@ -753,9 +753,6 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     collapseButton,
     dashboardNavigation,
     sidebarNavigation,
-    environment,
-    defaultEnv,
-    switchToName,
     pinDictionary: pinDictionaryLabel,
     unpinDictionary: unpinDictionaryLabel,
     removeFromSidebar: removeFromSidebarLabel,
@@ -773,19 +770,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   const { pathname } = useLocation();
   const { session } = useSession();
 
-  const {
-    organization,
-    project,
-    environment: activeEnv,
-    roles,
-  } = session ?? {};
-  const { mutate: selectEnvironment, isPending: isSelectingEnv } =
-    useSelectEnvironment();
-  const environments = project?.environments ?? [];
-  const currentEnv =
-    environments.find((env) => String(env.id) === String(activeEnv?.id)) ||
-    environments.find((env) => env.isDefault) ||
-    environments[0];
+  const { organization, project, roles } = session ?? {};
   const isSuperAdmin =
     roles?.some((role: string) => role.toLowerCase() === 'admin') ?? false;
 
@@ -931,6 +916,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
                   item={item}
                   activeKey={activeKey}
                   isCollapsed={isCollapsed}
+                  databaseSidebar={databaseSidebar}
                   pinnedDictionaryKeys={pinnedDictionaryKeys}
                   pinnedTagKeys={pinnedTagKeys}
                   pinnedEditorPageKeys={pinnedEditorPageKeys}
@@ -982,157 +968,6 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           <ReviewerMarketplaceBanner />
         )}
 
-        {/* Environment switcher — shown when project has >1 environments */}
-        {environments.length > 1 &&
-          (isCollapsed ? (
-            <div className="my-4 flex w-full justify-center border-b border-dotted border-text/10 pb-4">
-              <DropDown identifier="environment-sidebar-collapsed">
-                <DropDown.Trigger
-                  identifier="environment-sidebar-collapsed"
-                  size="icon-sm"
-                  variant="outline"
-                  color="text"
-                  roundedSize="full"
-                  className="border-none p-0!"
-                  label={environment.value}
-                >
-                  <div className="flex items-center justify-center p-1">
-                    <Layers className="size-4 text-neutral" />
-                  </div>
-                </DropDown.Trigger>
-                <DropDown.Panel
-                  identifier="environment-sidebar-collapsed"
-                  isFocusable
-                  isOverable
-                  align="start"
-                  yAlign="above"
-                >
-                  <Container
-                    className="min-w-37.5 gap-1 border border-neutral/10"
-                    transparency="xs"
-                    padding="sm"
-                    roundedSize="2xl"
-                  >
-                    {environments.map((env) => {
-                      const isActive =
-                        String(env.id) === String(activeEnv?.id) ||
-                        (!activeEnv && env.isDefault);
-
-                      return (
-                        <Button
-                          key={env.id}
-                          type="button"
-                          onClick={() =>
-                            !isActive &&
-                            !isSelectingEnv &&
-                            selectEnvironment(env.id)
-                          }
-                          label={switchToName({ name: env.name }).value}
-                          disabled={isActive || isSelectingEnv}
-                          isActive={isActive}
-                          variant="hoverable"
-                          color="text"
-                          size="sm"
-                          className="w-full justify-start"
-                          Icon={
-                            isActive
-                              ? Check
-                              : () => <span className="size-4"></span>
-                          }
-                        >
-                          {env.name}
-                          {env.isDefault && (
-                            <Tag size="xs" color="text">
-                              {defaultEnv}
-                            </Tag>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </Container>
-                </DropDown.Panel>
-              </DropDown>
-            </div>
-          ) : (
-            <div className="my-4 flex w-full flex-col border-b border-dotted border-text/10 px-2 pb-4">
-              <DropDown
-                identifier="environment-sidebar-expanded"
-                className="w-full min-w-0"
-              >
-                <DropDown.Trigger
-                  identifier="environment-sidebar-expanded"
-                  variant="hoverable"
-                  color="neutral"
-                  className="w-full min-w-0 p-1"
-                  label={environment.value}
-                >
-                  <div className="flex w-full items-center gap-3 px-2 py-1">
-                    <Layers className="size-4 shrink-0 text-neutral" />
-                    <span className="flex-1 truncate text-start text-sm font-medium text-text">
-                      {currentEnv?.name}
-                    </span>
-                    {currentEnv?.isDefault && (
-                      <Tag size="sm" color="text">
-                        {defaultEnv}
-                      </Tag>
-                    )}
-                    <ChevronsUpDown className="size-4 shrink-0 text-neutral" />
-                  </div>
-                </DropDown.Trigger>
-                <DropDown.Panel
-                  identifier="environment-sidebar-expanded"
-                  isFocusable
-                  isOverable
-                  align="end"
-                  yAlign="above"
-                >
-                  <Container
-                    className="min-w-40 gap-1 border border-neutral/10"
-                    transparency="xs"
-                    padding="sm"
-                    roundedSize="2xl"
-                  >
-                    {environments.map((env) => {
-                      const isActive =
-                        String(env.id) === String(activeEnv?.id) ||
-                        (!activeEnv && env.isDefault);
-
-                      return (
-                        <Button
-                          key={String(env.id)}
-                          type="button"
-                          onClick={() =>
-                            !isActive &&
-                            !isSelectingEnv &&
-                            selectEnvironment(String(env.id))
-                          }
-                          label={switchToName({ name: env.name }).value}
-                          disabled={isActive || isSelectingEnv}
-                          isActive={isActive}
-                          variant="hoverable"
-                          color="text"
-                          size="sm"
-                          className="w-full justify-start"
-                          Icon={
-                            isActive
-                              ? Check
-                              : () => <span className="size-4"></span>
-                          }
-                        >
-                          {env.name}
-                          {env.isDefault && (
-                            <span className="ms-auto rounded bg-text/10 px-1 text-xs">
-                              {defaultEnv}
-                            </span>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </Container>
-                </DropDown.Panel>
-              </DropDown>
-            </div>
-          ))}
         <div className="flex w-full justify-start">
           <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
             <Button

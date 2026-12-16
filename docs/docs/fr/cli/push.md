@@ -84,13 +84,15 @@ Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 **Options de sortie :**
 
-- **`-r`, `--delete-locale-dictionary`** : Ignore la question demandant de supprimer les répertoires des locales une fois les dictionnaires poussés, et les supprime. Par défaut, si le dictionnaire est défini localement, il écrasera le contenu des dictionnaires distants.
+Par défaut, les dictionnaires sont hybrides. La commande conserve le fichier local et le synchronise avec le CMS. Elle propose de supprimer le fichier local uniquement après la création ou la mise à jour réussie d’un dictionnaire avec `location: "remote"`.
+
+- **`-r`, `--delete-locale-dictionary`** : Supprime les fichiers locaux de ces dictionnaires `remote` sans demander de confirmation.
 
   > Exemple : `npx intlayer dictionary push -r`
 
   > Exemple : `npx intlayer dictionary push --delete-locale-dictionary`
 
-- **`-k`, `--keep-locale-dictionary`** : Ignore la question demandant de supprimer les répertoires des locales une fois les dictionnaires poussés, et les conserve. Par défaut, si le dictionnaire est défini localement, il écrasera le contenu des dictionnaires distants.
+- **`-k`, `--keep-locale-dictionary`** : Conserve tous les fichiers locaux sans demander de confirmation.
 
   > Exemple : `npx intlayer dictionary push -k`
 

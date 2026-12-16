@@ -55,6 +55,9 @@
       "common": [
         "./dist/types/common.d.ts"
       ],
+      "database": [
+        "./dist/types/database.d.ts"
+      ],
       "defineRoute": [
         "./dist/types/defineRoute.d.ts"
       ],
@@ -156,6 +159,11 @@
       "types": "./dist/types/common.d.ts",
       "require": "./dist/cjs/common.cjs",
       "import": "./dist/esm/common.mjs"
+    },
+    "./database": {
+      "types": "./dist/types/database.d.ts",
+      "require": "./dist/cjs/database.cjs",
+      "import": "./dist/esm/database.mjs"
     },
     "./defineRoute": {
       "types": "./dist/types/defineRoute.d.ts",

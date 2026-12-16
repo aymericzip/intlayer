@@ -84,13 +84,15 @@ If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 **Output options:**
 
-- **`-r`, `--delete-locale-dictionary`**: Skip the question that asking to delete the locales directories once the dictionaries are pushed, and remove them. By default, if the dictionary is defined locally, it will overwrite distant dictionaries content.
+Dictionaries are hybrid by default. The command keeps the local file and syncs it with the CMS. It only offers to delete a local file after successfully creating or updating a dictionary with `location: "remote"`.
+
+- **`-r`, `--delete-locale-dictionary`**: Delete the local files for those `remote` dictionaries without asking for confirmation.
 
   > Example: `npx intlayer dictionary push -r`
 
   > Example: `npx intlayer dictionary push --delete-locale-dictionary`
 
-- **`-k`, `--keep-locale-dictionary`**: Skip the question that asking to delete the locales directories once the dictionaries are pushed, and keep them. By default, is the dictionary is defined locally, it will overwrite distant dictionaries content.
+- **`-k`, `--keep-locale-dictionary`**: Keep all local files without asking for confirmation.
 
   > Example: `npx intlayer dictionary push -k`
 

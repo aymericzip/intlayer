@@ -61,32 +61,76 @@ const sanitizeProjectConfiguration = (
   };
 };
 
+/** Options of {@link mapProjectToAPI}. */
+export type MapProjectToAPIOptions = {
+  /**
+   * Keep the `clientSecret` of each access key readable. Only for a browser
+   * session allowed to manage the project's access keys (see
+   * `mapSessionToAPI`): every other response gets masked secrets.
+   *
+   * Default: `false`
+   */
+  revealAccessKeySecrets?: boolean;
+};
+
+/** Characters of an access key secret left visible, to tell keys apart. */
+const VISIBLE_SECRET_PREFIX_LENGTH = 4;
+
+/** Masked part of an access key secret. */
+const MASKED_SECRET_SUFFIX = '*'.repeat(16);
+
+/**
+ * Masks an access key secret. Idempotent, and the result ends with `*`, which
+ * the dashboard reads as "not copyable".
+ *
+ * @param clientSecret - The secret to mask.
+ */
+export const maskAccessKeySecret = (clientSecret: string): string =>
+  `${clientSecret.slice(0, VISIBLE_SECRET_PREFIX_LENGTH)}${MASKED_SECRET_SUFFIX}`;
+
 /**
  * Removes credentials that must never leave the server: the live bearer
- * tokens of each access key and the repo-scoped git provider token.
+ * tokens of each access key and the repo-scoped git provider token, and masks
+ * the access key secrets unless `revealAccessKeySecrets` is set.
  * Also drops the internal expiration email bookkeeping of each access key.
  * Services needing them re-read the project from the DB.
  */
-const removeProjectCredentials = (project: ProjectAPI) => ({
+const removeProjectCredentials = (
+  project: ProjectAPI,
+  { revealAccessKeySecrets = false }: MapProjectToAPIOptions
+) => ({
   ...project,
-  oAuth2Access: (project.oAuth2Access ?? []).map((accessKey) =>
-    removeObjectKeys(accessKey, [
+  oAuth2Access: (project.oAuth2Access ?? []).map((accessKey) => {
+    const publicAccessKey = removeObjectKeys(accessKey, [
       'accessToken',
       'expirationReminderSentAt',
       'expirationNoticeSentAt',
-    ])
-  ),
+    ]);
+
+    if (revealAccessKeySecrets || !accessKey.clientSecret) {
+      return publicAccessKey;
+    }
+
+    return {
+      ...publicAccessKey,
+      clientSecret: maskAccessKeySecret(accessKey.clientSecret),
+    };
+  }),
   repository:
     project.repository && removeObjectKeys(project.repository, ['token']),
 });
 
 /**
- * Maps a project to an API response.
+ * Maps a project to an API response. Access key secrets are masked unless
+ * `options.revealAccessKeySecrets` is set.
+ *
  * @param project - The project to map.
+ * @param options - Whether to keep the access key secrets readable.
  * @returns The project mapped to an API response.
  */
 export const mapProjectToAPI = <T extends Project | ProjectAPI | null>(
-  project?: T
+  project?: T,
+  options: MapProjectToAPIOptions = {}
 ): T extends null ? null : ProjectAPI => {
   if (!project) {
     return null as any;
@@ -132,15 +176,18 @@ export const mapProjectToAPI = <T extends Project | ProjectAPI | null>(
 
   projectObject.environments = mappedEnvironments;
 
-  return removeProjectCredentials(projectObject) as any;
+  return removeProjectCredentials(projectObject, options) as any;
 };
 
 /**
- * Formats an array of projects for API response. Removes sensitive information.
+ * Formats an array of projects for API response. Removes sensitive information
+ * and masks the access key secrets.
  * @param projects - The array of project objects to format.
  * @returns The formatted array of user objects.
  */
 export const mapProjectsToAPI = (
   projects: (Project | ProjectAPI)[]
 ): ProjectAPI[] =>
-  projects.map(mapProjectToAPI).filter(Boolean) as ProjectAPI[];
+  projects
+    .map((project) => mapProjectToAPI(project))
+    .filter(Boolean) as ProjectAPI[];

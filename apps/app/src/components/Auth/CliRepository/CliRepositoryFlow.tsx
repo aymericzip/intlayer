@@ -62,6 +62,7 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
     selectOrganization: selectOrganizationText,
     selectProject: selectProjectText,
     context,
+    noPortDefined,
   } = useIntlayer('cli-login-flow');
 
   const currentStep: CliRepositoryStep = !session?.user
@@ -85,7 +86,7 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
   if (!port) {
     return (
       <Container className="flex h-screen w-screen items-center justify-center">
-        <span className="text-error">No port defined</span>
+        <span className="text-error">{noPortDefined}</span>
       </Container>
     );
   }

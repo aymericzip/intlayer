@@ -24,10 +24,12 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  MessagesSquare,
 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -70,6 +72,7 @@ export const DiscussionsAdminPageContent: FC = () => {
   const {
     tableHeaders,
     noData,
+    noDiscussions,
     errorMessages,
     searchPlaceholder,
     modalTitle,
@@ -438,11 +441,7 @@ export const DiscussionsAdminPageContent: FC = () => {
         {isFetching && discussions.length === 0 ? (
           <DiscussionsAdminSkeleton showToolBar={false} />
         ) : discussions.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">
-              {noData.value}
-            </p>
-          </div>
+          <EmptyState Icon={MessagesSquare} title={noDiscussions} />
         ) : (
           <div className="h-full flex-1 space-y-4">
             <Table className="w-full border-separate border-spacing-0 overflow-scroll">
