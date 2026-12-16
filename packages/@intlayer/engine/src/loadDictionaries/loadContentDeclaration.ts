@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, relative } from 'node:path';
-import { loadExternalFile } from '@intlayer/config/file';
+import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
 import {
   cacheDisk,
   getPackageJsonPath,
@@ -10,6 +10,7 @@ import {
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Plugin } from '@intlayer/types/plugin';
 import { processContentDeclaration } from '../buildIntlayerDictionary/processContentDeclaration';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { getIntlayerBundle } from './getIntlayerBundle';
@@ -48,6 +49,10 @@ export const ensureIntlayerBundle = async (
   }
 
   return filePath;
+};
+
+type ContentDeclarationPlugin = Plugin & {
+  declarationBuildPlugins?: ESBuildPlugin[];
 };
 
 type LoadContentDeclarationOptions = {
@@ -121,10 +126,18 @@ export const loadContentDeclaration = async (
     bundleFilePath ?? (await ensureIntlayerBundle(configuration));
 
   try {
+    const resolvedPlugins: ContentDeclarationPlugin[] = await Promise.all(
+      configuration.plugins ?? []
+    );
     const dictionary = await loadExternalFile(path, {
       logError: options?.logError,
       projectRequire: build.require ?? getProjectRequire(),
       buildOptions: {
+        // Let esbuild resolve each imported helper with its own tsconfig.
+        tsconfig: undefined,
+        plugins: resolvedPlugins.flatMap(
+          (plugin) => plugin.declarationBuildPlugins ?? []
+        ),
         packages: undefined, // It fixes the import of ESM packages in the content declaration
         external: externalDeps,
         banner: {
