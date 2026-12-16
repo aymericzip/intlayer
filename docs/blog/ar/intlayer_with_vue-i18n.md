@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: "أتمتة ترجمات JSON في vue-i18n باستخدام Intlayer"
 description: دمج إنتلاير مع vue-i18n لحل شامل للتدويل في Vue.js
@@ -85,7 +85,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+> علامة `--interactive` اختيارية. استخدم `npx intlayer init` إذا كنت وكيل ذكاء اصطناعي.
 
 > سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
 

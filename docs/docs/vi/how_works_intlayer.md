@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -359,11 +359,6 @@ Các gói này vận hành các gói Intlayer khác. Thông thường bạn khô
 Gói `@intlayer/core` là gói chính của Intlayer. Nó chứa các chức năng quản lý dịch thuật và từ điển. `@intlayer/core` đa nền tảng và được các gói khác sử dụng để thực hiện việc diễn giải từ điển.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-Gói `@intlayer/cli` là một gói NPM được sử dụng để khai báo các script liên quan đến giao diện dòng lệnh Intlayer. Nó đảm bảo tính đồng nhất của tất cả các lệnh CLI của Intlayer. Gói này đặc biệt được sử dụng bởi các gói [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer-cli/exports.md) và [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 Gói `@intlayer/engine` được sử dụng để giám sát các tập tin nội dung và tái tạo lại từ điển đã chỉnh sửa mỗi khi có thay đổi.
@@ -411,9 +406,9 @@ Gói `@intlayer/design-system` chia sẻ các component UI giữa CMS và trình
 Công cụ cho terminal, trình soạn thảo code, linter và các AI agent của bạn.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-Gói `intlayer-cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
+Gói `@intlayer/cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

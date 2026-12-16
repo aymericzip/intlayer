@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -166,7 +166,7 @@ jobs:
 
       # 4단계: 번역 관리를 위해 Intlayer CLI 전역 설치
       - name: 📦 Intlayer 설치
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # 5단계: 번역 파일 생성을 위해 Intlayer 프로젝트 빌드
       - name: ⚙️ Intlayer 프로젝트 빌드

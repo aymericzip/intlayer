@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: मुझे सब-पैकेजेस @intlayer/* से संबंधित त्रुटि मिलती है
 description: "@intlayer/* सब-पैकेज के अलग वर्ज़न से होने वाली त्रुटियाँ ठीक करें: सभी Intlayer पैकेज एक ही वर्ज़न पर लाएँ और कैश साफ़ करें।"
@@ -81,7 +81,7 @@ npm install
 
 3. वैश्विक इंस्टॉलेशन की जांच करें
 
-CLI कमांड्स तक पहुँचने के लिए हम सुझाव देते हैं कि `intlayer` या `intlayer-cli` को वैश्विक रूप से इंस्टॉल करें। यदि वैश्विक संस्करण स्थानीय संस्करण के समान नहीं है, तो पैकेज मैनेजर गलत संस्करण मान सकता है।
+CLI कमांड्स तक पहुँचने के लिए हम सुझाव देते हैं कि `intlayer` या `@intlayer/cli` को वैश्विक रूप से इंस्टॉल करें। यदि वैश्विक संस्करण स्थानीय संस्करण के समान नहीं है, तो पैकेज मैनेजर गलत संस्करण मान सकता है।
 
 **जांचें कि कोई पैकेज वैश्विक रूप से इंस्टॉल है या नहीं**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **संभावित वैश्विक निर्भरता संघर्षों को ठीक करें**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. कैश साफ़ करने का प्रयास करें

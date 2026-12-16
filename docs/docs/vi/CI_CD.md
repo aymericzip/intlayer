@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Tích hợp CI/CD của Intlayer cho bản dịch"
 description: Tìm hiểu cách tích hợp Intlayer vào pipeline CI/CD của bạn để quản lý và triển khai nội dung tự động.
@@ -164,7 +164,7 @@ jobs:
 
       # Bước 4: Cài đặt Intlayer CLI toàn cục để quản lý bản dịch
       - name: 📦 Cài đặt Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Bước 5: Xây dựng dự án Intlayer để tạo các file bản dịch
       - name: ⚙️ Xây dựng dự án Intlayer

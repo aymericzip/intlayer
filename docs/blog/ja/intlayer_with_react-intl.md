@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: "Intlayer で react-intl の JSON 翻訳を自動化する"
 description: Reactアプリケーションの国際化を強化するために、Intlayerとreact-intlを使ってJSON翻訳を自動化する方法。
@@ -85,7 +85,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+> `--interactive` フラグはオプションです。AI エージェントの場合は `npx intlayer init` を使用してください。
 
 > このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
 

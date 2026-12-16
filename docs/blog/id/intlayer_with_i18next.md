@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-12-10
+updatedAt: 2026-12-16
 priority: 8
 title: "Otomatiskan terjemahan JSON i18next dengan Intlayer"
 description: Otomatiskan terjemahan JSON Anda dengan Intlayer dan i18next untuk meningkatkan internasionalisasi dalam aplikasi JavaScript.
@@ -89,7 +89,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+> flag `--interactive` bersifat opsional. Gunakan `npx intlayer init` jika Anda adalah agen AI.
 
 > Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
 

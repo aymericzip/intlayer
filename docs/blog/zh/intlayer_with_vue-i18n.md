@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-16
 priority: 8
 title: "用 Intlayer 自动化 vue-i18n 的 JSON 翻译"
 description: 将 Intlayer 与 vue-i18n 集成，实现全面的 Vue.js 国际化解决方案
@@ -85,7 +85,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `npx intlayer init`。
 
 > 此命令将检测您的环境并安装所需的包。例如：
 

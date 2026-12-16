@@ -19,7 +19,7 @@ slugs:
   - concept
   - analytics
 history:
-  - version: 9.13.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "Eksporty Analytics przeniesione do punktu wejścia `/analytics` (np. `react-intlayer/analytics`) i usunięte z głównego modułu pakietu"
   - version: 9.3.3

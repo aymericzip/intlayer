@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-16
 priority: 8
 title: "用 Intlayer 自动化 react-i18next 的 JSON 翻译"
 description: 使用 Intlayer 和 react-i18next 自动化您的 JSON 翻译，提升 React 应用的国际化体验。
@@ -87,7 +87,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `npx intlayer init`。
 
 > 此命令将检测您的环境并安装所需的包。例如：
 

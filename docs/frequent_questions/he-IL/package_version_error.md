@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-16
 priority: 4
 title: אני מקבל שגיאה הקשורה לתת-חבילות של @intlayer/*
 description: "תיקון שגיאות הנובעות מחוסר התאמה בין גרסאות של תת-חבילות @intlayer/*: סנכרון כל חבילות Intlayer לאותה גרסה וניקוי מטמון ה-lockfile."
@@ -109,7 +109,7 @@ bun pm ls --depth=3 | grep intlayer
 
 4. בדוק התקנה גלובלית
 
-אנו ממליצים להתקין את `intlayer` או `intlayer-cli` באופן גלובלי כדי לגשת לפקודות ה-CLI. אם הגרסה הגלובלית שונה מהגרסה המקומית, מנהל החבילות עלול להתחשב בגרסה הלא נכונה.
+אנו ממליצים להתקין את `intlayer` או `@intlayer/cli` באופן גלובלי כדי לגשת לפקודות ה-CLI. אם הגרסה הגלובלית שונה מהגרסה המקומית, מנהל החבילות עלול להתחשב בגרסה הלא נכונה.
 
 **בדוק אם החבילה מותקנת גלובלית**
 
@@ -134,19 +134,19 @@ bun pm ls -g --depth=3 | grep intlayer
 **תקן התנגשויות תלויות גלובליות פוטנציאליות**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer intlayer-cli
+bun pm rm -g intlayer @intlayer/cli
 ```
 
 5. נסה לנקות את המטמון (Cache)

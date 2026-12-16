@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-16
 priority: 8
 title: Intlayer ו-next-i18next
 description: שלבו את Intlayer עם next-i18next לפתרון בינאום מקיף ב-Next.js
@@ -97,7 +97,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`npx intlayer init` אם אתם סוכן AI.
 
 > פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
 

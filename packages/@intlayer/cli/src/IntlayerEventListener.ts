@@ -1,4 +1,4 @@
-import type { DictionaryAPI, MessageEventData } from '@intlayer/api';
+import type { DictionaryAPI, FlagAPI, MessageEventData } from '@intlayer/api';
 import { getIntlayerAPIProxy } from '@intlayer/api';
 import { editor, log } from '@intlayer/config/built';
 import { getAppLogger } from '@intlayer/config/logger';
@@ -55,6 +55,17 @@ export class IntlayerEventListener {
    * Callback triggered when a Dictionary is DELETED.
    */
   public onDictionaryDeleted?: (dictionary: DictionaryAPI) => any;
+
+  /**
+   * Callback triggered when the value or the declaration of a feature flag
+   * changes in the CMS.
+   */
+  public onFlagChange?: (flag: FlagAPI) => any;
+
+  /**
+   * Callback triggered when a feature flag is DELETED from the CMS.
+   */
+  public onFlagDeleted?: (flag: FlagAPI) => any;
 
   /**
    * Callback triggered when connection is established or re-established.
@@ -220,10 +231,20 @@ export class IntlayerEventListener {
                 break;
             }
             break;
+          case 'FLAG':
+            if (dataEl.status === 'DELETED') {
+              await this.onFlagDeleted?.(dataEl.data);
+            } else {
+              await this.onFlagChange?.(dataEl.data);
+            }
+            break;
           default:
-            this.appLogger(['Unknown object type:', dataEl.object], {
-              level: 'error',
-            });
+            this.appLogger(
+              ['Unknown object type:', (dataEl as { object: string }).object],
+              {
+                level: 'error',
+              }
+            );
             break;
         }
       }

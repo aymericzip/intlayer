@@ -86,11 +86,11 @@ export const getWebpackConfig = (
         // To find the loader module
         join(globalThis.__dirname, '..', 'node_modules'), // In the project node_modules
         join(process.cwd(), 'node_modules'), // In the project node_modules
-        join(process.cwd(), 'node_modules', 'intlayer-cli', 'node_modules'), // Or via another project by importing intlayer
+        join(process.cwd(), 'node_modules', '@intlayer/cli', 'node_modules'), // Or via another project by importing @intlayer/cli
         join(
           process.cwd(),
           'node_modules',
-          'intlayer-cli',
+          '@intlayer/cli',
           'node_modules',
           '@intlayer/webpack',
           'node_modules'
@@ -112,7 +112,7 @@ export const getWebpackConfig = (
         join(
           process.cwd(),
           'node_modules',
-          'intlayer-cli',
+          '@intlayer/cli',
           'node_modules',
           '@intlayer/webpack',
           'node_modules'

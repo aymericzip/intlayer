@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: أحصل على خطأ متعلق بالحزم الفرعية @intlayer/*
 description: "أصلح الأخطاء الناتجة عن اختلاف إصدارات الحزم الفرعية @intlayer/*: وحّد جميع حزم Intlayer على الإصدار نفسه وامسح ذاكرة التخزين المؤقت."
@@ -81,7 +81,7 @@ npm install
 
 3. تحقق من التثبيت العالمي
 
-نوصي بتثبيت `intlayer` أو `intlayer-cli` بشكل عالمي للوصول إلى أوامر CLI. إذا لم يكن الإصدار العالمي هو نفسه الإصدار المحلي، قد يعتبر مدير الحزم الإصدار خاطئًا.
+نوصي بتثبيت `intlayer` أو `@intlayer/cli` بشكل عالمي للوصول إلى أوامر CLI. إذا لم يكن الإصدار العالمي هو نفسه الإصدار المحلي، قد يعتبر مدير الحزم الإصدار خاطئًا.
 
 **تحقق مما إذا كانت الحزمة مثبتة عالميًا**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **إصلاح تعارضات التبعيات العالمية المحتملة**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. حاول تنظيف الكاش

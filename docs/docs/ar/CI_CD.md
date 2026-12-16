@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "تكامل Intlayer مع CI/CD للترجمات"
 description: تعلّم كيفية دمج Intlayer في خط أنابيب CI/CD الخاص بك لإدارة المحتوى والنشر بشكل آلي.
@@ -166,7 +166,7 @@ jobs:
 
       # الخطوة 4: تثبيت Intlayer CLI عالميًا لإدارة الترجمات
       - name: 📦 تثبيت Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # الخطوة 5: بناء مشروع Intlayer لإنشاء ملفات الترجمة
       - name: ⚙️ بناء مشروع Intlayer

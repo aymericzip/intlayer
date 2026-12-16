@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: 서브 패키지 @intlayer/* 관련 오류가 발생합니다
 description: "@intlayer/* 하위 패키지 버전 불일치로 인한 오류를 해결하세요: 모든 Intlayer 패키지를 같은 버전으로 맞추고 캐시를 지웁니다."
@@ -81,7 +81,7 @@ npm install
 
 3. 전역 설치 확인
 
-CLI 명령어에 접근하기 위해 `intlayer` 또는 `intlayer-cli`를 전역으로 설치하는 것을 권장합니다. 전역 버전이 로컬 버전과 다르면 패키지 매니저가 잘못된 버전을 인식할 수 있습니다.
+CLI 명령어에 접근하기 위해 `intlayer` 또는 `@intlayer/cli`를 전역으로 설치하는 것을 권장합니다. 전역 버전이 로컬 버전과 다르면 패키지 매니저가 잘못된 버전을 인식할 수 있습니다.
 
 **패키지가 전역에 설치되어 있는지 확인하기**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **잠재적인 전역 의존성 충돌 해결하기**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. 캐시 정리 시도하기

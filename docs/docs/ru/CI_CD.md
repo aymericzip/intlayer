@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Интеграция Intlayer с CI/CD для переводов"
 description: Узнайте, как интегрировать Intlayer в ваш CI/CD конвейер для автоматизированного управления контентом и развертывания.
@@ -166,7 +166,7 @@ jobs:
 
       # Шаг 4: Глобально установить Intlayer CLI для управления переводами
       - name: 📦 Установить Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Шаг 5: Собрать проект Intlayer для генерации файлов перевода
       - name: ⚙️ Собрать проект Intlayer

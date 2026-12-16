@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: "Автоматизация JSON-переводов react-intl с Intlayer"
 description: Автоматизируйте ваши JSON-переводы с помощью Intlayer и react-intl для улучшенной интернационализации в React-приложениях.
@@ -85,7 +85,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+> флаг `--interactive` не является обязательным. Используйте `npx intlayer init`, если вы являетесь ИИ-агентом.
 
 > Эта команда определит вашу среду и установит необходимые пакеты. Например:
 

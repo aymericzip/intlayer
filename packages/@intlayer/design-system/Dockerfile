@@ -26,7 +26,6 @@ COPY \
   --exclude=packages/eslint-plugin-intlayer \
   --exclude=packages/express-intlayer \
   --exclude=packages/hono-intlayer \
-  --exclude=packages/intlayer-cli \
   --exclude=packages/intlayer-editor \
   --exclude=packages/lit-intlayer \
   --exclude=packages/lynx-intlayer \
@@ -46,7 +45,7 @@ COPY \
 RUN bun install
 
 # CLI you rely on
-RUN bun add -g intlayer-cli@latest
+RUN bun add -g @intlayer/cli@latest
 
 # Build the filtered workspace (CI-safe)
 RUN bun x turbo run build:ci --filter=./packages/@intlayer/design-system

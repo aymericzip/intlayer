@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Отримую помилку, пов'язану з підпакетами `@intlayer/*`
 description: "Виправте помилки через різні версії підпакетів @intlayer/*: приведіть усі пакети Intlayer до однієї версії та очистьте кеш."
@@ -108,7 +108,7 @@ bun pm ls --depth=3 | grep intlayer
 
 4. Перевірте глобальну інсталяцію
 
-Ми рекомендуємо встановити `intlayer` або `intlayer-cli` глобально, щоб мати доступ до CLI-команд. Якщо глобальна версія відрізняється від локальної версії, пакетний менеджер може обрати невірну версію.
+Ми рекомендуємо встановити `intlayer` або `@intlayer/cli` глобально, щоб мати доступ до CLI-команд. Якщо глобальна версія відрізняється від локальної версії, пакетний менеджер може обрати невірну версію.
 
 **Перевірити, чи пакет встановлено глобально**
 
@@ -133,19 +133,19 @@ bun pm ls -g --depth=3 | grep intlayer
 **Виправте потенційні конфлікти глобальних залежностей**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer intlayer-cli
+bun pm rm -g intlayer @intlayer/cli
 ```
 
 5. Спробуйте очистити кеш

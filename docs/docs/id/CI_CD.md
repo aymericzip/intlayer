@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Integrasi CI/CD Intlayer untuk terjemahan"
 description: Pelajari cara mengintegrasikan Intlayer ke dalam pipeline CI/CD Anda untuk manajemen konten dan deployment otomatis.
@@ -164,7 +164,7 @@ jobs:
 
       # Langkah 4: Instal Intlayer CLI secara global untuk manajemen terjemahan
       - name: 📦 Instal Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Langkah 5: Bangun proyek Intlayer untuk menghasilkan file terjemahan
       - name: ⚙️ Bangun proyek Intlayer

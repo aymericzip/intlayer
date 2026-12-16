@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-16
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -164,7 +164,7 @@ jobs:
 
       # שלב 4: התקנת Intlayer CLI גלובלית לניהול תרגומים
       - name: 📦 Install Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # שלב 5: בניית פרויקט Intlayer להפקת קובצי תרגום
       - name: ⚙️ Build Intlayer project
