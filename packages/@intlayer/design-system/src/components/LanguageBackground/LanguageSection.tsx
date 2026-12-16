@@ -1,12 +1,7 @@
 'use client';
 
 import { cn } from '@utils/cn';
-import {
-  ALL_LOCALES,
-  getHTMLTextDir,
-  getLocaleName,
-  type Locale,
-} from 'intlayer';
+import { getHTMLTextDir, getLocaleName, type Locale } from 'intlayer';
 import {
   type FC,
   type HTMLAttributes,
@@ -14,7 +9,11 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Flag } from '../Flags';
+import { Flag } from '../Flags/Flag';
+import {
+  FLAG_GROUP_COUNT,
+  getFlagGroupLocales,
+} from '../Flags/getFlagGroupLocales';
 
 const shuffleArray = (array: string[], limit?: number) => {
   const shuffled = [...array];
@@ -76,10 +75,18 @@ export const LocalCardList: FC<{
 
 const NUM_OF_LOCALES = 15;
 
-const emptyArrayOfLocale: string[][] = new Array(4).fill(0).map(() => []);
-const arrayOfLocale: string[][] = new Array(4)
-  .fill(0)
-  .map(() => shuffleArray(Object.values(ALL_LOCALES), NUM_OF_LOCALES));
+/**
+ * Locales of one random flag group: every flag of the section then arrives
+ * with a single request.
+ */
+const randomFlagGroupLocales = getFlagGroupLocales(
+  Math.floor(Math.random() * FLAG_GROUP_COUNT)
+);
+
+const emptyArrayOfLocale: string[][] = Array.from({ length: 4 }, () => []);
+const arrayOfLocale: string[][] = Array.from({ length: 4 }, () =>
+  shuffleArray(randomFlagGroupLocales, NUM_OF_LOCALES)
+);
 
 export const LanguageSection: FC<HTMLAttributes<HTMLElement>> = ({
   className,
