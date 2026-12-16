@@ -52,7 +52,8 @@ export const ensureIntlayerBundle = async (
 };
 
 type ContentDeclarationPlugin = Plugin & {
-  declarationBuildPlugins?: ESBuildPlugin[];
+  /** esbuild plugins used when bundling content declaration files. */
+  esbuildPlugins?: ESBuildPlugin[];
 };
 
 type LoadContentDeclarationOptions = {
@@ -136,7 +137,7 @@ export const loadContentDeclaration = async (
         // Let esbuild resolve each imported helper with its own tsconfig.
         tsconfig: undefined,
         plugins: resolvedPlugins.flatMap(
-          (plugin) => plugin.declarationBuildPlugins ?? []
+          (plugin) => plugin.esbuildPlugins ?? []
         ),
         packages: undefined, // It fixes the import of ESM packages in the content declaration
         external: externalDeps,
