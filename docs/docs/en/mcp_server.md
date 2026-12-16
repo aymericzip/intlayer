@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-10
+updatedAt: 2026-12-16
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -346,8 +346,8 @@ Send the credentials as headers:
     "intlayer": {
       "url": "https://mcp.intlayer.org",
       "headers": {
-        "x-intlayer-client-id": "<your-client-id>",
-        "x-intlayer-client-secret": "<your-client-secret>"
+        "x-@intlayer/client-id": "<your-client-id>",
+        "x-@intlayer/client-secret": "<your-client-secret>"
       }
     }
   }

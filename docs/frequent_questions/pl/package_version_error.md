@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Otrzymuję błąd związany z sub-pakietami `@intlayer/*`
 description: "Napraw błędy wynikające z różnych wersji podpakietów @intlayer/*: ujednolicić wszystkie pakiety Intlayer do tej samej wersji i wyczyść cache."
@@ -81,7 +81,7 @@ npm install
 
 3. Sprawdź instalację globalną
 
-Zalecamy zainstalowanie `intlayer` lub `intlayer-cli` globalnie, aby mieć dostęp do poleceń CLI. Jeśli wersja globalna różni się od wersji lokalnej, menedżer pakietów może uznać niewłaściwą wersję.
+Zalecamy zainstalowanie `intlayer` lub `@intlayer/cli` globalnie, aby mieć dostęp do poleceń CLI. Jeśli wersja globalna różni się od wersji lokalnej, menedżer pakietów może uznać niewłaściwą wersję.
 
 **Sprawdź, czy pakiet jest zainstalowany globalnie**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Napraw potencjalne konflikty zależności globalnych**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Spróbuj wyczyścić pamięć podręczną

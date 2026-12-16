@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -363,11 +363,6 @@ const MyComponent = () => {
 حزمة `@intlayer/core` هي الحزمة الرئيسية لـ Intlayer. تحتوي على وظائف إدارة الترجمة والقواميس. `@intlayer/core` متعددة المنصات وتُستخدم من قبل حزم أخرى لتنفيذ تفسير القواميس.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-حزمة `@intlayer/cli` هي حزمة NPM تُستخدم لإعلان السكربتات المتعلقة بواجهات سطر الأوامر الخاصة بـ Intlayer. تضمن توحيد جميع أوامر CLI الخاصة بـ Intlayer. يتم استهلاك هذه الحزمة بشكل خاص من قبل حزم [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer-cli/exports.md)، و[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 تُستخدم حزمة `@intlayer/engine` لمراقبة ملفات المحتوى وإعادة توليد القاموس المعدل عند كل تعديل.
@@ -415,9 +410,9 @@ const MyComponent = () => {
 أدوات للطرفية ومحرر الأكواد والـ linter ووكلاء الذكاء الاصطناعي.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-يمكن استخدام حزمة `intlayer-cli` لإنشاء القواميس باستخدام الأمر `npx intlayer dictionaries build`. إذا تم تثبيت `intlayer` بالفعل، يتم تثبيت CLI تلقائيًا وهذه الحزمة ليست ضرورية.
+يمكن استخدام حزمة `@intlayer/cli` لإنشاء القواميس باستخدام الأمر `npx intlayer dictionaries build`. إذا تم تثبيت `intlayer` بالفعل، يتم تثبيت CLI تلقائيًا وهذه الحزمة ليست ضرورية.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "Çeviriler için Intlayer CI/CD entegrasyonu"
 description: Otomatik içerik yönetimi ve dağıtım için Intlayer'ı CI/CD hattınıza nasıl entegre edeceğinizi öğrenin.
@@ -166,7 +166,7 @@ jobs:
 
       # Adım 4: Çeviri yönetimi için Intlayer CLI'yi global olarak yükleyin
       - name: 📦 Intlayer'ı yükle
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Adım 5: Çeviri dosyalarını oluşturmak için Intlayer projesini oluşturun
       - name: ⚙️ Intlayer projesini oluştur

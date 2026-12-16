@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 8
 title: "अनुवाद के लिए Intlayer CI/CD इंटीग्रेशन"
 description: स्वचालित सामग्री प्रबंधन और परिनियोजन के लिए Intlayer को अपने CI/CD पाइपलाइन में एकीकृत करना सीखें।
@@ -166,7 +166,7 @@ jobs:
 
       # चरण 4: अनुवाद प्रबंधन के लिए Intlayer CLI को ग्लोबली इंस्टॉल करें
       - name: 📦 Intlayer इंस्टॉल करें
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # चरण 5: अनुवाद फ़ाइलें उत्पन्न करने के लिए Intlayer प्रोजेक्ट बनाएं
       - name: ⚙️ Intlayer प्रोजेक्ट बनाएं

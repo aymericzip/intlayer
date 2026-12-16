@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -359,11 +359,6 @@ Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları ken
 `@intlayer/core` paketi, ana Intlayer paketidir. Çeviri ve sözlük yönetimi fonksiyonlarını içerir. `@intlayer/core` çok platformludur ve diğer paketler tarafından sözlüklerin yorumlanmasını gerçekleştirmek için kullanılır.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli` paketi, Intlayer komut satırı arayüzleriyle ilgili komut dosyalarını bildirmek için kullanılan bir NPM paketidir. Tüm Intlayer CLI komutlarının tekdüzeliğini sağlar. Bu paket özellikle [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer-cli/exports.md) ve [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/exports.md) paketleri tarafından tüketilir.
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine` paketi, içerik dosyalarını izlemek ve her değişiklikte değiştirilen sözlüğü yeniden oluşturmak için kullanılır.
@@ -411,9 +406,9 @@ Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları ken
 Terminaliniz, kod düzenleyiciniz, linter'ınız ve yapay zekâ ajanlarınız için araçlar.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
+`@intlayer/cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

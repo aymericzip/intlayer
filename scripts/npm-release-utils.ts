@@ -40,7 +40,7 @@ export const getRegistryUrl = () =>
   ).replace(/\/$/, '');
 
 /**
- * Keeps scoped names distinct: @intlayer/cli must not overwrite intlayer-cli.
+ * Keeps scoped names distinct: @intlayer/editor must not overwrite intlayer-editor.
  * @param {PackageVersion} packageVersion
  */
 export const getReleaseTarballName = ({ name, version }: PackageVersion) =>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-16
 priority: 8
 title: "How Intlayer Works: Architecture Overview"
 description: Learn how Intlayer operates internally. Understand the architecture and components that make Intlayer powerful.
@@ -359,11 +359,6 @@ These packages power the other Intlayer packages. You usually do not install the
 The `@intlayer/core` package is the master Intlayer package. It contains translation and dictionary management functions. `@intlayer/core` is multiplatform and is used by other packages to perform interpretation of dictionaries.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-The `@intlayer/cli` package is an NPM package that is used to declare the scripts related to the Intlayer command line interfaces. It ensures the uniformity of all Intlayer CLI commands. This package is notably consumed by the [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer-cli/exports.md), and the [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/exports.md) packages.
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 The `@intlayer/engine` package is used to monitor content files and regenerate the modified dictionary at each modification.
@@ -411,9 +406,9 @@ The `@intlayer/design-system` package shares the UI components between the CMS a
 Tools for your terminal, code editor, linter and AI agents.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-The `intlayer-cli` package can be used to generate dictionaries using the `npx intlayer dictionaries build` command. If `intlayer` is already installed, the CLI is automatically installed and this package is not necessary.
+The `@intlayer/cli` package can be used to generate dictionaries using the `npx intlayer dictionaries build` command. If `intlayer` is already installed, the CLI is automatically installed and this package is not necessary.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">

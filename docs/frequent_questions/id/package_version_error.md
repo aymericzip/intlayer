@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Saya mendapatkan error terkait sub-paket @intlayer/*
 description: "Perbaiki error akibat versi sub-paket @intlayer/* yang berbeda: samakan semua paket Intlayer ke versi yang sama dan bersihkan cache."
@@ -81,7 +81,7 @@ npm install
 
 3. Periksa instalasi global
 
-Kami menyarankan untuk menginstal `intlayer` atau `intlayer-cli` secara global untuk mengakses perintah CLI. Jika versi global tidak sama dengan versi lokal, package manager mungkin menganggap versi yang salah.
+Kami menyarankan untuk menginstal `intlayer` atau `@intlayer/cli` secara global untuk mengakses perintah CLI. Jika versi global tidak sama dengan versi lokal, package manager mungkin menganggap versi yang salah.
 
 **Periksa apakah sebuah paket terinstal secara global**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Perbaiki potensi konflik dependensi global**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Coba bersihkan cache

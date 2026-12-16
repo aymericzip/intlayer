@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-16
 priority: 8
 title: "Automatiza las traducciones JSON de react-i18next con Intlayer"
 description: Automatiza tus traducciones JSON con Intlayer y react-i18next para una internacionalización mejorada en aplicaciones React.
@@ -87,7 +87,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+> la bandera `--interactive` es opcional. Usa `npx intlayer init` si eres un agente de IA.
 
 > Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
 

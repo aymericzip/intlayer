@@ -14,12 +14,12 @@ metadata:
 
 # Intlayer CLI
 
-The `intlayer-cli` package provides a set of commands to manage Intlayer dictionaries and configuration.
+The `@intlayer/cli` package provides the `intlayer` command to manage Intlayer dictionaries and configuration. It is already installed with the `intlayer` package.
 
 ## Installation
 
 ```bash
-npm install intlayer-cli
+npm install @intlayer/cli
 ```
 
 ## Set Up Intlayer
@@ -97,4 +97,4 @@ npm install intlayer-cli
 
 ### Packages
 
-- [intlayer-cli Exports](https://intlayer.org/doc/packages/intlayer-cli/exports.md)
+- [@intlayer/cli Exports](https://intlayer.org/doc/packages/@intlayer/cli/exports.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Alt paketlerle ilgili @intlayer/* hatası alıyorum
 description: "@intlayer/* alt paketlerinin farklı sürümlerinden kaynaklanan hataları düzeltin: tüm Intlayer paketlerini aynı sürüme getirin ve önbelleği temizleyin."
@@ -81,7 +81,7 @@ npm install
 
 3. Global kurulumu kontrol edin
 
-CLI komutlarına erişmek için `intlayer` veya `intlayer-cli` paketlerini global olarak kurmanızı öneririz. Eğer global sürüm yerel sürümle aynı değilse, paket yöneticisi yanlış sürümü kullanabilir.
+CLI komutlarına erişmek için `intlayer` veya `@intlayer/cli` paketlerini global olarak kurmanızı öneririz. Eğer global sürüm yerel sürümle aynı değilse, paket yöneticisi yanlış sürümü kullanabilir.
 
 **Bir paketin global olarak kurulu olup olmadığını kontrol edin**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Olası global bağımlılık çatışmalarını düzeltin**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Önbelleği temizlemeyi deneyin

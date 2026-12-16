@@ -7,7 +7,7 @@ const heroSectionContent = {
       code: t({
         en: [
           '# Install CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Translate JSON / JS / TS',
           'npx intlayer fill',
@@ -17,7 +17,7 @@ const heroSectionContent = {
         ].join('\n'),
         ar: [
           '# تثبيت CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# ترجمة JSON / JS / TS',
           'npx intlayer fill',
@@ -27,7 +27,7 @@ const heroSectionContent = {
         ].join('\n'),
         de: [
           '# CLI installieren',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# JSON / JS / TS übersetzen',
           'npx intlayer fill',
@@ -37,7 +37,7 @@ const heroSectionContent = {
         ].join('\n'),
         'en-GB': [
           '# Install CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Translate JSON / JS / TS',
           'npx intlayer fill',
@@ -47,7 +47,7 @@ const heroSectionContent = {
         ].join('\n'),
         es: [
           '# Instalar CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Traducir JSON / JS / TS',
           'npx intlayer fill',
@@ -57,7 +57,7 @@ const heroSectionContent = {
         ].join('\n'),
         fr: [
           '# Installer CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Traduire JSON / JS / TS',
           'npx intlayer fill',
@@ -67,7 +67,7 @@ const heroSectionContent = {
         ].join('\n'),
         'he-IL': [
           '# התקנת ה-CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# תרגום JSON / JS / TS',
           'npx intlayer fill',
@@ -77,7 +77,7 @@ const heroSectionContent = {
         ].join('\n'),
         hi: [
           '# CLI इंस्टॉल करें',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# JSON / JS / TS अनुवाद करें',
           'npx intlayer fill',
@@ -87,7 +87,7 @@ const heroSectionContent = {
         ].join('\n'),
         id: [
           '# Instal CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Terjemahkan JSON / JS / TS',
           'npx intlayer fill',
@@ -97,7 +97,7 @@ const heroSectionContent = {
         ].join('\n'),
         it: [
           '# Installa CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Traduci JSON / JS / TS',
           'npx intlayer fill',
@@ -107,7 +107,7 @@ const heroSectionContent = {
         ].join('\n'),
         ja: [
           '# CLIをインストール',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# JSON / JS / TSを翻訳',
           'npx intlayer fill',
@@ -117,7 +117,7 @@ const heroSectionContent = {
         ].join('\n'),
         ko: [
           '# CLI 설치',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# JSON / JS / TS 번역',
           'npx intlayer fill',
@@ -127,7 +127,7 @@ const heroSectionContent = {
         ].join('\n'),
         pl: [
           '# Zainstaluj CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Przetłumacz JSON / JS / TS',
           'npx intlayer fill',
@@ -137,7 +137,7 @@ const heroSectionContent = {
         ].join('\n'),
         pt: [
           '# Instalar CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Traduzir JSON / JS / TS',
           'npx intlayer fill',
@@ -147,7 +147,7 @@ const heroSectionContent = {
         ].join('\n'),
         ru: [
           '# Установить CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Перевести JSON / JS / TS',
           'npx intlayer fill',
@@ -157,7 +157,7 @@ const heroSectionContent = {
         ].join('\n'),
         tr: [
           '# CLI yükle',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# JSON / JS / TS çevir',
           'npx intlayer fill',
@@ -167,7 +167,7 @@ const heroSectionContent = {
         ].join('\n'),
         uk: [
           '# Встановити CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Перекласти JSON / JS / TS',
           'npx intlayer fill',
@@ -177,7 +177,7 @@ const heroSectionContent = {
         ].join('\n'),
         vi: [
           '# Cài đặt CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# Dịch JSON / JS / TS',
           'npx intlayer fill',
@@ -187,7 +187,7 @@ const heroSectionContent = {
         ].join('\n'),
         zh: [
           '# 安装CLI',
-          'npm install -g intlayer-cli',
+          'npm install -g @intlayer/cli',
           '',
           '# 翻译JSON / JS / TS',
           'npx intlayer fill',

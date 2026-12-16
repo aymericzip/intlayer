@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-16
 title: पैकेज दस्तावेज़ | intlayer
 description: intlayer पैकेज का उपयोग कैसे करें देखें
 keywords:
@@ -54,7 +54,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `npx intlayer init` का उपयोग करें।
 
 > यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
 
@@ -170,7 +170,7 @@ export default clientComponentContent;
 
 ### अपनी शब्दकोश बनाएं
 
-आप [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/packages/intlayer-cli/readme.md) का उपयोग करके अपने शब्दकोश बना सकते हैं।
+आप [@intlayer/cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/@intlayer_cli/exports.md) का उपयोग करके अपने शब्दकोश बना सकते हैं।
 
 ```bash packageManager="npm"
 npx intlayer dictionaries build
@@ -311,7 +311,7 @@ Intlayer एक CLI उपकरण प्रदान करता है ज�
 - आपकी सामग्री घोषणाओं से शब्दकोश बनाता है
 - आपके CMS से दूरस्थ शब्दकोशों को आपके स्थानीय प्रोजेक्ट में पुश और पुल करता है
 
-अधिक जानकारी के लिए [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
+अधिक जानकारी के लिए [@intlayer/cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
 
 ## अपने एप्लिकेशन में Intlayer का उपयोग करें
 

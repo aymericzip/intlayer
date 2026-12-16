@@ -14,6 +14,7 @@ import { buildDictionary } from '@intlayer/engine/build';
 import { type ParallelHandle, runParallel } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { IntlayerEventListener } from './IntlayerEventListener';
+import { createLiveFlagSync } from './liveFlags';
 
 type LiveSyncOptions = {
   with?: string | string[];
@@ -36,6 +37,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   const { liveSyncPort, liveSyncURL } = configuration.editor;
 
   let parallelProcess: ParallelHandle | null = null;
+  const liveFlagSync = createLiveFlagSync(configuration);
   let eventListener: IntlayerEventListener | null = null;
   let _isHotReloadConnected = false;
   let _connectionStatus = 'disconnected'; // 'connected', 'connecting', 'reconnecting', 'disconnected', 'error'
@@ -49,13 +51,18 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     });
   }
 
-  // Initialize the event listener for hot reload if configured
-  if (
+  const canReachCMS = Boolean(
     configuration.editor.liveSync &&
     configuration.editor.backendURL &&
     configuration.editor.clientId &&
     configuration.editor.clientSecret
-  ) {
+  );
+
+  // Feature flags: CMS values first, then `.intlayer/flag/flags.json`
+  await liveFlagSync.start({ pullFromBackend: canReachCMS });
+
+  // Initialize the event listener for hot reload if configured
+  if (canReachCMS) {
     eventListener = new IntlayerEventListener(configuration);
     _connectionStatus = 'connecting';
 
@@ -99,6 +106,11 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       writeDictionary(dictionary, configuration);
     eventListener.onDictionaryDeleted = (dictionary) =>
       writeDictionary(dictionary, configuration);
+    eventListener.onFlagChange = (flag) => liveFlagSync.applyFlagChange(flag);
+    eventListener.onFlagDeleted = (flag) =>
+      appLogger(
+        `Feature flag "${flag.key}" deleted from the CMS: its current value stays`
+      );
 
     try {
       await eventListener.initialize();
@@ -140,6 +152,9 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       res.end();
       return;
     }
+
+    // `/flags` and `/flags/events`
+    if (liveFlagSync.handleRequest(req, res)) return;
 
     if (req.url?.startsWith('/dictionaries')) {
       res.writeHead(200, {
@@ -253,6 +268,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       Live server running at:          \x1b[90m${liveSyncURL}\x1b[0m
       - Backend URL:                   \x1b[90m${configuration.editor.backendURL ?? '-'}\x1b[0m
       - Live sync:                     ${getLiveSyncParam()}
+      - Feature flags:                 ${Object.keys(liveFlagSync.getValues()).length || '-'}
       - Parallel process:              ${options?.with ? `\x1b[90m${Array.isArray(options.with) ? options.with.join(' ') : options.with}\x1b[0m` : '-'}
       - Access key:                    ${configuration.editor.clientId ?? '-'}
       `);
@@ -265,6 +281,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       appLogger('Closing SSE connection...');
       eventListener.cleanup();
     }
+
+    liveFlagSync.stop();
 
     if (parallelProcess) {
       parallelProcess.kill();
