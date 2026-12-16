@@ -1,2 +1,3 @@
 - For engine, CLI packages, vscode extension, vite-plugin or any system that run in local, ensure path are compatible with Windows
 - Intlayer has published packages, like intlayer, react-intlayer etc. Users use it. As a result, you can't change the external function API of exported function without validation
+- The API for each framework (react-intlayer, vue-intlayer, svelte-intlayer, angular-intlayer, vanilla-intlayer, solid-intlayer, preact-intlayer, astro-intlayer, next-intlayer, remix-intlayer, lit-intlayer) should as much as possible have similar API, function signature
