@@ -74,7 +74,7 @@ bun run typecheck    # bun check -p tsconfig.types.json
 
 - **Roles**: `user`, `admin`, `org_admin`, `org_user`, `project_admin`, `project_user`, `project_reviewer`
 - **Permissions**: `resource:action` — e.g., `project:write`, `dictionary:read`
-- **Resources**: `organization`, `project`, `dictionary`, `tag`, `user`, `analytics` (read only), `databaseSchema`, `databaseRecord` (Intlayer Database: matrix in `packages/@intlayer/db/___SPEC/___SPEC.md` §10.2.3; legacy access keys never get them)
+- **Resources**: `organization`, `project`, `dictionary`, `tag`, `flag` (feature flags), `user`, `analytics` (read only), `databaseSchema`, `databaseRecord` (Intlayer Database: matrix in `packages/@intlayer/db/___SPEC/___SPEC.md` §10.2.3; legacy access keys never get them)
 - `hasPermission` also denies anything outside `session.permissions`: OAuth2 sessions get the role permissions narrowed to the access key `grants` (keys with `grantsEnforced`; legacy keys need `scripts/backfill-access-key-grants.ts`)
 - **Actions**: `read`, `write`, `admin`
 - Call `hasPermission(session, 'resource:action')` in controllers only, never services.

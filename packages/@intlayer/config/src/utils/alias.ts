@@ -10,39 +10,50 @@ export type GetAliasOptions = {
 };
 
 /**
- * Generated entry files of `.intlayer/main`, keyed by the
- * `@intlayer/dictionaries-entry` subpath that resolves to them.
+ * Generated entry of `.intlayer/main` that re-exports the module of
+ * `database.functions`, resolved through `@intlayer/entry/db-functions`.
  */
-const DICTIONARIES_ENTRY_SUBPATH_FILES = {
+export const DATABASE_FUNCTIONS_ENTRY_FILE_NAME = 'database_functions';
+
+/**
+ * Generated entry of `.intlayer/main` that exports the current feature flag
+ * values, resolved through `@intlayer/entry/flags`.
+ */
+export const FLAGS_ENTRY_FILE_NAME = 'flags';
+
+/** File of `system.flagsDir` holding the feature flag values set by hand or by the CMS. */
+export const FLAGS_VALUES_FILE_NAME = 'flags.json';
+
+/**
+ * Generated entry files of `.intlayer/main`, keyed by the `@intlayer/entry`
+ * subpath that resolves to them. Every one is always written, even empty, so
+ * that its alias always exists (see `getAlias`).
+ */
+const ENTRY_SUBPATH_FILES = {
   unmerged: 'unmerged_dictionaries',
   remote: 'remote_dictionaries',
   dynamic: 'dynamic_dictionaries',
   fetch: 'fetch_dictionaries',
+  'db-functions': DATABASE_FUNCTIONS_ENTRY_FILE_NAME,
+  flags: FLAGS_ENTRY_FILE_NAME,
 } as const;
 
-/**
- * Generated entry of `.intlayer/main` that re-exports the module of
- * `database.functions`, resolved through `@intlayer/db-functions-entry`.
- */
-export const DATABASE_FUNCTIONS_ENTRY_FILE_NAME = 'database_functions';
+type EntrySubpath = keyof typeof ENTRY_SUBPATH_FILES;
 
-type DictionariesEntrySubpath = keyof typeof DICTIONARIES_ENTRY_SUBPATH_FILES;
-
-type DictionariesEntrySubpathAlias = {
-  [
-    Subpath in DictionariesEntrySubpath as `@intlayer/dictionaries-entry/${Subpath}`
-  ]: string;
+type EntrySubpathAlias = {
+  [Subpath in EntrySubpath as `@intlayer/entry/${Subpath}`]: string;
 };
 
 /**
  * Maps the aliasable Intlayer packages to the generated `.intlayer` files so
  * bundlers (webpack, Vite, Turbopack, esbuild, Metro, …) resolve them to the
- * app's own dictionaries and hot reload on any content change.
+ * app's own dictionaries, database functions and flags, and hot reload on any
+ * change.
  *
  * Key order matters: webpack (enhanced-resolve) and Vite match string aliases
- * by prefix and stop at the first hit, so the bare `@intlayer/dictionaries-entry`
- * key MUST come after its subpaths, otherwise `@intlayer/dictionaries-entry/remote`
- * would be rewritten to `<dictionaries entry>/remote`.
+ * by prefix and stop at the first hit, so the bare `@intlayer/entry` key MUST
+ * come after its subpaths, and every subpath MUST be aliased. Otherwise
+ * `@intlayer/entry/flags` would be rewritten to `<dictionaries entry>/flags`.
  */
 export const getAlias = ({
   configuration,
@@ -60,30 +71,17 @@ export const getAlias = ({
     formatter(normalizePath(relative(baseDir, absolutePath)));
 
   const subpathAlias = Object.fromEntries(
-    Object.entries(DICTIONARIES_ENTRY_SUBPATH_FILES).map(
-      ([subpath, fileName]) => [
-        `@intlayer/dictionaries-entry/${subpath}`,
-        toAliasPath(join(mainDir, `${fileName}.${extension}`)),
-      ]
-    )
-  ) as DictionariesEntrySubpathAlias;
+    Object.entries(ENTRY_SUBPATH_FILES).map(([subpath, fileName]) => [
+      `@intlayer/entry/${subpath}`,
+      toAliasPath(join(mainDir, `${fileName}.${extension}`)),
+    ])
+  ) as EntrySubpathAlias;
 
   return {
     ...subpathAlias,
-    '@intlayer/dictionaries-entry': toAliasPath(
-      join(mainDir, `dictionaries.${extension}`)
-    ),
+    '@intlayer/entry': toAliasPath(join(mainDir, `dictionaries.${extension}`)),
     '@intlayer/config/built': toAliasPath(
       join(configDir, `configuration.${extension}`)
     ),
-    // Only the server entry of `@intlayer/db` imports it: the functions never
-    // enter a client bundle
-    ...(configuration.database?.functions
-      ? {
-          '@intlayer/db-functions-entry': toAliasPath(
-            join(mainDir, `${DATABASE_FUNCTIONS_ENTRY_FILE_NAME}.${extension}`)
-          ),
-        }
-      : {}),
   };
 };

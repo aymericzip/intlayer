@@ -368,9 +368,9 @@ const MyComponent = () => {
 تُستخدم حزمة `@intlayer/engine` لمراقبة ملفات المحتوى وإعادة توليد القاموس المعدل عند كل تعديل.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-تُعيد حزمة `@intlayer/dictionaries-entry` مسار الدخول لقواميس Intlayer: القواميس المدمجة من جذرها، والقواميس غير المدمجة والبعيدة والديناميكية وfetch من مساراتها الفرعية `/unmerged` و`/remote` و`/dynamic` و`/fetch`. نظرًا لأن البحث في نظام الملفات من المتصفح مستحيل، فإن استخدام أدوات التجميع مثل Webpack أو Rollup لاسترجاع مسار الدخول للقواميس غير ممكن. تم تصميم الحزمة ومساراتها الفرعية لتكون قابلة للاختصار (aliased)، مما يسمح بتحسين التجميع عبر أدوات تجميع مختلفة مثل Vite وWebpack وTurbopack.
+تُعيد حزمة `@intlayer/entry` مسار الدخول لقواميس Intlayer: القواميس المدمجة من جذرها، والقواميس غير المدمجة والبعيدة والديناميكية وfetch من مساراتها الفرعية `/unmerged` و`/remote` و`/dynamic` و`/fetch`. نظرًا لأن البحث في نظام الملفات من المتصفح مستحيل، فإن استخدام أدوات التجميع مثل Webpack أو Rollup لاسترجاع مسار الدخول للقواميس غير ممكن. تم تصميم الحزمة ومساراتها الفرعية لتكون قابلة للاختصار (aliased)، مما يسمح بتحسين التجميع عبر أدوات تجميع مختلفة مثل Vite وWebpack وTurbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">

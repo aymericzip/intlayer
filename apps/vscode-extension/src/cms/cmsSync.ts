@@ -14,7 +14,7 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { extractErrorMessage } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { type ExtensionContext, window } from 'vscode';

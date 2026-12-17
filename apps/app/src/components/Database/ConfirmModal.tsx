@@ -84,6 +84,8 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
       onClose={close}
       title={title}
       size="md"
+      border
+      borderColor="neutral"
       hasCloseButton
     >
       <div className="flex flex-col gap-4 p-4">

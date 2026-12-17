@@ -13,6 +13,7 @@ import { getDatabaseAPI } from './database';
 import { getDictionaryAPI } from './dictionary';
 import { getEditorAPI } from './editor';
 import { getEnvironmentAPI } from './environment';
+import { getFlagAPI } from './flag';
 import { getGiteeAPI } from './gitee';
 import { getGithubAPI } from './github';
 import { getGitlabAPI } from './gitlab';
@@ -43,6 +44,7 @@ interface IntlayerAPIReturn {
   audit: ReturnType<typeof getAuditAPI>;
   blogComment: ReturnType<typeof getBlogCommentAPI>;
   tag: ReturnType<typeof getTagAPI>;
+  flag: ReturnType<typeof getFlagAPI>;
   database: ReturnType<typeof getDatabaseAPI>;
   search: ReturnType<typeof getSearchAPI>;
   editor: ReturnType<typeof getEditorAPI>;
@@ -80,6 +82,7 @@ export const getIntlayerAPI = (
     audit: getAuditAPI(authAPIOptions, resolvedConfig),
     blogComment: getBlogCommentAPI(authAPIOptions, resolvedConfig),
     tag: getTagAPI(authAPIOptions, resolvedConfig),
+    flag: getFlagAPI(authAPIOptions, resolvedConfig),
     database: getDatabaseAPI(authAPIOptions, resolvedConfig),
     search: getSearchAPI(authAPIOptions, resolvedConfig),
     editor: getEditorAPI(authAPIOptions, resolvedConfig),

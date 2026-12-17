@@ -48,6 +48,7 @@ import {
   DICTIONARIES_DIR,
   DYNAMIC_DICTIONARIES_DIR,
   FETCH_DICTIONARIES_DIR,
+  FLAGS_DIR,
   MAIN_DIR,
   MODULE_AUGMENTATION_DIR,
   REMOTE_DICTIONARIES_DIR,
@@ -173,6 +174,7 @@ const buildSystemFields = (
     ),
     cacheDir: optionalJoinBaseDir(customConfiguration?.cacheDir ?? CACHE_DIR),
     tempDir: optionalJoinBaseDir(customConfiguration?.tempDir ?? TEMP_DIR),
+    flagsDir: optionalJoinBaseDir(customConfiguration?.flagsDir ?? FLAGS_DIR),
   };
 };
 
@@ -863,6 +865,7 @@ export const buildConfigurationFields = (
     plugins: customConfiguration?.plugins,
     schemas: customConfiguration?.schemas,
     database: customConfiguration?.database,
+    flags: customConfiguration?.flags,
   } as IntlayerConfig;
 
   return storedConfiguration;

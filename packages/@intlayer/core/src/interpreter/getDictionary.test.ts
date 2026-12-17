@@ -18,7 +18,7 @@ vi.mock('@intlayer/config/built', () => {
 /** Registry `nest()` resolves from in unoptimized builds. */
 const dictionaryRegistry = vi.hoisted(() => ({}) as Record<string, Dictionary>);
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => dictionaryRegistry,
 }));
 

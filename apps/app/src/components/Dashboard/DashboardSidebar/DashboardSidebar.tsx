@@ -16,6 +16,7 @@ import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
+  App_Dashboard_Flags_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Projects_Path,
   App_Dashboard_Scanner_Path,
@@ -43,6 +44,7 @@ import {
   Database,
   Table2,
   FileText,
+  Flag,
   FolderKanban,
   Globe,
   HandCoins,
@@ -84,6 +86,7 @@ import {
 } from '#utils/sidebarLayout';
 import { DashboardSidebarProfile } from './DashboardSidebarProfile';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
+import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
 export const iconMap: Record<string, LucideIcon> = {
@@ -106,6 +109,7 @@ export const iconMap: Record<string, LucideIcon> = {
   MessageSquare,
   BarChart3,
   Database,
+  Flag,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -126,6 +130,7 @@ export const shouldHaveProjectRoutes = [
   App_Dashboard_Assets_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Database_Path,
+  App_Dashboard_Flags_Path,
 ] as string[];
 
 export const shouldHaveAdminRoutes = [
@@ -901,10 +906,18 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
         roundedSize="none"
         transparency="none"
       >
+        <div
+          className={cn(
+            'flex h-20 shrink-0 items-start',
+            isCollapsed ? 'justify-center' : 'justify-end'
+          )}
+        >
+          {project && <SidebarSettings />}
+        </div>
         <nav
           id="dashboard-sidebar-nav"
           aria-label={sidebarNavigation.value}
-          className="mt-20 flex-1 overflow-y-auto"
+          className="flex-1 overflow-y-auto"
         >
           <LazyMotion features={domMax}>
             <TabSelector

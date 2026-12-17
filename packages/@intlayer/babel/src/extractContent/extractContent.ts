@@ -14,8 +14,8 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { getProjectRequire } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { runFormatCommand } from '@intlayer/engine/cli';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SourceMap } from 'magic-string';
 import { extractTsContent, type SourceSelection } from './babelProcessor';

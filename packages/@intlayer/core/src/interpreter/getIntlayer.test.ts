@@ -14,7 +14,7 @@ vi.mock('@intlayer/config/built', () => {
 });
 
 /** No dictionary is registered, so every key resolves to the safe fallback. */
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({}),
 }));
 

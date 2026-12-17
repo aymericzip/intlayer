@@ -1,4 +1,5 @@
 import { AiProviders } from '@intlayer/types/config';
+import { FLAG_KEY_MAX_LENGTH, FLAG_KEY_PATTERN } from '@intlayer/types/flag';
 import { z } from 'zod/mini';
 import englishLocale from 'zod/v4/locales/en.js';
 
@@ -110,6 +111,7 @@ export const systemSchema = z.object({
   configDir: z.optional(z.string()),
   cacheDir: z.optional(z.string()),
   tempDir: z.optional(z.string()),
+  flagsDir: z.optional(z.string()),
 });
 
 export const contentSchema = z.object({
@@ -203,6 +205,51 @@ export const dictionarySchema = z.object({
   locale: z.optional(z.string()),
   title: z.optional(z.string()),
 });
+
+/** Key of a feature flag (`flags.<key>`). */
+const flagKeySchema = z.string().check(
+  z.maxLength(FLAG_KEY_MAX_LENGTH),
+  z.regex(FLAG_KEY_PATTERN, {
+    message:
+      'A flag key starts with a letter or a digit, followed by letters, digits, ".", "_" or "-"',
+  })
+);
+
+const booleanFlagSchema = z.object({
+  type: z.literal('boolean'),
+  default: z.optional(z.boolean()),
+  description: z.optional(z.string()),
+});
+
+const stringFlagSchema = z
+  .object({
+    type: z.literal('string'),
+    values: z.array(z.string()).check(
+      z.minLength(1),
+      z.refine((values) => new Set(values).size === values.length, {
+        message: 'The values of a flag must be unique',
+      })
+    ),
+    default: z.optional(z.string()),
+    description: z.optional(z.string()),
+  })
+  .check(
+    z.refine(
+      (declaration) =>
+        declaration.default === undefined ||
+        declaration.values.includes(declaration.default),
+      {
+        message: 'The default value must be one of `values`',
+        path: ['default'],
+      }
+    )
+  );
+
+/** Feature flag declarations (`flags`). */
+export const flagsSchema = z.record(
+  flagKeySchema,
+  z.discriminatedUnion('type', [booleanFlagSchema, stringFlagSchema])
+);
 
 const databaseTableIndexSchema = z.union([
   z.array(z.string()),
@@ -300,6 +347,7 @@ export const intlayerConfigSchema = z.object({
   plugins: z.optional(z.array(z.unknown())),
   schemas: z.optional(z.record(z.string(), z.unknown())),
   database: z.optional(databaseSchema),
+  flags: z.optional(flagsSchema),
   metadata: z.optional(
     z.object({
       name: z.optional(z.string()),

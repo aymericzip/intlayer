@@ -18,7 +18,7 @@ const dictionaries = vi.hoisted(() => ({
   current: {} as Record<string, { key: string; importMode?: string }>,
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => dictionaries.current,
 }));
 

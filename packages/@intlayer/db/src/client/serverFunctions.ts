@@ -8,14 +8,14 @@ import {
 
 /**
  * Exports of the `database.functions` module, through
- * `@intlayer/db-functions-entry` (aliased by the bundler to the generated
+ * `@intlayer/entry/db-functions` (aliased by the bundler to the generated
  * entry). Imported on first call: the module imports `@intlayer/db` itself,
  * so a static import would form a cycle.
  */
 export const loadFunctionsModule = async (): Promise<
   Record<string, unknown>
 > => {
-  const { getDatabaseFunctions } = await import('@intlayer/db-functions-entry');
+  const { getDatabaseFunctions } = await import('@intlayer/entry/db-functions');
 
   return getDatabaseFunctions();
 };

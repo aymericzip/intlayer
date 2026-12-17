@@ -13,6 +13,7 @@ import { getDatabaseAPI } from './getIntlayerAPI/database';
 import { getDictionaryAPI } from './getIntlayerAPI/dictionary';
 import { getEditorAPI } from './getIntlayerAPI/editor';
 import { getEnvironmentAPI } from './getIntlayerAPI/environment';
+import { getFlagAPI } from './getIntlayerAPI/flag';
 import { getGiteeAPI } from './getIntlayerAPI/gitee';
 import { getGithubAPI } from './getIntlayerAPI/github';
 import { getGitlabAPI } from './getIntlayerAPI/gitlab';
@@ -59,6 +60,7 @@ const sectionFactories: SectionFactories = {
   audit: getAuditAPI,
   blogComment: getBlogCommentAPI,
   tag: getTagAPI,
+  flag: getFlagAPI,
   database: getDatabaseAPI,
   search: getSearchAPI,
   editor: getEditorAPI,

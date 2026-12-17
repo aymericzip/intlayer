@@ -48,7 +48,7 @@ const registry = vi.hoisted(
 
 // Plain functions, not `vi.fn`: this package's test config resets mocks
 // before each test.
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => registry,
 }));
 

@@ -16,6 +16,7 @@ import {
   normalizePath,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import { handleAdditionalContentDeclarationFile } from './handleAdditionalContentDeclarationFile';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
 import { handleContentDeclarationFileMoved } from './handleContentDeclarationFileMoved';
@@ -28,6 +29,8 @@ import {
   parseContentDeclarationFileName,
 } from './utils';
 import { createBatchDebounce } from './utils/createBatchDebounce';
+import { createFlagValuesFileHandler } from './utils/createFlagValuesFileHandler';
+import { getWatchConfigurationOptions } from './utils/getWatchConfigurationOptions';
 
 // Map to track files that were recently unlinked: oldPath -> { timer, timestamp }
 const pendingUnlinks = new Map<
@@ -87,7 +90,11 @@ const createStabilityDebounce = () => {
 export const watch = async (options?: WatchOptions) => {
   const { subscribe } = await import('@parcel/watcher');
 
-  const configResult = getConfigurationAndFilePath(options?.configOptions);
+  const configurationOptions = getWatchConfigurationOptions(
+    options?.configuration,
+    options?.configOptions
+  );
+  const configResult = getConfigurationAndFilePath(configurationOptions);
   const configurationFilePath = configResult.configurationFilePath;
   let configuration: IntlayerConfig =
     options?.configuration ?? configResult.configuration;
@@ -212,6 +219,29 @@ export const watch = async (options?: WatchOptions) => {
       }
     });
     subscriptions.push(mainDirSub);
+  }
+
+  // ── flagsDir watcher ───────────────────────────────────────────────────────
+  // `flags.json` edited by hand: rewrites the entry holding the values, which
+  // the bundler reloads (the values are written in the entry, not imported).
+  // An unchanged result writes nothing, so the rewrite cannot loop.
+  const { flagsDir } = configuration.system;
+  if (flagsDir && existsSync(flagsDir)) {
+    const flagValuesFileHandler = createFlagValuesFileHandler(() =>
+      processEvent(async () => {
+        await writeFlags(configuration);
+      })
+    );
+    const flagsDirSub = await subscribe(
+      flagsDir,
+      flagValuesFileHandler.handleEvents
+    );
+    subscriptions.push({
+      unsubscribe: async () => {
+        flagValuesFileHandler.cancel();
+        await flagsDirSub.unsubscribe();
+      },
+    });
   }
 
   // ── baseDir watcher (depth 0) — detect .intlayer directory removal ─────────
@@ -397,10 +427,9 @@ export const watch = async (options?: WatchOptions) => {
             clearModuleCache(filePath);
             clearAllCache();
 
-            const { configuration: newConfiguration } =
-              getConfigurationAndFilePath(options?.configOptions);
-
-            configuration = options?.configuration ?? newConfiguration;
+            // The edited file wins over the configuration given at start
+            configuration =
+              getConfigurationAndFilePath(configurationOptions).configuration;
 
             await prepareIntlayer(configuration, { clean: false });
           });

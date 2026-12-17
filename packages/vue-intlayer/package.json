@@ -68,6 +68,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -114,6 +117,11 @@
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -138,8 +146,8 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/editor": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@vue/devtools-api": "^8.2.1",
     "@vue/devtools-kit": "^8.2.1"

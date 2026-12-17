@@ -2,13 +2,13 @@ import { basename, dirname, extname, relative, resolve } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize } from '@intlayer/config/logger';
 import { assertPathWithin, parseStringPattern } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
   type Format,
   getExtensionFromFormat,
   getFormatFromExtension,
   resolveRelativePath,
 } from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, Fill } from '@intlayer/types/dictionary';

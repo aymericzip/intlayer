@@ -57,6 +57,7 @@ const AccessKeyItem: FC<{
         hasCloseButton
         isScrollable="y"
         border
+        padding="md"
         borderColor="neutral"
       >
         <p className="text-sm text-neutral">{modal.deleteMessage}</p>
@@ -218,6 +219,14 @@ const AccessKeyItem: FC<{
                 {accessKey?.grants?.includes('databaseRecord:admin')
                   ? rights.admin
                   : '-'}
+              </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.flag}</span>
+                {accessKey?.grants?.includes('flag:read') ? rights.read : '- '}
+                {accessKey?.grants?.includes('flag:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('flag:admin') ? rights.admin : '-'}
               </span>
             </div>
             <div className="flex gap-3">

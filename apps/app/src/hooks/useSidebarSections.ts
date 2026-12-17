@@ -1,0 +1,42 @@
+import type { ProjectAPI } from '@intlayer/backend-contract/project';
+import { useSession } from '@intlayer/design-system/api';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
+import { useSessionScopeId } from './useScopedSidebarEntries';
+
+type SidebarDefaults = NonNullable<ProjectAPI['sidebarSections']>;
+type SidebarSection = Exclude<keyof SidebarDefaults, 'pushId'>;
+type SidebarPreferences = Partial<SidebarDefaults>;
+
+/** A new configuration push replaces the user's previous visibility choices. */
+export const useSidebarSections = () => {
+  const { session } = useSession();
+  const scopeId = useSessionScopeId();
+  const [preferences, setPreferences] = usePersistedStore<SidebarPreferences>(
+    `intlayer:sidebar-sections:${scopeId}`,
+    {}
+  );
+  const defaults = session?.project?.sidebarSections;
+  const overrides = preferences.pushId === defaults?.pushId ? preferences : {};
+
+  const setSection = (section: SidebarSection, visible: boolean) => {
+    if (!scopeId || !session?.project) return;
+    setPreferences((previous) => ({
+      ...(previous.pushId === defaults?.pushId ? previous : {}),
+      pushId: defaults?.pushId,
+      [section]: visible,
+    }));
+  };
+
+  // Unavailable sections have no control in the settings panel.
+  const sections = {
+    database: session?.permissions?.includes('databaseSchema:read')
+      ? (overrides.database ?? defaults?.database ?? false)
+      : undefined,
+    variants: overrides.variants ?? defaults?.variants ?? false,
+    flags: session?.permissions?.includes('flag:read')
+      ? (overrides.flags ?? defaults?.flags ?? false)
+      : undefined,
+  };
+
+  return { sections, setSection };
+};

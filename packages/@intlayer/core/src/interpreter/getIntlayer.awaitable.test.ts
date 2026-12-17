@@ -15,7 +15,7 @@ vi.mock('@intlayer/config/built', () => {
   return { ...config, default: config };
 });
 
-vi.mock('@intlayer/dictionaries-entry', () => {
+vi.mock('@intlayer/entry', () => {
   const dictionaries = {
     greeting: {
       key: 'greeting',

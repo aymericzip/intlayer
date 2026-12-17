@@ -1,6 +1,7 @@
 import viteLogo from '/vite.svg';
 import { type FC, Fragment, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useFlag } from 'react-intlayer/flags';
 import {
   useCompact,
   useCurrency,
@@ -16,6 +17,7 @@ import './App.css';
 import { MarkdownProvider } from 'react-intlayer/markdown';
 import reactLogo from './assets/react.svg';
 import { DatabaseDemo } from './components/DatabaseDemo';
+import { FeatureFlagsDemo } from './components/FeatureFlagsDemo';
 import { LocaleSwitcher } from './components/LangSwitcherDropDown';
 import { QualifiedContentDemo } from './components/QualifiedContentDemo';
 import { LocaleRouter } from './Router';
@@ -399,6 +401,7 @@ const BenchmarkTable: FC = () => {
 const AppContent: FC = () => {
   const content = useIntlayer('app');
   const mdContent = useIntlayer('my-markdown-content');
+  const isBenchmarkShown = useFlag('show-benchmark');
 
   return (
     <>
@@ -423,7 +426,9 @@ const AppContent: FC = () => {
 
       {mdContent}
 
-      <BenchmarkTable />
+      <FeatureFlagsDemo />
+
+      {isBenchmarkShown && <BenchmarkTable />}
 
       <QualifiedContentDemo />
 

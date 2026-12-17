@@ -153,7 +153,7 @@ export type I18nProps = {
    * How to reach the runtime dictionary registry. Supplied by the unoptimized
    * entry points (`useLingui`, `setupI18n`); omitted by the build-optimized
    * `useDictionary` variants, which already carry their dictionary's content —
-   * keeping `@intlayer/dictionaries-entry` out of their module graph.
+   * keeping `@intlayer/entry` out of their module graph.
    *
    * @internal
    */

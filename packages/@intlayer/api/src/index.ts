@@ -26,6 +26,7 @@ export * from './getIntlayerAPI/search';
 export * from './getIntlayerAPI/showcaseProject';
 export * from './getIntlayerAPI/status';
 export * from './getIntlayerAPI/stripe';
+export * from './getIntlayerAPI/flag';
 export * from './getIntlayerAPI/tag';
 export * from './getIntlayerAPI/translate';
 export * from './getIntlayerAPI/user';

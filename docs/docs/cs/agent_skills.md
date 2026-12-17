@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "Intlayer Agent Skills pro programovací agenty s AI"
 description: "Přidejte svému programovacímu agentovi dovednosti pro práci s Intlayer. Získá návody, jak v projektu nastavit obsah, metadata, soubory sitemap a serverové akce."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Díky automatické extrakci obsahu může agent psát překládané řetězce přímo do kódu, aniž by musel ručně vytvářet soubory slovníků.
 
+**intlayer-bundle-optimization**
+
+- Učí agenta zmenšit výsledný bundle odstraněním nepoužívaných polí slovníků pomocí `build.purge`, zkrácením klíčů pomocí `build.minify` a volbou způsobu načítání slovníků pomocí `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Učí agenta seskupit více souborů s obsahem pod jeden klíč slovníku a v `useIntlayer` vybrat položku kolekce pomocí `item` nebo variantu obsahu pomocí `variant`.
+
 **intlayer-lit**
 
 - Učí agenta překládat webové komponenty Lit pomocí reaktivních kontrolérů `useIntlayer` a `useLocale`.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - Učí agenta měřit návštěvy stránek a zobrazený obsah pomocí `@intlayer/analytics`, spouštět A/B testy variant obsahu přes `useExperiment` a `useConversion` a číst výsledky pro každou variantu.
+
+**intlayer-feature-flags**
+
+- Učí agenta deklarovat typované přepínače funkcí v `intlayer.config.ts`, číst jejich hodnoty v libovolném frameworku pomocí `useFlag` nebo `getFlag` a měnit je z CMS přes Live Sync bez nového buildu.

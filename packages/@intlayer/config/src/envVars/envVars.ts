@@ -74,7 +74,7 @@ export const formatDictionarySelectorEnvVar = (
  * Emit it only when the optimize transform actually runs, since it is that
  * transform which injects the attachment. Setting it to `"true"` lets bundlers
  * dead-code-eliminate the registry-based resolver, and with it the
- * `@intlayer/dictionaries-entry` import — which is what allows the dictionaries
+ * `@intlayer/entry` import — which is what allows the dictionaries
  * entry to be emptied while nesting keeps working.
  *
  * @example

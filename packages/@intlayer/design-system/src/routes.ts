@@ -60,6 +60,7 @@ export const App_Dashboard_Collections_Path = '/collection' as const;
 export const App_Dashboard_Variants_Path = '/variants' as const;
 export const App_Dashboard_Projects_Path = '/projects' as const;
 export const App_Dashboard_Tags_Path = '/tags' as const;
+export const App_Dashboard_Flags_Path = '/flags' as const;
 export const App_Dashboard_Organization_Path = '/organization' as const;
 export const App_Dashboard_Profile_Path = '/profile' as const;
 export const App_Dashboard_IDE_Path = '/ide' as const;
@@ -157,6 +158,8 @@ export const App_Dashboard_Projects =
   `${App_Origin}${App_Dashboard_Projects_Path}` as const;
 export const App_Dashboard_Tags =
   `${App_Origin}${App_Dashboard_Tags_Path}` as const;
+export const App_Dashboard_Flags =
+  `${App_Origin}${App_Dashboard_Flags_Path}` as const;
 export const App_Dashboard_Organization =
   `${App_Origin}${App_Dashboard_Organization_Path}` as const;
 export const App_Dashboard_Profile =
@@ -238,6 +241,9 @@ export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
 export const Website_Analytics_Path = '/analytics' as const;
+export const Website_ABTesting_Path = '/ab-testing' as const;
+export const Website_FeatureFlags_Path = '/feature-flags' as const;
+export const Website_Database_Path = '/database' as const;
 export const Website_Demo_Path = '/demo' as const;
 export const Website_Playground_Path = '/playground' as const;
 export const Website_NotFound_Path = '/404' as const;
@@ -262,6 +268,11 @@ export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
 export const Website_Doc_IntlayerCMS_Path = '/doc/concept/cms' as const;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
+export const Website_Doc_Database_Path = '/doc/concept/database' as const;
+export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
+export const Website_Doc_Variants_Path = '/doc/concept/variants' as const;
+export const Website_Doc_FeatureFlags_Path =
+  '/doc/concept/feature-flags' as const;
 export const Website_Doc_Markdown_Path =
   '/doc/concept/content/markdown' as const;
 export const Website_Doc_HTML_Path = '/doc/concept/content/html' as const;
@@ -366,6 +377,12 @@ export const Website_Markdown =
   `${Website_Origin}${Website_Markdown_Path}` as const;
 export const Website_Analytics =
   `${Website_Origin}${Website_Analytics_Path}` as const;
+export const Website_ABTesting =
+  `${Website_Origin}${Website_ABTesting_Path}` as const;
+export const Website_FeatureFlags =
+  `${Website_Origin}${Website_FeatureFlags_Path}` as const;
+export const Website_Database =
+  `${Website_Origin}${Website_Database_Path}` as const;
 export const Website_Demo = `${Website_Origin}${Website_Demo_Path}` as const;
 export const Website_Playground =
   `${Website_Origin}${Website_Playground_Path}` as const;

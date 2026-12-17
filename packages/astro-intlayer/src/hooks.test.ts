@@ -22,7 +22,7 @@ const greetingDictionary = {
   },
 } as const;
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({ greeting: greetingDictionary }),
 }));
 

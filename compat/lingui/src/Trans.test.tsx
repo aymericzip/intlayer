@@ -9,7 +9,7 @@ vi.mock('@intlayer/core/interpreter', () => ({
   getIntlayer: () => undefined,
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({}),
 }));
 

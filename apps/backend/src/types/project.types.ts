@@ -122,6 +122,13 @@ export type ProjectData = {
   /** Granular per-member access constraints, additive overlay on the role system. */
   memberAccess?: ProjectMemberGranularAccess[];
   creatorId: User['id'];
+  /** Latest CLI defaults, independent of edits to project settings. */
+  sidebarSections?: {
+    database: boolean;
+    variants: boolean;
+    flags: boolean;
+    pushId: string;
+  };
   configuration?: ProjectConfiguration;
   repository?: RepositoryConnection;
   webhooks?: ProjectConfigCI;

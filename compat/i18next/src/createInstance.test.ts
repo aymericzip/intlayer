@@ -14,7 +14,7 @@ vi.mock('@intlayer/config/built', () => ({
 // `resolveTranslation` checks registry membership (a missing namespace must be
 // distinguishable from resolved content), so the registered namespaces are
 // declared here to match the `getIntlayer` mock below.
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(() => ({
     translation: {},
     custom: {},

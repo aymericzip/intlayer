@@ -363,9 +363,9 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 חבילת `@intlayer/engine` משמשת לניטור קובצי תוכן ובנייה מחדש של המילון שהשתנה בכל שינוי.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-חבילת `@intlayer/dictionaries-entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
+חבילת `@intlayer/entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">

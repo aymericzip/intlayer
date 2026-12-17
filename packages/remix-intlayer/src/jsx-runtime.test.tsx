@@ -11,7 +11,7 @@ vi.mock('@intlayer/engine/build', () => ({
   prepareIntlayerServer: vi.fn(),
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({}),
 }));
 

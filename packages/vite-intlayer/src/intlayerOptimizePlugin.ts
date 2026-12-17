@@ -28,12 +28,12 @@ import {
   getNestedDictionaryGraph,
   getNestedDictionaryReferences,
 } from '@intlayer/core/dictionaryManipulator';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import {
   buildComponentFilesList,
   formatPath,
   runOnce,
 } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, ImportMode } from '@intlayer/types/dictionary';
 import type { PluginOption } from 'vite';

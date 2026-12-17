@@ -21,3 +21,5 @@ export const CONFIG_DIR = '.intlayer/config';
 export const CACHE_DIR = '.intlayer/cache';
 
 export const TEMP_DIR = '.intlayer/tmp';
+
+export const FLAGS_DIR = '.intlayer/flag';

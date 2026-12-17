@@ -22,10 +22,10 @@ import {
   getUnusedNodeTypesAsync,
   normalizePath,
 } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { startContentWatcher } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { bridgeTypesToAngularWatcher } from './angularWatcherTypesBridge';
 import { isInHiddenDirectory } from './hiddenDirectory';
@@ -219,7 +219,7 @@ const handleHiddenTypesDirectory = (
  * esbuild plugin that integrates Intlayer into the Angular (or any esbuild-based) build process.
  *
  * Handles:
- * 1. Injecting `alias` entries so `@intlayer/dictionaries-entry` etc. resolve to
+ * 1. Injecting `alias` entries so `@intlayer/entry` etc. resolve to
  *    the generated files under `.intlayer/`.
  * 2. Defining `process.env.*` tree-shaking constants for production builds.
  * 3. Running `prepareIntlayer` (dictionary generation) before the first build.
@@ -487,7 +487,10 @@ export const intlayerEsbuildPlugin = (
         const shouldWatch = options?.watch ?? defaultWatch ?? !isBuildMode;
 
         if (shouldWatch) {
-          startContentWatcher(config!, { label: 'angular-intlayer' });
+          startContentWatcher(config!, {
+            label: 'angular-intlayer',
+            configOptions: options?.configOptions,
+          });
 
           if (!hasHandledHiddenTypesDirectory) {
             hasHandledHiddenTypesDirectory = true;

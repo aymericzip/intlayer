@@ -14,9 +14,9 @@ import {
   getHasDictionarySelector,
   getUnusedNodeTypesAsync,
 } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { startContentWatcher } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Compiler } from 'webpack';
 import { getNavigationRule } from './navigation';
@@ -110,7 +110,7 @@ export class IntlayerPlugin {
     // hook tapped after an `await` (e.g. after `watch()`) may register too late
     // — after `beforeCompile` has already fired — leaving the `.intlayer`
     // dictionaries entry unbuilt when module resolution starts and breaking the
-    // build with `Can't resolve '@intlayer/dictionaries-entry'`. Tapping here
+    // build with `Can't resolve '@intlayer/entry'`. Tapping here
     // guarantees the entry is prepared before compilation begins.
     compiler.hooks.beforeCompile.tapPromise('IntlayerPlugin', async () => {
       if (!this.isWatching) {

@@ -1,5 +1,10 @@
-import { createServer } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from 'node:http';
 import type { DictionaryAPI } from '@intlayer/api';
+import { extractBrowserConfiguration } from '@intlayer/config/client';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
@@ -7,13 +12,11 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
-import { getLocalizedContent } from '@intlayer/core/plugins';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { buildDictionary } from '@intlayer/engine/build';
 import { type ParallelHandle, runParallel } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { IntlayerEventListener } from './IntlayerEventListener';
+import { createLiveDictionaryRoutes } from './liveDictionaries';
 import { createLiveFlagSync } from './liveFlags';
 
 type LiveSyncOptions = {
@@ -38,6 +41,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
   let parallelProcess: ParallelHandle | null = null;
   const liveFlagSync = createLiveFlagSync(configuration);
+  const liveDictionaryRoutes = createLiveDictionaryRoutes(configuration);
   let eventListener: IntlayerEventListener | null = null;
   let _isHotReloadConnected = false;
   let _connectionStatus = 'disconnected'; // 'connected', 'connecting', 'reconnecting', 'disconnected', 'error'
@@ -140,7 +144,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     );
   }
 
-  const server = createServer(async (req, res) => {
+  const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
     // Handle CORS preflight requests
     if (req.method === 'OPTIONS') {
       res.writeHead(200, {
@@ -156,81 +160,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     // `/flags` and `/flags/events`
     if (liveFlagSync.handleRequest(req, res)) return;
 
-    if (req.url?.startsWith('/dictionaries')) {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      });
-      const dictionaries = getDictionaries(configuration);
-
-      const prefix = '/dictionaries/';
-      if (req.url.startsWith(prefix)) {
-        const [key, locale] = decodeURIComponent(req.url)
-          .slice(prefix.length)
-          .split('/');
-
-        if (!key) {
-          res.writeHead(404);
-          res.end('Not Found');
-          return;
-        }
-
-        const dictionary = dictionaries[key] ?? null;
-
-        if (!dictionary) {
-          res.writeHead(404);
-          res.end('Not Found');
-          return;
-        }
-
-        if (locale) {
-          // @ts-ignore Type instantiation is excessively deep and possibly infinite
-          const sourceLocaleContent = getLocalizedContent(
-            dictionary.content,
-            locale,
-            {
-              dictionaryKey: key,
-              keyPath: [],
-            }
-          );
-
-          res.end(JSON.stringify(sourceLocaleContent));
-          return;
-        }
-
-        res.end(JSON.stringify(dictionary));
-        return;
-      }
-
-      res.end(JSON.stringify(dictionaries));
-      return;
-    }
-
-    if (req.url?.startsWith('/unmerged_dictionaries')) {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      });
-      const unmergedDictionaries = getUnmergedDictionaries(configuration);
-
-      const prefix = '/unmerged_dictionaries/';
-      if (req.url.startsWith(prefix)) {
-        const key = decodeURIComponent(req.url.slice(prefix.length));
-        const one = unmergedDictionaries[key] ?? null;
-
-        res.end(JSON.stringify(one));
-        return;
-      }
-
-      res.end(JSON.stringify(unmergedDictionaries));
-      return;
-    }
+    if (liveDictionaryRoutes.handleRequest(req, res)) return;
 
     if (req.url === '/configuration') {
       res.writeHead(200, {
@@ -240,7 +170,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       });
-      res.end(JSON.stringify(configuration));
+      // Public fields only: never the CMS secret nor the AI key
+      res.end(JSON.stringify(extractBrowserConfiguration(configuration)));
       return;
     }
 
@@ -253,7 +184,20 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     }
 
     res.end('Not found');
-    return;
+  };
+
+  const server = createServer((req, res) => {
+    try {
+      handleRequest(req, res);
+    } catch (error) {
+      // One failing request must never stop the server (and its `--with` app)
+      appLogger(`Live sync request ${req.url} failed: ${String(error)}`, {
+        level: 'error',
+      });
+
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    }
   });
 
   const getLiveSyncParam = () => {

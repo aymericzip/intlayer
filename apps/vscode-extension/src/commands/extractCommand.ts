@@ -9,7 +9,7 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { normalizePath } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import { RelativePattern, Uri, window, workspace } from 'vscode';
 import { invalidateConfigurationCaches } from '../utils/cacheInvalidation';
 import { resolveProjectDirOrPick } from '../utils/findProjectRoot';

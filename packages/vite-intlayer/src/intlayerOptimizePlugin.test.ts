@@ -14,7 +14,7 @@ const diskState = vi.hoisted(() => ({
   dictionaries: {} as Record<string, Dictionary>,
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => diskState.dictionaries,
 }));
 

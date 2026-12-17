@@ -11,7 +11,7 @@ vi.mock('@intlayer/config/logger', async () => {
   };
 });
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: vi.fn().mockReturnValue({}),
 }));
 

@@ -5,3 +5,4 @@ export * from './getBuiltDynamicDictionariesPath';
 export * from './getBuiltFetchDictionariesPath';
 export * from './getBuiltRemoteDictionariesPath';
 export * from './getBuiltUnmergedDictionariesPath';
+export * from './writeFlags';

@@ -27,8 +27,8 @@ import {
   getAppLogger,
 } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { formatPath } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';

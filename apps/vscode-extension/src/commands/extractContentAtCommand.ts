@@ -4,7 +4,7 @@ import {
   type ExtractableContent,
   extractContent,
 } from '@intlayer/babel';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import {
   EndOfLine,
   Position,
