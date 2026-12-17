@@ -14,7 +14,7 @@ export const checkboxVariants = cva(
     'focus:outline-0',
     'checked:hover:opacity-80',
     'ring-offset-background',
-    'hover:bg-neutral-500/10',
+    'not-checked:hover:bg-neutral-500/10',
     'disabled:opacity-50',
 
     // Ring + animation
