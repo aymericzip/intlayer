@@ -1,6 +1,7 @@
-import { existsSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   type BuildOptions,
@@ -10,7 +11,6 @@ import {
   type Metafile,
 } from 'esbuild';
 import { computeKeyId } from '../utils/cacheMemory';
-import { getPackageJsonPath } from '../utils/getPackageJsonPath';
 import { getLoader } from './bundleFile';
 
 export type TranspileOptions = BuildOptions & {
@@ -24,39 +24,31 @@ export type TranspileOptions = BuildOptions & {
   esbuildInstance?: typeof import('esbuild');
 };
 
-/**
- * Cache of resolved tsconfig paths keyed by the file's directory.
- * Avoids re-walking to package.json + existsSync on every transpilation.
- */
-const tsConfigPathCache = new Map<string, string | undefined>();
+type TranspileArgs =
+  | [filePath: string, options?: TranspileOptions]
+  | [code: string, filePath: string, options?: TranspileOptions];
 
-const getTsConfigPath = (filePath: string): string | undefined => {
-  const fileDirectory = dirname(filePath);
+const getTranspileInput = ([source, pathOrOptions, options]: TranspileArgs) =>
+  typeof pathOrOptions === 'string'
+    ? { filePath: pathOrOptions, code: source, options }
+    : { filePath: source, code: undefined, options: pathOrOptions };
 
-  if (tsConfigPathCache.has(fileDirectory)) {
-    return tsConfigPathCache.get(fileDirectory);
-  }
-
-  let resolvedPath: string | undefined;
-  try {
-    const tsconfigPath = join(
-      getPackageJsonPath(fileDirectory).baseDir,
-      'tsconfig.json'
-    );
-
-    // Only return the tsconfig path if it exists
-    resolvedPath = existsSync(tsconfigPath) ? tsconfigPath : undefined;
-  } catch {
-    // No package.json found up the tree — transpile without a tsconfig
-    resolvedPath = undefined;
-  }
-
-  tsConfigPathCache.set(fileDirectory, resolvedPath);
-
-  return resolvedPath;
-};
-
-const getTransformationOptions = (filePath: string): BuildOptions => ({
+const getTransformationOptions = (
+  filePath: string,
+  code: string | undefined
+): BuildOptions => ({
+  // A file entry lets esbuild apply the nearest tsconfig to the entry's JSX
+  // and resolve each imported helper with its own project's paths.
+  ...(code === undefined
+    ? { entryPoints: [resolve(filePath)] }
+    : {
+        stdin: {
+          contents: code,
+          loader: getLoader(extname(filePath)),
+          resolveDir: dirname(filePath),
+          sourcefile: filePath,
+        },
+      }),
   loader: {
     '.js': 'js',
     '.jsx': 'jsx',
@@ -80,7 +72,6 @@ const getTransformationOptions = (filePath: string): BuildOptions => ({
   // The metafile lists every bundled input, which the transpile cache uses to
   // invalidate when an imported file changes (the entry itself is keyed by hash).
   metafile: true,
-  tsconfig: getTsConfigPath(filePath),
   define: {
     'import.meta.url': JSON.stringify(pathToFileURL(filePath).href),
     'import.meta.env': 'process.env',
@@ -153,8 +144,7 @@ const getInputFingerprints = (
   const inputs: TranspileCacheInput[] = [];
 
   for (const inputPath of Object.keys(metafile.inputs)) {
-    // The entry itself is provided via stdin and validated by content hash.
-    // esbuild labels it "<stdin>", or with the sourcefile path when set.
+    // Both file and in-memory entries are validated by content hash.
     if (inputPath === '<stdin>') continue;
     // Virtual modules from plugins (e.g. "plugin:...") cannot be fingerprinted
     if (inputPath.includes(':') && !isAbsolute(inputPath)) return undefined;
@@ -198,21 +188,17 @@ const setCachedTranspilation = (
 /** Clears the in-memory transpilation cache (mainly for tests). */
 export const clearTranspileCache = (): void => {
   transpileCache.clear();
-  tsConfigPathCache.clear();
 };
 
+/** Transpile a file or use the supplied source text for an in-memory entry. */
 export const transpileTSToCJSSync = (
-  code: string,
-  filePath: string,
-  options?: TranspileOptions
+  ...args: TranspileArgs
 ): string | undefined => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
+  const { filePath, code, options } = getTranspileInput(args);
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
-  const codeHash = computeKeyId([code]);
-  const optionsKey = computeKeyId([buildOptions]);
+  const codeHash = computeKeyId([code ?? readFileSync(filePath, 'utf-8')]);
+  const optionsKey = computeKeyId([code === undefined, buildOptions]);
 
   const cachedOutput = getCachedTranspilation(filePath, codeHash, optionsKey);
   if (typeof cachedOutput === 'string') return cachedOutput;
@@ -248,13 +234,7 @@ export const transpileTSToCJSSync = (
   let moduleResult: BuildResult;
   try {
     moduleResult = esbuildBuildSync({
-      stdin: {
-        contents: code,
-        loader,
-        resolveDir: dirname(filePath), // Add resolveDir to resolve imports relative to the file's location
-        sourcefile: filePath, // Add sourcefile for better error messages
-      },
-      ...getTransformationOptions(filePath),
+      ...getTransformationOptions(filePath, code),
       ...buildOptions,
     });
   } finally {
@@ -290,18 +270,15 @@ export const transpileTSToCJSSync = (
   return moduleResultString;
 };
 
+/** Transpile a file or use the supplied source text for an in-memory entry. */
 export const transpileTSToCJS = async (
-  code: string,
-  filePath: string,
-  options?: TranspileOptions
+  ...args: TranspileArgs
 ): Promise<string | undefined> => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
+  const { filePath, code, options } = getTranspileInput(args);
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
-  const codeHash = computeKeyId([code]);
-  const optionsKey = computeKeyId([buildOptions]);
+  const codeHash = computeKeyId([code ?? (await readFile(filePath, 'utf-8'))]);
+  const optionsKey = computeKeyId([code === undefined, buildOptions]);
 
   const cachedOutput = getCachedTranspilation(filePath, codeHash, optionsKey);
   if (typeof cachedOutput === 'string') return cachedOutput;
@@ -311,13 +288,7 @@ export const transpileTSToCJS = async (
   const esbuildBuild = esbuildInstance?.build ?? build;
 
   const moduleResult = await esbuildBuild({
-    stdin: {
-      contents: code,
-      loader,
-      resolveDir: dirname(filePath),
-      sourcefile: filePath,
-    },
-    ...getTransformationOptions(filePath),
+    ...getTransformationOptions(filePath, code),
     ...buildOptions,
   });
 

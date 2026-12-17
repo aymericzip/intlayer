@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { loadExternalFileSync } from './loadExternalFile';
+import { loadExternalFile, loadExternalFileSync } from './loadExternalFile';
 import { parseFileContent } from './parseFileContent';
 
 type Exported = Record<string, unknown>;
@@ -114,12 +114,73 @@ describe('parseFileContent', () => {
   });
 });
 
-describe('loadExternalFileSync', () => {
+describe('loadExternalFile', () => {
   const fixtureDirectory = mkdtempSync(join(tmpdir(), 'intlayer-parse-file-'));
 
   afterAll(() => {
     rmSync(fixtureDirectory, { recursive: true, force: true });
   });
+
+  it.each(['sync', 'async'])(
+    'preserves the entry JSX runtime and resolves paths per project (%s)',
+    async (mode) => {
+      const root = join(fixtureDirectory, mode);
+      const projects = {
+        shop: 'Shop',
+        checkout: 'Checkout',
+        shipping: 'Shipping',
+      };
+      const tsconfig = {
+        compilerOptions: {
+          jsx: 'react-jsx',
+          paths: {
+            'copy/*': ['./src/copy/*'],
+            '@shop/*': ['../*/src/index.ts'],
+          },
+        },
+      };
+
+      for (const [name, title] of Object.entries(projects)) {
+        const project = join(root, name);
+        mkdirSync(join(project, 'src/copy'), { recursive: true });
+        writeFileSync(join(project, 'package.json'), JSON.stringify({ name }));
+        writeFileSync(join(project, 'tsconfig.json'), JSON.stringify(tsconfig));
+        writeFileSync(
+          join(project, 'src/copy/title.ts'),
+          `export const title = ${JSON.stringify(title)};`
+        );
+      }
+
+      writeFileSync(
+        join(root, 'shipping/src/index.ts'),
+        "export { title as shippingTitle } from 'copy/title';"
+      );
+      writeFileSync(
+        join(root, 'checkout/src/index.ts'),
+        `import { title } from 'copy/title';
+         import { shippingTitle } from '@shop/shipping';
+         export const steps = [title, shippingTitle];`
+      );
+      const entry = join(root, 'shop/src/checkout.content.tsx');
+      writeFileSync(
+        entry,
+        `import { title } from 'copy/title';
+         import { steps } from '@shop/checkout';
+         export default { content: <span>{[title, ...steps].join(' / ')}</span> };`
+      );
+
+      // The sandbox supplies React even if esbuild falls back to classic JSX.
+      const load = mode === 'sync' ? loadExternalFileSync : loadExternalFile;
+      const dictionary = await load(entry, {
+        mocks: {
+          'react/jsx-runtime': {
+            jsx: (_type: string, props: { children: string }) => props.children,
+          },
+        },
+      });
+      expect(dictionary).toEqual({ content: 'Shop / Checkout / Shipping' });
+    }
+  );
 
   it('keeps non-ASCII content intact', () => {
     const filePath = join(fixtureDirectory, 'translations.content.ts');
