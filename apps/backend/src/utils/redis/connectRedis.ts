@@ -4,49 +4,58 @@ import Redis from 'ioredis';
 let redisClientInstance: Redis | null = null;
 
 /**
- * Whether Redis is configured (`REDIS_URL` set). Without it the backend runs
- * normally, but live translations (BullMQ queue + worker) are disabled.
+ * Whether Redis is available: `REDIS_URL` set and the startup connection
+ * succeeded. Without it the backend runs normally, but Redis-backed features
+ * (live translations, BullMQ queues, audit cache) fall back or are disabled.
  */
-export const isRedisEnabled = (): boolean => Boolean(process.env.REDIS_URL);
+export const isRedisEnabled = (): boolean => redisClientInstance !== null;
+
+/** Time allowed for the startup connection before Redis is skipped. */
+const REDIS_CONNECT_TIMEOUT_MS = 5_000;
 
 /**
- * Connect to Redis. Resolves `null` when `REDIS_URL` is not set.
+ * Connect to Redis. Resolves `null` when `REDIS_URL` is not set or Redis is
+ * unreachable: the backend then starts without Redis instead of crashing.
  */
 export const connectRedis = async (): Promise<Redis | null> => {
-  try {
-    if (redisClientInstance) {
-      return redisClientInstance;
-    }
-
-    const redisUrl = process.env.REDIS_URL;
-
-    if (!redisUrl) {
-      logger.warn('REDIS_URL is not defined - live translations are disabled');
-      return null;
-    }
-
-    const client = new Redis(redisUrl, {
-      maxRetriesPerRequest: null,
-      lazyConnect: true, // We want to await connection
-    });
-
-    client.on('error', (err) => {
-      logger.error('Redis connection error:', err);
-    });
-
-    await client.connect();
-
-    logger.info('Redis connected');
-
-    redisClientInstance = client;
-
+  if (redisClientInstance) {
     return redisClientInstance;
-  } catch (error) {
-    const errorMessage = `Redis connection error - ${(error as Error).message}`;
-
-    logger.error(errorMessage);
-    throw new Error(errorMessage);
   }
+
+  const redisUrl = process.env.REDIS_URL;
+
+  if (!redisUrl) {
+    logger.warn('REDIS_URL is not defined - live translations are disabled');
+    return null;
+  }
+
+  const client = new Redis(redisUrl, {
+    maxRetriesPerRequest: null,
+    lazyConnect: true, // We want to await connection
+    connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
+  });
+
+  client.on('error', (error) => {
+    logger.error(`Redis connection error - ${error.message}`);
+  });
+
+  try {
+    await client.connect();
+  } catch (error) {
+    // Stop ioredis' reconnect loop so an unreachable server is not retried forever
+    client.disconnect();
+
+    logger.error(
+      `Redis unreachable (${(error as Error).message}) - starting without Redis: live translations are disabled`
+    );
+    return null;
+  }
+
+  logger.info('Redis connected');
+
+  redisClientInstance = client;
+
+  return redisClientInstance;
 };
 
 /**
