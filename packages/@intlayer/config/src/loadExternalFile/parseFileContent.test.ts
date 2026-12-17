@@ -125,12 +125,7 @@ describe('loadExternalFile', () => {
     'preserves the entry JSX runtime and resolves paths per project (%s)',
     async (mode) => {
       const root = join(fixtureDirectory, mode);
-      const projects = {
-        shop: 'Shop',
-        checkout: 'Checkout',
-        shipping: 'Shipping',
-      };
-      const tsconfig = {
+      const tsconfig = JSON.stringify({
         compilerOptions: {
           jsx: 'react-jsx',
           paths: {
@@ -138,13 +133,13 @@ describe('loadExternalFile', () => {
             '@shop/*': ['../*/src/index.ts'],
           },
         },
-      };
+      });
 
-      for (const [name, title] of Object.entries(projects)) {
-        const project = join(root, name);
+      for (const title of ['Shop', 'Checkout', 'Shipping']) {
+        const project = join(root, title.toLowerCase());
         mkdirSync(join(project, 'src/copy'), { recursive: true });
-        writeFileSync(join(project, 'package.json'), JSON.stringify({ name }));
-        writeFileSync(join(project, 'tsconfig.json'), JSON.stringify(tsconfig));
+        writeFileSync(join(project, 'package.json'), '{}');
+        writeFileSync(join(project, 'tsconfig.json'), tsconfig);
         writeFileSync(
           join(project, 'src/copy/title.ts'),
           `export const title = ${JSON.stringify(title)};`

@@ -114,14 +114,14 @@ export const loadContentDeclaration = async (
 
   const { build, system } = configuration;
 
-  // Call the cached helper
-  const externalDeps = await getExternalDeps(system.baseDir);
-
-  const resolvedBundleFilePath =
-    bundleFilePath ?? (await ensureIntlayerBundle(configuration));
+  const [externalDeps, resolvedBundleFilePath, resolvedPlugins] =
+    await Promise.all([
+      getExternalDeps(system.baseDir),
+      bundleFilePath ?? ensureIntlayerBundle(configuration),
+      Promise.all(configuration.plugins ?? []),
+    ]);
 
   try {
-    const resolvedPlugins = await Promise.all(configuration.plugins ?? []);
     const dictionary = await loadExternalFile(path, {
       logError: options?.logError,
       projectRequire: build.require ?? getProjectRequire(),
