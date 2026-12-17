@@ -1480,6 +1480,57 @@ const isPropertyNamePosition = (
   );
 };
 
+/** Track both possible paths of `const section = flag ? first : second`. */
+const collectConditionalAlias = (
+  state: AnalyzerState,
+  expression: OxcNode,
+  binding: ContentBinding,
+  fieldPath: string[]
+): void => {
+  let branch = expression;
+  let parent = state.parentMap.get(branch);
+
+  while (parent?.['type'] === 'ConditionalExpression') {
+    if (parent['test'] === branch) return;
+    branch = parent;
+    parent = state.parentMap.get(branch);
+  }
+
+  if (
+    branch === expression ||
+    parent?.['type'] !== 'VariableDeclarator' ||
+    parent['init'] !== branch ||
+    state.parentMap.get(parent)?.['kind'] !== 'const'
+  ) {
+    return;
+  }
+
+  const identifier = parent['id'] as OxcNode;
+  if (identifier['type'] !== 'Identifier') return;
+
+  const variableName = identifier['name'] as string;
+  const declarationEnd = nodeEnd(parent);
+  const alreadyBound = state.contentBindings
+    .get(variableName)
+    ?.some(
+      (candidate) =>
+        candidate.declarationEnd === declarationEnd &&
+        candidate.dictionaryKey === binding.dictionaryKey &&
+        candidate.basePath.length === fieldPath.length &&
+        candidate.basePath.every(
+          (segment, index) => segment === fieldPath[index]
+        )
+    );
+  if (alreadyBound) return;
+
+  addBinding(state.contentBindings, variableName, {
+    ...binding,
+    basePath: fieldPath,
+    ...getEnclosingScope(state, parent),
+    declarationEnd,
+  });
+};
+
 /**
  * Record the member chain read from a content binding, climbing from
  * `rootNode` (`content`, or `this.content` for class fields):
@@ -1563,6 +1614,8 @@ const pushMemberChainUsage = (
 
     break;
   }
+
+  collectConditionalAlias(state, currentNode, binding, fieldPath);
 
   state.usages.push({
     dictionaryKey: binding.dictionaryKey,
@@ -1679,6 +1732,16 @@ const collectMemberUsages = (
     if (isPropertyNamePosition(node, parentMap)) return;
 
     pushMemberChainUsage(state, binding, node, node);
+
+    // A conditional alias can have several paths for the same declaration.
+    for (const candidate of state.contentBindings.get(variableName) ?? []) {
+      if (
+        candidate !== binding &&
+        candidate.declarationEnd === binding.declarationEnd
+      ) {
+        pushMemberChainUsage(state, candidate, node, node);
+      }
+    }
     return true;
   });
 };

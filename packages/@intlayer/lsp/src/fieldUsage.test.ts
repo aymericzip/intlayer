@@ -60,6 +60,35 @@ describe('analyzeFileFieldUsages', () => {
     expect(analyze(text)!.keysUsed.has(ALL_FIELDS_USED)).toBe(true);
   });
 
+  it('tracks fields read through either branch of a conditional alias', () => {
+    const text = [
+      "const { production, delete: deleteContent } = useIntlayer('home');",
+      'const content = isDeletion ? deleteContent : production;',
+      'const modal = <Modal title={content.title}>{content.description}</Modal>;',
+    ].join('\n');
+    const fields = collectContentFieldSpans(
+      `export default { key: 'home', content: {
+        delete: { title: t({ en: 'Delete?' }), description: '', extra: '' },
+        production: { title: '', description: '' },
+      } };`,
+      '.ts'
+    );
+    const usage = analyze(text)!;
+    const titleStart = text.indexOf('title}');
+
+    for (const key of ['delete.title', 'production.title']) {
+      expect(usage.keyLocations.get(key)).toEqual([
+        { start: titleStart, end: titleStart + 'title'.length },
+      ]);
+    }
+    expect(findUnreadContentFields(fields, [usage])).toEqual([
+      {
+        field: expect.objectContaining({ dottedKey: 'delete.extra' }),
+        reason: { kind: 'unused' },
+      },
+    ]);
+  });
+
   it('marks fields untracked when the result has no binding', () => {
     const text = [
       "import { getIntlayer } from 'intlayer';",
@@ -67,6 +96,26 @@ describe('analyzeFileFieldUsages', () => {
     ].join('\n');
 
     expect(analyze(text)!.keysUsed.has(UNTRACKED_FIELDS)).toBe(true);
+  });
+
+  it('keeps conditional paths local and excludes the condition itself', () => {
+    const text = [
+      "const content = useIntlayer('home');",
+      'const section = content.enabled ? content.first : content.second;',
+      'const render = () => {',
+      "  const section = useIntlayer('other');",
+      '  return section.description;',
+      '};',
+      'const selected = chooseAgain ? section : content.first;',
+      'renderTitle(selected.title);',
+    ].join('\n');
+    const usage = analyze(text)!;
+
+    expect(usage.keyLocations.get('first.title')).toHaveLength(1);
+    expect(usage.keyLocations.get('second.title')).toHaveLength(1);
+    expect(usage.keysUsed.has('enabled.title')).toBe(false);
+    expect(usage.keysUsed.has('first.description')).toBe(false);
+    expect(usage.keysUsed.has('second.description')).toBe(false);
   });
 
   it('returns null when the file does not read the dictionary', () => {
