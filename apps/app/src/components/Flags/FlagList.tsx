@@ -25,9 +25,10 @@ import {
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import {
-  FlagConfirmationModal,
-  type PendingFlagAction,
-} from './FlagConfirmationModal';
+  ConfirmFlagChangeModal,
+  type FlagChange,
+} from './ConfirmFlagChangeModal';
+import { DeleteFlagModal } from './DeleteFlagModal';
 import { FlagValueControl } from './FlagValueControl';
 import {
   countFlagFilters,
@@ -299,6 +300,10 @@ const FlagFiltersPanel: FC<FlagFiltersPanelProps> = ({ filters, onChange }) => {
   );
 };
 
+type PendingFlagAction =
+  | ({ type: 'update' } & FlagChange)
+  | { type: 'delete'; flagKey: FlagAPI['key'] };
+
 type FlagListProps = {
   flags: FlagAPI[];
 };
@@ -379,7 +384,8 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     canDelete: permissions.includes('flag:admin'),
     savingValues,
     onValueChange: handleValueChange,
-    onDelete: (flag: FlagAPI) => setPendingAction({ type: 'delete', flag }),
+    onDelete: (flag: FlagAPI) =>
+      setPendingAction({ type: 'delete', flagKey: flag.key }),
   };
 
   return (
@@ -422,8 +428,14 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         </details>
       )}
 
-      <FlagConfirmationModal
-        action={pendingAction}
+      <DeleteFlagModal
+        flagKey={
+          pendingAction?.type === 'delete' ? pendingAction.flagKey : null
+        }
+        onClose={closeConfirmation}
+      />
+      <ConfirmFlagChangeModal
+        change={pendingAction?.type === 'update' ? pendingAction : null}
         updateFlagValue={updateFlagValueMutation}
         onClose={closeConfirmation}
       />

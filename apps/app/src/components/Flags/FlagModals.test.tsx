@@ -6,9 +6,10 @@ import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import {
-  FlagConfirmationModal,
-  type PendingFlagAction,
-} from './FlagConfirmationModal';
+  ConfirmFlagChangeModal,
+  type FlagChange,
+} from './ConfirmFlagChangeModal';
+import { DeleteFlagModal } from './DeleteFlagModal';
 
 const deleteFlag = { mutate: vi.fn(), isPending: false };
 
@@ -40,21 +41,21 @@ beforeEach(() => {
 });
 
 const change = {
-  type: 'update',
   flag: { key: 'checkout', value: true },
   value: false,
-} satisfies PendingFlagAction;
+} satisfies FlagChange;
 
-const deletion = {
-  type: 'delete',
-  flag: { key: 'checkout' },
-} satisfies PendingFlagAction;
-
-const renderConfirmation = (
-  action: PendingFlagAction | null,
-  isPending = false,
-  locale: 'en' | 'ar' = 'en'
-) => {
+const renderModals = ({
+  flagKey = null,
+  change = null,
+  isUpdating = false,
+  locale = 'en',
+}: {
+  flagKey?: string | null;
+  change?: FlagChange | null;
+  isUpdating?: boolean;
+  locale?: 'en' | 'ar';
+} = {}) => {
   const container = document.createElement('div');
   const root = createRoot(container);
   onTestFinished(() => root.unmount());
@@ -63,10 +64,11 @@ const renderConfirmation = (
   flushSync(() =>
     root.render(
       <IntlayerProvider locale={locale}>
-        <FlagConfirmationModal
-          action={action}
+        <DeleteFlagModal flagKey={flagKey} onClose={onClose} />
+        <ConfirmFlagChangeModal
+          change={change}
           onClose={onClose}
-          updateFlagValue={{ mutate, isPending }}
+          updateFlagValue={{ mutate, isPending: isUpdating }}
         />
       </IntlayerProvider>
     )
@@ -75,12 +77,12 @@ const renderConfirmation = (
 };
 
 it('keeps both confirmations closed without a pending action', () => {
-  const { dialog } = renderConfirmation(null);
+  const { dialog } = renderModals();
   expect(dialog.queryByRole('dialog')).toBeNull();
 });
 
 it('shows the production change and submits the new value on confirmation', () => {
-  const { dialog, onClose, mutate } = renderConfirmation(change);
+  const { dialog, onClose, mutate } = renderModals({ change });
   expect(dialog.getByText('Change a production flag?')).toBeTruthy();
   expect(dialog.getByRole('dialog').textContent).toContain(
     'checkout: true → false'
@@ -94,7 +96,10 @@ it('shows the production change and submits the new value on confirmation', () =
 });
 
 it('deletes by key even when a separate update is pending', () => {
-  const { dialog, onClose, mutate } = renderConfirmation(deletion, true);
+  const { dialog, onClose, mutate } = renderModals({
+    flagKey: 'checkout',
+    isUpdating: true,
+  });
   expect(dialog.getByText('Delete this feature flag?')).toBeTruthy();
   expect(dialog.getByRole('dialog').textContent).toContain(
     'Its value in this environment is lost.'
@@ -109,7 +114,7 @@ it('deletes by key even when a separate update is pending', () => {
 
 it('keeps the flag key left-to-right and blocks a pending deletion', () => {
   deleteFlag.isPending = true;
-  const { dialog } = renderConfirmation(deletion, false, 'ar');
+  const { dialog } = renderModals({ flagKey: 'checkout', locale: 'ar' });
   expect(dialog.getByText('حذف علم الميزة هذا؟')).toBeTruthy();
   expect(dialog.getByText('checkout').dir).toBe('ltr');
   expect(dialog.getByRole('button', { name: 'حذف العلم' })).toHaveProperty(
@@ -119,7 +124,7 @@ it('keeps the flag key left-to-right and blocks a pending deletion', () => {
 });
 
 it('disables the confirmation while its update is pending', () => {
-  const { dialog } = renderConfirmation(change, true);
+  const { dialog } = renderModals({ change, isUpdating: true });
   expect(dialog.getByRole('button', { name: 'Apply' })).toHaveProperty(
     'disabled',
     true
@@ -127,7 +132,7 @@ it('disables the confirmation while its update is pending', () => {
 });
 
 it('cancels without submitting a change', () => {
-  const { dialog, onClose, mutate } = renderConfirmation(change);
+  const { dialog, onClose, mutate } = renderModals({ change });
   fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
   expect(onClose).toHaveBeenCalledOnce();
   expect(mutate).not.toHaveBeenCalled();
