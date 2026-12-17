@@ -17,6 +17,8 @@ const config: IntlayerConfig = {
     backendURL: 'http://localhost:3100',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    // `intlayer live` streams the CMS changes (dictionaries, feature flags)
+    liveSync: true,
   },
   ai: {
     provider: 'openai',
@@ -49,6 +51,22 @@ const config: IntlayerConfig = {
     optimize: true,
     minify: true,
     purge: true,
+  },
+
+  // Feature flags: read with `useFlag` from `react-intlayer/flags`, edited in
+  // `.intlayer/flag/flags.json` or in the CMS while `intlayer live` runs.
+  flags: {
+    'show-benchmark': {
+      type: 'boolean',
+      default: false,
+      description: 'Shows the content nodes benchmark table',
+    },
+    'card-theme': {
+      type: 'string',
+      values: ['indigo', 'emerald', 'amber'],
+      default: 'indigo',
+      description: 'Accent color of the feature flags card',
+    },
   },
 
   schemas: {

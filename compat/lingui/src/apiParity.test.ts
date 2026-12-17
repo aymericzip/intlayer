@@ -20,7 +20,7 @@ import * as compatReactMacro from './react-macro';
 import * as compatRuntime from './runtime-macro';
 import * as compatServer from './server';
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({}),
 }));
 

@@ -6,6 +6,7 @@ export * from './chunkArray';
 export * from './clearModuleCache';
 export * from './compareVersions';
 export * from './escapeRegExp';
+export * from './flagsEntry';
 export * from './ESMxCJSHelpers';
 export * from './extractErrorMessage';
 export * from './fillPromptTemplate';

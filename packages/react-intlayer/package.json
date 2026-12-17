@@ -75,6 +75,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "dynamic-entry": [
         "./dist/types/client/dynamicEntry.d.ts"
       ],
@@ -139,6 +142,11 @@
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./dynamic-entry": {
       "types": "./dist/types/client/dynamicEntry.d.ts",
       "require": "./dist/cjs/client/dynamicEntry.cjs",
@@ -168,8 +176,8 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/editor": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {

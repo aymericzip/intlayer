@@ -72,7 +72,8 @@ describe('createLiveFlagSync', () => {
     liveFlagSync.stop();
 
     expect(liveFlagSync.getValues()).toEqual({ beta: false, layout: 'list' });
-    expect(await readValuesFile()).toEqual({ beta: false, layout: 'list' });
+    // Only the CMS values: the defaults stay in the configuration
+    expect(await readValuesFile()).toEqual({ layout: 'list' });
   });
 
   it('serves the file values when the CMS cannot be reached', async () => {
@@ -104,7 +105,7 @@ describe('createLiveFlagSync', () => {
     expect(response.write).toHaveBeenLastCalledWith(
       'data: {"beta":true,"layout":"grid"}\n\n'
     );
-    expect(await readValuesFile()).toEqual({ beta: true, layout: 'grid' });
+    expect(await readValuesFile()).toEqual({ beta: true });
 
     close();
     await liveFlagSync.applyFlagChange({

@@ -105,7 +105,7 @@ export const addToCart = () => functions.addToCart({});`
     const code = [...eager, ...lazy].map((chunk) => chunk.code).join('\n');
 
     // The browser build never imports the functions module
-    expect(code).not.toContain('db-functions-entry');
+    expect(code).not.toContain('@intlayer/entry/db-functions');
     expect(code).toContain('/api/intlayer-db');
     expect(gzipSize(eager)).toBeLessThanOrEqual(BROWSER_BUDGET_BYTES);
   }, 30_000);

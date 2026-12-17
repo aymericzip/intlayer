@@ -7,12 +7,12 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { getProjectRequire, parallelize } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
   type DictionaryStatus,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { PullLogger, type PullStatus } from './push/pullLog';
 import { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';

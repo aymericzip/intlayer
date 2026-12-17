@@ -1,0 +1,79 @@
+import type { FlagStore } from '@intlayer/core/flags';
+import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const flagStoreReference = vi.hoisted(() => ({
+  current: undefined as FlagStore | undefined,
+}));
+
+// The real configuration needs esbuild, which jsdom breaks: the store runs on
+// its own values
+vi.mock('@intlayer/config/built', () => ({ editor: {} }));
+vi.mock('@intlayer/entry/flags', () => ({ getFlags: () => ({}) }));
+
+vi.mock('@intlayer/core/flags', async (importOriginal) => {
+  const flagModule =
+    await importOriginal<typeof import('@intlayer/core/flags')>();
+
+  return {
+    ...flagModule,
+    getFlagStore: () => flagStoreReference.current,
+  };
+});
+
+/** Closes the live connection when the last listener leaves. */
+const stopConnection = vi.fn();
+
+const createLayoutStore = async (): Promise<FlagStore> => {
+  const { createFlagStore } = await vi.importActual<
+    typeof import('@intlayer/core/flags')
+  >('@intlayer/core/flags');
+
+  return createFlagStore({
+    readInitialValues: () => ({ layout: 'grid' }),
+    onFirstSubscriber: () => stopConnection,
+  });
+};
+
+import { useFlag } from './FlagController';
+
+/** Host recording its controllers and update requests. */
+const createHost = () => {
+  const controllers: ReactiveController[] = [];
+  const host = {
+    addController: (controller: ReactiveController) => {
+      controllers.push(controller);
+    },
+    removeController: () => undefined,
+    requestUpdate: vi.fn(),
+    updateComplete: Promise.resolve(true),
+  } satisfies ReactiveControllerHost;
+
+  return { host, controllers };
+};
+
+describe('useFlag (Lit)', () => {
+  beforeEach(async () => {
+    flagStoreReference.current = await createLayoutStore();
+    stopConnection.mockClear();
+  });
+
+  it('updates the host when the flag changes, while connected', () => {
+    const { host, controllers } = createHost();
+    const layout = useFlag(host, 'layout');
+
+    expect(controllers).toEqual([layout]);
+    expect(layout.value).toBe('grid');
+
+    layout.hostConnected();
+    flagStoreReference.current?.setValues({ layout: 'grid', other: true });
+    expect(host.requestUpdate).not.toHaveBeenCalled();
+
+    flagStoreReference.current?.setValues({ layout: 'list' });
+    expect(layout.value).toBe('list');
+    expect(host.requestUpdate).toHaveBeenCalledOnce();
+
+    layout.hostDisconnected();
+    expect(stopConnection).toHaveBeenCalledOnce();
+  });
+});

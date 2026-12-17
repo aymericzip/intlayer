@@ -4,6 +4,7 @@ import { usePersistedStore } from '@intlayer/design-system/hooks';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { useMemo } from 'react';
 import { getMatchesListKind } from '#components/Dashboard/DictionaryListDashboard/dictionaryFilterType';
+import { useSidebarSections } from './useSidebarSections';
 
 const SETTINGS_STORAGE_KEY = 'intlayer:dynamic-dictionary-sections';
 
@@ -44,8 +45,12 @@ export const useDynamicDictionarySections =
         SETTINGS_STORAGE_KEY,
         DEFAULT_SETTINGS
       );
-    // Settings saved before a section existed lack its key
-    const settings = { ...DEFAULT_SETTINGS, ...storedSettings };
+    const { sections, setSection } = useSidebarSections();
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      ...storedSettings,
+      variants: sections.variants,
+    };
     const { data } = useGetDictionaries({ page: 1, pageSize: 200 });
     const { localeDictionaries } = useDictionariesRecord();
 
@@ -73,7 +78,9 @@ export const useDynamicDictionarySections =
       showVariants: settings.variants || hasVariants,
       showTags: settings.tags || hasTags,
       settings,
-      setSetting: (section, value) =>
-        setSettings((previous) => ({ ...previous, [section]: value })),
+      setSetting: (section, value) => {
+        if (section === 'variants') return setSection(section, value);
+        setSettings((previous) => ({ ...previous, [section]: value }));
+      },
     };
   };

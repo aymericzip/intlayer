@@ -12,7 +12,11 @@ type DataTableProps<TData extends RowData> = {
   noDataFound: string;
   /** Replaces the `noDataFound` text when the list is empty. */
   emptyState?: ReactNode;
-  onRowClick: (row: DataTableRow<TData>) => void;
+  /**
+   * Opens a row. Without it, rows are neither clickable nor focusable: their
+   * own controls (switches, selects) keep the keyboard.
+   */
+  onRowClick?: (row: DataTableRow<TData>) => void;
   skeleton: ReactNode;
   /** Classes of the table, merged over the default spacing. */
   className?: string;
@@ -80,29 +84,34 @@ const DataTableComponent = <TData extends RowData>({
               return (
                 <tr
                   key={row.id}
-                  className={DATA_TABLE_CLASS_NAMES.row}
-                  onClick={() => onRowClick(row)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onRowClick(row);
-                    }
+                  className={cn(
+                    DATA_TABLE_CLASS_NAMES.row,
+                    !onRowClick && 'cursor-default'
+                  )}
+                  {...(onRowClick && {
+                    onClick: () => onRowClick(row),
+                    onKeyDown: (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onRowClick(row);
+                      }
 
-                    if (e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      const nextRow = e.currentTarget
-                        .nextElementSibling as HTMLElement | null;
-                      nextRow?.focus();
-                    }
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const nextRow = e.currentTarget
+                          .nextElementSibling as HTMLElement | null;
+                        nextRow?.focus();
+                      }
 
-                    if (e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      const prevRow = e.currentTarget
-                        .previousElementSibling as HTMLElement | null;
-                      prevRow?.focus();
-                    }
-                  }}
-                  tabIndex={0}
+                      if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prevRow = e.currentTarget
+                          .previousElementSibling as HTMLElement | null;
+                        prevRow?.focus();
+                      }
+                    },
+                    tabIndex: 0,
+                  })}
                 >
                   {visibleCells.map((cell) => (
                     <td key={cell.id} className={DATA_TABLE_CLASS_NAMES.cell}>

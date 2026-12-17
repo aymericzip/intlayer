@@ -15,18 +15,16 @@ export const DictionaryLoaderPlayground: FC = () => {
   useEffect(() => {
     let isCancelled = false;
 
-    import('@intlayer/dictionaries-entry/unmerged').then(
-      ({ getUnmergedDictionaries }) => {
-        if (isCancelled) return;
+    import('@intlayer/entry/unmerged').then(({ getUnmergedDictionaries }) => {
+      if (isCancelled) return;
 
-        const dictionariesList = Object.fromEntries(
-          Object.values(getUnmergedDictionaries())
-            .flat()
-            .map((dictionary) => [dictionary.localId, dictionary])
-        );
-        setLocaleDictionaries(dictionariesList);
-      }
-    );
+      const dictionariesList = Object.fromEntries(
+        Object.values(getUnmergedDictionaries())
+          .flat()
+          .map((dictionary) => [dictionary.localId, dictionary])
+      );
+      setLocaleDictionaries(dictionariesList);
+    });
 
     return () => {
       isCancelled = true;

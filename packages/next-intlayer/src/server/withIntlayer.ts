@@ -42,7 +42,6 @@ import {
   formatProxyEnabledMessage,
   resolveProxyMode,
 } from '@intlayer/core/localization';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
@@ -51,6 +50,7 @@ import {
   runOnce,
   startContentWatcher,
 } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { defu } from 'defu';
@@ -847,6 +847,7 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     startContentWatcher(intlayerConfig, {
       label: 'next-intlayer',
       getShouldSkip: getIsNextHelperProcess,
+      configOptions: resolvedConfigOptions,
     });
   }
 

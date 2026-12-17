@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { RouteBody } from '@intlayer/backend-contract/defineRoute';
 import type { ProjectRoutes } from '@intlayer/backend-contract/project';
 import { logger } from '@logger';
@@ -40,7 +41,6 @@ import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
 import type {
   ProjectAPI,
-  ProjectConfiguration,
   ProjectCreationData,
   ProjectData,
 } from '@/types/project.types';
@@ -718,8 +718,10 @@ export const updateProjectMembers = async (
   }
 };
 
-export type PushProjectConfigurationBody = ProjectConfiguration;
-export type PushProjectConfigurationResult = ResponseData<ProjectConfiguration>;
+export type PushProjectConfigurationBody = RouteBody<
+  ProjectRoutes['pushProjectConfiguration']
+>;
+export type PushProjectConfigurationResult = ResponseData<ProjectAPI>;
 
 /**
  * Pushes a project configuration to the database.
@@ -729,7 +731,7 @@ export const pushProjectConfiguration = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { user, project, organization, roles } = request.session || {};
-  const projectConfiguration = request.body;
+  const { sidebarSections, ...projectConfiguration } = request.body;
 
   if (!user) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
@@ -786,9 +788,10 @@ export const pushProjectConfiguration = async (
 
     const updatedProject = await projectService.updateProjectById(project.id, {
       configuration: projectConfiguration,
+      ...(sidebarSections && {
+        sidebarSections: { ...sidebarSections, pushId: randomUUID() },
+      }),
     });
-
-    let finalImageUrl = projectObject.imageUrl;
 
     if (newApplicationUrl !== previousApplicationUrl) {
       const generatedImageUrl = await refreshProjectScreenshotIfChanged({
@@ -805,7 +808,6 @@ export const pushProjectConfiguration = async (
         await projectService.updateProjectById(project.id, {
           imageUrl: generatedImageUrl,
         });
-        finalImageUrl = generatedImageUrl;
         updatedProject.imageUrl = generatedImageUrl;
       }
     }
@@ -820,7 +822,7 @@ export const pushProjectConfiguration = async (
       );
     }
 
-    const responseData = formatResponse<ProjectConfiguration>({
+    const responseData = formatResponse<ProjectAPI>({
       message: t({
         en: 'Project configuration updated successfully',
         'en-GB': 'Project configuration updated successfully',
@@ -863,7 +865,7 @@ export const pushProjectConfiguration = async (
         uk: 'Конфігурацію вашого проєкту успішно оновлено',
         'he-IL': 'הגדרות הפרויקט שלכם עודכנו בהצלחה',
       }),
-      data: mapProjectToAPI(projectObject) as ProjectConfiguration,
+      data: mapProjectToAPI(updatedProject),
     });
 
     return reply.send(responseData);

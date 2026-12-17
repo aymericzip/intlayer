@@ -180,15 +180,15 @@
 <title>@intlayer/core&#45;&gt;junction_5</title>
 <path fill="none" stroke="#8a94a6" stroke-width="0.9" d="M358.96,-350.49C444.53,-343.14 623.36,-324.62 623.36,-298.08 623.36,-298.08 623.36,-298.08 623.36,-211.36 623.36,-189.84 617.24,-164.05 615.7,-157.94"/>
 </g>
-<!-- @intlayer/dictionaries&#45;entry -->
+<!-- @intlayer/entry -->
 <g id="node26" class="node">
-<title>@intlayer/dictionaries&#45;entry</title>
+<title>@intlayer/entry</title>
 <path fill="#f4f5f7" stroke="#8a94a6" d="M465.52,-423.72C465.52,-423.72 329.2,-423.72 329.2,-423.72 325.6,-423.72 322,-420.12 322,-416.52 322,-416.52 322,-409.32 322,-409.32 322,-405.72 325.6,-402.12 329.2,-402.12 329.2,-402.12 465.52,-402.12 465.52,-402.12 469.12,-402.12 472.72,-405.72 472.72,-409.32 472.72,-409.32 472.72,-416.52 472.72,-416.52 472.72,-420.12 469.12,-423.72 465.52,-423.72"/>
-<text xml:space="preserve" text-anchor="middle" x="397.36" y="-409.62" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#2b3445">@intlayer/dictionaries&#45;entry</text>
+<text xml:space="preserve" text-anchor="middle" x="397.36" y="-409.62" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#2b3445">@intlayer/entry</text>
 </g>
-<!-- @intlayer/dictionaries&#45;entry&#45;&gt;junction_0 -->
+<!-- @intlayer/entry&#45;&gt;junction_0 -->
 <g id="edge27" class="edge">
-<title>@intlayer/dictionaries&#45;entry&#45;&gt;junction_0</title>
+<title>@intlayer/entry&#45;&gt;junction_0</title>
 <path fill="none" stroke="#8a94a6" stroke-width="0.9" d="M365.98,-401.73C346.15,-395.29 323.03,-387.78 316.29,-385.59"/>
 </g>
 <!-- @intlayer/editor -->
@@ -382,9 +382,9 @@
 <path fill="none" stroke="#8a94a6" stroke-width="0.9" d="M280.39,-439.43C279.07,-437.45 276.54,-433.66 273.83,-429.6"/>
 <polygon fill="#8a94a6" stroke="#8a94a6" stroke-width="0.9" points="275.53,-428.68 270.88,-425.18 272.33,-430.82 275.53,-428.68"/>
 </g>
-<!-- junction_2&#45;&gt;@intlayer/dictionaries&#45;entry -->
+<!-- junction_2&#45;&gt;@intlayer/entry -->
 <g id="edge36" class="edge">
-<title>junction_2&#45;&gt;@intlayer/dictionaries&#45;entry</title>
+<title>junction_2&#45;&gt;@intlayer/entry</title>
 <path fill="none" stroke="#8a94a6" stroke-width="0.9" d="M283.37,-440.41C291.14,-438.61 320.08,-431.88 346.86,-425.66"/>
 <polygon fill="#8a94a6" stroke="#8a94a6" stroke-width="0.9" points="346.99,-427.6 351.91,-424.48 346.12,-423.85 346.99,-427.6"/>
 </g>

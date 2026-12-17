@@ -124,6 +124,55 @@ const formatDatabaseRegistryInterface = (
   )}\n  }\n\n${formatDatabaseFunctionsRegistryInterface(configuration)}`;
 
 /**
+ * `__FlagRegistry` block: the value type of each flag of `flags`, so
+ * `getFlag('pricing-layout')` is typed `'grid' | 'list'`.
+ */
+export const formatFlagRegistryInterface = (
+  configuration: Pick<IntlayerConfig, 'flags'>
+): string => {
+  const formattedFlags = Object.entries(configuration.flags ?? {})
+    .map(([key, declaration]) => {
+      const valueType =
+        declaration.type === 'boolean'
+          ? 'boolean'
+          : declaration.values
+              .map((value) => JSON.stringify(value))
+              .join(' | ');
+
+      return `    ${JSON.stringify(key)}: ${valueType};`;
+    })
+    .join('\n');
+
+  return `  interface __FlagRegistry {\n${formattedFlags}\n  }\n\n`;
+};
+
+/**
+ * Whether the written module augmentation types the flags of the
+ * configuration as they are now. The built configuration does not hold
+ * `flags`, so a declaration change would otherwise go unnoticed.
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ */
+export const isFlagRegistryUpToDate = async (
+  configuration: IntlayerConfig
+): Promise<boolean> => {
+  try {
+    const writtenContent = await readFile(
+      join(
+        configuration.system.moduleAugmentationDir,
+        MODULE_AUGMENTATION_FILE_NAME
+      ),
+      'utf8'
+    );
+
+    return writtenContent.includes(formatFlagRegistryInterface(configuration));
+  } catch {
+    // Not written yet
+    return false;
+  }
+};
+
+/**
  * Whether the written module augmentation types the tables of the
  * configuration as they are now. The built configuration cannot tell: it holds
  * neither `database` nor the `translatable()` / `id()` metadata of schemas.
@@ -226,6 +275,8 @@ const generateTypeIndexContent = (
   fileContent += `  interface __SchemaRegistry {\n${formattedSchemas}\n  }\n\n`;
   // Database registry (tables of `database.tables`)
   fileContent += formatDatabaseRegistryInterface(configuration);
+  // Feature flag registry (value type of each flag of `flags`)
+  fileContent += formatFlagRegistryInterface(configuration);
   // Resolved strict mode (narrow the literal at build time)
   fileContent += `  interface __StrictModeRegistry { mode: '${strictKey}' }\n\n`;
   // Editor registry

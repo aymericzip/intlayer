@@ -23,8 +23,12 @@ type AccessKeyCreationFormProps = {
   onAccessKeyCreated: (response: AddNewAccessKeyResponse) => void;
 };
 
+/** Grants checked by default: what `intlayer` CLI commands need. */
 const isDefaultGrant = (permission: string) =>
-  permission.startsWith('dictionary:') || permission.startsWith('project:');
+  permission.startsWith('dictionary:') ||
+  permission.startsWith('project:') ||
+  permission === 'flag:read' ||
+  permission === 'flag:write';
 
 /**
  * Label of a permission: `databaseSchema:read` → `DATABASE SCHEMA : READ`.

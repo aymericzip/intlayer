@@ -1,6 +1,6 @@
 import { log } from '@intlayer/config/built';
 import { colorizeKey, getAppLogger } from '@intlayer/config/logger';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type { DictionarySelector } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,

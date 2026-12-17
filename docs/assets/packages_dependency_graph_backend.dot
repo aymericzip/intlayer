@@ -15,7 +15,7 @@ digraph intlayer_backend {
   "@intlayer/cli" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
   "@intlayer/config" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/core" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
-  "@intlayer/dictionaries-entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/engine" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/types" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "adonis-intlayer" [fillcolor="#e9f8ef", color="#5cbf86", fontcolor="#155c34"];
@@ -26,7 +26,7 @@ digraph intlayer_backend {
   "intlayer" [fillcolor="#111111", color="#3a3a3a", fontcolor="#ffffff"];
   { rank=same; "ruler_0"; "@intlayer/types" }
   { rank=same; "ruler_2"; "@intlayer/config"; "@intlayer/backend-contract" }
-  { rank=same; "ruler_4"; "@intlayer/dictionaries-entry"; "@intlayer/api" }
+  { rank=same; "ruler_4"; "@intlayer/entry"; "@intlayer/api" }
   { rank=same; "ruler_6"; "@intlayer/core" }
   { rank=same; "ruler_8"; "@intlayer/engine" }
   { rank=same; "ruler_10"; "@intlayer/babel" }
@@ -36,14 +36,14 @@ digraph intlayer_backend {
   node [shape=point, style=filled, width=0.06, height=0.06, color="#8a94a6", fillcolor="#8a94a6", label=""];
   "junction_0"; { rank=same; "ruler_5"; "junction_0" }
   "@intlayer/api" -> "junction_0" [arrowhead=none];
-  "@intlayer/dictionaries-entry" -> "junction_0" [arrowhead=none];
+  "@intlayer/entry" -> "junction_0" [arrowhead=none];
   "junction_0" -> "@intlayer/core";
   "@intlayer/babel" -> "@intlayer/cli";
   "junction_1"; { rank=same; "ruler_3"; "junction_1" }
   "@intlayer/backend-contract" -> "junction_1" [arrowhead=none];
   "@intlayer/config" -> "junction_1" [arrowhead=none];
   "junction_1" -> "@intlayer/api";
-  "junction_1" -> "@intlayer/dictionaries-entry";
+  "junction_1" -> "@intlayer/entry";
   "junction_2"; { rank=same; "ruler_13"; "junction_2" }
   "@intlayer/cli" -> "junction_2" [arrowhead=none];
   "@intlayer/core" -> "junction_2" [arrowhead=none];

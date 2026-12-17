@@ -62,15 +62,20 @@ describe('writeDatabaseFunctionsEntry', () => {
     ).toContain('require("../../src/db/functions.ts")');
   });
 
-  it('removes the entry once database.functions is gone', async () => {
+  it('writes an entry without functions once database.functions is gone', async () => {
     const mainDir = join(baseDir, '.intlayer', 'main');
 
     await writeDatabaseFunctionsEntry(
       getConfiguration('./src/db/functions.ts'),
-      ['esm']
+      ['esm', 'cjs']
     );
     await writeDatabaseFunctionsEntry(getConfiguration(), ['esm']);
 
-    expect(existsSync(join(mainDir, 'database_functions.mjs'))).toBe(false);
+    // Still aliased: `@intlayer/entry/db-functions` must not fall to the bare
+    // alias
+    expect(
+      await readFile(join(mainDir, 'database_functions.mjs'), 'utf8')
+    ).toBe(generateDatabaseFunctionsEntryContent(undefined, 'esm'));
+    expect(existsSync(join(mainDir, 'database_functions.cjs'))).toBe(false);
   });
 });

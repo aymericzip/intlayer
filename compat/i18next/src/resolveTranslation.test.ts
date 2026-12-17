@@ -32,7 +32,7 @@ const registry = vi.hoisted(
 
 // Mirrors the app runtime: a single-file JSON source is registered as the root
 // `index` dictionary; there is no `translation` dictionary.
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(() => registry),
 }));
 

@@ -6,7 +6,7 @@ import {
   resolvePreloadModuleId,
 } from '@intlayer/config/dictionaryPreload';
 import { normalizePath } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import MagicString from 'magic-string';

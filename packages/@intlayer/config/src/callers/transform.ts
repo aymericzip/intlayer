@@ -50,7 +50,7 @@ export const isRewritableCaller = (descriptor: CallerDescriptor): boolean =>
 
 /**
  * Whether a registry slice leaves call sites that resolve through the runtime
- * dictionary registry (`@intlayer/dictionaries-entry`) in an optimized build.
+ * dictionary registry (`@intlayer/entry`) in an optimized build.
  *
  * That is the case for callers the optimize pass never rewrites (message-id
  * callers such as svelte-i18n's `$_` or ngx-translate's `instant`) and for

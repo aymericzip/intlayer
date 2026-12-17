@@ -79,8 +79,8 @@
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "fast-glob": "3.3.3"
   },

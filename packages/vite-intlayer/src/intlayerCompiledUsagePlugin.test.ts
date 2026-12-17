@@ -23,7 +23,7 @@ import {
 import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerPrune } from './intlayerPrunePlugin';
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({}),
 }));
 

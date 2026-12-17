@@ -15,7 +15,6 @@ import {
   getPerLocaleDictionary,
   insertContentInDictionary,
 } from '@intlayer/core/plugins';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
   chunkJSON,
   excludeObjectFormat,
@@ -25,6 +24,7 @@ import {
   reconstructFromSingleChunk,
   verifyIdenticObjectFormat,
 } from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';

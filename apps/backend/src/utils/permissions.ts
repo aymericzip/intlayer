@@ -1,5 +1,6 @@
 import type { AnalyticsRollup } from '@/types/analytics.types';
 import type { Dictionary, DictionaryAPI } from '@/types/dictionary.types';
+import type { Flag } from '@/types/flag.types';
 import type { Organization, OrganizationAPI } from '@/types/organization.types';
 import type {
   EnvironmentAPI,
@@ -41,6 +42,8 @@ export type Resource = {
   project: Project;
   dictionary: Dictionary;
   tag: Tag;
+  /** Feature flags of the session project environment. */
+  flag: Flag;
   user: User;
   /** Tables of Intlayer Database: schemas, versions, migrations, storage. */
   databaseSchema: DatabaseTableTarget;
@@ -133,6 +136,8 @@ export const ROLE_POLICY = {
     'analytics:read': () => true,
     // The Intlayer team sees the tables, never the records of its customers
     'databaseSchema:read': () => true,
+    // Read only: switching a customer flag is never a support action
+    'flag:read': () => true,
   },
   user: {
     'user:read': ({
@@ -221,6 +226,10 @@ export const ROLE_POLICY = {
     // Frees the storage quota of the organization without reading records
     'databaseSchema:read': isSessionProjectInOrganization,
     'databaseSchema:admin': isSessionProjectInOrganization,
+
+    'flag:read': isSessionProjectInOrganization,
+    'flag:write': isSessionProjectInOrganization,
+    'flag:admin': isSessionProjectInOrganization,
 
     'user:write': ({
       organization,
@@ -331,6 +340,10 @@ export const ROLE_POLICY = {
     'databaseRecord:read': isSessionProjectAdmin,
     'databaseRecord:write': isSessionProjectAdmin,
     'databaseRecord:admin': isSessionProjectAdmin,
+
+    'flag:read': isSessionProjectAdmin,
+    'flag:write': isSessionProjectAdmin,
+    'flag:admin': isSessionProjectAdmin,
   },
   project_user: {
     'project:read': ({ user, organization, project }: SessionContext) =>
@@ -398,6 +411,10 @@ export const ROLE_POLICY = {
       !isProductionEnvironment(context.environment),
     'databaseRecord:read': isSessionProjectMember,
     'databaseRecord:write': isSessionProjectMember,
+
+    // Switching a flag, production included, is the point of a flag (spec D8)
+    'flag:read': isSessionProjectMember,
+    'flag:write': isSessionProjectMember,
   },
   project_reviewer: {
     'project:read': ({ user, project }: SessionContext) =>
@@ -411,6 +428,7 @@ export const ROLE_POLICY = {
 
     'databaseSchema:read': isSessionProjectViewer,
     'databaseRecord:read': isSessionProjectViewer,
+    'flag:read': isSessionProjectViewer,
     'databaseRecord:write': (
       context: SessionContext & DatabaseTranslationOnlyTarget
     ) =>

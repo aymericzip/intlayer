@@ -19,7 +19,7 @@ vi.mock('@intlayer/config/built', () => ({
   system: {},
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(() => ({
     translation: { key: 'translation' },
     home: { key: 'home' },

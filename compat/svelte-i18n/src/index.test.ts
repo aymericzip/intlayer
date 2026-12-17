@@ -22,7 +22,7 @@ const dictionaryContents = vi.hoisted(
   })
 );
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({ home: {} }),
 }));
 

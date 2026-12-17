@@ -69,6 +69,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -128,6 +131,12 @@
       "solid": "./dist/solid/analytics/index.js",
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
+    },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "solid": "./dist/solid/flags/index.js",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
     },
     "./package.json": "./package.json"
   },

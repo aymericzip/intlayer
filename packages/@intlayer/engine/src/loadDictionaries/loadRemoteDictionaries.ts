@@ -1,6 +1,6 @@
 import type { DictionaryAPI } from '@intlayer/api';
 import { getConfiguration } from '@intlayer/config/node';
-import { getRemoteDictionaries } from '@intlayer/dictionaries-entry/remote';
+import { getRemoteDictionaries } from '@intlayer/entry/remote';
 import type {
   Dictionary,
   DictionaryId,

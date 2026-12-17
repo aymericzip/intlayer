@@ -7,7 +7,7 @@ import {
   resolveMessageNodeToString,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type {
   DictionaryKeys,
   LocalesValues,

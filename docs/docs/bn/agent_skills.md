@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "AI কোডিং এজেন্টের জন্য Intlayer Agent Skills"
 description: "আপনার AI কোডিং এজেন্টকে Intlayer স্কিল দিন। এগুলো অনুসরণ করে এজেন্ট আপনার প্রোজেক্টে কনটেন্ট, মেটাডেটা, সাইটম্যাপ ও সার্ভার অ্যাকশন সেট আপ করতে পারে।"
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - স্বয়ংক্রিয়ভাবে কনটেন্ট বের করে আনার ব্যবস্থা করে। ফলে এজেন্ট হাতে ডিকশনারি ফাইল তৈরি না করেই সরাসরি কোডে অনুবাদযোগ্য স্ট্রিং লিখতে পারে।
 
+**intlayer-bundle-optimization**
+
+- এজেন্টকে `build.purge` দিয়ে ডিকশনারির অব্যবহৃত ফিল্ড সরিয়ে, `build.minify` দিয়ে কী-এর নাম ছোট করে এবং `importMode` দিয়ে ডিকশনারি লোড করার পদ্ধতি বেছে নিয়ে বান্ডলের আকার কমাতে শেখায়।
+
+**intlayer-dynamic-dictionaries**
+
+- এজেন্টকে একই ডিকশনারি কী-এর অধীনে একাধিক কনটেন্ট ফাইল রাখতে এবং `useIntlayer`-এ `item` দিয়ে কালেকশনের একটি আইটেম বা `variant` দিয়ে কনটেন্টের একটি ভ্যারিয়েন্ট বেছে নিতে শেখায়।
+
 **intlayer-lit**
 
 - `useIntlayer` ও `useLocale` ReactiveController দিয়ে Lit ওয়েব কম্পোনেন্ট অনুবাদ করতে এজেন্টকে শেখায়।
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - এজেন্টকে `@intlayer/analytics` দিয়ে পেজ ভিউ ও দেখানো কনটেন্ট মাপতে, `useExperiment` ও `useConversion` দিয়ে কনটেন্ট ভ্যারিয়েন্টে A/B টেস্ট চালাতে এবং প্রতিটি ভ্যারিয়েন্টের ফলাফল পড়তে শেখায়।
+
+**intlayer-feature-flags**
+
+- এজেন্টকে `intlayer.config.ts`-এ টাইপসহ ফিচার ফ্ল্যাগ ঘোষণা করতে, যেকোনো ফ্রেমওয়ার্কে `useFlag` বা `getFlag` দিয়ে সেগুলোর মান পড়তে এবং আবার বিল্ড না করেই Live Sync-এর মাধ্যমে CMS থেকে মান বদলাতে শেখায়।

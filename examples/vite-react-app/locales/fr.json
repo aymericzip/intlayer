@@ -6,11 +6,11 @@
   "$schema": "https://intlayer.org/schema.json",
   "key": "location",
   "locale": "fr",
-  "fill": "locales/{{locale}}.json",
+  "fill": "locales/'{'{locale}",
   "format": "intlayer",
   "location": "ICU-content",
   "filled": true,
   "content": "ICU-content",
   "priority": 0,
-  "id": "6b22ba056b71e323098a0a3d"
+  "id": "6b21b37f1982f9313ebfd2ba"
 }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "Agent Skills do Intlayer para agentes de código com IA"
 description: "Dê ao seu agente de código com IA as skills do Intlayer: guias de configuração para conteúdo, metadados, sitemaps e server actions."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Simplifica o fluxo de trabalho do agente ao permitir a extração automática de conteúdos, permitindo-lhe escrever strings traduzíveis diretamente no código sem ficheiros de dicionários manuais.
 
+**intlayer-bundle-optimization**
+
+- Ensina o agente a reduzir o tamanho do bundle ao remover campos não utilizados dos dicionários com `build.purge`, encurtar as chaves com `build.minify` e escolher como carregar os dicionários com `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Ensina o agente a agrupar vários ficheiros de conteúdo sob a mesma chave de dicionário e a usar `useIntlayer` para selecionar um elemento de uma coleção com `item` ou uma variante do conteúdo com `variant`.
+
 **intlayer-lit**
 
 - Ensina o agente a traduzir web components Lit com os ReactiveControllers `useIntlayer` e `useLocale`.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - Ensina o agente a medir as visualizações de página e os conteúdos apresentados com `@intlayer/analytics`, a fazer testes A/B com variantes de conteúdo através de `useExperiment` e `useConversion` e a ler os resultados por variante.
+
+**intlayer-feature-flags**
+
+- Ensina o agente a declarar feature flags tipadas em `intlayer.config.ts`, a ler os seus valores com `useFlag` ou `getFlag` em qualquer framework e a alterá-los no CMS através do Live Sync sem repetir o build.

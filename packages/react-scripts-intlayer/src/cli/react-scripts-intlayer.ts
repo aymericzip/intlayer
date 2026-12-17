@@ -43,7 +43,7 @@ const warnOnDuplicateWebpack = (): void => {
 
 /**
  * Build the Intlayer dictionaries (i.e. populate the `.intlayer` folder that
- * backs the `@intlayer/dictionaries-entry` alias) before craco/webpack starts.
+ * backs the `@intlayer/entry` alias) before craco/webpack starts.
  *
  * Unlike the webpack `IntlayerPlugin` — whose `beforeCompile` hook fires only
  * after webpack has already begun resolving modules — this runs ahead of the

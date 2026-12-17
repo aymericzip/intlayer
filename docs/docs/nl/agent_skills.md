@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "Intlayer Agent Skills voor AI-programmeerassistenten"
 description: "Geef je AI-programmeerassistent de skills van Intlayer. Daarmee kan de agent in je project instructies volgen voor het instellen van content, metadata, sitemaps en serveracties."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Dankzij automatische contentextractie kan de agent vertaalbare strings rechtstreeks in de code schrijven zonder handmatig woordenboekbestanden aan te maken.
 
+**intlayer-bundle-optimization**
+
+- Leert de agent de bundle te verkleinen door ongebruikte woordenboekvelden te verwijderen met `build.purge`, sleutels in te korten met `build.minify` en met `importMode` te bepalen hoe woordenboeken worden geladen.
+
+**intlayer-dynamic-dictionaries**
+
+- Leert de agent meerdere contentbestanden onder één woordenboeksleutel te groeperen en in `useIntlayer` met `item` een element uit een collectie of met `variant` een contentvariant te kiezen.
+
 **intlayer-lit**
 
 - Leert de agent webcomponenten in Lit te vertalen met de reactieve controllers `useIntlayer` en `useLocale`.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - Leert de agent paginaweergaven en getoonde content te meten met `@intlayer/analytics`, A/B-tests op contentvarianten uit te voeren met `useExperiment` en `useConversion` en de resultaten per variant te lezen.
+
+**intlayer-feature-flags**
+
+- Leert de agent getypeerde feature flags te declareren in `intlayer.config.ts`, hun waarden in elk framework uit te lezen met `useFlag` of `getFlag` en ze via Live Sync vanuit het CMS te wijzigen zonder nieuwe build.

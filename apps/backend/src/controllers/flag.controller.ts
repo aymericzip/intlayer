@@ -1,0 +1,107 @@
+import { sendFlagUpdate } from '@controllers/eventListener.controller';
+import type { FlagRoutes } from '@intlayer/backend-contract/flag';
+import type { FlagsConfig } from '@intlayer/types/flag';
+import * as flagService from '@services/flag.service';
+import type { ContractRequest } from '@utils/contract/registerContractRoutes';
+import {
+  getDatabaseRequestContext,
+  handleDatabaseRequest,
+} from '@utils/database/databaseRequest';
+import { mapFlagsToAPI, mapFlagToAPI } from '@utils/mapper/flag';
+import { formatResponse } from '@utils/responseData';
+import type { FastifyReply } from 'fastify';
+import type { FlagAPI } from '@/types/flag.types';
+
+/**
+ * Lists the flags of the session environment.
+ */
+export const getFlags = async (
+  request: ContractRequest<FlagRoutes['getFlags']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:read');
+
+    const flags = await flagService.findFlags(context.scope);
+
+    reply.send(formatResponse<FlagAPI[]>({ data: mapFlagsToAPI(flags) }));
+  });
+
+/**
+ * Synchronizes the flags of the session environment with the `flags` of the
+ * pushed configuration, and notifies the listeners of the values that changed.
+ */
+export const pushFlagDeclarations = async (
+  request: ContractRequest<FlagRoutes['pushFlagDeclarations']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:write');
+
+    const { flags, changedFlags } = await flagService.syncFlagDeclarations(
+      context.scope,
+      request.body.flags as FlagsConfig,
+      context.session.user.id
+    );
+
+    if (changedFlags.length > 0) {
+      sendFlagUpdate({ flags: mapFlagsToAPI(changedFlags), status: 'UPDATED' });
+    }
+
+    reply.send(
+      formatResponse<FlagAPI[]>({
+        data: mapFlagsToAPI(flags),
+      })
+    );
+  });
+
+/**
+ * Changes the value of a flag and pushes it to `intlayer live`.
+ */
+export const updateFlagValue = async (
+  request: ContractRequest<FlagRoutes['updateFlagValue']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:write');
+
+    const flag = mapFlagToAPI(
+      await flagService.updateFlagValue(
+        context.scope,
+        request.params.flagKey,
+        request.body.value,
+        context.session.user.id
+      )
+    );
+
+    sendFlagUpdate({ flags: [flag], status: 'UPDATED' });
+
+    reply.send(formatResponse<FlagAPI>({ data: flag }));
+  });
+
+/**
+ * Deletes a flag and notifies `intlayer live`.
+ */
+export const deleteFlag = async (
+  request: ContractRequest<FlagRoutes['deleteFlag']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:admin');
+
+    const flag = mapFlagToAPI(
+      await flagService.deleteFlag(context.scope, request.params.flagKey)
+    );
+
+    sendFlagUpdate({ flags: [flag], status: 'DELETED' });
+
+    reply.send(formatResponse<FlagAPI>({ data: flag }));
+  });

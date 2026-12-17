@@ -1,6 +1,6 @@
 import { getIntlayer } from '@intlayer/core/interpreter';
 import { navigatePath } from '@intlayer/core/messageFormat';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type {
   DictionaryKeys,
   LocalesValues,
@@ -9,7 +9,7 @@ import type {
 /**
  * Registry-backed message resolution for svelte-i18n ids.
  *
- * This is the only module touching `@intlayer/dictionaries-entry`, which
+ * This is the only module touching `@intlayer/entry`, which
  * statically imports every dictionary: the dictionary-bound helpers
  * (`useDictionary`) must not reach it, or each would drag the whole catalog
  * into its chunk.

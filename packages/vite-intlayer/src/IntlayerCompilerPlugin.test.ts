@@ -38,7 +38,7 @@ vi.mock('@intlayer/engine/build', () => ({
   buildDictionary: buildDictionaryMock,
 }));
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: getUnmergedDictionariesMock,
 }));
 

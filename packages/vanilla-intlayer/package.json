@@ -58,6 +58,9 @@
       "navigation": [
         "./dist/types/navigation/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -88,6 +91,11 @@
       "types": "./dist/types/navigation/index.d.ts",
       "require": "./dist/cjs/navigation/index.cjs",
       "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
     },
     "./package.json": "./package.json"
   },

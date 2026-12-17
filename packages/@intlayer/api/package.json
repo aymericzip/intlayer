@@ -113,6 +113,9 @@
       "stripe": [
         "./dist/types/getIntlayerAPI/stripe.d.ts"
       ],
+      "flag": [
+        "./dist/types/getIntlayerAPI/flag.d.ts"
+      ],
       "tag": [
         "./dist/types/getIntlayerAPI/tag.d.ts"
       ],
@@ -255,6 +258,11 @@
       "types": "./dist/types/getIntlayerAPI/stripe.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/stripe.cjs",
       "import": "./dist/esm/getIntlayerAPI/stripe.mjs"
+    },
+    "./flag": {
+      "types": "./dist/types/getIntlayerAPI/flag.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/flag.cjs",
+      "import": "./dist/esm/getIntlayerAPI/flag.mjs"
     },
     "./tag": {
       "types": "./dist/types/getIntlayerAPI/tag.d.ts",

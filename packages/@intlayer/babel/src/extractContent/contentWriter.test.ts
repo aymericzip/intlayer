@@ -17,7 +17,7 @@ const {
   writeContentDeclarationMock: vi.fn(),
 }));
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: getUnmergedDictionariesMock,
 }));
 

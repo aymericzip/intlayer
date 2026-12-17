@@ -1,6 +1,6 @@
 import { getIntlayer } from '@intlayer/core/interpreter';
 import { navigatePath } from '@intlayer/core/messageFormat';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type {
   DictionaryKeys,
   LocalesValues,
@@ -8,7 +8,7 @@ import type {
 
 /**
  * Registry-backed key resolution. The only module touching
- * `@intlayer/dictionaries-entry`, which statically imports every dictionary.
+ * `@intlayer/entry`, which statically imports every dictionary.
  */
 
 /** Keys of every dictionary available at runtime; empty outside a bundle. */

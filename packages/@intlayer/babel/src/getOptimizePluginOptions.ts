@@ -31,18 +31,18 @@ type GetOptimizePluginOptionsParams = {
 };
 
 /**
- * Load dictionaries from the dictionaries-entry package
+ * Load dictionaries from the `@intlayer/entry` package
  */
 const loadDictionaries = (config: IntlayerConfig): Dictionary[] => {
   try {
     // Dynamic require to avoid build-time dependency issues
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { getDictionaries } = require('@intlayer/dictionaries-entry');
+    const { getDictionaries } = require('@intlayer/entry');
     const dictionariesRecord = getDictionaries(config);
 
     return Object.values(dictionariesRecord);
   } catch {
-    // If dictionaries-entry is not available, return empty array
+    // If `@intlayer/entry` is not available, return empty array
     return [];
   }
 };

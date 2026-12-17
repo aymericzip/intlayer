@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "AI کوڈنگ ایجنٹس کے لیے Intlayer Agent Skills"
 description: "اپنے AI کوڈنگ ایجنٹ کو Intlayer کی اسکلز دیں تاکہ وہ ان کی ہدایات پر عمل کر کے آپ کے پروجیکٹ میں مواد، میٹا ڈیٹا، سائٹ میپس اور سرور ایکشنز ترتیب دے سکے۔"
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - مواد خودکار طور پر نکالنے کا انتظام کرتی ہے تاکہ ایجنٹ ڈکشنری فائلیں ہاتھ سے بنائے بغیر قابل ترجمہ اسٹرنگز براہ راست کوڈ میں لکھ سکے۔
 
+**intlayer-bundle-optimization**
+
+- ایجنٹ کو `build.purge` سے ڈکشنری کے غیر استعمال شدہ فیلڈز ہٹا کر، `build.minify` سے کلیدوں کے نام مختصر کر کے اور `importMode` سے ڈکشنری لوڈ کرنے کا طریقہ منتخب کر کے بنڈل کا سائز کم کرنا سکھاتی ہے۔
+
+**intlayer-dynamic-dictionaries**
+
+- ایجنٹ کو ایک ہی ڈکشنری کلید کے تحت مواد کی کئی فائلیں یکجا کرنا اور `useIntlayer` میں `item` سے کلیکشن کا کوئی آئٹم یا `variant` سے مواد کا کوئی ویریئنٹ منتخب کرنا سکھاتی ہے۔
+
 **intlayer-lit**
 
 - ایجنٹ کو `useIntlayer` اور `useLocale` ReactiveControllers کے ذریعے Lit ویب کمپوننٹس کا ترجمہ کرنا سکھاتی ہے۔
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - ایجنٹ کو `@intlayer/analytics` سے پیج ویوز اور دکھائے گئے مواد کی پیمائش کرنا، `useExperiment` اور `useConversion` سے مواد کے ویریئنٹس پر A/B ٹیسٹ چلانا اور ہر ویریئنٹ کے نتائج پڑھنا سکھاتی ہے۔
+
+**intlayer-feature-flags**
+
+- ایجنٹ کو `intlayer.config.ts` میں فیچر فلیگز کی ٹائپ متعین کر کے ان کا اعلان کرنا، ہر فریم ورک میں `useFlag` یا `getFlag` سے ان کی قدریں پڑھنا اور دوبارہ بلڈ کیے بغیر Live Sync کے ذریعے CMS سے ان کی قدریں بدلنا سکھاتی ہے۔

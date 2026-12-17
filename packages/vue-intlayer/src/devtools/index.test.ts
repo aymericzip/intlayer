@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getEditorAPI } from '@intlayer/api/editor';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { setupDevtoolsPlugin } from '@vue/devtools-api';
@@ -24,7 +24,7 @@ vi.mock('@vue/devtools-api', () => ({
   setupDevtoolsPlugin: vi.fn(),
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(),
 }));
 

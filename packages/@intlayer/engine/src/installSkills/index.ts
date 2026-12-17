@@ -25,6 +25,8 @@ export const SKILLS_METADATA = {
     'Intlayer Database: typed multilingual tables, Auto Fill, user-owned records',
   Analytics:
     'Intlayer Analytics: page views, content exposure, A/B tests and conversions',
+  FeatureFlags:
+    'Typed feature flags: useFlag / getFlag, switched from the CMS without a rebuild',
   DevTools: 'ESLint, LSP, VS Code & Chrome extensions, MCP server and CI/CD',
   Compat:
     'Migrate from i18next, next-intl, react-intl, vue-i18n, Lingui… keeping their API',

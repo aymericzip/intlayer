@@ -244,3 +244,4 @@ export interface __DatabaseFunctionsRegistry {} // { module: typeof import('<dat
 export interface __StrictModeRegistry {} // one of: { strict: true } | { inclusive: true } | { loose: true }
 export interface __EditorRegistry {} // one of: { enabled: true } | { enabled: false }
 export interface __RoutingRegistry {} // { mode: 'prefix-no-default'; defaultLocale: 'en' }
+export interface __FlagRegistry {} // flag key -> value type ('grid' | 'list', boolean)

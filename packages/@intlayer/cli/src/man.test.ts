@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import {
   lstatSync,
+  readlinkSync,
+  symlinkSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -13,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getDefaultManInstallDirectory,
   installManPages,
+  linkGlobalManPages,
   openManPage,
 } from './man';
 
@@ -205,5 +208,99 @@ describe('installManPages', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+/** Global prefix whose `bin/intlayer` links to a script, like npm and Bun. */
+const createGlobalPrefix = (): { binaryPath: string; prefix: string } => {
+  const prefix = mkdtempSync(join(tmpdir(), 'intlayer-prefix-'));
+  const scriptPath = join(prefix, 'lib', 'script.cjs');
+  const binaryPath = join(prefix, 'bin', 'intlayer');
+
+  mkdirSync(join(prefix, 'lib'));
+  mkdirSync(join(prefix, 'bin'));
+  writeFileSync(scriptPath, '#!/usr/bin/env node');
+  symlinkSync(scriptPath, binaryPath);
+
+  return { binaryPath, prefix };
+};
+
+describe('linkGlobalManPages', () => {
+  it('links the pages next to the global binary it runs from', () => {
+    const { binaryPath, prefix } = createGlobalPrefix();
+    const manDirectory = createManDirectory();
+
+    expect(
+      linkGlobalManPages({
+        binaryPath,
+        pathVariable: join(prefix, 'bin'),
+        manDirectory,
+      })
+    ).toBe(true);
+    expect(
+      readlinkSync(join(prefix, 'share', 'man', 'man1', 'intlayer-fill.1'))
+    ).toBe(join(manDirectory, 'intlayer-fill.1'));
+  });
+
+  it('does nothing once the pages of this version are linked', () => {
+    const { binaryPath, prefix } = createGlobalPrefix();
+    const options = {
+      binaryPath,
+      pathVariable: join(prefix, 'bin'),
+      manDirectory: createManDirectory(),
+    };
+
+    linkGlobalManPages(options);
+
+    expect(linkGlobalManPages(options)).toBe(false);
+  });
+
+  it('relinks the pages of another version', () => {
+    const { binaryPath, prefix } = createGlobalPrefix();
+    const pathVariable = join(prefix, 'bin');
+    const manDirectory = createManDirectory();
+
+    linkGlobalManPages({
+      binaryPath,
+      pathVariable,
+      manDirectory: createManDirectory(),
+    });
+
+    expect(linkGlobalManPages({ binaryPath, pathVariable, manDirectory })).toBe(
+      true
+    );
+    expect(
+      readlinkSync(join(prefix, 'share', 'man', 'man1', 'intlayer.1'))
+    ).toBe(join(manDirectory, 'intlayer.1'));
+  });
+
+  it('ignores a project-local binary', () => {
+    const { prefix } = createGlobalPrefix();
+    const localBinaryPath = join(
+      createBinaryDirectory('node_modules', '.bin'),
+      'intlayer'
+    );
+
+    expect(
+      linkGlobalManPages({
+        binaryPath: localBinaryPath,
+        pathVariable: join(prefix, 'bin'),
+        manDirectory: createManDirectory(),
+      })
+    ).toBe(false);
+    expect(readdirSync(prefix).sort()).toEqual(['bin', 'lib']);
+  });
+
+  it('never throws when the folder cannot be written', () => {
+    const { binaryPath, prefix } = createGlobalPrefix();
+    writeFileSync(join(prefix, 'share'), 'not a folder');
+
+    expect(
+      linkGlobalManPages({
+        binaryPath,
+        pathVariable: join(prefix, 'bin'),
+        manDirectory: createManDirectory(),
+      })
+    ).toBe(false);
   });
 });
