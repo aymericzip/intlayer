@@ -121,6 +121,37 @@ describe('loadExternalFile', () => {
     rmSync(fixtureDirectory, { recursive: true, force: true });
   });
 
+  it('accepts esbuild filters from a plugin defined in the config VM', async () => {
+    const config = join(fixtureDirectory, 'intlayer.config.ts');
+    const entry = join(fixtureDirectory, 'plugin.content.ts');
+    writeFileSync(
+      config,
+      `export default {
+        plugins: [{
+          name: 'example',
+          esbuildPlugins: [{
+            name: 'virtual-title',
+            setup(build) {
+              build.onResolve({ filter: /^title$/i }, () => ({
+                path: 'title', namespace: 'copy'
+              }));
+              build.onLoad({ filter: /^title$/, namespace: 'copy' }, () => ({
+                contents: 'export default "Checkout"'
+              }));
+            }
+          }]
+        }]
+      };`
+    );
+    writeFileSync(entry, "export { default as title } from 'TITLE';");
+
+    const { plugins } = loadExternalFileSync(config);
+    const dictionary = await loadExternalFile(entry, {
+      buildOptions: { plugins: plugins[0].esbuildPlugins },
+    });
+    expect(dictionary).toEqual({ title: 'Checkout' });
+  });
+
   it.each(['sync', 'async'])(
     'preserves the entry JSX runtime and resolves paths per project (%s)',
     async (mode) => {
