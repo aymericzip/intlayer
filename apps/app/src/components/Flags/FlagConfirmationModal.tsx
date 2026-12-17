@@ -34,45 +34,51 @@ export const FlagConfirmationModal: FC<FlagConfirmationModalProps> = ({
 }) => {
   const { production, delete: deleteContent } = useIntlayer('flags-dashboard');
   const deleteFlag = useDeleteFlag();
-  const isDeletion = action?.type === 'delete';
-  const content = isDeletion ? deleteContent : production;
-
-  const confirm = () => {
-    if (!action) return;
-
-    if (action.type === 'delete') {
-      deleteFlag.mutate(action.flag.key, { onSettled: onClose });
-      return;
-    }
-
-    updateFlagValue.mutate(
-      { flagKey: action.flag.key, value: action.value },
-      { onSettled: onClose }
-    );
-  };
+  const deletion = action?.type === 'delete' ? action : null;
+  const change = action?.type === 'update' ? action : null;
 
   return (
-    <ConfirmModal
-      isOpen={action !== null}
-      onClose={onClose}
-      onConfirm={confirm}
-      title={content.title}
-      confirmLabel={
-        isDeletion ? deleteContent.label.value : production.confirmLabel.value
-      }
-      isDestructive={isDeletion}
-      isLoading={isDeletion ? deleteFlag.isPending : updateFlagValue.isPending}
-    >
-      <p dir="ltr" className="font-mono text-sm">
-        {action?.flag.key}
-        {action?.type === 'update' && (
-          <>
-            : {String(action.flag.value)} →{' '}
-            <span className="font-bold">{String(action.value)}</span>
-          </>
+    <>
+      <ConfirmModal
+        isOpen={deletion !== null}
+        onClose={onClose}
+        onConfirm={() => {
+          if (!deletion) return;
+          deleteFlag.mutate(deletion.flag.key, { onSettled: onClose });
+        }}
+        title={deleteContent.title}
+        confirmLabel={deleteContent.label.value}
+        isDestructive
+        isLoading={deleteFlag.isPending}
+      >
+        <p dir="ltr" className="font-mono text-sm">
+          {deletion?.flag.key}
+        </p>
+        <p className="text-sm text-neutral">{deleteContent.description}</p>
+      </ConfirmModal>
+
+      <ConfirmModal
+        isOpen={change !== null}
+        onClose={onClose}
+        onConfirm={() => {
+          if (!change) return;
+          updateFlagValue.mutate(
+            { flagKey: change.flag.key, value: change.value },
+            { onSettled: onClose }
+          );
+        }}
+        title={production.title}
+        confirmLabel={production.confirmLabel.value}
+        isLoading={updateFlagValue.isPending}
+      >
+        {change && (
+          <p dir="ltr" className="font-mono text-sm">
+            {change.flag.key}: {String(change.flag.value)} →{' '}
+            <span className="font-bold">{String(change.value)}</span>
+          </p>
         )}
-      </p>
-      <p className="text-sm text-neutral">{content.description}</p>
-    </ConfirmModal>
+        <p className="text-sm text-neutral">{production.description}</p>
+      </ConfirmModal>
+    </>
   );
 };
