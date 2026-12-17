@@ -6,8 +6,7 @@ import { useEffect } from 'react';
  * Loads the unmerged entry. Kept outside the component: the React Compiler
  * cannot compile a component containing `import()`.
  */
-const loadUnmergedDictionaries = () =>
-  import('@intlayer/dictionaries-entry/unmerged');
+const loadUnmergedDictionaries = () => import('@intlayer/entry/unmerged');
 
 /**
  * Feeds the playground editor with every unmerged dictionary.

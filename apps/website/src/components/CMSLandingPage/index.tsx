@@ -1,4 +1,5 @@
 import { type FC, lazy, Suspense } from 'react';
+import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 
 const HeroSection = lazy(() =>
   import('./HeroSection').then((module) => ({ default: module.HeroSection }))
@@ -14,9 +15,9 @@ const FeaturesSection = lazy(() =>
     default: module.FeaturesSection,
   }))
 );
-const ComingSoonSection = lazy(() =>
-  import('./ComingSoonSection').then((module) => ({
-    default: module.ComingSoonSection,
+const FAQSection = lazy(() =>
+  import('./FAQSection').then((module) => ({
+    default: module.FAQSection,
   }))
 );
 const FinalCTASection = lazy(() =>
@@ -41,6 +42,9 @@ export const CMSLandingPage: FC = () => {
       {/* Hero Section */}
       <HeroSection />
 
+      {/* Products strip */}
+      <ProductStrip />
+
       {/* Content Delivery Section */}
       <Suspense>
         <ContentDeliverySection />
@@ -51,9 +55,9 @@ export const CMSLandingPage: FC = () => {
         <FeaturesSection />
       </Suspense>
 
-      {/* Coming Soon Section */}
+      {/* FAQ Section */}
       <Suspense>
-        <ComingSoonSection />
+        <FAQSection />
       </Suspense>
 
       {/* Products Section */}

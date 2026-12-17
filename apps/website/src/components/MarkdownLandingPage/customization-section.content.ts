@@ -4,30 +4,30 @@ const customizationSectionContent = {
   key: 'customization-section-markdown',
   title: 'Markdown Landing Customization Section',
   description:
-    'Customization section of the Markdown landing page: components are declared once globally through the provider, then refined per node with the use() method.',
+    'Customization section of the Markdown landing page: components are declared once globally through the provider, then refined per node with the use() method, for every framework.',
   content: {
     description: t({
-      en: 'Declare your components on the provider and every Markdown node in the app picks them up. When one node needs to differ, use() overrides only that node — no plugin chain, no separate build step.',
-      ar: 'أعلن مكوّناتك على المزوّد فتلتقطها كل عقدة Markdown في التطبيق. وحين تحتاج عقدة إلى اختلاف، تتجاوز use() تلك العقدة وحدها؛ بلا سلسلة إضافات ولا خطوة بناء إضافية.',
-      de: 'Deklarieren Sie Ihre Komponenten am Provider, und jeder Markdown-Node der App übernimmt sie. Soll ein Node abweichen, überschreibt use() genau diesen — ohne Plugin-Kette, ohne separaten Build-Schritt.',
+      en: 'Declare your components once on the provider and every Markdown node in the app uses them. use() overrides a single node, without a plugin chain or a build step.',
+      ar: 'أعلن مكوّناتك مرة واحدة على المزوّد فتستخدمها كل عقدة Markdown في التطبيق. وتتجاوز use() عقدة واحدة فقط، بلا سلسلة إضافات ولا خطوة بناء.',
+      de: 'Deklarieren Sie Ihre Komponenten einmal am Provider, und jeder Markdown-Node der App nutzt sie. use() überschreibt einen einzelnen Node, ohne Plugin-Kette und ohne Build-Schritt.',
       'en-GB':
-        'Declare your components on the provider and every Markdown node in the app picks them up. When one node needs to differ, use() overrides only that node — no plugin chain, no separate build step.',
-      es: 'Declara tus componentes en el provider y todos los nodos Markdown de la app los adoptan. Cuando un nodo necesita ser distinto, use() solo sobrescribe ese nodo: sin cadena de plugins ni paso de build aparte.',
-      fr: "Déclarez vos composants sur le provider et tous les nœuds Markdown de l'application les reprennent. Quand un nœud doit différer, use() ne surcharge que celui-là : ni chaîne de plugins, ni étape de build supplémentaire.",
+        'Declare your components once on the provider and every Markdown node in the app uses them. use() overrides a single node, without a plugin chain or a build step.',
+      es: 'Declara tus componentes una vez en el provider y todos los nodos Markdown de la app los usan. use() sobrescribe un solo nodo, sin cadena de plugins ni paso de build.',
+      fr: "Déclarez vos composants une fois sur le provider et tous les nœuds Markdown de l'application les utilisent. use() surcharge un seul nœud, sans chaîne de plugins ni étape de build.",
       'he-IL':
-        'הצהירו על הקומפוננטות שלכם ב-provider וכל צומת Markdown באפליקציה ישתמש בהן. כשצומת אחד צריך להיות שונה, use() דורס רק את הצומת הזה — ללא שרשרת תוספים, ללא שלב בנייה נפרד.',
-      hi: 'अपने कंपोनेंट provider पर घोषित करें और ऐप का हर Markdown नोड उन्हें अपना लेता है। जब किसी एक नोड को अलग होना हो, use() सिर्फ़ उसी नोड को ओवरराइड करता है — न प्लगइन चेन, न अलग बिल्ड चरण।',
-      id: 'Deklarasikan komponen Anda pada provider dan setiap node Markdown di aplikasi akan memakainya. Saat satu node perlu berbeda, use() hanya menimpa node itu — tanpa rantai plugin, tanpa langkah build terpisah.',
-      it: 'Dichiara i tuoi componenti sul provider e ogni nodo Markdown dell’app li adotta. Quando un nodo deve differire, use() sovrascrive solo quello: nessuna catena di plugin, nessuno step di build separato.',
-      ja: 'プロバイダーにコンポーネントを宣言すれば、アプリ内のすべてのMarkdownノードがそれを利用します。特定のノードだけ変えたいときは、use()がそのノードだけを上書きします。プラグインの連鎖も、追加のビルド工程も不要です。',
-      ko: '프로바이더에 컴포넌트를 선언하면 앱의 모든 Markdown 노드가 이를 사용합니다. 한 노드만 달라야 한다면 use()가 그 노드만 덮어씁니다. 플러그인 체인도, 별도의 빌드 단계도 없습니다.',
-      pl: 'Zadeklaruj komponenty w providerze, a każdy węzeł Markdown w aplikacji je przejmie. Gdy jeden węzeł ma być inny, use() nadpisuje tylko jego — bez łańcucha wtyczek i bez osobnego kroku budowania.',
-      pt: 'Declare seus componentes no provider e todo nó Markdown do app passa a usá-los. Quando um nó precisa ser diferente, use() sobrescreve apenas aquele — sem cadeia de plugins, sem etapa de build separada.',
-      ru: 'Объявите компоненты в провайдере — их подхватит каждый узел Markdown в приложении. Если один узел должен отличаться, use() переопределит только его: без цепочки плагинов и отдельного шага сборки.',
-      tr: 'Bileşenlerinizi sağlayıcıda tanımlayın; uygulamadaki her Markdown düğümü onları kullanır. Bir düğümün farklı olması gerektiğinde use() yalnızca o düğümü geçersiz kılar; eklenti zinciri de ayrı bir derleme adımı da yok.',
-      uk: 'Оголосіть компоненти в провайдері — і кожен вузол Markdown у застосунку їх підхопить. Коли один вузол має відрізнятися, use() перевизначає лише його: без ланцюжка плагінів і без окремого кроку збірки.',
-      vi: 'Khai báo các thành phần trên provider và mọi node Markdown trong ứng dụng đều dùng chúng. Khi một node cần khác đi, use() chỉ ghi đè node đó — không chuỗi plugin, không bước build riêng.',
-      zh: '在 provider 上声明组件，应用中的每个 Markdown 节点都会采用它们。当某个节点需要不同表现时，use() 只覆盖那一个节点——没有插件链，也没有额外的构建步骤。',
+        'הצהירו על הקומפוננטות שלכם פעם אחת ב-provider וכל צומת Markdown באפליקציה ישתמש בהן. use() דורס צומת בודד, בלי שרשרת תוספים ובלי שלב בנייה.',
+      hi: 'अपने कंपोनेंट एक बार provider पर घोषित करें और ऐप का हर Markdown नोड उन्हें इस्तेमाल करता है। use() सिर्फ़ एक नोड को ओवरराइड करता है, बिना प्लगइन चेन या बिल्ड चरण के।',
+      id: 'Deklarasikan komponen Anda sekali pada provider dan setiap node Markdown di aplikasi memakainya. use() menimpa satu node saja, tanpa rantai plugin atau langkah build.',
+      it: "Dichiara i tuoi componenti una volta sul provider e ogni nodo Markdown dell'app li usa. use() sovrascrive un singolo nodo, senza catena di plugin né step di build.",
+      ja: 'コンポーネントをプロバイダーに一度宣言すれば、アプリ内のすべてのMarkdownノードがそれを使います。use()は1つのノードだけを上書きし、プラグインの連鎖もビルド工程も必要ありません。',
+      ko: '프로바이더에 컴포넌트를 한 번 선언하면 앱의 모든 Markdown 노드가 이를 사용합니다. use()는 플러그인 체인이나 빌드 단계 없이 노드 하나만 덮어씁니다.',
+      pl: 'Zadeklaruj komponenty raz w providerze, a każdy węzeł Markdown w aplikacji ich użyje. use() nadpisuje pojedynczy węzeł, bez łańcucha wtyczek i bez kroku budowania.',
+      pt: 'Declare seus componentes uma vez no provider e todo nó Markdown do app passa a usá-los. use() sobrescreve um único nó, sem cadeia de plugins nem etapa de build.',
+      ru: 'Объявите компоненты один раз в провайдере, и их будет использовать каждый узел Markdown в приложении. use() переопределяет отдельный узел без цепочки плагинов и шага сборки.',
+      tr: 'Bileşenlerinizi sağlayıcıda bir kez tanımlayın; uygulamadaki her Markdown düğümü onları kullanır. use() tek bir düğümü, eklenti zinciri ya da derleme adımı olmadan geçersiz kılar.',
+      uk: 'Оголосіть компоненти один раз у провайдері, і їх використовуватиме кожен вузол Markdown у застосунку. use() перевизначає окремий вузол без ланцюжка плагінів і кроку збірки.',
+      vi: 'Khai báo các thành phần một lần trên provider và mọi node Markdown trong ứng dụng đều dùng chúng. use() ghi đè một node duy nhất, không cần chuỗi plugin hay bước build.',
+      zh: '在 provider 上声明一次组件，应用中的每个 Markdown 节点都会使用它们。use() 只覆盖单个节点，无需插件链，也无需构建步骤。',
     }),
     footnote: t({
       en: 'use() wins over the provider, the provider wins over the default renderer.',
@@ -48,24 +48,11 @@ const customizationSectionContent = {
       pt: 'use() vence o provider, que vence o renderizador padrão.',
       ru: 'use() важнее провайдера, провайдер важнее рендерера по умолчанию.',
       tr: "use(), sağlayıcıyı; sağlayıcı da varsayılan renderer'ı geçersiz kılar.",
-      uk: 'use() має пріоритет над провайдером, а провайдер — над типовим рендерером.',
+      uk: 'use() має пріоритет над провайдером, а провайдер має пріоритет над типовим рендерером.',
       vi: 'use() thắng provider, provider thắng trình kết xuất mặc định.',
       zh: 'use() 优先于 provider，provider 优先于默认渲染器。',
     }),
     global: {
-      code: `import { MarkdownProvider } from 'react-intlayer/markdown';
-
-export const AppProvider = ({ children }) => (
-  <MarkdownProvider
-    components={{
-      h1: ({ children }) => <h1 className="text-3xl">{children}</h1>,
-      MyButton: (props) => <button {...props} />, // MDX component
-    }}
-  >
-    {children}
-  </MarkdownProvider>
-);`,
-      codeBlockTitle: 'AppProvider.tsx',
       title: t({
         en: 'Global, for the whole app',
         ar: 'عالمي، لكامل التطبيق',
@@ -81,25 +68,14 @@ export const AppProvider = ({ children }) => (
         ko: '앱 전체에 적용',
         pl: 'Globalnie, dla całej aplikacji',
         pt: 'Global, para todo o app',
-        ru: 'Глобально — для всего приложения',
+        ru: 'Глобально, для всего приложения',
         tr: 'Küresel, tüm uygulama için',
-        uk: 'Глобально — для всього застосунку',
+        uk: 'Глобально, для всього застосунку',
         vi: 'Toàn cục, cho cả ứng dụng',
         zh: '全局，作用于整个应用',
       }),
     },
     local: {
-      code: `import { useIntlayer } from 'react-intlayer';
-
-const Article = () => {
-  const { body } = useIntlayer('article');
-
-  // Overrides the provider, for this node only
-  return body.use({
-    h1: ({ children }) => <h1 className="text-primary">{children}</h1>,
-  });
-};`,
-      codeBlockTitle: 'Article.tsx',
       title: t({
         en: 'Local, for one node',
         ar: 'محلي، لعقدة واحدة',
@@ -115,9 +91,9 @@ const Article = () => {
         ko: '개별 노드에 적용',
         pl: 'Lokalnie, dla jednego węzła',
         pt: 'Local, para um nó',
-        ru: 'Локально — для одного узла',
+        ru: 'Локально, для одного узла',
         tr: 'Yerel, tek bir düğüm için',
-        uk: 'Локально — для одного вузла',
+        uk: 'Локально, для одного вузла',
         vi: 'Cục bộ, cho một node',
         zh: '局部，作用于单个节点',
       }),

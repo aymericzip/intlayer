@@ -7,27 +7,27 @@ const frontmatterSectionContent = {
     'Frontmatter section of the Markdown landing page: metadata is parsed and exposed as a typed object on the node, and the same engine also parses HTML content.',
   content: {
     description: t({
-      en: 'The frontmatter of a Markdown file is parsed with the document and exposed on the node as a typed metadata object. The editorial fields you used to reach for a content layer for are simply there, autocompleted.',
-      ar: 'يُحلَّل frontmatter لملف Markdown مع المستند ويُتاح على العقدة ككائن بيانات وصفية مُنمَّط. فالحقول التحريرية التي كنت تضيف طبقة محتوى من أجلها صارت متاحة مباشرةً مع الإكمال التلقائي.',
-      de: 'Das Frontmatter einer Markdown-Datei wird zusammen mit dem Dokument geparst und am Node als typisiertes Metadaten-Objekt bereitgestellt. Die redaktionellen Felder, für die Sie sonst eine Content-Schicht installiert haben, sind einfach da — mit Autovervollständigung.',
+      en: 'The frontmatter of a Markdown file is parsed with the document and exposed on the node as a typed metadata object. Fields like the title or the author come with autocompletion, without a content layer.',
+      ar: 'يُحلَّل frontmatter لملف Markdown مع المستند ويُتاح على العقدة ككائن بيانات وصفية مُنمَّط. وتأتي حقول مثل العنوان أو المؤلف مع الإكمال التلقائي، دون طبقة محتوى.',
+      de: 'Das Frontmatter einer Markdown-Datei wird zusammen mit dem Dokument geparst und am Node als typisiertes Metadaten-Objekt bereitgestellt. Felder wie Titel oder Autor kommen mit Autovervollständigung, ohne Content-Schicht.',
       'en-GB':
-        'The frontmatter of a Markdown file is parsed with the document and exposed on the node as a typed metadata object. The editorial fields you used to reach for a content layer for are simply there, autocompleted.',
-      es: 'El frontmatter de un archivo Markdown se analiza junto con el documento y se expone en el nodo como un objeto de metadatos tipado. Los campos editoriales por los que instalabas una capa de contenido están ahí sin más, con autocompletado.',
-      fr: "Le frontmatter d'un fichier Markdown est analysé avec le document et exposé sur le nœud sous forme d'objet de métadonnées typé. Les champs éditoriaux pour lesquels vous installiez une couche de contenu sont simplement là, autocomplétés.",
+        'The frontmatter of a Markdown file is parsed with the document and exposed on the node as a typed metadata object. Fields like the title or the author come with autocompletion, without a content layer.',
+      es: 'El frontmatter de un archivo Markdown se analiza junto con el documento y se expone en el nodo como un objeto de metadatos tipado. Campos como el título o el autor llegan con autocompletado, sin capa de contenido.',
+      fr: "Le frontmatter d'un fichier Markdown est analysé avec le document et exposé sur le nœud sous forme d'objet de métadonnées typé. Les champs comme le titre ou l'auteur sont autocomplétés, sans couche de contenu.",
       'he-IL':
-        'ה-frontmatter של קובץ Markdown מנותח יחד עם המסמך ונחשף על הצומת כאובייקט מטא-נתונים עם טיפוסים. שדות העריכה שבשבילם נהגתם להשתמש בשכבת תוכן פשוט נמצאים שם, עם השלמה אוטומטית.',
-      hi: 'Markdown फ़ाइल का frontmatter दस्तावेज़ के साथ ही पार्स होता है और नोड पर टाइप्ड मेटाडेटा ऑब्जेक्ट के रूप में उपलब्ध रहता है। जिन संपादकीय फ़ील्ड के लिए आप कंटेंट लेयर लगाते थे, वे ऑटोकम्प्लीट के साथ वहीं मौजूद हैं।',
-      id: 'Frontmatter berkas Markdown diurai bersama dokumennya dan tersedia pada node sebagai objek metadata bertipe. Bidang editorial yang dulu menuntut content layer kini ada begitu saja, lengkap dengan autocomplete.',
-      it: 'Il frontmatter di un file Markdown viene analizzato insieme al documento ed esposto sul nodo come oggetto di metadati tipizzato. I campi editoriali per cui installavi un content layer sono semplicemente lì, con autocompletamento.',
-      ja: 'Markdownファイルのフロントマターは本文とともに解析され、型付きのメタデータオブジェクトとしてノードに公開されます。コンテンツレイヤーを入れてまで欲しかった編集用フィールドが、補完付きでそのまま使えます。',
-      ko: 'Markdown 파일의 프론트매터는 문서와 함께 파싱되어 노드에 타입이 지정된 메타데이터 객체로 노출됩니다. 콘텐츠 레이어까지 도입하던 편집용 필드가 자동완성과 함께 그냥 존재합니다.',
-      pl: 'Frontmatter pliku Markdown jest parsowany razem z dokumentem i udostępniany na węźle jako typowany obiekt metadanych. Pola redakcyjne, dla których instalowałeś warstwę treści, są po prostu tam — z podpowiedziami.',
-      pt: 'O frontmatter de um arquivo Markdown é analisado junto com o documento e exposto no nó como um objeto de metadados tipado. Os campos editoriais pelos quais você instalava uma camada de conteúdo estão simplesmente lá, com autocompletar.',
-      ru: 'Frontmatter файла Markdown разбирается вместе с документом и доступен на узле как типизированный объект метаданных. Редакционные поля, ради которых вы ставили слой контента, просто есть — с автодополнением.',
-      tr: 'Bir Markdown dosyasının frontmatter’ı belgeyle birlikte ayrıştırılır ve düğümde tipli bir meta veri nesnesi olarak sunulur. Uğruna içerik katmanı kurduğunuz editoryal alanlar, otomatik tamamlamayla birlikte orada duruyor.',
-      uk: 'Frontmatter файлу Markdown розбирається разом із документом і доступний на вузлі як типізований об’єкт метаданих. Редакційні поля, заради яких ви ставили шар контенту, просто є — з автодоповненням.',
-      vi: 'Frontmatter của tệp Markdown được phân tích cùng tài liệu và hiển thị trên node dưới dạng đối tượng siêu dữ liệu có kiểu. Những trường biên tập mà trước đây bạn phải cài content layer nay có sẵn, kèm gợi ý tự động.',
-      zh: 'Markdown 文件的 frontmatter 会与正文一起被解析，并以带类型的元数据对象暴露在节点上。你以前要靠内容层才能拿到的编辑字段，现在直接就在那里，还有自动补全。',
+        'ה-frontmatter של קובץ Markdown מנותח יחד עם המסמך ונחשף על הצומת כאובייקט מטא-נתונים עם טיפוסים. שדות כמו הכותרת או המחבר מגיעים עם השלמה אוטומטית, בלי שכבת תוכן.',
+      hi: 'Markdown फ़ाइल का frontmatter दस्तावेज़ के साथ ही पार्स होता है और नोड पर टाइप्ड मेटाडेटा ऑब्जेक्ट के रूप में उपलब्ध रहता है। शीर्षक या लेखक जैसे फ़ील्ड बिना कंटेंट लेयर के, ऑटोकम्प्लीट के साथ मिलते हैं।',
+      id: 'Frontmatter berkas Markdown diurai bersama dokumennya dan tersedia pada node sebagai objek metadata bertipe. Bidang seperti judul atau penulis hadir dengan autocomplete, tanpa content layer.',
+      it: "Il frontmatter di un file Markdown viene analizzato insieme al documento ed esposto sul nodo come oggetto di metadati tipizzato. Campi come il titolo o l'autore hanno l'autocompletamento, senza content layer.",
+      ja: 'Markdownファイルのフロントマターは本文とともに解析され、型付きのメタデータオブジェクトとしてノードに公開されます。タイトルや著者などのフィールドは、コンテンツレイヤーなしで補完が効きます。',
+      ko: 'Markdown 파일의 프론트매터는 문서와 함께 파싱되어 노드에 타입이 지정된 메타데이터 객체로 노출됩니다. 제목이나 작성자 같은 필드는 콘텐츠 레이어 없이도 자동완성됩니다.',
+      pl: 'Frontmatter pliku Markdown jest parsowany razem z dokumentem i udostępniany na węźle jako typowany obiekt metadanych. Pola takie jak tytuł czy autor mają podpowiedzi, bez warstwy treści.',
+      pt: 'O frontmatter de um arquivo Markdown é analisado junto com o documento e exposto no nó como um objeto de metadados tipado. Campos como o título ou o autor vêm com autocompletar, sem camada de conteúdo.',
+      ru: 'Frontmatter файла Markdown разбирается вместе с документом и доступен на узле как типизированный объект метаданных. Поля вроде заголовка или автора получают автодополнение без слоя контента.',
+      tr: "Bir Markdown dosyasının frontmatter'ı belgeyle birlikte ayrıştırılır ve düğümde tipli bir meta veri nesnesi olarak sunulur. Başlık veya yazar gibi alanlar, içerik katmanı olmadan otomatik tamamlamayla gelir.",
+      uk: "Frontmatter файлу Markdown розбирається разом із документом і доступний на вузлі як типізований об'єкт метаданих. Поля на кшталт заголовка чи автора мають автодоповнення без шару контенту.",
+      vi: 'Frontmatter của tệp Markdown được phân tích cùng tài liệu và hiển thị trên node dưới dạng đối tượng siêu dữ liệu có kiểu. Các trường như tiêu đề hay tác giả có gợi ý tự động, không cần content layer.',
+      zh: 'Markdown 文件的 frontmatter 会与正文一起解析，并以带类型的元数据对象暴露在节点上。标题、作者等字段自带自动补全，无需内容层。',
     }),
     html: {
       cta: t({
@@ -105,7 +105,7 @@ author: aymericzip
 
 # Shipping i18n Markdown
 
-Here an example of markdown content.`,
+Here is an example of Markdown content.`,
     markdownCodeBlockTitle: 'article.en.content.md',
     title: t({
       en: 'Typed frontmatter, no content layer',

@@ -1,4 +1,5 @@
 import { type FC, lazy, Suspense } from 'react';
+import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 
 const HeroSection = lazy(() =>
   import('./HeroSection').then((module) => ({ default: module.HeroSection }))
@@ -16,6 +17,11 @@ const ComparisonSection = lazy(() =>
 const FeaturesSection = lazy(() =>
   import('./FeaturesSection').then((module) => ({
     default: module.FeaturesSection,
+  }))
+);
+const FAQSection = lazy(() =>
+  import('./FAQSection').then((module) => ({
+    default: module.FAQSection,
   }))
 );
 const FinalCTASection = lazy(() =>
@@ -40,6 +46,9 @@ export const TMSLandingPage: FC = () => {
       {/* Hero Section */}
       <HeroSection />
 
+      {/* Products strip */}
+      <ProductStrip />
+
       {/* Pain Points Section */}
       <Suspense>
         <PainPointsSection />
@@ -53,6 +62,11 @@ export const TMSLandingPage: FC = () => {
       {/* Features Grid */}
       <Suspense>
         <FeaturesSection />
+      </Suspense>
+
+      {/* FAQ Section */}
+      <Suspense>
+        <FAQSection />
       </Suspense>
 
       {/* Products Section */}

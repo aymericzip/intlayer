@@ -44,7 +44,7 @@ export const ContentDeliverySection: FC = () => {
                   className={cn(
                     'mt-auto font-mono text-xs',
                     mode.id.value === HIGHLIGHTED_MODE
-                      ? 'text-lime-800 dark:text-lime-300'
+                      ? 'font-medium text-foreground'
                       : 'text-muted-foreground'
                   )}
                 >

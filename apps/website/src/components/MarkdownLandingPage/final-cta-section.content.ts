@@ -30,7 +30,7 @@ const finalCtaSectionContent = {
     finalCtaDescription: t({
       en: 'It is already in Intlayer: dependency free, MDX capable, SSR ready, typed end to end, and gone from your bundle when you do not use it.',
       ar: 'إنه موجود في Intlayer أصلاً: بلا تبعيات، يدعم MDX، جاهز لـ SSR، مُنمَّط من الطرف إلى الطرف، ويختفي من حزمتك إن لم تستخدمه.',
-      de: 'Er steckt schon in Intlayer: ohne Abhängigkeiten, MDX-fähig, SSR-bereit, durchgehend typisiert — und aus Ihrem Bundle verschwunden, wenn Sie ihn nicht nutzen.',
+      de: 'Er steckt schon in Intlayer: ohne Abhängigkeiten, MDX-fähig, SSR-bereit, durchgehend typisiert und aus Ihrem Bundle verschwunden, wenn Sie ihn nicht nutzen.',
       'en-GB':
         'It is already in Intlayer: dependency free, MDX capable, SSR ready, typed end to end, and gone from your bundle when you do not use it.',
       es: 'Ya está en Intlayer: sin dependencias, con MDX, listo para SSR, tipado de extremo a extremo y fuera de tu bundle si no lo usas.',
