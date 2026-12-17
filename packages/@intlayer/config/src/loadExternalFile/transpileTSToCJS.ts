@@ -2,12 +2,16 @@ import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isRegExp } from 'node:util/types';
 import {
   type BuildOptions,
   type BuildResult,
   build,
   buildSync,
   type Metafile,
+  type OnLoadOptions,
+  type OnResolveOptions,
+  type Plugin,
 } from 'esbuild';
 import { computeKeyId } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
@@ -296,6 +300,26 @@ export const transpileTSToCJSSync = (
   return moduleResultString;
 };
 
+// esbuild checks filters with instanceof RegExp. Literals from the config
+// VM have a different constructor, so recreate them in the host context.
+const normalizeFilter = (options: OnResolveOptions | OnLoadOptions) => {
+  const { filter } = options;
+  if (filter instanceof RegExp || !isRegExp(filter)) return options;
+  return { ...options, filter: new RegExp(filter) };
+};
+
+const withHostFilters = ({ name, setup }: Plugin): Plugin => ({
+  name,
+  setup: (build) =>
+    setup({
+      ...build,
+      onResolve: (options, callback) =>
+        build.onResolve(normalizeFilter(options), callback),
+      onLoad: (options, callback) =>
+        build.onLoad(normalizeFilter(options), callback),
+    }),
+});
+
 export const transpileTSToCJS = async (
   code: string,
   filePath: string,
@@ -325,6 +349,7 @@ export const transpileTSToCJS = async (
     },
     ...getTransformationOptions(filePath, buildOptions),
     ...buildOptions,
+    plugins: buildOptions.plugins?.map(withHostFilters),
   });
 
   const moduleResultString = moduleResult.outputFiles?.[0]?.text;
