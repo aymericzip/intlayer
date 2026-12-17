@@ -50,7 +50,11 @@ const deletion = {
   flag: { key: 'checkout' },
 } satisfies PendingFlagAction;
 
-const renderConfirmation = (action: PendingFlagAction, isPending = false) => {
+const renderConfirmation = (
+  action: PendingFlagAction | null,
+  isPending = false,
+  locale: 'en' | 'ar' = 'en'
+) => {
   const container = document.createElement('div');
   const root = createRoot(container);
   onTestFinished(() => root.unmount());
@@ -58,7 +62,7 @@ const renderConfirmation = (action: PendingFlagAction, isPending = false) => {
   const mutate = vi.fn();
   flushSync(() =>
     root.render(
-      <IntlayerProvider locale="en">
+      <IntlayerProvider locale={locale}>
         <FlagConfirmationModal
           action={action}
           onClose={onClose}
@@ -69,6 +73,11 @@ const renderConfirmation = (action: PendingFlagAction, isPending = false) => {
   );
   return { dialog: within(container), onClose, mutate };
 };
+
+it('keeps both confirmations closed without a pending action', () => {
+  const { dialog } = renderConfirmation(null);
+  expect(dialog.queryByRole('dialog')).toBeNull();
+});
 
 it('shows the production change and submits the new value on confirmation', () => {
   const { dialog, onClose, mutate } = renderConfirmation(change);
@@ -87,11 +96,26 @@ it('shows the production change and submits the new value on confirmation', () =
 it('deletes by key even when a separate update is pending', () => {
   const { dialog, onClose, mutate } = renderConfirmation(deletion, true);
   expect(dialog.getByText('Delete this feature flag?')).toBeTruthy();
+  expect(dialog.getByRole('dialog').textContent).toContain(
+    'Its value in this environment is lost.'
+  );
+  expect(dialog.getByText('checkout')).toBeTruthy();
   fireEvent.click(dialog.getByRole('button', { name: 'Delete the flag' }));
   expect(deleteFlag.mutate).toHaveBeenCalledWith('checkout', {
     onSettled: onClose,
   });
   expect(mutate).not.toHaveBeenCalled();
+});
+
+it('keeps the flag key left-to-right and blocks a pending deletion', () => {
+  deleteFlag.isPending = true;
+  const { dialog } = renderConfirmation(deletion, false, 'ar');
+  expect(dialog.getByText('حذف علم الميزة هذا؟')).toBeTruthy();
+  expect(dialog.getByText('checkout').dir).toBe('ltr');
+  expect(dialog.getByRole('button', { name: 'حذف العلم' })).toHaveProperty(
+    'disabled',
+    true
+  );
 });
 
 it('disables the confirmation while its update is pending', () => {
