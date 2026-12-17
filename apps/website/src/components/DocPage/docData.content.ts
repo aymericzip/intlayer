@@ -1554,6 +1554,10 @@ const docDataContent: Dictionary = {
               title: 'Analytics',
               default: getDocMetadata('./docs/en/analytics.md'),
             },
+            'feature-flags': {
+              title: 'Feature flags',
+              default: getDocMetadata('./docs/en/feature_flags.md'),
+            },
           },
         },
       },

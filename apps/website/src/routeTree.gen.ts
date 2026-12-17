@@ -25,10 +25,13 @@ import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125DocsRouteRouteImport } from './routes/{-$locale}/_docs/route'
 import { Route as Char123LocaleChar125PlaygroundRouteRouteImport } from './routes/{-$locale}/_playground/route'
+import { Route as Char123LocaleChar125AbTestingRouteImport } from './routes/{-$locale}/ab-testing'
 import { Route as Char123LocaleChar125AnalyticsRouteImport } from './routes/{-$locale}/analytics'
 import { Route as Char123LocaleChar125CmsRouteImport } from './routes/{-$locale}/cms'
 import { Route as Char123LocaleChar125ContributorsRouteImport } from './routes/{-$locale}/contributors'
+import { Route as Char123LocaleChar125DatabaseRouteImport } from './routes/{-$locale}/database'
 import { Route as Char123LocaleChar125DemoRouteImport } from './routes/{-$locale}/demo'
+import { Route as Char123LocaleChar125FeatureFlagsRouteImport } from './routes/{-$locale}/feature-flags'
 import { Route as Char123LocaleChar125I18nMessageConverterRouteImport } from './routes/{-$locale}/i18n-message-converter'
 import { Route as Char123LocaleChar125I18nSeoScannerRouteImport } from './routes/{-$locale}/i18n-seo-scanner'
 import { Route as Char123LocaleChar125I18nextMessageFormatterRouteImport } from './routes/{-$locale}/i18next-message-formatter'
@@ -147,6 +150,12 @@ const Char123LocaleChar125PlaygroundRouteRoute =
     id: '/_playground',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125AbTestingRoute =
+  Char123LocaleChar125AbTestingRouteImport.update({
+    id: '/ab-testing',
+    path: '/ab-testing',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125AnalyticsRoute =
   Char123LocaleChar125AnalyticsRouteImport.update({
     id: '/analytics',
@@ -164,10 +173,22 @@ const Char123LocaleChar125ContributorsRoute =
     path: '/contributors',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125DatabaseRoute =
+  Char123LocaleChar125DatabaseRouteImport.update({
+    id: '/database',
+    path: '/database',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125DemoRoute =
   Char123LocaleChar125DemoRouteImport.update({
     id: '/demo',
     path: '/demo',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125FeatureFlagsRoute =
+  Char123LocaleChar125FeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125I18nMessageConverterRoute =
@@ -376,10 +397,13 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/og': typeof ApiOgRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
   '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
+  '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/feature-flags': typeof Char123LocaleChar125FeatureFlagsRoute
   '/{-$locale}/i18n-message-converter': typeof Char123LocaleChar125I18nMessageConverterRoute
   '/{-$locale}/i18n-seo-scanner': typeof Char123LocaleChar125I18nSeoScannerRoute
   '/{-$locale}/i18next-message-formatter': typeof Char123LocaleChar125I18nextMessageFormatterRoute
@@ -428,10 +452,13 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/og': typeof ApiOgRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
   '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
+  '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/feature-flags': typeof Char123LocaleChar125FeatureFlagsRoute
   '/{-$locale}/i18n-message-converter': typeof Char123LocaleChar125I18nMessageConverterRoute
   '/{-$locale}/i18n-seo-scanner': typeof Char123LocaleChar125I18nSeoScannerRoute
   '/{-$locale}/i18next-message-formatter': typeof Char123LocaleChar125I18nextMessageFormatterRoute
@@ -482,10 +509,13 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/og': typeof ApiOgRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
   '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
+  '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/feature-flags': typeof Char123LocaleChar125FeatureFlagsRoute
   '/{-$locale}/i18n-message-converter': typeof Char123LocaleChar125I18nMessageConverterRoute
   '/{-$locale}/i18n-seo-scanner': typeof Char123LocaleChar125I18nSeoScannerRoute
   '/{-$locale}/i18next-message-formatter': typeof Char123LocaleChar125I18nextMessageFormatterRoute
@@ -536,10 +566,13 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/og'
     | '/{-$locale}/$'
+    | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
     | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
+    | '/{-$locale}/database'
     | '/{-$locale}/demo'
+    | '/{-$locale}/feature-flags'
     | '/{-$locale}/i18n-message-converter'
     | '/{-$locale}/i18n-seo-scanner'
     | '/{-$locale}/i18next-message-formatter'
@@ -588,10 +621,13 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/og'
     | '/{-$locale}/$'
+    | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
     | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
+    | '/{-$locale}/database'
     | '/{-$locale}/demo'
+    | '/{-$locale}/feature-flags'
     | '/{-$locale}/i18n-message-converter'
     | '/{-$locale}/i18n-seo-scanner'
     | '/{-$locale}/i18next-message-formatter'
@@ -641,10 +677,13 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/og'
     | '/{-$locale}/$'
+    | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
     | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
+    | '/{-$locale}/database'
     | '/{-$locale}/demo'
+    | '/{-$locale}/feature-flags'
     | '/{-$locale}/i18n-message-converter'
     | '/{-$locale}/i18n-seo-scanner'
     | '/{-$locale}/i18next-message-formatter'
@@ -813,6 +852,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125PlaygroundRouteRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/ab-testing': {
+      id: '/{-$locale}/ab-testing'
+      path: '/ab-testing'
+      fullPath: '/{-$locale}/ab-testing'
+      preLoaderRoute: typeof Char123LocaleChar125AbTestingRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/analytics': {
       id: '/{-$locale}/analytics'
       path: '/analytics'
@@ -834,11 +880,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125ContributorsRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/database': {
+      id: '/{-$locale}/database'
+      path: '/database'
+      fullPath: '/{-$locale}/database'
+      preLoaderRoute: typeof Char123LocaleChar125DatabaseRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/demo': {
       id: '/{-$locale}/demo'
       path: '/demo'
       fullPath: '/{-$locale}/demo'
       preLoaderRoute: typeof Char123LocaleChar125DemoRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/feature-flags': {
+      id: '/{-$locale}/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/{-$locale}/feature-flags'
+      preLoaderRoute: typeof Char123LocaleChar125FeatureFlagsRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/i18n-message-converter': {
@@ -1139,10 +1199,13 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125DocsRouteRoute: typeof Char123LocaleChar125DocsRouteRouteWithChildren
   Char123LocaleChar125PlaygroundRouteRoute: typeof Char123LocaleChar125PlaygroundRouteRouteWithChildren
   Char123LocaleChar125SplatRoute: typeof Char123LocaleChar125SplatRoute
+  Char123LocaleChar125AbTestingRoute: typeof Char123LocaleChar125AbTestingRoute
   Char123LocaleChar125AnalyticsRoute: typeof Char123LocaleChar125AnalyticsRoute
   Char123LocaleChar125CmsRoute: typeof Char123LocaleChar125CmsRoute
   Char123LocaleChar125ContributorsRoute: typeof Char123LocaleChar125ContributorsRoute
+  Char123LocaleChar125DatabaseRoute: typeof Char123LocaleChar125DatabaseRoute
   Char123LocaleChar125DemoRoute: typeof Char123LocaleChar125DemoRoute
+  Char123LocaleChar125FeatureFlagsRoute: typeof Char123LocaleChar125FeatureFlagsRoute
   Char123LocaleChar125I18nMessageConverterRoute: typeof Char123LocaleChar125I18nMessageConverterRoute
   Char123LocaleChar125I18nSeoScannerRoute: typeof Char123LocaleChar125I18nSeoScannerRoute
   Char123LocaleChar125I18nextMessageFormatterRoute: typeof Char123LocaleChar125I18nextMessageFormatterRoute
@@ -1166,11 +1229,15 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125PlaygroundRouteRoute:
       Char123LocaleChar125PlaygroundRouteRouteWithChildren,
     Char123LocaleChar125SplatRoute: Char123LocaleChar125SplatRoute,
+    Char123LocaleChar125AbTestingRoute: Char123LocaleChar125AbTestingRoute,
     Char123LocaleChar125AnalyticsRoute: Char123LocaleChar125AnalyticsRoute,
     Char123LocaleChar125CmsRoute: Char123LocaleChar125CmsRoute,
     Char123LocaleChar125ContributorsRoute:
       Char123LocaleChar125ContributorsRoute,
+    Char123LocaleChar125DatabaseRoute: Char123LocaleChar125DatabaseRoute,
     Char123LocaleChar125DemoRoute: Char123LocaleChar125DemoRoute,
+    Char123LocaleChar125FeatureFlagsRoute:
+      Char123LocaleChar125FeatureFlagsRoute,
     Char123LocaleChar125I18nMessageConverterRoute:
       Char123LocaleChar125I18nMessageConverterRoute,
     Char123LocaleChar125I18nSeoScannerRoute:

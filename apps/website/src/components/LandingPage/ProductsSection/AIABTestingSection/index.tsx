@@ -1,4 +1,4 @@
-import { External_AI_Landing_Page } from '@intlayer/design-system/routes';
+import { Website_ABTesting_Path } from '@intlayer/design-system/routes';
 import { TestTubeIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -20,10 +20,9 @@ export const AIABTestingSection: FC = () => {
       title={title}
       description={<p>{description}</p>}
       cta={{
-        href: External_AI_Landing_Page,
+        href: Website_ABTesting_Path,
         text: ctaButton.text,
         label: ctaButton.label.value,
-        isExternal: true,
       }}
     />
   );

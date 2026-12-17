@@ -1,4 +1,4 @@
-import { Website_CMS_Path } from '@intlayer/design-system/routes';
+import { Website_FeatureFlags_Path } from '@intlayer/design-system/routes';
 import { ToggleRightIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -20,7 +20,7 @@ export const FeatureFlagsSection: FC = () => {
       title={title}
       description={<p>{description}</p>}
       cta={{
-        href: Website_CMS_Path,
+        href: Website_FeatureFlags_Path,
         text: ctaButton.text,
         label: ctaButton.label.value,
       }}

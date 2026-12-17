@@ -86,7 +86,7 @@ export const AudienceBreakdownPreview = () => {
         onChange={setTab}
         color="text"
         size="sm"
-        className="w-full"
+        className="self-start"
       />
       <BreakdownList
         key={tab}
