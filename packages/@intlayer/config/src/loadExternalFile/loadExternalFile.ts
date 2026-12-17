@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { extname, resolve } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import JSON5 from 'json5';
 import { colorizePath, logger } from '../logger';
@@ -31,6 +31,12 @@ export type LoadExternalFileOptions = {
   preloadGlobals?: Record<string, unknown>;
 } & SandBoxContextOptions;
 
+const getFileBuildOptions = (
+  filePath: string,
+  options?: TranspileOptions
+): TranspileOptions =>
+  options?.stdin ? options : { entryPoints: [resolve(filePath)], ...options };
+
 /**
  * Load the content declaration from the given path
  *
@@ -52,9 +58,13 @@ export const loadExternalFileSync = (
       return parseJSON5(readFileSync(filePath, 'utf-8'));
     }
 
+    // Rest is JS, MJS or TS
+    const code = readFileSync(filePath, 'utf-8');
+
     const moduleResultString: string | undefined = transpileTSToCJSSync(
+      code,
       filePath,
-      options?.buildOptions
+      getFileBuildOptions(filePath, options?.buildOptions)
     );
 
     if (!moduleResultString) {
@@ -118,7 +128,6 @@ const withPreloadedGlobals = <T>(
       if (previouslyPresent[key]) {
         globalVars[key] = previousValues[key];
       } else {
-        // oxlint-disable-next-line typescript/no-dynamic-delete -- restore the absence of globals introduced by this file
         delete globalVars[key];
       }
     }
@@ -147,9 +156,13 @@ export const loadExternalFile = async (
       return parseJSON5(fileContent);
     }
 
+    // Rest is JS, MJS or TS
+    const code = await readFile(filePath, 'utf-8');
+
     const moduleResultString: string | undefined = await transpileTSToCJS(
+      code,
       filePath,
-      options?.buildOptions
+      getFileBuildOptions(filePath, options?.buildOptions)
     );
 
     if (!moduleResultString) {
