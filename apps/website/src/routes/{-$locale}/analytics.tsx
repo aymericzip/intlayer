@@ -9,7 +9,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { AnalyticsPreview } from '~/components/AnalyticsLandingPage/AnalyticsPreview';
 import { AnalyticsQuestions } from '~/components/AnalyticsLandingPage/AnalyticsQuestions';
 import { PageFlowPreview } from '~/components/AnalyticsLandingPage/PageFlowPreview';
-import { LandingList } from '~/components/LandingPage/HeroSection/LandingList';
+import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
 
@@ -43,6 +43,7 @@ const AnalyticsPage = () => {
           </a>
         </div>
       </section>
+      <ProductStrip />
       <AnalyticsPreview />
       <AnalyticsQuestions />
       <PageFlowPreview />
@@ -74,7 +75,6 @@ const AnalyticsPage = () => {
           </article>
         ))}
       </section>
-      <LandingList />
     </PageLayout>
   );
 };

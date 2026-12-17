@@ -1,4 +1,5 @@
 import { type FC, lazy, Suspense } from 'react';
+import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { HeroSection } from './HeroSection';
 
 const BenchmarkSection = lazy(() =>
@@ -29,6 +30,11 @@ const FrontmatterSection = lazy(() =>
     default: module.FrontmatterSection,
   }))
 );
+const FAQSection = lazy(() =>
+  import('./FAQSection').then((module) => ({
+    default: module.FAQSection,
+  }))
+);
 const FinalCTASection = lazy(() =>
   import('./FinalCTASection').then((module) => ({
     default: module.FinalCTASection,
@@ -49,6 +55,9 @@ export const MarkdownLandingPage: FC = () => (
   <div className="flex flex-col">
     {/* Hero */}
     <HeroSection />
+
+    {/* Products strip */}
+    <ProductStrip />
 
     {/* Performance numbers */}
     <Suspense>
@@ -78,6 +87,11 @@ export const MarkdownLandingPage: FC = () => (
     {/* Typed frontmatter, and the HTML parser */}
     <Suspense>
       <FrontmatterSection />
+    </Suspense>
+
+    {/* FAQ */}
+    <Suspense>
+      <FAQSection />
     </Suspense>
 
     {/* Products */}

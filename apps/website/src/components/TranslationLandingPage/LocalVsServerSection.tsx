@@ -1,4 +1,4 @@
-import { Check, Laptop, Server } from 'lucide-react';
+import { Laptop, Server } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import {
@@ -6,6 +6,7 @@ import {
   SectionHeading,
 } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { SupportIcon } from '~/components/ProductLanding/SupportIcon';
 
 type ExecutionOptionProps = {
   icon: ReactNode;
@@ -30,8 +31,8 @@ const ExecutionOption: FC<ExecutionOptionProps> = ({
     </p>
     <ul className="mt-2 flex flex-col gap-2 text-sm text-foreground">
       {features.map((feature) => (
-        <li key={feature.value} className="flex items-center gap-2">
-          <Check className="size-4 shrink-0 text-muted-foreground" />
+        <li key={feature.value} className="flex items-center gap-3">
+          <SupportIcon level="supported" />
           {feature}
         </li>
       ))}

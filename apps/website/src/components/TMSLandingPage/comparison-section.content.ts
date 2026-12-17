@@ -75,6 +75,7 @@ const comparisonSectionContent = {
           vi: 'Gốc (Code-first)',
           zh: '原生（代码优先）',
         }),
+        othersLevel: 'partial',
         others: t({
           en: 'File-based, JSON or XML',
           ar: 'قائم على الملفات (JSON/XML)',
@@ -140,6 +141,7 @@ const comparisonSectionContent = {
           vi: 'Gốc và nhận biết ngữ cảnh',
           zh: '原生且上下文感知',
         }),
+        othersLevel: 'partial',
         others: t({
           en: 'Paid add-on, generic',
           ar: 'إضافة مدفوعة / عامة',
@@ -205,6 +207,7 @@ const comparisonSectionContent = {
           vi: 'Miễn phí / Giá cố định',
           zh: '免费/固定费率',
         }),
+        othersLevel: 'partial',
         others: t({
           en: 'Per word or per seat',
           ar: 'لكل كلمة / لكل مقعد',
@@ -270,6 +273,7 @@ const comparisonSectionContent = {
           vi: 'Từ điển Type-safe',
           zh: '类型安全字典',
         }),
+        othersLevel: 'notSupported',
         others: t({
           en: 'String keys, error-prone',
           ar: 'مفاتيح نصية (عرضة للأخطاء)',

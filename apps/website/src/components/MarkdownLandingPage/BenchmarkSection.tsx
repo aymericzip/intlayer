@@ -9,15 +9,15 @@ import {
 import { EASE_OUT, Reveal } from '~/components/ProductLanding/motion';
 
 /**
- * Relative parse + render throughput, expressed as a multiple of the slowest
- * contender so the bar widths stay meaningful whatever the absolute numbers.
+ * Relative bundle weight, expressed as a multiple of the lightest contender so
+ * the bar widths stay meaningful whatever the absolute sizes.
  *
  * Held in the component rather than in the dictionary: a ratio is geometry, not
  * copy, and library names are not translated.
  */
-const THROUGHPUT_BARS = [
-  { label: 'Intlayer', value: '5×', ratio: 1, isHighlighted: true },
-  { label: 'markdown-to-jsx', value: '1×', ratio: 0.2, isHighlighted: false },
+const BUNDLE_SIZE_BARS = [
+  { label: 'Intlayer', value: '1×', ratio: 0.2, isHighlighted: true },
+  { label: 'markdown-to-jsx', value: '5×', ratio: 1, isHighlighted: false },
 ] as const;
 
 export const BenchmarkSection: FC = () => {
@@ -31,7 +31,7 @@ export const BenchmarkSection: FC = () => {
 
       <Reveal className="rounded-2xl border border-text/10 bg-card">
         <div className="flex flex-col gap-6 p-6 md:p-8">
-          {THROUGHPUT_BARS.map(({ label, value, ratio, isHighlighted }) => (
+          {BUNDLE_SIZE_BARS.map(({ label, value, ratio, isHighlighted }) => (
             <div key={label} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between font-mono text-sm">
                 <span
@@ -58,9 +58,7 @@ export const BenchmarkSection: FC = () => {
                   transition={{ duration: 0.8, ease: EASE_OUT }}
                   className={cn(
                     'h-full w-full rounded-sm ltr:origin-left rtl:origin-right',
-                    isHighlighted
-                      ? 'bg-lime-600 dark:bg-lime-300'
-                      : 'bg-text/25'
+                    isHighlighted ? 'bg-text' : 'bg-text/25'
                   )}
                 />
               </div>

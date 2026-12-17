@@ -2,6 +2,8 @@ import {
   GitMerge,
   Globe,
   Layout,
+  Server,
+  Sparkles,
   ToggleLeft,
   Users,
   Webhook,
@@ -22,6 +24,8 @@ const iconMap: Record<string, ReactNode> = {
   layout: <Layout />,
   toggle: <ToggleLeft />,
   users: <Users />,
+  sparkles: <Sparkles />,
+  building: <Server />,
 };
 
 export const FeaturesSection: FC = () => {
