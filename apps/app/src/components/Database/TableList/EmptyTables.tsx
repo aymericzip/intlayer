@@ -1,25 +1,44 @@
 import { Table2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { CommandEmptyState } from '#components/CommandEmptyState/CommandEmptyState';
+import { EmptyState } from '#components/EmptyState/EmptyState';
+import {
+  PUSH_CONFIGURATION_COMMAND,
+  SetupSteps,
+} from '#components/EmptyState/SetupSteps';
 
-/** Installs the package that declares database tables. */
-export const INSTALL_DB_COMMAND = 'npm install @intlayer/db';
+/** Installs the database client and schema library. */
+export const INSTALL_DB_COMMAND = 'npm install @intlayer/db zod';
 
-/** Command creating the tables declared in `intlayer.config.ts`. */
-export const PUSH_COMMAND = 'npx intlayer config push';
+const TABLE_CONFIGURATION_EXAMPLE = `// intlayer.config.ts
+import { z } from 'zod';
 
-/** Empty state of the tables list: how to declare and push a table (UI-12). */
+export default {
+  schemas: {
+    author: z.object({ name: z.string() }),
+  },
+  database: {
+    tables: { author: {} },
+  },
+};`;
+
+/** Guides a project through declaring and publishing its first table. */
 export const EmptyTables: FC = () => {
   const { emptyTables } = useIntlayer('database-tables-page');
 
   return (
-    <CommandEmptyState
-      Icon={Table2}
-      title={emptyTables.title}
-      description={emptyTables.description}
-      // One block: the commands run one after the other
-      commands={[`${INSTALL_DB_COMMAND}\n${PUSH_COMMAND}`]}
-    />
+    <EmptyState Icon={Table2} title={emptyTables.title}>
+      <SetupSteps
+        steps={[
+          { title: emptyTables.install.value, code: INSTALL_DB_COMMAND },
+          {
+            title: emptyTables.declare.value,
+            code: TABLE_CONFIGURATION_EXAMPLE,
+            lang: 'typescript',
+          },
+          { title: emptyTables.push.value, code: PUSH_CONFIGURATION_COMMAND },
+        ]}
+      />
+    </EmptyState>
   );
 };

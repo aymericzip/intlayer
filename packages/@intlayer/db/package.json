@@ -102,7 +102,7 @@
   "dependencies": {
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
-    "@intlayer/db-functions-entry": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {

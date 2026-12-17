@@ -40,10 +40,19 @@ export const pushConfig = async (options?: PushOptions) => {
     appLogger('Dry run: the project configuration is not pushed.');
   } else {
     // Push the project configuration
-    const getDictionariesKeysResult =
-      await intlayerAPI.project.pushProjectConfiguration(config);
+    const pushConfigurationResult =
+      await intlayerAPI.project.pushProjectConfiguration({
+        ...config,
+        sidebarSections: {
+          database: config.database !== undefined,
+          variants: Object.values(config.database?.tables ?? {}).some((table) =>
+            Boolean(table.variants)
+          ),
+          flags: config.flags !== undefined,
+        },
+      });
 
-    if (!getDictionariesKeysResult.data) {
+    if (!pushConfigurationResult.data) {
       appLogger(
         `Error pushing project configuration. Run ${colorize('npx intlayer login', CYAN)} command to authenticate.`,
         {
@@ -56,7 +65,12 @@ export const pushConfig = async (options?: PushOptions) => {
     appLogger('Project configuration pushed successfully');
 
     appLogger(colorize('--------------------------------', GREY_DARK));
-    appLogger(colorizeObject(getDictionariesKeysResult.data));
+    appLogger(
+      colorizeObject({
+        configuration: pushConfigurationResult.data.configuration,
+        sidebarSections: pushConfigurationResult.data.sidebarSections,
+      })
+    );
     appLogger(colorize('--------------------------------', GREY_DARK));
   }
 

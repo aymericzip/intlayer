@@ -150,7 +150,7 @@ export class EditorStateManager {
     );
 
     // Client emits its locale to the editor; editor receives it.
-    this.currentLocale = new CrossFrameStateManager<Locale>(
+    this.currentLocale = new CrossFrameStateManager<Locale | undefined>(
       MessageKey.INTLAYER_CURRENT_LOCALE,
       this.messenger,
       {
@@ -344,7 +344,7 @@ export class EditorStateManager {
       let index = 0;
 
       const otherKeyPath = keyPath.slice(0, -1);
-      const lastKeyPath = keyPath[keyPath.length - 1];
+      const lastKeyPath = keyPath[keyPath.length - 1]!;
 
       let finalKey = lastKeyPath.key;
 
@@ -725,7 +725,7 @@ export class EditorStateManager {
 
   private async _loadDictionaries(): Promise<void> {
     try {
-      const mod = await import('@intlayer/dictionaries-entry/unmerged');
+      const mod = await import('@intlayer/entry/unmerged');
       const unmergedDictionaries = mod.getUnmergedDictionaries();
       const dictionariesList = Object.fromEntries(
         Object.values(unmergedDictionaries)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "AI コーディングエージェント向け Intlayer Agent Skills"
 description: "AI コーディングエージェントに Intlayer のスキルを：コンテンツ、メタデータ、サイトマップ、Server Actions のセットアップガイド。"
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - 自動コンテンツ抽出を可能にすることでエージェントのワークフローを簡素化し、手動で辞書ファイルを作成することなく、コード内に翻訳可能な文字列を直接記述できるようにします。
 
+**intlayer-bundle-optimization**
+
+- `build.purge` で未使用の辞書フィールドを削除し、`build.minify` でキーを短縮し、`importMode` で辞書の読み込み方法を選んでバンドルサイズを削減する方法をエージェントに教えます。
+
+**intlayer-dynamic-dictionaries**
+
+- 複数のコンテンツファイルを同じ辞書キーにまとめ、`useIntlayer` の `item` でコレクションの項目を、`variant` でコンテンツのバリアントを選ぶ方法をエージェントに教えます。
+
 **intlayer-lit**
 
 - `useIntlayer` および `useLocale` の ReactiveController を使って Lit の Web コンポーネントを翻訳する方法をエージェントに教えます。
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - `@intlayer/analytics` でページビューと表示されたコンテンツを計測し、`useExperiment` と `useConversion` でコンテンツのバリアントを A/B テストして、バリアントごとの結果を確認する方法をエージェントに教えます。
+
+**intlayer-feature-flags**
+
+- `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Sync 経由で CMS から値を変更する方法をエージェントに教えます。

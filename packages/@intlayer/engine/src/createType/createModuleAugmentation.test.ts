@@ -8,8 +8,10 @@ import { z } from 'zod';
 import {
   createModuleAugmentation,
   formatDomains,
+  formatFlagRegistryInterface,
   formatRewriteRules,
   isDatabaseRegistryUpToDate,
+  isFlagRegistryUpToDate,
 } from './createModuleAugmentation';
 
 describe('formatRewriteRules', () => {
@@ -148,6 +150,75 @@ describe('isDatabaseRegistryUpToDate', () => {
     expect(
       await isDatabaseRegistryUpToDate(
         createConfiguration({ item: translatableItem }, { item: {} })
+      )
+    ).toBe(false);
+  });
+});
+
+describe('formatFlagRegistryInterface', () => {
+  it('types a boolean flag as boolean and a string flag as the union of its values', () => {
+    expect(
+      formatFlagRegistryInterface({
+        flags: {
+          'new-checkout': { type: 'boolean', default: true },
+          layout: { type: 'string', values: ['grid', 'list'] },
+        },
+      })
+    ).toBe(
+      '  interface __FlagRegistry {\n    "new-checkout": boolean;\n    "layout": "grid" | "list";\n  }\n\n'
+    );
+  });
+
+  it('emits an empty registry without flags', () => {
+    expect(formatFlagRegistryInterface({})).toBe(
+      '  interface __FlagRegistry {\n\n  }\n\n'
+    );
+  });
+});
+
+describe('isFlagRegistryUpToDate', () => {
+  let outputDir: string;
+
+  beforeEach(async () => {
+    outputDir = await mkdtemp(join(tmpdir(), 'intlayer-flag-registry-'));
+  });
+
+  afterEach(async () => {
+    await rm(outputDir, { recursive: true, force: true });
+  });
+
+  const createConfiguration = (flags: IntlayerConfig['flags']) =>
+    ({
+      internationalization: {
+        locales: ['en'],
+        requiredLocales: [],
+        strictMode: 'inclusive',
+        defaultLocale: 'en',
+      },
+      editor: { enabled: false },
+      routing: { mode: 'prefix-no-default' },
+      system: {
+        moduleAugmentationDir: join(outputDir, 'types'),
+        typesDir: join(outputDir, 'dictionaryTypes'),
+      },
+      flags,
+    }) as unknown as IntlayerConfig;
+
+  it('is false until the types are written, and once a value is added', async () => {
+    const configuration = createConfiguration({
+      layout: { type: 'string', values: ['grid'] },
+    });
+
+    expect(await isFlagRegistryUpToDate(configuration)).toBe(false);
+
+    await createModuleAugmentation(configuration);
+
+    expect(await isFlagRegistryUpToDate(configuration)).toBe(true);
+    expect(
+      await isFlagRegistryUpToDate(
+        createConfiguration({
+          layout: { type: 'string', values: ['grid', 'list'] },
+        })
       )
     ).toBe(false);
   });

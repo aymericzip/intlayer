@@ -89,8 +89,8 @@
   "dependencies": {
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {

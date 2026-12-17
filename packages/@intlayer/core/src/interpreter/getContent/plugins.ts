@@ -725,7 +725,7 @@ export type NestedCond<T, S, _L> = T extends {
  * Optimized builds set `INTLAYER_OPTIMIZED_NESTING` so bundlers fold this to
  * the local resolver and dead-code-eliminate the registry-based one — together
  * with its `getIntlayer` import, and therefore the whole
- * `@intlayer/dictionaries-entry` module. That is what allows the dictionaries
+ * `@intlayer/entry` module. That is what allows the dictionaries
  * entry to be emptied while `nest()` keeps working.
  */
 const resolveNesting =

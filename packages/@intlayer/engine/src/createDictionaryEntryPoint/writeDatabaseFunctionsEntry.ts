@@ -32,21 +32,31 @@ export const getDatabaseFunctionsSpecifier = (
 
 /**
  * Content of the generated entry: `getDatabaseFunctions()` returns the
- * functions module. The CJS form requires it lazily, so a functions module
- * importing `@intlayer/db` never meets a half-loaded cycle.
+ * functions module, or an empty object without `database.functions`. The CJS
+ * form requires it lazily, so a functions module importing `@intlayer/db`
+ * never meets a half-loaded cycle.
  */
 export const generateDatabaseFunctionsEntryContent = (
-  specifier: string,
+  specifier: string | undefined,
   format: 'cjs' | 'esm'
-): string =>
-  format === 'esm'
+): string => {
+  // The entry always exists: `@intlayer/entry/db-functions` is always
+  // aliased, or the bare `@intlayer/entry` alias would capture it by prefix
+  if (!specifier) {
+    return format === 'esm'
+      ? `export const getDatabaseFunctions = () => ({});\n`
+      : `const getDatabaseFunctions = () => ({});\n\nmodule.exports = { getDatabaseFunctions };\n`;
+  }
+
+  return format === 'esm'
     ? `import * as databaseFunctions from ${JSON.stringify(specifier)};\n\nexport const getDatabaseFunctions = () => databaseFunctions;\n`
     : `const getDatabaseFunctions = () => require(${JSON.stringify(specifier)});\n\nmodule.exports = { getDatabaseFunctions };\n`;
+};
 
 /**
  * Writes `.intlayer/main/database_functions.{mjs,cjs}`, which
- * `@intlayer/db-functions-entry` resolves to (see `getAlias`). Without
- * `database.functions`, removes a previous entry.
+ * `@intlayer/entry/db-functions` resolves to (see `getAlias`). Without
+ * `database.functions`, the entry returns no function.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @param formats - Output formats to write.
@@ -65,7 +75,7 @@ export const writeDatabaseFunctionsEntry = async (
         `${DATABASE_FUNCTIONS_ENTRY_FILE_NAME}.${format === 'cjs' ? 'cjs' : 'mjs'}`
       );
 
-      if (!specifier || !formats.includes(format)) {
+      if (!formats.includes(format)) {
         await rm(entryPath, { force: true });
         return;
       }

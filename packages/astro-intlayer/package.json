@@ -200,7 +200,7 @@
     "vite-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@intlayer/dictionaries-entry": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",

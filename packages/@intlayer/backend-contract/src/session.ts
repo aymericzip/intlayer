@@ -22,6 +22,7 @@ type Resource =
   | 'project'
   | 'dictionary'
   | 'tag'
+  | 'flag'
   | 'user'
   | 'databaseSchema'
   | 'databaseRecord';

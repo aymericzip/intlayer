@@ -20,6 +20,7 @@ import type {
 import type { AssetAPI as ContractAssetAPI } from '@intlayer/backend-contract/asset';
 import type { BlogCommentAPI as ContractBlogCommentAPI } from '@intlayer/backend-contract/blogComment';
 import type { DictionaryAPI as ContractDictionaryAPI } from '@intlayer/backend-contract/dictionary';
+import type { FlagAPI as ContractFlagAPI } from '@intlayer/backend-contract/flag';
 import type {
   BitbucketRepository as ContractBitbucketRepository,
   GitHubRepository as ContractGitHubRepository,
@@ -88,6 +89,7 @@ import type { AssetAPI } from '@/types/asset.types';
 import type { BlogCommentAPI } from '@/types/blogComment.types';
 import type { DictionaryAPI } from '@/types/dictionary.types';
 import type { DiscussionAPI } from '@/types/discussion.types';
+import type { FlagAPI } from '@/types/flag.types';
 import type { OrganizationAPI } from '@/types/organization.types';
 import type { PlanAPI } from '@/types/plan.types';
 import type {
@@ -133,6 +135,7 @@ export type WireCompatibility = [
     Serialized<ProjectMemberGranularAccessAPI>
   >,
   AssertWire<ContractProjectInsights, Serialized<ProjectInsights>>,
+  AssertWire<ContractFlagAPI, Serialized<FlagAPI>>,
   AssertWire<ContractTagAPI, Serialized<TagAPI>>,
   AssertWire<ContractUserAPI, Serialized<UserAPI>>,
   AssertWire<ContractShowcaseProjectAPI, Serialized<ShowcaseProjectAPI>>,

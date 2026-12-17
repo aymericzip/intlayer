@@ -10,6 +10,7 @@ import type { DiffMode, ListGitFilesOptions } from '@intlayer/engine/cli';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { Command, Option } from 'commander';
 import type { FillOptions } from './fill/fill';
+import { installManPages, linkGlobalManPages, openManPage } from './man';
 import { getParentPackageJSON } from './utils/getParentPackageJSON';
 
 // Extended AI options to include customPrompt
@@ -283,12 +284,10 @@ export const createProgram = (): Command => {
       'Link the manual pages into <directory>/man1 so `man intlayer` works. Defaults to the share/man folder next to the intlayer binary'
     )
     .action(
-      async (
+      (
         command: string | undefined,
         options: { install?: boolean | string }
       ) => {
-        const { installManPages, openManPage } = await import('./man');
-
         if (options.install) {
           installManPages({
             directory:
@@ -1530,6 +1529,10 @@ export const setAPI = (): Command => {
   if (!isWithCommand) {
     setPrefix('');
   }
+
+  // npm 12 and Bun ignore the package.json `man` field: link the pages on the
+  // first run of the global binary so `man intlayer` works with no setup
+  linkGlobalManPages();
 
   const program = createProgram();
 

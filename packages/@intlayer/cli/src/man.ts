@@ -2,8 +2,10 @@ import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
+  readlinkSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -78,7 +80,18 @@ export const openManPage = ({
 export const getDefaultManInstallDirectory = (
   pathVariable: string | undefined = process.env.PATH
 ): string | undefined => {
-  const binaryDirectory = pathVariable
+  const binaryDirectory = findGlobalBinaryDirectory(pathVariable);
+
+  return binaryDirectory
+    ? join(binaryDirectory, '..', 'share', 'man')
+    : undefined;
+};
+
+/** First PATH folder holding an `intlayer` binary, skipping `node_modules/.bin`. */
+const findGlobalBinaryDirectory = (
+  pathVariable: string | undefined
+): string | undefined =>
+  pathVariable
     ?.split(delimiter)
     .find(
       (directory) =>
@@ -86,11 +99,6 @@ export const getDefaultManInstallDirectory = (
         basename(directory) !== '.bin' &&
         existsSync(join(directory, PROGRAM_NAME))
     );
-
-  return binaryDirectory
-    ? join(binaryDirectory, '..', 'share', 'man')
-    : undefined;
-};
 
 /** Folders searched by `man`, or `undefined` when `manpath` is unavailable. */
 const getManPath = (): string[] | undefined => {
@@ -111,6 +119,24 @@ const linkManPage = (sourcePath: string, targetPath: string): void => {
     // Some file systems refuse symlinks: copy instead
     copyFileSync(sourcePath, targetPath);
   }
+};
+
+/** Links every page of `manDirectory` into `sectionDirectory`. */
+const linkManPages = (
+  manDirectory: string,
+  sectionDirectory: string
+): string[] => {
+  const pageNames = readdirSync(manDirectory).filter((fileName) =>
+    fileName.endsWith(`.${MAN_SECTION}`)
+  );
+
+  mkdirSync(sectionDirectory, { recursive: true });
+
+  for (const pageName of pageNames) {
+    linkManPage(join(manDirectory, pageName), join(sectionDirectory, pageName));
+  }
+
+  return pageNames;
 };
 
 export type InstallManPagesOptions = {
@@ -139,19 +165,10 @@ export const installManPages = ({
   }
 
   const sectionDirectory = join(directory, `man${MAN_SECTION}`);
-  const pageNames = readdirSync(manDirectory).filter((fileName) =>
-    fileName.endsWith(`.${MAN_SECTION}`)
-  );
+  let pageNames: string[];
 
   try {
-    mkdirSync(sectionDirectory, { recursive: true });
-
-    for (const pageName of pageNames) {
-      linkManPage(
-        join(manDirectory, pageName),
-        join(sectionDirectory, pageName)
-      );
-    }
+    pageNames = linkManPages(manDirectory, sectionDirectory);
   } catch (error) {
     // Root-owned prefixes (`/usr/local`) refuse writes without sudo
     const code = (error as NodeJS.ErrnoException).code ?? String(error);
@@ -181,4 +198,76 @@ export const installManPages = ({
   }
 
   return pageNames;
+};
+
+/** Whether `linkPath` already serves `pagePath`: our link, or a copy. */
+const isPageInstalled = (linkPath: string, pagePath: string): boolean => {
+  // `existsSync` follows links: a dangling link from a removed version is false
+  if (!existsSync(linkPath)) return false;
+
+  return (
+    !lstatSync(linkPath).isSymbolicLink() || readlinkSync(linkPath) === pagePath
+  );
+};
+
+export type LinkGlobalManPagesOptions = {
+  /** Script being run, `process.argv[1]` */
+  binaryPath?: string;
+  /** PATH variable searched for the global `intlayer` binary */
+  pathVariable?: string;
+  /** Folder of the generated pages */
+  manDirectory?: string;
+};
+
+/**
+ * Links the man pages next to the global `intlayer` binary when the CLI runs
+ * from it and the pages are missing or belong to another version, so
+ * `man intlayer` works with no setup on npm 12 and Bun: they ignore the
+ * package.json `man` field and block install scripts. Silent and never throws,
+ * so it cannot break the command being run. Returns whether it linked.
+ */
+export const linkGlobalManPages = ({
+  binaryPath = process.argv[1],
+  pathVariable = process.env.PATH,
+  manDirectory = DEFAULT_MAN_DIRECTORY,
+}: LinkGlobalManPagesOptions = {}): boolean => {
+  if (process.platform === 'win32' || !binaryPath) return false;
+
+  try {
+    const binaryDirectory = findGlobalBinaryDirectory(pathVariable);
+
+    if (!binaryDirectory) return false;
+
+    // A project-local `npx intlayer` may be another version than the global one
+    const isGlobalBinary =
+      realpathSync(join(binaryDirectory, PROGRAM_NAME)) ===
+      realpathSync(binaryPath);
+
+    if (!isGlobalBinary) return false;
+
+    const programPagePath = join(manDirectory, getManPageFileName());
+    const sectionDirectory = join(
+      binaryDirectory,
+      '..',
+      'share',
+      'man',
+      `man${MAN_SECTION}`
+    );
+
+    if (
+      !existsSync(programPagePath) ||
+      isPageInstalled(
+        join(sectionDirectory, getManPageFileName()),
+        programPagePath
+      )
+    ) {
+      return false;
+    }
+
+    linkManPages(manDirectory, sectionDirectory);
+
+    return true;
+  } catch {
+    return false;
+  }
 };

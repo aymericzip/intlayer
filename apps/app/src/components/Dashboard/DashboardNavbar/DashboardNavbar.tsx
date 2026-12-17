@@ -25,6 +25,7 @@ import {
   iconMap,
   type SidebarNavigationItem,
 } from '../DashboardSidebar/DashboardSidebar';
+import { SidebarSettings } from '../DashboardSidebar/SidebarSettings';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { OrganizationDropdown } from './OrganizationDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
@@ -219,15 +220,12 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             className="h-screen w-full px-10 pt-10"
             roundedSize="none"
             transparency="xs"
-            onClick={() => setIsMenuOpen(false)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                setIsMenuOpen(false);
-              }
-            }}
-            role="button"
-            tabIndex={0}
           >
+            {project && (
+              <div className="flex justify-end">
+                <SidebarSettings />
+              </div>
+            )}
             {flatNavItems.map((item) => {
               const IconComponent = item.icon
                 ? (iconMap[item.icon] ?? null)
@@ -237,6 +235,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
               return (
                 <Link
                   key={item.key}
+                  onClick={() => setIsMenuOpen(false)}
                   to={item.href ?? '#'}
                   label={item.label}
                   color="text"

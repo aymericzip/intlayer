@@ -95,8 +95,8 @@
     "@intlayer/babel": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@jridgewell/sourcemap-codec": "1.6.0",
     "magic-string": "1.5.1"

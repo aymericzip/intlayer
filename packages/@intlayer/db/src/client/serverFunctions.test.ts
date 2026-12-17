@@ -17,7 +17,7 @@ const functions = untypedFunctions as unknown as DatabaseFunctions<{
   CART_LIMIT: ReturnType<typeof mutation<Record<string, never>, number>>;
 }>;
 
-vi.mock('@intlayer/db-functions-entry', () => ({
+vi.mock('@intlayer/entry/db-functions', () => ({
   getDatabaseFunctions: () => ({
     addToCart: mutation({
       validation: { quantity: z.number().int().min(1).default(1) },

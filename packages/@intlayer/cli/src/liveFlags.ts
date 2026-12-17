@@ -4,13 +4,10 @@ import { basename, dirname } from 'node:path';
 import { type FlagAPI, getIntlayerAPIProxy } from '@intlayer/api';
 import { getAppLogger } from '@intlayer/config/logger';
 import type { FlagValueSource } from '@intlayer/core/flags';
-import { FLAG_EVENTS_PATH } from '@intlayer/core/flags';
+import { FLAG_EVENTS_PATH, FLAG_VALUES_PATH } from '@intlayer/core/flags';
 import { getFlagValuesPath, writeFlags } from '@intlayer/engine/build';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { FlagValues } from '@intlayer/types/flag';
-
-/** Path of the live sync server answering the current flag values. */
-export const FLAGS_PATH = '/flags';
 
 /** Interval of the comment lines keeping idle event streams open. */
 const KEEP_ALIVE_INTERVAL_MS = 25_000;
@@ -193,7 +190,7 @@ export const createLiveFlagSync = (
         return true;
       }
 
-      if (path === FLAGS_PATH) {
+      if (path === FLAG_VALUES_PATH) {
         response.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',

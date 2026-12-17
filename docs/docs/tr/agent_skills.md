@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Otomatik içerik çıkarmayı etkinleştirerek ajanın iş akışını basitleştirir ve manuel sözlük dosyaları olmadan doğrudan kodunuzda çevrilebilir dizeler yazmasına olanak tanır.
 
+**intlayer-bundle-optimization**
+
+- Ajana `build.purge` ile kullanılmayan sözlük alanlarını silerek, `build.minify` ile anahtarları kısaltarak ve `importMode` ile sözlüklerin yüklenme biçimini seçerek bundle boyutunu küçültmeyi öğretir.
+
+**intlayer-dynamic-dictionaries**
+
+- Ajana birden fazla içerik dosyasını tek bir sözlük anahtarı altında gruplamayı ve `useIntlayer` çağrısında `item` ile bir koleksiyon öğesi veya `variant` ile bir içerik varyantı seçmeyi öğretir.
+
 **intlayer-lit**
 
 - Ajana, Lit web bileşenlerini `useIntlayer` ve `useLocale` ReactiveController'ları ile çevirmeyi öğretir.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useExperiment` ve `useConversion` ile içerik varyantları üzerinde A/B testleri yapmayı ve sonuçları varyant bazında okumayı öğretir.
+
+**intlayer-feature-flags**
+
+- Ajana `intlayer.config.ts` içinde feature flag'leri tipleriyle birlikte tanımlamayı, her framework'te `useFlag` veya `getFlag` ile değerlerini okumayı ve yeniden build almadan bu değerleri Live Sync aracılığıyla CMS üzerinden değiştirmeyi öğretir.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "面向 AI 编程代理的 Intlayer Agent Skills"
 description: "为你的 AI 编程代理提供 Intlayer 技能：内容、元数据、站点地图和 Server Actions 的配置指南。"
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - 通过启用自动内容提取来简化代理的工作流程，使其能够直接在代码中编写可翻译字符串，而无需手动字典文件。
 
+**intlayer-bundle-optimization**
+
+- 指导代理通过 `build.purge` 移除未使用的字典字段，用 `build.minify` 缩短键名，并通过 `importMode` 选择字典的加载方式，从而减小打包体积。
+
+**intlayer-dynamic-dictionaries**
+
+- 指导代理将多个内容文件归到同一个字典键下，并在调用 `useIntlayer` 时用 `item` 选择集合中的条目，或用 `variant` 选择内容变体。
+
 **intlayer-lit**
 
 - 教代理使用 `useIntlayer` 和 `useLocale` ReactiveController 翻译 Lit Web 组件。
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - 指导代理使用 `@intlayer/analytics` 统计页面浏览量和内容曝光，通过 `useExperiment` 和 `useConversion` 对内容变体进行 A/B 测试，并按变体查看结果。
+
+**intlayer-feature-flags**
+
+- 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Sync 在 CMS 中修改这些值，无需重新构建。

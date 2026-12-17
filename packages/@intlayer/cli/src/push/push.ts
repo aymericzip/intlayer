@@ -8,7 +8,6 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { parallelize } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
   formatDictionaries,
   loadContentDeclarations,
@@ -26,6 +25,7 @@ import {
   formatDictionaryStatusRows,
   formatPath,
 } from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { loadPrompts } from '../loadPrompts';

@@ -51,6 +51,9 @@
       "markdown": [
         "./dist/types/markdown/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "utils": [
         "./dist/types/utils/index.d.ts"
       ],
@@ -117,6 +120,11 @@
       "require": "./dist/cjs/dictionaryManipulator/index.cjs",
       "import": "./dist/esm/dictionaryManipulator/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./plugins": {
       "types": "./dist/types/deepTransformPlugins/index.d.ts",
       "require": "./dist/cjs/deepTransformPlugins/index.cjs",
@@ -178,7 +186,7 @@
   "dependencies": {
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "defu": "6.1.7"
   },

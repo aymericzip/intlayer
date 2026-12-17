@@ -8,6 +8,7 @@ import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
+  App_Dashboard_Flags_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Organization_Path,
   App_Dashboard_Projects_Path,
@@ -47,6 +48,7 @@ import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySection
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
 import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
 import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
+import { useSidebarSections } from '#hooks/useSidebarSections';
 import { useTagSidebar } from '#hooks/useTagSidebar';
 import { getOgImageUrl } from '#utils/ogImage';
 import {
@@ -102,7 +104,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
 
 function DashboardLayout() {
   const { locale } = useLocale();
-  const { session } = useSession();
+  const { session, revalidateSession } = useSession();
   const databaseSidebar = useDatabaseSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();
@@ -127,6 +129,14 @@ function DashboardLayout() {
   const { pathname } = useLocation();
   const hasProject = !!session?.project;
 
+  // Pick up a CLI configuration push when returning from the terminal.
+  useEffect(() => {
+    if (!hasProject) return;
+    const refreshProject = () => void revalidateSession();
+    window.addEventListener('focus', refreshProject);
+    return () => window.removeEventListener('focus', refreshProject);
+  }, [hasProject, revalidateSession]);
+
   const pathWithoutLocale = getPathWithoutLocale(pathname);
 
   const tagDetailMatch = pathWithoutLocale.match(
@@ -150,8 +160,8 @@ function DashboardLayout() {
     trackVisitTag(currentTagKey);
   }, [currentTagKey, trackVisitTag]);
 
-  const { showCollections, showVariants, showTags } =
-    useDynamicDictionarySections();
+  const { showCollections, showTags } = useDynamicDictionarySections();
+  const { sections } = useSidebarSections();
   const { navigation } = useIntlayer('dashboard-sidebar');
   const { footerLinks } = useIntlayer('dashboard-footer-content');
 
@@ -239,7 +249,7 @@ function DashboardLayout() {
               },
             ]
           : []),
-        ...(showVariants
+        ...(sections.variants
           ? [
               {
                 key: 'variants',
@@ -271,8 +281,7 @@ function DashboardLayout() {
           : []),
       ],
     },
-    // Hidden without `databaseSchema:read` (UI-80)
-    ...(session?.permissions?.includes('databaseSchema:read')
+    ...(sections.database
       ? [
           {
             key: 'database',
@@ -287,6 +296,18 @@ function DashboardLayout() {
               label: formatFieldLabel(name),
               title: formatFieldLabel(name),
             })),
+          },
+        ]
+      : []),
+    ...(sections.flags
+      ? [
+          {
+            key: 'flags',
+            href: App_Dashboard_Flags_Path,
+            icon: 'Flag',
+            label: navigation.flags.label.value,
+            title: navigation.flags.title.value,
+            description: navigation.flags.description.value,
           },
         ]
       : []),

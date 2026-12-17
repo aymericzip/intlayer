@@ -115,6 +115,9 @@
       "stripe": [
         "./dist/types/stripe.d.ts"
       ],
+      "flag": [
+        "./dist/types/flag.d.ts"
+      ],
       "tag": [
         "./dist/types/tag.d.ts"
       ],
@@ -259,6 +262,11 @@
       "types": "./dist/types/stripe.d.ts",
       "require": "./dist/cjs/stripe.cjs",
       "import": "./dist/esm/stripe.mjs"
+    },
+    "./flag": {
+      "types": "./dist/types/flag.d.ts",
+      "require": "./dist/cjs/flag.cjs",
+      "import": "./dist/esm/flag.mjs"
     },
     "./tag": {
       "types": "./dist/types/tag.d.ts",

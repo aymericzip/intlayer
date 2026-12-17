@@ -9,10 +9,12 @@ import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictiona
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
 import { cleanOutputDir } from './cleanOutputDir';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
+import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import {
   createModuleAugmentation,
   createTypes,
   isDatabaseRegistryUpToDate,
+  isFlagRegistryUpToDate,
 } from './createType/index';
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
@@ -62,6 +64,8 @@ export const prepareIntlayer = async (
   // leaves the built configuration unchanged: compare the generated types.
   const isDatabaseRegistrySimilar =
     await isDatabaseRegistryUpToDate(configuration);
+  // Same for a flag added to `flags`, or a value added to a string flag.
+  const isFlagRegistrySimilar = await isFlagRegistryUpToDate(configuration);
 
   // Check if any dictionary has been changed to force a new rebuild
   const dictionariesWithStats = await listDictionariesWithStats(configuration);
@@ -86,6 +90,7 @@ export const prepareIntlayer = async (
       !isCorrectVersion ||
       !isConfigSimilar ||
       !isDatabaseRegistrySimilar ||
+      !isFlagRegistrySimilar ||
       isDictionaryChanged ||
       hasPluginLoadDictionaries,
     ...(options ?? {}),
@@ -278,7 +283,12 @@ export const prepareIntlayer = async (
     },
     {
       forceRun,
-      onIsCached,
+      onIsCached: async () => {
+        // A changed flag `default` leaves the configuration and the types as
+        // they were: the values entry is checked anyway (written if changed)
+        await writeFlags(configuration, { formats: options?.format });
+        await onIsCached?.();
+      },
       cacheTimeoutMs,
     }
   );

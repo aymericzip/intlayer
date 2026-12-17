@@ -56,7 +56,7 @@ beforeAll(() => {
     },
   });
 
-  writePackage(appDir, '@intlayer/dictionaries-entry', {
+  writePackage(appDir, '@intlayer/entry', {
     exports: {
       './*': {
         browser: './dist/esm/index.browser.mjs',
@@ -149,14 +149,14 @@ describe('resolvePackageExport', () => {
   it('matches wildcard subpaths and substitutes the wildcard', () => {
     expect(
       resolvePackageExport(
-        '@intlayer/dictionaries-entry/anything',
+        '@intlayer/entry/anything',
         appDir,
         IMPORT_CONDITIONS
       )
     ).toEqual({
       path: join(
         appDir,
-        'node_modules/@intlayer/dictionaries-entry/dist/esm/index.browser.mjs'
+        'node_modules/@intlayer/entry/dist/esm/index.browser.mjs'
       ),
       sideEffects: undefined,
     });

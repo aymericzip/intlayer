@@ -36,7 +36,7 @@
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@posthog/react": "1.11.3",
     "@resvg/resvg-wasm": "2.6.2",

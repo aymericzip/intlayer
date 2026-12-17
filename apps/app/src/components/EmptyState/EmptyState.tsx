@@ -32,7 +32,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
       <p className="max-w-xl text-sm text-neutral">{description}</p>
     )}
     {children && (
-      <div className="mt-2 flex flex-col items-center gap-2">{children}</div>
+      <div className="mt-2 flex max-w-full flex-col items-center gap-2">
+        {children}
+      </div>
     )}
   </div>
 );

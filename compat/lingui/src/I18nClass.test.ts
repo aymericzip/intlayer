@@ -7,13 +7,13 @@ vi.mock('@intlayer/core/interpreter', () => ({
 }));
 
 // Mock the dictionary registry so the namespace enumeration has keys to search.
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(),
 }));
 
 import { getIntlayer } from '@intlayer/core/interpreter';
 import { icuToIntlayerFormatter } from '@intlayer/core/messageFormat';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import { I18nClass, type FormatterContext } from './I18nClass';
 import { createRegistryResolver } from './registryLookup';
 
@@ -30,7 +30,7 @@ const asBuiltContent = (content: Record<string, unknown>): unknown =>
  * Builds the class the way the unoptimized entry points (`setupI18n`,
  * `useLingui`) do — with registry access wired in. The build-optimized
  * `useDictionary` variants deliberately omit it, which is what keeps
- * `@intlayer/dictionaries-entry` (and therefore every dictionary in the
+ * `@intlayer/entry` (and therefore every dictionary in the
  * project) out of an optimized chunk.
  */
 const createI18n = (
@@ -54,7 +54,7 @@ describe('I18nClass', () => {
   it('resolves bound dictionary content without consulting the registry', () => {
     // What `useDictionary(messagesDictionary)` constructs: content supplied,
     // no registry. Reaching for the registry here would mean the optimized
-    // chunk still depends on `@intlayer/dictionaries-entry`, which statically
+    // chunk still depends on `@intlayer/entry`, which statically
     // imports every dictionary — re-leaking the whole catalog into every page.
     const i18n = new I18nClass({ locale: 'en' }).bindDictionaries({
       messages: { github: 'GitHub' },

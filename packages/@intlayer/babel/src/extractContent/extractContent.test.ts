@@ -17,7 +17,7 @@ vi.mock('@intlayer/config/logger', async () => {
   };
 });
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: vi.fn().mockReturnValue({}),
 }));
 
@@ -52,7 +52,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { getConfiguration } from '@intlayer/config/node';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import {
   mergeWithExistingMultilingualDictionary,
   mergeWithExistingPerLocaleDictionary,

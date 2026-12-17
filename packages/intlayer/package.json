@@ -89,6 +89,9 @@
       "routing": [
         "./dist/types/routing/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -109,6 +112,11 @@
       "types": "./dist/types/routing/index.d.ts",
       "require": "./dist/cjs/routing/index.cjs",
       "import": "./dist/esm/routing/index.mjs"
+    },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
     },
     "./package.json": "./package.json"
   },

@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import type { IntlayerAPIProxy } from '@intlayer/api';
 import { pull } from '@intlayer/cli';
 import type { GetConfigurationOptions } from '@intlayer/config/node';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {

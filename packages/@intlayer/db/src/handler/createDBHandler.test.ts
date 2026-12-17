@@ -87,7 +87,7 @@ describe('createDBHandler', () => {
   });
 
   it('serves the database.functions module by default', async () => {
-    vi.doMock('@intlayer/db-functions-entry', () => ({
+    vi.doMock('@intlayer/entry/db-functions', () => ({
       getDatabaseFunctions: () => ({ addToCart }),
     }));
     const { createDBHandler: createDefaultHandler } =
@@ -104,7 +104,7 @@ describe('createDBHandler', () => {
       success: true,
       data: { quantity: 2 },
     });
-    vi.doUnmock('@intlayer/db-functions-entry');
+    vi.doUnmock('@intlayer/entry/db-functions');
   });
 
   it('hides the message of an unexpected error', async () => {

@@ -23,8 +23,8 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { normalizePath } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { buildDictionary } from '@intlayer/engine/build';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { CompilerConfig, IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { HmrContext, Plugin, PluginOption } from 'vite';

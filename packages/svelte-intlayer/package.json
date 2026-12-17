@@ -76,6 +76,11 @@
       "svelte": "./dist/analytics/index.js",
       "default": "./dist/analytics/index.js"
     },
+    "./flags": {
+      "types": "./dist/flags/index.d.ts",
+      "svelte": "./dist/flags/index.js",
+      "default": "./dist/flags/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

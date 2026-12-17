@@ -12,9 +12,9 @@ import {
   getProjectRequire,
   getUnusedNodeTypesAsync,
 } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { startContentWatcher } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 /**

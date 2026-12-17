@@ -6,6 +6,7 @@ import type {
   DictionaryLocation,
   Fill,
 } from './dictionary';
+import type { FlagsConfig } from './flag';
 import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
@@ -1390,6 +1391,23 @@ export type CustomIntlayerConfig = {
   database?: DatabaseConfig;
 
   /**
+   * Feature flags of the project, by key. Read with `getFlag` (`intlayer/flags`)
+   * or `useFlag` (`react-intlayer/flags`, …). The current value lives in
+   * `.intlayer/flag/flags.json`, editable by hand or from the CMS.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  flags: {
+   *   'new-checkout': { type: 'boolean', default: true },
+   *   'pricing-layout': { type: 'string', values: ['grid', 'list'] },
+   *  },
+   * }
+   * ```
+   */
+  flags?: FlagsConfig;
+
+  /**
    * Custom plugins configuration
    */
   plugins?: (Plugin | Promise<Plugin>)[];
@@ -1655,6 +1673,11 @@ export type IntlayerConfig = {
   database?: DatabaseConfig;
 
   /**
+   * Feature flags of the project, by key.
+   */
+  flags?: FlagsConfig;
+
+  /**
    * Plugins configuration
    */
   plugins?: Plugin[];
@@ -1861,6 +1884,14 @@ export type SystemConfig = {
    * Specifies the derived path for the tmp files relative to the result directory.
    */
   tempDir: string;
+
+  /**
+   * Directory where the current feature flag values are stored, relative to
+   * the base directory. Kept by a clean build: its `flags.json` is editable.
+   *
+   * Default: .intlayer/flag
+   */
+  flagsDir: string;
 };
 
 export type LogFunctions = {

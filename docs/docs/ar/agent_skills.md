@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "مهارات Intlayer لوكلاء البرمجة بالذكاء الاصطناعي"
 description: "امنح وكيل البرمجة بالذكاء الاصطناعي مهارات Intlayer: أدلة إعداد للمحتوى والبيانات الوصفية وخرائط الموقع وserver actions."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - يبسط سير عمل الوكيل من خلال تمكين استخراج المحتوى التلقائي، مما يسمح له بكتابة سلاسل قابلة للترجمة مباشرة في التعليمات البرمجية الخاصة بك دون ملفات قاموس يدوية.
 
+**intlayer-bundle-optimization**
+
+- يعلّم الوكيل كيفية تقليل حجم الحزمة بحذف حقول القواميس غير المستخدمة عبر `build.purge`، وتقصير أسماء المفاتيح عبر `build.minify`، واختيار طريقة تحميل القواميس عبر `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- يعلّم الوكيل كيفية تجميع ملفات محتوى متعددة تحت مفتاح قاموس واحد واستخدام `useIntlayer` لاختيار عنصر من مجموعة عبر `item` أو نسخة بديلة من المحتوى عبر `variant`.
+
 **intlayer-lit**
 
 - يُعلّم الوكيل كيفية ترجمة مكونات الويب في Lit باستخدام ReactiveControllers `useIntlayer` و`useLocale`.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - يعلّم الوكيل كيفية قياس مشاهدات الصفحات والمحتوى المعروض باستخدام `@intlayer/analytics`، وإجراء اختبارات A/B على متغيرات المحتوى عبر `useExperiment` و`useConversion`، وقراءة النتائج لكل متغير.
+
+**intlayer-feature-flags**
+
+- يعلّم الوكيل كيفية تعريف أعلام الميزات وتحديد أنواعها في `intlayer.config.ts`، وقراءة قيمها باستخدام `useFlag` أو `getFlag` في أي إطار عمل، وتغييرها من نظام إدارة المحتوى عبر Live Sync دون إعادة بناء التطبيق.

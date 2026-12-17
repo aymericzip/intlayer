@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-14
+updatedAt: 2026-12-17
 priority: 6
 title: "AI 코딩 에이전트를 위한 Intlayer Agent Skills"
 description: "AI 코딩 에이전트에 Intlayer 스킬을 제공하세요: 콘텐츠, 메타데이터, 사이트맵, Server Actions 설정 가이드."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - 자동 콘텐츠 추출 기능을 활성화하여 수동 사전 파일 없이 코드에 번역 가능한 문자열을 직접 작성할 수 있게 하여 에이전트의 워크플로우를 단순화합니다.
 
+**intlayer-bundle-optimization**
+
+- 에이전트에게 `build.purge`로 사용하지 않는 사전 필드를 제거하고, `build.minify`로 키를 줄이고, `importMode`로 사전 로딩 방식을 선택해 번들 크기를 줄이는 방법을 알려 줍니다.
+
+**intlayer-dynamic-dictionaries**
+
+- 에이전트에게 여러 콘텐츠 파일을 하나의 사전 키로 묶고 `useIntlayer`에서 `item`으로 컬렉션 항목을 선택하거나 `variant`로 콘텐츠 변형을 선택하는 방법을 알려 줍니다.
+
 **intlayer-lit**
 
 - `useIntlayer` 및 `useLocale` ReactiveController를 사용하여 Lit 웹 컴포넌트를 번역하는 방법을 에이전트에게 가르칩니다.
@@ -151,3 +159,7 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-analytics**
 
 - 에이전트에게 `@intlayer/analytics`로 페이지 뷰와 노출된 콘텐츠를 측정하고, `useExperiment`와 `useConversion`으로 콘텐츠 변형의 A/B 테스트를 실행하며, 변형별 결과를 확인하는 방법을 알려 줍니다.
+
+**intlayer-feature-flags**
+
+- 에이전트에게 `intlayer.config.ts`에서 타입을 지정해 기능 플래그를 선언하고, 모든 프레임워크에서 `useFlag` 또는 `getFlag`로 값을 읽고, 다시 빌드하지 않고도 CMS에서 Live Sync를 통해 값을 변경하는 방법을 알려 줍니다.

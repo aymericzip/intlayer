@@ -4,8 +4,8 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { normalizePath } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { type ListGitFilesOptions, listGitFiles } from '@intlayer/engine/cli';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
 export const ensureArray = <T>(value: T | T[]): T[] => [value].flat() as T[];

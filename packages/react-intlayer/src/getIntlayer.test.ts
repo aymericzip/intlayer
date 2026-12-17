@@ -37,7 +37,7 @@ const greetingDictionary = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => ({ greeting: greetingDictionary }),
 }));
 

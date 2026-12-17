@@ -19,10 +19,10 @@ import {
   getUnusedNodeTypesAsync,
 } from '@intlayer/config/utils';
 import { resolveProxyMode } from '@intlayer/core/localization';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { PluginOption } from 'vite';
 import { intlayerAwaitPreloads } from './intlayerAwaitPreloadsPlugin';
 import { intlayerChunk } from './intlayerChunkPlugin';
@@ -45,7 +45,7 @@ import { intlayerSsrChunkPreload } from './intlayerSsrChunkPreloadPlugin';
  * Packages that must go through Vite's transform pipeline instead of being
  * loaded natively by Node.
  *
- * `intlayer` and every `@intlayer/*` package resolve `@intlayer/dictionaries-entry`
+ * `intlayer` and every `@intlayer/*` package resolve `@intlayer/entry`
  * through a Vite alias pointing at the generated `.intlayer` entry. A package
  * loaded natively by Node never sees that alias: it resolves the published stub
  * instead, whose CJS `require` of the generated dictionaries is cached for the
@@ -291,7 +291,10 @@ export const intlayerPlugin = (
           // Takes the content watcher lock first, so a parallel
           // `intlayer watch` (or the VS Code extension) does not rebuild the
           // same dictionaries alongside this dev server.
-          startContentWatcher(intlayerConfig, { label: 'vite-intlayer' });
+          startContentWatcher(intlayerConfig, {
+            label: 'vite-intlayer',
+            configOptions: getConfigOptions,
+          });
         }
       },
     },
