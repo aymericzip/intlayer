@@ -126,8 +126,6 @@ export const loadContentDeclaration = async (
       logError: options?.logError,
       projectRequire: build.require ?? getProjectRequire(),
       buildOptions: {
-        // Let esbuild resolve each imported helper with its own tsconfig.
-        tsconfig: undefined,
         plugins: resolvedPlugins.flatMap(
           (plugin) => plugin.esbuildPlugins ?? []
         ),

@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -95,10 +94,7 @@ const hasDefaultExport = (
  * RegExp`, which fails for values made in another V8 context.
  */
 const loadTypeScriptModule = async (modulePath: string): Promise<unknown> => {
-  const commonJsCode = await transpileTSToCJS(
-    await readFile(modulePath, 'utf-8'),
-    modulePath
-  );
+  const commonJsCode = await transpileTSToCJS(modulePath);
 
   if (commonJsCode === undefined) {
     throw new Error(

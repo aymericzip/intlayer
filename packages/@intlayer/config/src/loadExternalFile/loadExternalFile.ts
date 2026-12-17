@@ -52,11 +52,7 @@ export const loadExternalFileSync = (
       return parseJSON5(readFileSync(filePath, 'utf-8'));
     }
 
-    // Rest is JS, MJS or TS
-    const code = readFileSync(filePath, 'utf-8');
-
     const moduleResultString: string | undefined = transpileTSToCJSSync(
-      code,
       filePath,
       options?.buildOptions
     );
@@ -122,6 +118,7 @@ const withPreloadedGlobals = <T>(
       if (previouslyPresent[key]) {
         globalVars[key] = previousValues[key];
       } else {
+        // oxlint-disable-next-line typescript/no-dynamic-delete -- restore the absence of globals introduced by this file
         delete globalVars[key];
       }
     }
@@ -150,11 +147,7 @@ export const loadExternalFile = async (
       return parseJSON5(fileContent);
     }
 
-    // Rest is JS, MJS or TS
-    const code = await readFile(filePath, 'utf-8');
-
     const moduleResultString: string | undefined = await transpileTSToCJS(
-      code,
       filePath,
       options?.buildOptions
     );

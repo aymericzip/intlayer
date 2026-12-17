@@ -180,8 +180,7 @@ export const watch = async (options?: WatchOptions) => {
               // transpile cache). This replaces a cache-busting dynamic
               // `import()`, which leaked a permanent record into Node's ESM
               // registry on every rebuild since that registry is never evicted.
-              const entryCode = await readFile(event.path, 'utf-8');
-              await transpileTSToCJS(entryCode, event.path);
+              await transpileTSToCJS(event.path);
             } catch {
               appLogger(
                 `Entry point ${basename(event.path)} failed to load, running clean rebuild...`,
