@@ -451,21 +451,29 @@ export const intlayerEsbuildPlugin = (
           config.system.dynamicDictionariesDir
         );
 
-        build.onLoad(
-          { filter: createDynamicEntryFilter(dynamicDictionariesDir) },
-          async ({ path }) => {
-            const posixPath = normalizePath(path);
-            if (!posixPath.startsWith(`${dynamicDictionariesDir}/`))
-              return null;
-
-            const code = await readFile(path, 'utf-8');
-            const result = addDynamicEntryPreload(code, preloadModuleId);
-
-            if (result.skipped) return null;
-
-            return { contents: result.code, loader: 'js' };
-          }
+        const fetchDictionariesDir = normalizePath(
+          config.system.fetchDictionariesDir
         );
+
+        for (const entriesDir of [
+          dynamicDictionariesDir,
+          fetchDictionariesDir,
+        ]) {
+          build.onLoad(
+            { filter: createDynamicEntryFilter(entriesDir) },
+            async ({ path }) => {
+              const posixPath = normalizePath(path);
+              if (!posixPath.startsWith(`${entriesDir}/`)) return null;
+
+              const code = await readFile(path, 'utf-8');
+              const result = addDynamicEntryPreload(code, preloadModuleId);
+
+              if (result.skipped) return null;
+
+              return { contents: result.code, loader: 'js' };
+            }
+          );
+        }
       }
 
       build.onStart(async () => {

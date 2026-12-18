@@ -1167,7 +1167,10 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
           if (dynamicEntryLoader && !options.isServer) {
             config.module.rules.push({
               test: dynamicEntryLoader.entryFilter,
-              include: intlayerConfig.system.dynamicDictionariesDir,
+              include: [
+                intlayerConfig.system.dynamicDictionariesDir,
+                intlayerConfig.system.fetchDictionariesDir,
+              ],
               use: [
                 {
                   loader: dynamicEntryLoader.loaderPath,
