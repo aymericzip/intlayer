@@ -84,6 +84,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
       onClose={close}
       title={title}
       size="md"
+      roundedSize="2xl"
       border
       borderColor="neutral"
       hasCloseButton
