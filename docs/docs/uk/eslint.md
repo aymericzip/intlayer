@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Плагін ESLint | Правила лінтингу для Intlayer
 description: "Знаходьте жорстко задані рядки, динамічні виклики, які компілятор Intlayer не може оптимізувати, і невикористаний контент за допомогою eslint-plugin-intlayer для ESLint і oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access повідомляє про вкладені поля та пропонує select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Додано правило no-node-as-string"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 Вимагає, щоб поле, яке зчитується зі словника, було статично відомим.
 
-Компілятор видаляє поля, використання яких він не виявив. Динамічний доступ для нього невидимий, тому читання може повернути `undefined` під час виконання.
+Компілятор не може визначити, який ключ читає динамічний доступ, тому він залишає всю гілку в бандлі й не мініфікує її ключі. Про такий доступ повідомляється на будь-якій глибині.
 
 ```typescript
 // ✗ Повідомлено
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` оголошено через select()
 t("hero.title");
+```
+
+Щоб читати контент за значенням, відомим лише в рантаймі, оголосіть поле за допомогою [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/select.md) і викличте його:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

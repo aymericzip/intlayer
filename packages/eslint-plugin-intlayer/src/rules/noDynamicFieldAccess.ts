@@ -3,7 +3,9 @@ import {
   type AstNode,
   type AstNodeWithParent,
   getStaticStringValue,
+  isTransparentWrapper,
   toAstNode,
+  unwrapExpression,
 } from '../utils/ast';
 import {
   collectImportSources,
@@ -42,6 +44,58 @@ const isStaticComputedProperty = (property: AstNode | null): boolean => {
   if (property.type === 'Literal') return true;
 
   return getStaticStringValue(property) !== null;
+};
+
+/**
+ * Members holding the resolved primitive of a node. Past them the chain reads a
+ * string (`content.title.value[index]`), not a dictionary field.
+ */
+const NODE_PRIMITIVE_MEMBERS = new Set(['value', 'raw']);
+
+/**
+ * Follow the member chain starting at a content variable up to its first
+ * computed access the compiler cannot resolve, e.g. the `content.tabs[name]` of
+ * `content.tabs[name].value`.
+ *
+ * @param identifier - Reference to a variable holding dictionary content.
+ * @returns The computed MemberExpression, or `null` when the chain is static.
+ */
+const findDynamicAccess = (
+  identifier: AstNodeWithParent
+): AstNodeWithParent | null => {
+  let current = identifier;
+
+  while (current.parent) {
+    const parent = current.parent;
+
+    // `content().tabs`: Angular and Solid expose the content through a getter.
+    const isContentGetterCall =
+      current === identifier &&
+      parent.type === 'CallExpression' &&
+      parent['callee'] === current &&
+      (parent['arguments'] as AstNode[]).length === 0;
+
+    if (isContentGetterCall || isTransparentWrapper(parent)) {
+      current = parent;
+      continue;
+    }
+
+    if (parent.type !== 'MemberExpression' || parent['object'] !== current) {
+      return null;
+    }
+
+    const property = parent['property'] as AstNode;
+
+    if (parent['computed'] === true) {
+      if (!isStaticComputedProperty(property)) return parent;
+    } else if (NODE_PRIMITIVE_MEMBERS.has(property['name'] as string)) {
+      return null;
+    }
+
+    current = parent;
+  }
+
+  return null;
 };
 
 /**
@@ -104,7 +158,7 @@ export const noDynamicFieldAccess = createRule<[], MessageIds>(
       },
       messages: {
         dynamicField:
-          'Computed access on Intlayer content is not statically analyzable. The purge pass strips fields it cannot see used, so this may read `undefined` at runtime — read the field by name instead.',
+          'Computed access on Intlayer content is not statically analyzable, so the compiler can neither purge nor minify its keys. Declare the field with `select()` in the content file and read it as `{{replacement}}`.',
         dynamicMessageId:
           'The message path passed to `{{caller}}` must be a static string. The purge pass strips fields it cannot see used, so this may read `undefined` at runtime.',
       },
@@ -114,24 +168,44 @@ export const noDynamicFieldAccess = createRule<[], MessageIds>(
       const sourceCode = context.sourceCode;
       let activeDescriptors = getActiveDescriptors(new Set());
 
-      /** Report every computed, non-static member access on a bound variable. */
-      const checkContentVariable = (variable: Scope.Variable): void => {
+      /**
+       * Report every computed, non-static member access on a bound variable,
+       * at any depth.
+       *
+       * @param variable - Variable holding dictionary content.
+       * @param isDictionaryRoot - Whether it holds the whole dictionary rather
+       *   than a destructured field.
+       */
+      const checkContentVariable = (
+        variable: Scope.Variable,
+        isDictionaryRoot: boolean
+      ): void => {
         for (const reference of variable.references) {
           const identifier =
             reference.identifier as unknown as AstNodeWithParent;
-          const parent = identifier.parent;
+          const dynamicAccess = findDynamicAccess(identifier);
 
-          if (parent?.type !== 'MemberExpression') continue;
+          if (!dynamicAccess) continue;
 
-          if (parent['object'] !== identifier) continue;
+          const object = unwrapExpression(dynamicAccess['object'] as AstNode);
 
-          if (parent['computed'] !== true) continue;
+          if (!object) continue;
 
-          if (isStaticComputedProperty(parent['property'] as AstNode)) continue;
+          const field = sourceCode.getText(object as never);
+          const selector = sourceCode.getText(
+            dynamicAccess['property'] as never
+          );
+          // The dictionary itself cannot be a `select()`, only a field can.
+          const isRootAccess =
+            isDictionaryRoot &&
+            (object === identifier || object['callee'] === identifier);
 
           context.report({
-            node: parent as never,
+            node: dynamicAccess as never,
             messageId: 'dynamicField',
+            data: {
+              replacement: `${field}${isRootAccess ? '.<field>' : ''}(${selector})`,
+            },
           });
         }
       };
@@ -200,7 +274,7 @@ export const noDynamicFieldAccess = createRule<[], MessageIds>(
             // Every variable the pattern binds is content (the root object or a
             // destructured subtree of it), so all of them are worth checking.
             for (const variable of declaredVariables) {
-              checkContentVariable(variable);
+              checkContentVariable(variable, id.type === 'Identifier');
             }
 
             return;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Plugin ESLint | Regras de lint para o Intlayer
 description: "Encontre textos fixos, chamadas dinâmicas que o compilador do Intlayer não consegue otimizar e conteúdo não usado com o eslint-plugin-intlayer, para ESLint e oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access reporta campos aninhados e sugere select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Adicionada a regra no-node-as-string"
@@ -204,12 +207,16 @@ Isso se aplica ao `useIntlayer`, `getIntlayer` e a todos os adaptadores de compa
 
 Exige que o campo lido de um dicionário seja conhecido estaticamente.
 
-O compilador remove campos que não são identificados como utilizados. Um acesso computado é invisível para ele, portanto a leitura pode retornar `undefined` em tempo de execução.
+O compilador não consegue saber qual chave um acesso computado lê, portanto mantém todo o ramo no bundle e não minifica suas chaves. O acesso é reportado em qualquer profundidade.
 
 ```typescript
 // ✗ Reportado
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` declarado com select()
 t("hero.title");
+```
+
+Para ler conteúdo a partir de um valor de runtime, declare o campo com [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/select.md) e chame-o:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

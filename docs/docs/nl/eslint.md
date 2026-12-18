@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: ESLint Plugin | Lint-regels voor Intlayer
 description: Detecteer hardgecodeerde strings, dynamische aanroepen die de Intlayer-compiler niet kan optimaliseren en ongebruikte woordenboekinhoud met eslint-plugin-intlayer. Werkt met ESLint en oxlint op React, Vue, Svelte, Angular en Astro.
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access meldt geneste velden en stelt select() voor"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Regel no-node-as-string toegevoegd"
@@ -204,12 +207,16 @@ Dit geldt voor `useIntlayer`, `getIntlayer` en elke compatibiliteitsadapter (`us
 
 Vereist dat het veld dat u uit een woordenboek leest statisch bekend is.
 
-De compiler verwijdert velden waarvan hij niet ziet dat ze worden gebruikt. Een dynamisch berekende toegang is onzichtbaar voor de compiler, waardoor het lezen tijdens runtime `undefined` kan retourneren.
+De compiler kan niet bepalen welke key een dynamisch berekende toegang leest. Daarom houdt hij de hele tak in de bundle en worden de keys ervan niet geminified. De toegang wordt op elke diepte gemeld.
 
 ```typescript
 // ✗ Gemeld
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` gedeclareerd met select()
 t("hero.title");
+```
+
+Om content te lezen op basis van een runtime-waarde, declareert u het veld met [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) en roept u het aan:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

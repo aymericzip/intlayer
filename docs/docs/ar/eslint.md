@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: إضافة ESLint | قواعد الفحص (Lint) لـ Intlayer
 description: "اكتشف النصوص الثابتة، والاستدعاءات الديناميكية التي لا يستطيع مترجم Intlayer تحسينها، والمحتوى غير المستخدم باستخدام eslint-plugin-intlayer لـ ESLint وoxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "تبلّغ no-dynamic-field-access عن الحقول المتداخلة وتقترح select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "إضافة القاعدة no-node-as-string"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 تتطلب أن يكون الحقل الذي تقرأه من القاموس معروفًا بشكل ثابت.
 
-يقوم المترجم بإزالة الحقول التي لا يرى أنها مستخدمة. الوصول الديناميكي غير مرئي بالنسبة له، وبالتالي قد تُرجع القراءة `undefined` أثناء التشغيل.
+لا يستطيع المترجم معرفة المفتاح الذي يقرؤه الوصول الديناميكي، لذلك يُبقي الفرع بأكمله في الـ bundle ويترك مفاتيحه دون تصغير. يتم الإبلاغ عن هذا الوصول مهما كان عمقه.
 
 ```typescript
 // ✗ تم الإبلاغ عنه
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // تم التصريح عن `actions` باستخدام select()
 t("hero.title");
+```
+
+لقراءة المحتوى انطلاقًا من قيمة معروفة أثناء التشغيل فقط، صرّح عن الحقل باستخدام [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md) ثم استدعِه:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
