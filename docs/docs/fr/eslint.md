@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Plugin ESLint | Règles de lint pour Intlayer
 description: "Détectez les textes en dur, les appels dynamiques que le compilateur Intlayer ne peut pas optimiser et le contenu inutilisé avec eslint-plugin-intlayer, pour ESLint et oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access signale les champs imbriqués et suggère select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Ajout de la règle no-node-as-string"
@@ -204,12 +207,16 @@ Cela s'applique à `useIntlayer`, `getIntlayer` et à chaque adaptateur compat (
 
 Exige que le champ que vous lisez dans un dictionnaire soit connu statiquement.
 
-Le compilateur supprime les champs dont il ne voit pas l'utilisation. Un accès calculé lui est invisible, la lecture peut donc renvoyer `undefined` à l'exécution.
+Le compilateur ne peut pas savoir quelle clé un accès calculé va lire : il garde donc toute la branche dans le bundle et ne minifie pas ses clés. L'accès est signalé quelle que soit sa profondeur.
 
 ```typescript
 // ✗ Signalé
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` déclaré avec select()
 t("hero.title");
+```
+
+Pour lire du contenu à partir d'une valeur connue au runtime, déclarez le champ avec [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/select.md) et appelez-le :
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

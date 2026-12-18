@@ -56,6 +56,16 @@ const TRANSPARENT_EXPRESSION_TYPES = new Set([
 ]);
 
 /**
+ * True for a wrapper that evaluates to the expression it holds, such as a
+ * TypeScript cast or the `ChainExpression` around an optional chain.
+ *
+ * @param node - Node to test.
+ */
+export const isTransparentWrapper = (node: AstNode): boolean =>
+  TRANSPARENT_EXPRESSION_TYPES.has(node.type) ||
+  node.type === 'ChainExpression';
+
+/**
  * Strip TypeScript-only and parenthesised wrappers to reach the expression that
  * actually produces the value.
  *
@@ -66,11 +76,7 @@ export const unwrapExpression = <T extends AstNode>(
 ): T | null => {
   let current: AstNode | null = node ?? null;
 
-  while (
-    current &&
-    (TRANSPARENT_EXPRESSION_TYPES.has(current.type) ||
-      current.type === 'ChainExpression')
-  ) {
+  while (current && isTransparentWrapper(current)) {
     current = (current['expression'] as AstNode | undefined) ?? null;
   }
 

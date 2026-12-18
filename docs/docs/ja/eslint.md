@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: ESLint プラグイン | Intlayer 用 Lint ルール
 description: "eslint-plugin-intlayer で、ハードコードされた文字列、Intlayer コンパイラが最適化できない動的呼び出し、未使用のコンテンツを検出。ESLint と oxlint に対応。"
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access がネストされたフィールドも報告し、select() を提案"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string ルールを追加"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 辞書から読み取るフィールドが静的に判明していることを要求します。
 
-コンパイラは使用されていることが確認できないフィールドを削除します。動的なアクセスはコンパイラから見えないため、実行時に読み取りが `undefined` を返す可能性があります。
+コンパイラは動的なアクセスがどのキーを読み取るか判断できないため、ブランチ全体をバンドルに残し、そのキーも minify しません。このアクセスは、どの深さにあっても報告されます。
 
 ```typescript
 // ✗ 報告される
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` は select() で宣言
 t("hero.title");
+```
+
+実行時の値に応じてコンテンツを読み取るには、フィールドを [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md) で宣言して呼び出します。
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

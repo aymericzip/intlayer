@@ -260,14 +260,15 @@ Callers that legitimately take no namespace (next-intl's root-scope
 
 Requires the field read from a dictionary to be statically known.
 
-The purge pass strips fields it cannot see used. A computed access is a field it
-cannot see, so the read may return `undefined` at runtime — a real bug, not just
-a missed optimization.
+The compiler cannot tell which key a computed access reads, so it keeps the whole
+branch in the bundle and leaves its keys un-minified. The access is reported at
+any depth.
 
 ```ts
 // ✗
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -276,8 +277,12 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+content.actions(transition).value; // `actions` declared with select()
 t("hero.title");
 ```
+
+To read content from a runtime value, declare the field with `select()` in the
+content file: `actions: select({ start: …, pause: … })`.
 
 Bindings are resolved through ESLint's scope analysis, so two components in the
 same file that bind the same variable name to different dictionaries are tracked

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: ESLint 插件 | Intlayer 的 Lint 规则
 description: "使用 eslint-plugin-intlayer 发现硬编码文本、Intlayer 编译器无法优化的动态调用以及未使用的内容，支持 ESLint 和 oxlint。"
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access 会报告嵌套字段并建议使用 select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "新增 no-node-as-string 规则"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 要求从字典中读取的字段必须是静态已知的。
 
-编译器会移除它未检测到使用的字段。动态计算访问对其不可见，因此该读取在运行时可能会返回 `undefined`。
+编译器无法判断动态计算访问读取的是哪个键，因此会将整个分支保留在 bundle 中，且不会压缩其中的键。无论嵌套多深，此类访问都会被报告。
 
 ```typescript
 // ✗ 报告错误
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` 使用 select() 声明
 t("hero.title");
+```
+
+要根据运行时的值读取内容，请使用 [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md) 声明该字段，然后调用它：
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Plugin de ESLint | Reglas de lint para Intlayer
 description: "Detecta textos fijos, llamadas dinámicas que el compilador de Intlayer no puede optimizar y contenido sin usar con eslint-plugin-intlayer, para ESLint y oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access reporta los campos anidados y sugiere select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Añadida la regla no-node-as-string"
@@ -204,12 +207,16 @@ Esto se aplica a `useIntlayer`, `getIntlayer` y a todos los adaptadores de compa
 
 Requiere que el campo que lees de un diccionario sea conocido estáticamente.
 
-El compilador elimina los campos que no ve utilizados. Un acceso dinámico le resulta invisible, por lo que la lectura puede devolver `undefined` en tiempo de ejecución.
+El compilador no puede saber qué clave lee un acceso dinámico, por lo que conserva toda la rama en el bundle y deja sus claves sin minificar. El acceso se reporta a cualquier profundidad.
 
 ```typescript
 // ✗ Reportado
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` declarado con select()
 t("hero.title");
+```
+
+Para leer contenido a partir de un valor de runtime, declara el campo con [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md) y llámalo:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

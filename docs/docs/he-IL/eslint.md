@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: "תוסף ESLint | כללי Lint עבור Intlayer"
 description: "תפוס מחרוזות מקודדות (hardcoded), קריאות דינמיות שהמהדר של Intlayer אינו יכול לבצע להן אופטימיזציה ותוכן שאינו בשימוש באמצעות eslint-plugin-intlayer, עבור ESLint ו-oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access מדווח גם על שדות מקוננים ומציע select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "נוסף הכלל no-node-as-string"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 דורש שהשדה שאתה קורא מתוך מילון יהיה ידוע באופן סטטי.
 
-המהדר מסיר שדות שאינו רואה בהם שימוש. גישה מחושבת היא בלתי נראית עבורו, ולכן הקריאה עלולה להחזיר `undefined` בזמן ריצה.
+המהדר אינו יכול לדעת איזה מפתח נקרא בגישה מחושבת, ולכן הוא משאיר את כל הענף ב-bundle ואינו ממזער את המפתחות שלו. הגישה מדווחת בכל עומק.
 
 ```typescript
 // ✗ מדווח
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` מוצהר באמצעות select()
 t("hero.title");
+```
+
+כדי לקרוא תוכן לפי ערך שידוע רק בזמן ריצה, הצהר על השדה באמצעות [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md) וקרא לו כפונקציה:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

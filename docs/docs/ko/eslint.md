@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: ESLint 플러그인 | Intlayer 린트 규칙
 description: "eslint-plugin-intlayer로 하드코딩된 문자열, Intlayer 컴파일러가 최적화할 수 없는 동적 호출, 사용되지 않는 콘텐츠를 찾습니다. ESLint와 oxlint 지원."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access가 중첩 필드도 보고하고 select()를 제안"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string 규칙 추가"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 사전에서 읽는 필드가 정적으로 알려져 있어야 합니다.
 
-컴파일러는 사용되지 않는 것으로 판단되는 필드를 제거합니다. 동적 접근은 컴파일러가 감지할 수 없으므로 런타임에 읽기 작업이 `undefined`를 반환할 수 있습니다.
+컴파일러는 동적 접근이 어떤 키를 읽는지 알 수 없으므로 전체 브랜치를 번들에 유지하고 해당 키를 minify하지 않습니다. 이러한 접근은 깊이에 관계없이 보고됩니다.
 
 ```typescript
 // ✗ 보고됨
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions`는 select()로 선언됨
 t("hero.title");
+```
+
+런타임 값으로 콘텐츠를 읽으려면 필드를 [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)로 선언하고 호출하세요:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
