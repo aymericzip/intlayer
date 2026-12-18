@@ -72,7 +72,6 @@ npm install @intlayer/cli
 
 - [Build Dictionaries](https://intlayer.org/doc/concept/cli/build.md)
 - [Manage Configuration](https://intlayer.org/doc/concept/cli/configuration.md)
-- [Debug Intlayer Command](https://intlayer.org/doc/concept/cli/debug.md)
 - [Review Document](https://intlayer.org/doc/concept/cli/doc-review.md)
 - [Translate Document](https://intlayer.org/doc/concept/cli/doc-translate.md)
 - [Editor Commands](https://intlayer.org/doc/concept/cli/editor.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: כל הפקודות עבור אפליקציות רב-לשוניות"
 description: גלה כיצד להשתמש ב-Intlayer CLI כדי לנהל את אתר האינטרנט הרב-לשוני שלך. עקוב אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלך תוך מספר דקות.
@@ -188,7 +188,6 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 ### כלי פיתוח
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/sdk.md)
-- [Debug Intlayer Command (ניפוי שגיאות בפקודת Intlayer)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/debug.md)
 
 ## שימוש בפקודות intlayer ב-`package.json`
 

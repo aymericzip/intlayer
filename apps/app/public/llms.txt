@@ -51,7 +51,6 @@ For more information, see the [Intlayer MCP Server documentation](https://intlay
 - [CLI Build](https://intlayer.org/doc/concept/cli/build.md)
 - [CLI CI](https://intlayer.org/doc/concept/cli/ci.md)
 - [CLI Configuration](https://intlayer.org/doc/concept/cli/configuration.md)
-- [CLI Debug](https://intlayer.org/doc/concept/cli/debug.md)
 - [CLI Doc Review](https://intlayer.org/doc/concept/cli/doc-review.md)
 - [CLI Doc Translate](https://intlayer.org/doc/concept/cli/doc-translate.md)
 - [CLI Editor](https://intlayer.org/doc/concept/cli/editor.md)

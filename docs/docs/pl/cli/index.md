@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer: wszystkie polecenia dla aplikacji wielojęzycznych"
 description: Dowiedz się, jak używać Intlayer CLI do zarządzania wielojęzyczną stroną internetową. Postępuj zgodnie z krokami w tej dokumentacji online, aby skonfigurować swój projekt w kilka minut.
@@ -188,7 +188,6 @@ Aby dowiedzieć się, jak skonfigurować dostępne języki lub inne parametry, z
 ### Narzędzia Deweloperskie
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/sdk.md)
-- [Polecenie Debugowania Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/debug.md)
 
 ## Używaj poleceń intlayer w swoim `package.json`
 

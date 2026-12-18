@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: CLI - আপনার বহুভাষিক ওয়েবসাইটের জন্য সমস্ত Intlayer CLI কমান্ড
 description: আপনার বহুভাষিক ওয়েবসাইট পরিচালনা করতে Intlayer CLI কীভাবে ব্যবহার করবেন তা আবিষ্কার করুন। কয়েক মিনিটের মধ্যে আপনার প্রজেক্ট সেট আপ করতে এই অনলাইন ডকুমেন্টেশনের ধাপগুলো অনুসরণ করুন।
@@ -176,7 +176,6 @@ Intlayer একাধিক কনফিগারেশন ফাইল ফর�
 ### ডেভেলপার সরঞ্জাম (Developer Tools)
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/debug.md)
 
 ## আপনার `package.json` ফাইলে intlayer কমান্ড ব্যবহার করুন
 
