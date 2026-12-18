@@ -7,6 +7,7 @@
     "build": "bun check && vite build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
+    "start": "intlayer live 3005:4005 --with 'vite preview --port 4005 --strictPort'",
     "start:editor": "bun intlayer-editor start -e development --with 'vite dev'"
   },
   "dependencies": {

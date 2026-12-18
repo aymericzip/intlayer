@@ -3,10 +3,16 @@ import { useIntlayer } from 'next-intlayer/server';
 import Image from 'next/image';
 import type { FC } from 'react';
 import { ClientComponentExample } from '../../components/ClientComponentExample';
+import { FeatureFlagsClientCard } from '../../components/FeatureFlagsDemo/FeatureFlagsClientCard';
+import { FeatureFlagsServerCard } from '../../components/FeatureFlagsDemo/FeatureFlagsServerCard';
 import { IsomorphicComponentExample } from '../../components/IsomorphicComponentExample';
 import { IsomorphicServerExample } from '../../components/IsomorphicServerExample';
 import { LocaleSwitcher } from '../../components/LocaleSwitcher/LocaleSwitcher';
 import { ServerComponentExample } from '../../components/ServerComponentExample';
+
+// Rendered on each request, so the Server Components show the values of
+// `intlayer live`: a static page keeps the build values in them.
+export const dynamic = 'force-dynamic';
 
 const PageContent: FC = () => {
   const content = useIntlayer('page');
@@ -86,6 +92,9 @@ const Page: NextPageIntlayer = () => (
   <>
     <PageContent />
     <div className="p-10">
+      <FeatureFlagsServerCard />
+      <FeatureFlagsClientCard />
+
       <ServerComponentExample />
 
       <ClientComponentExample />

@@ -12,6 +12,7 @@ import {
 } from 'svelte-intlayer/format';
 import { MarkdownProvider } from 'svelte-intlayer/markdown';
 import svelteLogo from './assets/svelte.svg';
+import FeatureFlagsDemo from './components/FeatureFlagsDemo/index.svelte';
 import QualifiedContentDemo from './components/QualifiedContentDemo/index.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
@@ -283,6 +284,7 @@ let sections = $derived(getSections());
     </div>
 
     <QualifiedContentDemo />
+    <FeatureFlagsDemo />
 
     <p class="read-the-docs">{$app.readTheDocs}</p>
   </main>
