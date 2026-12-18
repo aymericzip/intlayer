@@ -1,3 +1,4 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import type { ReactNode } from 'react';
 import { useScrollPositionPersistence } from '~/hooks/useScrollPositionPersistence';
 import {
@@ -36,15 +37,16 @@ export const NavListContent = <
   footer,
 }: NavListContentProps<T>) => {
   const navRef =
-    useScrollPositionPersistence<HTMLElement>(scrollPersistenceKey);
+    useScrollPositionPersistence<HTMLDivElement>(scrollPersistenceKey);
 
   const filteredData = filterSectionByFramework(data, selectedFramework);
 
   return (
-    <nav
+    <ScrollFade
       ref={navRef}
+      role="navigation"
       aria-label={ariaLabel}
-      className="m-auto flex max-h-[calc(100vh-8.2rem)] max-w-xl min-w-40 flex-col gap-y-4 overflow-auto px-2 pt-6 pb-20"
+      className="m-auto flex max-h-[calc(100vh-8.2rem)] max-w-xl min-w-40 flex-col gap-y-4 px-2 pt-6 pb-20"
     >
       <FrameworkLogoSprite logoKeys={collectFrameworkLogoKeys(data)} />
       {Object.entries(filteredData).map(([key, sectionData]) => (
@@ -65,6 +67,6 @@ export const NavListContent = <
           {footer}
         </div>
       )}
-    </nav>
+    </ScrollFade>
   );
 };

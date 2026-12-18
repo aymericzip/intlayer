@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: Live-Synchronisation | CMS-Inhaltsänderungen zur Laufzeit übernehmen
 description: Lassen Sie Ihre Anwendung CMS-Inhaltsänderungen zur Laufzeit widerspiegeln, ohne Neuerstellung oder erneutes Deployment.
@@ -215,6 +215,8 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 - Eine beim Build gerenderte (statische) Next.js-Seite behält in Server Components den Inhalt ihres Builds: Machen Sie sie dynamisch, um die Änderungen anzuzeigen. Client-Komponenten aktualisieren sich auf jeder Seite.
 - Eine `liveSyncURL` auf einem anderen Origin als Ihre Website muss im `connect-src` Ihrer Sicherheitsrichtlinie (CSP) erlaubt sein.
 - Ist `intlayer live` nicht erreichbar, behalten geöffnete Seiten den zuletzt empfangenen Inhalt und verbinden sich von selbst neu.
+- Die `/_intlayer`-Routen sind öffentlich und schreibgeschützt. Content und Flags ändern sich nur im CMS, mit einem Konto oder Access Key mit Schreibrechten. `clientSecret` gelangt nie in den Browser.
+- Besucher können alle ausgelieferten Flags und Dictionarys lesen. Legen Sie dort nie ein Secret ab, und prüfen Sie Berechtigungen auf Ihrem Server, nicht mit einem Flag.
 
 ## FAQ
 

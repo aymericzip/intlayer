@@ -95,7 +95,7 @@ const tagListContent = {
     noTagView: {
       description: t({
         en: 'Create your first tag to indicate how AI can structure your content',
-        ar: 'أنشئ مشروعك الأول للبدء في استخدام Intlayer',
+        ar: 'أنشئ وسمك الأول لتوضيح كيفية تنظيم الذكاء الاصطناعي للمحتوى.',
         de: 'Erstellen Sie Ihr erstes Tag, um anzugeben, wie die KI Ihren Inhalt strukturieren kann',
         'en-GB':
           'Create your first tag to indicate how AI can structure your content',

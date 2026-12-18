@@ -110,6 +110,16 @@ declare module '@tanstack/react-query' {
 
 const formatErrorCode = (errorCode: string) => errorCode.split('_').join(' ');
 
+const errorNotification = (title: string, description: string) => ({
+  title,
+  description:
+    typeof description === 'string' &&
+    title.trim().toLowerCase() === description.trim().toLowerCase()
+      ? undefined
+      : description,
+  variant: 'error' as const,
+});
+
 /**
  * Flattens the per-field validation messages of an `*_INVALID_FIELDS` API
  * error (`{ errors: { name: ['Name must be…'] } }`) into a single line.
@@ -154,33 +164,34 @@ const useToastEvents = () => {
         return;
       }
 
-      toast({
-        title: formatErrorCode(
-          SHOW_ERROR_CODE
-            ? (apiError?.code ?? err?.code)
-            : (apiError?.title ?? err?.title ?? 'Error')
-        ),
-        description:
+      toast(
+        errorNotification(
+          formatErrorCode(
+            SHOW_ERROR_CODE
+              ? (apiError?.code ?? err?.code ?? 'Error')
+              : (apiError?.title ?? err?.title ?? 'Error')
+          ),
           formatFieldErrors(apiError?.errors) ??
-          apiError?.message ??
-          err?.message ??
-          String(apiError ?? 'An error occurred'),
-        variant: 'error',
-      });
+            apiError?.message ??
+            err?.message ??
+            String(apiError ?? 'An error occurred')
+        )
+      );
     });
   };
 
   const onSuccess: MutationCache['config']['onSuccess'] = (data: any) => {
     if (data?.error) {
-      toast({
-        title: formatErrorCode(data.error.title ?? data.error.code ?? 'Error'),
-        description:
+      toast(
+        errorNotification(
+          formatErrorCode(data.error.title ?? data.error.code ?? 'Error'),
           formatFieldErrors(data.error.errors) ??
-          data.error.message ??
-          data.error.code ??
-          'An error occurred',
-        variant: 'error',
-      });
+            data.error.message ??
+            data.error.code ??
+            'An error occurred'
+        )
+      );
+      return;
     }
 
     if (data?.message) {

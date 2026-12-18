@@ -116,6 +116,15 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
 
   const [edits, setEdits] = useState<RecordEdits>({});
   const [issues, setIssues] = useState<RecordIssues>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!Object.keys(issues).length) return;
+    const invalidField = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]:not(:disabled)'
+    );
+    invalidField?.focus();
+    invalidField?.scrollIntoView?.({ block: 'center' });
+  }, [issues, params.field]);
   const [isConflict, setIsConflict] = useState(false);
   const [isStaleConfirmOpen, setIsStaleConfirmOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -582,6 +591,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
             />
           ) : (
             <form
+              ref={formRef}
               className="flex min-w-0 flex-col"
               noValidate
               onSubmit={(event) => {

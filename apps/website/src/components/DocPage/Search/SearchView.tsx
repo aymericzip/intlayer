@@ -5,6 +5,7 @@ import {
 } from '@intlayer/design-system/breadcrumb';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { Loader } from '@intlayer/design-system/loader';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import type { DocMetadata } from '@intlayer/docs';
 import { useQuery } from '@tanstack/react-query';
@@ -213,7 +214,7 @@ const SearchViewContent: FC<{
           rows={1}
         />
       </div>
-      <div className="mt-8 flex flex-1 flex-col overflow-y-auto">
+      <ScrollFade className="mt-8 flex flex-1 flex-col">
         {isNoResult && (
           <p className="text-center text-sm text-muted-foreground">
             {noContentText}
@@ -233,7 +234,7 @@ const SearchViewContent: FC<{
           </ul>
         )}
         <Loader isLoading={isFetching} />
-      </div>
+      </ScrollFade>
     </>
   );
 };

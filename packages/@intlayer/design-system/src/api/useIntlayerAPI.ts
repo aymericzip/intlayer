@@ -17,6 +17,7 @@ import { getDatabaseAPI } from '@intlayer/api/database';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
 import { getEnvironmentAPI } from '@intlayer/api/environment';
+import { getExperimentAPI } from '@intlayer/api/experiment';
 import { getFlagAPI } from '@intlayer/api/flag';
 import { getGiteeAPI } from '@intlayer/api/gitee';
 import { getGithubAPI } from '@intlayer/api/github';
@@ -171,6 +172,13 @@ export const useDatabaseAPI = (
 ): ReturnType<typeof getDatabaseAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getDatabaseAPI(options, resolvedConfig);
+};
+
+export const useExperimentAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getExperimentAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getExperimentAPI(options, resolvedConfig);
 };
 
 export const useFlagAPI = (

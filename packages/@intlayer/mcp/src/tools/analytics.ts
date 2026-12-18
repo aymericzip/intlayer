@@ -51,7 +51,7 @@ const RUN_REPORT_DESCRIPTION = `Aggregated analytics report of the Intlayer proj
 
 Use instead:
 - intlayer-analytics-run-realtime-report for the last ${ANALYTICS_REALTIME_MAX_MINUTES} minutes.
-- intlayer-analytics-experiment for A/B significance (p-value, winner).
+- intlayer-experiment-results for A/B test results (chance to beat the control, verdict).
 - intlayer-analytics-page-flow for navigation paths between pages.
 - intlayer-analytics-list-annotations to explain a change (content edits, releases, new locales).
 
@@ -265,30 +265,6 @@ export const loadAnalyticsTools: LoadAnalyticsTools = (
         return okCompact(result.data ?? result);
       } catch (error) {
         return fail('Get page flow', error);
-      }
-    }
-  );
-
-  server.registerTool(
-    'intlayer-analytics-experiment',
-    {
-      title: 'Analytics A/B Experiment',
-      description:
-        'Statistical result of an A/B experiment: exposures, conversions and conversion rate per variant, two-proportion z-test p-value against the control, and the winner (p < 0.05). Experiment keys are listed by intlayer-analytics-get-schema.',
-      inputSchema: {
-        ...authSchema,
-        experimentKey: describe(z.string(), 'Key of the experiment.'),
-      },
-      annotations: READ_ONLY,
-    },
-    async ({ clientId, clientSecret, experimentKey }) => {
-      try {
-        const api = await getAPI(clientId, clientSecret);
-        const result = await api.analytics.getExperimentResults(experimentKey);
-
-        return okCompact(result.data ?? result);
-      } catch (error) {
-        return fail('Get experiment results', error);
       }
     }
   );

@@ -2,6 +2,7 @@ import {
   parseDictionarySelector,
   resolveDictionaryArgument,
 } from '@intlayer/core/dictionaryManipulator';
+import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readIntlayer } from '@intlayer/core/interpreter';
 import type {
   DeclaredLocales,
@@ -51,6 +52,13 @@ export const useIntlayer = <
       ? resolveDictionaryArgument({
           localeOrSelector,
           contextLocale: getRequestLocale(),
+          // Variant chosen by the feature flag driving it, if any
+          flagVariant:
+            process.env.INTLAYER_FLAG_CONTENT === 'false'
+              ? undefined
+              : getVisitorDictionaryFlagVariant(key as string, {
+                  locale: getRequestLocale() as string | undefined,
+                }),
           dictionaryKey: key as string,
         })
       : (localeOrSelector ?? getRequestLocale());

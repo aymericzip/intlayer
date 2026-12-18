@@ -143,7 +143,7 @@ export default config;
 Intlayer는 이를 단지 문서화하는 것이 아니라 강제합니다:
 
 - `clientSecret`은 **번들러가 인라인하는 구성에서 제거**되므로 어떤 프레임워크 통합을 사용하든 브라우저 번들에 도달할 수 없습니다. 이는 런타임에 환경에서 서버 측에서만 읽힙니다.
-- `clientId`는 다릅니다: 이는 **공개** 프로젝트 키이며 안전하게 배포할 수 있으며, [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#how-events-are-authenticated)에서 수명이 짧은 수집 전용 토큰을 얻기 위해 사용됩니다.
+- `clientId`는 다릅니다: 이는 **공개** 프로젝트 키이며 안전하게 배포할 수 있으며, [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#configuration)에서 수명이 짧은 수집 전용 토큰을 얻기 위해 사용됩니다.
 
 `clientId`를 주석 처리하는 것만으로도 환경 변수가 여전히 정의되어 있을 때도 모든 인증된 동작 (원격 사전 가져오기, CMS 접근, 분석) 을 비활성화하기에 충분합니다.
 

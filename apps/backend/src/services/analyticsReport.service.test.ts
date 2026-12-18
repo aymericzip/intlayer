@@ -174,6 +174,15 @@ describe('buildFilterCondition', () => {
     expect(condition.test('/en/blog v2')).toBe(false);
   });
 
+  it('matches a missing value with (not set)', () => {
+    expect(
+      buildFilterCondition({ operator: 'exact', value: '(not set)' })
+    ).toEqual({ $in: [null, ''] });
+    expect(
+      buildFilterCondition({ operator: 'exact', value: '(not set)', not: true })
+    ).toEqual({ $nin: [null, ''] });
+  });
+
   it('supports exact, negation and lists', () => {
     expect(
       buildFilterCondition({

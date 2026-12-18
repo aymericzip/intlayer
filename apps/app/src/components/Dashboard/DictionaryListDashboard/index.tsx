@@ -18,8 +18,13 @@ import { ArrowRight, Pencil, Trash2 } from 'lucide-react';
 import { type FC, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { DictionaryLocationBadge } from '#components/Dashboard/DictionaryLocation/DictionaryLocationBadge';
+import { DatabaseError } from '#components/Database/DatabaseStates';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { useViewMode } from '#hooks/useViewMode';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
+import { DataTableCard } from './DataTableCard';
 import {
   DICTIONARY_KIND_DETAIL_PATH,
   type DictionaryListKind,
@@ -48,6 +53,9 @@ export const DictionaryListDashboardContent: FC<
   const navigate = useLocalizedNavigate();
   const detailPath = DICTIONARY_KIND_DETAIL_PATH[kind ?? 'dictionary'];
   const { session } = useSession();
+  const [viewMode, setViewMode] = useViewMode(
+    'intlayer:view-mode:dictionaries'
+  );
 
   const hasDictionaryWritePermission =
     (session?.permissions?.includes('dictionary:admin') ||
@@ -257,37 +265,9 @@ export const DictionaryListDashboardContent: FC<
       accessorKey: 'location',
       header: content.tableHeaders.location.value,
       cell: ({ row }) => {
-        const location = row.original.location ?? 'remote';
-        const isLocal = location === 'local' || location === 'hybrid';
-        const isRemote =
-          location === 'remote' ||
-          location === 'hybrid' ||
-          location === 'plugin';
-
         return (
           <div className="flex items-center gap-4 text-neutral">
-            <div className="flex items-center gap-1">
-              <Checkbox
-                name={`is-local-${row.id}`}
-                checked={isLocal}
-                disabled
-                size="sm"
-                color="text"
-                onClick={(e: React.MouseEvent) => e.stopPropagation()}
-              />
-              <span>{content.locationOptions.local.value}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Checkbox
-                name={`is-remote-${row.id}`}
-                checked={isRemote}
-                disabled
-                color="text"
-                size="sm"
-                onClick={(e: React.MouseEvent) => e.stopPropagation()}
-              />
-              <span>{content.locationOptions.remote.value}</span>
-            </div>
+            <DictionaryLocationBadge location={row.original.location} />
             <SourceSyncStatus
               sourceSync={(row.original as DictionaryAPI).sourceSync}
             />
@@ -442,24 +422,51 @@ export const DictionaryListDashboardContent: FC<
     enableRowSelection: (row) => !!row.original.id,
   });
 
-  // A filtered empty list means "no match", not "nothing pushed yet"
-  const isUnfiltered =
-    !dashboard.fixedTag &&
-    !dashboard.params.search &&
-    !dashboard.params.tags &&
-    !dashboard.params.type &&
-    dashboard.params.location === 'none' &&
-    dashboard.params.page === 1;
+  const hasFilters = Boolean(
+    dashboard.params.search ||
+    (!dashboard.fixedTag && dashboard.params.tags) ||
+    (kind !== 'dictionary' && dashboard.params.type) ||
+    dashboard.params.location !== 'none'
+  );
+
+  if (dashboard.data.isError) {
+    return <DatabaseError onRetry={dashboard.actions.refetch} />;
+  }
 
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
-      <DictionaryToolbar dashboard={dashboard} table={table} />
+      <DictionaryToolbar
+        dashboard={dashboard}
+        table={table}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
 
       <DictionaryTable
         table={table}
         isPending={dashboard.data.isPending}
         noDataFound={content.noDictionaryFound.value}
-        emptyState={isUnfiltered ? <EmptyDictionaries /> : undefined}
+        emptyState={
+          hasFilters || dashboard.fixedTag ? (
+            <NoResults
+              title={content.noDictionaryFound}
+              onReset={
+                hasFilters
+                  ? () =>
+                      dashboard.setParams({
+                        page: 1,
+                        search: '',
+                        tags: '',
+                        type: '',
+                        location: 'none',
+                      })
+                  : undefined
+              }
+            />
+          ) : (
+            <EmptyDictionaries kind={kind} />
+          )
+        }
         onRowClick={(row) => {
           setFocusedContent({
             dictionaryKey: row.original.key,
@@ -472,28 +479,40 @@ export const DictionaryListDashboardContent: FC<
           });
         }}
         skeleton={<DictionaryListSkeleton showToolBar={false} />}
+        viewMode={viewMode}
+        renderCard={(row) => (
+          <DataTableCard
+            row={row}
+            titleColumnId="key"
+            bodyColumnIds={['title', 'tags']}
+            footerColumnIds={['type', 'location', 'updatedAt']}
+          />
+        )}
       />
       <DictionaryModals dashboard={dashboard} />
-      <div className="flex w-full flex-row items-end justify-between px-10">
-        <div className="flex flex-col gap-4">
-          <ShowingResultsNumberItems
+      {dashboard.data.dictionaries.length > 0 && (
+        <div className="flex w-full flex-row items-end justify-between px-10">
+          <div className="flex flex-col gap-4">
+            <ShowingResultsNumberItems
+              currentPage={dashboard.params.page}
+              pageSize={dashboard.params.pageSize}
+              totalItems={dashboard.data.totalItems}
+              firstPageExtraItems={dashboard.data.localOnlyCount}
+            />
+            <NumberItemsSelector
+              value={dashboard.params.pageSize.toString()}
+              onValueChange={(val) =>
+                dashboard.setParams({ pageSize: Number(val), page: 1 })
+              }
+            />
+          </div>
+          <Pagination
             currentPage={dashboard.params.page}
-            pageSize={dashboard.params.pageSize}
-            totalItems={dashboard.data.totalItems}
-          />
-          <NumberItemsSelector
-            value={dashboard.params.pageSize.toString()}
-            onValueChange={(val) =>
-              dashboard.setParams({ pageSize: Number(val), page: 1 })
-            }
+            totalPages={dashboard.data.totalPages}
+            onPageChange={(page) => dashboard.setParam('page', page)}
           />
         </div>
-        <Pagination
-          currentPage={dashboard.params.page}
-          totalPages={dashboard.data.totalPages}
-          onPageChange={(page) => dashboard.setParam('page', page)}
-        />
-      </div>
+      )}
     </div>
   );
 };

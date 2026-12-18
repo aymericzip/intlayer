@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills pro programovací agenty s AI"
 description: "Přidejte svému programovacímu agentovi dovednosti pro práci s Intlayer. Získá návody, jak v projektu nastavit obsah, metadata, soubory sitemap a serverové akce."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Učí agenta měřit návštěvy stránek a zobrazený obsah pomocí `@intlayer/analytics`, spouštět A/B testy variant obsahu přes `useExperiment` a `useConversion` a číst výsledky pro každou variantu.
+- Učí agenta měřit návštěvy stránek a zobrazený obsah pomocí `@intlayer/analytics`, spouštět A/B testy variant obsahu přes `useTracker` a číst výsledky pro každou variantu.
 
 **intlayer-feature-flags**
 

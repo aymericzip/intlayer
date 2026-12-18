@@ -1,3 +1,4 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { scheduleFrameTask } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { type FC, useEffect, useRef } from 'react';
@@ -99,8 +100,9 @@ export const NavTitles: FC<NavTitlesProps> = ({ onActiveLinkChange }) => {
         allActiveLinks.length > 0
           ? allActiveLinks[allActiveLinks.length - 1]
           : null;
+      // The list sits inside the `ScrollFade` that actually scrolls.
       const scrollContainer =
-        navigationElement.querySelector<HTMLElement>('ul');
+        navigationElement.querySelector<HTMLElement>('ul')?.parentElement;
 
       onActiveLinkChange?.(activeLink);
 
@@ -139,50 +141,52 @@ export const NavTitles: FC<NavTitlesProps> = ({ onActiveLinkChange }) => {
 
   return (
     <nav ref={navRef} className="flex h-full min-h-0 flex-col">
-      <ul className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pe-3 pt-8 pb-20">
-        {topLevelHeadings.map((h2) => {
-          const id = h2.id;
-          const title = headingTexts.get(h2) ?? '';
-          const h3List = headingMap.get(h2);
-          const hasH3List = h3List && h3List.length > 0;
-          const isParentActive = activeParent === h2;
-          const isCurrent = isParentActive && !activeChild;
+      <ScrollFade className="min-h-0 flex-1">
+        <ul className="flex flex-col gap-3 pe-3 pt-8 pb-20">
+          {topLevelHeadings.map((h2) => {
+            const id = h2.id;
+            const title = headingTexts.get(h2) ?? '';
+            const h3List = headingMap.get(h2);
+            const hasH3List = h3List && h3List.length > 0;
+            const isParentActive = activeParent === h2;
+            const isCurrent = isParentActive && !activeChild;
 
-          return (
-            <li key={id}>
-              <Link
-                label={`${linkLabel.value}: ${title}`}
-                to={{ pathname: pathname, hash: id } as any}
-                color="text"
-                roundedSize="lg"
-                variant="invisible-link"
-                aria-current={isCurrent ? 'location' : undefined}
-                className="flex p-2 text-sm text-wrap text-text/65 transition-[font-weight] duration-300 hover:font-semibold aria-[current]:bg-none aria-[current]:font-semibold aria-[current]:text-foreground dark:text-text/50"
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.getElementById(id);
-                  if (element) {
-                    element.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }
-                  window.history.pushState(null, '', `#${id}`);
-                }}
-              >
-                {title}
-              </Link>
-              {hasH3List && (
-                <NavTitles2
-                  title2={h3List}
-                  headingTexts={headingTexts}
-                  activeChild={isParentActive ? activeChild : null}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
+            return (
+              <li key={id}>
+                <Link
+                  label={`${linkLabel.value}: ${title}`}
+                  to={{ pathname: pathname, hash: id } as any}
+                  color="text"
+                  roundedSize="lg"
+                  variant="invisible-link"
+                  aria-current={isCurrent ? 'location' : undefined}
+                  className="flex p-2 text-sm text-wrap text-text/65 transition-[font-weight] duration-300 hover:font-semibold aria-[current]:bg-none aria-[current]:font-semibold aria-[current]:text-foreground dark:text-text/50"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const element = document.getElementById(id);
+                    if (element) {
+                      element.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      });
+                    }
+                    window.history.pushState(null, '', `#${id}`);
+                  }}
+                >
+                  {title}
+                </Link>
+                {hasH3List && (
+                  <NavTitles2
+                    title2={h3List}
+                    headingTexts={headingTexts}
+                    activeChild={isParentActive ? activeChild : null}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </ScrollFade>
     </nav>
   );
 };

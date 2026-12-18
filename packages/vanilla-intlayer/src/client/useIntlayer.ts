@@ -9,6 +9,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { DeepTransformContent } from '../plugins';
 import { readIntlayer } from '../readIntlayer';
+import { readFlagVariant } from './dictionaryFlagVariant';
 import { getIntlayerClient } from './installIntlayer';
 import { attachOnChange, type WithOnChange } from './useDictionary';
 
@@ -60,6 +61,7 @@ export const useIntlayer = <
             localeOrSelector,
             contextLocale,
             contextVariant: client.variant,
+            flagVariant: readFlagVariant(key as string, contextLocale),
             dictionaryKey: key as string,
           }) as A
         )

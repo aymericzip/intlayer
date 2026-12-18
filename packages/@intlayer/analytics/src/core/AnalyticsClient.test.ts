@@ -104,17 +104,44 @@ describe('createAnalyticsClient', () => {
     }
   });
 
-  it('flushes conversions immediately', () => {
-    const client = createAnalyticsClient(config);
-
-    client.trackConversion({
-      experimentKey: 'hero-test',
-      variant: 'a',
-      goal: 'cta_click',
+  it('sends a goal at once, then once per experiment', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      getExperiments: () => [{ experimentKey: 'hero-test', variant: 'b' }],
     });
 
+    client.track('cta_click', { value: 12 });
+
     expect(sendEventsMock).toHaveBeenCalledTimes(1);
-    expect(sentEvents()[0].type).toBe('conversion');
+    expect(sentEvents()).toMatchObject([
+      { type: 'conversion', goal: 'cta_click', value: 12 },
+      {
+        type: 'conversion',
+        goal: 'cta_click',
+        value: 12,
+        experimentKey: 'hero-test',
+        variant: 'b',
+      },
+    ]);
+    expect(sentEvents()[0]).not.toHaveProperty('experimentKey');
+  });
+
+  it('records the arm of each experiment on every page view', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      sampleRate: 0,
+      getExperiments: () => [{ experimentKey: 'hero-test', variant: 'a' }],
+    });
+
+    client.trackPageView({ url: '/pricing' });
+    client.trackPageView({ url: '/docs', reason: 'route_change' });
+    client.flush();
+
+    // Kept out of sampling, like goals: the rate needs both sides
+    expect(sentEvents()).toMatchObject([
+      { type: 'content_exposure', experimentKey: 'hero-test', variant: 'a' },
+      { type: 'content_exposure', experimentKey: 'hero-test', variant: 'a' },
+    ]);
   });
 
   it('ignores a route change that lands on the page already recorded', () => {
@@ -174,11 +201,7 @@ describe('createAnalyticsClient', () => {
 
     client.trackPageView({ url: '/pricing' });
     client.trackContentExposure(exposure());
-    client.trackConversion({
-      experimentKey: 'hero-copy',
-      variant: 'a',
-      goal: 'signup',
-    });
+    client.track('signup');
     client.flush();
 
     expect(sendEventsMock).not.toHaveBeenCalled();

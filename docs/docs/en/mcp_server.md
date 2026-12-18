@@ -307,7 +307,6 @@ The MCP server can answer questions such as "which locales grew this month?", "w
 | `intlayer-analytics-run-realtime-report` | Activity of the last 60 minutes                                                               |
 | `intlayer-analytics-list-annotations`    | Dated events explaining a change: content edits, repository commits, new locales, experiments |
 | `intlayer-analytics-page-flow`           | Navigation paths from a page                                                                  |
-| `intlayer-analytics-experiment`          | A/B test result with its statistical significance                                             |
 
 Reports only contain aggregated, anonymous data. All dates are in UTC.
 

@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
-import { Modal } from '@intlayer/design-system/modal';
-import { Filter, FilterX } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { FilterDialog } from '#components/EmptyState/FilterDialog';
 
 type DatabaseFiltersProps = {
   /** Title of the modal, also the name of the button. */
@@ -47,42 +47,16 @@ export const DatabaseFilters: FC<DatabaseFiltersProps> = ({
           </span>
         )}
       </div>
-      <Modal
+      <FilterDialog
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        padding="lg"
-        roundedSize="xl"
-        border
-        borderColor="neutral"
+        title={title}
+        closeLabel={actions.close.value}
+        clearLabel={clearLabel}
+        onClear={appliedCount > 0 ? onClear : undefined}
       >
-        <div className="flex w-full flex-col gap-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">{title}</h2>
-            {appliedCount > 0 && (
-              <Button
-                variant="hoverable"
-                color="text"
-                size="sm"
-                Icon={FilterX}
-                label={clearLabel}
-                onClick={onClear}
-              >
-                {clearLabel}
-              </Button>
-            )}
-          </div>
-          <div className="flex flex-col gap-6">{children}</div>
-          <div className="mt-4 flex justify-end">
-            <Button
-              label={actions.close.value}
-              color="text"
-              onClick={() => setIsOpen(false)}
-            >
-              {actions.close}
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        {children}
+      </FilterDialog>
     </>
   );
 };

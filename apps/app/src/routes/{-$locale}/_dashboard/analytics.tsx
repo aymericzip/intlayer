@@ -5,7 +5,10 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
-import { createFileRoute } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from '@tanstack/react-router';
 import {
   defaultLocale,
   getIntlayer,
@@ -16,9 +19,17 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
+import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
+import { ErrorComponent } from '#components/ErrorComponent';
+
+const AnalyticsError = (props: ErrorComponentProps) => {
+  const { unavailable } = useIntlayer('analytics-dashboard-page');
+  return <ErrorComponent {...props} title={unavailable} />;
+};
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   component: AnalyticsPage,
+  errorComponent: AnalyticsError,
   loader: async ({ params }) => {
     const { locale } = params;
 
@@ -82,8 +93,9 @@ function AnalyticsPage() {
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
       <DashboardContentLayout title={title}>
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex shrink-0 flex-col gap-8 p-4 sm:p-6">
           <DashboardAudience />
+          <TrackedGoals />
         </div>
       </DashboardContentLayout>
     </AuthenticationBarrier>

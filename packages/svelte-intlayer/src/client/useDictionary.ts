@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
@@ -14,6 +15,10 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import {
+  createFlagVariantVersionStore,
+  FLAG_HYDRATION_VERSION,
+} from './flagVariantStore';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
 import { createLiveVersionStore } from './liveVersionStore';
@@ -43,8 +48,12 @@ export const useDictionary = <
 
   // Create a derived store that reactively updates when locale changes
   return derived(
-    [intlayerStore, createLiveVersionStore(dictionary.key)],
-    ([$store, $liveVersion]) =>
+    [
+      intlayerStore,
+      createLiveVersionStore(dictionary.key),
+      createFlagVariantVersionStore(dictionary.key),
+    ],
+    ([$store, $liveVersion, $flagVersion]) =>
       readForRender(() => {
         const contextLocale = context?.locale ?? $store.locale;
 
@@ -58,6 +67,15 @@ export const useDictionary = <
               localeOrSelector,
               contextLocale,
               contextVariant: context?.variant,
+              // Variant chosen by the feature flag driving it, if any
+              flagVariant:
+                process.env.INTLAYER_FLAG_CONTENT === 'false'
+                  ? undefined
+                  : readDictionaryFlagVariant(
+                      dictionary.key,
+                      $flagVersion !== FLAG_HYDRATION_VERSION,
+                      contextLocale as string | undefined
+                    ),
               dictionaryKey: dictionary.key,
             }) as A
           );

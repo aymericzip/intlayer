@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags: flags مُنمَّطة تبدّلها من CMS دون rebuild"
 description: "عرّف feature flags من نوع boolean وstring مُنمَّطة في intlayer.config.ts، واقرأها باستخدام useFlag في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، وبدّلها من Intlayer CMS دون rebuild."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "إضافة `experiments`: قواعد الاستهداف والإطلاق التدريجي واختبارات A/B على flag، إضافةً إلى القواميس والجداول التي يتبعه متغيّرها"
   - version: 10.0.0
     date: 2026-12-17
     changes: "إضافة useFlag لـ Next.js وVue وSvelte وSolid وPreact وAngular وLit وvanilla JS؛ تُكتب القيم في وحدة JS؛ لا يحتوي flags.json إلا على القيم التي تحددها"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 تعيد كل حزمة إطار عمل تصدير `getFlag` و`getFlags` و`subscribeFlags`. يستدعيك `subscribeFlags` عند كل تغيير.
 
+## الاستهداف والتجارب
+
+افتراضيًا، يحصل كل زائر على قيمة البيئة. تقدّم `experiments` قيمة أخرى لبعض الزوار، ويمكنها اختيار المحتوى الذي يتبع الـ flag. لا يعرّف الـ flag سوى قيمه: وكل ما عدا ذلك موجود في تجاربه.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // كل الزوار الناطقين بالفرنسية
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // ثم 10 % من زوار الهاتف المحمول
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // يشارك 20 % من الزوار
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| الحقل          | الوصف                                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------------- |
+| `flag`         | مطلوب. مفتاح الـ flag الذي تقدّمه التجربة.                                                                |
+| `rules`        | القواعد التي تحدّد أي زائر يحصل على أي قيمة.                                                              |
+| `dictionaries` | القواميس التي يتبع متغيّرها الـ flag. راجع [الـ flags التي تختار المحتوى](#الـ-flags-التي-تختار-المحتوى). |
+| `database`     | جداول قاعدة البيانات التي يتبع متغيّرها الـ flag.                                                         |
+| `description`  | الغرض من التجربة.                                                                                        |
+
+يقرأ Intlayer القواعد بالترتيب، وقواعد التجربة الأولى للـ flag قبل قواعد التجربة التالية. تحسم أول قاعدة تنطبق، والزائر الذي لا تنطبق عليه أي قاعدة يحصل على قيمة البيئة.
+
+| القاعدة      | تنطبق على                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `target`     | كل الزوار المطابقين لـ `when`.                                                                                                 |
+| `rollout`    | نسبة `percentage` % من الزوار المطابقين لـ `when`. رفع النسبة يُبقي الزوار المشمولين سابقًا.                                     |
+| `experiment` | نسبة `allocation` % من الزوار المطابقين لـ `when` (الكل افتراضيًا)، موزّعين على `arms` حسب `weight`. الفرع الأول هو فرع المقارنة. |
+
+يحصر `when` القاعدة في جمهور محدّد. ويجب أن تتطابق كل الحقول التي تضبطها:
+
+| الحقل         | يطابق                                                    |
+| ------------- | -------------------------------------------------------- |
+| `locales`     | لغة الزائر (locale). تطابق `"fr"` أيضًا `"fr-CA"`.        |
+| `countries`   | بلد الزائر (رمز ISO)، عندما يوفّره خادمك.                 |
+| `urlPatterns` | مسار الصفحة (pathname). يطابق `*` أي محارف: `"/blog/*"`. |
+| `devices`     | `"mobile"` أو `"tablet"` أو `"desktop"`.                 |
+
+يحتفظ الزائر بالقيمة نفسها في كل زيارة. يخزّن Intlayer معرّفًا مجهولًا في cookie باسم `INTLAYER_VISITOR` ويستنتج القيمة منه: لا طلبات ولا تخزين لكل flag. يحتاج الإطلاق التدريجي والتجارب إلى هذا المعرّف، لذا فإن القراءة دون زائر (build أو سكربت) لا تطبّق سوى قواعد `target`.
+
+للتحقق من قيمة، افرضها عبر الـ URL. وتبقى مفروضة حتى نهاية الزيارة:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+يعيد `useFlag` و`getFlag` القيمة المقدَّمة للزائر. ويخبرك `getFlagDecision` أيضًا بالقاعدة أو التجربة التي اختارتها:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+للاطلاع على اختبار A/B خطوة بخطوة، من التعريف إلى النتائج، راجع [اختبارات A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md).
+
+> تُكتب التجارب وقت الـ build. وتعديلها يتطلب rebuild في الوقت الحالي.
+
+## الـ flags التي تختار المحتوى
+
+يمكن للتجربة أن تجعل قاموسًا يتبع الـ flag الخاص بها. تقرأ مكوّناتك القاموس كالمعتاد: فهي لا تقرأ الـ flag أبدًا.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      ar: "بقيت 3 أماكن فقط",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // متغيّر فرع الزائر
+```
+
+- يقدّم flag من نوع string المتغيّر الذي يحمل اسم قيمته. ويقدّم `"default"` الإدخال الافتراضي، لذا يجب على الـ flag الذي يختار المحتوى أن يعرّف `"default"` ضمن `values`.
+- يقدّم flag من نوع boolean المتغيّر الذي يحمل اسم الـ flag عند `true`، والإدخال الافتراضي عند `false`.
+- إذا لم يعرّف القاموس متغيّرًا ما، يُستخدم متغيّر الـ provider ثم الإدخال الافتراضي.
+- الأولوية دائمًا للمتغيّر الممرَّر في الاستدعاء (`useIntlayer("cta", { variant: "urgent" })`).
+- لا يمكن للقاموس أن يتبع أكثر من flag واحد.
+
+### العرض من جانب الخادم
+
+لا يعرف الخادم الزائر بعد: فهو يعرض القيمة التي يحصل عليها زائر بلا معرّف، وينفّذ المتصفح الـ hydration بالمخرجات نفسها. تُطبَّق قيمة الزائر مباشرةً بعد الـ hydration. ويعرضها تطبيق الصفحة الواحدة منذ العرض الأول.
+
+لعرض قيمة الزائر على الخادم، أخبر Intlayer بهوية زائر الطلب:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+لا يتحمّل تطبيقك تكلفة هذه الميزات إلا عند استخدامها: المشروع الذي لا يحتوي على `experiments` لا يضمّ أي جزء من هذا الكود.
+
 ## من أين تأتي القيم
 
 يختار Intlayer أول قيمة صالحة بهذا الترتيب:
@@ -418,7 +568,7 @@ const unsubscribe = subscribeFlags((flags) => {
 </Question>
 <Question title="هل يمكنني استهداف مستخدم أو لغة أو نسبة مئوية من الزوار؟">
 
-ليس بعد. للـ flag قيمة واحدة لكل بيئة. قواعد الاستهداف والإطلاق التدريجي مخطط لها.
+نعم، باستخدام `experiments`: لغة أو بلد أو URL أو جهاز أو نسبة من الزوار أو اختبار A/B. راجع [الاستهداف والتجارب](#الاستهداف-والتجارب). توجد التجارب حاليًا في `intlayer.config.ts`: ولا يمكن للـ CMS تعديلها بعد.
 
 </Question>
 <Question title="هل ينطبق تغيير الـ flag على تطبيق تم نشره بالفعل؟">

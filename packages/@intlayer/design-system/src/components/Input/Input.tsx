@@ -22,13 +22,14 @@ export const inputVariants = cva(
         default: [
           'text-foreground',
           'bg-accent',
+          'border border-text/15',
           'ring-text/20',
 
           // Focus ring
           'disabled:ring-0',
-          'hover:ring-3',
-          'focus-within:ring-4',
-          'focus-visible:outline-none focus-visible:ring-4',
+          'hover:border-text/30 hover:ring-3',
+          'focus-within:border-text/40 focus-within:ring-4',
+          'focus-visible:border-text/40 focus-visible:outline-none focus-visible:ring-4',
 
           // Remove any weird box-shadow
           '[box-shadow:none] focus:[box-shadow:none]',

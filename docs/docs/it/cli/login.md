@@ -139,7 +139,7 @@ export default config;
 Intlayer lo applica piuttosto che solo documentarlo:
 
 - `clientSecret` è **rimossa dalla configurazione che il tuo bundler incorpora**, quindi non può raggiungere un bundle del browser indipendentemente dall'integrazione del framework che utilizzi. Viene letta solo lato server, a runtime, dall'ambiente.
-- `clientId` è diverso: è la **chiave pubblica** del progetto, sicura da distribuire, ed è utilizzato da [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md#how-events-are-authenticated) per ottenere un token di breve durata, solo per l'inserimento.
+- `clientId` è diverso: è la **chiave pubblica** del progetto, sicura da distribuire, ed è utilizzato da [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md#configuration) per ottenere un token di breve durata, solo per l'inserimento.
 
 Commentare `clientId` è sufficiente per disabilitare ogni comportamento autenticato (recupero di dizionari remoti, accesso CMS, analytics) anche quando le variabili di ambiente sono ancora definite.
 

@@ -10,6 +10,15 @@ import { createEndUserAuth } from './createEndUserAuth';
 import { createWriteValidator } from './createWriteValidator';
 import { createDefaultVariantResolver } from './resolveDefaultVariant';
 
+const tableFlagVariants = vi.hoisted(
+  () => ({ current: {} }) as { current: Record<string, string> }
+);
+
+vi.mock('@intlayer/core/flags', () => ({
+  getVisitorTableFlagVariant: (table: string) =>
+    tableFlagVariants.current[table],
+}));
+
 const createdAt = new Date('2026-12-01T00:00:00.000Z');
 
 /** Stored record of a table. */
@@ -137,6 +146,32 @@ describe('createDatabaseClient', () => {
       ['item', { limit: 10, variant: 'school1' }],
       ['item', { variant: 'short_title' }],
       ['author', { variant: 'base' }],
+    ]);
+  });
+
+  it('reads the variant of the flag driving a table, before the default variant', async () => {
+    const adapter = createAdapterMock();
+
+    adapter.queryRecords.mockResolvedValue({ records: [], cursor: null });
+    tableFlagVariants.current = { item: 'urgent', author: 'urgent' };
+
+    const db = createDatabaseClient({
+      adapter,
+      getDefaultVariant: createDefaultVariantResolver({ author: 'base' }),
+    });
+
+    await db.item?.list();
+    await db.author?.list();
+    await db.item?.list({ variant: 'short_title' });
+    await db.tag?.list();
+
+    tableFlagVariants.current = {};
+
+    expect(adapter.queryRecords.mock.calls).toEqual([
+      ['item', { variant: 'urgent' }],
+      ['author', { variant: ['urgent', 'base'] }],
+      ['item', { variant: 'short_title' }],
+      ['tag', {}],
     ]);
   });
 

@@ -6,7 +6,7 @@ import type {
   DictionaryLocation,
   Fill,
 } from './dictionary';
-import type { FlagsConfig } from './flag';
+import type { ExperimentsConfig, FlagsConfig } from './flag';
 import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
@@ -1414,6 +1414,31 @@ export type CustomIntlayerConfig = {
   flags?: FlagsConfig;
 
   /**
+   * Experiments on the feature flags, by key: the rules deciding which visitor
+   * gets which value, and the dictionaries and tables that follow the flag.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  experiments: {
+   *   'cta-copy': {
+   *    flag: 'cta-copy',
+   *    dictionaries: ['cta'],
+   *    rules: [
+   *     {
+   *      kind: 'experiment',
+   *      experiment: 'cta-copy-test',
+   *      arms: [{ value: 'default' }, { value: 'urgent' }],
+   *     },
+   *    ],
+   *   },
+   *  },
+   * }
+   * ```
+   */
+  experiments?: ExperimentsConfig;
+
+  /**
    * Custom plugins configuration
    */
   plugins?: (Plugin | Promise<Plugin>)[];
@@ -1682,6 +1707,11 @@ export type IntlayerConfig = {
    * Feature flags of the project, by key.
    */
   flags?: FlagsConfig;
+
+  /**
+   * Experiments on the feature flags, by key.
+   */
+  experiments?: ExperimentsConfig;
 
   /**
    * Plugins configuration

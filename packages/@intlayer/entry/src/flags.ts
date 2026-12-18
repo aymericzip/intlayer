@@ -18,22 +18,27 @@ import { system } from '@intlayer/config/built';
 import { MAIN_DIR } from '@intlayer/config/defaultValues';
 import {
   FLAGS_ENTRY_FILE_NAME,
+  parseFlagsEntryDefinitions,
   parseFlagsEntryValues,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { FlagValues } from '@intlayer/types/flag';
+import type { FlagDefinitions, FlagValues } from '@intlayer/types/flag';
 
 /** Values read last, and the file version they come from. */
 type CachedFlagValues = {
   entryPath: string;
   modifiedTimeMs: number;
   values: FlagValues;
+  definitions: FlagDefinitions;
 };
 
 let cachedFlagValues: CachedFlagValues | undefined;
 
 /** Returned while no entry exists: one identity, for snapshot stores. */
 const NO_FLAG_VALUES: FlagValues = Object.freeze({}) as FlagValues;
+const NO_FLAG_DEFINITIONS: FlagDefinitions = Object.freeze(
+  {}
+) as FlagDefinitions;
 
 /** Extensions of the generated entry, one per `build.outputFormat`. */
 const ENTRY_EXTENSIONS = ['cjs', 'mjs'] as const;
@@ -55,16 +60,21 @@ const getFlagsEntryPaths = (
   );
 };
 
-export const getFlags = (
-  configuration: Pick<IntlayerConfig, 'system'> = { system }
-): FlagValues => {
+/**
+ * Entry of the project, read again when it changes.
+ *
+ * @param configuration - Configuration holding `system.mainDir`.
+ */
+const readFlagsEntry = (
+  configuration: Pick<IntlayerConfig, 'system'>
+): CachedFlagValues | undefined => {
   const entryPaths = getFlagsEntryPaths(configuration);
 
-  // Last values read from this project: served while its entry is rewritten
-  const lastValues =
+  // Last entry read from this project: served while it is rewritten
+  const lastEntry =
     cachedFlagValues && entryPaths.includes(cachedFlagValues.entryPath)
-      ? cachedFlagValues.values
-      : NO_FLAG_VALUES;
+      ? cachedFlagValues
+      : undefined;
 
   for (const entryPath of entryPaths) {
     let modifiedTimeMs: number;
@@ -80,23 +90,41 @@ export const getFlags = (
       cachedFlagValues?.entryPath === entryPath &&
       cachedFlagValues.modifiedTimeMs === modifiedTimeMs
     ) {
-      return cachedFlagValues.values;
+      return cachedFlagValues;
     }
 
-    let values: FlagValues | undefined;
+    let entryContent: string | undefined;
 
     try {
-      values = parseFlagsEntryValues(readFileSync(entryPath, 'utf8'));
+      entryContent = readFileSync(entryPath, 'utf8');
     } catch {
       // Removed between the two calls
     }
 
-    if (!values) return lastValues;
+    const values = entryContent && parseFlagsEntryValues(entryContent);
 
-    cachedFlagValues = { entryPath, modifiedTimeMs, values };
+    if (!entryContent || !values) return lastEntry;
 
-    return values;
+    cachedFlagValues = {
+      entryPath,
+      modifiedTimeMs,
+      values,
+      definitions:
+        parseFlagsEntryDefinitions(entryContent) ?? NO_FLAG_DEFINITIONS,
+    };
+
+    return cachedFlagValues;
   }
 
-  return lastValues;
+  return lastEntry;
 };
+
+export const getFlags = (
+  configuration: Pick<IntlayerConfig, 'system'> = { system }
+): FlagValues => readFlagsEntry(configuration)?.values ?? NO_FLAG_VALUES;
+
+/** Rules and content of the flags that have any, by key. */
+export const getFlagDefinitions = (
+  configuration: Pick<IntlayerConfig, 'system'> = { system }
+): FlagDefinitions =>
+  readFlagsEntry(configuration)?.definitions ?? NO_FLAG_DEFINITIONS;

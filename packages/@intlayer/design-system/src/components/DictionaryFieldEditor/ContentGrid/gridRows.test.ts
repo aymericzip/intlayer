@@ -7,6 +7,7 @@ import { getCellStatus, indexCells } from './cellStatus';
 import { type ContentRow, flattenContentRows } from './flattenContentRows';
 import {
   buildDisplayItems,
+  findCellByKeyPath,
   findNextMissingCell,
   formatFieldLabel,
   formatTypeChain,
@@ -232,5 +233,32 @@ describe('getRowReorderTarget', () => {
       parentKeyPath: [{ type: NodeTypes.OBJECT, key: 'tags' }],
       childKey: 0,
     });
+  });
+});
+
+describe('findCellByKeyPath', () => {
+  const titleSegment: KeyPath = { type: NodeTypes.OBJECT, key: 'title' };
+
+  it('finds the locale cell named by the key path', () => {
+    const frenchSegment: KeyPath = { type: NodeTypes.TRANSLATION, key: 'fr' };
+    const expected = { rowId: 'title', cellKey: 'fr' };
+
+    expect(findCellByKeyPath(rows, [titleSegment, frenchSegment])).toEqual(
+      expected
+    );
+    // Merged order: the locale comes first
+    expect(findCellByKeyPath(rows, [frenchSegment, titleSegment])).toEqual(
+      expected
+    );
+  });
+
+  it('falls back to the first cell, or to nothing for an unknown field', () => {
+    expect(findCellByKeyPath(rows, [titleSegment])).toEqual({
+      rowId: 'title',
+      cellKey: 'en',
+    });
+    expect(
+      findCellByKeyPath(rows, [{ type: NodeTypes.OBJECT, key: 'unknown' }])
+    ).toBeUndefined();
   });
 });

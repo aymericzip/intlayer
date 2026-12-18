@@ -32,6 +32,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { DatabaseError } from '#components/Database/DatabaseStates';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
@@ -100,10 +101,12 @@ function AssetsPage() {
 
   const { params, setParam, setParams } = useSearchParamState(searchParams);
 
-  const { data: assetsResponse, isLoading } = useGetAssets(
-    params.page,
-    params.pageSize
-  );
+  const {
+    data: assetsResponse,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetAssets(params.page, params.pageSize);
   const uploadMutation = useUploadAsset();
   const deleteMutation = useDeleteAsset();
   const updateMutation = useUpdateAsset();
@@ -215,6 +218,8 @@ function AssetsPage() {
             <div className="flex flex-1 items-center justify-center">
               <Loader />
             </div>
+          ) : isError ? (
+            <DatabaseError onRetry={() => refetch()} />
           ) : assets.length === 0 ? (
             <EmptyState
               Icon={Images}

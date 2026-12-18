@@ -73,6 +73,23 @@ export const getMatchesListKind = (
   }
 };
 
+/**
+ * The API's historical `variant` filter includes structured variants.
+ * The UI distinguishes these from named variants.
+ */
+export const getDictionaryQueryTypes = (
+  type: string,
+  kind?: DictionaryListKind
+) => {
+  if (!type || kind === 'dictionary') return undefined;
+  const selected = type.split(',');
+  return (
+    DICTIONARY_FILTER_TYPES.filter((value) => selected.includes(value))
+      .map((value) => (value === 'variant' ? 'named' : value))
+      .join(',') || undefined
+  );
+};
+
 /** Detail route prefix opened from each list. */
 export const DICTIONARY_KIND_DETAIL_PATH = {
   dictionary: '/dictionary',

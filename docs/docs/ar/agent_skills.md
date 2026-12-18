@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "مهارات Intlayer لوكلاء البرمجة بالذكاء الاصطناعي"
 description: "امنح وكيل البرمجة بالذكاء الاصطناعي مهارات Intlayer: أدلة إعداد للمحتوى والبيانات الوصفية وخرائط الموقع وserver actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- يعلّم الوكيل كيفية قياس مشاهدات الصفحات والمحتوى المعروض باستخدام `@intlayer/analytics`، وإجراء اختبارات A/B على متغيرات المحتوى عبر `useExperiment` و`useConversion`، وقراءة النتائج لكل متغير.
+- يعلّم الوكيل كيفية قياس مشاهدات الصفحات والمحتوى المعروض باستخدام `@intlayer/analytics`، وإجراء اختبارات A/B على متغيرات المحتوى عبر `useTracker`، وقراءة النتائج لكل متغير.
 
 **intlayer-feature-flags**
 

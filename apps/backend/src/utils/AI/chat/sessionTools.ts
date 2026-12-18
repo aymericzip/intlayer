@@ -1,867 +1,815 @@
-import type { Tool } from '@intlayer/ai';
-import { jsonSchema, tool } from '@intlayer/ai';
+import { type Tool, tool } from '@intlayer/ai';
+import type {
+  ApprovedChange,
+  ChangeApproval,
+} from '@intlayer/backend-contract/ai';
+import { objectIdSchema } from '@intlayer/backend-contract/common';
+import type { ContentNode } from '@intlayer/types/dictionary';
 import * as dictionaryService from '@services/dictionary.service';
 import * as organizationService from '@services/organization.service';
 import * as projectService from '@services/project.service';
 import * as tagService from '@services/tag.service';
 import * as userService from '@services/user.service';
-import { hasPermission, type Roles } from '@utils/permissions';
-import { Types } from 'mongoose';
+import { GenericError } from '@utils/errors';
+import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
+import { hasPermission, type Permission } from '@utils/permissions';
+import { z } from 'zod/mini';
+import type { DictionaryDocument } from '@/types/dictionary.types';
+import type { Session } from '@/types/session.types';
+import type { Tag } from '@/types/tag.types';
+import {
+  createChangeToolBuilder,
+  getApprovalScope,
+  type PreparedChange,
+} from './changeApproval';
+import { canReadProject, getChatProjectContext } from './chatAccess';
+import { createDatabaseTools } from './databaseTools';
+import { createExperimentTools } from './experimentTools';
+import { createFlagTools } from './flagTools';
+import { formatDiff } from './formatDiff';
+import { shapeToJsonSchema } from './mcpInProcessTools';
+import { runTool } from './toolHelpers';
 
 export type ClientAction =
   | { type: 'navigate'; path: string }
   | { type: 'invalidate_queries' }
+  | { type: 'request_approval'; approval: ChangeApproval }
   | { type: 'select_organization'; organizationId: string }
   | { type: 'unselect_organization' }
   | { type: 'select_project'; projectId: string }
   | { type: 'unselect_project' };
 
-type SessionContext = {
-  projectId?: string;
-  organizationId?: string;
-  userId?: string;
-  roles?: Roles[];
-  session?: any;
+type SessionToolsOptions = {
+  session: Session;
+  /** Apply the changes instead of asking the user to approve them. */
+  isApproved?: boolean;
   onAction?: (action: ClientAction) => void;
 };
 
-const paginationSchema = jsonSchema<{ page?: number; pageSize?: number }>({
-  type: 'object',
-  properties: {
-    page: { type: 'number', description: 'Page number (1-based)' },
-    pageSize: { type: 'number', description: 'Items per page (default 20)' },
-  },
+const pagination = {
+  page: z.optional(z.int().check(z.gte(1))),
+  pageSize: z.optional(z.int().check(z.gte(1), z.lte(1000))),
+};
+const dictionaryTarget = {
+  key: z.string(),
+  variant: z.optional(z.string()),
+};
+const dictionaryFields = {
+  ...dictionaryTarget,
+  title: z.optional(z.string()),
+  description: z.optional(z.string()),
+  content: z.optional(z.record(z.string(), z.unknown())),
+};
+const tagFields = {
+  key: z.string(),
+  name: z.optional(z.string()),
+  description: z.optional(z.string()),
+  instructions: z.optional(z.string()),
+};
+const nameField = { name: z.string() };
+
+const summarizeTag = ({ id, key, name, description, instructions }: Tag) => ({
+  id,
+  key,
+  name,
+  description,
+  instructions,
 });
 
+const summarizeDictionary = ({
+  id,
+  key,
+  variant,
+  title,
+  description,
+}: DictionaryDocument) => ({
+  id,
+  key,
+  variant,
+  title,
+  description,
+});
+
+const summarizeEntity = ({ id, name }: { id: unknown; name?: string }) => ({
+  id,
+  name,
+});
+
+const deny = (): never => {
+  throw new GenericError('PERMISSION_DENIED');
+};
+
+/** Session data and authorization targets always come from the server. */
 export const createSessionTools = ({
-  projectId,
-  organizationId,
-  userId,
-  onAction,
-  roles,
   session,
-}: SessionContext): Record<string, Tool<any, any>> => ({
-  // ---- DICTIONARY READ TOOLS ----
+  isApproved,
+  onAction,
+}: SessionToolsOptions): Record<string, Tool<any, any>> => {
+  const { user, organization, project, roles } = session;
+  const getContext = () => getChatProjectContext(session);
+  const showPage = (path: string) => {
+    onAction?.({ type: 'invalidate_queries' });
+    onAction?.({ type: 'navigate', path });
+  };
 
-  list_dictionaries: tool({
-    description:
-      'List all dictionaries in the current project. Returns keys, IDs, titles, and metadata.',
-    inputSchema: paginationSchema,
-    execute: async (params): Promise<string> => {
-      const page = params.page ?? 1;
-      const pageSize = params.pageSize ?? 20;
+  /** Check grants before a lookup and strip unrecognized model arguments. */
+  const sessionTool = <Shape extends Record<string, z.ZodMiniType>>(
+    permission: Permission,
+    description: string,
+    shape: Shape,
+    execute: (input: z.output<z.ZodMiniObject<Shape>>) => Promise<unknown>
+  ) =>
+    tool({
+      description,
+      inputSchema: shapeToJsonSchema(shape),
+      execute: async (input): Promise<string> =>
+        runTool(async () => {
+          if (!session.permissions.includes(permission)) deny();
+          return execute(z.object(shape).parse(input));
+        }),
+    });
 
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
+  const createChangeTool = createChangeToolBuilder({
+    session,
+    isApproved,
+    onApprovalRequest: (approval) =>
+      onAction?.({ type: 'request_approval', approval }),
+  });
 
-      if (!hasPermission(roles || [], 'dictionary:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
+  /** Check grants before preparing a change the user will approve. */
+  const changeTool = <Shape extends Record<string, z.ZodMiniType>>(
+    permission: Permission,
+    name: string,
+    description: string,
+    shape: Shape,
+    prepare: (
+      input: z.output<z.ZodMiniObject<Shape>>
+    ) => Promise<PreparedChange>
+  ) =>
+    createChangeTool(name, description, shape, async (input) => {
+      if (!session.permissions.includes(permission)) deny();
+      return prepare(input);
+    });
 
-      const skip = (page - 1) * pageSize;
-      const [dictionaries, total] = await Promise.all([
-        dictionaryService.findDictionaries(
-          { projectIds: [projectId] } as any,
-          skip,
+  /** Dictionary tools read or replace whole entries, including every locale. */
+  const getDictionaryScope = (
+    permission: 'dictionary:read' | 'dictionary:write' | 'dictionary:admin'
+  ) => {
+    const { scope } = getContext();
+    if (
+      session.allowedLocales != null ||
+      !hasPermission(
+        roles,
+        'dictionary:read'
+      )({ ...session, targetDictionaries: [] }) ||
+      (permission !== 'dictionary:read' &&
+        !hasPermission(roles, permission)(session))
+    )
+      deny();
+    return { projectIds: scope.projectId, environmentId: scope.environmentId };
+  };
+
+  const checkDictionaries = (
+    entries: DictionaryDocument[],
+    scope: ReturnType<typeof getDictionaryScope>
+  ) => {
+    if (
+      entries.some(
+        (entry) =>
+          !entry.projectIds.map(String).includes(String(scope.projectIds)) ||
+          String(entry.environmentId ?? null) !== String(scope.environmentId)
+      ) ||
+      !hasPermission(
+        roles,
+        'dictionary:read'
+      )({
+        ...session,
+        targetDictionaries: entries,
+      })
+    )
+      deny();
+  };
+
+  const findDictionaryEntry = async (
+    key: string,
+    variant: string | undefined,
+    permission: 'dictionary:read' | 'dictionary:write' | 'dictionary:admin'
+  ) => {
+    const scope = getDictionaryScope(permission);
+    const entries = await dictionaryService.getDictionariesByKeys(
+      [key],
+      scope.projectIds,
+      scope.environmentId
+    );
+    checkDictionaries(entries, scope);
+    const dictionary = entries.find(
+      (entry) => (entry.variant ?? 'default') === (variant ?? 'default')
+    );
+    return { dictionary, entries, scope };
+  };
+
+  const getTagScope = () => {
+    if (!project || !organization) return deny();
+    return { organizationId: organization.id, projectId: project.id };
+  };
+
+  const checkTags = (
+    permission: 'tag:read' | 'tag:write' | 'tag:admin',
+    tags: Pick<Tag, 'projectId' | 'organizationId'>[]
+  ) => {
+    const scope = getTagScope();
+    if (
+      tags.some(
+        (tag) =>
+          String(tag.organizationId) !== String(scope.organizationId) ||
+          String(tag.projectId) !== String(scope.projectId)
+      ) ||
+      !hasPermission(roles, permission)({ ...session, targetTags: tags })
+    )
+      deny();
+  };
+
+  const findTag = async (
+    key: string,
+    permission: 'tag:read' | 'tag:write' | 'tag:admin'
+  ) => {
+    const scope = getTagScope();
+    checkTags(permission, [scope]);
+    const tags = await tagService.findTags({ ...scope, key }, 0, 1);
+    checkTags(permission, tags);
+    if (!tags[0]) throw new GenericError('TAG_NOT_FOUND');
+    return tags[0];
+  };
+
+  const getOrganization = (
+    permission: 'organization:read' | 'organization:write'
+  ) => {
+    if (
+      !organization ||
+      !hasPermission(
+        roles,
+        permission
+      )({
+        ...session,
+        targetOrganizations: [organization],
+      })
+    )
+      return deny();
+    return organization;
+  };
+
+  /** A bearer token cannot change the dashboard session or enumerate other projects. */
+  const requireBrowserSession = () => {
+    if (session.authType !== 'session' || !session.session?.id) deny();
+  };
+
+  const projectFilter = () => {
+    if (!organization) return deny();
+    if (session.authType === 'oauth2' && !project) return deny();
+    return {
+      organizationId: organization.id,
+      ...(session.authType === 'oauth2' && { _id: project?.id }),
+      ...(!roles.includes('admin') &&
+        !roles.includes('org_admin') && {
+          $or: [
+            { membersIds: user.id },
+            { viewersIds: user.id },
+            { adminsIds: user.id },
+          ],
+        }),
+    };
+  };
+
+  return {
+    ...createFlagTools({ getContext, showPage, createChangeTool }),
+    ...createExperimentTools({ getContext, showPage, createChangeTool }),
+    ...createDatabaseTools({ getContext, showPage, createChangeTool }),
+
+    list_dictionaries: sessionTool(
+      'dictionary:read',
+      'List dictionaries and variants of the current project environment.',
+      pagination,
+      async ({ page = 1, pageSize = 20 }) => {
+        const filters = getDictionaryScope('dictionary:read');
+        const entries = await dictionaryService.findDictionaries(
+          filters,
+          (page - 1) * pageSize,
           pageSize,
           undefined,
           false
-        ),
-        dictionaryService.countDictionaries({ projectIds: [projectId] } as any),
-      ]);
-
-      return JSON.stringify({
-        data: dictionaries.map((dictionary) => ({
-          id: dictionary.id,
-          key: dictionary.key,
-          title: dictionary.title,
-          description: dictionary.description,
-        })),
-        total,
-        page,
-        pageSize,
-      });
-    },
-  }),
-
-  get_dictionary: tool({
-    description: 'Get a dictionary by its key, including its full content.',
-    inputSchema: jsonSchema<{ key: string }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The dictionary key' },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-
-      if (!hasPermission(roles || [], 'dictionary:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const dictionary = await dictionaryService.getDictionaryByKey(
-          params.key,
-          projectId
         );
-
-        if (!dictionary)
-          return JSON.stringify({
-            error: `Dictionary "${params.key}" not found`,
-          });
-
-        return JSON.stringify({
-          id: dictionary.id,
-          key: dictionary.key,
-          title: dictionary.title,
-          description: dictionary.description,
-          content: dictionary.content,
-        });
-      } catch {
-        return JSON.stringify({
-          error: `Dictionary "${params.key}" not found`,
-        });
+        checkDictionaries(entries, filters);
+        return {
+          data: entries.map(summarizeDictionary),
+          total: await dictionaryService.countDictionaries(filters),
+          page,
+          pageSize,
+        };
       }
-    },
-  }),
+    ),
 
-  // ---- DICTIONARY WRITE TOOLS ----
-
-  create_dictionary: tool({
-    description: 'Create a new dictionary in the current project.',
-    inputSchema: jsonSchema<{
-      key: string;
-      title?: string;
-      description?: string;
-      content?: Record<string, unknown>;
-    }>({
-      type: 'object',
-      properties: {
-        key: {
-          type: 'string',
-          description: 'Unique key identifying this dictionary',
-        },
-        title: { type: 'string', description: 'Human-readable title' },
-        description: {
-          type: 'string',
-          description: 'Purpose of the dictionary',
-        },
-        content: {
-          type: 'object',
-          description: 'Initial content of the dictionary',
-        },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-      if (!userId)
-        return JSON.stringify({ error: 'No user authenticated in session' });
-
-      if (!hasPermission(roles || [], 'dictionary:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const dictionary = await dictionaryService.createDictionary({
-          key: params.key,
-          projectIds: [new Types.ObjectId(projectId)],
-          title: params.title,
-          description: params.description,
-          content: params.content as any,
-          creatorId: new Types.ObjectId(userId),
-        });
-
-        return JSON.stringify({
-          id: dictionary.id,
-          key: dictionary.key,
-          title: dictionary.title,
-          description: dictionary.description,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  update_dictionary: tool({
-    description: 'Update an existing dictionary by its key.',
-    inputSchema: jsonSchema<{
-      key: string;
-      title?: string;
-      description?: string;
-      content?: Record<string, unknown>;
-      tags?: string[];
-    }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The dictionary key to update' },
-        title: { type: 'string', description: 'New title' },
-        description: { type: 'string', description: 'New description' },
-        content: { type: 'object', description: 'New content object' },
-        tags: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Tag IDs to associate with this dictionary',
-        },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-
-      if (!hasPermission(roles || [], 'dictionary:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const { key, ...updates } = params;
-        const dictionary = await dictionaryService.updateDictionaryByKey(
+    get_dictionary: sessionTool(
+      'dictionary:read',
+      'Read the latest content and named variants of a dictionary. Omit variant for the default entry.',
+      dictionaryTarget,
+      async ({ key, variant }) => {
+        const { dictionary, entries } = await findDictionaryEntry(
           key,
-          updates as any,
-          projectId
+          variant,
+          'dictionary:read'
         );
-
-        return JSON.stringify({
-          id: dictionary.id,
-          key: dictionary.key,
-          title: dictionary.title,
-          description: dictionary.description,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  delete_dictionary: tool({
-    description: 'Delete a dictionary by its key.',
-    inputSchema: jsonSchema<{ key: string }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The dictionary key to delete' },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-
-      if (!hasPermission(roles || [], 'dictionary:admin')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const dictionary = await dictionaryService.getDictionaryByKey(
-          params.key,
-          projectId
-        );
-
         if (!dictionary)
-          return JSON.stringify({
-            error: `Dictionary "${params.key}" not found`,
-          });
-
-        await dictionaryService.deleteDictionaryById(String(dictionary.id));
-        return JSON.stringify({ success: true, key: params.key });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+          throw new GenericError('DICTIONARY_NOT_FOUND', { key, variant });
+        return {
+          ...summarizeDictionary(dictionary),
+          variants: entries
+            .map((entry) => entry.variant)
+            .filter((name) => typeof name === 'string' && name !== 'default'),
+          content: mapDictionaryToAPI(dictionary).content,
+        };
       }
-    },
-  }),
+    ),
 
-  // ---- PROJECT TOOLS ----
-
-  get_project: tool({
-    description: 'Get details of the current project.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-
-      if (!hasPermission(roles || [], 'project:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const project = await projectService.getProjectById(projectId);
-        return JSON.stringify({
-          id: project.id,
-          name: project.name,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+    create_dictionary: changeTool(
+      'dictionary:write',
+      'create_dictionary',
+      'Create a dictionary or a named variant with the same key. Include every locale in content.',
+      dictionaryFields,
+      async ({ key, variant, title, description, content = {} }) => {
+        const { dictionary, scope } = await findDictionaryEntry(
+          key,
+          variant,
+          'dictionary:write'
+        );
+        if (dictionary)
+          return {
+            error: variant
+              ? `Dictionary "${key}" already has a variant "${variant}"`
+              : `Dictionary "${key}" already exists`,
+          };
+        return {
+          preview: {
+            diff: formatDiff(undefined, {
+              key,
+              variant,
+              title,
+              description,
+              content,
+            }),
+          },
+          apply: async () =>
+            summarizeDictionary(
+              await dictionaryService.createDictionary({
+                key,
+                title,
+                description,
+                ...(variant && variant !== 'default' && { variant }),
+                projectIds: [String(scope.projectIds)],
+                environmentId: scope.environmentId,
+                content: new Map([
+                  ['v1', { content: content as unknown as ContentNode }],
+                ]),
+                creatorId: user.id,
+              })
+            ),
+        };
       }
-    },
-  }),
+    ),
 
-  list_projects: tool({
-    description: 'List all projects in the current organization.',
-    inputSchema: paginationSchema,
-    execute: async (params): Promise<string> => {
-      const page = params.page ?? 1;
-      const pageSize = params.pageSize ?? 20;
-
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-
-      if (!hasPermission(roles || [], 'project:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      const skip = (page - 1) * pageSize;
-      const projects = await projectService.findProjects(
-        { organizationId } as any,
-        skip,
-        pageSize
-      );
-
-      return JSON.stringify({
-        data: projects.map((project) => ({
-          id: project.id,
-          name: project.name,
-        })),
-        page,
-        pageSize,
-      });
-    },
-  }),
-
-  update_project: tool({
-    description: 'Update the current project.',
-    inputSchema: jsonSchema<{ name?: string }>({
-      type: 'object',
-      properties: {
-        name: { type: 'string', description: 'New project name' },
-      },
-    }),
-    execute: async (params): Promise<string> => {
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-
-      if (!hasPermission(roles || [], 'project:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        // Only the name: the tool input is model-generated, never trust extra keys
-        const project = await projectService.updateProjectById(projectId, {
-          name: params.name,
-        });
-        return JSON.stringify({ id: project.id, name: project.name });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+    update_dictionary: changeTool(
+      'dictionary:write',
+      'update_dictionary',
+      'Update a dictionary or named variant. New content replaces the whole content in a new version.',
+      { ...dictionaryFields, tags: z.optional(z.array(z.string())) },
+      async ({ key, variant, content, ...metadata }) => {
+        const { dictionary } = await findDictionaryEntry(
+          key,
+          variant,
+          'dictionary:write'
+        );
+        if (!dictionary)
+          throw new GenericError('DICTIONARY_NOT_FOUND', { key, variant });
+        const { title, description, tags } = dictionary;
+        const current = {
+          key,
+          variant,
+          title,
+          description,
+          tags,
+          content: mapDictionaryToAPI(dictionary).content,
+        };
+        return {
+          preview: {
+            diff: formatDiff(current, {
+              ...current,
+              ...metadata,
+              ...(content !== undefined && { content }),
+            }),
+          },
+          apply: async () =>
+            summarizeDictionary(
+              await dictionaryService.updateDictionaryById(dictionary.id, {
+                ...metadata,
+                ...(content !== undefined && {
+                  content: new Map(dictionary.content).set(
+                    dictionaryService.incrementVersion(dictionary),
+                    { content: content as unknown as ContentNode }
+                  ),
+                }),
+              })
+            ),
+        };
       }
-    },
-  }),
+    ),
 
-  select_project: tool({
-    description:
-      'Select a project by ID to set it as the active project for the session. Subsequent tools will operate on this project.',
-    inputSchema: jsonSchema<{ projectId: string }>({
-      type: 'object',
-      properties: {
-        projectId: { type: 'string', description: 'The project ID to select' },
-      },
-      required: ['projectId'],
-    }),
-    execute: async (params): Promise<string> => {
-      try {
-        const project = await projectService.getProjectById(params.projectId);
+    delete_dictionary: changeTool(
+      'dictionary:admin',
+      'delete_dictionary',
+      'Delete a dictionary entry. Omit variant for the default entry.',
+      dictionaryTarget,
+      async ({ key, variant }) => {
+        const { dictionary } = await findDictionaryEntry(
+          key,
+          variant,
+          'dictionary:admin'
+        );
+        if (!dictionary)
+          throw new GenericError('DICTIONARY_NOT_FOUND', { key, variant });
+        const { title, description } = dictionary;
+        return {
+          preview: {
+            diff: formatDiff(
+              {
+                key,
+                variant,
+                title,
+                description,
+                content: mapDictionaryToAPI(dictionary).content,
+              },
+              undefined
+            ),
+          },
+          apply: async () => {
+            await dictionaryService.deleteDictionaryById(String(dictionary.id));
+            return { success: true, key, variant };
+          },
+        };
+      }
+    ),
 
+    get_project: sessionTool(
+      'project:read',
+      'Get the current project.',
+      {},
+      async () => {
+        if (!project || !canReadProject(session, project)) return deny();
+        return summarizeEntity(project);
+      }
+    ),
+
+    list_projects: sessionTool(
+      'project:read',
+      'List accessible projects in the current organization.',
+      pagination,
+      async ({ page = 1, pageSize = 20 }) => {
+        const projects = await projectService.findProjects(
+          projectFilter(),
+          (page - 1) * pageSize,
+          pageSize
+        );
+        return {
+          data: projects
+            .filter((target) => canReadProject(session, target))
+            .map(summarizeEntity),
+          page,
+          pageSize,
+        };
+      }
+    ),
+
+    update_project: changeTool(
+      'project:write',
+      'update_project',
+      'Rename the current project.',
+      nameField,
+      async ({ name }) => {
+        requireBrowserSession();
         if (
+          !project ||
+          !canReadProject(session, project) ||
           !hasPermission(
-            roles || [],
-            'project:read'
+            roles,
+            'project:write'
           )({
             ...session,
-            targetProjects: [project],
+            targetProjectIds: [project.id],
           })
-        ) {
-          return JSON.stringify({ error: 'Permission denied' });
-        }
-
-        onAction?.({ type: 'select_project', projectId: params.projectId });
-        return JSON.stringify({ success: true, projectId: params.projectId });
-      } catch {
-        return JSON.stringify({
-          error: `Project "${params.projectId}" not found or access denied`,
-        });
+        )
+          return deny();
+        return {
+          preview: { diff: formatDiff({ name: project.name }, { name }) },
+          apply: async () =>
+            summarizeEntity(
+              await projectService.updateProjectById(project.id, { name })
+            ),
+        };
       }
-    },
-  }),
+    ),
 
-  unselect_project: tool({
-    description: 'Clear the active project from the session.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      onAction?.({ type: 'unselect_project' });
-      return JSON.stringify({ success: true });
-    },
-  }),
-
-  // ---- ORGANIZATION TOOLS ----
-
-  list_organizations: tool({
-    description: 'List all organizations the current user is a member of.',
-    inputSchema: paginationSchema,
-    execute: async (params): Promise<string> => {
-      const page = params.page ?? 1;
-      const pageSize = params.pageSize ?? 20;
-
-      if (!userId)
-        return JSON.stringify({ error: 'No user authenticated in session' });
-
-      const skip = (page - 1) * pageSize;
-      const [organizations, total] = await Promise.all([
-        organizationService.findOrganizations(
-          { membersIds: { $in: [userId] } } as any,
-          skip,
-          pageSize
-        ),
-        organizationService.countOrganizations({
-          membersIds: { $in: [userId] },
-        } as any),
-      ]);
-
-      return JSON.stringify({
-        data: organizations.map((org) => ({
-          id: org.id,
-          name: org.name,
-        })),
-        total,
-        page,
-        pageSize,
-      });
-    },
-  }),
-
-  select_organization: tool({
-    description:
-      'Select an organization by ID to set it as the active organization for the session. Subsequent tools will operate on this organization.',
-    inputSchema: jsonSchema<{ organizationId: string }>({
-      type: 'object',
-      properties: {
-        organizationId: {
-          type: 'string',
-          description: 'The organization ID to select',
-        },
-      },
-      required: ['organizationId'],
-    }),
-    execute: async (params): Promise<string> => {
-      try {
-        const organization = await organizationService.getOrganizationById(
-          params.organizationId
+    select_project: sessionTool(
+      'project:read',
+      'Select an accessible project in the current organization.',
+      { projectId: objectIdSchema },
+      async ({ projectId }) => {
+        requireBrowserSession();
+        const [target] = await projectService.findProjects(
+          { ...projectFilter(), _id: projectId },
+          0,
+          1
         );
+        if (!target || !canReadProject(session, target)) return deny();
+        onAction?.({ type: 'select_project', projectId });
+        return { success: true, projectId };
+      }
+    ),
 
+    unselect_project: sessionTool(
+      'project:read',
+      'Clear the active project.',
+      {},
+      async () => {
+        requireBrowserSession();
+        onAction?.({ type: 'unselect_project' });
+        return { success: true };
+      }
+    ),
+
+    list_organizations: sessionTool(
+      'organization:read',
+      'List organizations the current user belongs to.',
+      pagination,
+      async ({ page = 1, pageSize = 20 }) => {
+        if (session.authType === 'oauth2' && !organization) return deny();
+        const filters = {
+          membersIds: { $in: [user.id] },
+          ...(session.authType === 'oauth2' && { _id: organization?.id }),
+        };
+        const organizations = await organizationService.findOrganizations(
+          filters,
+          (page - 1) * pageSize,
+          pageSize
+        );
         if (
           !hasPermission(
-            roles || [],
+            roles,
             'organization:read'
           )({
             ...session,
-            targetOrganizations: [organization],
+            targetOrganizations: organizations,
           })
-        ) {
-          return JSON.stringify({ error: 'Permission denied' });
-        }
-
-        onAction?.({
-          type: 'select_organization',
-          organizationId: params.organizationId,
-        });
-        return JSON.stringify({
-          success: true,
-          organizationId: params.organizationId,
-        });
-      } catch {
-        return JSON.stringify({
-          error: `Organization "${params.organizationId}" not found or access denied`,
-        });
+        )
+          deny();
+        return {
+          data: organizations.map(summarizeEntity),
+          total: await organizationService.countOrganizations(filters),
+          page,
+          pageSize,
+        };
       }
-    },
-  }),
+    ),
 
-  unselect_organization: tool({
-    description: 'Clear the active organization from the session.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      onAction?.({ type: 'unselect_organization' });
-      return JSON.stringify({ success: true });
-    },
-  }),
-
-  get_organization: tool({
-    description: 'Get details of the current organization.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-
-      if (!hasPermission(roles || [], 'organization:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const organization =
-          await organizationService.getOrganizationById(organizationId);
-        return JSON.stringify({
-          id: organization.id,
-          name: organization.name,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  update_organization: tool({
-    description: 'Update the current organization.',
-    inputSchema: jsonSchema<{ name?: string }>({
-      type: 'object',
-      properties: {
-        name: { type: 'string', description: 'New organization name' },
-      },
-    }),
-    execute: async (params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-
-      if (!hasPermission(roles || [], 'organization:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        // Only the name: the tool input is model-generated, never trust extra keys
-        const organization = await organizationService.updateOrganizationById(
-          organizationId,
-          { name: params.name }
+    select_organization: sessionTool(
+      'organization:read',
+      'Select an organization you belong to.',
+      { organizationId: objectIdSchema },
+      async ({ organizationId }) => {
+        requireBrowserSession();
+        const [target] = await organizationService.findOrganizations(
+          { _id: organizationId, membersIds: { $in: [user.id] } },
+          0,
+          1
         );
-        return JSON.stringify({ id: organization.id, name: organization.name });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+        if (
+          !target ||
+          !hasPermission(
+            roles,
+            'organization:read'
+          )({
+            ...session,
+            targetOrganizations: [target],
+          })
+        )
+          deny();
+        onAction?.({ type: 'select_organization', organizationId });
+        return { success: true, organizationId };
       }
-    },
-  }),
+    ),
 
-  // ---- TAG TOOLS ----
+    unselect_organization: sessionTool(
+      'organization:read',
+      'Clear the active organization.',
+      {},
+      async () => {
+        requireBrowserSession();
+        onAction?.({ type: 'unselect_organization' });
+        return { success: true };
+      }
+    ),
 
-  list_tags: tool({
-    description:
-      'List all tags in the current organization. Tags group dictionaries and provide AI context.',
-    inputSchema: paginationSchema,
-    execute: async (params): Promise<string> => {
-      const page = params.page ?? 1;
-      const pageSize = params.pageSize ?? 20;
+    get_organization: sessionTool(
+      'organization:read',
+      'Get the current organization.',
+      {},
+      async () => summarizeEntity(getOrganization('organization:read'))
+    ),
 
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
+    update_organization: changeTool(
+      'organization:write',
+      'update_organization',
+      'Rename the current organization.',
+      nameField,
+      async ({ name }) => {
+        const target = getOrganization('organization:write');
+        return {
+          preview: { diff: formatDiff({ name: target.name }, { name }) },
+          apply: async () =>
+            summarizeEntity(
+              await organizationService.updateOrganizationById(target.id, {
+                name,
+              })
+            ),
+        };
+      }
+    ),
 
-      if (!hasPermission(roles || [], 'tag:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      const skip = (page - 1) * pageSize;
-      const [tags, total] = await Promise.all([
-        tagService.findTags({ organizationId } as any, skip, pageSize),
-        tagService.countTags({ organizationId } as any),
-      ]);
-
-      return JSON.stringify({
-        data: tags.map((tag) => ({
-          id: tag.id,
-          key: tag.key,
-          name: tag.name,
-          description: tag.description,
-          instructions: tag.instructions,
-        })),
-        total,
-        page,
-        pageSize,
-      });
-    },
-  }),
-
-  get_tag: tool({
-    description: 'Get a tag by its key.',
-    inputSchema: jsonSchema<{ key: string }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The tag key' },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-
-      if (!hasPermission(roles || [], 'tag:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const tags = await tagService.getTagsByKeys(
-          [params.key],
-          organizationId
+    list_tags: sessionTool(
+      'tag:read',
+      'List tags of the current project.',
+      pagination,
+      async ({ page = 1, pageSize = 20 }) => {
+        const filters = getTagScope();
+        checkTags('tag:read', [filters]);
+        const tags = await tagService.findTags(
+          filters,
+          (page - 1) * pageSize,
+          pageSize
         );
-
-        if (!tags || tags.length === 0)
-          return JSON.stringify({ error: `Tag "${params.key}" not found` });
-
-        const tag = tags[0]!;
-        return JSON.stringify({
-          id: tag.id,
-          key: tag.key,
-          name: tag.name,
-          description: tag.description,
-          instructions: tag.instructions,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+        checkTags('tag:read', tags);
+        return {
+          data: tags.map(summarizeTag),
+          total: await tagService.countTags(filters),
+          page,
+          pageSize,
+        };
       }
-    },
-  }),
+    ),
 
-  create_tag: tool({
-    description: 'Create a new tag in the current organization.',
-    inputSchema: jsonSchema<{
-      key: string;
-      name?: string;
-      description?: string;
-      instructions?: string;
-    }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'Unique key for the tag' },
-        name: { type: 'string', description: 'Display name of the tag' },
-        description: {
-          type: 'string',
-          description: 'What this tag represents',
-        },
-        instructions: {
-          type: 'string',
-          description: 'AI instructions associated with this tag',
-        },
-      },
-      required: ['key'],
+    get_tag: sessionTool(
+      'tag:read',
+      'Read a project tag by key.',
+      { key: z.string() },
+      async ({ key }) => summarizeTag(await findTag(key, 'tag:read'))
+    ),
+
+    create_tag: changeTool(
+      'tag:admin',
+      'create_tag',
+      'Create a tag in the current project.',
+      tagFields,
+      async (fields) => {
+        const scope = getTagScope();
+        checkTags('tag:admin', [scope]);
+        return {
+          preview: { diff: formatDiff(undefined, fields) },
+          apply: async () =>
+            summarizeTag(
+              await tagService.createTag({
+                ...fields,
+                ...scope,
+                creatorId: user.id,
+              })
+            ),
+        };
+      }
+    ),
+
+    update_tag: changeTool(
+      'tag:write',
+      'update_tag',
+      'Update a project tag by key.',
+      tagFields,
+      async ({ key, ...fields }) => {
+        const tag = await findTag(key, 'tag:write');
+        const current = summarizeTag(tag);
+        return {
+          preview: { diff: formatDiff(current, { ...current, ...fields }) },
+          apply: async () =>
+            summarizeTag(await tagService.updateTagById(tag.id, fields)),
+        };
+      }
+    ),
+
+    delete_tag: changeTool(
+      'tag:admin',
+      'delete_tag',
+      'Delete a project tag by key.',
+      { key: z.string() },
+      async ({ key }) => {
+        const tag = await findTag(key, 'tag:admin');
+        return {
+          preview: { diff: formatDiff(summarizeTag(tag), undefined) },
+          apply: async () => {
+            await tagService.deleteTagById(tag.id);
+            return { success: true, key };
+          },
+        };
+      }
+    ),
+
+    get_user: sessionTool('user:read', 'Get your profile.', {}, async () => {
+      if (
+        !hasPermission(roles, 'user:read')({ ...session, targetUsers: [user] })
+      )
+        deny();
+      return { ...summarizeEntity(user), email: user.email };
     }),
-    execute: async (params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-      if (!projectId)
-        return JSON.stringify({ error: 'No project selected in session' });
-      if (!userId)
-        return JSON.stringify({ error: 'No user authenticated in session' });
 
-      if (!hasPermission(roles || [], 'tag:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const tag = await tagService.createTag({
-          key: params.key,
-          name: params.name,
-          description: params.description,
-          instructions: params.instructions,
-          organizationId: new Types.ObjectId(organizationId),
-          projectId: new Types.ObjectId(projectId),
-          creatorId: new Types.ObjectId(userId),
-        });
-
-        return JSON.stringify({
-          id: tag.id,
-          key: tag.key,
-          name: tag.name,
-          description: tag.description,
-          instructions: tag.instructions,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
+    update_user: changeTool(
+      'user:write',
+      'update_user',
+      'Update your display name.',
+      nameField,
+      async ({ name }) => {
+        const target = await userService.getUserById(user.id);
+        if (
+          !target ||
+          !hasPermission(
+            roles,
+            'user:write'
+          )({ ...session, targetUsers: [target] })
+        )
+          return deny();
+        return {
+          preview: { diff: formatDiff({ name: target.name }, { name }) },
+          apply: async () => {
+            const updated = await userService.updateUserById(user.id, { name });
+            return { ...summarizeEntity(updated), email: updated.email };
+          },
+        };
       }
-    },
-  }),
+    ),
 
-  update_tag: tool({
-    description: 'Update a tag by its key.',
-    inputSchema: jsonSchema<{
-      key: string;
-      name?: string;
-      description?: string;
-      instructions?: string;
-    }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The tag key to update' },
-        name: { type: 'string', description: 'New display name' },
-        description: { type: 'string', description: 'New description' },
-        instructions: { type: 'string', description: 'New AI instructions' },
-      },
-      required: ['key'],
+    navigate_to: tool({
+      description: 'Open a page of the dashboard using its local path.',
+      inputSchema: shapeToJsonSchema({ path: z.string() }),
+      execute: async (input) =>
+        runTool(async () => {
+          const { path } = z.object({ path: z.string() }).parse(input);
+          if (!/^\/(?!\/)/.test(path) || /[\\\s]/.test(path)) deny();
+          onAction?.({ type: 'navigate', path });
+          return { success: true, path };
+        }),
     }),
-    execute: async (params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
 
-      if (!hasPermission(roles || [], 'tag:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const tags = await tagService.getTagsByKeys(
-          [params.key],
-          organizationId
-        );
-
-        if (!tags || tags.length === 0)
-          return JSON.stringify({ error: `Tag "${params.key}" not found` });
-
-        const { key: _key, ...updates } = params;
-        const tag = await tagService.updateTagById(
-          String(tags[0]!.id),
-          updates as any
-        );
-
-        return JSON.stringify({
-          id: tag.id,
-          key: tag.key,
-          name: tag.name,
-          description: tag.description,
-          instructions: tag.instructions,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  delete_tag: tool({
-    description: 'Delete a tag by its key.',
-    inputSchema: jsonSchema<{ key: string }>({
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: 'The tag key to delete' },
-      },
-      required: ['key'],
-    }),
-    execute: async (params): Promise<string> => {
-      if (!organizationId)
-        return JSON.stringify({ error: 'No organization selected in session' });
-
-      if (!hasPermission(roles || [], 'tag:admin')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const tags = await tagService.getTagsByKeys(
-          [params.key],
-          organizationId
-        );
-
-        if (!tags || tags.length === 0)
-          return JSON.stringify({ error: `Tag "${params.key}" not found` });
-
-        await tagService.deleteTagById(String(tags[0]!.id));
-        return JSON.stringify({ success: true, key: params.key });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  // ---- USER TOOLS ----
-
-  get_user: tool({
-    description: 'Get the current user profile.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      if (!userId) return JSON.stringify({ error: 'No user in session' });
-
-      if (!hasPermission(roles || [], 'user:read')(session))
-        return JSON.stringify({ error: 'Permission denied' });
-
-      try {
-        const user = await userService.getUserById(userId);
-        if (!user) return JSON.stringify({ error: 'User not found' });
-
-        return JSON.stringify({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
-
-  update_user: tool({
-    description: 'Update the current user profile.',
-    inputSchema: jsonSchema<{ name?: string }>({
-      type: 'object',
-      properties: {
-        name: { type: 'string', description: 'New display name' },
+    invalidate_queries: tool({
+      description: 'Refresh the dashboard after a write.',
+      inputSchema: shapeToJsonSchema({}),
+      execute: async () => {
+        onAction?.({ type: 'invalidate_queries' });
+        return JSON.stringify({ success: true });
       },
     }),
-    execute: async (params): Promise<string> => {
-      if (!userId) return JSON.stringify({ error: 'No user in session' });
+  };
+};
 
-      if (!hasPermission(roles || [], 'user:write')(session))
-        return JSON.stringify({ error: 'Permission denied' });
+/**
+ * Applies a change the user approved. It goes through the same tool as the
+ * proposal: its arguments and the permissions of the user are checked again.
+ *
+ * @param options - Session of the chat and actions on the dashboard.
+ * @param approvedChange - Change sent back by the dashboard.
+ * @returns Result or error of the tool, as text for the model.
+ */
+export const applyApprovedChange = async (
+  options: Omit<SessionToolsOptions, 'isApproved'>,
+  { tool: name, input, scope }: ApprovedChange
+): Promise<string> => {
+  if (scope !== getApprovalScope(options.session)) {
+    return JSON.stringify({
+      error: 'CONTEXT_CHANGED',
+      message:
+        'The user moved to another project or environment since the proposal.',
+    });
+  }
 
-      try {
-        // Only the name: the tool input is model-generated, never trust extra
-        // keys (ex: `role`, which would grant admin rights)
-        const user = await userService.updateUserById(userId, {
-          name: params.name,
-        });
-        return JSON.stringify({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        });
-      } catch (err) {
-        return JSON.stringify({ error: String(err) });
-      }
-    },
-  }),
+  const tools = createSessionTools({ ...options, isApproved: true });
+  const execute = Object.hasOwn(tools, name) ? tools[name]?.execute : undefined;
 
-  // ---- CLIENT NAVIGATION & DATA ACTIONS ----
+  if (!execute) return JSON.stringify({ error: 'UNKNOWN_TOOL' });
 
-  navigate_to: tool({
-    description:
-      'Navigate the user to a specific dashboard page. Use this after creating or updating a resource to bring the user to the relevant page (e.g. after creating a dictionary, navigate to /dictionaries/{key}).',
-    inputSchema: jsonSchema<{ path: string }>({
-      type: 'object',
-      properties: {
-        path: {
-          type: 'string',
-          description:
-            'The dashboard path to navigate to, e.g. /dictionaries/my-key, /tags/my-tag, /projects, /organizations',
-        },
-      },
-      required: ['path'],
-    }),
-    execute: async (params): Promise<string> => {
-      onAction?.({ type: 'navigate', path: params.path });
-      return JSON.stringify({ success: true, path: params.path });
-    },
-  }),
-
-  invalidate_queries: tool({
-    description:
-      'Invalidate cached data in the dashboard so the UI refetches fresh data from the server. Call this after any write operation (create, update, delete) so the user sees up-to-date information.',
-    inputSchema: jsonSchema<Record<string, never>>({
-      type: 'object',
-      properties: {},
-    }),
-    execute: async (_params): Promise<string> => {
-      onAction?.({ type: 'invalidate_queries' });
-      return JSON.stringify({ success: true });
-    },
-  }),
-});
+  return (await execute(input, {
+    toolCallId: name,
+    messages: [],
+    context: {},
+  })) as string;
+};

@@ -1,5 +1,6 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
@@ -15,6 +16,10 @@ import type {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_TOKEN, type IntlayerProvider } from './installIntlayer';
+import {
+  FLAG_HYDRATION_VERSION,
+  useFlagVariantVersion,
+} from './useFlagVariantVersion';
 import { useLiveVersion } from './useLiveVersion';
 
 /**
@@ -38,6 +43,7 @@ export const useDictionary = <
 
   /** a *stable* reactive dictionary object */
   const liveVersion = useLiveVersion(dictionary.key);
+  const flagVersion = useFlagVariantVersion(dictionary.key);
 
   const content = computed(() =>
     readForRender(() => {
@@ -53,6 +59,15 @@ export const useDictionary = <
             localeOrSelector,
             contextLocale: currentLocale,
             contextVariant: intlayer?.variant?.(),
+            // Variant chosen by the feature flag driving it, if any
+            flagVariant:
+              process.env.INTLAYER_FLAG_CONTENT === 'false'
+                ? undefined
+                : readDictionaryFlagVariant(
+                    dictionary.key,
+                    flagVersion() !== FLAG_HYDRATION_VERSION,
+                    currentLocale as string | undefined
+                  ),
             dictionaryKey: dictionary.key,
           }) as A
         ) as any;

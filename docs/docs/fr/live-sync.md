@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: Synchronisation en direct (Live Sync) | Reflétez les changements de contenu du CMS en temps réel
 description: Laissez votre application refléter les modifications de contenu du CMS Intlayer en temps réel, sans reconstruction ni redéploiement.
@@ -215,6 +215,8 @@ En mode proxy, votre application et les routes live partagent le port public (`3
 - Une page Next.js rendue au build (statique) garde le contenu de son build dans les Server Components : rendez-la dynamique pour afficher les changements. Les composants client se mettent à jour sur toutes les pages.
 - Une `liveSyncURL` sur une autre origine que votre site doit être autorisée dans le `connect-src` de votre politique de sécurité (CSP).
 - Si `intlayer live` est injoignable, les pages ouvertes gardent le dernier contenu reçu et se reconnectent d'elles-mêmes.
+- Les routes `/_intlayer` sont publiques et en lecture seule. Le contenu et les flags ne changent que dans le CMS, avec un compte ou une clé d'accès autorisés à écrire. `clientSecret` n'atteint jamais le navigateur.
+- Les visiteurs peuvent lire tous les flags et dictionnaires servis. N'y mettez jamais de secret, et vérifiez les permissions sur votre serveur, pas avec un flag.
 
 ## FAQ
 

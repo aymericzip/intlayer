@@ -1,5 +1,6 @@
 import { logger } from '@logger';
 import { ErrorHandler } from '@utils/errors';
+import { HttpStatusCodes } from '@utils/httpStatusCodes';
 import { hasPermission, isProductionEnvironment } from '@utils/permissions';
 import { beginServerSentEventStream } from '@utils/serverSentEvents';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -15,38 +16,69 @@ export type MessageEventData = {
   data: any;
 };
 
-let clients: Array<{
-  id: number;
+type EventListenerClient = {
   projectId: string;
   /** Environment of the session, `null` for production. */
   environmentId: string | null;
+  /** Whether the session may receive dictionaries (`dictionary:read`). */
+  canReadDictionaries: boolean;
   /** Whether the session may receive flag values (`flag:read`). */
   canReadFlags: boolean;
-  res: { raw: FastifyReply['raw'] };
-}> = [];
-const MAX_SSE_CONNECTIONS = 10;
+  stream: FastifyReply['raw'];
+};
+
+/** Connections accepted by one backend process, all projects included. */
+const MAX_SSE_CONNECTIONS = 1000;
+
+/** Connections of one project: it never takes the place of the others. */
+export const MAX_SSE_CONNECTIONS_PER_PROJECT = 50;
+
+/** Interval between two keep-alive comments (proxies close idle streams). */
+const HEARTBEAT_INTERVAL_MS = 25_000;
+
+const clients = new Set<EventListenerClient>();
+
+const sendMessage = (
+  client: EventListenerClient,
+  data: MessageEventData[]
+): void => {
+  if (data.length === 0) return;
+  if (client.stream.writableEnded || client.stream.destroyed) return;
+
+  client.stream.write(`data: ${JSON.stringify(data)}\n\n`);
+};
 
 export type SendDictionaryUpdateArg = {
   dictionary: DictionaryAPI;
   status: 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
 };
 
+/**
+ * Pushes dictionary changes to the listeners of the same project **and**
+ * environment, as `getDictionaries` filters them. Each listener only receives
+ * the dictionaries of its own project.
+ */
 export const sendDictionaryUpdate = (args: SendDictionaryUpdateArg[]) => {
-  const projectIds = args.flatMap((arg) => arg.dictionary.projectIds);
-
-  const filteredClients = clients.filter((client) =>
-    projectIds.map((id) => String(id)).includes(String(client.projectId))
-  );
-
-  const data: MessageEventData[] = args.map((arg) => ({
-    object: 'DICTIONARY',
-    status: arg.status,
-    data: arg.dictionary,
-  }));
-
   process.nextTick(() => {
-    for (const client of filteredClients) {
-      client.res.raw.write(`data: ${JSON.stringify(data)}\n\n`);
+    for (const client of clients) {
+      if (!client.canReadDictionaries) continue;
+
+      const data = args
+        .filter(
+          ({ dictionary }) =>
+            dictionary.projectIds?.map(String).includes(client.projectId) &&
+            client.environmentId ===
+              (dictionary.environmentId
+                ? String(dictionary.environmentId)
+                : null)
+        )
+        .map(({ dictionary, status }): MessageEventData => ({
+          object: 'DICTIONARY',
+          status,
+          data: dictionary,
+        }));
+
+      sendMessage(client, data);
     }
   });
 };
@@ -61,67 +93,104 @@ export type SendFlagUpdateArg = {
  * environment: a flag value only exists in its environment.
  */
 export const sendFlagUpdate = ({ flags, status }: SendFlagUpdateArg) => {
-  for (const flag of flags) {
-    const data: MessageEventData[] = [{ object: 'FLAG', status, data: flag }];
-    const targetClients = clients.filter(
-      (client) =>
-        client.canReadFlags &&
-        client.projectId === String(flag.projectId) &&
-        client.environmentId === (flag.environmentId ?? null)
-    );
+  process.nextTick(() => {
+    for (const client of clients) {
+      if (!client.canReadFlags) continue;
 
-    process.nextTick(() => {
-      for (const client of targetClients) {
-        client.res.raw.write(`data: ${JSON.stringify(data)}\n\n`);
+      for (const flag of flags) {
+        if (
+          client.projectId === String(flag.projectId) &&
+          client.environmentId === (flag.environmentId ?? null)
+        ) {
+          sendMessage(client, [{ object: 'FLAG', status, data: flag }]);
+        }
       }
-    });
-  }
+    }
+  });
 };
 
-export type CheckDictionaryChangeSSEParams = { accessToken: string };
-
 /**
- * SSE to check the email verification status
+ * Streams the dictionary and feature flag changes of the session project
+ * (server-sent events). Requires a session allowed to read one of them.
  */
 export const listenChangeSSE = async (
-  request: FastifyRequest<{ Params: CheckDictionaryChangeSSEParams }>,
+  request: FastifyRequest,
   reply: FastifyReply
-) => {
-  const { project, session, environment } = request.session || {};
-  const activeEnvironmentId = session?.activeEnvironmentId;
+): Promise<void> => {
+  const { session: requestSession } = request;
 
-  if (clients.length >= MAX_SSE_CONNECTIONS) {
+  if (!requestSession?.user) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
-      'TOO_MANY_CONNECTIONS'
+      'SESSION_NOT_DEFINED',
+      undefined,
+      HttpStatusCodes.UNAUTHORIZED_401
+    );
+  }
+
+  const { project, session, environment, roles } = requestSession;
+
+  if (!project) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'PROJECT_NOT_DEFINED'
+    );
+  }
+
+  const canReadDictionaries = Boolean(
+    hasPermission(
+      roles ?? [],
+      'dictionary:read'
+    )({ ...requestSession, targetDictionaries: [] })
+  );
+  const canReadFlags = Boolean(
+    hasPermission(roles ?? [], 'flag:read')(requestSession)
+  );
+
+  if (!canReadDictionaries && !canReadFlags) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  const projectId = String(project.id);
+  const projectConnectionCount = [...clients].filter(
+    (client) => client.projectId === projectId
+  ).length;
+
+  if (
+    clients.size >= MAX_SSE_CONNECTIONS ||
+    projectConnectionCount >= MAX_SSE_CONNECTIONS_PER_PROJECT
+  ) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'TOO_MANY_CONNECTIONS',
+      undefined,
+      HttpStatusCodes.TOO_MANY_REQUESTS_429
     );
   }
 
   beginServerSentEventStream(reply);
 
-  const clientId = Date.now();
-
-  // Add client to the list
-  const newClient = {
-    id: clientId,
-    projectId: String(project?.id),
+  const activeEnvironmentId = session?.activeEnvironmentId;
+  const client: EventListenerClient = {
+    projectId,
     environmentId:
       !activeEnvironmentId || isProductionEnvironment(environment)
         ? null
         : String(activeEnvironmentId),
-    canReadFlags: request.session
-      ? hasPermission(request.session.roles ?? [], 'flag:read')(request.session)
-      : false,
-    res: { raw: reply.raw },
+    canReadDictionaries,
+    canReadFlags,
+    stream: reply.raw,
   };
-  clients.push(newClient);
+  clients.add(client);
 
-  logger.info(
-    `New client connected to SSE. Total clients: ${clients.length ?? 0}`
-  );
+  const heartbeatTimer = setInterval(() => {
+    if (!reply.raw.writableEnded) reply.raw.write(': ping\n\n');
+  }, HEARTBEAT_INTERVAL_MS);
 
-  // Remove client on connection close
+  logger.info(`New client connected to SSE. Total clients: ${clients.size}`);
+
   request.raw.on('close', () => {
-    clients = clients.filter((client) => client.id !== clientId);
+    clearInterval(heartbeatTimer);
+    clients.delete(client);
   });
 };

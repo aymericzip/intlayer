@@ -27,44 +27,45 @@ const heroBannerBlackFriday = {
 export default heroBannerBlackFriday;`,
   },
   assign: {
-    fileName: 'Hero.tsx',
-    lang: 'tsx',
-    code: `import { useIntlayer } from 'react-intlayer';
-import { useExperiment } from 'react-intlayer/analytics';
+    fileName: 'intlayer.config.ts',
+    lang: 'typescript',
+    code: `import type { IntlayerConfig } from 'intlayer';
 
-export const Hero = () => {
-  const { variant, isAssigned } = useExperiment('homepage-hero', [
-    'default',
-    'black_friday',
-  ]);
-  const { headline } = useIntlayer('hero-banner', { variant });
+const config: IntlayerConfig = {
+  flags: {
+    'hero-copy': {
+      type: 'string',
+      values: ['default', 'black_friday'],
+      default: 'default',
+    },
+  },
+  experiments: {
+    'hero-copy': {
+      flag: 'hero-copy',
+      // The value served picks the variant of hero-banner
+      dictionaries: ['hero-banner'],
+      rules: [
+        {
+          kind: 'experiment',
+          experiment: 'hero-test',
+          arms: [{ value: 'default' }, { value: 'black_friday' }],
+        },
+      ],
+    },
+  },
+};
 
-  if (!isAssigned) return null;
-
-  return <h1>{headline}</h1>;
-};`,
+export default config;`,
   },
   track: {
     fileName: 'CTAButton.tsx',
     lang: 'tsx',
-    code: `import { useConversion } from 'react-intlayer/analytics';
+    code: `import { useTracker } from 'react-intlayer/analytics';
 
-export const CTAButton = ({ variant }: { variant: string }) => {
-  const trackConversion = useConversion();
+export const CTAButton = () => {
+  const { track } = useTracker();
 
-  return (
-    <button
-      onClick={() =>
-        trackConversion({
-          experimentKey: 'homepage-hero',
-          variant,
-          goal: 'cta_click',
-        })
-      }
-    >
-      Get started
-    </button>
-  );
+  return <button onClick={() => track('cta_click')}>Get started</button>;
 };`,
   },
 };

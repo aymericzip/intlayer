@@ -21,6 +21,7 @@ import { getDictionary } from '../getDictionary';
 import { type DeepTransformContent, getPlugins } from '../plugins';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveVersion } from './useLiveVersion';
 import { unwrapLoadable } from './useLoadDynamic';
 
@@ -66,6 +67,14 @@ export const useDictionary = <
     return ownPlugins;
   };
 
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(
+    () => (unwrapLoadable(dictionary) ?? dictionary).key,
+    () => context?.locale?.(),
+    // A dictionary still loading is a callable proxy: its key is unknown here
+    typeof dictionary === 'function' ? undefined : dictionary.key
+  );
+
   const interpret = () => {
     const currentLocale = context?.locale?.();
 
@@ -86,6 +95,7 @@ export const useDictionary = <
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant: context?.variant?.(),
+          flagVariant: flagVariant(),
           dictionaryKey: dictionary.key,
         }) as A,
         getInstancePlugins

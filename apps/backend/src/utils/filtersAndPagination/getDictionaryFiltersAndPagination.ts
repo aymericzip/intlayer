@@ -20,12 +20,14 @@ export type DictionaryFiltersParams = {
   key?: string;
   keys?: string[];
   tags?: string | string[];
+  kind?: 'dictionary' | 'collection' | 'variant';
   location?: 'remote' | 'local' | 'both' | 'none';
   /**
    * Filter by qualifier type:
    * - 'standard': dictionaries without any qualifier (item / variant)
    * - 'collection': dictionaries with an `item` qualifier
    * - 'variant': dictionaries with a `variant` qualifier
+   * - 'named' or 'meta': string or structured variants, respectively
    *
    * Multiple values may be provided as a comma-separated string or array; the
    * result is the union of all matching types.
@@ -42,6 +44,33 @@ export type DictionaryFiltersParams = {
   fetchAll?: 'true' | 'false';
 };
 export type DictionaryFilters = any; // mongoose.QueryFilter<Dictionary>;
+
+const qualifierFilters = {
+  standard: { item: { $exists: false }, variant: { $exists: false } },
+  collection: { item: { $exists: true } },
+  variant: { variant: { $exists: true } },
+  named: { variant: { $type: 'string' } },
+  meta: { variant: { $type: 'object' } },
+};
+
+/** Intersect the section with the selected types, independently of search. */
+export const getDictionaryQualifierFilters = (
+  kind: DictionaryFiltersParams['kind'],
+  type: DictionaryFiltersParams['type']
+): Record<string, unknown>[] => {
+  const conditions: Record<string, unknown>[] = [];
+  if (kind) {
+    conditions.push(
+      qualifierFilters[kind === 'dictionary' ? 'standard' : kind]
+    );
+  }
+  const selected = ensureArrayQueryFilter(type) ?? [];
+  const choices = Object.entries(qualifierFilters)
+    .filter(([name]) => selected.includes(name))
+    .map(([, filter]) => filter);
+  if (choices.length) conditions.push({ $or: choices });
+  return conditions;
+};
 
 /**
  * Extracts filters and pagination information from the request body.
@@ -67,6 +96,7 @@ export const getDictionaryFiltersAndPagination = (
     keys,
     tags,
     location,
+    kind,
     type,
     priority,
     ids,
@@ -163,31 +193,8 @@ export const getDictionaryFiltersAndPagination = (
     filters = { ...filters, tags: { $in: ensureArrayQueryFilter(tags) } };
   }
 
-  if (type) {
-    const typeValues = ensureArrayQueryFilter(type);
-
-    const typeConditions = typeValues
-      .map((typeValue): Record<string, unknown> | null => {
-        if (typeValue === 'collection') return { item: { $exists: true } };
-        if (typeValue === 'variant') return { variant: { $exists: true } };
-        if (typeValue === 'standard')
-          return {
-            item: { $exists: false },
-            variant: { $exists: false },
-          };
-        return null;
-      })
-      .filter(
-        (condition): condition is Record<string, unknown> => condition !== null
-      );
-
-    if (typeConditions.length === 1) {
-      filters = { ...filters, ...typeConditions[0] };
-    } else if (typeConditions.length > 1) {
-      const existingOr = (filters.$or as Record<string, unknown>[]) ?? [];
-      filters = { ...filters, $or: [...existingOr, ...typeConditions] };
-    }
-  }
+  const qualifiers = getDictionaryQualifierFilters(kind, type);
+  if (qualifiers.length) filters.$and = qualifiers;
 
   if (location === 'local') {
     filters = { ...filters, _id: null };

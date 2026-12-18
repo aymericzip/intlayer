@@ -1,6 +1,9 @@
 'use client';
 
-import type { AudienceRange } from '@intlayer/backend-contract/analytics';
+import type {
+  AudienceRange,
+  RunAnalyticsReportBody,
+} from '@intlayer/backend-contract/analytics';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useAnalyticsAPI } from '../useIntlayerAPI';
 import { type AppQueryOptions, useAppQuery } from './utils';
@@ -102,30 +105,6 @@ export const useGetContentStats = (options?: AppQueryOptions) => {
 };
 
 /**
- * Fetches A/B experiment results for the active project.
- *
- * @param experimentKey - The experiment to evaluate.
- * @param options - Extra react-query options.
- */
-export const useGetExperimentResults = (
-  experimentKey: string,
-  options?: AppQueryOptions
-) => {
-  const analyticsAPI = useAnalyticsAPI();
-
-  return useAppQuery({
-    queryKey: ['analytics', 'experiment', experimentKey],
-    queryFn: ({ signal }) =>
-      analyticsAPI.getExperimentResults(experimentKey, { signal }),
-    requireUser: true,
-    requireOrganization: true,
-    requireProject: true,
-    enabled: Boolean(experimentKey),
-    ...options,
-  });
-};
-
-/**
  * Fetches page metadata (title and meta description) for a given page URL.
  * The result is cached for a long time (24h).
  *
@@ -144,6 +123,31 @@ export const useGetPageMetadata = (url: string, options?: AppQueryOptions) => {
     enabled: Boolean(url),
     staleTime: 1000 * 60 * 60 * 24, // 24 hours
     gcTime: 1000 * 60 * 60 * 24 * 7, // 7 days
+    ...options,
+  });
+};
+
+/**
+ * Runs an aggregated analytics report (metrics by dimensions over date
+ * ranges) for the active project.
+ *
+ * @param body - Date ranges, dimensions, metrics, filters, order, paging.
+ * @param options - Extra react-query options.
+ */
+export const useGetAnalyticsReport = (
+  body: RunAnalyticsReportBody,
+  options?: AppQueryOptions
+) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'report', body],
+    queryFn: ({ signal }) => analyticsAPI.runReport(body, { signal }),
+    // Switching range or filter keeps the previous report while loading
+    placeholderData: keepPreviousData,
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
     ...options,
   });
 };

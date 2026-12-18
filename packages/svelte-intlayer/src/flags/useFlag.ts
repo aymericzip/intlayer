@@ -1,33 +1,14 @@
-import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
+import {
+  getDecidedHydrationFlags,
+  getVisitorFlags,
+} from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-import { type Readable, readable } from 'svelte/store';
-
-/**
- * Store holding `getSnapshot()`, subscribed to the flag store while the
- * Svelte store has subscribers.
- *
- * @param getSnapshot - Reads the value from the flag store.
- */
-const createFlagSnapshotStore = <Snapshot>(
-  getSnapshot: () => Snapshot,
-  getHydrationSnapshot: () => Snapshot
-): Readable<Snapshot> =>
-  // First the values the server rendered: hydration matches them
-  readable(getHydrationSnapshot(), (setSnapshot) => {
-    if (typeof window === 'undefined') return;
-
-    const updateSnapshot = () => setSnapshot(getSnapshot());
-
-    const unsubscribe = getFlagStore().subscribe(updateSnapshot);
-    // After the synchronous hydration of the subscribing component
-    queueMicrotask(updateSnapshot);
-
-    return unsubscribe;
-  });
+import type { Readable } from 'svelte/store';
+import { createFlagSnapshotStore } from './flagSnapshot';
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`, as a store
@@ -46,8 +27,8 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Readable<FlagValueOf<Key>> =>
   createFlagSnapshotStore(
-    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
-    () => getHydrationFlags()[key] as FlagValueOf<Key>
+    () => getVisitorFlags()[key] as FlagValueOf<Key>,
+    () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
   );
 
 /**
@@ -63,6 +44,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Readable<FlagRegistryValues> =>
   createFlagSnapshotStore(
-    () => getFlagStore().getValues() as FlagRegistryValues,
-    getHydrationFlags
+    () => getVisitorFlags() as FlagRegistryValues,
+    getDecidedHydrationFlags
   );

@@ -118,6 +118,9 @@
       "flag": [
         "./dist/types/flag.d.ts"
       ],
+      "experiment": [
+        "./dist/types/experiment.d.ts"
+      ],
       "tag": [
         "./dist/types/tag.d.ts"
       ],
@@ -267,6 +270,11 @@
       "types": "./dist/types/flag.d.ts",
       "require": "./dist/cjs/flag.cjs",
       "import": "./dist/esm/flag.mjs"
+    },
+    "./experiment": {
+      "types": "./dist/types/experiment.d.ts",
+      "require": "./dist/cjs/experiment.cjs",
+      "import": "./dist/esm/experiment.mjs"
     },
     "./tag": {
       "types": "./dist/types/tag.d.ts",

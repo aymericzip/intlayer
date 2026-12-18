@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flag: flag có kiểu mà bạn bật tắt từ CMS, không cần rebuild"
 description: "Khai báo feature flag boolean và string có kiểu trong intlayer.config.ts, đọc chúng bằng useFlag trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, và bật tắt từ Intlayer CMS mà không cần rebuild."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Thêm `experiments`: quy tắc nhắm mục tiêu, rollout dần dần và A/B test trên flag, cùng các dictionary và bảng có biến thể đi theo flag"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Thêm useFlag cho Next.js, Vue, Svelte, Solid, Preact, Angular, Lit và vanilla JS; giá trị được ghi trong một module JS; flags.json chỉ chứa các giá trị bạn đặt"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 Mỗi gói framework re-export `getFlag`, `getFlags` và `subscribeFlags`. `subscribeFlags` gọi lại bạn mỗi khi có thay đổi.
 
+## Nhắm mục tiêu và thử nghiệm
+
+Mặc định, mọi khách truy cập nhận giá trị của môi trường. `experiments` phục vụ giá trị khác cho một số khách truy cập và có thể chọn nội dung đi theo flag. Flag chỉ khai báo các giá trị của nó: mọi thứ khác nằm trong các thử nghiệm.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // Mọi khách truy cập nói tiếng Pháp
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // Sau đó là 10 % khách truy cập di động
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % khách truy cập tham gia
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| Trường         | Mô tả                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `flag`         | Bắt buộc. Key của flag mà thử nghiệm phục vụ.                                           |
+| `rules`        | Các quy tắc quyết định khách truy cập nào nhận giá trị nào.                             |
+| `dictionaries` | Các dictionary có biến thể đi theo flag. Xem [Flag chọn nội dung](#flag-chon-noi-dung). |
+| `database`     | Các bảng database có biến thể đi theo flag.                                             |
+| `description`  | Mục đích của thử nghiệm.                                                                |
+
+Intlayer đọc các quy tắc theo thứ tự, quy tắc của thử nghiệm đầu tiên trên flag trước quy tắc của thử nghiệm kế tiếp. Quy tắc đầu tiên phù hợp sẽ quyết định, và khách truy cập không khớp quy tắc nào nhận giá trị của môi trường.
+
+| Quy tắc      | Áp dụng cho                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `target`     | Mọi khách truy cập khớp với `when`.                                                                                                        |
+| `rollout`    | `percentage` % khách truy cập khớp với `when`. Tăng phần trăm vẫn giữ lại những khách truy cập đã được chọn.                               |
+| `experiment` | `allocation` % khách truy cập khớp với `when` (mặc định là tất cả), chia giữa các `arms` theo `weight`. Nhánh đầu tiên là nhánh đối chứng. |
+
+`when` thu hẹp quy tắc vào một nhóm đối tượng. Mọi trường bạn đặt đều phải khớp:
+
+| Trường        | Khớp với                                                           |
+| ------------- | ------------------------------------------------------------------ |
+| `locales`     | Locale của khách truy cập. `"fr"` cũng khớp với `"fr-CA"`.         |
+| `countries`   | Quốc gia của khách truy cập (mã ISO), khi server của bạn cung cấp. |
+| `urlPatterns` | Pathname của trang. `*` khớp với mọi ký tự: `"/blog/*"`.           |
+| `devices`     | `"mobile"`, `"tablet"` hoặc `"desktop"`.                           |
+
+Khách truy cập giữ cùng một giá trị ở mọi lượt truy cập. Intlayer lưu một id ẩn danh trong cookie `INTLAYER_VISITOR` và suy ra giá trị từ đó: không request và không lưu trữ theo từng flag. Rollout và thử nghiệm cần id này, nên lượt đọc không có khách truy cập (một lần build, một script) chỉ áp dụng các quy tắc `target`.
+
+Để kiểm tra một giá trị, hãy ép nó bằng URL. Giá trị được giữ đến hết lượt truy cập:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` và `getFlag` trả về giá trị phục vụ khách truy cập. `getFlagDecision` còn cho biết quy tắc hoặc thử nghiệm nào đã chọn nó:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+Để xem A/B test từng bước, từ khai báo đến kết quả, hãy đọc [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
+
+> Thử nghiệm được ghi lúc build. Hiện tại, thay đổi chúng cần rebuild.
+
+## Flag chọn nội dung
+
+Một thử nghiệm có thể khiến dictionary đi theo flag của nó. Component của bạn đọc dictionary như bình thường: chúng không bao giờ đọc flag.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      vi: "Chỉ còn 3 chỗ",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // biến thể của nhánh khách truy cập
+```
+
+- Flag kiểu string phục vụ biến thể có tên trùng với giá trị của nó. `"default"` phục vụ mục mặc định, nên flag chọn nội dung phải khai báo `"default"` trong `values`.
+- Flag kiểu boolean phục vụ biến thể có tên trùng với flag khi là `true`, và mục mặc định khi là `false`.
+- Biến thể mà dictionary không khai báo sẽ dùng biến thể của provider, rồi đến mục mặc định.
+- Biến thể truyền vào lời gọi (`useIntlayer("cta", { variant: "urgent" })`) luôn được ưu tiên.
+- Một dictionary chỉ có thể đi theo một flag.
+
+### Render phía server
+
+Server chưa biết khách truy cập là ai: nó render giá trị mà khách truy cập không có id nhận được, và trình duyệt hydrate với cùng kết quả. Giá trị của khách truy cập được áp dụng ngay sau khi hydrate. Single-page app hiển thị nó ngay từ lần render đầu tiên.
+
+Để render giá trị của khách truy cập trên server, hãy cho Intlayer biết khách truy cập của request là ai:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+Ứng dụng của bạn chỉ phải trả giá cho các tính năng này khi dùng đến chúng: dự án không có `experiments` không bundle chút code nào trong số này.
+
 ## Giá trị đến từ đâu
 
 Intlayer chọn giá trị hợp lệ đầu tiên, theo thứ tự này:
@@ -418,7 +568,7 @@ Không. Khi không có access key, hãy chỉnh sửa `.intlayer/flag/flags.json
 </Question>
 <Question title="Tôi có thể nhắm đến một người dùng, một locale hay một tỷ lệ phần trăm khách truy cập không?">
 
-Chưa. Một flag có một giá trị cho mỗi môi trường. Các quy tắc targeting và rollout dần đang được lên kế hoạch.
+Có, với `experiments`: một locale, một quốc gia, một URL, một thiết bị, một phần trăm khách truy cập hoặc một A/B test. Xem [Nhắm mục tiêu và thử nghiệm](#nham-muc-tieu-va-thu-nghiem). Hiện tại các thử nghiệm nằm trong `intlayer.config.ts`: CMS chưa thể chỉnh sửa chúng.
 
 </Question>
 <Question title="Thay đổi flag có áp dụng cho ứng dụng đã deploy không?">

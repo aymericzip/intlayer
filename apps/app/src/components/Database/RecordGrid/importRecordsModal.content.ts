@@ -1,31 +1,56 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, plural, t } from 'intlayer';
 
 const importRecordsModalContent = {
   key: 'database-import-modal',
   content: {
-    title: insert(
-      t({
-        en: 'Import {{count}} records',
-        ar: 'استيراد {{count}} سجل',
-        de: '{{count}} Datensätze importieren',
-        'en-GB': 'Import {{count}} records',
-        es: 'Importar {{count}} registros',
-        fr: 'Importer {{count}} documents',
-        'he-IL': 'ייבוא {{count}} רשומות',
-        hi: '{{count}} रिकॉर्ड इम्पोर्ट करें',
-        id: 'Impor {{count}} record',
-        it: 'Importa {{count}} record',
-        ja: '{{count}} 件のレコードをインポート',
-        ko: '레코드 {{count}}개 가져오기',
-        pl: 'Importuj rekordy: {{count}}',
-        pt: 'Importar {{count}} registros',
-        ru: 'Импорт записей: {{count}}',
-        tr: '{{count}} kaydı içe aktar',
-        uk: 'Імпорт записів: {{count}}',
-        vi: 'Nhập {{count}} bản ghi',
-        zh: '导入 {{count}} 条记录',
-      })
-    ),
+    title: t({
+      en: plural({
+        one: 'Import {{count}} record',
+        other: 'Import {{count}} records',
+      }),
+      ar: plural({
+        one: 'استيراد سجل واحد',
+        two: 'استيراد سجلين',
+        few: 'استيراد {{count}} سجلات',
+        other: 'استيراد {{count}} سجل',
+      }),
+      de: plural({
+        one: '{{count}} Datensatz importieren',
+        other: '{{count}} Datensätze importieren',
+      }),
+      'en-GB': plural({
+        one: 'Import {{count}} record',
+        other: 'Import {{count}} records',
+      }),
+      es: plural({
+        one: 'Importar {{count}} registro',
+        other: 'Importar {{count}} registros',
+      }),
+      fr: plural({
+        one: 'Importer {{count}} enregistrement',
+        other: 'Importer {{count}} enregistrements',
+      }),
+      'he-IL': plural({
+        one: 'ייבוא רשומה אחת',
+        other: 'ייבוא {{count}} רשומות',
+      }),
+      hi: plural({ other: '{{count}} रिकॉर्ड इम्पोर्ट करें' }),
+      id: plural({ other: 'Impor {{count}} record' }),
+      it: plural({ other: 'Importa {{count}} record' }),
+      ja: plural({ other: '{{count}} 件のレコードをインポート' }),
+      ko: plural({ other: '레코드 {{count}}개 가져오기' }),
+      pl: plural({ other: 'Importuj rekordy: {{count}}' }),
+      pt: plural({
+        one: 'Importar {{count}} registro',
+        other: 'Importar {{count}} registros',
+      }),
+      ru: plural({ other: 'Импорт записей: {{count}}' }),
+      tr: plural({ other: '{{count}} kaydı içe aktar' }),
+      uk: plural({ other: 'Імпорт записів: {{count}}' }),
+      vi: plural({ other: 'Nhập {{count}} bản ghi' }),
+      zh: plural({ other: '导入 {{count}} 条记录' }),
+    }),
+
     modeLabel: t({
       en: 'Import mode',
       ar: 'وضع الاستيراد',

@@ -25,6 +25,9 @@ const FeatureFlagsCard = () => {
   const cardTheme = useFlag('card-theme'); // Accessor<'indigo' | 'emerald' | 'amber'>
   const isBenchmarkShown = useFlag('show-benchmark'); // Accessor<boolean>
   const flagValues = useFlags();
+  // `cta-copy` drives the variant of this dictionary: no selector needed
+  const cta = useIntlayer('feature-flags-cta');
+  const ctaCopy = useFlag('cta-copy'); // Accessor<'default' | 'urgent'>
 
   const accentColor = () => ACCENT_COLORS[cardTheme()];
 
@@ -58,6 +61,11 @@ const FeatureFlagsCard = () => {
           )}
         </For>
       </ul>
+      <div data-testid="feature-flags-cta" data-cta-copy={ctaCopy()}>
+        <h3>{cta.title}</h3>
+        <button type="button">{cta.label}</button>
+        <p>{cta.description}</p>
+      </div>
     </section>
   );
 };

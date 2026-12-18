@@ -119,11 +119,9 @@ export const getDictionaries = async (
   }
 
   try {
+    const projectFilters = { ...filters, projectIds: project.id };
     const dictionaries = await dictionaryService.findDictionaries(
-      {
-        ...filters,
-        projectIds: project.id,
-      },
+      projectFilters,
       skip,
       pageSize,
       sortOptions
@@ -144,7 +142,8 @@ export const getDictionaries = async (
       );
     }
 
-    const totalItems = await dictionaryService.countDictionaries(filters);
+    const totalItems =
+      await dictionaryService.countDictionaries(projectFilters);
 
     const dictionariesAPI = dictionaries.map((el) => mapDictionaryToAPI(el));
 
@@ -722,6 +721,8 @@ export const pushDictionaries = async (
     const upToDateDictionariesResult: PushDictionariesResultData['upToDateDictionaries'] =
       [];
     const errorResult: PushDictionariesResultData['error'] = [];
+    /** Complete dictionaries: listeners are selected by project from them. */
+    const dictionaryChanges: eventListener.SendDictionaryUpdateArg[] = [];
 
     // Captures previous/new content per updated dictionary so auto-fill can
     // detect which source (default-locale) nodes were edited and re-translate them.
@@ -761,6 +762,10 @@ export const pushDictionaries = async (
           key: newDictionary.key,
           localId: dictionaryDataEl.localId!,
           id: String(newDictionary.id),
+        });
+        dictionaryChanges.push({
+          dictionary: mapDictionaryToAPI(newDictionary),
+          status: 'ADDED',
         });
       } catch (error) {
         errorResult.push({
@@ -869,6 +874,10 @@ export const pushDictionaries = async (
           localId: dictionaryDataEl.localId!,
           id: String(updatedDictionary.id),
         });
+        dictionaryChanges.push({
+          dictionary: mapDictionaryToAPI(updatedDictionary),
+          status: 'UPDATED',
+        });
         editedSourceById.set(String(updatedDictionary.id), {
           oldContent: lastContent,
           newContent: cleanedContent as ContentNode,
@@ -936,22 +945,9 @@ export const pushDictionaries = async (
       data: result,
     });
 
-    eventListener.sendDictionaryUpdate([
-      ...newDictionariesResult.map(
-        (dictionary) =>
-          ({
-            dictionary,
-            status: 'ADDED',
-          }) as eventListener.SendDictionaryUpdateArg
-      ),
-      ...updatedDictionariesResult.map(
-        (dictionary) =>
-          ({
-            dictionary,
-            status: 'UPDATED',
-          }) as eventListener.SendDictionaryUpdateArg
-      ),
-    ]);
+    if (dictionaryChanges.length > 0) {
+      eventListener.sendDictionaryUpdate(dictionaryChanges);
+    }
 
     const hasChanges =
       newDictionariesResult.length > 0 || updatedDictionariesResult.length > 0;

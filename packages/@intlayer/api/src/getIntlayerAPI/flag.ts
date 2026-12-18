@@ -1,6 +1,8 @@
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
 import type {
+  CreateContentFlagBody,
+  CreateContentFlagResult,
   DeleteFlagParams,
   DeleteFlagResult,
   FlagRoutes,
@@ -8,6 +10,9 @@ import type {
   GetFlagsResult,
   PushFlagDeclarationsBody,
   PushFlagDeclarationsResult,
+  UpdateFlagRulesBody,
+  UpdateFlagRulesParams,
+  UpdateFlagRulesResult,
   UpdateFlagValueBody,
   UpdateFlagValueParams,
   UpdateFlagValueResult,
@@ -31,6 +36,8 @@ const flagEndpoints = {
   getFlags: { method: 'GET', path: '/' },
   pushFlagDeclarations: { method: 'PUT', path: '/declarations' },
   updateFlagValue: { method: 'PUT', path: '/:flagKey/value' },
+  updateFlagRules: { method: 'PUT', path: '/:flagKey/rules' },
+  createContentFlag: { method: 'POST', path: '/content' },
   deleteFlag: { method: 'DELETE', path: '/:flagKey' },
 } as const satisfies RouteEndpoints<FlagRoutes>;
 
@@ -94,6 +101,46 @@ export const getFlagAPI = (
     );
 
   /**
+   * Replaces the targeting and rollout rules of a feature flag.
+   * @param flagKey - Key of the flag.
+   * @param body - New rules.
+   */
+  const updateFlagRules = async (
+    flagKey: UpdateFlagRulesParams['flagKey'],
+    body: UpdateFlagRulesBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<UpdateFlagRulesResult>(
+      buildRouteURL(backendURL, flagGroup, flagEndpoints.updateFlagRules, {
+        flagKey,
+      }),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: flagEndpoints.updateFlagRules.method,
+        body,
+      }
+    );
+
+  /**
+   * Creates the implicit flag driving the variants of a dictionary or table.
+   * @param body - Target of the flag.
+   */
+  const createContentFlag = async (
+    body: CreateContentFlagBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<CreateContentFlagResult>(
+      buildRouteURL(backendURL, flagGroup, flagEndpoints.createContentFlag),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: flagEndpoints.createContentFlag.method,
+        body,
+      }
+    );
+
+  /**
    * Deletes a feature flag.
    * @param flagKey - Key of the flag.
    */
@@ -116,6 +163,8 @@ export const getFlagAPI = (
     getFlags,
     pushFlagDeclarations,
     updateFlagValue,
+    updateFlagRules,
+    createContentFlag,
     deleteFlag,
   };
 };

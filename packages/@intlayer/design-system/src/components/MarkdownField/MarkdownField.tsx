@@ -58,6 +58,36 @@ export const MarkdownViewModeSelector: FC<MarkdownViewModeSelectorProps> = ({
   );
 };
 
+type UncontrolledEditorValue = {
+  /** Changes when the value was replaced from outside the editor. */
+  revision: number;
+  /** Reports a value typed in the editor. */
+  trackTypedValue: (value: string) => void;
+};
+
+/**
+ * Detects values that do not come from the editor itself (discarded edits, AI
+ * translation…). The rich editor only reads its initial value, so it has to be
+ * remounted for those, but never for what the user is typing.
+ */
+const useUncontrolledEditorValue = (value: string): UncontrolledEditorValue => {
+  const [previousValue, setPreviousValue] = useState(value);
+  const [typedValue, setTypedValue] = useState(value);
+  const [revision, setRevision] = useState(0);
+
+  if (value !== previousValue) {
+    setPreviousValue(value);
+
+    // Owners may trim the typed value, e.g. when splitting the front matter
+    if (value.trim() !== typedValue.trim()) {
+      setTypedValue(value);
+      setRevision(revision + 1);
+    }
+  }
+
+  return { revision, trackTypedValue: setTypedValue };
+};
+
 export type MarkdownModeViewProps = {
   mode: MarkdownViewMode;
   value: string;
@@ -82,14 +112,20 @@ export const MarkdownModeView: FC<MarkdownModeViewProps> = ({
   enableAI = true,
 }) => {
   const { rawMode } = useIntlayer('markdown-field');
+  const { revision, trackTypedValue } = useUncontrolledEditorValue(value);
+
+  const handleEditorChange = (markdown: string) => {
+    trackTypedValue(markdown);
+    onChange?.(markdown);
+  };
 
   return (
     <Suspense fallback={<Loader />}>
       {mode === 'edit' && (
         <LazyMarkdownEditor
-          key={editorKey}
+          key={`${editorKey ?? ''}:${revision}`}
           defaultValue={value}
-          onChange={onChange}
+          onChange={handleEditorChange}
           editable={editable}
           enableAI={enableAI}
         />

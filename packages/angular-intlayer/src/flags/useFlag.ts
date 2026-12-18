@@ -1,34 +1,14 @@
-import { DestroyRef, inject, type Signal, signal } from '@angular/core';
-import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
+import type { Signal } from '@angular/core';
+import {
+  getDecidedHydrationFlags,
+  getVisitorFlags,
+} from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-
-/**
- * Signal of `getSnapshot()`, updated when the flag store changes until the
- * injection context is destroyed. Call it in an injection context
- * (constructor, field initializer).
- *
- * @param getSnapshot - Reads the value from the store.
- */
-const useFlagSnapshot = <Snapshot>(
-  getSnapshot: () => Snapshot,
-  getHydrationSnapshot: () => Snapshot
-): Signal<Snapshot> => {
-  // First the values the server rendered: hydration matches them
-  const snapshot = signal(getHydrationSnapshot());
-  const updateSnapshot = () => snapshot.set(getSnapshot());
-
-  const unsubscribe = getFlagStore().subscribe(updateSnapshot);
-  // The change detection that hydrates runs synchronously: after it
-  queueMicrotask(updateSnapshot);
-
-  inject(DestroyRef, { optional: true })?.onDestroy(unsubscribe);
-
-  return snapshot.asReadonly();
-};
+import { useFlagSnapshot } from './flagSnapshot';
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`, as a signal
@@ -47,8 +27,8 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Signal<FlagValueOf<Key>> =>
   useFlagSnapshot(
-    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
-    () => getHydrationFlags()[key] as FlagValueOf<Key>
+    () => getVisitorFlags()[key] as FlagValueOf<Key>,
+    () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
   );
 
 /**
@@ -64,6 +44,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Signal<FlagRegistryValues> =>
   useFlagSnapshot(
-    () => getFlagStore().getValues() as FlagRegistryValues,
-    getHydrationFlags
+    () => getVisitorFlags() as FlagRegistryValues,
+    getDecidedHydrationFlags
   );

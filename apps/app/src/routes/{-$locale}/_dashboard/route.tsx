@@ -8,6 +8,7 @@ import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
+  App_Dashboard_Experiments_Path,
   App_Dashboard_Flags_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Organization_Path,
@@ -308,6 +309,14 @@ function DashboardLayout() {
             label: navigation.flags.label.value,
             title: navigation.flags.title.value,
             description: navigation.flags.description.value,
+          },
+          {
+            key: 'experiments',
+            href: App_Dashboard_Experiments_Path,
+            icon: 'FlaskConical',
+            label: navigation.experiments.label.value,
+            title: navigation.experiments.title.value,
+            description: navigation.experiments.description.value,
           },
         ]
       : []),

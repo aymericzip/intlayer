@@ -16,6 +16,8 @@ type FeatureFlagsCardProps = {
   currentValuesTitle: ReactNode;
   cardTheme: FlagValueOf<'card-theme'>;
   flagValues: FlagRegistryValues;
+  /** Rendered under the values (the A/B test block of the client card). */
+  children?: ReactNode;
 };
 
 /**
@@ -31,6 +33,7 @@ export const FeatureFlagsCard: FC<FeatureFlagsCardProps> = ({
   currentValuesTitle,
   cardTheme,
   flagValues,
+  children,
 }) => {
   const accentColor = ACCENT_COLORS[cardTheme];
 
@@ -55,6 +58,7 @@ export const FeatureFlagsCard: FC<FeatureFlagsCardProps> = ({
           </li>
         ))}
       </ul>
+      {children}
     </section>
   );
 };

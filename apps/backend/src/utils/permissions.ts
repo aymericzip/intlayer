@@ -1,5 +1,6 @@
 import type { AnalyticsRollup } from '@/types/analytics.types';
 import type { Dictionary, DictionaryAPI } from '@/types/dictionary.types';
+import type { Experiment } from '@/types/experiment.types';
 import type { Flag } from '@/types/flag.types';
 import type { Organization, OrganizationAPI } from '@/types/organization.types';
 import type {
@@ -44,6 +45,8 @@ export type Resource = {
   tag: Tag;
   /** Feature flags of the session project environment. */
   flag: Flag;
+  /** Experiments (A/B tests) of the session project environment. */
+  experiment: Experiment;
   user: User;
   /** Tables of Intlayer Database: schemas, versions, migrations, storage. */
   databaseSchema: DatabaseTableTarget;
@@ -138,6 +141,7 @@ export const ROLE_POLICY = {
     'databaseSchema:read': () => true,
     // Read only: switching a customer flag is never a support action
     'flag:read': () => true,
+    'experiment:read': () => true,
   },
   user: {
     'user:read': ({
@@ -231,6 +235,10 @@ export const ROLE_POLICY = {
     'flag:write': isSessionProjectInOrganization,
     'flag:admin': isSessionProjectInOrganization,
 
+    'experiment:read': isSessionProjectInOrganization,
+    'experiment:write': isSessionProjectInOrganization,
+    'experiment:admin': isSessionProjectInOrganization,
+
     'user:write': ({
       organization,
       targetUsers,
@@ -303,17 +311,17 @@ export const ROLE_POLICY = {
     'tag:read': ({
       project,
       targetTags,
-    }: SessionContext & { targetTags: (Tag | TagAPI)[] }) =>
+    }: SessionContext & { targetTags: Pick<Tag | TagAPI, 'projectId'>[] }) =>
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
     'tag:write': ({
       project,
       targetTags,
-    }: SessionContext & { targetTags: (Tag | TagAPI)[] }) =>
+    }: SessionContext & { targetTags: Pick<Tag | TagAPI, 'projectId'>[] }) =>
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
     'tag:admin': ({
       project,
       targetTags,
-    }: SessionContext & { targetTags: (Tag | TagAPI)[] }) =>
+    }: SessionContext & { targetTags: Pick<Tag | TagAPI, 'projectId'>[] }) =>
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
 
     'user:write': ({
@@ -344,6 +352,10 @@ export const ROLE_POLICY = {
     'flag:read': isSessionProjectAdmin,
     'flag:write': isSessionProjectAdmin,
     'flag:admin': isSessionProjectAdmin,
+
+    'experiment:read': isSessionProjectAdmin,
+    'experiment:write': isSessionProjectAdmin,
+    'experiment:admin': isSessionProjectAdmin,
   },
   project_user: {
     'project:read': ({ user, organization, project }: SessionContext) =>
@@ -370,7 +382,7 @@ export const ROLE_POLICY = {
       targetTags,
       user,
     }: SessionContext & {
-      targetTags: (Tag | TagAPI)[];
+      targetTags: Pick<Tag | TagAPI, 'projectId'>[];
     }) =>
       project?.membersIds?.map(String).includes(String(user?.id)) &&
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
@@ -379,7 +391,7 @@ export const ROLE_POLICY = {
       targetTags,
       user,
     }: SessionContext & {
-      targetTags: (Tag | TagAPI)[];
+      targetTags: Pick<Tag | TagAPI, 'projectId'>[];
     }) =>
       project?.membersIds?.map(String).includes(String(user?.id)) &&
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
@@ -388,7 +400,7 @@ export const ROLE_POLICY = {
       project,
       targetTags,
     }: SessionContext & {
-      targetTags: (Tag | TagAPI)[];
+      targetTags: Pick<Tag | TagAPI, 'projectId'>[];
     }) =>
       project?.adminsIds?.map(String).includes(String(user?.id)) &&
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
@@ -415,6 +427,10 @@ export const ROLE_POLICY = {
     // Switching a flag, production included, is the point of a flag (spec D8)
     'flag:read': isSessionProjectMember,
     'flag:write': isSessionProjectMember,
+
+    // Setting up and running experiments; promoting a winner is admin only
+    'experiment:read': isSessionProjectMember,
+    'experiment:write': isSessionProjectMember,
   },
   project_reviewer: {
     'project:read': ({ user, project }: SessionContext) =>
@@ -429,6 +445,7 @@ export const ROLE_POLICY = {
     'databaseSchema:read': isSessionProjectViewer,
     'databaseRecord:read': isSessionProjectViewer,
     'flag:read': isSessionProjectViewer,
+    'experiment:read': isSessionProjectViewer,
     'databaseRecord:write': (
       context: SessionContext & DatabaseTranslationOnlyTarget
     ) =>
@@ -529,11 +546,14 @@ export const isDatabasePermission = (permission: Permission): boolean =>
 
 /**
  * Permissions of an access key created before grants were enforced: its
- * creator's permissions, without database access (spec §10.2.1, finding 3).
- * Database permissions go to keys whose grants list them explicitly.
+ * creator's permissions, without database or experiment access (spec
+ * §10.2.1, finding 3). Those go to keys whose grants list them explicitly.
  */
 export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
-  ALL_PERMISSIONS.filter((permission) => !isDatabasePermission(permission));
+  ALL_PERMISSIONS.filter(
+    (permission) =>
+      !isDatabasePermission(permission) && !permission.startsWith('experiment:')
+  );
 
 /**
  * Intersect two permission lists

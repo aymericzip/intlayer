@@ -1,7 +1,9 @@
 import {
+  createContentFlag,
   deleteFlag,
   getFlags,
   pushFlagDeclarations,
+  updateFlagRules,
   updateFlagValue,
 } from '@controllers/flag.controller';
 import { flagContract } from '@intlayer/backend-contract/flag';
@@ -15,6 +17,8 @@ export const flagRouter = async (fastify: FastifyInstance) => {
     getFlags,
     pushFlagDeclarations,
     updateFlagValue,
+    updateFlagRules,
+    createContentFlag,
     deleteFlag,
   });
 };

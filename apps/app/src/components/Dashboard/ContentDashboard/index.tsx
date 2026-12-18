@@ -19,6 +19,8 @@ import { Lock, Pin, PinOff } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
+import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
+import { getDictionaryVariantName } from '#components/Experiments/utils/experimentUtils';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 
@@ -127,6 +129,15 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
                 {notAccessible.backToDictionaries}
               </Button>
             </div>
+          )}
+          {dictionary && kind === 'variant' && (
+            <LinkedFlagBlock
+              target={{ type: 'dictionary', name: dictionaryKey }}
+              className="border-b border-neutral/20 px-4 py-3 md:px-10"
+              variantNames={[
+                ...new Set(siblings.map(getDictionaryVariantName)),
+              ].filter((variantName) => variantName !== 'default')}
+            />
           )}
           {dictionary && (
             <DictionaryFieldEditor

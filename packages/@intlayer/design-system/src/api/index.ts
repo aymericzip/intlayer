@@ -21,6 +21,7 @@ export * from './hooks/reviewer';
 export * from './hooks/search';
 export * from './hooks/showcaseProject';
 export * from './hooks/stripe';
+export * from './hooks/experiment';
 export * from './hooks/flag';
 export * from './hooks/tag';
 export * from './hooks/translate';

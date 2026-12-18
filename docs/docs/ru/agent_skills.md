@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills для ИИ-агентов разработки"
 description: "Дайте вашему ИИ-агенту навыки Intlayer: руководства по настройке контента, метаданных, sitemap и server actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Учит агента отслеживать просмотры страниц и показы контента с помощью `@intlayer/analytics`, проводить A/B-тесты вариантов контента через `useExperiment` и `useConversion` и читать результаты по каждому варианту.
+- Учит агента отслеживать просмотры страниц и показы контента с помощью `@intlayer/analytics`, проводить A/B-тесты вариантов контента через `useTracker` и читать результаты по каждому варианту.
 
 **intlayer-feature-flags**
 

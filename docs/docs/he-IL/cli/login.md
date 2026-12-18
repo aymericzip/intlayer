@@ -142,7 +142,7 @@ export default config;
 Intlayer אוכף זאת מעבר לתיעוד גרידא:
 
 - `clientSecret` **מוסר מהתצורה שהבאנדלר שלך מטמיע**, כך שהוא לעולם אינו יכול להגיע לבאנדל של הדפדפן בכל שילוב פריימוורק שבו תשתמש. הוא נקרא אך ורק בצד השרת, בזמן ריצה, מתוך משתני הסביבה.
-- `clientId` שונה: זהו מפתח הפרויקט ה**ציבורי**, בטוח להפצה, ומשמש את [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#how-events-are-authenticated) כדי לקבל אסימון קצר-מועד לקליטת נתונים בלבד (ingest-only).
+- `clientId` שונה: זהו מפתח הפרויקט ה**ציבורי**, בטוח להפצה, ומשמש את [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#configuration) כדי לקבל אסימון קצר-מועד לקליטת נתונים בלבד (ingest-only).
 
 הערת שורה (commenting out) על `clientId` מספיקה כדי להשבית כל התנהגות הדורשת אישורים (אחזור מילונים מרוחקים, גישת CMS, אנליטיקה) גם כאשר משתני הסביבה עדיין מוגדרים.
 

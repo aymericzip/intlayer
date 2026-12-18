@@ -41,7 +41,7 @@ export const useDictionary = <
 > =>
   // Layers the client's locale and ambient variant under the call-site argument
   createContentProxy(
-    ({ contextLocale, contextVariant }) => ({
+    ({ contextLocale, contextVariant, flagVariant }) => ({
       content:
         process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
           ? getDictionary(
@@ -50,6 +50,7 @@ export const useDictionary = <
                 localeOrSelector,
                 contextLocale,
                 contextVariant,
+                flagVariant,
                 dictionaryKey: dictionary.key,
               }) as A
             )

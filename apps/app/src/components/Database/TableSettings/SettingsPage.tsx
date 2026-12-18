@@ -15,6 +15,7 @@ import { ArrowUpToLine, Trash2, Layers, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
+import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ConfirmModal, type TypedConfirmation } from '../ConfirmModal';
 import { DatabaseLoading } from '../DatabaseStates';
@@ -286,8 +287,20 @@ export const SettingsPage: FC<SettingsPageProps> = ({ definition }) => {
     table.options.variants.enabled &&
     (variantsQuery.data?.data?.variants.length ?? 0) > 0;
 
+  const variantNames = (variantsQuery.data?.data?.variants ?? []).flatMap(
+    (summary) => (typeof summary.variant === 'string' ? [summary.variant] : [])
+  );
+
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+      {table.options.variants.enabled && (
+        <SettingsCard>
+          <LinkedFlagBlock
+            target={{ type: 'table', name: table.name }}
+            variantNames={variantNames}
+          />
+        </SettingsCard>
+      )}
       {hasVariants && (
         <SettingsCard>
           <TableVariantsSection definition={definition} />

@@ -7,7 +7,6 @@ const { analyticsAPI } = vi.hoisted(() => ({
     runRealtimeReport: vi.fn(),
     getAnnotations: vi.fn(),
     getPageFlow: vi.fn(),
-    getExperimentResults: vi.fn(),
   },
 }));
 
@@ -63,7 +62,6 @@ describe('loadAnalyticsTools', () => {
       'intlayer-analytics-run-realtime-report',
       'intlayer-analytics-list-annotations',
       'intlayer-analytics-page-flow',
-      'intlayer-analytics-experiment',
     ]);
 
     for (const tool of tools) {

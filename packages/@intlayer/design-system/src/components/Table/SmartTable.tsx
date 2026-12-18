@@ -4,6 +4,7 @@ import { cn } from '@utils/cn';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { ExpandCollapse } from '../ExpandCollapse';
 import { Modal } from '../Modal';
+import { ScrollFade } from '../ScrollFade';
 import { ExpandButton } from './ExpandButton';
 import type { TableProps } from './Table';
 import { Table } from './Table';
@@ -219,20 +220,22 @@ export const SmartTable: FC<SmartTableProps> = ({
         isRollable={isRollable}
         className="max-w-full overflow-x-auto bg-background text-start"
       >
-        <Table
-          ref={tableRef}
-          className={className}
-          isInteractive={isInteractive ?? displayModal}
-          onClick={handleTableClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              handleTableClick(
-                e as unknown as React.MouseEvent<HTMLTableElement>
-              );
-            }
-          }}
-          {...props}
-        />
+        <ScrollFade orientation="horizontal">
+          <Table
+            ref={tableRef}
+            className={className}
+            isInteractive={isInteractive ?? displayModal}
+            onClick={handleTableClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                handleTableClick(
+                  e as unknown as React.MouseEvent<HTMLTableElement>
+                );
+              }
+            }}
+            {...props}
+          />
+        </ScrollFade>
       </ExpandCollapse>
 
       <Modal

@@ -22,7 +22,6 @@ import type {
   AudienceRange,
   AudienceStats,
   ContentStatRow,
-  ExperimentResult,
   LiveVisitorFlow,
   PageFlow,
   IncomingAnalyticsEvent,
@@ -65,7 +64,6 @@ export type IngestAnalyticsResult = ResponseData<{ accepted: number }>;
 
 export type GetAnalyticsOverviewResult = ResponseData<AnalyticsOverviewRow[]>;
 export type GetContentStatsResult = ResponseData<ContentStatRow[]>;
-export type GetExperimentResultsResult = ResponseData<ExperimentResult>;
 export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetPageMetadataResult = ResponseData<PageMetadata>;
 
@@ -196,35 +194,6 @@ export const getContentStats = async (
       new Types.ObjectId(String(project.id))
     );
     return reply.status(200).send(formatResponse<ContentStatRow[]>({ data }));
-  } catch (error) {
-    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
-  }
-};
-
-/**
- * Authenticated — A/B experiment results for the active project.
- */
-export const getExperimentResults = async (
-  request: FastifyRequest<{ Params: { experimentKey: string } }>,
-  reply: FastifyReply
-): Promise<void> => {
-  const { project } = request.session ?? {};
-  const { experimentKey } = request.params;
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  try {
-    const data = await analyticsService.getExperimentResults(
-      new Types.ObjectId(String(project.id)),
-      experimentKey
-    );
-    return reply.status(200).send(formatResponse<ExperimentResult>({ data }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
