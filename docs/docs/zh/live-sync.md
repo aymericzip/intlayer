@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-10-08
+updatedAt: 2026-12-17
 priority: 8
 title: 实时同步（Live Sync）| 让应用实时反映 CMS 内容变更
 description: 让您的应用在运行时实时反映 Intlayer CMS 的内容变更，无需重新构建或重新部署。
@@ -14,11 +14,16 @@ keywords:
   - Intlayer
   - Next.js
   - Vite
+  - Docker
+  - nginx
 slugs:
   - doc
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "代理模式（`intlayer live 3000:4143`）、`/_intlayer` 下的 live 路由、`liveSyncURL` 变为可选（仅 origin）、所有 import 模式下页面无需刷新即可更新、不再向 `.intlayer` 写入任何内容"
   - version: 9.0.0
     date: 2026-07-08
     changes: "从 Intlayer CMS 文档中拆分为独立页面"
@@ -33,181 +38,205 @@ author: aymericzip
 
 # 实时同步
 
-实时同步让您的应用在运行时反映 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 内容的更改。无需重新构建或重新部署。启用后，更新会被流式传输到实时同步服务器，刷新您的应用读取的字典。
+Live Sync 可以在不 rebuild、不重新部署的情况下，把 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 的变更应用到正在运行的应用。已打开的页面无需刷新即可更新，你的服务器会渲染新内容。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+你的应用保留其 build 时的内容。`intlayer live` 在它旁边运行，把 CMS 的变更保存在内存中，并且只提供自 build 以来发生变化的字典。它从不写入 `.intlayer`，因此可以在只读容器中运行。
 
 ## 目录
 
 <TOC/>
 
-## 启用实时同步
+## 启用 Live Sync
 
-通过更新你的 Intlayer 配置来启用 Live Sync：
+<Steps>
+<Step number={1} title="在配置中启用">
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  // ... 其他配置设置
   editor: {
-    /**
-     * 检测到更改时启用区域配置的热重新加载。
-     * 例如，当添加或更新字典时，应用程序会更新
-     * 页面上显示的内容。
-     *
-     * 因为热重新加载需要与服务器的持续连接，它只
-     * 对 `enterprise` 计划的客户端可用。
-     *
-     * 默认值: false
-     */
+    // 你项目的访问密钥，用于接收 CMS 的变更
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     liveSync: true,
-  },
-  dictionary: {
-    /**
-     * 控制字典的导入方式：
-     *
-     * - "fetch": 使用 Live Sync API 动态获取字典。
-     *   将 useIntlayer 替换为 useDictionaryDynamic。
-     *
-     * 注意: Live 模式使用 Live Sync API 来获取字典。如果 API 调用
-     * 失败，字典会动态导入。
-     * 注意: 只有具有远程内容和 "live" 标志的字典才会使用 live 模式。
-     * 其他字典为了性能考虑使用动态模式。
-     */
-    importMode: "fetch",
   },
 };
 
 export default config;
 ```
 
-> 实时同步需要持续的服务器连接，并且仅在企业版计划中可用。
+完成此更改后请重新 build 你的应用：每个字典都带有一个修订版本，Live Sync 会与之比较。Live Sync 适用于所有 `importMode`。
 
-通过更新您的 Intlayer 配置来启用实时同步：
+live 路由始终位于 `/_intlayer` 下。没有 `liveSyncURL` 时，页面会在你应用的 origin 上查找它们：下面的代理模式会在那里提供它们，因此无需修改 CORS 或 CSP，即可在任何域名上工作。
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { IntlayerConfig } from "intlayer";
+</Step>
+<Step number={2} title="在 intlayer live 之后启动应用">
 
-const config: IntlayerConfig = {
-  // ... 其他配置设置
-  editor: {
-    /**
-     * 当检测到更改时，启用本地配置的热重载。
-     * 例如，当添加或更新字典时，应用程序会更新页面上显示的内容。
-     *
-     * 由于热重载需要与服务器保持持续连接，
-     * 因此仅对 `enterprise` 计划的客户开放。
-     *
-     * 默认值：false
-     */
-    liveSync: true,
-  },
-  dictionary: {
-    /**
-     * 控制字典的导入方式：
-     *
-     * - "live"：字典通过 Live Sync API 动态获取。
-     *   替换 useIntlayer 为 useDictionaryDynamic。
-     *
-     * 注意：Live 模式使用 Live Sync API 获取字典。如果 API 调用失败，
-     * 字典将动态导入。
-     * 注意：只有带有远程内容和 "live" 标志的字典使用 live 模式。
-     * 其他字典为了性能使用动态模式。
-     */
-    importMode: "fetch",
-  },
-};
+`intlayer live 3000:4143` 监听端口 `3000`，在端口 `4143` 上启动你的应用，把每个请求转发给它，并在 `/_intlayer` 下提供 live 路由。你的应用通过环境变量 `PORT` 获取端口。
 
-export default config;
-```
-
-启动 Live Sync 服务器以包裹您的应用程序：
-
-使用 Next.js 的示例：
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... 其他脚本
     "build": "next build",
-    "dev": "next dev",
-    "start": "npx intlayer live --with 'next start'",
+    "start": "npx intlayer live 3000:4143 --with 'next start'",
   },
 }
 ```
 
-使用 Vite 的示例：
+  </Tab>
+  <Tab label="Vite" value="vite">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... 其他脚本
+    "dev": "npx intlayer live 5173:5174 --with 'vite dev --port 5174 --strictPort'",
     "build": "vite build",
-    "dev": "vite dev",
-    "start": "npx intlayer live --with 'vite start'",
+    "start": "npx intlayer live 3000:4143 --with 'vite preview --port 4143 --strictPort'",
   },
 }
 ```
 
-Live Sync 服务器包裹您的应用程序，并在更新内容到达时自动应用。
+Vite 不会读取 `PORT`：请用 `--port` 给它第二个端口。使用 `--strictPort` 时，如果该端口被占用，Vite 会停止，而不是换用其他端口。
 
-为了接收来自 CMS 的变更通知，Live Sync 服务器会与后端保持 SSE 连接。当 CMS 中的内容发生变化时，后端会将更新转发给 Live Sync 服务器，服务器会写入新的字典。您的应用将在下一次导航或浏览器刷新时反映更新, 无需重新构建。
+  </Tab>
+  <Tab label="Node 服务器" value="node">
 
-流程图（CMS/后端 -> Live Sync 服务器 -> 应用服务器 -> 前端）：
-
-![Live Sync 逻辑示意图](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_logic_schema.svg)
-
-工作原理：
-
-![Live Sync 流程 CMS/后端/Live Sync 服务器/应用服务器/前端示意图](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
-
-## 开发工作流程（本地）
-
-- 在开发过程中，应用启动时会获取所有远程字典，因此您可以快速测试更新。
-- 要在本地使用 Next.js 测试 Live Sync，请包装您的开发服务器：
+对于由 TanStack Start、React Router、Nuxt、SvelteKit、SolidStart 或 Astro 构建、并读取 `PORT` 的服务器：
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... 其他脚本
-    "dev": "npx intlayer live --with 'next dev'",
-    // "dev": "npx intlayer live --with 'vite dev'", // 适用于 Vite
+    "start": "npx intlayer live 3000:4143 --with 'node .output/server/index.mjs'",
   },
 }
 ```
 
-启用优化，以便 Intlayer 在开发期间应用实时导入转换：
+  </Tab>
+  <Tab label="React Native" value="react-native">
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { IntlayerConfig } from "intlayer";
+应用运行在设备上，而不是代理之后：单独启动 `intlayer live`，并让 `liveSyncURL` 指向你电脑的 IP。
 
-const config: IntlayerConfig = {
-  editor: {
-    applicationURL: "http://localhost:5173",
-    liveSyncURL: "http://localhost:4000",
-    liveSync: true,
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "live": "npx intlayer live",
   },
-  dictionary: {
-    importMode: "fetch",
-  },
-  build: {
-    optimize: true,
-  },
-};
-
-export default config;
+}
 ```
 
-此设置将您的开发服务器与实时同步服务器包装在一起，在启动时获取远程字典，并通过 SSE 从 CMS 流式传输更新。刷新页面以查看更改。
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://192.168.1.20:4000", // 在 Android 模拟器上为 10.0.2.2
+},
+```
 
-## 注意事项和限制
+  </Tab>
+</Tabs>
 
-- 将实时同步源添加到您的站点安全策略（CSP）中。确保实时同步 URL 被允许在 `connect-src` 中（如果相关，也包括 `frame-ancestors`）。
-- 实时同步不适用于静态输出。对于 Next.js，页面必须是动态的才能在运行时接收更新（例如，适当使用 `generateStaticParams`、`generateMetadata`、`getServerSideProps` 或 `getStaticProps`，以避免完全静态的限制）。
-- 应用程序 URL 应与您在编辑器配置中设置的 URL (`applicationURL`) 匹配。
-- CMS URL
-- 确保项目配置已推送到 Intlayer CMS。
+不指定端口时，`intlayer live` 单独运行，不会提供你的应用。把 `liveSyncURL` 设置为它的 origin，不带路径：`intlayer live` 会监听此 URL 的端口（没有端口时为 `4000`）。
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live --with 'vite preview --port 3000 --strictPort'",
+  },
+}
+```
+
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://localhost:4000",
+},
+```
+
+当本地的 `liveSyncURL` 没有指向它监听的端口时（例如在 `intlayer live 3000:4143` 下使用 `http://localhost:4000`），`intlayer live` 会在启动时停止。在公共 URL 使用其他端口的反向代理之后，请把 `liveSyncPort` 设置为 `intlayer live` 监听的端口。
+
+</Step>
+<Step number={3} title="在 CMS 中编辑字典">
+
+打开你的应用并在 CMS 中保存一处更改：显示该字典的组件会在几秒内更新。
+
+</Step>
+</Steps>
+
+## 内容如何更新
+
+```
+Intlayer CMS ──▶ intlayer live (in memory)
+                   ├── /_intlayer/events ──▶ browsers
+                   └── /_intlayer/state ───▶ your server, React Native
+```
+
+- **浏览器**在组件显示内容期间保持一个事件流处于打开状态。当它们显示的字典发生变化时，只会加载当前显示语言下的该字典，然后重新渲染读取它的组件。
+- **你的服务器**在渲染时每秒最多检查一次状态，期间继续提供之前的内容。由 `intlayer live` 启动时，它会即时收到变更。
+- **React Native** 在应用处于前台时每 10 秒检查一次状态。
+
+各个框架按以下方式渲染变更：
+
+| 框架                                                      | 服务端渲染                                                           | 浏览器                                            |
+| --------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------- |
+| Next.js                                                   | 渲染新内容并随 HTML 一起发送。已打开的页面会刷新 Server Components。 | 使用服务器发送的内容进行 hydrate，然后跟随变更。  |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | 组件渲染 build 时的内容。                                            | 使用 build 时的内容进行 hydrate，然后显示新内容。 |
+| Vite 单页应用                                             | 无。                                                                 | 显示新内容。                                      |
+| Astro 页面、loader、API 路由（`getIntlayer`）             | 读取新内容。                                                         | Islands 遵循上面各自的框架。                      |
+| React Native                                              | 无。                                                                 | 显示新内容。                                      |
+
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 使用同一个连接。
+
+## 部署 Live Sync
+
+<Steps>
+<Step number={1} title="只暴露一个端口">
+
+在代理模式下，你的应用和 live 路由共用公共端口（上面的 `3000`）。使用 Docker 时，只发布这个端口。在域名之后，把整个站点转发到它：不需要子域名或额外的路由。
+
+</Step>
+<Step number={2} title="保持事件流不被缓冲">
+
+`intlayer live` 会用 `X-Accel-Buffering: no` 响应 `/_intlayer/events`，nginx 会遵循它。对于其他反向代理或负载均衡器，请关闭该路径的响应缓冲，并允许保持打开的连接。
+
+</Step>
+<Step number={3} title="允许它访问 Intlayer 后端">
+
+`intlayer live` 会保持一个到 `editor.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 CMS 的变更。请允许这一出站连接。
+
+</Step>
+</Steps>
+
+## 注意事项与限制
+
+- 在 build 时渲染的（静态）Next.js 页面会在 Server Components 中保留其 build 时的内容：请将其改为动态，才能显示变更。客户端组件会在每个页面上更新。
+- 位于与你的站点不同 origin 上的 `liveSyncURL`，必须在安全策略（CSP）的 `connect-src` 中被允许。
+- 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
+
+## FAQ
+
+<FAQ>
+
+<Question title="intlayer live 会写入 .intlayer 文件夹吗？">
+
+不会。它在启动时读取 `.intlayer`，并把 CMS 的变更保存在内存中。你的容器可以以只读方式挂载它。
+
+</Question>
+<Question title="Live Sync 会让我的页面变慢吗？">
+
+不会。组件从不等待 Live Sync：在变更后的字典加载完成之前，它们会显示之前的内容。只会加载自 build 以来发生变化的字典。不带 `liveSync` 的 build 会从 bundle 中移除 Live Sync 代码。
+
+</Question>
+<Question title="我需要 importMode: 'fetch' 吗？">
+
+不需要。所有 import 模式都会跟随 CMS 的变更。
+
+</Question>
+
+</FAQ>
 
 ## Useful links
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-17
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath`에서 test 및 spec 파일을 기본으로 제외"
@@ -732,8 +735,8 @@ export default config;
 | `clientSecret`               | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [intlayer.org/project](https://app.intlayer.org/project)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                         |
 | `dictionaryPriorityStrategy` | 로컬 및 원격 딕셔너리가 모두 있을 때 딕셔너리 우선순위 전략.                                                                                                      | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: 원격 딕셔너리가 로컬보다 우선합니다.<br/>• `'local_first'`: 로컬 딕셔너리가 원격보다 우선합니다.                                                                                                |
 | `liveSync`                   | CMS <br/> 비주얼 에디터 <br/> 백엔드 서버에서 변경 사항이 감지될 때 앱 서버가 콘텐츠를 핫 리로드해야 하는지 여부.                                                 | `boolean`                         | `true`                              | `true`                                                                                          | • 딕셔너리가 추가/업데이트되면 앱이 페이지 콘텐츠를 업데이트합니다.<br/>• Live Sync는 콘텐츠를 다른 서버에 의존하므로 성능에 약간의 영향을 줄 수 있습니다.<br/>• 두 서버를 동일한 머신에 호스팅하는 것이 권장됩니다. |
-| `liveSyncPort`               | Live Sync 서버 포트.                                                                                                                                              | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                                                                                      |
-| `liveSyncURL`                | Live Sync 서버 URL.                                                                                                                                               | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | 기본적으로 localhost를 가리키며, 원격 Live Sync 서버로 변경할 수 있습니다.                                                                                                                                           |
+| `liveSyncPort`               | 포트 없이 시작할 때(프록시 없음) `intlayer live`가 수신하는 포트.                                                                                                 | `number`                          | `liveSyncURL`의 포트, 없으면 `4000` | `4000`                                                                                          |                                                                                                                                                                                                                      |
+| `liveSyncURL`                | `intlayer live`의 origin(경로 없음). live 라우트는 항상 `/_intlayer` 아래에 있습니다.                                                                             | `string`                          | `undefined` (페이지의 origin)       | `'http://localhost:4000'`                                                                       | • 프록시 모드(`intlayer live 3000:4143`)에서는 설정하지 마세요.<br/>• `intlayer live`가 자체 포트에서 실행될 때와 React Native에서는 설정하세요.                                                                     |
 
 ### 애널리틱스 구성 (Analytics)
 

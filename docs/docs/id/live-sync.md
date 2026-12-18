@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-07-08
+updatedAt: 2026-12-17
 priority: 8
 title: Sinkronisasi langsung | Refleksikan perubahan konten CMS saat runtime
 description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer CMS saat runtime, tanpa perlu build ulang atau deploy ulang.
@@ -14,11 +14,16 @@ keywords:
   - Intlayer
   - Next.js
   - Vite
+  - Docker
+  - nginx
 slugs:
   - doc
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Mode proxy (`intlayer live 3000:4143`), rute live di bawah `/_intlayer`, `liveSyncURL` opsional (hanya origin), halaman diperbarui tanpa reload di setiap mode import, tidak ada yang ditulis ke `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Dipindahkan dari dokumentasi Intlayer CMS ke halamannya sendiri"
@@ -33,154 +38,205 @@ author: aymericzip
 
 # Sinkronisasi langsung
 
-Sinkronisasi Langsung memungkinkan aplikasi Anda mencerminkan perubahan konten [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) secara real-time. Tidak perlu membangun ulang atau menerapkan ulang. Saat diaktifkan, pembaruan dikirimkan ke server Sinkronisasi Langsung yang menyegarkan kamus yang dibaca aplikasi Anda.
+Live Sync menerapkan perubahan dari [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) ke aplikasi yang sedang berjalan, tanpa rebuild atau redeploy. Halaman yang terbuka diperbarui tanpa reload, dan server Anda me-render konten baru.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan CMS di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
 
 ## Daftar Isi
 
 <TOC/>
 
-## Mengaktifkan Sinkronisasi langsung
+## Mengaktifkan Live Sync
 
-Aktifkan Sinkronisasi Langsung dengan memperbarui konfigurasi Intlayer Anda:
+<Steps>
+<Step number={1} title="Aktifkan di konfigurasi Anda">
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  // ... pengaturan konfigurasi lainnya
   editor: {
-    /**
-     * Mengaktifkan hot reloading konfigurasi locale saat perubahan terdeteksi.
-     * Misalnya, ketika sebuah kamus ditambahkan atau diperbarui, aplikasi akan memperbarui
-     * konten yang ditampilkan pada halaman.
-     *
-     * Karena hot reloading memerlukan koneksi terus-menerus ke server, fitur ini
-     * hanya tersedia untuk klien dengan paket `enterprise`.
-     *
-     * Default: false
-     */
+    // Access key proyek Anda, untuk menerima perubahan CMS
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     liveSync: true,
-  },
-  dictionary: {
-    /**
-     * Mengontrol bagaimana kamus diimpor:
-     *
-     * - "live": Kamus diambil secara dinamis menggunakan Live Sync API.
-     *   Menggantikan useIntlayer dengan useDictionaryDynamic.
-     *
-     * Catatan: Mode live menggunakan Live Sync API untuk mengambil kamus. Jika panggilan API
-     * gagal, kamus diimpor secara dinamis.
-     * Catatan: Hanya kamus dengan konten jarak jauh dan flag "live" yang menggunakan mode live.
-     * Yang lain menggunakan mode dinamis untuk kinerja.
-     */
-    importMode: "fetch",
   },
 };
 
 export default config;
 ```
 
-Mulai server Live Sync untuk membungkus aplikasi Anda:
+Build ulang aplikasi Anda setelah perubahan ini: setiap dictionary membawa revisi yang dibandingkan oleh Live Sync. Live Sync bekerja dengan setiap `importMode`.
 
-Contoh menggunakan server mandiri:
+Rute live selalu berada di bawah `/_intlayer`. Tanpa `liveSyncURL`, halaman mencarinya di origin aplikasi Anda: mode proxy di bawah menyajikannya di sana, sehingga bekerja di domain mana pun tanpa perubahan CORS atau CSP.
 
-```json5 fileName="package.json"
-{
-  "scripts": {
-    // ... skrip lainnya
-    "live:start": "npx intlayer live",
-  },
-}
-```
+</Step>
+<Step number={2} title="Jalankan aplikasi Anda di belakang intlayer live">
 
-Anda juga dapat menggunakan server aplikasi Anda secara paralel dengan menggunakan argumen `--process`.
+`intlayer live 3000:4143` mendengarkan port `3000`, menjalankan aplikasi Anda di port `4143`, meneruskan setiap request ke sana, dan menyajikan rute live di bawah `/_intlayer`. Aplikasi Anda menerima port-nya lewat environment variable `PORT`.
 
-Contoh menggunakan Next.js:
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... skrip lainnya
     "build": "next build",
-    "dev": "next dev",
-    "start": "npx intlayer live --with 'next start'",
+    "start": "npx intlayer live 3000:4143 --with 'next start'",
   },
 }
 ```
 
-Contoh menggunakan Vite:
+  </Tab>
+  <Tab label="Vite" value="vite">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... skrip lainnya
+    "dev": "npx intlayer live 5173:5174 --with 'vite dev --port 5174 --strictPort'",
     "build": "vite build",
-    "dev": "vite dev",
-    "start": "npx intlayer live --with 'vite start'",
+    "start": "npx intlayer live 3000:4143 --with 'vite preview --port 4143 --strictPort'",
   },
 }
 ```
 
-Server Live Sync membungkus aplikasi Anda dan secara otomatis menerapkan konten yang diperbarui saat konten tersebut tiba.
+Vite tidak membaca `PORT`: berikan port kedua dengan `--port`. Dengan `--strictPort`, Vite berhenti alih-alih pindah ke port lain saat port ini sudah dipakai.
 
-Untuk menerima notifikasi perubahan dari CMS, server Live Sync mempertahankan koneksi SSE ke backend. Ketika konten berubah di CMS, backend meneruskan pembaruan ke server Live Sync, yang kemudian menulis kamus baru. Aplikasi Anda akan mencerminkan pembaruan tersebut pada navigasi berikutnya atau saat memuat ulang browser, tidak perlu membangun ulang.
+  </Tab>
+  <Tab label="Server Node" value="node">
 
-Diagram alur (CMS/Backend -> Server Live Sync -> Server Aplikasi -> Frontend):
-
-![Alur Live Sync CMS/Backend/Server Live Sync/Server Aplikasi/Frontend](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
-
-Cara kerjanya:
-
-![Skema Logika Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_logic_schema.svg)
-
-## Alur kerja pengembangan (lokal)
-
-- Dalam pengembangan, semua kamus jarak jauh diambil saat aplikasi dimulai, sehingga Anda dapat menguji pembaruan dengan cepat.
-- Untuk menguji Live Sync secara lokal dengan Next.js, bungkus server dev Anda:
+Untuk server yang dibangun oleh TanStack Start, React Router, Nuxt, SvelteKit, SolidStart, atau Astro yang membaca `PORT`:
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... skrip lainnya
-    "dev": "npx intlayer live --with 'next dev'",
-    // "dev": "npx intlayer live --with 'vite dev'", // Untuk Vite
+    "start": "npx intlayer live 3000:4143 --with 'node .output/server/index.mjs'",
   },
 }
 ```
 
-Aktifkan optimasi agar Intlayer menerapkan transformasi impor Live selama pengembangan:
+  </Tab>
+  <Tab label="React Native" value="react-native">
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { IntlayerConfig } from "intlayer";
+Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live` sendiri dan arahkan `liveSyncURL` ke IP komputer Anda.
 
-const config: IntlayerConfig = {
-  editor: {
-    applicationURL: "http://localhost:5173",
-    liveSyncURL: "http://localhost:4000",
-    liveSync: true,
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "live": "npx intlayer live",
   },
-  dictionary: {
-    importMode: "fetch",
-  },
-  build: {
-    optimize: true,
-  },
-};
-
-export default config;
+}
 ```
 
-Pengaturan ini membungkus server dev Anda dengan server Live Sync, mengambil kamus jarak jauh saat startup, dan mengalirkan pembaruan dari CMS melalui SSE. Segarkan halaman untuk melihat perubahan.
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 di emulator Android
+},
+```
+
+  </Tab>
+</Tabs>
+
+Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda. Atur `liveSyncURL` ke origin-nya, tanpa path: `intlayer live` mendengarkan port dari URL ini (`4000` jika tidak ada).
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live --with 'vite preview --port 3000 --strictPort'",
+  },
+}
+```
+
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://localhost:4000",
+},
+```
+
+`intlayer live` berhenti saat startup ketika `liveSyncURL` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveSyncPort` ke port yang didengarkan `intlayer live`.
+
+</Step>
+<Step number={3} title="Edit dictionary di CMS">
+
+Buka aplikasi Anda dan simpan perubahan di CMS: komponen yang menampilkan dictionary ini diperbarui dalam hitungan detik.
+
+</Step>
+</Steps>
+
+## Bagaimana konten diperbarui
+
+```
+Intlayer CMS ──▶ intlayer live (in memory)
+                   ├── /_intlayer/events ──▶ browsers
+                   └── /_intlayer/state ───▶ your server, React Native
+```
+
+- **Browser** menjaga satu event stream tetap terbuka selama komponen menampilkan konten. Saat dictionary yang mereka tampilkan berubah, mereka memuat dictionary itu hanya di locale yang ditampilkan, lalu me-render ulang komponen yang membacanya.
+- **Server Anda** memeriksa status paling sering sekali per detik saat me-render, dan menyajikan konten sebelumnya selama itu. Jika dijalankan oleh `intlayer live`, ia menerima perubahan seketika.
+- **React Native** memeriksa status setiap 10 detik selama aplikasi berada di foreground.
+
+Setiap framework me-render perubahan dengan cara berikut:
+
+| Framework                                                 | Rendering di server                                                                                        | Browser                                                                        |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Next.js                                                   | Me-render konten baru dan mengirimkannya bersama HTML. Halaman yang terbuka menyegarkan Server Components. | Melakukan hydrate dengan konten yang dikirim server, lalu mengikuti perubahan. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Komponen me-render konten dari build.                                                                      | Melakukan hydrate dengan konten dari build, lalu menampilkan konten baru.      |
+| Aplikasi single-page Vite                                 | Tidak ada.                                                                                                 | Menampilkan konten baru.                                                       |
+| Halaman Astro, loader, rute API (`getIntlayer`)           | Membaca konten baru.                                                                                       | Island mengikuti framework-nya di atas.                                        |
+| React Native                                              | Tidak ada.                                                                                                 | Menampilkan konten baru.                                                       |
+
+[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama.
+
+## Men-deploy Live Sync
+
+<Steps>
+<Step number={1} title="Buka satu port">
+
+Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di atas). Dengan Docker, publikasikan hanya port ini. Di belakang domain, teruskan seluruh situs ke port tersebut: tidak perlu subdomain atau rute tambahan.
+
+</Step>
+<Step number={2} title="Jaga event stream tanpa buffer">
+
+`intlayer live` menjawab `/_intlayer/events` dengan `X-Accel-Buffering: no`, yang dipatuhi nginx. Untuk reverse proxy atau load balancer lain, matikan response buffering untuk path ini, dan izinkan koneksi yang tetap terbuka.
+
+</Step>
+<Step number={3} title="Izinkan akses ke backend Intlayer">
+
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `editor.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan CMS. Izinkan koneksi keluar ini.
+
+</Step>
+</Steps>
 
 ## Catatan dan batasan
 
-- Tambahkan origin live sync ke kebijakan keamanan situs Anda (CSP). Pastikan URL live sync diizinkan dalam `connect-src` (dan `frame-ancestors` jika relevan).
-- Live Sync tidak berfungsi dengan output statis. Untuk Next.js, halaman harus dinamis agar dapat menerima pembaruan saat runtime (misalnya, gunakan `generateStaticParams`, `generateMetadata`, `getServerSideProps`, atau `getStaticProps` secara tepat untuk menghindari batasan hanya statis penuh).
-- Di CMS, setiap kamus memiliki flag `live`. Hanya kamus dengan `live=true` yang diambil melalui API live sync; yang lain diimpor secara dinamis dan tetap tidak berubah saat runtime.
-- Flag `live` dievaluasi untuk setiap kamus saat build. Jika konten jarak jauh tidak diberi flag `live=true` selama build, Anda harus membangun ulang untuk mengaktifkan Live Sync untuk kamus tersebut.
-- Server live sync harus dapat menulis ke `.intlayer`. Dalam container, pastikan akses tulis ke `/.intlayer`.
+- Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
+- `liveSyncURL` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
+- Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
+
+## FAQ
+
+<FAQ>
+
+<Question title="Apakah intlayer live menulis ke folder .intlayer?">
+
+Tidak. Ia membaca `.intlayer` saat startup dan menyimpan perubahan CMS di memori. Container Anda dapat me-mount-nya sebagai read-only.
+
+</Question>
+<Question title="Apakah Live Sync membuat halaman saya lebih lambat?">
+
+Tidak. Komponen tidak pernah menunggu Live Sync: sampai dictionary yang berubah dimuat, mereka menampilkan konten sebelumnya. Hanya dictionary yang berubah sejak build yang dimuat. Build tanpa `liveSync` menghapus kode Live Sync dari bundle.
+
+</Question>
+<Question title="Apakah saya membutuhkan importMode: 'fetch'?">
+
+Tidak. Setiap mode import mengikuti perubahan CMS.
+
+</Question>
+
+</FAQ>
 
 ## Tautan berguna
 

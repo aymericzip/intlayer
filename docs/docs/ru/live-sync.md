@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-07-08
+updatedAt: 2026-12-17
 priority: 8
 title: Live Sync | Отражение изменений контента CMS в реальном времени
 description: Позвольте вашему приложению отражать изменения контента Intlayer CMS в реальном времени, без пересборки и повторного развёртывания.
@@ -14,11 +14,16 @@ keywords:
   - Intlayer
   - Next.js
   - Vite
+  - Docker
+  - nginx
 slugs:
   - doc
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Режим прокси (`intlayer live 3000:4143`), live-маршруты под `/_intlayer`, необязательный `liveSyncURL` (только origin), страницы обновляются без перезагрузки в любом режиме импорта, в `.intlayer` ничего не записывается"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Перенесено из документации Intlayer CMS в отдельную страницу"
@@ -33,9 +38,9 @@ author: aymericzip
 
 # Живая синхронизация
 
-Живая синхронизация позволяет вашему приложению отражать изменения контента [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) в режиме реального времени. Пересборка или повторный деплой не требуются. Когда функция включена, обновления передаются на сервер живой синхронизации, который обновляет словари, используемые вашим приложением.
+Live Sync применяет изменения [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) к запущенному приложению без rebuild и повторного деплоя. Открытые страницы обновляются без перезагрузки, а ваш сервер рендерит новый контент.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+Приложение сохраняет контент своей сборки. `intlayer live` работает рядом, хранит изменения из CMS в памяти и отдаёт только те словари, которые изменились после сборки. Он никогда не пишет в `.intlayer`, поэтому работает в контейнерах только для чтения.
 
 ## Содержание
 
@@ -43,144 +48,195 @@ author: aymericzip
 
 ## Включение Live Sync
 
-Включите живую синхронизацию, обновив конфигурацию Intlayer:
+<Steps>
+<Step number={1} title="Включите его в конфигурации">
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  // ... другие настройки конфигурации
   editor: {
-    /**
-     * Включает горячую перезагрузку конфигураций локалей при обнаружении изменений.
-     * Например, когда словарь добавляется или обновляется, приложение обновляет
-     * отображаемый на странице контент.
-     *
-     * Поскольку горячая перезагрузка требует постоянного подключения к серверу,
-     * она доступна только для клиентов с тарифным планом `enterprise`.
-     *
-     * По умолчанию: false
-     */
+    // Ключ доступа вашего проекта для получения изменений из CMS
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     liveSync: true,
-  },
-  dictionary: {
-    /**
-     * Управляет способом импорта словарей:
-     *
-     * - "fetch": словари загружаются динамически с использованием Live Sync API.
-     *   Заменяет useIntlayer на useDictionaryDynamic.
-     *
-     * Примечание: Режим "fetch" использует Live Sync API для загрузки словарей. Если вызов API
-     * не удаётся, словари импортируются динамически.
-     * Примечание: Только словари с удалённым содержимым и флагом "live" используют режим "fetch".
-     * Остальные используют динамический режим для повышения производительности.
-     */
-    importMode: "fetch",
   },
 };
 
 export default config;
 ```
 
-Запустите сервер Live Sync, чтобы обернуть ваше приложение:
+Пересоберите приложение после этого изменения: каждый словарь несёт ревизию, с которой сравнивает Live Sync. Live Sync работает с любым `importMode`.
 
-Пример использования автономного сервера:
+Live-маршруты всегда находятся под `/_intlayer`. Без `liveSyncURL` страницы ищут их на origin вашего приложения: режим прокси ниже отдаёт их там, поэтому всё работает на любом домене без изменений CORS или CSP.
 
-```json5 fileName="package.json"
-{
-  "scripts": {
-    // ... other scripts
-    "live:start": "npx intlayer live",
-  },
-}
-```
+</Step>
+<Step number={2} title="Запустите приложение за intlayer live">
 
-Вы также можете использовать сервер вашего приложения параллельно, используя аргумент `--process`.
+`intlayer live 3000:4143` слушает порт `3000`, запускает ваше приложение на порту `4143`, пересылает ему каждый запрос и отдаёт live-маршруты под `/_intlayer`. Приложение получает свой порт в переменной окружения `PORT`.
 
-Пример с использованием Next.js:
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... другие скрипты
     "build": "next build",
-    "dev": "next dev",
-    "start": "npx intlayer live --with 'next start'",
+    "start": "npx intlayer live 3000:4143 --with 'next start'",
   },
 }
 ```
 
-Пример с использованием Vite:
+  </Tab>
+  <Tab label="Vite" value="vite">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... другие скрипты
+    "dev": "npx intlayer live 5173:5174 --with 'vite dev --port 5174 --strictPort'",
     "build": "vite build",
-    "dev": "vite dev",
-    "start": "npx intlayer live --with 'vite start'",
+    "start": "npx intlayer live 3000:4143 --with 'vite preview --port 4143 --strictPort'",
   },
 }
 ```
 
-Сервер Live Sync оборачивает ваше приложение и автоматически применяет обновлённый контент по мере его поступления.
+Vite не читает `PORT`: передайте ему второй порт через `--port`. С `--strictPort` Vite останавливается, а не переходит на другой порт, если этот занят.
 
-Чтобы получать уведомления об изменениях из CMS, сервер Live Sync поддерживает SSE-соединение с бэкендом. Когда контент в CMS изменяется, бэкенд пересылает обновление серверу Live Sync, который записывает новые словари. Ваше приложение отобразит обновление при следующей навигации или перезагрузке браузера, пересборка не требуется.
+  </Tab>
+  <Tab label="Сервер Node" value="node">
 
-Блок-схема (CMS/Backend -> Live Sync Server -> Application Server -> Frontend):
-
-![Схема потока Live Sync CMS/Backend/Live Sync Server/Application Server/Frontend](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
-
-Как это работает:
-
-![Схема логики Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_logic_schema.svg)
-
-## Рабочий процесс разработки (локально)
-
-- В процессе разработки все удалённые словари загружаются при запуске приложения, чтобы вы могли быстро тестировать обновления.
-- Чтобы протестировать Live Sync локально с Next.js, оберните ваш dev-сервер:
+Для сервера, собранного TanStack Start, React Router, Nuxt, SvelteKit, SolidStart или Astro, который читает `PORT`:
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... другие скрипты
-    "dev": "npx intlayer live --with 'next dev'",
-    // "dev": "npx intlayer live --with 'vite dev'", // Для Vite
+    "start": "npx intlayer live 3000:4143 --with 'node .output/server/index.mjs'",
   },
 }
 ```
 
-Включите оптимизацию, чтобы Intlayer применял трансформации Live импорта во время разработки:
+  </Tab>
+  <Tab label="React Native" value="react-native">
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { IntlayerConfig } from "intlayer";
+Приложение работает на устройстве, а не за прокси: запустите `intlayer live` отдельно и укажите в `liveSyncURL` IP вашего компьютера.
 
-const config: IntlayerConfig = {
-  editor: {
-    applicationURL: "http://localhost:5173",
-    liveSyncURL: "http://localhost:4000",
-    liveSync: true,
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "live": "npx intlayer live",
   },
-  dictionary: {
-    importMode: "fetch",
-  },
-  build: {
-    optimize: true, // default: process.env.NODE_ENV === 'production'
-  },
-};
-
-export default config;
+}
 ```
 
-Эта настройка оборачивает ваш dev-сервер сервером Live Sync, загружает удалённые словари при запуске и транслирует обновления из CMS через SSE. Обновите страницу, чтобы увидеть изменения.
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 в эмуляторе Android
+},
+```
+
+  </Tab>
+</Tabs>
+
+Без портов `intlayer live` работает отдельно и не отдаёт ваше приложение. Задайте `liveSyncURL` как его origin, без пути: `intlayer live` слушает порт из этого URL (`4000`, если порта нет).
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live --with 'vite preview --port 3000 --strictPort'",
+  },
+}
+```
+
+```typescript fileName="intlayer.config.ts"
+editor: {
+  liveSync: true,
+  liveSyncURL: "http://localhost:4000",
+},
+```
+
+`intlayer live` останавливается при запуске, если локальный `liveSyncURL` не указывает на порт, который он слушает, например `http://localhost:4000` при `intlayer live 3000:4143`. За reverse proxy, где у публичного URL другой порт, задайте `liveSyncPort` как порт, который слушает `intlayer live`.
+
+</Step>
+<Step number={3} title="Измените словарь в CMS">
+
+Откройте приложение и сохраните изменение в CMS: компоненты, которые показывают этот словарь, обновятся в течение нескольких секунд.
+
+</Step>
+</Steps>
+
+## Как обновляется контент
+
+```
+Intlayer CMS ──▶ intlayer live (in memory)
+                   ├── /_intlayer/events ──▶ browsers
+                   └── /_intlayer/state ───▶ your server, React Native
+```
+
+- **Браузеры** держат открытым один поток событий, пока компонент показывает контент. Когда отображаемый словарь меняется, они загружают его только для отображаемой локали, а затем заново рендерят компоненты, которые его читают.
+- **Ваш сервер** проверяет состояние не чаще раза в секунду во время рендеринга и пока отдаёт прежний контент. Если его запустил `intlayer live`, он получает изменения сразу.
+- **React Native** проверяет состояние каждые 10 секунд, пока приложение на переднем плане.
+
+Каждый фреймворк рендерит изменение следующим образом:
+
+| Фреймворк                                                 | Серверный рендеринг                                                                                   | Браузер                                                                       |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Next.js                                                   | Рендерит новый контент и отправляет его вместе с HTML. Открытые страницы обновляют Server Components. | Гидратируется контентом, отправленным сервером, затем следует за изменениями. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Компоненты рендерят контент сборки.                                                                   | Гидратируются контентом сборки, затем показывают новый контент.               |
+| Одностраничные приложения Vite                            | Нет.                                                                                                  | Показывает новый контент.                                                     |
+| Страницы Astro, loaders, API-маршруты (`getIntlayer`)     | Читает новый контент.                                                                                 | Islands следуют своему фреймворку выше.                                       |
+| React Native                                              | Нет.                                                                                                  | Показывает новый контент.                                                     |
+
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/feature_flags.md) используют то же соединение.
+
+## Деплой Live Sync
+
+<Steps>
+<Step number={1} title="Откройте один порт">
+
+В режиме прокси ваше приложение и live-маршруты используют общий публичный порт (`3000` выше). В Docker публикуйте только этот порт. За доменом перенаправьте на него весь сайт: поддомен и дополнительный маршрут не нужны.
+
+</Step>
+<Step number={2} title="Отключите буферизацию потока событий">
+
+`intlayer live` отвечает на `/_intlayer/events` заголовком `X-Accel-Buffering: no`, который учитывает nginx. Для другого reverse proxy или балансировщика отключите буферизацию ответов для этого пути и разрешите соединения, остающиеся открытыми.
+
+</Step>
+<Step number={3} title="Разрешите доступ к бэкенду Intlayer">
+
+`intlayer live` держит открытым HTTPS-соединение с `editor.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из CMS. Разрешите это исходящее соединение.
+
+</Step>
+</Steps>
 
 ## Примечания и ограничения
 
-- Добавьте источник live sync в политику безопасности вашего сайта (CSP). Убедитесь, что URL live sync разрешён в `connect-src` (и в `frame-ancestors`, если это актуально).
-- Live Sync не работает со статическим выводом. Для Next.js страница должна быть динамической, чтобы получать обновления во время выполнения (например, используйте `generateStaticParams`, `generateMetadata`, `getServerSideProps` или `getStaticProps` соответствующим образом, чтобы избежать ограничений полностью статического вывода).
-- В CMS у каждого словаря есть флаг `live`. Только словари с `live=true` загружаются через API live sync; остальные импортируются динамически и остаются неизменными во время выполнения.
-- Флаг `live` оценивается для каждого словаря во время сборки. Если удалённый контент не был помечен как `live=true` во время сборки, необходимо выполнить повторную сборку, чтобы включить Live Sync для этого словаря.
-- Сервер live sync должен иметь возможность записывать в `.intlayer`. В контейнерах убедитесь, что есть права на запись в `/.intlayer`.
+- Страница Next.js, отрендеренная при сборке (статическая), хранит в Server Components контент своей сборки: сделайте её динамической, чтобы показывать изменения. Клиентские компоненты обновляются на любой странице.
+- `liveSyncURL` на другом origin, чем ваш сайт, нужно разрешить в `connect-src` вашей политики безопасности (CSP).
+- Если `intlayer live` недоступен, открытые страницы сохраняют последний полученный контент и переподключаются сами.
+
+## FAQ
+
+<FAQ>
+
+<Question title="Пишет ли intlayer live в папку .intlayer?">
+
+Нет. Он читает `.intlayer` при запуске и хранит изменения из CMS в памяти. Ваш контейнер может смонтировать её только для чтения.
+
+</Question>
+<Question title="Замедляет ли Live Sync мои страницы?">
+
+Нет. Компоненты никогда не ждут Live Sync: пока изменённый словарь не загружен, они показывают прежний контент. Загружаются только словари, изменившиеся после сборки. Сборка без `liveSync` убирает код Live Sync из бандла.
+
+</Question>
+<Question title="Нужен ли importMode: 'fetch'?">
+
+Нет. Любой режим импорта следует за изменениями CMS.
+
+</Question>
+
+</FAQ>
 
 ## Полезные ссылки
 

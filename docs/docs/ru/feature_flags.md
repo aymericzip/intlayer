@@ -1,0 +1,440 @@
+---
+createdAt: 2026-12-16
+updatedAt: 2026-12-17
+priority: 8
+title: "Feature flags: типизированные флаги, которые вы переключаете из CMS без rebuild"
+description: "Объявляйте boolean- и string-feature flags в intlayer.config.ts, читайте их через useFlag в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit или vanilla JS и переключайте из CMS Intlayer без rebuild."
+keywords:
+  - Feature Flags
+  - Feature Toggles
+  - useFlag
+  - Kill Switch
+  - Live Sync
+  - CMS
+  - React
+  - Next.js
+  - Vue
+  - Svelte
+  - Angular
+  - Intlayer
+slugs:
+  - doc
+  - concept
+  - feature-flags
+history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Добавлен useFlag для Next.js, Vue, Svelte, Solid, Preact, Angular, Lit и vanilla JS; значения записываются в JS-модуль; flags.json содержит только заданные вами значения"
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "Начальная история"
+author: aymericzip
+---
+
+# Feature flags Intlayer
+
+Feature flags позволяют включать и отключать функцию или выбирать вариант, не меняя код. Вы объявляете каждый флаг в `intlayer.config.ts`, читаете его через `useFlag` и переключаете из [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md). Запущенные приложения получают новое значение в течение нескольких секунд через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
+
+> Feature flags находятся в превью: их API ещё может измениться.
+
+## Содержание
+
+<TOC />
+
+## Зачем использовать feature flags Intlayer?
+
+<AccordionGroup>
+<Accordion header="Типизация из вашей конфигурации">
+
+Boolean-флаг возвращает `boolean`. String-флаг возвращает union объявленных значений, поэтому `useFlag("pricing-layout")` имеет тип `"grid" | "list"`. Опечатка в ключе или значении приводит к ошибке при компиляции.
+
+</Accordion>
+<Accordion header="Переключение без rebuild">
+
+Измените значение в CMS, и каждое приложение, запущенное с `intlayer live`, применит его в течение нескольких секунд. Используйте это, чтобы постепенно выкатывать функцию или отключать сломанную в production.
+
+</Accordion>
+<Accordion header="Работает без CMS">
+
+Значения хранятся в JSON-файле вашего проекта. Без ключа доступа редактируйте этот файл, и приложение его прочитает. CMS лишь добавляет удалённое редактирование и обновления в реальном времени.
+
+</Accordion>
+</AccordionGroup>
+
+## Настройка
+
+<Steps>
+<Step number={1} title="Объявите флаги">
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  // ... other configuration settings
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "pricing-layout": {
+      type: "string",
+      values: ["grid", "list"],
+      default: "grid",
+      description: "Layout of the pricing page",
+    },
+  },
+};
+
+export default config;
+```
+
+Перезапустите dev-сервер или выполните `npx intlayer build`. Intlayer генерирует типы флагов и создаёт пустой `.intlayer/flag/flags.json`, где можно локально переопределить значение.
+
+</Step>
+<Step number={2} title="Прочитайте флаг">
+
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+```tsx fileName="src/Checkout.tsx"
+import { useFlag } from "react-intlayer/flags";
+
+export const Checkout = () => {
+  const isNewCheckout = useFlag("new-checkout"); // boolean
+
+  return isNewCheckout ? <NewCheckout /> : <LegacyCheckout />;
+};
+```
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/checkout/page.tsx"
+import { getFlag } from "next-intlayer/flags";
+
+// Server component: read the value once per render
+const CheckoutPage = () =>
+  getFlag("new-checkout") ? <NewCheckout /> : <LegacyCheckout />;
+
+export default CheckoutPage;
+```
+
+```tsx fileName="src/components/CheckoutButton.tsx"
+"use client";
+
+import { useFlag } from "next-intlayer/flags";
+
+export const CheckoutButton = () => {
+  const isNewCheckout = useFlag("new-checkout"); // boolean
+
+  return <button>{isNewCheckout ? "Pay now" : "Checkout"}</button>;
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/components/Checkout.vue"
+<script setup lang="ts">
+import { useFlag } from "vue-intlayer/flags";
+
+const isNewCheckout = useFlag("new-checkout"); // Ref<boolean>
+</script>
+
+<template>
+  <NewCheckout v-if="isNewCheckout" />
+  <LegacyCheckout v-else />
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/lib/Checkout.svelte"
+<script lang="ts">
+  import { useFlag } from "svelte-intlayer/flags";
+
+  const isNewCheckout = useFlag("new-checkout"); // store of a boolean
+</script>
+
+{#if $isNewCheckout}
+  <NewCheckout />
+{:else}
+  <LegacyCheckout />
+{/if}
+```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+```tsx fileName="src/Checkout.tsx"
+import { Show } from "solid-js";
+import { useFlag } from "solid-intlayer/flags";
+
+export const Checkout = () => {
+  const isNewCheckout = useFlag("new-checkout"); // Accessor<boolean>
+
+  return (
+    <Show when={isNewCheckout()} fallback={<LegacyCheckout />}>
+      <NewCheckout />
+    </Show>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Preact" value="preact">
+
+```tsx fileName="src/Checkout.tsx"
+import { useFlag } from "preact-intlayer/flags";
+
+export const Checkout = () => {
+  const isNewCheckout = useFlag("new-checkout"); // boolean
+
+  return isNewCheckout ? <NewCheckout /> : <LegacyCheckout />;
+};
+```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+```ts fileName="src/app/checkout.component.ts"
+import { Component } from "@angular/core";
+import { useFlag } from "angular-intlayer/flags";
+
+@Component({
+  selector: "app-checkout",
+  template: `
+    @if (isNewCheckout()) {
+      <p>New checkout</p>
+    } @else {
+      <p>Legacy checkout</p>
+    }
+  `,
+})
+export class CheckoutComponent {
+  isNewCheckout = useFlag("new-checkout"); // Signal<boolean>
+}
+```
+
+Вызывайте `useFlag` в контексте внедрения: в инициализаторе поля или конструкторе.
+
+  </Tab>
+  <Tab label="Lit" value="lit">
+
+```ts fileName="src/checkout-page.ts"
+import { LitElement, html } from "lit";
+import { customElement } from "lit/decorators.js";
+import { useFlag } from "lit-intlayer/flags";
+
+@customElement("checkout-page")
+export class CheckoutPage extends LitElement {
+  private newCheckout = useFlag(this, "new-checkout"); // .value: boolean
+
+  render() {
+    return this.newCheckout.value
+      ? html`<new-checkout></new-checkout>`
+      : html`<legacy-checkout></legacy-checkout>`;
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
+
+```ts fileName="src/main.ts"
+import { useFlag } from "vanilla-intlayer/flags";
+
+const newCheckout = useFlag("new-checkout");
+const checkout = document.querySelector("#checkout");
+
+const render = (isNewCheckout: boolean) => {
+  checkout?.classList.toggle("checkout--new", isNewCheckout);
+};
+
+render(newCheckout.value);
+newCheckout.subscribe(render);
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```astro fileName="src/pages/checkout.astro"
+---
+import { getFlag } from "intlayer/flags";
+
+const isNewCheckout = getFlag("new-checkout"); // boolean
+---
+
+{isNewCheckout ? <NewCheckout /> : <LegacyCheckout />}
+```
+
+В island используйте `useFlag` его фреймворка.
+
+  </Tab>
+</Tabs>
+
+Компоненты, использующие `useFlag`, рендерятся заново при изменении значения.
+
+</Step>
+<Step number={3} title="Отправьте флаги в CMS">
+
+Создайте ключ доступа в [CMS Intlayer](https://app.intlayer.org/projects#access-keys) (новые ключи по умолчанию могут читать и записывать флаги), добавьте его в `.env`, затем отправьте конфигурацию:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+```bash packageManager="npm"
+npx intlayer config push
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer config push
+```
+
+```bash packageManager="yarn"
+yarn intlayer config push
+```
+
+```bash packageManager="bun"
+bun intlayer config push
+```
+
+Флаги появятся на странице **Feature flags** в CMS со значением по умолчанию. У каждого окружения CMS свои значения.
+
+</Step>
+<Step number={4} title="Применяйте изменения в реальном времени">
+
+Включите Live Sync, затем запустите приложение рядом с `intlayer live`:
+
+```ts fileName="intlayer.config.ts"
+const config: IntlayerConfig = {
+  editor: {
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    liveSync: true,
+  },
+  // ... flags
+};
+```
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "dev": "npx intlayer live 5173:5174 --with 'vite dev --port 5174 --strictPort'",
+    "start": "npx intlayer live 3000:4143 --with 'vite preview --port 4143 --strictPort'",
+  },
+}
+```
+
+Переключите флаг в CMS: страница обновится без перезагрузки.
+
+`intlayer live 3000:4143` отдаёт ваше приложение на порту `3000` и live-маршруты под `/_intlayer`. См. [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) для Next.js и других серверов.
+
+</Step>
+</Steps>
+
+## Объявление флагов
+
+Каждый ключ `flags` является флагом. Ключи состоят из букв, цифр, `.`, `_` и `-`, до 100 символов.
+
+| Поле          | Тип                     | Описание                                                                           |
+| ------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| `type`        | `"boolean" \| "string"` | Обязательно.                                                                       |
+| `values`      | `string[]`              | Обязательно для флага `string`: допустимые значения, минимум одно, без дубликатов. |
+| `default`     | `boolean \| string`     | Значение, пока его никто не изменил. По умолчанию `false` или первое из `values`.  |
+| `description` | `string`                | Отображается в CMS.                                                                |
+
+String-флаг принимает только объявленные значения: произвольный текст не поддерживается, поэтому каждое значение, которое обрабатывает ваш код, известно заранее.
+
+## Чтение флагов
+
+Вне компонента (server components, loaders, middleware, API-маршруты, страницы Astro, скрипты Node) читайте текущее значение через `getFlag`:
+
+```ts
+import { getFlag, getFlags, subscribeFlags } from "intlayer/flags";
+
+const layout = getFlag("pricing-layout"); // "grid" | "list"
+
+const unsubscribe = subscribeFlags((flags) => {
+  console.log(flags["pricing-layout"]);
+});
+```
+
+Каждый пакет фреймворка реэкспортирует `getFlag`, `getFlags` и `subscribeFlags`. `subscribeFlags` вызывает вас при каждом изменении.
+
+## Откуда берутся значения
+
+Intlayer выбирает первое допустимое значение в таком порядке:
+
+1. Значение из CMS для окружения, пока `intlayer live` запущен с ключом доступа. Оно хранится в памяти.
+2. `.intlayer/flag/flags.json`, который можно редактировать вручную.
+3. `default` из объявления.
+
+`flags.json` содержит только заданные вами значения. Intlayer никогда не записывает в него значения, поэтому изменённый в `intlayer.config.ts` `default` действует для каждого флага, которого нет в файле. Удалите ключ из файла, чтобы вернуться к значению по умолчанию:
+
+```json fileName=".intlayer/flag/flags.json"
+{
+  "pricing-layout": "list"
+}
+```
+
+`intlayer build` читает только файл и значения по умолчанию. Значение, не соответствующее своему объявлению (опечатка в JSON, удалённое string-значение), игнорируется с предупреждением в терминале, и действует значение по умолчанию. Сам файл остаётся таким, как вы его написали.
+
+Коммитьте `flags.json`, если команде нужны одинаковые локальные значения, или добавьте его в игнор, чтобы у каждого разработчика были свои. `npx intlayer build --clean` его сохраняет.
+
+## В production
+
+При сборке Intlayer записывает значения в `.intlayer/main/flags.mjs`, обычный JavaScript-модуль, включаемый в ваше приложение. `flags.json` никогда не импортируется, и развёрнутому приложению папка `.intlayer` не нужна.
+
+> Не трогайте `.intlayer`, пока приложение не собрано: бандлер разрешает флаги через неё. Не удаляйте её и не исключайте из контекста сборки (`.dockerignore`, кэш CI) между `intlayer build` и сборкой вашего приложения.
+
+Собранное приложение хранит значения своей сборки. Чтобы переключать флаги без rebuild, запускайте его с `intlayer live` и включённым Live Sync ([шаг 4](#настроика)):
+
+- **Браузеры** слушают `intlayer live` и обновляют открытые страницы.
+- **Ваш сервер** (серверный рендеринг, API-маршруты) обновляет значения в фоне, не чаще раза в секунду.
+- **Обычный сервер Node** (без бандлера) читает значения, сгенерированные в `.intlayer/main`: разверните эту папку вместе с ним.
+
+В режиме прокси (`intlayer live 3000:4143`) ваше приложение и Live Sync используют один порт: поддомен и дополнительный маршрут не нужны. См. [Деплой Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#деплои-live-sync).
+
+## Переключение флагов из CMS
+
+Страница **Feature flags** в CMS перечисляет флаги выбранного окружения. Меняйте окружение в верхней панели.
+
+- Переключатель меняет boolean-флаг, список меняет string-флаг.
+- Изменение в production сначала запрашивает подтверждение.
+- **Сбросить к значению по умолчанию** появляется, когда значение отличается от значения по умолчанию.
+- Флаг, удалённый из `intlayer.config.ts`, перемещается в **Больше не объявлены**. Ваше приложение его игнорирует. Удалите его, когда ни одна ветка его не использует.
+
+Администраторы и участники проекта могут переключать флаги. Ревьюеры могут только просматривать их.
+
+## FAQ
+
+<FAQ>
+
+<Question title="Нужен ли мне CMS Intlayer?">
+
+Нет. Без ключа доступа редактируйте `.intlayer/flag/flags.json`, и приложение его прочитает. При включённом Live Sync и запущенном `npx intlayer live` редактирование файла также обновляет открытые страницы.
+
+</Question>
+<Question title="Можно ли таргетировать пользователя, локаль или процент посетителей?">
+
+Пока нет. У флага одно значение на окружение. Правила таргетинга и поэтапные раскатки запланированы.
+
+</Question>
+<Question title="Применяется ли изменение флага к уже развёрнутому приложению?">
+
+Да, если приложение запущено с `intlayer live` и включён Live Sync: открытые страницы и серверный рендеринг следуют за изменением. Приложение, запущенное без него, хранит значения своей сборки до следующей сборки. См. [В production](#в-production).
+
+</Question>
+<Question title="Увеличивают ли флаги мой бандл?">
+
+Почти нет. Значения представляют собой небольшой объект в сгенерированном модуле. Live-соединение открывается только тогда, когда компонент читает флаг и включён Live Sync.
+
+</Question>
+<Question title="Что происходит при серверном рендеринге?">
+
+Компоненты рендерятся без ошибок гидратации. В Next.js сервер рендерит live-значения и отправляет их вместе с HTML. В других фреймворках компоненты рендерят значения сборки на сервере и во время гидратации, а затем показывают live-значения. `getFlag` вне компонентов всегда возвращает live-значение.
+
+</Question>
+
+</FAQ>

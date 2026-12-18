@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-17
 priority: 8
 title: "Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)"
 description: जानें कि अपने एप्लिकेशन के लिए Intlayer को कैसे कॉन्फ़िगर करें। Intlayer को अपनी आवश्यकताओं के अनुसार अनुकूलित करने के लिए उपलब्ध विभिन्न सेटिंग्स और विकल्पों को समझें।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`liveSyncURL` वैकल्पिक है और केवल origin लेता है: live routes `/_intlayer` के अंतर्गत होते हैं, और सेट न होने पर पेज के origin पर होते हैं। `liveSyncPort` डिफ़ॉल्ट रूप से `liveSyncURL` का port होता है"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` में test और spec फ़ाइलों को डिफ़ॉल्ट रूप से बाहर रखें"
@@ -729,8 +732,8 @@ export default config;
 | `clientSecret`               | intlayer पैकेजों को oAuth2 के माध्यम से बैकएंड पर प्रमाणित करने की अनुमति देता है। अपना एक्सेस टोकन प्राप्त करने के लिए [intlayer.org/project](https://app.intlayer.org/project) पर जाएँ। | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | इसे गुप्त रखा जाना चाहिए; पर्यावरण चरों (environment variables) का उपयोग करें।                                                                                                                                                                       |
 | `dictionaryPriorityStrategy` | डिक्शनरी प्राथमिकता रणनीति जब स्थानीय और दूरस्थ डिक्शनरी दोनों मौजूद हों।                                                                                                      | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: स्थानीय डिक्शनरी पर दूरस्थ डिक्शनरी को प्राथमिकता देता है।<br/>• `'local_first'`: दूरस्थ डिक्शनरी पर स्थानीय डिक्शनरी को प्राथमिकता देता है।                                                                                             |
 | `liveSync`                   | एप्लिकेशन सर्वर को CMS <br/> विजुअल एडिटर <br/> बैकएंड सर्वर में परिवर्तनों का पता चलने पर तुरंत कंटेंट को पुनः लोड करना चाहिए या नहीं।                                                  | `boolean`                         | `true`                              | `true`                                                                                          | • डिक्शनरी जोड़ने/अपडेट करने पर एप्लिकेशन पेज कंटेंट को रिफ्रेश करता है।<br/>• लाइव सिंक कंटेंट को दूसरे सर्वर पर ले जाता है, जो प्रदर्शन को थोड़ा प्रभावित कर सकता है।<br/>• दोनों को एक ही मशीन पर होस्ट करने की अनुशंसा की जाती है।                                          |
-| `liveSyncPort`               | लाइव सिंक सर्वर का पोर्ट।                                                                                                                                                | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                                                                                                               |
-| `liveSyncURL`                | लाइव सिंक सर्वर का URL।                                                                                                                                                 | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | डिफ़ॉल्ट रूप से localhost की ओर इशारा करता है; दूरस्थ लाइव सिंक सर्वर की ओर इशारा करने के लिए बदला जा सकता है।                                                                                                                                            |
+| `liveSyncPort`               | वह port जिस पर `intlayer live` बिना ports के शुरू होने पर (बिना proxy) सुनता है।                                                                                            | `number`                          | `liveSyncURL` का port, अन्यथा `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                               |
+| `liveSyncURL`                | `intlayer live` का origin, बिना path के। live routes हमेशा `/_intlayer` के अंतर्गत होते हैं।                                                                                  | `string`                          | `undefined` (पेज का origin)          | `'http://localhost:4000'`                                                                       | • proxy मोड (`intlayer live 3000:4143`) में इसे सेट न करें।<br/>• जब `intlayer live` अपने port पर चले, और React Native के लिए इसे सेट करें।                                                                                                                |
 
 ### एनालिटिक्स कॉन्फ़िगरेशन (Analytics)
 
