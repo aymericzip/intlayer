@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer: усі команди для багатомовних застосунків"
 description: Дізнайтеся, як використовувати Intlayer CLI для керування вашим багатомовним вебсайтом. Дотримуйтесь кроків у цій онлайн-документації, щоб налаштувати свій проєкт за лічені хвилини.
@@ -188,7 +188,6 @@ Intlayer приймає кілька форматів файлів конфіг�
 ### Інструменти розробки
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/debug.md)
 
 ## Використовуйте команди Intlayer у вашому файлі `package.json`
 

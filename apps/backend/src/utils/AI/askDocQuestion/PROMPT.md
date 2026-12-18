@@ -46,7 +46,6 @@ https://app.intlayer.org/
 - [Bundle Optimization](/doc/concept/bundle-optimization)
 - [CLI Build](/doc/concept/cli/build)
 - [CLI Configuration](/doc/concept/cli/configuration)
-- [CLI Debug](/doc/concept/cli/debug)
 - [CLI Doc Review](/doc/concept/cli/doc-review)
 - [CLI Doc Translate](/doc/concept/cli/doc-translate)
 - [CLI Editor](/doc/concept/cli/editor)

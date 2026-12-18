@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "واجهة سطر أوامر Intlayer: كل الأوامر للتطبيقات متعددة اللغات"
 description: اكتشف كيفية استخدام Intlayer CLI لإدارة موقعك متعدد اللغات. اتبع الخطوات الواردة في هذه الوثائق عبر الإنترنت لإعداد مشروعك في دقائق معدودة.
@@ -188,7 +188,6 @@ bun add @intlayer/cli -g
 ### أدوات التطوير
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/sdk.md)
-- [أمر تصحيح الأخطاء لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/debug.md)
 
 ## استخدم أوامر intlayer في ملف `package.json` الخاص بك
 

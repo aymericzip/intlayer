@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer: mọi lệnh cho ứng dụng đa ngôn ngữ"
 description: Tìm hiểu cách sử dụng Intlayer CLI để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -188,7 +188,6 @@ Intlayer chấp nhận nhiều định dạng tệp cấu hình khác nhau:
 ### Công cụ dành cho nhà phát triển
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/sdk.md)
-- [Lệnh gỡ lỗi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/debug.md)
 
 ## Sử dụng các lệnh Intlayer trong tệp `package.json` của bạn
 
