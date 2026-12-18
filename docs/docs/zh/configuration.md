@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-17
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
   - version: 9.11.0
     date: 2026-12-08
     changes: "默认在 `excludedPath` 中排除 test 和 spec 文件"
@@ -732,8 +735,8 @@ export default config;
 | `clientSecret`               | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 应保持私密；使用环境变量。                                                                                                                      |
 | `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。                                                                                     | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。                                                   |
 | `liveSync`                   | 当在 CMS <br/> 可视化编辑器 <br/> 后端服务器中检测到更改时，应用程序服务器是否立即构建内容重新加载。                             | `boolean`                         | `true`                              | `true`                                                                                          | • 添加/更新字典时刷新应用程序页面内容。<br/>• Live Sync 接受来自另一台服务器的内容，这可能会稍微影响性能。<br/>• 建议将两者托管在同一台机器上。 |
-| `liveSyncPort`               | Live Sync 服务器的端口。                                                                                                         | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                 |
-| `liveSyncURL`                | Live Sync 服务器的 URL。                                                                                                         | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | 默认指向本地主机；可以更改为指向远程实时同步服务器。                                                                                            |
+| `liveSyncPort`               | 不带端口启动（无代理）时 `intlayer live` 监听的端口。                                                                            | `number`                          | `liveSyncURL` 的端口，否则为 `4000` | `4000`                                                                                          |                                                                                                                                                 |
+| `liveSyncURL`                | `intlayer live` 的 origin，不含路径。live 路由始终位于 `/_intlayer` 下。                                                         | `string`                          | `undefined`（页面的 origin）        | `'http://localhost:4000'`                                                                       | • 使用代理模式（`intlayer live 3000:4143`）时请不要设置。<br/>• 当 `intlayer live` 在独立端口上运行时，以及用于 React Native 时，请设置它。     |
 
 ### 分析配置 (Analytics)
 
