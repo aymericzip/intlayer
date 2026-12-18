@@ -60,6 +60,11 @@ export const intlayerPreload = (
   const dynamicDictionariesDir = normalizePath(
     intlayerConfig.system.dynamicDictionariesDir
   );
+  // Fetch entry points start their live request at evaluation the same way,
+  // so a page reading several of them issues the requests in parallel.
+  const fetchDictionariesDir = normalizePath(
+    intlayerConfig.system.fetchDictionariesDir
+  );
 
   const appLogger = getAppLogger(intlayerConfig);
 
@@ -99,7 +104,12 @@ export const intlayerPreload = (
       if (options?.ssr) return null;
 
       const posixId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
-      if (!posixId.startsWith(dynamicDictionariesDir)) return null;
+      if (
+        !posixId.startsWith(`${dynamicDictionariesDir}/`) &&
+        !posixId.startsWith(`${fetchDictionariesDir}/`)
+      ) {
+        return null;
+      }
 
       const key = DYNAMIC_ENTRY_PATTERN.exec(posixId)?.groups?.key;
       if (!key) return null;
