@@ -1,10 +1,14 @@
+import { getServerRenderLiveStateTag } from '@intlayer/core/live';
 import type { FC } from 'react';
 import type { IntlayerProviderProps as IntlayerClientProviderProps } from 'react-intlayer';
 import {
   IntlayerServerProvider,
   type IntlayerServerProviderProps,
 } from 'react-intlayer/server';
-import { IntlayerClientProvider } from '../client/IntlayerClientProvider';
+import {
+  IntlayerClientProvider,
+  LiveRenderedStateTag,
+} from '../client/IntlayerClientProvider';
 import { registerRequestLocaleResolver } from './ambientLocale';
 
 // The provider sits in the root layout, so every route under it can await the
@@ -53,10 +57,25 @@ export const IntlayerProvider: FC<IntlayerProviderProps> = ({
   locale,
   variant,
   ...clientProps
-}) => (
-  <IntlayerServerProvider locale={locale} variant={variant}>
-    <IntlayerClientProvider locale={locale} variant={variant} {...clientProps}>
-      {children}
-    </IntlayerClientProvider>
-  </IntlayerServerProvider>
-);
+}) => {
+  // State of `intlayer live` the Server Components below render with
+  const liveStateTag =
+    process.env.INTLAYER_LIVE_SYNC === 'true'
+      ? getServerRenderLiveStateTag()
+      : undefined;
+
+  return (
+    <IntlayerServerProvider locale={locale} variant={variant}>
+      <IntlayerClientProvider
+        locale={locale}
+        variant={variant}
+        {...clientProps}
+      >
+        {liveStateTag !== undefined && (
+          <LiveRenderedStateTag tag={liveStateTag} />
+        )}
+        {children}
+      </IntlayerClientProvider>
+    </IntlayerServerProvider>
+  );
+};

@@ -5,6 +5,7 @@ import {
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
+import { getLiveDictionaryVersion } from '@intlayer/core/live';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -16,7 +17,11 @@ import type {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { getIntlayerClient } from './installIntlayer';
-import { attachOnChange, type WithOnChange } from './useDictionary';
+import {
+  attachOnChange,
+  subscribeContentChanges,
+  type WithOnChange,
+} from './useDictionary';
 
 /** Content cache shared by every dynamic read of the page. */
 const dynamicContentStore = createDynamicContentStore<unknown>(
@@ -49,7 +54,8 @@ const createLoadingContent = <Content>(
   readForLocale: (
     locale: LocalesValues,
     callback: (content: unknown) => void
-  ) => void
+  ) => void,
+  dictionaryKey: string
 ): WithOnChange<Content> => {
   const loadingContent: WithOnChange<Content> = new Proxy(
     loadingContentPlaceholder,
@@ -57,9 +63,7 @@ const createLoadingContent = <Content>(
       get: (target, property, receiver) =>
         property === 'onChange'
           ? (callback: (content: unknown) => void) => {
-              getIntlayerClient().subscribe((locale) =>
-                readForLocale(locale, callback)
-              );
+              subscribeContentChanges(readForLocale, callback, dictionaryKey);
 
               return loadingContent;
             }
@@ -106,6 +110,11 @@ export const useDictionaryDynamic = <
     localeOrSelector,
     contextLocale,
     contextVariant: client.variant,
+    // A change in the CMS reads the content again
+    liveVersion:
+      process.env.INTLAYER_LIVE_SYNC !== 'false'
+        ? getLiveDictionaryVersion(String(key))
+        : undefined,
   });
 
   // A reader only delivers its latest read, so each subscription gets its
@@ -139,11 +148,14 @@ export const useDictionaryDynamic = <
 
   if (!settled) {
     return createLoadingContent<DeepTransformContent<T['content']>>(
-      readForLocale
+      readForLocale,
+      String(key)
     );
   }
 
-  return attachOnChange(settled.content, readForLocale) as WithOnChange<
-    DeepTransformContent<T['content']>
-  >;
+  return attachOnChange(
+    settled.content,
+    readForLocale,
+    String(key)
+  ) as WithOnChange<DeepTransformContent<T['content']>>;
 };

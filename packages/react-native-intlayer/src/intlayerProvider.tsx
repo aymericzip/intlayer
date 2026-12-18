@@ -5,6 +5,7 @@ import {
   IntlayerProviderContent,
   type IntlayerProviderProps as IntlayerProviderPropsBase,
 } from 'react-intlayer';
+import { useLiveConnectionAppState } from './useLiveConnectionAppState';
 
 /**
  * Props accepted by the React Native `IntlayerProvider`.
@@ -21,7 +22,8 @@ export type IntlayerProviderProps = Omit<
 /**
  * Provider component that wraps your application and provides the Intlayer context.
  *
- * This provider also automatically applies necessary polyfills for React Native.
+ * This provider also automatically applies necessary polyfills for React Native,
+ * and pauses live sync (`intlayer live`) while the app is in the background.
  *
  * @param props - The provider props, excluding editor-specific and cookie-specific options which are not applicable in React Native.
  * @returns The provider component.
@@ -40,6 +42,10 @@ export type IntlayerProviderProps = Omit<
 export const IntlayerProvider = ({
   children,
   ...props
-}: IntlayerProviderProps) => (
-  <IntlayerProviderContent {...props}>{children}</IntlayerProviderContent>
-);
+}: IntlayerProviderProps) => {
+  useLiveConnectionAppState();
+
+  return (
+    <IntlayerProviderContent {...props}>{children}</IntlayerProviderContent>
+  );
+};

@@ -1,4 +1,4 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -13,9 +13,11 @@ import { onMounted, onUnmounted, type Ref, shallowRef } from 'vue';
  * @param getSnapshot - Reads the value from the store.
  */
 const useFlagSnapshot = <Snapshot>(
-  getSnapshot: () => Snapshot
+  getSnapshot: () => Snapshot,
+  getHydrationSnapshot: () => Snapshot
 ): Readonly<Ref<Snapshot>> => {
-  const snapshot = shallowRef(getSnapshot()) as Ref<Snapshot>;
+  // Until mounted, the values the server rendered: hydration matches them
+  const snapshot = shallowRef(getHydrationSnapshot()) as Ref<Snapshot>;
   let unsubscribe: (() => void) | undefined;
 
   onMounted(() => {
@@ -52,7 +54,10 @@ const useFlagSnapshot = <Snapshot>(
 export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Readonly<Ref<FlagValueOf<Key>>> =>
-  useFlagSnapshot(() => getFlagStore().getValue(key) as FlagValueOf<Key>);
+  useFlagSnapshot(
+    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
+    () => getHydrationFlags()[key] as FlagValueOf<Key>
+  );
 
 /**
  * Values of every feature flag, by key, as a ref updated when any flag
@@ -66,4 +71,7 @@ export const useFlag = <Key extends FlagKey>(
  * ```
  */
 export const useFlags = (): Readonly<Ref<FlagRegistryValues>> =>
-  useFlagSnapshot(() => getFlagStore().getValues() as FlagRegistryValues);
+  useFlagSnapshot(
+    () => getFlagStore().getValues() as FlagRegistryValues,
+    getHydrationFlags
+  );

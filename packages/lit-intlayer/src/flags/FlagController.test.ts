@@ -6,6 +6,11 @@ const flagStoreReference = vi.hoisted(() => ({
   current: undefined as FlagStore | undefined,
 }));
 
+/** Values the server rendered. */
+const hydrationFlagsReference = vi.hoisted(() => ({
+  current: { layout: 'grid' } as Record<string, unknown>,
+}));
+
 // The real configuration needs esbuild, which jsdom breaks: the store runs on
 // its own values
 vi.mock('@intlayer/config/built', () => ({ editor: {} }));
@@ -18,6 +23,7 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
+    getHydrationFlags: () => hydrationFlagsReference.current,
   };
 });
 
@@ -55,6 +61,7 @@ const createHost = () => {
 describe('useFlag (Lit)', () => {
   beforeEach(async () => {
     flagStoreReference.current = await createLayoutStore();
+    hydrationFlagsReference.current = { layout: 'grid' };
     stopConnection.mockClear();
   });
 
@@ -66,6 +73,7 @@ describe('useFlag (Lit)', () => {
     expect(layout.value).toBe('grid');
 
     layout.hostConnected();
+    layout.hostUpdated();
     flagStoreReference.current?.setValues({ layout: 'grid', other: true });
     expect(host.requestUpdate).not.toHaveBeenCalled();
 
@@ -75,5 +83,21 @@ describe('useFlag (Lit)', () => {
 
     layout.hostDisconnected();
     expect(stopConnection).toHaveBeenCalledOnce();
+  });
+
+  it('renders the server values until its first update', () => {
+    hydrationFlagsReference.current = { layout: 'list' };
+    const { host } = createHost();
+    const layout = useFlag(host, 'layout');
+
+    layout.hostConnected();
+    expect(layout.value).toBe('list');
+    expect(host.requestUpdate).not.toHaveBeenCalled();
+
+    layout.hostUpdated();
+    expect(layout.value).toBe('grid');
+    expect(host.requestUpdate).toHaveBeenCalledOnce();
+
+    layout.hostDisconnected();
   });
 });

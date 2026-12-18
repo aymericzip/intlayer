@@ -15,6 +15,7 @@ import {
   createDictionaryFileReader,
   createLiveDictionaryRoutes,
 } from './liveDictionaries';
+import { createLiveServerState } from './liveServerState';
 
 type TestDictionary = { key: string; content: { title: string } };
 
@@ -119,6 +120,9 @@ const requestRoute = (
   return {
     isAnswered,
     status: response.writeHead.mock.calls[0]?.[0] as number | undefined,
+    headers: response.writeHead.mock.calls[0]?.[1] as
+      | Record<string, string>
+      | undefined,
     body: response.end.mock.calls[0]?.[0] as string | undefined,
   };
 };
@@ -151,23 +155,47 @@ describe('createLiveDictionaryRoutes', () => {
       JSON.stringify([{ key: 'home', content: {} }])
     );
 
-    routes = createLiveDictionaryRoutes({
+    const configuration = {
       system: { dictionariesDir, unmergedDictionariesDir },
-    } as unknown as IntlayerConfig);
+      internationalization: { defaultLocale: 'en' },
+      log: { mode: 'disabled' },
+    } as unknown as IntlayerConfig;
+
+    routes = createLiveDictionaryRoutes(
+      configuration,
+      createLiveServerState(configuration)
+    );
   });
 
   afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  it('serves the content of a locale, query string ignored', () => {
+  it('serves the content of a locale with its revision', () => {
     const { status, body } = requestRoute(
       routes,
       '/dictionaries/home/fr?revision=abc'
     );
 
     expect(status).toBe(200);
-    expect(JSON.parse(body ?? '')).toEqual({ title: 'Bonjour' });
+    // A per-locale dictionary, like the chunks of `importMode: 'dynamic'`
+    expect(JSON.parse(body ?? '')).toMatchObject({
+      key: 'home',
+      locale: 'fr',
+      revision: expect.any(String),
+      content: { title: 'Bonjour' },
+    });
+  });
+
+  it('lets only the current revision be cached', () => {
+    const { body, headers } = requestRoute(routes, '/dictionaries/home/fr');
+    const { revision } = JSON.parse(body ?? '');
+
+    expect(headers?.['Cache-Control']).toBe('no-store');
+    expect(
+      requestRoute(routes, `/dictionaries/home/fr?revision=${revision}`)
+        .headers?.['Cache-Control']
+    ).toBe('public, max-age=31536000, immutable');
   });
 
   it('answers a non-JSON 404 for an unknown dictionary', () => {
@@ -194,7 +222,7 @@ describe('createLiveDictionaryRoutes', () => {
   });
 
   it('leaves the other routes to the server', () => {
-    expect(requestRoute(routes, '/flags').isAnswered).toBe(false);
+    expect(requestRoute(routes, '/state').isAnswered).toBe(false);
     expect(requestRoute(routes, '/dictionariesX').isAnswered).toBe(false);
   });
 });

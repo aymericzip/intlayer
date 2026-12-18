@@ -1355,16 +1355,21 @@ export const createProgram = (): Command => {
   const liveCmd = program
     .command('live')
     .description(
-      'Live sync - Watch for changes made on the CMS and update the application content accordingly'
+      'Live sync - Serve the content and feature flags changed in the CMS without a rebuild'
+    )
+    .argument(
+      '[ports]',
+      'Proxy mode, <public port>:<application port> (e.g. 3000:4143): one port serves the application (started with PORT=<application port>) and the live routes under /_intlayer'
     );
 
   applyOptions(liveCmd, liveOptions);
   applyConfigOptions(liveCmd);
 
-  liveCmd.action(async (options) => {
+  liveCmd.action(async (ports: string | undefined, options) => {
     const { liveSync } = await import('./liveSync');
     return liveSync({
       ...options,
+      ports,
       configOptions: extractConfigOptions(options),
     });
   });

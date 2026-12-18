@@ -245,6 +245,21 @@ export const buildRoutingFields = (
 };
 
 /**
+ * Port written in a URL (`http://localhost:4000` → 4000), if any.
+ */
+const getExplicitPort = (url: string | undefined): number | undefined => {
+  if (!url) return undefined;
+
+  try {
+    const { port } = new URL(url);
+
+    return port ? Number(port) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
  * Build the editor section of the Intlayer configuration.
  *
  * Returns the **full** {@link EditorConfig} including sensitive fields
@@ -265,7 +280,10 @@ export const buildRoutingFields = (
 export const buildEditorFields = (
   customConfiguration?: Partial<EditorConfig>
 ): EditorConfig => {
-  const liveSyncPort = customConfiguration?.liveSyncPort ?? LIVE_SYNC_PORT;
+  const liveSyncPort =
+    customConfiguration?.liveSyncPort ??
+    getExplicitPort(customConfiguration?.liveSyncURL) ??
+    LIVE_SYNC_PORT;
   return {
     /**
      * URL of the application. Used to restrict the origin of the editor for security reasons.
@@ -372,19 +390,19 @@ export const buildEditorFields = (
     liveSync: customConfiguration?.liveSync ?? LIVE_SYNC,
 
     /**
-     * Port of the live sync server
+     * Port `intlayer live` listens on without proxy.
      *
-     * Default: 4000
+     * Default: the port of `liveSyncURL`, else 4000
      */
     liveSyncPort,
 
     /**
-     * URL of the live sync server in case of remote live sync server
+     * Origin of `intlayer live` when it runs on its own port. Unset: the
+     * origin of the page (proxy mode).
      *
-     * Default: `http://localhost:${LIVE_SYNC_PORT}`
+     * Default: `undefined`
      */
-    liveSyncURL:
-      customConfiguration?.liveSyncURL ?? `http://localhost:${liveSyncPort}`,
+    liveSyncURL: customConfiguration?.liveSyncURL,
   };
 };
 

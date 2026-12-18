@@ -11,6 +11,7 @@ import type {
 import { useContext, useMemo } from 'preact/hooks';
 import { readIntlayer } from '../readIntlayer';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Preact hook that picks one dictionary by its key and returns its content.
@@ -69,8 +70,10 @@ export const useIntlayer = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(key as string);
+
   return useMemo(
-    () => readIntlayer<T, A>(key, argument as A),
-    [key, argumentIdentity]
+    () => readForRender(() => readIntlayer<T, A>(key, argument as A)),
+    [key, argumentIdentity, liveVersion]
   );
 };

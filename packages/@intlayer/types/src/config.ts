@@ -519,18 +519,24 @@ export type EditorConfig = {
   liveSync: boolean;
 
   /**
-   * Port of the live sync server
+   * Port `intlayer live` listens on when started without ports (no proxy).
+   * Set it only when `liveSyncURL` is not the address `intlayer live` listens
+   * on, such as behind a reverse proxy.
    *
-   * Default: 4000
+   * Default: the port of `liveSyncURL`, else 4000
    */
   liveSyncPort: number;
 
   /**
-   * URL of the live sync server in case of remote live sync server
+   * Origin of `intlayer live`, without path: the live routes are always under
+   * `/_intlayer`. Leave it unset with the proxy mode
+   * (`intlayer live 3000:4143`): pages use their own origin. Set it when
+   * `intlayer live` runs on its own port (`http://localhost:4000`), and for
+   * React Native: `intlayer live` then listens on the port of this URL.
    *
-   * Default: `http://localhost:${liveSyncPort}`
+   * Default: `undefined` (origin of the page)
    */
-  liveSyncURL: URLType;
+  liveSyncURL?: URLType;
 };
 
 /**

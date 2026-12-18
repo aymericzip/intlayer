@@ -126,4 +126,31 @@ describe('Configuration Validation', () => {
       }),
     ]);
   });
+
+  it('should accept an origin as liveSyncURL', async () => {
+    for (const liveSyncURL of [
+      'http://localhost:4000',
+      'https://live.example.com/',
+      '',
+    ]) {
+      expect(await validateConfiguration({ editor: { liveSyncURL } })).toEqual(
+        []
+      );
+    }
+  });
+
+  it('should reject a liveSyncURL with a path or without origin', async () => {
+    for (const liveSyncURL of [
+      '/_intlayer',
+      'http://localhost:4000/_intlayer',
+      '_intlayer',
+      '//cdn.example.com',
+    ]) {
+      expect(await validateConfiguration({ editor: { liveSyncURL } })).toEqual([
+        expect.objectContaining({
+          path: expect.stringContaining('editor.liveSyncURL'),
+        }),
+      ]);
+    }
+  });
 });

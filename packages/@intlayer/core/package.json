@@ -54,6 +54,9 @@
       "flags": [
         "./dist/types/flags/index.d.ts"
       ],
+      "live": [
+        "./dist/types/live/index.d.ts"
+      ],
       "utils": [
         "./dist/types/utils/index.d.ts"
       ],
@@ -124,6 +127,11 @@
       "types": "./dist/types/flags/index.d.ts",
       "require": "./dist/cjs/flags/index.cjs",
       "import": "./dist/esm/flags/index.mjs"
+    },
+    "./live": {
+      "types": "./dist/types/live/index.d.ts",
+      "require": "./dist/cjs/live/index.cjs",
+      "import": "./dist/esm/live/index.mjs"
     },
     "./plugins": {
       "types": "./dist/types/deepTransformPlugins/index.d.ts",

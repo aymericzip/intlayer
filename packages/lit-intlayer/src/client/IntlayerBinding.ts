@@ -1,4 +1,11 @@
 import { loadingContentPlaceholder } from '@intlayer/core/dictionaryManipulator';
+import {
+  getLiveDictionaryVersion,
+  INITIAL_LIVE_VERSION,
+  isServerEnvironment,
+  readForRender,
+  subscribeLiveDictionary,
+} from '@intlayer/core/live';
 import type {
   LocalesValues,
   ProviderVariant,
@@ -73,6 +80,8 @@ export class IntlayerBinding implements ReactiveController {
 export type ContentReadContext = {
   contextLocale: LocalesValues;
   contextVariant: ProviderVariant | undefined;
+  /** Live version of the key (`intlayer live`), when one is followed. */
+  liveVersion?: number;
 };
 
 /**
@@ -90,9 +99,14 @@ export type ContentReader = (
  * the host re-renders on locale changes and once loading content lands; while
  * the first content loads, every access renders `''`. Shared by `useDictionary`,
  * `useIntlayer` and `useDictionaryDynamic`.
+ *
+ * @param readContent - Reads the content for a context.
+ * @param dictionaryKey - Key whose live content (`intlayer live`) the hosts
+ * follow, read again on each change.
  */
 export const createContentProxy = <Content>(
-  readContent: ContentReader
+  readContent: ContentReader,
+  dictionaryKey?: string
 ): IntlayerLitProxy<Content> => {
   const client = getIntlayerClient();
   const hosts = new Set<ReactiveControllerHost>();
@@ -100,31 +114,76 @@ export const createContentProxy = <Content>(
   let current: { content: unknown } | undefined;
   let readLocale: LocalesValues | undefined;
   let readVariant: ProviderVariant | undefined;
+  let readLiveVersion = INITIAL_LIVE_VERSION;
+  let liveVersion = INITIAL_LIVE_VERSION;
+  let stopFollowingKey: (() => void) | undefined;
   let hasRead = false;
 
   const getContent = (): { content: unknown } | undefined => {
     if (
       !hasRead ||
       readLocale !== client.locale ||
-      readVariant !== client.variant
+      readVariant !== client.variant ||
+      readLiveVersion !== liveVersion
     ) {
       hasRead = true;
       readLocale = client.locale;
       readVariant = client.variant;
+      readLiveVersion = liveVersion;
 
       // A pending read keeps the previous content on screen until it lands
-      const settled = readContent(
-        { contextLocale: client.locale, contextVariant: client.variant },
-        (content) => {
-          current = { content };
-          for (const host of hosts) host.requestUpdate();
-        }
+      const settled = readForRender(
+        () =>
+          readContent(
+            {
+              contextLocale: client.locale,
+              contextVariant: client.variant,
+              liveVersion,
+            },
+            (content) => {
+              current = { content };
+              for (const host of hosts) host.requestUpdate();
+            }
+          ),
+        liveVersion
       );
 
       if (settled) current = settled;
     }
 
     return current;
+  };
+
+  // Follows the live content of the key while a host is connected, from
+  // after the update that hydrates it. Dropped when live sync is off.
+  const followKey = (): void => {
+    if (
+      process.env.INTLAYER_LIVE_SYNC === 'false' ||
+      dictionaryKey === undefined ||
+      stopFollowingKey ||
+      isServerEnvironment()
+    ) {
+      return;
+    }
+
+    const updateVersion = () => {
+      const version = getLiveDictionaryVersion(dictionaryKey);
+
+      if (version === liveVersion) return;
+
+      liveVersion = version;
+      for (const host of hosts) host.requestUpdate();
+    };
+
+    stopFollowingKey = subscribeLiveDictionary(dictionaryKey, updateVersion);
+    queueMicrotask(updateVersion);
+  };
+
+  const unfollowKey = (): void => {
+    if (hosts.size > 0) return;
+
+    stopFollowingKey?.();
+    stopFollowingKey = undefined;
   };
 
   getContent();
@@ -138,9 +197,14 @@ export const createContentProxy = <Content>(
             host,
             // Content that landed before the host connected
             () => {
+              hosts.add(host);
+              followKey();
               if (current) host.requestUpdate();
             },
-            () => hosts.delete(host)
+            () => {
+              hosts.delete(host);
+              unfollowKey();
+            }
           );
 
           return proxy;

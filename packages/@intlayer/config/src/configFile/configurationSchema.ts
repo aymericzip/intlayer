@@ -123,6 +123,17 @@ export const contentSchema = z.object({
   formatCommand: z.optional(z.string()),
 });
 
+/** `http://localhost:4000` or `https://example.com/`: no path, query or hash. */
+const isOriginURL = (value: string): boolean => {
+  if (!/^[a-z][a-z\d+.-]*:\/\/[^/?#]+\/?$/i.test(value)) return false;
+
+  try {
+    return Boolean(new URL(value).host);
+  } catch {
+    return false;
+  }
+};
+
 export const editorSchema = z.object({
   applicationURL: z.optional(z.union([z.url(), z.literal('')])),
   editorURL: z.optional(z.union([z.url(), z.literal('')])),
@@ -137,7 +148,18 @@ export const editorSchema = z.object({
   ),
   liveSync: z.optional(z.boolean()),
   liveSyncPort: z.optional(z.int().check(z.positive(), z.maximum(65535))),
-  liveSyncURL: z.optional(z.union([z.url(), z.literal('')])),
+  // An origin only: the live routes are always under `/_intlayer`
+  liveSyncURL: z.optional(
+    z.union([
+      z.string().check(
+        z.refine(isOriginURL, {
+          message:
+            'Expected an origin without path, such as http://localhost:4000',
+        })
+      ),
+      z.literal(''),
+    ])
+  ),
 });
 
 export const analyticsSchema = z.object({

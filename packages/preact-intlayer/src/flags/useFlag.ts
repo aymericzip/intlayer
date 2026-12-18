@@ -1,10 +1,10 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 /**
  * Subscribes the component to the flag store and returns `getSnapshot()`,
@@ -13,21 +13,33 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
  *
  * @param getSnapshot - Reads the value from the store; stable between renders.
  */
-const useFlagSnapshot = <Snapshot>(getSnapshot: () => Snapshot): Snapshot => {
+/**
+ * Renders the hydration values (those the server rendered) until mounted,
+ * then the current ones, rendered again on each change.
+ */
+const useFlagSnapshot = <Snapshot>(
+  getSnapshot: () => Snapshot,
+  getHydrationSnapshot: () => Snapshot
+): Snapshot => {
+  const isMountedRef = useRef(false);
   // Only a trigger: Preact skips the render while the snapshot is unchanged
-  const [, setLastSnapshot] = useState(getSnapshot);
+  const [, setLastSnapshot] = useState(getHydrationSnapshot);
 
   useEffect(() => {
-    const renderOnChange = () => setLastSnapshot(() => getSnapshot());
+    isMountedRef.current = true;
 
+    const renderOnChange = () => setLastSnapshot(() => getSnapshot());
     const unsubscribe = getFlagStore().subscribe(renderOnChange);
+
     // A change may have landed between the render and the subscription
     renderOnChange();
 
     return unsubscribe;
   }, [getSnapshot]);
 
-  return getSnapshot();
+  // Set with the state update that renders the current values when they differ
+  // oxlint-disable-next-line react/refs -- hydration gate, never a render input alone
+  return isMountedRef.current ? getSnapshot() : getHydrationSnapshot();
 };
 
 const getFlagValues = () => getFlagStore().getValues();
@@ -45,8 +57,15 @@ const getFlagValues = () => getFlagStore().getValues();
  */
 export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
   const getFlagValue = useCallback(() => getFlagStore().getValue(key), [key]);
+  const getHydrationFlagValue = useCallback(
+    () => getHydrationFlags()[key],
+    [key]
+  );
 
-  return useFlagSnapshot(getFlagValue) as FlagValueOf<Key>;
+  return useFlagSnapshot(
+    getFlagValue,
+    getHydrationFlagValue
+  ) as FlagValueOf<Key>;
 };
 
 /**
@@ -58,4 +77,4 @@ export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
  * ```
  */
 export const useFlags = (): FlagRegistryValues =>
-  useFlagSnapshot(getFlagValues) as FlagRegistryValues;
+  useFlagSnapshot(getFlagValues, getHydrationFlags) as FlagRegistryValues;

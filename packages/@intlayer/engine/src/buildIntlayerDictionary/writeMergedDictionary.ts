@@ -11,6 +11,7 @@ import type {
   Dictionary,
   QualifiedDictionaryGroup,
 } from '@intlayer/types/dictionary';
+import { withDictionaryRevision } from '../utils/getDictionaryRevision';
 import { writeJsonIfChanged } from '../writeJsonIfChanged';
 import { warnConflictingDictionaries } from './warnConflictingDictionaries';
 import type { UnmergedDictionaryOutput } from './writeUnmergedDictionary';
@@ -79,8 +80,9 @@ export const writeMergedDictionaries = async (
 
       warnConflictingDictionaries(normalizedDictionaries, configuration);
 
-      const mergedDictionary = mergeQualifiedDictionaries(
-        normalizedDictionaries
+      const mergedDictionary = withDictionaryRevision(
+        mergeQualifiedDictionaries(normalizedDictionaries),
+        configuration.editor?.liveSync
       );
 
       const outputFileName = `${key}.json`;
