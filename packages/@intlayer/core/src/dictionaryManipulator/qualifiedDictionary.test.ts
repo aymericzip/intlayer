@@ -960,6 +960,34 @@ describe('resolveDictionaryArgument', () => {
     ).toBe('en');
   });
 
+  it('should place the flag variant before the provider chain', () => {
+    expect(
+      resolveDictionaryArgument({
+        contextLocale: 'en',
+        flagVariant: 'urgent',
+        dictionaryKey: 'cta',
+      })
+    ).toEqual({ locale: 'en', variant: 'urgent' });
+
+    expect(
+      resolveDictionaryArgument({
+        contextLocale: 'en',
+        contextVariant: ['school1', 'default'],
+        flagVariant: 'urgent',
+        dictionaryKey: 'cta',
+      })
+    ).toEqual({ locale: 'en', variant: ['urgent', 'school1', 'default'] });
+
+    expect(
+      resolveDictionaryArgument({
+        localeOrSelector: { variant: 'pinned' },
+        contextLocale: 'en',
+        flagVariant: 'urgent',
+        dictionaryKey: 'cta',
+      })
+    ).toEqual({ locale: 'en', variant: 'pinned' });
+  });
+
   it('should apply the provider variant when the call pins none', () => {
     expect(
       resolveDictionaryArgument({

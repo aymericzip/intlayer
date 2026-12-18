@@ -11,6 +11,11 @@ export type FlagStore = {
   getValue: (key: string) => FlagValue | undefined;
   /** Replaces the values (live sync) and notifies the listeners on change. */
   setValues: (values: FlagValues) => void;
+  /**
+   * Tells the listeners that decisions may differ (rules received), with the
+   * same values: the snapshot gets a new identity.
+   */
+  notify: () => void;
   /** Adds a listener; returns its removal. */
   subscribe: (listener: FlagListener) => () => void;
 };
@@ -88,6 +93,11 @@ export const createFlagStore = ({
       receivedValues = values;
 
       for (const listener of listeners) listener(values);
+    },
+    notify: () => {
+      receivedValues = { ...readValues() };
+
+      for (const listener of listeners) listener(receivedValues);
     },
     subscribe: (listener) => {
       listeners.add(listener);

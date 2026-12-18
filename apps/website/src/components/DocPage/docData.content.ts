@@ -1554,6 +1554,10 @@ const docDataContent: Dictionary = {
               title: 'Feature flags',
               default: getDocMetadata('./docs/en/feature_flags.md'),
             },
+            'ab-testing': {
+              title: 'A/B testing',
+              default: getDocMetadata('./docs/en/ab_testing.md'),
+            },
           },
         },
       },

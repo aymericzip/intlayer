@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Agent Skills Intlayer pour les agents de code IA"
 description: "Donnez à votre agent de code IA les skills Intlayer : des guides de mise en place pour le contenu, les métadonnées, les sitemaps et les server actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Montre à l'agent comment mesurer les pages vues et les contenus affichés avec `@intlayer/analytics`, lancer des tests A/B sur des variantes de contenu avec `useExperiment` et `useConversion`, puis lire les résultats par variante.
+- Montre à l'agent comment mesurer les pages vues et les contenus affichés avec `@intlayer/analytics`, lancer des tests A/B sur des variantes de contenu avec `useTracker`, puis lire les résultats par variante.
 
 **intlayer-feature-flags**
 

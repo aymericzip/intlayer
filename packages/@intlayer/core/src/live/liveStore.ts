@@ -1,5 +1,5 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type { FlagValues } from '@intlayer/types/flag';
+import type { FlagDefinitions, FlagValues } from '@intlayer/types/flag';
 import { fetchLive } from './liveFetch';
 import { getLiveDictionaryURL, getLiveSyncBaseURL } from './liveSyncURL';
 import type {
@@ -34,6 +34,7 @@ const dictionaryVersions = new Map<string, number>();
 const stateListeners = new Set<LiveStateListener>();
 
 let latestFlagValues: FlagValues | undefined;
+let latestFlagDefinitions: FlagDefinitions | undefined;
 let transferredFlagValues: FlagValues | undefined;
 let latestStateTag: string | undefined;
 /** Tag of the state the Server Components rendered with (`''`: none yet). */
@@ -107,6 +108,10 @@ export const subscribeLiveState = (
 
 /** Last flag values received, if any. */
 export const getLiveFlagValues = (): FlagValues | undefined => latestFlagValues;
+
+/** Rules and content of the flags set in the CMS, from the last state. */
+export const getLiveFlagDefinitions = (): FlagDefinitions | undefined =>
+  latestFlagDefinitions;
 
 /** Flag values sent by the server render, if any. */
 export const getTransferredFlagValues = (): FlagValues | undefined =>
@@ -323,6 +328,18 @@ export const applyLiveState = (state: LiveState, tag?: string): void => {
 
   if (tag !== undefined) latestStateTag = tag;
   if (state.flags) latestFlagValues = state.flags;
+  // A full state (with flags) without definitions means the CMS has none left
+  if (state.flags || state.flagDefinitions) {
+    const nextDefinitions =
+      state.flagDefinitions ?? (latestFlagDefinitions ? {} : undefined);
+
+    // Kept when unchanged: definitions are compared by identity downstream
+    if (
+      JSON.stringify(nextDefinitions) !== JSON.stringify(latestFlagDefinitions)
+    ) {
+      latestFlagDefinitions = nextDefinitions;
+    }
+  }
   if (state.dictionaries) applyDictionaryRevisions(state.dictionaries);
 
   const isChange =
@@ -410,6 +427,7 @@ export const resetLiveStore = (): void => {
   dictionaryVersions.clear();
   stateListeners.clear();
   latestFlagValues = undefined;
+  latestFlagDefinitions = undefined;
   transferredFlagValues = undefined;
   latestStateTag = undefined;
   renderedStateTag = undefined;

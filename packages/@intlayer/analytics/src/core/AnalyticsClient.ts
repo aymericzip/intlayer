@@ -1,6 +1,5 @@
 import { onIdle } from '../utils/idle';
 import { isBotEnvironment } from '../utils/isBot';
-import { assignVariant } from './abTesting';
 import { createEventBuffer, type EventBuffer } from './eventBuffer';
 import { createPublicTokenManager } from './publicToken';
 import { isSampledIn } from './sampling';
@@ -34,6 +33,14 @@ export type PageViewInput = {
   reason?: PageViewEvent['reason'];
 };
 
+/** Options of a tracked goal. */
+export type TrackOptions = {
+  /** Numeric value of the goal (revenue, quantity…). */
+  value?: number;
+  /** Explicit locale; falls back to the client's ambient locale. */
+  locale?: string;
+};
+
 /** Default flush cadence — one network request per 20 seconds. */
 export const DEFAULT_FLUSH_INTERVAL = 20_000;
 /** Default cap on distinct buffered events before an early flush. */
@@ -61,16 +68,11 @@ export type AnalyticsClient = {
   trackContentExposure: (
     event: Omit<TrackableEvent<ContentExposureEvent>, 'type'>
   ) => void;
-  /** Records a conversion tied to an experiment variant. */
-  trackConversion: (
-    event: Omit<TrackableEvent<ConversionEvent>, 'type'>
-  ) => void;
-  /** Deterministically resolves this session's variant for an experiment. */
-  getVariant: (
-    experimentKey: string,
-    variants: string[],
-    weights?: number[]
-  ) => string;
+  /**
+   * Records a goal (`signup`, `cta_click`…), attributed to every experiment
+   * the visitor takes part in. Flushed at once.
+   */
+  track: (goal: string, options?: TrackOptions) => void;
   /** Sends the buffered batch now. */
   flush: (useBeacon?: boolean) => void;
   /** Starts the flush loop and lifecycle listeners (idempotent). */
@@ -175,8 +177,28 @@ export const createAnalyticsClient = (
     ambientLocale = locale;
   };
 
+  /**
+   * Records the arm of each experiment the visitor takes part in: the
+   * denominator of its conversion rate. Never sampled out, like goals.
+   */
+  const trackExperimentExposures = (url: string, locale: string): void => {
+    for (const { experimentKey, variant } of config.getExperiments?.() ?? []) {
+      enqueue({
+        type: 'content_exposure',
+        t: Date.now(),
+        url,
+        locale,
+        dictionaryKey: experimentKey,
+        keyPath: '',
+        nodeType: 'experiment',
+        experimentKey,
+        variant,
+      });
+    }
+  };
+
   const trackPageView: AnalyticsClient['trackPageView'] = (event = {}) => {
-    if (!sampledIn) return;
+    if (isBotSession) return;
 
     const url = event.url ?? currentUrl();
     const reason = event.reason ?? 'initial';
@@ -189,12 +211,17 @@ export const createAnalyticsClient = (
 
     // A new page view starts a fresh exposure window.
     seenExposureKeys = new Set<string>();
+    const locale = event.locale ?? ambientLocale;
+
+    trackExperimentExposures(url, locale);
+
+    if (!sampledIn) return;
 
     enqueue({
       type: 'page_view',
       t: Date.now(),
       url,
-      locale: event.locale ?? ambientLocale,
+      locale,
       ref: event.ref ?? referrerHost(),
       vw:
         event.vw ??
@@ -234,27 +261,29 @@ export const createAnalyticsClient = (
     });
   };
 
-  const trackConversion: AnalyticsClient['trackConversion'] = (event) => {
-    // Conversions are never sampled out — they are rare and decisive for A/B —
-    // but bot traffic is still excluded, or it would skew every variant rate.
-    if (isBotSession) return;
+  const track: AnalyticsClient['track'] = (goal, options = {}) => {
+    // Goals are never sampled out (they are rare and decide experiments), but
+    // bot traffic is still excluded, or it would skew every arm.
+    if (isBotSession || !goal) return;
 
-    enqueue({
-      ...event,
+    const conversion: ConversionEvent = {
       type: 'conversion',
       t: Date.now(),
       url: currentUrl(),
-      locale: event.locale ?? ambientLocale,
-    });
-    // Flush conversions promptly so they are not lost on immediate navigation.
+      locale: options.locale ?? ambientLocale,
+      goal,
+      value: options.value,
+    };
+
+    enqueue(conversion);
+
+    for (const { experimentKey, variant } of config.getExperiments?.() ?? []) {
+      enqueue({ ...conversion, experimentKey, variant });
+    }
+
+    // Sent at once, so a goal followed by a navigation is not lost.
     flush();
   };
-
-  const getVariant: AnalyticsClient['getVariant'] = (
-    experimentKey,
-    variants,
-    weights
-  ) => assignVariant(sessionId, experimentKey, variants, weights);
 
   /** Attaches lifecycle + SPA-navigation listeners without blocking render. */
   const attachListeners = (): void => {
@@ -330,8 +359,7 @@ export const createAnalyticsClient = (
     setLocale,
     trackPageView,
     trackContentExposure,
-    trackConversion,
-    getVariant,
+    track,
     flush,
     start,
     stop,

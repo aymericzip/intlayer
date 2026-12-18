@@ -4,6 +4,8 @@
  * payload small on the network.
  */
 
+import type { ExperimentParticipation } from '@intlayer/core/flags';
+
 /**
  * The kind of signal an event carries.
  */
@@ -62,14 +64,15 @@ export type ContentExposureEvent = BaseAnalyticsEvent & {
 };
 
 /**
- * A conversion event tying a goal to the A/B variant the session was exposed to.
+ * A goal reached (`track('signup')`). Sent once on its own, then once per
+ * experiment the visitor takes part in, with the arm served.
  */
 export type ConversionEvent = BaseAnalyticsEvent & {
   type: 'conversion';
-  /** The experiment this conversion is attributed to. */
-  experimentKey: string;
-  /** The variant the session was assigned. */
-  variant: string;
+  /** The experiment this conversion is attributed to, if any. */
+  experimentKey?: string;
+  /** The arm the visitor was served in `experimentKey`. */
+  variant?: string;
   /** The goal that was reached (e.g. `"signup"`, `"cta_click"`). */
   goal: string;
   /** Optional numeric value associated with the conversion (e.g. revenue). */
@@ -136,4 +139,9 @@ export type AnalyticsClientConfig = {
   maxBufferSize: number;
   /** Fraction of content-exposure events to keep, 0..1. Defaults to 1. */
   sampleRate: number;
+  /**
+   * Experiments the visitor takes part in, read on each page view (exposure)
+   * and each goal (attribution). None when omitted.
+   */
+  getExperiments?: () => ExperimentParticipation[];
 };

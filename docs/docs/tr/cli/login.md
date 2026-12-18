@@ -143,7 +143,7 @@ export default config;
 Intlayer bunu yalnızca belgelemek yerine zorunlu kılar:
 
 - `clientSecret` **bundler tarafından satır içine alınan yapılandırmadan çıkarılır**, bu nedenle hangi framework entegrasyonunu kullanırsanız kullanın bir tarayıcı bundle'ına ulaşamaz. Yalnızca sunucu tarafında çalışma zamanında ortamdan okunur.
-- `clientId` farklıdır: bu **genel** proje anahtarıdır, göndermek için güvenlidir ve [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#how-events-are-authenticated) tarafından kısa ömürlü, yalnızca alım tokeni elde etmek için kullanılır.
+- `clientId` farklıdır: bu **genel** proje anahtarıdır, göndermek için güvenlidir ve [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#configuration) tarafından kısa ömürlü, yalnızca alım tokeni elde etmek için kullanılır.
 
 `clientId` yü açıklama satırına almak, ortam değişkenleri hala tanımlanmış olsa bile her kimlik doğrulamalı davranışı (uzak sözlük getirme, CMS erişimi, analitik) devre dışı bırakmak için yeterlidir.
 

@@ -4,6 +4,7 @@ import {
   type DynamicReadContext,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   Dictionary,
   DictionarySelector,
@@ -19,6 +20,10 @@ import { type MaybeRefOrGetter, shallowRef, toValue, watch } from 'vue';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { createContentProxy, injectIntlayerProvider } from './useDictionary';
+import {
+  FLAG_HYDRATION_VERSION,
+  useFlagVariantVersion,
+} from './useFlagVariantVersion';
 import { useLiveVersion } from './useLiveVersion';
 
 /** Content cache shared by every dynamic read of the app. */
@@ -53,6 +58,7 @@ export const useDynamicContent = async (
 
   const source = shallowRef<unknown>({});
   const liveVersion = useLiveVersion(() => dictionaryKey);
+  const flagVersion = useFlagVariantVersion(() => dictionaryKey);
 
   // Resolves with whichever read lands first, so a context change during the
   // first load cannot leave the setup waiting on a superseded read.
@@ -84,6 +90,15 @@ export const useDynamicContent = async (
     localeOrSelector: toValue(localeOrSelector),
     contextLocale: toValue(intlayer?.locale),
     contextVariant: toValue(intlayer?.variant),
+    // Variant chosen by the feature flag driving it, if any
+    flagVariant:
+      process.env.INTLAYER_FLAG_CONTENT === 'false'
+        ? undefined
+        : readDictionaryFlagVariant(
+            dictionaryKey,
+            flagVersion.value !== FLAG_HYDRATION_VERSION,
+            toValue(intlayer?.locale) as string | undefined
+          ),
     liveVersion: liveVersion.value,
   });
 

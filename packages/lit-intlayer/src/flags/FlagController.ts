@@ -1,4 +1,8 @@
-import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
+import {
+  getDecidedHydrationFlags,
+  getFlagStore,
+  getVisitorFlags,
+} from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -72,8 +76,8 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
   constructor(host: ReactiveControllerHost, key: Key) {
     super(
       host,
-      () => getFlagStore().getValue(key) as FlagValueOf<Key>,
-      () => getHydrationFlags()[key] as FlagValueOf<Key>
+      () => getVisitorFlags()[key] as FlagValueOf<Key>,
+      () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
     );
   }
 
@@ -86,11 +90,7 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
 /** Values of every feature flag, updating its host when any flag changes. */
 export class FlagsController extends FlagSnapshotController<FlagRegistryValues> {
   constructor(host: ReactiveControllerHost) {
-    super(
-      host,
-      () => getFlagStore().getValues() as FlagRegistryValues,
-      getHydrationFlags
-    );
+    super(host, () => getVisitorFlags(), getDecidedHydrationFlags);
   }
 
   /** Current values, by key. */

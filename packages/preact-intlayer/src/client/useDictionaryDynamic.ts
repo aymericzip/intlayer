@@ -15,6 +15,7 @@ import type {
 import { useContext } from 'preact/hooks';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveRead } from './useLiveRead';
 // `useLoadDynamic` is a suspender cache, not a hook — aliased to a non-hook
 // name so it can be invoked in loops / conditionally (collection chunks).
@@ -50,10 +51,14 @@ export const useDictionaryDynamic = <
   const dictionaryKey = String(key);
   const { readForRender } = useLiveRead(dictionaryKey);
 
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(dictionaryKey, currentLocale);
+
   const { locale, selector } = resolveDictionaryRead({
     localeOrSelector,
     contextLocale: currentLocale,
     contextVariant,
+    flagVariant,
     dictionaryKey,
   });
 

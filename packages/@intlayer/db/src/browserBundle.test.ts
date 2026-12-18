@@ -16,10 +16,15 @@ const browserEntry = fileURLToPath(
 
 /** Chunks of an application importing `@intlayer/db` in the browser. */
 const bundleBrowserApplication = async (
-  applicationCode: string
+  applicationCode: string,
+  { hasFlagContent = false }: { hasFlagContent?: boolean } = {}
 ): Promise<{ eager: OutputChunk[]; lazy: OutputChunk[] }> => {
   const bundle = await rolldown({
     input: 'virtual:application',
+    // What `intlayer build` defines for a project without content experiments
+    transform: hasFlagContent
+      ? undefined
+      : { define: { 'process.env.INTLAYER_FLAG_CONTENT': '"false"' } },
     // Generated config and the token client of `@intlayer/api` are counted
     // with the application, as in the spec
     external: ['@intlayer/config/built', '@intlayer/api/public'],
@@ -75,6 +80,19 @@ export const db = createDB();`
     for (const forbidden of FORBIDDEN_STRINGS) {
       expect(code).not.toContain(forbidden);
     }
+  }, 30_000);
+
+  it('loads the flags lazily when an experiment drives a table', async () => {
+    const { eager, lazy } = await bundleBrowserApplication(
+      `import { createDB } from '@intlayer/db';
+export const db = createDB();`,
+      { hasFlagContent: true }
+    );
+
+    expect(gzipSize(eager)).toBeLessThanOrEqual(BROWSER_BUDGET_BYTES);
+    expect(lazy.map((chunk) => chunk.code).join('\n')).toContain(
+      'getVisitorTableFlagVariant'
+    );
   }, 30_000);
 
   it('drops an unused query or mutation with its handler', async () => {

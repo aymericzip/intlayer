@@ -1,5 +1,10 @@
 import { loadingContentPlaceholder } from '@intlayer/core/dictionaryManipulator';
 import {
+  getFlagStore,
+  isDictionaryDrivenByFlag,
+  readDictionaryFlagVariant,
+} from '@intlayer/core/flags';
+import {
   getLiveDictionaryVersion,
   INITIAL_LIVE_VERSION,
   isServerEnvironment,
@@ -80,6 +85,8 @@ export class IntlayerBinding implements ReactiveController {
 export type ContentReadContext = {
   contextLocale: LocalesValues;
   contextVariant: ProviderVariant | undefined;
+  /** Variant chosen by the feature flag driving the dictionary. */
+  flagVariant?: string;
   /** Live version of the key (`intlayer live`), when one is followed. */
   liveVersion?: number;
 };
@@ -118,18 +125,35 @@ export const createContentProxy = <Content>(
   let liveVersion = INITIAL_LIVE_VERSION;
   let stopFollowingKey: (() => void) | undefined;
   let hasRead = false;
+  let readFlagVariant: string | undefined;
+  // Until a host has updated, flags are decided like the server render
+  let isFlagFollowingStarted = false;
+  let stopFollowingFlags: (() => void) | undefined;
+
+  const getFlagVariant = (): string | undefined =>
+    process.env.INTLAYER_FLAG_CONTENT === 'false' || dictionaryKey === undefined
+      ? undefined
+      : readDictionaryFlagVariant(
+          dictionaryKey,
+          isFlagFollowingStarted,
+          client.locale as string
+        );
 
   const getContent = (): { content: unknown } | undefined => {
+    const flagVariant = getFlagVariant();
+
     if (
       !hasRead ||
       readLocale !== client.locale ||
       readVariant !== client.variant ||
-      readLiveVersion !== liveVersion
+      readLiveVersion !== liveVersion ||
+      readFlagVariant !== flagVariant
     ) {
       hasRead = true;
       readLocale = client.locale;
       readVariant = client.variant;
       readLiveVersion = liveVersion;
+      readFlagVariant = flagVariant;
 
       // A pending read keeps the previous content on screen until it lands
       const settled = readForRender(
@@ -138,6 +162,7 @@ export const createContentProxy = <Content>(
             {
               contextLocale: client.locale,
               contextVariant: client.variant,
+              flagVariant,
               liveVersion,
             },
             (content) => {
@@ -186,6 +211,37 @@ export const createContentProxy = <Content>(
     stopFollowingKey = undefined;
   };
 
+  // Follows the flag driving the dictionary while a host is connected, from
+  // after the update that hydrates it. Dropped without content flags.
+  const followFlags = (): void => {
+    if (
+      process.env.INTLAYER_FLAG_CONTENT === 'false' ||
+      dictionaryKey === undefined ||
+      stopFollowingFlags ||
+      isServerEnvironment() ||
+      !isDictionaryDrivenByFlag(dictionaryKey)
+    ) {
+      return;
+    }
+
+    const requestUpdates = () => {
+      for (const host of hosts) host.requestUpdate();
+    };
+
+    stopFollowingFlags = getFlagStore().subscribe(requestUpdates);
+    queueMicrotask(() => {
+      isFlagFollowingStarted = true;
+      requestUpdates();
+    });
+  };
+
+  const unfollowFlags = (): void => {
+    if (hosts.size > 0) return;
+
+    stopFollowingFlags?.();
+    stopFollowingFlags = undefined;
+  };
+
   getContent();
 
   const proxy: IntlayerLitProxy<Content> = new Proxy({} as any, {
@@ -199,11 +255,13 @@ export const createContentProxy = <Content>(
             () => {
               hosts.add(host);
               followKey();
+              followFlags();
               if (current) host.requestUpdate();
             },
             () => {
               hosts.delete(host);
               unfollowKey();
+              unfollowFlags();
             }
           );
 

@@ -4,6 +4,7 @@ import {
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -15,6 +16,10 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import {
+  createFlagVariantVersionStore,
+  FLAG_HYDRATION_VERSION,
+} from './flagVariantStore';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
 import { createLiveVersionStore } from './liveVersionStore';
@@ -90,8 +95,12 @@ export function useDictionaryDynamic<
   let resolvedContent: unknown;
 
   return derived(
-    [contextLocaleStore, createLiveVersionStore(String(key))],
-    ([$contextLocale, $liveVersion], set) => {
+    [
+      contextLocaleStore,
+      createLiveVersionStore(String(key)),
+      createFlagVariantVersionStore(String(key)),
+    ],
+    ([$contextLocale, $liveVersion, $flagVersion], set) => {
       const publish = (content: unknown) => {
         resolvedContent = content;
         set(withState(content));
@@ -104,6 +113,15 @@ export function useDictionaryDynamic<
           localeOrSelector,
           contextLocale: $contextLocale,
           contextVariant: context?.variant,
+          // Variant chosen by the feature flag driving it, if any
+          flagVariant:
+            process.env.INTLAYER_FLAG_CONTENT === 'false'
+              ? undefined
+              : readDictionaryFlagVariant(
+                  String(key),
+                  $flagVersion !== FLAG_HYDRATION_VERSION,
+                  $contextLocale as string | undefined
+                ),
           liveVersion: $liveVersion,
         },
         publish,

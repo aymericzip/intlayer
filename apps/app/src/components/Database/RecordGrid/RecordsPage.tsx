@@ -27,6 +27,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { ChevronLeft, ChevronRight, Plus, Upload, Layers } from 'lucide-react';
 import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { DatabaseFilters } from '../DatabaseFilters';
@@ -334,11 +335,14 @@ const RecordsView: FC<
       return <DatabaseError onRetry={() => recordsQuery.refetch()} />;
     }
     if (records.length === 0) {
-      return (
-        <DatabaseEmpty title={where ? grid.noMatch : grid.empty}>
-          {!where && <p className="text-sm text-neutral">{grid.emptyHint}</p>}
-        </DatabaseEmpty>
-      );
+      if (where)
+        return (
+          <NoResults
+            title={grid.noMatch}
+            onReset={() => updateView({ search: '', filters: '' })}
+          />
+        );
+      return <DatabaseEmpty title={grid.empty}>{grid.emptyHint}</DatabaseEmpty>;
     }
 
     return (

@@ -1,3 +1,4 @@
+import type { Permission } from '@intlayer/backend-contract/session';
 import { useSession } from '@intlayer/design-system/api';
 import type { Locale } from '@intlayer/types/allLocales';
 import { useCallback, useMemo } from 'react';
@@ -23,7 +24,7 @@ export const useDatabaseSession = () => {
 
   /** Why an action is disabled, `null` when allowed (UI-81, UI-82). */
   const getActionLock = useCallback(
-    (permission: DatabasePermission, isTranslationAction?: boolean) =>
+    (permission: Permission, isTranslationAction?: boolean) =>
       getActionLockReason(session, permission, isTranslationAction),
     [session]
   );

@@ -20,6 +20,7 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useVisualEditorKeys } from '#hooks/useVisualEditorKeys';
 import {
   type DictionaryListKind,
+  getDictionaryQueryTypes,
   getMatchesFilterTypes,
   getMatchesListKind,
 } from './dictionaryFilterType';
@@ -65,6 +66,7 @@ export const useDictionaryDashboard = (
       ),
     [localeDictionaries]
   );
+  const { search, tags, type, location } = params;
   const filteredLocaleOnlyDicts = useMemo(() => {
     let list = localeOnlyDicts;
     if (fixedTag) {
@@ -76,8 +78,33 @@ export const useDictionaryDashboard = (
     if (kind) {
       list = list.filter((d) => getMatchesListKind(d, kind));
     }
-    return list;
-  }, [localeOnlyDicts, activeVisualEditorKeys, fixedTag, kind]);
+    if (location === 'remote') return [];
+    const selectedTags = fixedTag || !tags ? [] : tags.split(',');
+    const selectedTypes = type && kind !== 'dictionary' ? type.split(',') : [];
+    const query = search.trim().toLowerCase();
+    return list.filter(
+      (dictionary) =>
+        getMatchesFilterTypes(dictionary, selectedTypes) &&
+        (!selectedTags.length ||
+          selectedTags.some((tag) => dictionary.tags?.includes(tag))) &&
+        (!query ||
+          [
+            dictionary.key,
+            dictionary.title,
+            dictionary.description,
+            ...(dictionary.tags ?? []),
+          ].some((value) => value?.toLowerCase().includes(query)))
+    );
+  }, [
+    localeOnlyDicts,
+    activeVisualEditorKeys,
+    fixedTag,
+    kind,
+    search,
+    tags,
+    type,
+    location,
+  ]);
 
   // Modals & Selection State
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
@@ -101,7 +128,9 @@ export const useDictionaryDashboard = (
     });
 
   // Queries & Mutations
-  const { data, isPending, refetch } = useGetDictionaries({
+  const { data, isPending, isError, refetch } = useGetDictionaries({
+    kind,
+    type: getDictionaryQueryTypes(type, kind),
     page: params.page,
     pageSize: params.pageSize,
     search: params.search,
@@ -121,6 +150,12 @@ export const useDictionaryDashboard = (
     usePushDictionaries();
 
   useEffect(() => {
+    if (data && params.page > Math.max(1, data.total_pages ?? 1)) {
+      setParam('page', Math.max(1, data.total_pages ?? 1));
+    }
+  }, [data, params.page, setParam]);
+
+  useEffect(() => {
     if (isPending) return;
 
     const selectedKeys = Object.keys(rowSelection).filter(
@@ -133,21 +168,14 @@ export const useDictionaryDashboard = (
         ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
         : (data?.data ?? []);
 
-    const newRowSelection = { ...rowSelection };
-    let hasChanged = false;
-
-    for (const key of selectedKeys) {
-      const exists = visibleDicts.some(
-        (d: any) => d.id === key || d.key === key
+    const visibleKeys = new Set(
+      visibleDicts.flatMap((dictionary) => [dictionary.id, dictionary.key])
+    );
+    const remainingKeys = selectedKeys.filter((key) => visibleKeys.has(key));
+    if (remainingKeys.length !== selectedKeys.length) {
+      setRowSelection(
+        Object.fromEntries(remainingKeys.map((key) => [key, true]))
       );
-      if (!exists) {
-        delete newRowSelection[key];
-        hasChanged = true;
-      }
-    }
-
-    if (hasChanged) {
-      setRowSelection(newRowSelection);
     }
   }, [
     isPending,
@@ -276,20 +304,13 @@ export const useDictionaryDashboard = (
       isMerging,
     },
     data: {
-      // Locale-only dicts (no backend id) are prepended to the first page
-      // The API has no type filter: the "Type" filter applies to the page
-      dictionaries: (params.page === 1
-        ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
-        : (data?.data ?? [])
-      ).filter(
-        (dictionary) =>
-          (!kind || getMatchesListKind(dictionary as Dictionary, kind)) &&
-          getMatchesFilterTypes(
-            dictionary as Dictionary,
-            // The plain list has no Type filter: ignore a stale `type` param
-            params.type && kind !== 'dictionary' ? params.type.split(',') : []
-          )
-      ),
+      // The server filters before paginating. Local drafts only appear on page one.
+      dictionaries:
+        params.page === 1
+          ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
+          : (data?.data ?? []),
+      isError,
+      localOnlyCount: filteredLocaleOnlyDicts.length,
       totalItems: (data?.total_items ?? 0) + filteredLocaleOnlyDicts.length,
       totalPages: data?.total_pages ?? 1,
       isPending,

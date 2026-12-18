@@ -6,6 +6,7 @@ import { commonErrors } from './common.errors';
 import { databaseErrors } from './database.errors';
 import { dictionaryErrors } from './dictionary.errors';
 import type { ErrorCode } from './errorCodes.types';
+import { experimentErrors } from './experiment.errors';
 import { flagErrors } from './flag.errors';
 import { gitErrors } from './git.errors';
 import { organizationErrors } from './organization.errors';
@@ -32,6 +33,7 @@ export const errorData = {
   ...billingErrors,
   ...tagErrors,
   ...flagErrors,
+  ...experimentErrors,
   ...gitErrors,
   ...showcaseErrors,
   ...affiliateErrors,

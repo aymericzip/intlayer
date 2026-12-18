@@ -1,13 +1,13 @@
+import type { Permission } from '@intlayer/backend-contract/session';
 import { Button, type ButtonProps } from '@intlayer/design-system/button';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { type FC, type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDatabaseSession } from './useDatabaseSession';
-import type { DatabasePermission } from './utils/databaseAccess';
 
 export type PermissionButtonProps = Omit<ButtonProps, 'title'> & {
   /** Permission the action needs. */
-  permission: DatabasePermission;
+  permission: Permission;
   /** Hover hint, in place of a native `title`. */
   hint?: ReactNode;
   /**

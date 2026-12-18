@@ -48,6 +48,29 @@ const config: IntlayerConfig = {
       default: 'indigo',
       description: 'Accent color of the feature flags card',
     },
+    'cta-copy': {
+      type: 'string',
+      values: ['default', 'urgent'],
+      default: 'default',
+      description: 'Copy of the call to action, tested against an urgent one',
+    },
+  },
+
+  experiments: {
+    // A/B test: half of the visitors see the `urgent` variant of the
+    // `feature-flags-cta` dictionary, the same one on every visit. Force an
+    // arm with `?intlayer_force=cta-copy:urgent`.
+    'cta-copy': {
+      flag: 'cta-copy',
+      dictionaries: ['feature-flags-cta'],
+      rules: [
+        {
+          kind: 'experiment',
+          experiment: 'cta-copy-test',
+          arms: [{ value: 'default' }, { value: 'urgent' }],
+        },
+      ],
+    },
   },
 };
 

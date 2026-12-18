@@ -14,6 +14,9 @@ export const FeatureFlagsClientCard: FC = () => {
   const isBenchmarkShown = useFlag('show-benchmark'); // boolean
   const cardTheme = useFlag('card-theme'); // 'indigo' | 'emerald' | 'amber'
   const flagValues = useFlags();
+  // `cta-copy` drives the variant of this dictionary: no selector needed
+  const cta = useIntlayer('feature-flags-cta');
+  const ctaCopy = useFlag('cta-copy'); // 'default' | 'urgent'
 
   return (
     <FeatureFlagsCard
@@ -27,6 +30,18 @@ export const FeatureFlagsClientCard: FC = () => {
       currentValuesTitle={content.currentValues}
       cardTheme={cardTheme}
       flagValues={flagValues}
-    />
+    >
+      <div
+        data-testid="feature-flags-cta"
+        data-cta-copy={ctaCopy}
+        className="mt-4"
+      >
+        <h3 className="font-medium">{cta.title}</h3>
+        <button type="button" className="my-2 rounded border px-3 py-1">
+          {cta.label}
+        </button>
+        <p className="text-sm">{cta.description}</p>
+      </div>
+    </FeatureFlagsCard>
   );
 };

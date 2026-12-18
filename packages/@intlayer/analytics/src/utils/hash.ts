@@ -7,7 +7,7 @@
  * @returns An unsigned 32-bit integer hash.
  *
  * @example
- * hashString('session-1:homepage-hero'); // 3039336720
+ * hashString("session-1"); // stable 32-bit bucket
  */
 export const hashString = (input: string): number => {
   let hash = 0x811c9dc5; // FNV offset basis

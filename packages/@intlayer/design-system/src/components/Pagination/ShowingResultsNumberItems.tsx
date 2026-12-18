@@ -8,32 +8,42 @@ export type ShowingResultsNumberItemsProps = {
   currentPage: number;
   pageSize: number;
   totalItems: number;
+  /** Unpaginated local rows prepended to the first page, included in totalItems. */
+  firstPageExtraItems?: number;
 };
 
 export const ShowingResultsNumberItems: FC<ShowingResultsNumberItemsProps> = ({
   currentPage,
   pageSize,
   totalItems,
+  firstPageExtraItems = 0,
 }) => {
-  const { showingResults } = useIntlayer('pagination');
+  const { showingResults, oneResult } = useIntlayer('pagination');
   const number = useNumber();
+
+  if (totalItems === 0) return null;
 
   // Guard against weird inputs
   const safePageSize = Math.max(1, pageSize);
-  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const extra = Math.max(0, Math.min(firstPageExtraItems, totalItems));
+  const totalPages = Math.max(
+    1,
+    Math.ceil((totalItems - extra) / safePageSize)
+  );
   const page = Math.min(Math.max(1, currentPage), totalPages);
 
-  const start =
-    totalItems === 0 ? 0 : Math.min((page - 1) * safePageSize + 1, totalItems);
-  const end = totalItems === 0 ? 0 : Math.min(page * safePageSize, totalItems);
+  const start = page === 1 ? 1 : (page - 1) * safePageSize + extra + 1;
+  const end = Math.min(page * safePageSize + extra, totalItems);
 
   return (
     <div className="text-sm text-neutral">
-      {showingResults({
-        start: number(start),
-        end: number(end),
-        total: number(totalItems),
-      })}
+      {totalItems === 1
+        ? oneResult
+        : showingResults({
+            start: number(start),
+            end: number(end),
+            total: number(totalItems),
+          })}
     </div>
   );
 };

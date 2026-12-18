@@ -13,6 +13,7 @@ import type {
 import { useContext, useMemo } from 'react';
 import { readIntlayer } from '../readIntlayer';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveRead } from './useLiveRead';
 
 /**
@@ -56,12 +57,16 @@ export const useIntlayer = <
   // Layers the provider's locale and variant under the call-site argument.
   // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
   // be a locale, so the merge is dead code and is dropped by the bundler.
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(key as string);
+
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant,
+          flagVariant,
           dictionaryKey: key as string,
         })
       : (localeOrSelector ?? currentLocale);

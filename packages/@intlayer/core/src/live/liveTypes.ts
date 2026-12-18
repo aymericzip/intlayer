@@ -1,10 +1,12 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type { FlagValues } from '@intlayer/types/flag';
+import type { FlagDefinitions, FlagValues } from '@intlayer/types/flag';
 
 /** State served by `intlayer live` on `/state` and `/events`. */
 export type LiveState = {
   /** Feature flag values, by key. */
   flags?: FlagValues;
+  /** Rules and content set in the CMS, by flag key (applied before the build's). */
+  flagDefinitions?: FlagDefinitions;
   /** Revision of each dictionary, by key. */
   dictionaries?: Record<string, string>;
 };

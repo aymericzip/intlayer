@@ -97,6 +97,32 @@ export const measureProjectTables = (
     .toArray();
 
 /**
+ * Named variants of a table in one scope: the variant keys of its records,
+ * object variants (`sha256:`) excluded.
+ *
+ * @param scope - Project and environment.
+ * @param table - Table name.
+ */
+export const findTableVariantNames = async (
+  scope: Pick<DatabaseScope, 'projectId' | 'environmentId'>,
+  table: string
+): Promise<string[]> => {
+  const variantKeys = await getRecordsCollection().distinct('variantKey', {
+    projectId: scope.projectId,
+    environmentId: scope.environmentId,
+    table,
+    variantOf: { $ne: null },
+  });
+
+  return (variantKeys as unknown[])
+    .filter(
+      (variantKey): variantKey is string =>
+        typeof variantKey === 'string' && !variantKey.startsWith('sha256:')
+    )
+    .sort();
+};
+
+/**
  * Creates the indexes of the data plane. Shared storage only indexes the
  * scope (spec §6.3): a table is scanned within its scope, bounded by the
  * promotion threshold.

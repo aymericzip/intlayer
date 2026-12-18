@@ -21,7 +21,7 @@ import type {
   Dictionary,
   QualifiedDictionaryGroup,
 } from '@intlayer/types/dictionary';
-import type { FlagValues } from '@intlayer/types/flag';
+import type { FlagDefinitions, FlagValues } from '@intlayer/types/flag';
 import { createDictionaryFileReader } from './liveDictionaries';
 
 /** Delay grouping the file events of one build. */
@@ -36,8 +36,6 @@ export type LiveServerState = {
   getTag: () => string;
   /** Merged dictionary: the CMS version merged in memory, else `.intlayer`. */
   getDictionary: (key: string) => MergedDictionary | undefined;
-  /** Every merged dictionary, by key. */
-  getDictionaries: () => Record<string, MergedDictionary>;
   /** Applies dictionaries received from the CMS (changed or added). */
   applyRemoteDictionaries: (
     dictionaries: (DictionaryAPI | Dictionary)[]
@@ -46,6 +44,8 @@ export type LiveServerState = {
   removeRemoteDictionary: (dictionary: DictionaryAPI | Dictionary) => void;
   /** Sets the feature flag values. */
   setFlagValues: (values: FlagValues) => void;
+  /** Sets the rules and content of the flags set in the CMS. */
+  setFlagDefinitions: (definitions: FlagDefinitions) => void;
   /**
    * Listens to the state changes.
    *
@@ -89,6 +89,7 @@ export const createLiveServerState = (
   const mergedInMemory = new Map<string, MergedDictionary>();
   const listeners = new Set<() => void>();
   let flagValues: FlagValues = {};
+  let flagDefinitions: FlagDefinitions = {};
   let currentState: LiveState = { flags: {}, dictionaries: {} };
   let currentTag = '';
   let diskWatcher: FSWatcher | undefined;
@@ -151,6 +152,10 @@ export const createLiveServerState = (
     );
     const nextState: LiveState = {
       flags: flagValues,
+      // Left out while empty: pages without CMS rules get the same state
+      ...(Object.keys(flagDefinitions).length
+        ? { flagDefinitions: sortRecord(flagDefinitions) }
+        : {}),
       dictionaries: sortRecord(dictionaryRevisions),
     };
     const nextTag = getPathHash(JSON.stringify(nextState));
@@ -190,7 +195,6 @@ export const createLiveServerState = (
     getTag: () => currentTag,
     getDictionary: (key) =>
       mergedInMemory.get(key) ?? dictionaryReader.read(key),
-    getDictionaries,
 
     applyRemoteDictionaries: (dictionaries) => {
       remergeKeys(groupByKey(dictionaries));
@@ -215,6 +219,11 @@ export const createLiveServerState = (
 
     setFlagValues: (values) => {
       flagValues = values;
+      refreshState();
+    },
+
+    setFlagDefinitions: (definitions) => {
+      flagDefinitions = definitions;
       refreshState();
     },
 

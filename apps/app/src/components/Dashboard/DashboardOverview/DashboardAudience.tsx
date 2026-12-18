@@ -37,8 +37,8 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { CommandEmptyState } from '#components/CommandEmptyState/CommandEmptyState';
 import { Skeleton } from '#components/Skeleton';
+import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
 import { useAnimatedRatios } from './useAnimatedRatios';
@@ -760,7 +760,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   if (hideWhenEmpty && !hasData) return null;
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       {/* Header + range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
@@ -783,20 +783,13 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       {isLoading && !audience ? (
         <AudienceSkeleton />
       ) : !hasData ? (
-        <Container
-          className="flex min-h-64 items-center justify-center p-5"
-          roundedSize="2xl"
-          transparency="none"
-          border
-          borderColor="neutral"
-        >
-          <CommandEmptyState
-            Icon={ChartLine}
-            title={content.noData.title}
-            description={content.noData.description}
-            commands={[INSTALL_ANALYTICS_COMMAND]}
-          />
-        </Container>
+        <AnalyticsEmptyState
+          Icon={ChartLine}
+          title={content.noData.title}
+          description={content.noData.description}
+          code={INSTALL_ANALYTICS_COMMAND}
+          lang="bash"
+        />
       ) : (
         <div
           className={cn(

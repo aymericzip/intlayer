@@ -5,6 +5,8 @@ import { loadAPITools } from '../tools/api';
 import { loadCLITools } from '../tools/cli';
 import { loadDatabaseTools } from '../tools/database';
 import { loadDocsTools } from '../tools/docs';
+import { loadExperimentTools } from '../tools/experiments';
+import { loadFlagTools } from '../tools/flags';
 import { loadInstallLSPTool } from '../tools/installLSP';
 import { loadInstallSkillsTool } from '../tools/installSkills';
 import { type McpRequestContext, mcpRequestContext } from './requestContext';
@@ -197,6 +199,13 @@ export const loadServer: LoadServer = ({ isLocal }) => {
     loadDatabaseTools(server, apiToolsOptions);
   } catch (error) {
     console.error('Error loading database tools:', error);
+  }
+
+  try {
+    loadFlagTools(server, apiToolsOptions);
+    loadExperimentTools(server, apiToolsOptions);
+  } catch (error) {
+    console.error('Error loading flag and experiment tools:', error);
   }
 
   return server;

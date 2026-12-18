@@ -391,6 +391,11 @@
       "import": "./dist/esm/components/RightDrawer/index.mjs",
       "default": "./dist/esm/components/RightDrawer/index.mjs"
     },
+    "./scroll-fade": {
+      "types": "./dist/types/components/ScrollFade/index.d.ts",
+      "import": "./dist/esm/components/ScrollFade/index.mjs",
+      "default": "./dist/esm/components/ScrollFade/index.mjs"
+    },
     "./select": {
       "types": "./dist/types/components/Select/index.d.ts",
       "import": "./dist/esm/components/Select/index.mjs",

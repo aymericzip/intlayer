@@ -29,10 +29,6 @@ export const useConfigFormSchema = () => {
         z.optional(z.url({ error: invalidUrl.value })),
         z.literal(''),
       ]),
-      cmsURL: z.union([
-        z.optional(z.url({ error: invalidUrl.value })),
-        z.literal(''),
-      ]),
       // AI Configuration
       aiProvider: z.optional(z.enum(aiProviderValues)),
       aiModel: z.union([z.optional(z.string()), z.literal('')]),

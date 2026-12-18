@@ -4,6 +4,7 @@ import {
   resolveDictionaryRead,
   resolveDynamicContent,
 } from '@intlayer/core/dictionaryManipulator';
+import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   Dictionary,
   DictionarySelector,
@@ -48,13 +49,21 @@ export const useDictionaryDynamic = <
 ) => {
   const dictionaryKey = String(key);
 
+  const contextLocale =
+    getServerContext<LocalesValues>(IntlayerServerContext) ?? fallbackLocale;
+
   const { locale, selector } = resolveDictionaryRead({
     localeOrSelector,
-    contextLocale:
-      getServerContext<LocalesValues>(IntlayerServerContext) ?? fallbackLocale,
+    contextLocale,
     contextVariant: getServerContext<ProviderVariant>(
       IntlayerServerVariantContext
     ),
+    flagVariant:
+      process.env.INTLAYER_FLAG_CONTENT === 'false'
+        ? undefined
+        : getVisitorDictionaryFlagVariant(dictionaryKey, {
+            locale: contextLocale as string | undefined,
+          }),
     dictionaryKey,
   });
 

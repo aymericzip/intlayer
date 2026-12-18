@@ -22,6 +22,7 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ColumnsPopover } from '../ColumnsPopover';
@@ -653,9 +654,17 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
         </div>
       </div>
       {(isDiagram ? diagramTables : matches).length === 0 && (
-        <div className="flex min-h-60 items-center justify-center">
-          <span className="text-neutral">{navigation.noTablesFound}</span>
-        </div>
+        <NoResults
+          title={navigation.noTablesFound}
+          onReset={
+            isFiltered
+              ? () => {
+                  setSearch('');
+                  setFilters(EMPTY_TABLE_FILTERS);
+                }
+              : undefined
+          }
+        />
       )}
       {isDiagram && diagramTables.length > 0 && (
         <div className="px-10">

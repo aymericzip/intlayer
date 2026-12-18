@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags：在 CMS 中切换、无需 rebuild 的类型化 flag"
 description: "在 intlayer.config.ts 中声明 boolean 和类型化的 string feature flags，在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中用 useFlag 读取，并在 Intlayer CMS 中无需 rebuild 即可切换。"
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "新增 `experiments`：flag 上的定向规则、渐进式发布和 A/B 测试，以及变体跟随该 flag 的字典和数据表"
   - version: 10.0.0
     date: 2026-12-17
     changes: "为 Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 和 vanilla JS 新增 useFlag；值写入 JS 模块；flags.json 只保存你设置的值"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 每个框架包都会重新导出 `getFlag`、`getFlags` 和 `subscribeFlags`。`subscribeFlags` 会在每次变更时回调你。
 
+## 定向与实验
+
+默认情况下，每位访客都会获得环境的值。`experiments` 为部分访客提供另一个值，并可选择跟随该 flag 的内容。flag 只声明它的值：其他一切都在它的实验中。
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // 所有说法语的访客
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // 然后是 10 % 的移动端访客
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % 的访客参与
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| 字段           | 描述                                                                  |
+| -------------- | --------------------------------------------------------------------- |
+| `flag`         | 必填。实验所提供的 flag 的键。                                        |
+| `rules`        | 决定哪位访客获得哪个值的规则。                                        |
+| `dictionaries` | 变体跟随该 flag 的字典。请参阅[选择内容的 flags](#选择内容的-flags)。 |
+| `database`     | 变体跟随该 flag 的数据库表。                                          |
+| `description`  | 实验的目的。                                                          |
+
+Intlayer 按顺序读取规则，flag 的第一个实验的规则先于下一个实验的规则。由第一条适用的规则决定，没有任何规则适用的访客获得环境的值。
+
+| 规则         | 适用于                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| `target`     | 所有匹配 `when` 的访客。                                                                               |
+| `rollout`    | 匹配 `when` 的访客中的 `percentage` %。提高百分比会保留已包含的访客。                                  |
+| `experiment` | 匹配 `when` 的访客中的 `allocation` %（默认全部），按 `weight` 分配到各个 `arms`。第一个分组是对照组。 |
+
+`when` 将规则限定到特定受众。你设置的每个字段都必须匹配：
+
+| 字段          | 匹配对象                                                 |
+| ------------- | -------------------------------------------------------- |
+| `locales`     | 访客的语言区域。`"fr"` 也匹配 `"fr-CA"`。                |
+| `countries`   | 访客所在的国家（ISO 代码），前提是你的服务器提供该信息。 |
+| `urlPatterns` | 页面的 pathname。`*` 匹配任意字符：`"/blog/*"`。         |
+| `devices`     | `"mobile"`、`"tablet"` 或 `"desktop"`。                  |
+
+访客每次访问都会获得相同的值。Intlayer 在 `INTLAYER_VISITOR` cookie 中存储一个匿名 id，并由此推导出值：没有请求，也无需为每个 flag 存储数据。渐进式发布和实验需要这个 id，因此没有访客的读取（build、脚本）只应用 `target` 规则。
+
+要检查某个值，请通过 URL 强制指定。在本次访问的剩余时间内它会一直保持强制：
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` 和 `getFlag` 返回向访客提供的值。`getFlagDecision` 还会告诉你是哪条规则或哪个实验选择了它：
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+从声明到结果的 A/B 测试分步指南，请参阅 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
+
+> 实验在 build 时写入。目前修改它们需要 rebuild。
+
+## 选择内容的 flags
+
+实验可以让字典跟随它的 flag。你的组件照常读取字典：它们从不读取 flag。
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      zh: "仅剩 3 个名额",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // 访客所在分组的变体
+```
+
+- 字符串 flag 提供与其值同名的变体。`"default"` 提供默认条目，因此选择内容的 flag 必须在 `values` 中声明 `"default"`。
+- 布尔 flag 为 `true` 时提供与 flag 同名的变体，为 `false` 时提供默认条目。
+- 字典未声明的变体会回退到 provider 的变体，再回退到默认条目。
+- 调用时传入的变体（`useIntlayer("cta", { variant: "urgent" })`）始终优先。
+- 一个字典只能跟随一个 flag。
+
+### 服务端渲染
+
+服务器还不认识访客：它渲染没有 id 的访客所获得的值，浏览器以相同的输出进行 hydration。访客的值在 hydration 之后立即生效。单页应用从首次渲染起就会显示它。
+
+要在服务器上渲染访客的值，请告诉 Intlayer 发出请求的访客是谁：
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+你的应用只有在使用这些功能时才会产生开销：没有 `experiments` 的项目不会打包任何相关代码。
+
 ## 值来自哪里
 
 Intlayer 按以下顺序选择第一个有效的值：
@@ -418,7 +568,7 @@ CMS 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部栏
 </Question>
 <Question title="我可以定向到某个用户、某个语言或一定比例的访客吗？">
 
-暂时不行。每个环境中，一个 flag 只有一个值。定向规则和渐进式发布已在计划中。
+可以，使用 `experiments`：语言区域、国家、URL、设备、访客百分比或 A/B 测试。请参阅[定向与实验](#定向与实验)。目前实验位于 `intlayer.config.ts` 中：CMS 尚不能编辑它们。
 
 </Question>
 <Question title="flag 的变更会应用到已经部署的应用吗？">

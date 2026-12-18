@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags: flags עם טיפוסים שמחליפים מה-CMS, בלי rebuild"
 description: "הגדירו feature flags בוליאניים ומסוג string עם טיפוסים ב-intlayer.config.ts, קראו אותם עם useFlag ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, והחליפו אותם מתוך Intlayer CMS בלי rebuild."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "נוספו `experiments`: כללי טרגוט, rollouts הדרגתיים ובדיקות A/B על flag, וגם המילונים והטבלאות שהווריאנט שלהם עוקב אחריו"
   - version: 10.0.0
     date: 2026-12-17
     changes: "הוספת useFlag עבור Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit ו-vanilla JS; הערכים נכתבים למודול JS; ‏flags.json מכיל רק את הערכים שהגדרתם"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 כל חבילת framework מייצאת מחדש את `getFlag`, ‏`getFlags` ו-`subscribeFlags`. ‏`subscribeFlags` קורא לכם בחזרה בכל שינוי.
 
+## טרגוט וניסויים
+
+כברירת מחדל, כל מבקר מקבל את הערך של הסביבה. `experiments` מגישים ערך אחר לחלק מהמבקרים, ויכולים לבחור את התוכן שעוקב אחרי ה-flag. ‏flag מגדיר רק את הערכים שלו: כל השאר נמצא בניסויים שלו.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // כל המבקרים דוברי הצרפתית
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // אחר כך 10 % מהמבקרים במובייל
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % מהמבקרים משתתפים
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| שדה            | תיאור                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `flag`         | חובה. המפתח של ה-flag שהניסוי מגיש.                                                     |
+| `rules`        | כללים שקובעים איזה מבקר מקבל איזה ערך.                                                  |
+| `dictionaries` | מילונים שהווריאנט שלהם עוקב אחרי ה-flag. ראו [flags שבוחרים תוכן](#flags-שבוחרים-תוכן). |
+| `database`     | טבלאות במסד הנתונים שהווריאנט שלהן עוקב אחרי ה-flag.                                    |
+| `description`  | מטרת הניסוי.                                                                            |
+
+‏Intlayer קורא את הכללים לפי הסדר, את אלה של הניסוי הראשון של flag לפני אלה של הניסוי הבא. הכלל הראשון שחל קובע, ומבקר שאף כלל לא חל עליו מקבל את הערך של הסביבה.
+
+| כלל          | חל על                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `target`     | כל המבקרים שתואמים ל-`when`.                                                                                                   |
+| `rollout`    | ‏`percentage` % מהמבקרים שתואמים ל-`when`. הגדלת האחוז שומרת על המבקרים שכבר נכללו.                                             |
+| `experiment` | ‏`allocation` % מהמבקרים שתואמים ל-`when` (כולם כברירת מחדל), מחולקים בין `arms` לפי `weight`. הזרוע הראשונה היא קבוצת הביקורת. |
+
+‏`when` מצמצם כלל לקהל מסוים. כל שדה שמגדירים חייב להתאים:
+
+| שדה           | תואם ל                                             |
+| ------------- | -------------------------------------------------- |
+| `locales`     | ה-locale של המבקר. `"fr"` תואם גם ל-`"fr-CA"`.     |
+| `countries`   | המדינה של המבקר (קוד ISO), כשהשרת שלכם מספק אותה.  |
+| `urlPatterns` | ה-pathname של העמוד. `*` תואם לכל תו: `"/blog/*"`. |
+| `devices`     | `"mobile"`, ‏`"tablet"` או `"desktop"`.             |
+
+מבקר מקבל את אותו ערך בכל ביקור. Intlayer שומר מזהה אנונימי ב-cookie בשם `INTLAYER_VISITOR` וגוזר ממנו את הערך: בלי בקשה ובלי אחסון לכל flag. ‏rollouts וניסויים צריכים את המזהה הזה, ולכן קריאה בלי מבקר (build, סקריפט) מחילה רק כללי `target`.
+
+כדי לבדוק ערך, כפו אותו דרך ה-URL. הוא נשאר כפוי עד סוף הביקור:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+‏`useFlag` ו-`getFlag` מחזירים את הערך שהוגש למבקר. `getFlagDecision` גם מציין איזה כלל או ניסוי בחר אותו:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+לבדיקת A/B שלב אחר שלב, מההגדרה ועד התוצאות, ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
+
+> הניסויים נכתבים בזמן ה-build. כרגע, שינוי שלהם דורש rebuild.
+
+## flags שבוחרים תוכן
+
+ניסוי יכול לגרום למילון לעקוב אחרי ה-flag שלו. הקומפוננטות קוראות את המילון כרגיל: הן אף פעם לא קוראות את ה-flag.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      "he-IL": "נשארו רק 3 מקומות",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // הווריאנט של הזרוע של המבקר
+```
+
+- ‏flag מסוג string מגיש את הווריאנט ששמו כשם הערך שלו. `"default"` מגיש את ערך ברירת המחדל, ולכן flag שבוחר תוכן חייב להגדיר `"default"` בין ה-`values` שלו.
+- ‏flag מסוג boolean מגיש את הווריאנט ששמו כשם ה-flag כשהוא `true`, ואת ערך ברירת המחדל כשהוא `false`.
+- אם המילון לא מגדיר וריאנט מסוים, נעשה שימוש בווריאנט של ה-provider ואז בערך ברירת המחדל.
+- וריאנט שמועבר בקריאה (`useIntlayer("cta", { variant: "urgent" })`) תמיד גובר.
+- מילון יכול לעקוב אחרי flag אחד בלבד.
+
+### רינדור בצד השרת
+
+השרת עדיין לא מכיר את המבקר: הוא מרנדר את הערך שמבקר בלי מזהה מקבל, והדפדפן מבצע hydration עם אותו פלט. הערך של המבקר חל מיד אחרי ה-hydration. אפליקציית single-page מציגה אותו מהרינדור הראשון.
+
+כדי לרנדר את הערך של המבקר בשרת, ספרו ל-Intlayer מי המבקר של הבקשה:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+האפליקציה משלמת על היכולות האלה רק כשהיא משתמשת בהן: פרויקט בלי `experiments` לא מכניס ל-bundle שום חלק מהקוד הזה.
+
 ## מאיפה מגיעים הערכים
 
 Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
@@ -418,7 +568,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 </Question>
 <Question title="האם אפשר למקד משתמש, locale או אחוז מהמבקרים?">
 
-עדיין לא. ל-flag יש ערך אחד לכל סביבה. כללי מיקוד והשקות הדרגתיות מתוכננים.
+כן, עם `experiments`: ‏locale, מדינה, URL, מכשיר, אחוז מהמבקרים או בדיקת A/B. ראו [טרגוט וניסויים](#טרגוט-וניסויים). כרגע הניסויים נמצאים ב-`intlayer.config.ts`: ה-CMS עדיין לא יכול לערוך אותם.
 
 </Question>
 <Question title="האם שינוי flag חל על אפליקציה שכבר נפרסה?">

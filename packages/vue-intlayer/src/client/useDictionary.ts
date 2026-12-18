@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
@@ -29,6 +30,10 @@ import {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_SYMBOL, type IntlayerProvider } from './installIntlayer';
+import {
+  FLAG_HYDRATION_VERSION,
+  useFlagVariantVersion,
+} from './useFlagVariantVersion';
 import { useLiveVersion } from './useLiveVersion';
 
 export const atPath = (obj: any, path: (string | number)[]) =>
@@ -292,6 +297,9 @@ export const useResolvedContent = <Source>(params: {
   const liveVersion = useLiveVersion(() =>
     params.getDictionaryKey(params.getSource())
   );
+  const flagVersion = useFlagVariantVersion(() =>
+    params.getDictionaryKey(params.getSource())
+  );
 
   watch(
     () => {
@@ -302,13 +310,24 @@ export const useResolvedContent = <Source>(params: {
       // Layers the provider's locale and ambient variant under the call-site
       // argument. Selectors disabled project-wide (build-time flag) ⇒ the
       // argument can only be a locale.
+      const dictionaryKey = params.getDictionaryKey(currentSource);
+
       const argument =
         process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
           ? resolveDictionaryArgument({
               localeOrSelector: callArgument,
               contextLocale,
               contextVariant: toValue(intlayer?.variant),
-              dictionaryKey: params.getDictionaryKey(currentSource),
+              // Variant chosen by the feature flag driving it, if any
+              flagVariant:
+                process.env.INTLAYER_FLAG_CONTENT === 'false'
+                  ? undefined
+                  : readDictionaryFlagVariant(
+                      dictionaryKey,
+                      flagVersion.value !== FLAG_HYDRATION_VERSION,
+                      contextLocale as string | undefined
+                    ),
+              dictionaryKey,
             })
           : ((callArgument as LocalesValues | undefined) ?? contextLocale);
 

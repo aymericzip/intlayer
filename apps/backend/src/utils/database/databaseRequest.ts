@@ -93,7 +93,7 @@ const getProjectLocales = (session: Session): ProjectLocales => {
  * or when its environment is not allowed.
  */
 export const getDatabaseRequestContext = (
-  request: FastifyRequest
+  request: Pick<FastifyRequest, 'session'>
 ): DatabaseRequestContext => {
   const session = request.session;
 

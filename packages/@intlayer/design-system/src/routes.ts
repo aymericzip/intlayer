@@ -61,6 +61,12 @@ export const App_Dashboard_Variants_Path = '/variants' as const;
 export const App_Dashboard_Projects_Path = '/projects' as const;
 export const App_Dashboard_Tags_Path = '/tags' as const;
 export const App_Dashboard_Flags_Path = '/flags' as const;
+export const App_Dashboard_Experiments_Path = '/experiments' as const;
+export const App_Dashboard_Experiments_New_Path = '/experiments/new' as const;
+export const App_Dashboard_Experiment_Path =
+  '/experiments/$experimentKey' as const;
+export const App_Dashboard_Experiment_Setup_Path =
+  '/experiments/$experimentKey/setup' as const;
 export const App_Dashboard_Organization_Path = '/organization' as const;
 export const App_Dashboard_Profile_Path = '/profile' as const;
 export const App_Dashboard_IDE_Path = '/ide' as const;
@@ -125,6 +131,17 @@ export const getAppAdminOrganizationRoute = (id: string) =>
   `${App_Admin_Organizations_Path}/${id}` as const;
 export const getAppAdminProjectRoute = (id: string) =>
   `${App_Admin_Projects_Path}/${id}` as const;
+/** Variants of a dictionary. */
+export const getAppVariantRoute = (dictionaryKey: string) =>
+  `${App_Dashboard_Variants_Path}/${encodeURIComponent(dictionaryKey)}` as const;
+/** Experiment of the dashboard, on one of its tabs (results by default). */
+export const getAppExperimentRoute = (
+  experimentKey: string,
+  tab: 'results' | 'setup' | 'content' | 'history' = 'results'
+) =>
+  `${App_Dashboard_Experiments_Path}/${encodeURIComponent(experimentKey)}${
+    tab === 'results' ? '' : `/${tab}`
+  }` as const;
 /** Records of a table. */
 export const getAppDatabaseTableRoute = (table: string) =>
   `${App_Dashboard_Database_Path}/${encodeURIComponent(table)}` as const;
@@ -160,6 +177,10 @@ export const App_Dashboard_Tags =
   `${App_Origin}${App_Dashboard_Tags_Path}` as const;
 export const App_Dashboard_Flags =
   `${App_Origin}${App_Dashboard_Flags_Path}` as const;
+export const App_Dashboard_Experiments =
+  `${App_Origin}${App_Dashboard_Experiments_Path}` as const;
+export const App_Dashboard_Experiments_New =
+  `${App_Origin}${App_Dashboard_Experiments_New_Path}` as const;
 export const App_Dashboard_Organization =
   `${App_Origin}${App_Dashboard_Organization_Path}` as const;
 export const App_Dashboard_Profile =

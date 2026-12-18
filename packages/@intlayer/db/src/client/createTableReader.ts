@@ -59,15 +59,49 @@ export const toResultRecord = (record: StoredRecord): PlainObject => ({
   ),
 });
 
-/** Read options with the default variant of the table applied. */
-const toReadOptions = (
+/**
+ * Variant the flag driving the table (`experiments.<key>.database`) serves to
+ * the visitor. The flag runtime loads only when an experiment drives content.
+ *
+ * @param table - Table name.
+ */
+const getFlagVariant = async (table: string): Promise<string | undefined> => {
+  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
+
+  const { getVisitorTableFlagVariant } = await import('@intlayer/core/flags');
+
+  return getVisitorTableFlagVariant(table);
+};
+
+/**
+ * Read options with the variant of the table applied: the one of the call,
+ * else the one of the flag driving the table, falling back to the default
+ * variant of `createDB`.
+ */
+const toReadOptions = async (
   table: string,
   options: PlainObject | undefined,
   context: TableReaderContext
-): ReadOptions => {
-  const variant =
-    (options?.variant as RecordVariantChain | undefined) ??
-    context.getDefaultVariant(table);
+): Promise<ReadOptions> => {
+  const callVariant = options?.variant as RecordVariantChain | undefined;
+  let variant = callVariant;
+
+  if (variant === undefined) {
+    const defaultVariant = context.getDefaultVariant(table);
+    const flagVariant = await getFlagVariant(table);
+
+    variant =
+      flagVariant === undefined
+        ? defaultVariant
+        : defaultVariant === undefined
+          ? flagVariant
+          : [
+              flagVariant,
+              ...(Array.isArray(defaultVariant)
+                ? defaultVariant
+                : [defaultVariant]),
+            ];
+  }
 
   return {
     ...(options as ReadOptions | undefined),
@@ -91,7 +125,7 @@ export const createTableReader = (
       const record = await context.adapter.getRecord(
         table,
         recordId,
-        toReadOptions(table, options, context)
+        await toReadOptions(table, options, context)
       );
 
       return record ? toResultRecord(record) : null;
@@ -103,7 +137,7 @@ export const createTableReader = (
         'cursor'
       > & { cursor?: string | null };
       const page = await context.adapter.queryRecords(table, {
-        ...toReadOptions(table, queryOptions, context),
+        ...(await toReadOptions(table, queryOptions, context)),
         ...(cursor ? { cursor } : {}),
       });
 

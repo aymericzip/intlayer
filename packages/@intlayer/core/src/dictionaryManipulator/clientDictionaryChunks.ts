@@ -4,6 +4,7 @@ import type {
   ProviderVariantBase,
 } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { getHydrationDictionaryFlagVariant } from '../flags/getFlag';
 import {
   parseDictionarySelector,
   resolveDictionaryArgument,
@@ -130,6 +131,11 @@ export const getClientDictionaryChunkUrls = ({
         | undefined,
       contextLocale,
       contextVariant,
+      // The server renders the variant a flag picks without a visitor
+      flagVariant:
+        process.env.INTLAYER_FLAG_CONTENT === 'false'
+          ? undefined
+          : getHydrationDictionaryFlagVariant(dictionaryKey),
       dictionaryKey,
     })
   );

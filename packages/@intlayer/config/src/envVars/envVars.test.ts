@@ -41,3 +41,44 @@ describe('getConfigEnvVars: live sync', () => {
     expect(getLiveSyncEnvVar(true)).toBeUndefined();
   });
 });
+
+describe('getConfigEnvVars: flags', () => {
+  const getFlagEnvVars = (experiments: Record<string, unknown> | undefined) => {
+    const envVars = getConfigEnvVars({
+      routing: { mode: 'prefix-no-default', storage: {} },
+      editor: {},
+      experiments,
+    } as unknown as Parameters<typeof getConfigEnvVars>[0]);
+
+    return {
+      rules: envVars.INTLAYER_FLAG_RULES,
+      content: envVars.INTLAYER_FLAG_CONTENT,
+    };
+  };
+
+  it('drops rules and content lookups when no experiment uses them', () => {
+    expect(getFlagEnvVars(undefined)).toEqual({
+      rules: 'false',
+      content: 'false',
+    });
+    expect(getFlagEnvVars({ beta: { flag: 'beta' } })).toEqual({
+      rules: 'false',
+      content: 'false',
+    });
+  });
+
+  it('keeps each path when an experiment uses it', () => {
+    expect(
+      getFlagEnvVars({
+        beta: {
+          flag: 'beta',
+          rules: [{ kind: 'rollout', percentage: 10, value: true }],
+        },
+        copy: { flag: 'copy', dictionaries: ['hero'] },
+      })
+    ).toEqual({ rules: undefined, content: undefined });
+    expect(
+      getFlagEnvVars({ blog: { flag: 'copy', database: ['post'] } })
+    ).toMatchObject({ content: undefined });
+  });
+});

@@ -13,8 +13,12 @@ import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { ArrowRight, Check, Layers, Minus } from 'lucide-react';
-import type { ComponentProps, FC, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import {
+  DataTableCell as Td,
+  DataTableHeaderCell as Th,
+} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
@@ -63,16 +67,6 @@ type RecordGridProps = {
   /** Migration or full storage: no AI fill. */
   isWriteBlocked?: boolean;
 };
-
-/** Header cell in the style of the dictionary list. */
-const Th = ({ className, ...props }: ComponentProps<'th'>) => (
-  <th className={cn(DATA_TABLE_CLASS_NAMES.headerCell, className)} {...props} />
-);
-
-/** Body cell in the style of the dictionary list. */
-const Td = ({ className, ...props }: ComponentProps<'td'>) => (
-  <td className={cn(DATA_TABLE_CLASS_NAMES.cell, className)} {...props} />
-);
 
 /** Whether a column is a system column. */
 const isSystemColumn = (column: string): column is SystemColumn =>

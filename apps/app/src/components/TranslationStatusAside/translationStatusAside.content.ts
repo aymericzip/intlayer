@@ -4,6 +4,166 @@ const translationStatusAsideContent = {
   key: 'translation-status-aside',
 
   content: {
+    panelTitle: t({
+      en: 'Translation Status',
+      fr: 'Statut des traductions',
+      es: 'Estado de la traducción',
+      de: 'Übersetzungsstatus',
+    }),
+    panelDescription: t({
+      en: 'Monitors automatic translation generation triggered by content changes in your dictionaries or database.',
+      fr: 'Suit la génération automatique de traductions déclenchée par les changements de contenu de vos dictionnaires ou de votre base de données.',
+      es: 'Supervisa la generación automática de traducciones activada por cambios de contenido en tus diccionarios o base de datos.',
+      de: 'Überwacht die automatische Übersetzung, die durch Inhaltsänderungen in Ihren Wörterbüchern oder Ihrer Datenbank ausgelöst wird.',
+    }),
+    watchingChanges: t({
+      en: 'Watching changes',
+      fr: 'Surveillance active',
+      es: 'Vigilando cambios',
+      de: 'Änderungen werden überwacht',
+    }),
+    closePanel: t({
+      en: 'Close translation status panel',
+      fr: 'Fermer le panneau de statut',
+      es: 'Cerrar el panel de estado',
+      de: 'Statuspanel schließen',
+    }),
+    currentActivity: t({
+      en: 'Current activity',
+      fr: 'Activité en cours',
+      es: 'Actividad actual',
+      de: 'Aktuelle Aktivität',
+    }),
+    noCurrentActivity: t({
+      en: 'No translation running. New content changes will start one automatically.',
+      fr: 'Aucune traduction en cours. Un changement de contenu en lancera une automatiquement.',
+      es: 'No hay traducciones en curso. Un cambio de contenido iniciará una automáticamente.',
+      de: 'Keine Übersetzung aktiv. Eine Inhaltsänderung startet automatisch eine.',
+    }),
+    dictionaryUpdated: t({
+      en: 'Dictionary updated',
+      fr: 'Dictionnaire mis à jour',
+      es: 'Diccionario actualizado',
+      de: 'Wörterbuch aktualisiert',
+    }),
+    databaseRecordChanged: t({
+      en: 'Database record changed',
+      fr: 'Enregistrement modifié',
+      es: 'Registro modificado',
+      de: 'Datensatz geändert',
+    }),
+    statusInProgress: t({
+      en: 'In progress',
+      fr: 'En cours',
+      es: 'En curso',
+      de: 'Läuft',
+    }),
+    statusPaused: t({
+      en: 'Paused',
+      fr: 'En pause',
+      es: 'En pausa',
+      de: 'Pausiert',
+    }),
+    statusQueued: t({
+      en: 'Queued',
+      fr: 'En attente',
+      es: 'En cola',
+      de: 'Wartet',
+    }),
+    statusCompleted: t({
+      en: 'Completed',
+      fr: 'Terminé',
+      es: 'Completado',
+      de: 'Abgeschlossen',
+    }),
+    statusFailed: t({
+      en: 'Failed',
+      fr: 'Échec',
+      es: 'Fallido',
+      de: 'Fehlgeschlagen',
+    }),
+    statusCancelled: t({
+      en: 'Cancelled',
+      fr: 'Annulé',
+      es: 'Cancelado',
+      de: 'Abgebrochen',
+    }),
+    automaticTranslation: t({
+      en: 'Automatic translation',
+      fr: 'Traduction automatique',
+      es: 'Traducción automática',
+      de: 'Automatische Übersetzung',
+    }),
+    autoRunTitle: t({
+      en: 'Auto-run on changes',
+      fr: 'Lancer automatiquement',
+      es: 'Ejecutar automáticamente',
+      de: 'Automatisch ausführen',
+    }),
+    autoRunDescription: t({
+      en: 'Start a translation job automatically when content changes.',
+      fr: 'Lance une traduction automatiquement quand le contenu change.',
+      es: 'Inicia una traducción automáticamente cuando cambia el contenido.',
+      de: 'Startet automatisch eine Übersetzung, wenn sich Inhalte ändern.',
+    }),
+    runTranslationNow: t({
+      en: 'Run translation now',
+      fr: 'Lancer la traduction',
+      es: 'Ejecutar traducción ahora',
+      de: 'Übersetzung jetzt starten',
+    }),
+    translationSettings: t({
+      en: 'Translation settings',
+      fr: 'Paramètres de traduction',
+      es: 'Ajustes de traducción',
+      de: 'Übersetzungseinstellungen',
+    }),
+    recentActivity: t({
+      en: 'Recent activity',
+      fr: 'Activité récente',
+      es: 'Actividad reciente',
+      de: 'Letzte Aktivität',
+    }),
+    viewAll: t({
+      en: 'View all',
+      fr: 'Tout voir',
+      es: 'Ver todo',
+      de: 'Alle anzeigen',
+    }),
+    showLess: t({
+      en: 'Show less',
+      fr: 'Voir moins',
+      es: 'Ver menos',
+      de: 'Weniger anzeigen',
+    }),
+    noRecentActivity: t({
+      en: 'Nothing yet.',
+      fr: 'Rien pour le moment.',
+      es: 'Todavía nada.',
+      de: 'Noch nichts.',
+    }),
+    liveLog: t({
+      en: 'Live log',
+      fr: 'Journal en direct',
+      es: 'Registro en vivo',
+      de: 'Live-Protokoll',
+    }),
+    itemsProgress: insert(
+      t({
+        en: '{{processed}} / {{total}} items',
+        fr: '{{processed}} / {{total}} éléments',
+        es: '{{processed}} / {{total}} elementos',
+        de: '{{processed}} / {{total}} Elemente',
+      })
+    ),
+    activeJobCount: insert(
+      t({
+        en: '{{count}} active job(s)',
+        fr: '{{count}} tâche(s) active(s)',
+        es: '{{count}} tarea(s) activa(s)',
+        de: '{{count}} aktive(r) Auftrag/Aufträge',
+      })
+    ),
     aiCreditsExhausted: t({
       en: 'Stopped: your organization ran out of AI credits.',
       ar: 'توقف: نفدت أرصدة الذكاء الاصطناعي لمؤسستك.',

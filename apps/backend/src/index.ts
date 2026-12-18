@@ -52,6 +52,7 @@ import {
   eventListenerRoute,
   eventListenerRouter,
 } from '@routes/eventListener.routes';
+import { experimentRoute, experimentRouter } from '@routes/experiment.routes';
 import { flagRoute, flagRouter } from '@routes/flag.routes';
 import { giteeRoute, giteeRouter } from '@routes/gitee.routes';
 import { githubRoute, githubRouter } from '@routes/github.routes';
@@ -389,6 +390,7 @@ const startServer = async () => {
   await app.register(environmentRouter, { prefix: environmentRoute });
   await app.register(tagRouter, { prefix: tagRoute });
   await app.register(flagRouter, { prefix: flagRoute });
+  await app.register(experimentRouter, { prefix: experimentRoute });
   await app.register(dictionaryRouter, { prefix: dictionaryRoute });
   await app.register(databaseRouter, { prefix: databaseRoute });
   await app.register(organizationStorageRouter, {

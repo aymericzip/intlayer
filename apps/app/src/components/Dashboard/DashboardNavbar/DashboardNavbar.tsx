@@ -17,6 +17,7 @@ import { getPathWithoutLocale } from 'intlayer';
 import { MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { GlobalSearch } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import {
   filterItems,
@@ -30,19 +31,14 @@ import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { OrganizationDropdown } from './OrganizationDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
 
-const AICreditsQuotaDropdown = lazy(() =>
-  import('#components/AICredits/AICreditsQuotaDropdown').then((m) => ({
-    default: m.AICreditsQuotaDropdown,
-  }))
-);
 const TranslationStatusAside = lazy(() =>
   import('#components/TranslationStatusAside').then((m) => ({
     default: m.TranslationStatusAside,
   }))
 );
-const StorageQuotaDropdown = lazy(() =>
-  import('#components/Database/StorageQuotaDropdown').then((module) => ({
-    default: module.StorageQuotaDropdown,
+const UsageQuotaDropdown = lazy(() =>
+  import('#components/UsageQuota/UsageQuotaDropdown').then((module) => ({
+    default: module.UsageQuotaDropdown,
   }))
 );
 const DashboardChatBot = lazy(() =>
@@ -93,6 +89,10 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
       }
     }
   }
+
+  const searchPages = flatNavItems.flatMap(({ key, title, href, icon }) =>
+    href ? [{ key, title, href, Icon: icon ? iconMap[icon] : undefined }] : []
+  );
 
   const isEditorDrawerVisible =
     getPathWithoutLocale(pathname).startsWith(App_Dashboard_Translate_Path) ||
@@ -177,15 +177,11 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <GlobalSearch pages={searchPages} />
           <div className="me-1 flex items-center gap-2">
             {organization && (
               <Suspense fallback={null}>
-                <StorageQuotaDropdown />
-              </Suspense>
-            )}
-            {organization && (
-              <Suspense fallback={null}>
-                <AICreditsQuotaDropdown />
+                <UsageQuotaDropdown />
               </Suspense>
             )}
             {project && isEditorDrawerVisible && (
@@ -193,7 +189,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                 <VisualEditorDrawer />
               </Suspense>
             )}
-            {project && (
+            {project?.autoFill && (
               <Suspense fallback={<div className="size-10" />}>
                 <TranslationStatusAside />
               </Suspense>

@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const analyticsContent = {
   key: 'analytics-dashboard-page',
   content: {
+    unavailable: t({
+      en: 'Analytics unavailable',
+      ar: 'الإحصاءات غير متاحة',
+      de: 'Statistiken nicht verfügbar',
+      'en-GB': 'Analytics unavailable',
+      es: 'Estadísticas no disponibles',
+      fr: 'Statistiques indisponibles',
+      'he-IL': 'הנתונים הסטטיסטיים אינם זמינים',
+      hi: 'आँकड़े उपलब्ध नहीं हैं',
+      id: 'Statistik tidak tersedia',
+      it: 'Statistiche non disponibili',
+      ja: '統計情報を表示できません',
+      ko: '통계를 표시할 수 없습니다',
+      pl: 'Statystyki są niedostępne',
+      pt: 'Estatísticas indisponíveis',
+      ru: 'Статистика недоступна',
+      tr: 'İstatistikler kullanılamıyor',
+      uk: 'Статистика недоступна',
+      vi: 'Không thể xem số liệu thống kê',
+      zh: '统计信息暂时不可用',
+    }),
     metadata: {
       description: t({
         en: 'Track who is seeing your content: active users, locale and location breakdowns.',

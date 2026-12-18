@@ -1,4 +1,5 @@
 import { analytics, editor } from '@intlayer/config/built';
+import { getExperimentParticipations } from '@intlayer/core/flags';
 import {
   type AnalyticsClient,
   createAnalyticsClient,
@@ -38,6 +39,11 @@ export const initAnalyticsClient = (): AnalyticsClient => {
     flushInterval: analytics?.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     maxBufferSize: DEFAULT_MAX_BUFFER_SIZE,
     sampleRate: analytics?.sampleRate ?? DEFAULT_SAMPLE_RATE,
+    // An expression, so a build without experiments drops the flag reader
+    getExperiments:
+      process.env.INTLAYER_FLAG_RULES === 'false'
+        ? undefined
+        : () => getExperimentParticipations(),
   });
 
   setGlobalAnalyticsClient(client);

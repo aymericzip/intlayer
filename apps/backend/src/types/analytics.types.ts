@@ -321,24 +321,6 @@ export type ContentStatRow = {
   exposures: number;
 };
 
-/** Per-variant A/B result with significance. */
-export type ExperimentVariantResult = {
-  variant: string;
-  exposures: number;
-  conversions: number;
-  conversionRate: number;
-};
-
-/** Full A/B experiment result set. */
-export type ExperimentResult = {
-  experimentKey: string;
-  variants: ExperimentVariantResult[];
-  /** Two-proportion z-test p-value of the best variant vs. the control. */
-  pValue: number | null;
-  /** The best-performing variant, when there is enough data to pick one. */
-  winner: string | null;
-};
-
 /** Page metadata (title and description) extracted from a page URL. */
 export type PageMetadata = {
   title?: string;

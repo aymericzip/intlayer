@@ -123,11 +123,18 @@ export const getDictionaryByKey = async (
 
 export const getDictionariesByKeys = async (
   dictionaryKeys: string[],
-  projectId: string | Types.ObjectId
+  projectId: string | Types.ObjectId,
+  environmentId?: Types.ObjectId | null
 ): Promise<DictionaryDocument[]> => {
   const dictionaries = await DictionaryModel.aggregate<DictionaryDocument>([
     // Stage 1: Match the document by key
-    { $match: { key: { $in: dictionaryKeys }, projectIds: projectId } },
+    {
+      $match: {
+        key: { $in: dictionaryKeys },
+        projectIds: projectId,
+        ...(environmentId !== undefined && { environmentId }),
+      },
+    },
 
     // Stage 2: Add the 'versions' field
     {

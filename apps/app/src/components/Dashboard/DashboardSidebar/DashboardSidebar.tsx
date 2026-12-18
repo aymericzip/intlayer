@@ -16,6 +16,7 @@ import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
+  App_Dashboard_Experiments_Path,
   App_Dashboard_Flags_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Projects_Path,
@@ -25,6 +26,7 @@ import {
   App_Dashboard_Variants_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
@@ -45,6 +47,7 @@ import {
   Table2,
   FileText,
   Flag,
+  FlaskConical,
   FolderKanban,
   Globe,
   HandCoins,
@@ -85,6 +88,12 @@ import {
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
 import { DashboardSidebarProfile } from './DashboardSidebarProfile';
+import {
+  getNavSectionId,
+  getNavSectionRank,
+  NAV_SECTIONS,
+  type NavSection,
+} from './navItems';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
 import { SidebarSettings } from './SidebarSettings';
 
@@ -110,6 +119,7 @@ export const iconMap: Record<string, LucideIcon> = {
   BarChart3,
   Database,
   Flag,
+  FlaskConical,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -131,6 +141,7 @@ export const shouldHaveProjectRoutes = [
   App_Dashboard_Analytics_Path,
   App_Dashboard_Database_Path,
   App_Dashboard_Flags_Path,
+  App_Dashboard_Experiments_Path,
 ] as string[];
 
 export const shouldHaveAdminRoutes = [
@@ -295,6 +306,47 @@ export const flattenItems = (
   }
 
   return result;
+};
+
+/** Key of the legacy parent row whose children are shown as flat sections. */
+const CONTENT_GROUP_KEY = 'content-group';
+
+type SidebarSectionGroup = {
+  id: NavSection['id'];
+  headingKey?: NavSection['headingKey'];
+  entries: { item: FlatSidebarItem; index: number }[];
+};
+
+/**
+ * Splits the flat sidebar list into consecutive sections. A top-level item
+ * opens its section; its nested rows stay with it. `index` is the position in
+ * the whole flat list (used by drag-and-drop).
+ */
+export const groupFlatItemsBySection = (
+  flatItems: FlatSidebarItem[]
+): SidebarSectionGroup[] => {
+  const groups: SidebarSectionGroup[] = [];
+
+  flatItems.forEach((item, index) => {
+    const currentGroup = groups.at(-1);
+
+    if (item.level === 0 || !currentGroup) {
+      const sectionId = getNavSectionId(item.key);
+
+      if (currentGroup?.id !== sectionId) {
+        groups.push({
+          id: sectionId,
+          headingKey: NAV_SECTIONS.find((section) => section.id === sectionId)
+            ?.headingKey,
+          entries: [],
+        });
+      }
+    }
+
+    groups.at(-1)?.entries.push({ item, index });
+  });
+
+  return groups;
 };
 
 /** Horizontal offset (px) of the level 2+ branch from the level 1 trunk */
@@ -549,7 +601,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             variant="invisible-link"
             preload="viewport"
             className={cn(
-              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-text/80 aria-[current]:bg-current/0',
+              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-text/80 group-data-[active=true]/sidebar-item:font-medium group-data-[active=true]/sidebar-item:text-text aria-[current]:bg-current/0',
               dropPlacement === 'inside' &&
                 'bg-text/10 ring-1 ring-text/30 ring-inset',
               !isCollapsed && 'justify-start gap-3 px-4'
@@ -756,6 +808,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
 }) => {
   const {
     collapseButton,
+    sections: sectionHeadings,
     dashboardNavigation,
     sidebarNavigation,
     pinDictionary: pinDictionaryLabel,
@@ -786,7 +839,20 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     isGithub: project?.repository?.provider === 'github',
   });
 
-  const flatNavItems = flattenItems(filteredNavItems);
+  // Content children are promoted to top level, then ordered by section
+  // (stable sort keeps the user's order inside each section).
+  const sectionedNavItems = filteredNavItems
+    .flatMap((item) =>
+      item.key === CONTENT_GROUP_KEY ? (item.items ?? []) : [item]
+    )
+    .sort(
+      (first, second) =>
+        getNavSectionRank(getNavSectionId(first.key)) -
+        getNavSectionRank(getNavSectionId(second.key))
+    );
+
+  const flatNavItems = flattenItems(sectionedNavItems);
+  const sectionGroups = groupFlatItemsBySection(flatNavItems);
 
   const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
   let activeKey = cleanPath;
@@ -902,13 +968,13 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
       )}
     >
       <Container
-        className="flex h-full flex-col p-2 transition-all duration-300"
+        className="flex h-full flex-col p-2 pe-0 transition-all duration-300"
         roundedSize="none"
         transparency="none"
       >
         <div
           className={cn(
-            'flex h-20 shrink-0 items-start',
+            'me-2 flex h-10 shrink-0 items-start',
             isCollapsed ? 'justify-center' : 'justify-end'
           )}
         >
@@ -917,64 +983,94 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
         <nav
           id="dashboard-sidebar-nav"
           aria-label={sidebarNavigation.value}
-          className="flex-1 overflow-y-auto"
+          className="flex min-h-0 flex-1 flex-col"
         >
-          <LazyMotion features={domMax}>
-            <TabSelector
-              selectedChoice={activeKey}
-              key={flatNavItems.length}
-              tabs={flatNavItems.map((item, index) => (
-                <SidebarTabItem
-                  key={item.key}
-                  item={item}
-                  activeKey={activeKey}
-                  isCollapsed={isCollapsed}
-                  databaseSidebar={databaseSidebar}
-                  pinnedDictionaryKeys={pinnedDictionaryKeys}
-                  pinnedTagKeys={pinnedTagKeys}
-                  pinnedEditorPageKeys={pinnedEditorPageKeys}
-                  onPinDictionary={onPinDictionary}
-                  onUnpinDictionary={onUnpinDictionary}
-                  onRemoveDictionary={onRemoveDictionary}
-                  onPinTag={onPinTag}
-                  onUnpinTag={onUnpinTag}
-                  onRemoveTag={onRemoveTag}
-                  onPinEditorPage={onPinEditorPage}
-                  onUnpinEditorPage={onUnpinEditorPage}
-                  onRemoveEditorPage={onRemoveEditorPage}
-                  pinDictionaryLabel={String(pinDictionaryLabel)}
-                  unpinDictionaryLabel={String(unpinDictionaryLabel)}
-                  removeFromSidebarLabel={String(removeFromSidebarLabel)}
-                  renameLabel={String(renameLabel)}
-                  moreActionsLabel={String(moreActionsLabel)}
-                  onRenameItem={onRenameItem}
-                  shouldReduceMotion={shouldReduceMotion}
-                  dropPlacement={
-                    dropIndicator && index === indicatorIndex
-                      ? dropIndicator.placement
-                      : null
-                  }
-                  isDragging={draggedKey === item.key}
-                  gapSide={
-                    index === gapIndex
-                      ? 'below'
-                      : index + 1 === gapIndex
-                        ? 'above'
-                        : undefined
-                  }
-                  onItemDragStart={setDraggedKey}
-                  onItemDragOver={handleItemDragOver}
-                  onItemDrop={handleItemDrop}
-                  onItemDragEnd={resetDrag}
-                  onItemDragLeave={() => setDropIndicator(null)}
-                />
-              ))}
-              hoverable
-              color="text"
-              orientation="vertical"
-              className="flex-col gap-1"
-            />
-          </LazyMotion>
+          <ScrollFade className="flex-1 pe-5">
+            <LazyMotion features={domMax}>
+              <TabSelector
+                selectedChoice={activeKey}
+                key={flatNavItems.length}
+                tabs={sectionGroups.flatMap((group, groupIndex) => {
+                  const headingId = `dashboard-sidebar-section-${group.id}`;
+                  const heading = group.headingKey
+                    ? sectionHeadings[group.headingKey]
+                    : undefined;
+
+                  const sectionHeader =
+                    groupIndex > 0 ? (
+                      <div
+                        key={`section-${group.id}`}
+                        data-tab-skip
+                        className="mx-3 mt-3 w-[calc(100%-1.5rem)] self-stretch border-t border-neutral/20 pt-4"
+                      >
+                        {heading && !isCollapsed && (
+                          <h2
+                            id={headingId}
+                            className="mb-1 px-1 text-start text-xs font-medium tracking-wider text-text/50 uppercase"
+                          >
+                            {heading}
+                          </h2>
+                        )}
+                      </div>
+                    ) : null;
+
+                  return [
+                    ...(sectionHeader ? [sectionHeader] : []),
+                    ...group.entries.map(({ item, index }) => (
+                      <SidebarTabItem
+                        key={item.key}
+                        item={item}
+                        activeKey={activeKey}
+                        isCollapsed={isCollapsed}
+                        databaseSidebar={databaseSidebar}
+                        pinnedDictionaryKeys={pinnedDictionaryKeys}
+                        pinnedTagKeys={pinnedTagKeys}
+                        pinnedEditorPageKeys={pinnedEditorPageKeys}
+                        onPinDictionary={onPinDictionary}
+                        onUnpinDictionary={onUnpinDictionary}
+                        onRemoveDictionary={onRemoveDictionary}
+                        onPinTag={onPinTag}
+                        onUnpinTag={onUnpinTag}
+                        onRemoveTag={onRemoveTag}
+                        onPinEditorPage={onPinEditorPage}
+                        onUnpinEditorPage={onUnpinEditorPage}
+                        onRemoveEditorPage={onRemoveEditorPage}
+                        pinDictionaryLabel={String(pinDictionaryLabel)}
+                        unpinDictionaryLabel={String(unpinDictionaryLabel)}
+                        removeFromSidebarLabel={String(removeFromSidebarLabel)}
+                        renameLabel={String(renameLabel)}
+                        moreActionsLabel={String(moreActionsLabel)}
+                        onRenameItem={onRenameItem}
+                        shouldReduceMotion={shouldReduceMotion}
+                        dropPlacement={
+                          dropIndicator && index === indicatorIndex
+                            ? dropIndicator.placement
+                            : null
+                        }
+                        isDragging={draggedKey === item.key}
+                        gapSide={
+                          index === gapIndex
+                            ? 'below'
+                            : index + 1 === gapIndex
+                              ? 'above'
+                              : undefined
+                        }
+                        onItemDragStart={setDraggedKey}
+                        onItemDragOver={handleItemDragOver}
+                        onItemDrop={handleItemDrop}
+                        onItemDragEnd={resetDrag}
+                        onItemDragLeave={() => setDropIndicator(null)}
+                      />
+                    )),
+                  ];
+                })}
+                hoverable
+                color="text"
+                orientation="vertical"
+                className="mt-6 mb-10 h-auto! flex-col gap-1"
+              />
+            </LazyMotion>
+          </ScrollFade>
         </nav>
 
         {!isCollapsed && !IS_SELF_HOSTED && import.meta.env.DEV && (

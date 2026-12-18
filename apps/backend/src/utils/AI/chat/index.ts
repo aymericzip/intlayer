@@ -25,7 +25,7 @@ export type ChatTokenUsage = {
 
 export type ChatResultData = {
   response: string;
-  /** Token consumption for the last completed step. */
+  /** Token consumption of the whole answer, every step included. */
   tokenUsage?: ChatTokenUsage;
   /** AI model identifier used for this completion. */
   aiModel?: string;
@@ -41,18 +41,26 @@ export const aiDefaultOptions: AIOptions = {
   model: 'gpt-6-luna',
 };
 
-// Keep last ≤8 messages, always starting on a 'user' turn (required by Anthropic).
+/**
+ * Steps (model calls) of one answer. Setting up an A/B test chains reads, the
+ * variants, the flag and the experiment.
+ */
+const MAX_STEPS = 15;
+
+/** Messages sent to the model. Each approved change takes two or three. */
+const MAX_MESSAGES = 20;
+
+// Keeps the last messages, always starting on a 'user' turn (required by Anthropic).
 // Injects a user-role note so the model knows earlier context was dropped.
 const truncateMessages = (
   messages: ChatCompletionRequestMessage[]
 ): ChatCompletionRequestMessage[] => {
-  if (messages.length <= 8) return messages;
-  const truncatedCount = messages.length - 7;
-  let tail = messages.slice(-7);
-  if (tail[0]?.role !== 'user') tail = messages.slice(-6);
+  if (messages.length <= MAX_MESSAGES) return messages;
+  const tail = messages.slice(1 - MAX_MESSAGES);
+  if (tail[0]?.role !== 'user') tail.shift();
   const note: ChatCompletionRequestMessage = {
     role: 'user',
-    content: `[Note: ${truncatedCount} earlier message(s) were omitted to stay within the context limit.]`,
+    content: `[Note: ${messages.length - tail.length} earlier message(s) were omitted to stay within the context limit.]`,
   };
   return [note, ...tail];
 };
@@ -91,13 +99,19 @@ export const chat = async (
     messages: truncateMessages(messages),
     ...(hasTools && {
       tools: allTools,
-      stopWhen: stepCountIs(5),
+      stopWhen: stepCountIs(MAX_STEPS),
     }),
   });
 
-  for await (const chunk of stream.textStream) {
-    fullResponse += chunk;
-    options?.onMessage?.(chunk);
+  const appendText = (text: string) => {
+    fullResponse += text;
+    options?.onMessage?.(text);
+  };
+
+  for await (const part of stream.stream) {
+    // Each step writes its own text: separate them as paragraphs
+    if (part.type === 'text-start' && fullResponse) appendText('\n\n');
+    if (part.type === 'text-delta') appendText(part.text);
   }
 
   const usage = await stream.usage;

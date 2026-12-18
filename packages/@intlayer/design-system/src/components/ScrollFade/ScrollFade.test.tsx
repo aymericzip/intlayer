@@ -1,0 +1,81 @@
+import { render } from '@testing-library/react';
+import { beforeAll, describe, expect, test } from 'vitest';
+import { ScrollFade } from './ScrollFade';
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+
+const setScrollMetrics = (
+  element: HTMLElement,
+  metrics: { scrollTop: number; scrollHeight: number; clientHeight: number }
+) => {
+  for (const [key, value] of Object.entries(metrics)) {
+    Object.defineProperty(element, key, { value, configurable: true });
+  }
+};
+
+describe('ScrollFade', () => {
+  test('fades only the end while the scroll sits at the start', () => {
+    const { container } = render(<ScrollFade>content</ScrollFade>);
+    const element = container.firstElementChild as HTMLElement;
+
+    setScrollMetrics(element, {
+      scrollTop: 0,
+      scrollHeight: 500,
+      clientHeight: 100,
+    });
+    element.dispatchEvent(new Event('scroll'));
+
+    expect(element.style.getPropertyValue('--scroll-fade-start')).toBe('0px');
+    expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('32px');
+  });
+
+  test('fades both edges in the middle and caps at fadeSize', () => {
+    const { container } = render(
+      <ScrollFade fadeSize={16}>content</ScrollFade>
+    );
+    const element = container.firstElementChild as HTMLElement;
+
+    setScrollMetrics(element, {
+      scrollTop: 200,
+      scrollHeight: 500,
+      clientHeight: 100,
+    });
+    element.dispatchEvent(new Event('scroll'));
+
+    expect(element.style.getPropertyValue('--scroll-fade-start')).toBe('16px');
+    expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('16px');
+  });
+
+  test('removes the end fade once scrolled to the bottom', () => {
+    const { container } = render(<ScrollFade>content</ScrollFade>);
+    const element = container.firstElementChild as HTMLElement;
+
+    setScrollMetrics(element, {
+      scrollTop: 400,
+      scrollHeight: 500,
+      clientHeight: 100,
+    });
+    element.dispatchEvent(new Event('scroll'));
+
+    expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('0px');
+  });
+
+  test('keeps the consumer style and class', () => {
+    const { container } = render(
+      <ScrollFade className="max-h-10" style={{ color: 'red' }}>
+        content
+      </ScrollFade>
+    );
+    const element = container.firstElementChild as HTMLElement;
+
+    expect(element.className).toContain('max-h-10');
+    expect(element.className).toContain('overflow-y-auto');
+    expect(element.style.color).toBe('red');
+  });
+});

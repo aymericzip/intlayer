@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { getFlagStore, isDictionaryDrivenByFlag } from '@intlayer/core/flags';
 import { subscribeLiveDictionary } from '@intlayer/core/live';
 import type {
   Dictionary,
@@ -13,6 +14,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import { readFlagVariant } from './dictionaryFlagVariant';
 import { getIntlayerClient } from './installIntlayer';
 
 export type WithOnChange<T> = T & {
@@ -51,6 +53,15 @@ export const subscribeContentChanges = (
     subscribeLiveDictionary(dictionaryKey, () =>
       readForLocale(client.locale, callback)
     );
+  }
+
+  // A flag driving the dictionary picks another variant: read it again
+  if (
+    process.env.INTLAYER_FLAG_CONTENT !== 'false' &&
+    dictionaryKey &&
+    isDictionaryDrivenByFlag(dictionaryKey)
+  ) {
+    getFlagStore().subscribe(() => readForLocale(client.locale, callback));
   }
 };
 
@@ -121,6 +132,7 @@ export const useDictionary = <
             localeOrSelector,
             contextLocale,
             contextVariant: client.variant,
+            flagVariant: readFlagVariant(dictionary.key, contextLocale),
             dictionaryKey: dictionary.key,
           }) as A
         )

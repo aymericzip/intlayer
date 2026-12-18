@@ -20,6 +20,11 @@ import type {
 import type { AssetAPI as ContractAssetAPI } from '@intlayer/backend-contract/asset';
 import type { BlogCommentAPI as ContractBlogCommentAPI } from '@intlayer/backend-contract/blogComment';
 import type { DictionaryAPI as ContractDictionaryAPI } from '@intlayer/backend-contract/dictionary';
+import type {
+  ExperimentAPI as ContractExperimentAPI,
+  ExperimentHistoryEntry as ContractExperimentHistoryEntry,
+  ExperimentPreflight as ContractExperimentPreflight,
+} from '@intlayer/backend-contract/experiment';
 import type { FlagAPI as ContractFlagAPI } from '@intlayer/backend-contract/flag';
 import type {
   BitbucketRepository as ContractBitbucketRepository,
@@ -70,6 +75,7 @@ import type {
   TechnologyUsage,
 } from '@services/audit/scannedHost.service';
 import type { BitbucketRepository } from '@services/bitbucket.service';
+import type { ExperimentPreflightData } from '@services/experiment/experimentPreflight.service';
 import type { GitHubRepository } from '@services/github.service';
 import type { GitLabProject } from '@services/gitlab.service';
 import type { PricingResult } from '@services/subscription.service';
@@ -89,6 +95,10 @@ import type { AssetAPI } from '@/types/asset.types';
 import type { BlogCommentAPI } from '@/types/blogComment.types';
 import type { DictionaryAPI } from '@/types/dictionary.types';
 import type { DiscussionAPI } from '@/types/discussion.types';
+import type {
+  ExperimentAPI,
+  ExperimentHistoryEntryData,
+} from '@/types/experiment.types';
 import type { FlagAPI } from '@/types/flag.types';
 import type { OrganizationAPI } from '@/types/organization.types';
 import type { PlanAPI } from '@/types/plan.types';
@@ -136,6 +146,12 @@ export type WireCompatibility = [
   >,
   AssertWire<ContractProjectInsights, Serialized<ProjectInsights>>,
   AssertWire<ContractFlagAPI, Serialized<FlagAPI>>,
+  AssertWire<ContractExperimentAPI, Serialized<ExperimentAPI>>,
+  AssertWire<
+    ContractExperimentHistoryEntry,
+    Serialized<ExperimentHistoryEntryData>
+  >,
+  AssertWire<ContractExperimentPreflight, Serialized<ExperimentPreflightData>>,
   AssertWire<ContractTagAPI, Serialized<TagAPI>>,
   AssertWire<ContractUserAPI, Serialized<UserAPI>>,
   AssertWire<ContractShowcaseProjectAPI, Serialized<ShowcaseProjectAPI>>,

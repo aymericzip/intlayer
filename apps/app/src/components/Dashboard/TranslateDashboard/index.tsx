@@ -34,6 +34,7 @@ import {
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -42,7 +43,9 @@ import * as NodeTypes from '@intlayer/types/nodeType';
 import { ArrowRight, ArrowUp, Filter, Plus, Zap } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
+import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
+import { DatabaseError } from '#components/Database/DatabaseStates';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
 import {
@@ -52,6 +55,10 @@ import {
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useVisualEditorKeys } from '#hooks/useVisualEditorKeys';
 import { useDashboardScroll } from '../DashboardScrollContext';
+import {
+  getDictionaryQueryTypes,
+  getMatchesFilterTypes,
+} from '../DictionaryListDashboard/dictionaryFilterType';
 import { EmptyDictionaries } from '../DictionaryListDashboard/EmptyDictionaries';
 import { FiltersModal } from '../DictionaryListDashboard/FiltersModal';
 import {
@@ -358,7 +365,13 @@ const ListFooter: FC<{ context?: ListFooterContext }> = ({ context }) =>
     <div className="h-4" />
   );
 
-const virtuosoComponents = { Footer: ListFooter };
+/** Virtuoso scroller that fades the edges where rows continue. */
+const FadeScroller: Components['Scroller'] = ({
+  context: _context,
+  ...props
+}) => <ScrollFade {...props} />;
+
+const virtuosoComponents = { Footer: ListFooter, Scroller: FadeScroller };
 
 const mergeFlattenedNodes = (nodes: FlattenedDictionaryNode[]) => {
   const groupedMap = new Map<string, FlattenedDictionaryNode[]>();
@@ -385,6 +398,7 @@ const mergeFlattenedNodes = (nodes: FlattenedDictionaryNode[]) => {
 
 const searchParams = {
   search: { type: 'string', fallbackValue: '' },
+  type: { type: 'string', fallbackValue: '' },
   location: { type: 'string', fallbackValue: 'none' },
   tags: { type: 'string', fallbackValue: '' },
 } as const;
@@ -400,6 +414,7 @@ const TranslateDashboardList: FC = () => {
     goToDictionary,
   } = useIntlayer('translate-dashboard');
   const { params, setParam, setParams } = useSearchParamState(searchParams);
+  const [searchInput, setSearchInput] = useState(params.search);
   const { setSearch } = useSearch({
     onSearch: (val) => setParam('search', val),
     onClear: () => setParam('search', ''),
@@ -454,17 +469,25 @@ const TranslateDashboardList: FC = () => {
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } =
-    useInfiniteGetDictionaries({
-      search: params.search,
-      pageSize: 3,
-      tags: params.tags,
-      location:
-        params.location !== 'none'
-          ? (params.location as 'none' | 'remote' | 'local' | 'both')
-          : undefined,
-      keys: activeVisualEditorKeys,
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isPending,
+    isError,
+    refetch,
+  } = useInfiniteGetDictionaries({
+    search: params.search,
+    pageSize: 3,
+    type: getDictionaryQueryTypes(params.type),
+    tags: params.tags,
+    location:
+      params.location !== 'none'
+        ? (params.location as 'none' | 'remote' | 'local' | 'both')
+        : undefined,
+    keys: activeVisualEditorKeys,
+  });
 
   // A plain local (not `data?.pages` in deps) lets the React Compiler keep the
   // manual memoization below; otherwise it skips the whole component.
@@ -481,13 +504,15 @@ const TranslateDashboardList: FC = () => {
       ),
     [localeDictionaries]
   );
-  const filteredLocaleOnlyDicts = useMemo(
-    () =>
-      activeVisualEditorKeys
-        ? localeOnlyDicts.filter((d) => activeVisualEditorKeys.includes(d.key))
-        : localeOnlyDicts,
-    [localeOnlyDicts, activeVisualEditorKeys]
-  );
+  const filteredLocaleOnlyDicts = useMemo(() => {
+    const types = params.type ? params.type.split(',') : [];
+    return localeOnlyDicts.filter(
+      (dictionary) =>
+        (!activeVisualEditorKeys ||
+          activeVisualEditorKeys.includes(dictionary.key)) &&
+        getMatchesFilterTypes(dictionary, types)
+    );
+  }, [localeOnlyDicts, activeVisualEditorKeys, params.type]);
 
   // Memoized by the React Compiler on its arguments. Keep every reader below
   // this line: a forward reference makes the compiler skip the component.
@@ -598,8 +623,9 @@ const TranslateDashboardList: FC = () => {
         <div className="flex max-w-md flex-1 items-center gap-4">
           <SearchInput
             placeholder={searchPlaceholder.value}
-            defaultValue={params.search}
+            value={searchInput}
             onChange={(e) => {
+              setSearchInput(e.target.value);
               setSearch(e.target.value);
             }}
           />
@@ -613,15 +639,18 @@ const TranslateDashboardList: FC = () => {
                 Icon={Filter}
                 label={filterLabels.button.value}
               />
-              <PopoverStatic.Detail identifier="dictionary-filters">
-                <Container className="p-3" roundedSize="xl">
-                  <p>{filterLabels.popover}</p>
-                </Container>
-              </PopoverStatic.Detail>
+              {!isFiltersModalOpen && (
+                <PopoverStatic.Detail identifier="dictionary-filters">
+                  <Container className="p-3" roundedSize="xl">
+                    <p>{filterLabels.popover}</p>
+                  </Container>
+                </PopoverStatic.Detail>
+              )}
             </PopoverStatic>
-            {(params.location !== 'none' || !!params.tags) && (
+            {(!!params.type || params.location !== 'none' || !!params.tags) && (
               <span className="absolute -inset-e-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text text-xs text-card">
-                {(params.tags ? params.tags.split(',').length : 0) +
+                {(params.type ? params.type.split(',').length : 0) +
+                  (params.tags ? params.tags.split(',').length : 0) +
                   (params.location === 'both'
                     ? 2
                     : params.location === 'none'
@@ -638,7 +667,6 @@ const TranslateDashboardList: FC = () => {
         isOpen={isFiltersModalOpen}
         onClose={() => setIsFiltersModalOpen(false)}
         params={params}
-        setParam={setParam}
         setParams={setParams}
       />
 
@@ -738,7 +766,9 @@ const TranslateDashboardList: FC = () => {
             ))}
           </div>
         </div>
-        {isPending ? (
+        {isError && !pages?.length ? (
+          <DatabaseError onRetry={() => refetch()} />
+        ) : isPending ? (
           <TranslateSkeleton showToolBar={false} />
         ) : mergedNodes.length > 0 ? (
           <Virtuoso
@@ -795,12 +825,30 @@ const TranslateDashboardList: FC = () => {
         ) : !activeVisualEditorKeys &&
           !params.search &&
           !params.tags &&
+          !params.type &&
           params.location === 'none' ? (
           <EmptyDictionaries />
         ) : (
-          <div className="flex min-h-60 items-center justify-center text-sm">
-            <p className="text-center text-neutral">{noDictionaries}</p>
-          </div>
+          <NoResults
+            title={noDictionaries}
+            onReset={
+              params.search ||
+              params.type ||
+              params.tags ||
+              params.location !== 'none'
+                ? () => {
+                    setSearchInput('');
+                    setSearch('');
+                    setParams({
+                      search: '',
+                      tags: '',
+                      type: '',
+                      location: 'none',
+                    });
+                  }
+                : undefined
+            }
+          />
         )}
       </div>
     </div>

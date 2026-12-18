@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "AI コーディングエージェント向け Intlayer Agent Skills"
 description: "AI コーディングエージェントに Intlayer のスキルを：コンテンツ、メタデータ、サイトマップ、Server Actions のセットアップガイド。"
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- `@intlayer/analytics` でページビューと表示されたコンテンツを計測し、`useExperiment` と `useConversion` でコンテンツのバリアントを A/B テストして、バリアントごとの結果を確認する方法をエージェントに教えます。
+- `@intlayer/analytics` でページビューと表示されたコンテンツを計測し、`useTracker` でコンテンツのバリアントを A/B テストして、バリアントごとの結果を確認する方法をエージェントに教えます。
 
 **intlayer-feature-flags**
 

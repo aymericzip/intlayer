@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flagi: typowane flagi przełączane z CMS, bez rebuildu"
 description: "Deklaruj boolean i typowane string feature flagi w intlayer.config.ts, odczytuj je przez useFlag w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS i przełączaj z CMS Intlayer bez rebuildu."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Dodano `experiments`: reguły targetowania, stopniowe rollouty i testy A/B na fladze oraz słowniki i tabele, których wariant za nią podąża"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Dodano useFlag dla Next.js, Vue, Svelte, Solid, Preact, Angular, Lit i vanilla JS; wartości zapisywane w module JS; flags.json zawiera tylko ustawione przez Ciebie wartości"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 Każdy pakiet frameworka reeksportuje `getFlag`, `getFlags` i `subscribeFlags`. `subscribeFlags` wywołuje Cię przy każdej zmianie.
 
+## Targetowanie i eksperymenty
+
+Domyślnie każdy odwiedzający dostaje wartość środowiska. `experiments` serwują niektórym odwiedzającym inną wartość i mogą wybierać treść, która podąża za flagą. Flaga deklaruje tylko swoje wartości: cała reszta znajduje się w jej eksperymentach.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // Wszyscy odwiedzający francuskojęzyczni
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // Potem 10 % odwiedzających mobilnych
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % odwiedzających bierze udział
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| Pole           | Opis                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `flag`         | Wymagane. Klucz flagi, którą obsługuje eksperyment.                                                              |
+| `rules`        | Reguły decydujące, który odwiedzający dostaje którą wartość.                                                     |
+| `dictionaries` | Słowniki, których wariant podąża za flagą. Zobacz [Flagi, które wybierają treść](#flagi,-ktore-wybieraja-tresc). |
+| `database`     | Tabele bazy danych, których wariant podąża za flagą.                                                             |
+| `description`  | Cel eksperymentu.                                                                                                |
+
+Intlayer czyta reguły po kolei, najpierw te z pierwszego eksperymentu flagi, potem z następnego. Decyduje pierwsza pasująca reguła, a odwiedzający, do którego nie pasuje żadna, dostaje wartość środowiska.
+
+| Reguła       | Dotyczy                                                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | Wszystkich odwiedzających pasujących do `when`.                                                                                                    |
+| `rollout`    | `percentage` % odwiedzających pasujących do `when`. Zwiększenie procentu zachowuje odwiedzających już objętych regułą.                             |
+| `experiment` | `allocation` % odwiedzających pasujących do `when` (domyślnie wszystkich), podzielonych między `arms` według `weight`. Pierwsze ramię to kontrola. |
+
+`when` zawęża regułę do grupy odbiorców. Wszystkie ustawione pola muszą pasować:
+
+| Pole          | Pasuje do                                                     |
+| ------------- | ------------------------------------------------------------- |
+| `locales`     | Locale odwiedzającego. `"fr"` pasuje też do `"fr-CA"`.        |
+| `countries`   | Kraj odwiedzającego (kod ISO), jeśli podaje go Twój serwer.   |
+| `urlPatterns` | Pathname strony. `*` pasuje do dowolnych znaków: `"/blog/*"`. |
+| `devices`     | `"mobile"`, `"tablet"` lub `"desktop"`.                       |
+
+Odwiedzający zachowuje tę samą wartość przy każdej wizycie. Intlayer zapisuje anonimowe id w cookie `INTLAYER_VISITOR` i wylicza z niego wartość: bez requestu i bez zapisywania danych dla każdej flagi. Rollouty i eksperymenty potrzebują tego id, więc odczyt bez odwiedzającego (build, skrypt) stosuje tylko reguły `target`.
+
+Aby sprawdzić wartość, wymuś ją przez URL. Pozostaje wymuszona do końca wizyty:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` i `getFlag` zwracają wartość pokazaną odwiedzającemu. `getFlagDecision` mówi też, która reguła lub który eksperyment ją wybrał:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+Test A/B krok po kroku, od deklaracji do wyników, opisują [Testy A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/ab_testing.md).
+
+> Eksperymenty są zapisywane podczas builda. Na razie ich zmiana wymaga rebuilda.
+
+## Flagi, które wybierają treść
+
+Eksperyment może sprawić, że słownik podąża za jego flagą. Komponenty odczytują słownik jak zwykle: nigdy nie odczytują flagi.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      pl: "Zostały tylko 3 miejsca",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // wariant ramienia odwiedzającego
+```
+
+- Flaga typu string serwuje wariant nazwany tak jak jej wartość. `"default"` serwuje wpis domyślny, więc flaga wybierająca treść musi deklarować `"default"` wśród swoich `values`.
+- Flaga typu boolean serwuje wariant nazwany tak jak flaga przy `true`, a wpis domyślny przy `false`.
+- Jeśli słownik nie deklaruje wariantu, używany jest wariant providera, a potem wpis domyślny.
+- Wariant przekazany w wywołaniu (`useIntlayer("cta", { variant: "urgent" })`) zawsze ma pierwszeństwo.
+- Słownik może podążać tylko za jedną flagą.
+
+### Renderowanie po stronie serwera
+
+Serwer nie zna jeszcze odwiedzającego: renderuje wartość, którą dostaje odwiedzający bez id, a przeglądarka wykonuje hydratację z tym samym wynikiem. Wartość odwiedzającego zaczyna obowiązywać zaraz po hydratacji. Aplikacja single-page pokazuje ją od pierwszego renderu.
+
+Aby renderować wartość odwiedzającego na serwerze, wskaż Intlayer, kto wysłał request:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+Aplikacja płaci za te funkcje tylko wtedy, gdy ich używa: projekt bez `experiments` nie dołącza tego kodu do bundla.
+
 ## Skąd pochodzą wartości
 
 Intlayer wybiera pierwszą poprawną wartość w tej kolejności:
@@ -418,7 +568,7 @@ Nie. Bez klucza dostępu edytuj `.intlayer/flag/flags.json`, a aplikacja go odcz
 </Question>
 <Question title="Czy mogę targetować użytkownika, locale lub procent odwiedzających?">
 
-Jeszcze nie. Flaga ma jedną wartość na środowisko. Reguły targetowania i stopniowe wdrożenia są planowane.
+Tak, dzięki `experiments`: locale, kraj, URL, urządzenie, procent odwiedzających albo test A/B. Zobacz [Targetowanie i eksperymenty](#targetowanie-i-eksperymenty). Na razie eksperymenty znajdują się w `intlayer.config.ts`: CMS nie może ich jeszcze edytować.
 
 </Question>
 <Question title="Czy zmiana flagi dotyczy już wdrożonej aplikacji?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "AI 코딩 에이전트를 위한 Intlayer Agent Skills"
 description: "AI 코딩 에이전트에 Intlayer 스킬을 제공하세요: 콘텐츠, 메타데이터, 사이트맵, Server Actions 설정 가이드."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- 에이전트에게 `@intlayer/analytics`로 페이지 뷰와 노출된 콘텐츠를 측정하고, `useExperiment`와 `useConversion`으로 콘텐츠 변형의 A/B 테스트를 실행하며, 변형별 결과를 확인하는 방법을 알려 줍니다.
+- 에이전트에게 `@intlayer/analytics`로 페이지 뷰와 노출된 콘텐츠를 측정하고, `useTracker`으로 콘텐츠 변형의 A/B 테스트를 실행하며, 변형별 결과를 확인하는 방법을 알려 줍니다.
 
 **intlayer-feature-flags**
 

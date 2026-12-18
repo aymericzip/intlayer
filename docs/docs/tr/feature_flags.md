@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flag'ler: CMS'ten rebuild olmadan değiştirdiğiniz tipli flag'ler"
 description: "intlayer.config.ts içinde boolean ve tipli string feature flag'leri tanımlayın, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te useFlag ile okuyun ve Intlayer CMS'ten rebuild olmadan değiştirin."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`experiments` eklendi: bir flag üzerinde hedefleme kuralları, kademeli rollout'lar ve A/B testleri, ayrıca varyantı onu takip eden sözlükler ve tablolar"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ve vanilla JS için useFlag eklendi; değerler bir JS modülüne yazılır; flags.json yalnızca sizin belirlediğiniz değerleri içerir"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 Her framework paketi `getFlag`, `getFlags` ve `subscribeFlags`'i yeniden export eder. `subscribeFlags` her değişiklikte sizi geri çağırır.
 
+## Hedefleme ve deneyler
+
+Varsayılan olarak her ziyaretçi ortamın değerini alır. `experiments`, bazı ziyaretçilere başka bir değer sunar ve flag'i takip eden içeriği seçebilir. Bir flag yalnızca değerlerini tanımlar: geri kalan her şey deneylerinde bulunur.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // Fransızca konuşan tüm ziyaretçiler
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // Ardından mobil ziyaretçilerin %10'u
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // ziyaretçilerin %20'si katılır
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| Alan           | Açıklama                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| `flag`         | Zorunlu. Deneyin sunduğu flag'in anahtarı.                                                  |
+| `rules`        | Hangi ziyaretçinin hangi değeri alacağını belirleyen kurallar.                              |
+| `dictionaries` | Varyantı flag'i takip eden sözlükler. Bkz. [İçerik seçen flag'ler](#icerik-secen-flag'ler). |
+| `database`     | Varyantı flag'i takip eden veritabanı tabloları.                                            |
+| `description`  | Deneyin amacı.                                                                              |
+
+Intlayer kuralları sırayla okur: bir flag'in ilk deneyinin kuralları sonrakinden önce gelir. Uygulanan ilk kural karar verir ve hiçbir kuralın uygulanmadığı ziyaretçi ortamın değerini alır.
+
+| Kural        | Kime uygulanır                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | `when` ile eşleşen tüm ziyaretçiler.                                                                                                                  |
+| `rollout`    | `when` ile eşleşen ziyaretçilerin % `percentage` kadarı. Yüzdeyi artırmak, zaten dahil olan ziyaretçileri korur.                                      |
+| `experiment` | `when` ile eşleşen ziyaretçilerin % `allocation` kadarı (varsayılan olarak tümü), `weight` değerine göre `arms` arasında bölünür. İlk kol kontroldür. |
+
+`when` bir kuralı belirli bir kitleyle sınırlar. Ayarladığınız her alan eşleşmelidir:
+
+| Alan          | Neyle eşleşir                                                 |
+| ------------- | ------------------------------------------------------------- |
+| `locales`     | Ziyaretçinin locale'i. `"fr"`, `"fr-CA"` ile de eşleşir.      |
+| `countries`   | Sunucunuz sağladığında ziyaretçinin ülkesi (ISO kodu).        |
+| `urlPatterns` | Sayfanın pathname'i. `*` her karakterle eşleşir: `"/blog/*"`. |
+| `devices`     | `"mobile"`, `"tablet"` veya `"desktop"`.                      |
+
+Ziyaretçi her ziyarette aynı değeri alır. Intlayer, `INTLAYER_VISITOR` cookie'sinde anonim bir id saklar ve değeri ondan türetir: istek yoktur ve flag başına veri saklanmaz. Rollout'lar ve deneyler bu id'ye ihtiyaç duyar, bu yüzden ziyaretçisiz bir okuma (build, script) yalnızca `target` kurallarını uygular.
+
+Bir değeri kontrol etmek için onu URL ile zorlayın. Ziyaretin sonuna kadar zorlanmış kalır:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` ve `getFlag`, ziyaretçiye sunulan değeri döndürür. `getFlagDecision` ayrıca onu hangi kuralın veya deneyin seçtiğini söyler:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+Tanımdan sonuçlara kadar adım adım bir A/B testi için [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) sayfasına bakın.
+
+> Deneyler build sırasında yazılır. Şimdilik onları değiştirmek rebuild gerektirir.
+
+## İçerik seçen flag'ler
+
+Bir deney, bir sözlüğün kendi flag'ini takip etmesini sağlayabilir. Bileşenleriniz sözlüğü her zamanki gibi okur: flag'i hiç okumazlar.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      tr: "Sadece 3 yer kaldı",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // ziyaretçinin kolunun varyantı
+```
+
+- String flag, değeriyle aynı adı taşıyan varyantı sunar. `"default"` varsayılan girişi sunar, bu yüzden içerik seçen bir flag `values` içinde `"default"` değerini tanımlamalıdır.
+- Boolean flag, `true` olduğunda flag ile aynı adı taşıyan varyantı, `false` olduğunda varsayılan girişi sunar.
+- Sözlüğün tanımlamadığı bir varyant için önce provider'ın varyantı, sonra varsayılan giriş kullanılır.
+- Çağrıya verilen bir varyant (`useIntlayer("cta", { variant: "urgent" })`) her zaman önceliklidir.
+- Bir sözlük yalnızca tek bir flag'i takip edebilir.
+
+### Sunucu taraflı render
+
+Sunucu ziyaretçiyi henüz tanımaz: id'si olmayan bir ziyaretçinin aldığı değeri render eder ve tarayıcı aynı çıktıyla hydrate olur. Ziyaretçinin değeri hydration'ın hemen ardından uygulanır. Tek sayfalı bir uygulama bunu ilk render'dan itibaren gösterir.
+
+Ziyaretçinin değerini sunucuda render etmek için isteği yapan ziyaretçinin kim olduğunu Intlayer'a bildirin:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+Uygulamanız bu özelliklerin bedelini yalnızca onları kullandığında öder: `experiments` içermeyen bir proje bu kodun hiçbirini bundle'a eklemez.
+
 ## Değerler nereden gelir
 
 Intlayer geçerli ilk değeri şu sırayla seçer:
@@ -418,7 +568,7 @@ Hayır. Erişim anahtarı olmadan `.intlayer/flag/flags.json` dosyasını düzen
 </Question>
 <Question title="Bir kullanıcıyı, bir locale'i veya ziyaretçilerin bir yüzdesini hedefleyebilir miyim?">
 
-Henüz hayır. Bir flag'in ortam başına tek değeri vardır. Hedefleme kuralları ve kademeli yayınlar planlanıyor.
+Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya A/B testi. Bkz. [Hedefleme ve deneyler](#hedefleme-ve-deneyler). Deneyler şimdilik `intlayer.config.ts` içindedir: CMS bunları henüz düzenleyemez.
 
 </Question>
 <Question title="Bir flag değişikliği zaten deploy edilmiş bir uygulamaya uygulanır mı?">

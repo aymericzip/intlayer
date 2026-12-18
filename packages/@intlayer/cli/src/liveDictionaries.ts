@@ -12,7 +12,6 @@ import type { MergedDictionary } from './liveServerState';
 const JSON_EXTENSION = '.json';
 
 const DICTIONARIES_ROUTE = 'dictionaries';
-const UNMERGED_DICTIONARIES_ROUTE = 'unmerged_dictionaries';
 
 /** CORS headers of every live route. */
 export const LIVE_CORS_HEADERS = {
@@ -128,9 +127,7 @@ export const createDictionaryFileReader = <Value>(
 
 export type LiveDictionaryRoutes = {
   /**
-   * Answers `GET /dictionaries`, `/dictionaries/:key`,
-   * `/dictionaries/:key/:locale`, `/unmerged_dictionaries` and
-   * `/unmerged_dictionaries/:key`.
+   * Answers `GET /dictionaries/:key/:locale`.
    *
    * @returns Whether the request was answered.
    */
@@ -165,22 +162,29 @@ const parseRequestPath = (
 };
 
 /**
- * Dictionary routes of `intlayer live`, read from the files of `.intlayer` on
- * each request, so every change written by the CMS is served at once.
- *
- * `/dictionaries/:key/:locale` answers the per-locale dictionary the build
- * writes for `importMode: 'dynamic'`: the shape the generated `fetch` loaders
- * hand to the hooks. An unknown dictionary answers a non-JSON `404`, so they
- * fall back to the content of the build.
- *
- * @param configuration - The resolved Intlayer configuration.
+ * Keeps what the browser reads of a dictionary, as minified builds do. The
+ * route is public: file paths and CMS fields (author, projects) stay private.
  */
+const toPublicDictionary = (
+  dictionary: MergedDictionary & Pick<Dictionary, 'metadata' | 'locale'>
+) => ({
+  key: dictionary.key,
+  ...('qualifierTypes' in dictionary && {
+    qualifierTypes: dictionary.qualifierTypes,
+  }),
+  content: dictionary.content,
+  ...(dictionary.metadata !== undefined && { metadata: dictionary.metadata }),
+  ...(dictionary.locale !== undefined && { locale: dictionary.locale }),
+});
+
 /**
- * Answers the dictionary routes of `intlayer live`:
- * - `/dictionaries`, `/dictionaries/:key`: merged dictionaries;
- * - `/dictionaries/:key/:locale?revision=`: one locale, as the chunks of
- *   `importMode: 'dynamic'`, with its revision;
- * - `/unmerged_dictionaries`, `/unmerged_dictionaries/:key`: as built.
+ * Answers `/dictionaries/:key/:locale?revision=`: one locale of a dictionary,
+ * as the chunks of `importMode: 'dynamic'`, with its revision. An unknown
+ * dictionary answers a non-JSON `404`, so the generated `fetch` loaders fall
+ * back to the content of the build.
+ *
+ * Public route: dictionaries are never listed, and the raw declarations the
+ * visual editor works on are read from `.intlayer`, not from here.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @param readDictionaries - The merged dictionaries (CMS changes included).
@@ -189,17 +193,12 @@ export const createLiveDictionaryRoutes = (
   configuration: IntlayerConfig,
   readDictionaries: {
     getDictionary: (key: string) => MergedDictionary | undefined;
-    getDictionaries: () => Record<string, MergedDictionary>;
   }
 ): LiveDictionaryRoutes => {
-  const unmergedDictionaryReader = createDictionaryFileReader<Dictionary[]>(
-    configuration.system.unmergedDictionariesDir
-  );
-
   const sendJSON = (
     response: ServerResponse,
     value: unknown,
-    cacheControl = 'no-store'
+    cacheControl: string
   ) => {
     response.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
@@ -218,44 +217,14 @@ export const createLiveDictionaryRoutes = (
     handleRequest: (request, response) => {
       const { route, parameters, revision } = parseRequestPath(request.url);
 
-      if (
-        route !== DICTIONARIES_ROUTE &&
-        route !== UNMERGED_DICTIONARIES_ROUTE
-      ) {
-        return false;
-      }
+      if (route !== DICTIONARIES_ROUTE) return false;
 
-      if (!parameters) {
+      const [key, locale] = parameters ?? [];
+      const dictionary =
+        key && locale ? readDictionaries.getDictionary(key) : undefined;
+
+      if (!dictionary || !locale) {
         sendNotFound(response);
-        return true;
-      }
-
-      const [key, locale] = parameters;
-
-      if (route === UNMERGED_DICTIONARIES_ROUTE) {
-        sendJSON(
-          response,
-          key
-            ? (unmergedDictionaryReader.read(key) ?? null)
-            : unmergedDictionaryReader.readAll()
-        );
-        return true;
-      }
-
-      if (!key) {
-        sendJSON(response, readDictionaries.getDictionaries());
-        return true;
-      }
-
-      const dictionary = readDictionaries.getDictionary(key);
-
-      if (!dictionary) {
-        sendNotFound(response);
-        return true;
-      }
-
-      if (!locale) {
-        sendJSON(response, dictionary);
         return true;
       }
 
@@ -267,10 +236,12 @@ export const createLiveDictionaryRoutes = (
       sendJSON(
         response,
         {
-          ...getPerLocaleDictionary(
-            dictionary as Dictionary,
-            locale as LocalesValues,
-            configuration.internationalization.defaultLocale
+          ...toPublicDictionary(
+            getPerLocaleDictionary(
+              dictionary as Dictionary,
+              locale as LocalesValues,
+              configuration.internationalization.defaultLocale
+            )
           ),
           revision: currentRevision,
         },

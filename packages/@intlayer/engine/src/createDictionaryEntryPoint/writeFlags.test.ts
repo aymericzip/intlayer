@@ -2,9 +2,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseFlagsEntryValues } from '@intlayer/config/utils';
+import {
+  parseFlagsEntryDefinitions,
+  parseFlagsEntryValues,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { FlagsConfig } from '@intlayer/types/flag';
+import type { ExperimentsConfig, FlagsConfig } from '@intlayer/types/flag';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   generateFlagsEntryContent,
@@ -21,7 +24,10 @@ const declarations: FlagsConfig = {
   layout: { type: 'string', values: ['grid', 'list'] },
 };
 
-const getConfiguration = (flags?: FlagsConfig) =>
+const getConfiguration = (
+  flags?: FlagsConfig,
+  experiments?: ExperimentsConfig
+) =>
   ({
     system: {
       baseDir,
@@ -31,6 +37,7 @@ const getConfiguration = (flags?: FlagsConfig) =>
     build: { outputFormat: ['esm', 'cjs'] },
     log: { mode: 'disabled' },
     flags,
+    experiments,
   }) as unknown as IntlayerConfig;
 
 const writeValuesFile = async (content: string) => {
@@ -80,6 +87,26 @@ describe('generateFlagsEntryContent', () => {
     expect(
       parseFlagsEntryValues(generateFlagsEntryContent(values, 'cjs'))
     ).toEqual(values);
+  });
+
+  it('writes the definitions, read back by parseFlagsEntryDefinitions', () => {
+    const definitions = {
+      beta: {
+        rules: [{ kind: 'rollout' as const, percentage: 10, value: true }],
+      },
+    };
+
+    for (const format of ['esm', 'cjs'] as const) {
+      const content = generateFlagsEntryContent(
+        { beta: false },
+        format,
+        definitions
+      );
+
+      expect(parseFlagsEntryValues(content)).toEqual({ beta: false });
+      expect(parseFlagsEntryDefinitions(content)).toEqual(definitions);
+      expect(content).toContain('getFlagDefinitions');
+    }
   });
 
   it('escapes the line separators old engines reject in string literals', () => {
@@ -185,6 +212,34 @@ describe('writeFlags', () => {
     ).toEqual({ 'new-checkout': true, layout: 'list' });
     expect(JSON.parse(await readValuesFileText(configuration))).toEqual({
       layout: 'list',
+    });
+  });
+
+  it('writes the rules and content of the experiments in the entry', async () => {
+    const rule = {
+      kind: 'experiment' as const,
+      experiment: 'layout-test',
+      arms: [{ value: 'grid' }, { value: 'list' }],
+    };
+
+    await writeFlags(
+      getConfiguration(declarations, {
+        'layout-test': {
+          flag: 'layout',
+          dictionaries: ['pricing'],
+          rules: [rule],
+        },
+      }),
+      { formats: ['esm'] }
+    );
+
+    const entryContent = await readFile(
+      join(baseDir, '.intlayer', 'main', 'flags.mjs'),
+      'utf-8'
+    );
+
+    expect(parseFlagsEntryDefinitions(entryContent)).toEqual({
+      layout: { rules: [rule], content: { dictionaries: ['pricing'] } },
     });
   });
 

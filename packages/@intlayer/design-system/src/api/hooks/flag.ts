@@ -1,7 +1,10 @@
 'use client';
 
 import type {
+  CreateContentFlagBody,
   DeleteFlagParams,
+  UpdateFlagRulesBody,
+  UpdateFlagRulesParams,
   UpdateFlagValueBody,
   UpdateFlagValueParams,
 } from '@intlayer/backend-contract/flag';
@@ -49,6 +52,33 @@ export const useUpdateFlagValue = () => {
       value,
     }: UpdateFlagValueParams & UpdateFlagValueBody) =>
       flagAPI.updateFlagValue(flagKey, { value }),
+    meta: invalidateFlagQueries,
+  });
+};
+
+/** Replaces the targeting and rollout rules of a flag. */
+export const useUpdateFlagRules = () => {
+  const flagAPI = useFlagAPI();
+
+  return useMutation({
+    mutationKey: [FLAG_QUERY_KEY, 'updateRules'],
+    mutationFn: ({
+      flagKey,
+      rules,
+    }: UpdateFlagRulesParams & UpdateFlagRulesBody) =>
+      flagAPI.updateFlagRules(flagKey, { rules }),
+    meta: invalidateFlagQueries,
+  });
+};
+
+/** Makes the variants of a dictionary or a table follow a (content) flag. */
+export const useCreateContentFlag = () => {
+  const flagAPI = useFlagAPI();
+
+  return useMutation({
+    mutationKey: [FLAG_QUERY_KEY, 'createContent'],
+    mutationFn: (body: CreateContentFlagBody) =>
+      flagAPI.createContentFlag(body),
     meta: invalidateFlagQueries,
   });
 };
