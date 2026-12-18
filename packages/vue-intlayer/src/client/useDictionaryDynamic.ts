@@ -19,6 +19,7 @@ import { type MaybeRefOrGetter, shallowRef, toValue, watch } from 'vue';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { createContentProxy, injectIntlayerProvider } from './useDictionary';
+import { useLiveVersion } from './useLiveVersion';
 
 /** Content cache shared by every dynamic read of the app. */
 const dynamicContentStore = createDynamicContentStore<unknown>(
@@ -51,6 +52,7 @@ export const useDynamicContent = async (
   );
 
   const source = shallowRef<unknown>({});
+  const liveVersion = useLiveVersion(() => dictionaryKey);
 
   // Resolves with whichever read lands first, so a context change during the
   // first load cannot leave the setup waiting on a superseded read.
@@ -82,6 +84,7 @@ export const useDynamicContent = async (
     localeOrSelector: toValue(localeOrSelector),
     contextLocale: toValue(intlayer?.locale),
     contextVariant: toValue(intlayer?.variant),
+    liveVersion: liveVersion.value,
   });
 
   // Registered before the first await, while the component instance is current

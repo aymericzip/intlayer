@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { subscribeLiveDictionary } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -17,7 +18,8 @@ import { getIntlayerClient } from './installIntlayer';
 export type WithOnChange<T> = T & {
   /**
    * Subscribe to locale changes. The callback receives the fresh content
-   * whenever the active locale changes. Returns the content object itself
+   * whenever the active locale changes, or the content changes in the CMS
+   * with live sync (`intlayer live`). Returns the content object itself
    * for convenient one-liner patterns:
    *
    * ```ts
@@ -30,25 +32,50 @@ export type WithOnChange<T> = T & {
 };
 
 /**
+ * Calls `readForLocale` with the callback on every locale change and, with
+ * live sync, on every change of the key's live content.
+ */
+export const subscribeContentChanges = (
+  readForLocale: (
+    locale: LocalesValues,
+    callback: (content: unknown) => void
+  ) => void,
+  callback: (content: unknown) => void,
+  dictionaryKey?: string
+): void => {
+  const client = getIntlayerClient();
+
+  client.subscribe((newLocale) => readForLocale(newLocale, callback));
+
+  if (process.env.INTLAYER_LIVE_SYNC !== 'false' && dictionaryKey) {
+    subscribeLiveDictionary(dictionaryKey, () =>
+      readForLocale(client.locale, callback)
+    );
+  }
+};
+
+/**
  * Adds the chainable `.onChange()` to read content: on every locale change,
  * `readForLocale` resolves the content of the new locale and hands it to the
  * callback. Shared by `useDictionary`, `useIntlayer` and `useDictionaryDynamic`.
+ *
+ * @param dictionaryKey - Key whose live content changes (`intlayer live`)
+ * also call the callback.
  */
 export const attachOnChange = <Content>(
   content: Content,
   readForLocale: (
     locale: LocalesValues,
     callback: (content: unknown) => void
-  ) => void
+  ) => void,
+  dictionaryKey?: string
 ): WithOnChange<Content> => {
   // A selector can resolve to null/array; only objects carry `.onChange`.
   if (content != null && typeof content === 'object') {
     const contentWithOnChange = content as WithOnChange<Content>;
 
     contentWithOnChange.onChange = (callback) => {
-      getIntlayerClient().subscribe((newLocale) =>
-        readForLocale(newLocale, callback)
-      );
+      subscribeContentChanges(readForLocale, callback, dictionaryKey);
 
       return contentWithOnChange;
     };
@@ -99,7 +126,9 @@ export const useDictionary = <
         )
       : getDictionary(dictionary, (localeOrSelector ?? contextLocale) as A);
 
-  return attachOnChange(read(client.locale), (locale, callback) =>
-    callback(read(locale))
+  return attachOnChange(
+    read(client.locale),
+    (locale, callback) => callback(read(locale)),
+    dictionary.key
   );
 };

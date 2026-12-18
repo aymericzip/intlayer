@@ -164,6 +164,11 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_EDITOR_ENABLED')] = wrapValue('false');
   }
 
+  // Drops the live sync overlay and its connection from the bundle
+  if (!editor?.liveSync) {
+    envVars[wrapKey('INTLAYER_LIVE_SYNC')] = wrapValue('false');
+  }
+
   // Analytics is opt-out: `analytics.enabled` defaults to `true` and is
   // resolved to `false` when the optional `@intlayer/analytics` package is not
   // installed. It also requires a project key (`editor.clientId`) for

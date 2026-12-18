@@ -117,6 +117,7 @@ export const getPurgePluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
+    liveSyncEnabled: Boolean(config.editor.liveSync),
     dictionariesDir,
     dynamicDictionariesDir,
     componentFilesList,
@@ -180,6 +181,7 @@ export const getMinifyPluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
+    liveSyncEnabled: Boolean(config.editor.liveSync),
     ...overrides,
   };
 };

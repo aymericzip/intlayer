@@ -1026,6 +1026,13 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     env = { ...env, INTLAYER_DYNAMIC_TRANSFER: 'true' };
   }
 
+  // In development too: the server render streams the live content it read
+  // and the browser refreshes the Server Components on change
+  env = {
+    ...env,
+    INTLAYER_LIVE_SYNC: intlayerConfig.editor.liveSync ? 'true' : 'false',
+  };
+
   const getNewConfig = (): Partial<NextConfig> => {
     let config: Partial<NextConfig> = {
       env,

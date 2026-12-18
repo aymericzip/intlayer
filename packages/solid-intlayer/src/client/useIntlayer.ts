@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readForRender } from '@intlayer/core/live';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -12,6 +13,7 @@ import type { DeepTransformContent } from '../plugins';
 import { readIntlayer } from '../readIntlayer';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
+import { useLiveVersion } from './useLiveVersion';
 
 /**
  * Solid hook that picks one dictionary by its key and returns its reactive content.
@@ -55,27 +57,31 @@ export const useIntlayer = <
   const context: Partial<IntlayerValue> =
     useContext(IntlayerClientContext) ?? {};
 
+  const liveVersion = useLiveVersion(() => key as string);
+
   // @ts-ignore Type instantiation is excessively deep and possibly infinite
-  const accessor = createMemo(() => {
-    const currentLocale = context?.locale?.();
+  const accessor = createMemo(() =>
+    readForRender(() => {
+      const currentLocale = context?.locale?.();
 
-    if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-      // Layers the provider's locale and variant under the call-site argument.
-      return readIntlayer<T, A>(
-        key,
-        resolveDictionaryArgument({
-          localeOrSelector,
-          contextLocale: currentLocale,
-          contextVariant: context?.variant?.(),
-          dictionaryKey: key as string,
-        }) as A
-      );
-    }
+      if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+        // Layers the provider's locale and variant under the call-site argument.
+        return readIntlayer<T, A>(
+          key,
+          resolveDictionaryArgument({
+            localeOrSelector,
+            contextLocale: currentLocale,
+            contextVariant: context?.variant?.(),
+            dictionaryKey: key as string,
+          }) as A
+        );
+      }
 
-    const localeTarget = (localeOrSelector ?? currentLocale) as A;
+      const localeTarget = (localeOrSelector ?? currentLocale) as A;
 
-    return readIntlayer<T, A>(key, localeTarget);
-  });
+      return readIntlayer<T, A>(key, localeTarget);
+    }, liveVersion())
+  );
 
   return createContentProxy(accessor) as DeepTransformContent<
     DictionaryRegistryResult<T, A>,

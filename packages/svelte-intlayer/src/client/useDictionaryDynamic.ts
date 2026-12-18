@@ -17,6 +17,7 @@ import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
+import { createLiveVersionStore } from './liveVersionStore';
 
 /** Content cache shared by every dynamic read of the page. */
 const dynamicContentStore = createDynamicContentStore<unknown>(
@@ -89,8 +90,8 @@ export function useDictionaryDynamic<
   let resolvedContent: unknown;
 
   return derived(
-    contextLocaleStore,
-    ($contextLocale, set) => {
+    [contextLocaleStore, createLiveVersionStore(String(key))],
+    ([$contextLocale, $liveVersion], set) => {
       const publish = (content: unknown) => {
         resolvedContent = content;
         set(withState(content));
@@ -103,6 +104,7 @@ export function useDictionaryDynamic<
           localeOrSelector,
           contextLocale: $contextLocale,
           contextVariant: context?.variant,
+          liveVersion: $liveVersion,
         },
         publish,
         (error) => {

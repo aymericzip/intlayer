@@ -1,4 +1,4 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -8,39 +8,55 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 /**
  * Reactive controller reading `getSnapshot()`: updates the host when the
- * snapshot changes, while the host is connected.
+ * snapshot changes, while the host is connected. Until the first update, it
+ * reads the values the server rendered, so hydration matches them.
  */
 class FlagSnapshotController<Snapshot> implements ReactiveController {
   private readonly host: ReactiveControllerHost;
   private readonly getSnapshot: () => Snapshot;
+  private readonly getHydrationSnapshot: () => Snapshot;
   private unsubscribe: (() => void) | undefined;
   private lastSnapshot: Snapshot;
+  private hasUpdated = false;
 
-  constructor(host: ReactiveControllerHost, getSnapshot: () => Snapshot) {
+  constructor(
+    host: ReactiveControllerHost,
+    getSnapshot: () => Snapshot,
+    getHydrationSnapshot: () => Snapshot
+  ) {
     this.host = host;
     this.getSnapshot = getSnapshot;
-    this.lastSnapshot = getSnapshot();
+    this.getHydrationSnapshot = getHydrationSnapshot;
+    this.lastSnapshot = getHydrationSnapshot();
     host.addController(this);
   }
 
-  /** Current snapshot. */
+  /** Current snapshot, or the hydration one before the first update. */
   protected read(): Snapshot {
-    return this.getSnapshot();
+    return this.hasUpdated ? this.getSnapshot() : this.getHydrationSnapshot();
   }
 
+  private readonly updateOnChange = (): void => {
+    const snapshot = this.getSnapshot();
+
+    if (Object.is(snapshot, this.lastSnapshot)) return;
+
+    this.lastSnapshot = snapshot;
+    this.host.requestUpdate();
+  };
+
   hostConnected(): void {
-    const updateOnChange = () => {
-      const snapshot = this.getSnapshot();
-
-      if (Object.is(snapshot, this.lastSnapshot)) return;
-
-      this.lastSnapshot = snapshot;
-      this.host.requestUpdate();
-    };
-
-    this.unsubscribe = getFlagStore().subscribe(updateOnChange);
+    this.unsubscribe = getFlagStore().subscribe(this.updateOnChange);
     // A change may have landed while the host was disconnected
-    updateOnChange();
+    if (this.hasUpdated) this.updateOnChange();
+  }
+
+  hostUpdated(): void {
+    if (this.hasUpdated) return;
+
+    // Hydrated: render the current values when they differ
+    this.hasUpdated = true;
+    this.updateOnChange();
   }
 
   hostDisconnected(): void {
@@ -54,7 +70,11 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
   FlagValueOf<Key>
 > {
   constructor(host: ReactiveControllerHost, key: Key) {
-    super(host, () => getFlagStore().getValue(key) as FlagValueOf<Key>);
+    super(
+      host,
+      () => getFlagStore().getValue(key) as FlagValueOf<Key>,
+      () => getHydrationFlags()[key] as FlagValueOf<Key>
+    );
   }
 
   /** Current value of the flag. */
@@ -66,7 +86,11 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
 /** Values of every feature flag, updating its host when any flag changes. */
 export class FlagsController extends FlagSnapshotController<FlagRegistryValues> {
   constructor(host: ReactiveControllerHost) {
-    super(host, () => getFlagStore().getValues() as FlagRegistryValues);
+    super(
+      host,
+      () => getFlagStore().getValues() as FlagRegistryValues,
+      getHydrationFlags
+    );
   }
 
   /** Current values, by key. */

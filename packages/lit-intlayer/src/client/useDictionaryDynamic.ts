@@ -67,7 +67,12 @@ export const useDictionaryDynamic = <
     String(key)
   );
 
-  return createContentProxy(({ contextLocale, contextVariant }, onLoad) =>
-    readContent({ localeOrSelector, contextLocale, contextVariant }, onLoad)
+  return createContentProxy(
+    ({ contextLocale, contextVariant, liveVersion }, onLoad) =>
+      readContent(
+        { localeOrSelector, contextLocale, contextVariant, liveVersion },
+        onLoad
+      ),
+    String(key)
   );
 };

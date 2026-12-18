@@ -38,6 +38,12 @@ export type MinifyPluginOptions = {
    * When `true` the plugin is a no-op.  Mirrors `editor.enabled`.
    */
   editorEnabled: boolean;
+
+  /**
+   * When `true` the plugin is a no-op: content served by `intlayer live` keeps
+   * the original field names.  Mirrors `editor.liveSync`.
+   */
+  liveSyncEnabled?: boolean;
 };
 
 // ── Babel plugin ──────────────────────────────────────────────────────────────
@@ -95,10 +101,11 @@ export const intlayerMinifyBabelPlugin = (babel: {
   visitor: {
     Program: {
       exit(programPath: NodePath<BabelTypes.Program>, state: PluginPass): void {
-        const { baseDir, minify, optimize, editorEnabled } =
+        const { baseDir, minify, optimize, editorEnabled, liveSyncEnabled } =
           state.opts as MinifyPluginOptions;
 
-        if (!minify || optimize === false || editorEnabled) return;
+        if (!minify || optimize === false || editorEnabled || liveSyncEnabled)
+          return;
         if (!INTLAYER_USAGE_REGEX.test(state.file.code)) return;
 
         const pruneContext: PruneContext | null =

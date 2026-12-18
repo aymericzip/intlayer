@@ -1,5 +1,5 @@
 import { DestroyRef, inject, type Signal, signal } from '@angular/core';
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -14,13 +14,16 @@ import type {
  * @param getSnapshot - Reads the value from the store.
  */
 const useFlagSnapshot = <Snapshot>(
-  getSnapshot: () => Snapshot
+  getSnapshot: () => Snapshot,
+  getHydrationSnapshot: () => Snapshot
 ): Signal<Snapshot> => {
-  const snapshot = signal(getSnapshot());
+  // First the values the server rendered: hydration matches them
+  const snapshot = signal(getHydrationSnapshot());
+  const updateSnapshot = () => snapshot.set(getSnapshot());
 
-  const unsubscribe = getFlagStore().subscribe(() =>
-    snapshot.set(getSnapshot())
-  );
+  const unsubscribe = getFlagStore().subscribe(updateSnapshot);
+  // The change detection that hydrates runs synchronously: after it
+  queueMicrotask(updateSnapshot);
 
   inject(DestroyRef, { optional: true })?.onDestroy(unsubscribe);
 
@@ -43,7 +46,10 @@ const useFlagSnapshot = <Snapshot>(
 export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Signal<FlagValueOf<Key>> =>
-  useFlagSnapshot(() => getFlagStore().getValue(key) as FlagValueOf<Key>);
+  useFlagSnapshot(
+    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
+    () => getHydrationFlags()[key] as FlagValueOf<Key>
+  );
 
 /**
  * Values of every feature flag, by key, as a signal updated when any flag
@@ -57,4 +63,7 @@ export const useFlag = <Key extends FlagKey>(
  * ```
  */
 export const useFlags = (): Signal<FlagRegistryValues> =>
-  useFlagSnapshot(() => getFlagStore().getValues() as FlagRegistryValues);
+  useFlagSnapshot(
+    () => getFlagStore().getValues() as FlagRegistryValues,
+    getHydrationFlags
+  );

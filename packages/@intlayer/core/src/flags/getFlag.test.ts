@@ -31,7 +31,12 @@ describe('getFlag on a server', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => ({ ok: true, json: async () => ({ beta: true }) }))
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        headers: new Headers({ ETag: '"k2x9"' }),
+        json: async () => ({ flags: { beta: true }, dictionaries: {} }),
+      }))
     );
   });
 
@@ -50,10 +55,24 @@ describe('getFlag on a server', () => {
     await flushPromises();
 
     expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:4000/flags',
+      'http://localhost:4000/_intlayer/state',
       expect.anything()
     );
     expect(getFlag('beta')).toBe(true);
+  });
+
+  it('keeps the build values for a component render', async () => {
+    editorConfiguration.current = {
+      liveSync: true,
+      liveSyncURL: 'http://localhost:4000',
+    };
+    const { getFlag, getHydrationFlags } = await loadGetFlag();
+
+    getFlag('beta');
+    await flushPromises();
+
+    expect(getFlag('beta')).toBe(true);
+    expect(getHydrationFlags()).toEqual({ beta: false });
   });
 
   it('never requests the live server without live sync', async () => {

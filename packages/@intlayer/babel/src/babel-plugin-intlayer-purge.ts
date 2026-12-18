@@ -82,6 +82,12 @@ export type PurgePluginOptions = {
   editorEnabled: boolean;
 
   /**
+   * When `true`, field renaming is skipped: content served by `intlayer live`
+   * keeps the original field names.  Mirrors `editor.liveSync`.
+   */
+  liveSyncEnabled?: boolean;
+
+  /**
    * Absolute path to the compiled static dictionaries directory
    * (`.intlayer/dictionaries/` by default).
    */
@@ -796,6 +802,10 @@ const processDictionaryFile = (
           metadata: parsedDict.metadata,
         }),
         ...(dictionaryKind === 'dynamic' && { locale: parsedDict.locale }),
+        // Compared with the live revision to load only changed dictionaries
+        ...(parsedDict.revision !== undefined && {
+          revision: parsedDict.revision,
+        }),
       }
     : parsedDict;
 
@@ -891,15 +901,23 @@ const processAllDictionaryFiles = (
  * fields would break the `keyPath` the editor resolves its edits with. Purge
  * and the rest of the minification still run.
  */
-const logFieldRenameDisabledByEditor = (logger: PurgeLogger): void =>
+const logFieldRenameDisabled = (
+  logger: PurgeLogger,
+  reason: 'editor.enabled' | 'editor.liveSync'
+): void =>
   logger([
     'Dictionary field renaming is',
     colorize('disabled', ANSIColors.GREY_DARK),
     'because',
-    colorize('editor.enabled', ANSIColors.BLUE),
+    colorize(reason, ANSIColors.BLUE),
     'is',
     colorize('true', ANSIColors.GREY_DARK),
-    colorize('— the editor needs complete keys', ANSIColors.GREY),
+    colorize(
+      reason === 'editor.enabled'
+        ? '— the editor needs complete keys'
+        : '— live content keeps its field names',
+      ANSIColors.GREY
+    ),
   ]);
 
 /**
@@ -961,6 +979,7 @@ export const runIntlayerPurgePipeline = (
     minify,
     optimize,
     editorEnabled,
+    liveSyncEnabled,
     dictionariesDir,
     dynamicDictionariesDir,
     componentFilesList,
@@ -987,10 +1006,15 @@ export const runIntlayerPurgePipeline = (
   // `keyPath` reported to the visual editor would no longer resolve against
   // the unmerged dictionaries it edits. Purging is keyPath-neutral: a purged
   // field is one no source file reads, so it is never rendered either.
-  const isFieldRenameEnabled = shouldMinify && !editorEnabled;
+  // Live sync serves content with the original field names.
+  const isFieldRenameEnabled =
+    shouldMinify && !editorEnabled && !liveSyncEnabled;
 
-  if (editorEnabled && minify) {
-    logFieldRenameDisabledByEditor(logger);
+  if (minify && (editorEnabled || liveSyncEnabled)) {
+    logFieldRenameDisabled(
+      logger,
+      editorEnabled ? 'editor.enabled' : 'editor.liveSync'
+    );
   }
 
   if ((!shouldPurge && !shouldMinify) || optimize === false)

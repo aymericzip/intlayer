@@ -16,6 +16,7 @@ import type {
 import { useContext, useMemo } from 'react';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Client-side hook that transforms a dictionary (or qualified dictionary
@@ -60,8 +61,10 @@ export const useDictionary = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(dictionary.key);
+
   return useMemo(
-    () => getDictionary<T, A>(dictionary, argument as A),
-    [dictionary.key, argumentIdentity]
+    () => readForRender(() => getDictionary<T, A>(dictionary, argument as A)),
+    [dictionary.key, argumentIdentity, liveVersion]
   );
 };

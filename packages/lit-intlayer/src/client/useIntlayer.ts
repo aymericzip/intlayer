@@ -39,17 +39,20 @@ export const useIntlayer = <
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > =>
   // Layers the client's locale and ambient variant under the call-site argument
-  createContentProxy(({ contextLocale, contextVariant }) => ({
-    content:
-      process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-        ? readIntlayer(
-            key,
-            resolveDictionaryArgument({
-              localeOrSelector,
-              contextLocale,
-              contextVariant,
-              dictionaryKey: key as string,
-            }) as A
-          )
-        : readIntlayer(key, (localeOrSelector ?? contextLocale) as A),
-  }));
+  createContentProxy(
+    ({ contextLocale, contextVariant }) => ({
+      content:
+        process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
+          ? readIntlayer(
+              key,
+              resolveDictionaryArgument({
+                localeOrSelector,
+                contextLocale,
+                contextVariant,
+                dictionaryKey: key as string,
+              }) as A
+            )
+          : readIntlayer(key, (localeOrSelector ?? contextLocale) as A),
+    }),
+    key as string
+  );

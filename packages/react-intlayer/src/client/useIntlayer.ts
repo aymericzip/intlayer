@@ -13,6 +13,7 @@ import type {
 import { useContext, useMemo } from 'react';
 import { readIntlayer } from '../readIntlayer';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Client-side hook that picks one dictionary by its key and returns its content.
@@ -75,8 +76,10 @@ export const useIntlayer = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(key as string);
+
   return useMemo(
-    () => readIntlayer<T, A>(key, argument as A),
-    [key, argumentIdentity]
+    () => readForRender(() => readIntlayer<T, A>(key, argument as A)),
+    [key, argumentIdentity, liveVersion]
   );
 };

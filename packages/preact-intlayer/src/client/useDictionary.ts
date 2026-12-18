@@ -14,6 +14,7 @@ import type {
 import { useContext, useMemo } from 'preact/hooks';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Preact hook that transforms a dictionary (or qualified dictionary group) and
@@ -57,8 +58,10 @@ export const useDictionary = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(dictionary.key);
+
   return useMemo(
-    () => getDictionary<T, A>(dictionary, argument as A),
-    [dictionary.key, argumentIdentity]
+    () => readForRender(() => getDictionary<T, A>(dictionary, argument as A)),
+    [dictionary.key, argumentIdentity, liveVersion]
   );
 };
