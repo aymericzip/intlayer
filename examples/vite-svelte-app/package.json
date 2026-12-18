@@ -8,6 +8,7 @@
     "check:svelte": "svelte-check --tsconfig ./tsconfig.app.json && bun check -p tsconfig.node.json",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
+    "start": "intlayer live 3004:4004 --with 'vite preview --port 4004 --strictPort'",
     "start:editor": "bun intlayer-editor start --with 'vite dev'"
   },
   "dependencies": {

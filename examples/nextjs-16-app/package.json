@@ -10,6 +10,7 @@
     "editor": "intlayer-editor start",
     "lint": "bun lint",
     "start": "bun --bun next start",
+    "start:live": "intlayer live 3002:4002 --with 'bun --bun next start'",
     "start:all": "concurrently \"npm run start\" \"npm run start:editor\"",
     "start:editor": "intlayer-editor start --with 'bun --bun next dev'"
   },

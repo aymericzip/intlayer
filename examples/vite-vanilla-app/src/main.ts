@@ -8,6 +8,7 @@ import {
   units,
 } from 'intlayer';
 import { useIntlayer } from 'vanilla-intlayer';
+import { setupFeatureFlagsDemo } from './components/FeatureFlagsDemo';
 import { setupQualifiedContentDemo } from './components/QualifiedContentDemo';
 import { setupLocaleSwitcher } from './locale-switcher';
 import './style.css';
@@ -30,6 +31,8 @@ const setupApp = async () => {
   // every render would pile up subscriptions. Each render re-attaches it.
   const qualifiedContentDemoContainer = document.createElement('div');
   setupQualifiedContentDemo(qualifiedContentDemoContainer);
+  const featureFlagsDemoContainer = document.createElement('div');
+  setupFeatureFlagsDemo(featureFlagsDemoContainer);
 
   const now = new Date();
   const in3Days = new Date(now.getTime() + 3 * 864e5);
@@ -305,6 +308,7 @@ const setupApp = async () => {
         <p class="read-the-docs">${content.readTheDocs}</p>
 
         <div id="qualified-content-demo"></div>
+        <div id="feature-flags-demo"></div>
       </div>
     `;
 
@@ -318,6 +322,10 @@ const setupApp = async () => {
     document
       .querySelector<HTMLDivElement>('#qualified-content-demo')!
       .replaceWith(qualifiedContentDemoContainer);
+
+    document
+      .querySelector<HTMLDivElement>('#feature-flags-demo')!
+      .replaceWith(featureFlagsDemoContainer);
   };
 
   render();
