@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: 다국어 앱을 위한 모든 명령어"
 description: Intlayer CLI를 사용하여 다국어 웹사이트를 관리하는 방법을 알아보세요. 이 온라인 문서의 단계를 따라 몇 분 만에 프로젝트를 설정하세요.
@@ -188,7 +188,6 @@ Intlayer는 여러 설정 파일 형식을 허용합니다:
 ### 개발 도구
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/sdk.md)
-- [Intlayer 명령어 디버그](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/debug.md)
 
 ## `package.json`에서 Intlayer 명령어 사용하기
 

@@ -185,7 +185,6 @@ To see how to configure available locales, or other parameters, refer to the [co
 ### Development Tools
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/debug.md)
 
 ## Use intlayer commands in your `package.json`
 

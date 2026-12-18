@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: çok dilli uygulamalar için tüm komutlar"
 description: Çok dilli web sitenizi yönetmek için Intlayer CLI'yı nasıl kullanacağınızı keşfedin. Projenizi birkaç dakika içinde kurmak için bu çevrimiçi belgelerdeki adımları izleyin.
@@ -188,7 +188,6 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 ### Geliştirici Araçları
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/debug.md)
 
 ## `package.json` dosyanızda intlayer komutlarını kullanın
 

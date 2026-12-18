@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: बहुभाषी ऐप के लिए सभी कमांड"
 description: अपनी बहुभाषी वेबसाइट को प्रबंधित करने के लिए Intlayer CLI का उपयोग करने का तरीका जानें। मिनटों में अपना प्रोजेक्ट सेट करने के लिए इस ऑनलाइन दस्तावेज़ीकरण के चरणों का पालन करें।
@@ -188,7 +188,6 @@ Intlayer कई कॉन्फ़िगरेशन फ़ाइल प्र�
 ### विकास उपकरण (Developer Tools)
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/debug.md)
 
 ## अपनी `package.json` फ़ाइल में intlayer कमांड का उपयोग करें
 

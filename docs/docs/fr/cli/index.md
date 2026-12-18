@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer : toutes les commandes pour vos apps multilingues"
 description: Découvrez comment utiliser le CLI Intlayer pour gérer votre site multilingue. Suivez les étapes de cette documentation en ligne pour configurer votre projet en quelques minutes.
@@ -188,7 +188,6 @@ Pour voir comment configurer les locales disponibles ou d'autres paramètres, re
 ### Outils de développement
 
 - [SDK CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/sdk.md)
-- [Déboguer la commande Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/debug.md)
 
 ## Utiliser les commandes intlayer dans votre `package.json`
 

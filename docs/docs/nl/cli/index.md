@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: CLI - Alle Intlayer CLI-commando's voor uw meertalige website
 description: Ontdek hoe u de Intlayer CLI gebruikt om uw meertalige website te beheren. Volg de stappen in deze online documentatie om uw project in slechts enkele minuten op te zetten.
@@ -176,7 +176,6 @@ Om te zien hoe u beschikbare talen of andere parameters configureert, raadpleegt
 ### Ontwikkelingstools
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/sdk.md)
-- [Debug Intlayer-commando](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/debug.md)
 
 ## Gebruik intlayer commando's in uw `package.json`
 

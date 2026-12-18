@@ -812,10 +812,6 @@ const docDataContent: Dictionary = {
               title: 'Live',
               default: getDocMetadata('./docs/en/cli/live.md'),
             },
-            debug: {
-              title: 'Debug',
-              default: getDocMetadata('./docs/en/cli/debug.md'),
-            },
             'doc-review': {
               title: 'Doc Review',
               default: getDocMetadata('./docs/en/cli/doc-review.md'),

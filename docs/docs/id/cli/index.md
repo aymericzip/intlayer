@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer: semua perintah untuk aplikasi multibahasa"
 description: Pelajari cara menggunakan Intlayer CLI untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk menyiapkan proyek Anda dalam hitungan menit.
@@ -188,7 +188,6 @@ Untuk mempelajari cara mengonfigurasi bahasa yang tersedia atau parameter lainny
 ### Alat Pengembang
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/debug.md)
 
 ## Gunakan perintah intlayer di `package.json` Anda
 
