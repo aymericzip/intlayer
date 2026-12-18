@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeatureFlagsDemo from '@components/FeatureFlagsDemo/FeatureFlagsDemo.vue';
 import HelloWorld from '@components/helloWorld/HelloWorld.vue';
 import { useIntlayer } from 'vue-intlayer';
 
@@ -15,6 +16,7 @@ const { viteLogo, vueLogo, title } = useIntlayer('root');
     </a>
   </div>
   <HelloWorld :msg="title" />
+  <FeatureFlagsDemo />
 </template>
 
 <style scoped>

@@ -19,3 +19,4 @@ import './my-element.js';
 import './locale-switcher.js';
 import './custom-component.js';
 import './components/QualifiedContentDemo.js';
+import './components/FeatureFlagsDemo/FeatureFlagsDemo.js';

@@ -18,6 +18,7 @@ import './App.css';
 import { MarkdownProvider } from 'solid-intlayer/markdown';
 import { createSignal, For, type ParentComponent } from 'solid-js';
 import solidLogo from './assets/solid.svg';
+import { FeatureFlagsDemo } from './components/FeatureFlagsDemo';
 import { QualifiedContentDemo } from './components/QualifiedContentDemo';
 
 const LocaleSwitcher = () => {
@@ -487,6 +488,8 @@ const Home = () => {
       <BenchmarkTable />
 
       <QualifiedContentDemo />
+
+      <FeatureFlagsDemo />
 
       <p class="read-the-docs">{content.readTheDocs}</p>
     </>

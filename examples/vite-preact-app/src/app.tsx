@@ -21,6 +21,7 @@ import {
   useState,
 } from 'preact/compat';
 import preactLogo from './assets/preact.svg';
+import { FeatureFlagsDemo } from './components/FeatureFlagsDemo';
 import { LocaleSwitcher } from './components/LocaleSwitcher';
 import { QualifiedContentDemo } from './components/QualifiedContentDemo';
 import { LocaleRouter } from './Router';
@@ -430,6 +431,8 @@ const AppContent: FunctionComponent = () => {
       <BenchmarkTable />
 
       <QualifiedContentDemo />
+
+      <FeatureFlagsDemo />
 
       <p className="read-the-docs">{content.readTheDocs}</p>
 
