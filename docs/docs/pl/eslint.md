@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Wtyczka ESLint | Reguły lintera dla Intlayer
 description: "Wykrywaj zakodowane teksty, dynamiczne wywołania, których kompilator Intlayer nie może zoptymalizować, i nieużywaną treść za pomocą eslint-plugin-intlayer dla ESLint i oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access zgłasza zagnieżdżone pola i sugeruje select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Dodano regułę no-node-as-string"
@@ -204,12 +207,16 @@ Dotyczy to `useIntlayer`, `getIntlayer` oraz każdego adaptera kompatybilności 
 
 Wymaga, aby pole odczytywane ze słownika było znane statycznie.
 
-Kompilator usuwa pola, których użycia nie zarejestruje. Dostęp dynamiczny jest dla niego niewidoczny, więc odczyt może zwrócić `undefined` w czasie wykonywania.
+Kompilator nie może ustalić, który klucz odczytuje dostęp dynamiczny, dlatego zachowuje całą gałąź w bundle'u i nie minifikuje jej kluczy. Dostęp jest zgłaszany na dowolnej głębokości.
 
 ```typescript
 // ✗ Zgłoszone
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` zadeklarowane za pomocą select()
 t("hero.title");
+```
+
+Aby odczytać treść na podstawie wartości znanej dopiero w runtime, zadeklaruj pole za pomocą [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/select.md) i wywołaj je:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

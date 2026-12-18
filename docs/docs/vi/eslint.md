@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: Plugin ESLint | Quy tắc Lint cho Intlayer
 description: "Phát hiện văn bản cố định, lệnh gọi động mà trình biên dịch Intlayer không tối ưu được và nội dung không dùng bằng eslint-plugin-intlayer, cho ESLint và oxlint."
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access báo cáo cả các trường lồng nhau và gợi ý select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Thêm quy tắc no-node-as-string"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 Yêu cầu trường bạn đọc từ từ điển phải được xác định tĩnh.
 
-Trình biên dịch sẽ loại bỏ các trường mà nó không thấy được sử dụng. Một truy cập được tính toán động là vô hình đối với nó, do đó việc đọc có thể trả về `undefined` trong thời gian chạy.
+Trình biên dịch không thể biết một truy cập động đọc key nào, nên nó giữ lại toàn bộ nhánh trong bundle và không minify các key của nhánh đó. Truy cập này bị báo cáo ở mọi độ sâu.
 
 ```typescript
 // ✗ Bị báo cáo
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` được khai báo bằng select()
 t("hero.title");
+```
+
+Để đọc nội dung theo một giá trị runtime, hãy khai báo trường bằng [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md) rồi gọi nó:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

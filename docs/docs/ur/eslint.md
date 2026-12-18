@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-18
 priority: 6
 title: ESLint پلگ ان | Intlayer کے لیے لنٹ قواعد
 description: eslint-plugin-intlayer کے ذریعے ہارڈ کوڈ شدہ سٹرنگز، ایسی ڈائنامک کالز جنہیں Intlayer کمپائلر بہتر نہیں بنا سکتا، اور غیر استعمال شدہ ڈکشنری مواد کو پکڑیں۔ React، Vue، Svelte، Angular اور Astro میں ESLint اور oxlint کے ساتھ کام کرتا ہے۔
@@ -23,6 +23,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access اب نیسٹڈ فیلڈز کی بھی رپورٹ کرتا ہے اور select() تجویز کرتا ہے"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string رول شامل کیا گیا"
@@ -204,12 +207,16 @@ getTranslations({ namespace: "home" });
 
 ڈکشنری سے پڑھی جانے والی فیلڈ کے جامد طور پر معلوم ہونے کا تقاضا کرتا ہے۔
 
-کمپائلر ان فیلڈز کو ہٹا دیتا ہے جنہیں وہ استعمال ہوتے ہوئے نہیں دیکھتا۔ ایک حسابی رسائی اس کے لیے غیر مرئی ہوتی ہے، اس لیے رن ٹائم پر پڑھنا `undefined` واپس کر سکتا ہے۔
+کمپائلر یہ نہیں جان سکتا کہ حسابی رسائی کون سی key پڑھتی ہے، اس لیے وہ پوری برانچ کو بنڈل میں رکھتا ہے اور اس کی keys کو minify نہیں کرتا۔ یہ رسائی کسی بھی گہرائی پر ہو، رپورٹ کی جاتی ہے۔
 
 ```typescript
 // ✗ رپورٹ کیا گیا
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +225,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` کو select() سے ڈیکلیئر کیا گیا ہے
 t("hero.title");
+```
+
+رن ٹائم ویلیو کی بنیاد پر مواد پڑھنے کے لیے، فیلڈ کو [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) سے ڈیکلیئر کریں اور اسے کال کریں:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
