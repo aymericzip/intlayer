@@ -84,3 +84,7 @@ storybook-static/
 
 # Agent skills
 .agents/
+
+# Self-host
+docker/
+!docker/selfhost/rootfs/
