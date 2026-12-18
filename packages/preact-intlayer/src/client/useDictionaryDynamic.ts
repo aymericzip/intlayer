@@ -15,6 +15,7 @@ import type {
 import { useContext } from 'preact/hooks';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useLiveRead } from './useLiveRead';
 // `useLoadDynamic` is a suspender cache, not a hook — aliased to a non-hook
 // name so it can be invoked in loops / conditionally (collection chunks).
 import {
@@ -47,6 +48,7 @@ export const useDictionaryDynamic = <
     useContext(IntlayerClientContext) ?? {};
 
   const dictionaryKey = String(key);
+  const { readForRender } = useLiveRead(dictionaryKey);
 
   const { locale, selector } = resolveDictionaryRead({
     localeOrSelector,
@@ -55,13 +57,15 @@ export const useDictionaryDynamic = <
     dictionaryKey,
   });
 
-  return resolveDynamicContent({
-    loaderMap: dictionaryPromise as DynamicLoaderMap,
-    key: dictionaryKey,
-    locale,
-    selector,
-    peekChunk: peekDynamic,
-    loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
-    transform: (dictionary, argument) => getDictionary(dictionary, argument),
-  });
+  return readForRender(() =>
+    resolveDynamicContent({
+      loaderMap: dictionaryPromise as DynamicLoaderMap,
+      key: dictionaryKey,
+      locale,
+      selector,
+      peekChunk: peekDynamic,
+      loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
+      transform: (dictionary, argument) => getDictionary(dictionary, argument),
+    })
+  );
 };

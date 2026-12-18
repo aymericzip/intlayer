@@ -1,6 +1,4 @@
-import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FlagAPI } from '@intlayer/api';
@@ -32,26 +30,7 @@ const getConfiguration = () =>
     },
   }) as unknown as IntlayerConfig;
 
-/** Request and response doubles recording what the server writes. */
-const createExchange = (url: string) => {
-  const request = Object.assign(new EventEmitter(), { url });
-  const response = {
-    writeHead: vi.fn(),
-    write: vi.fn(),
-    end: vi.fn(),
-  };
-
-  return {
-    request: request as unknown as IncomingMessage,
-    response: response as unknown as ServerResponse & typeof response,
-    close: () => request.emit('close'),
-  };
-};
-
-const readValuesFile = async () =>
-  JSON.parse(
-    await readFile(join(baseDir, '.intlayer', 'flag', 'flags.json'), 'utf8')
-  );
+const valuesFilePath = () => join(baseDir, '.intlayer', 'flag', 'flags.json');
 
 beforeEach(async () => {
   baseDir = await mkdtemp(join(tmpdir(), 'intlayer-live-flags-'));
@@ -62,63 +41,57 @@ afterEach(async () => {
 });
 
 describe('createLiveFlagSync', () => {
-  it('writes the CMS values first at start', async () => {
+  it('serves the CMS values first, without writing them', async () => {
     getFlags.mockResolvedValue({
       data: [{ key: 'layout', value: 'list' }],
     });
-    const liveFlagSync = createLiveFlagSync(getConfiguration());
+    const onValuesChange = vi.fn();
+    const liveFlagSync = createLiveFlagSync(getConfiguration(), onValuesChange);
 
     await liveFlagSync.start({ pullFromBackend: true });
     liveFlagSync.stop();
 
     expect(liveFlagSync.getValues()).toEqual({ beta: false, layout: 'list' });
-    // Only the CMS values: the defaults stay in the configuration
-    expect(await readValuesFile()).toEqual({ layout: 'list' });
+    expect(onValuesChange).toHaveBeenCalledExactlyOnceWith({
+      beta: false,
+      layout: 'list',
+    });
+    await expect(readFile(valuesFilePath(), 'utf8')).rejects.toThrow();
   });
 
   it('serves the file values when the CMS cannot be reached', async () => {
     getFlags.mockRejectedValue(new Error('offline'));
-    const liveFlagSync = createLiveFlagSync(getConfiguration());
+    await mkdir(join(baseDir, '.intlayer', 'flag'), { recursive: true });
+    await writeFile(valuesFilePath(), JSON.stringify({ beta: true }));
+    const liveFlagSync = createLiveFlagSync(getConfiguration(), vi.fn());
 
     await liveFlagSync.start({ pullFromBackend: true });
     liveFlagSync.stop();
 
-    expect(liveFlagSync.getValues()).toEqual({ beta: false, layout: 'grid' });
+    expect(liveFlagSync.getValues()).toEqual({ beta: true, layout: 'grid' });
   });
 
-  it('streams a CMS change to the open event streams', async () => {
-    const liveFlagSync = createLiveFlagSync(getConfiguration());
+  it('applies a CMS change over the file values', async () => {
+    await mkdir(join(baseDir, '.intlayer', 'flag'), { recursive: true });
+    await writeFile(valuesFilePath(), JSON.stringify({ beta: false }));
+    const onValuesChange = vi.fn();
+    const liveFlagSync = createLiveFlagSync(getConfiguration(), onValuesChange);
     await liveFlagSync.start({ pullFromBackend: false });
 
-    const { request, response, close } = createExchange('/flags/events');
-
-    expect(liveFlagSync.handleRequest(request, response)).toBe(true);
-    expect(response.write).toHaveBeenLastCalledWith(
-      'data: {"beta":false,"layout":"grid"}\n\n'
-    );
-
-    await liveFlagSync.applyFlagChange({
-      key: 'beta',
-      value: true,
-    } as FlagAPI);
-
-    expect(response.write).toHaveBeenLastCalledWith(
-      'data: {"beta":true,"layout":"grid"}\n\n'
-    );
-    expect(await readValuesFile()).toEqual({ beta: true });
-
-    close();
-    await liveFlagSync.applyFlagChange({
-      key: 'beta',
-      value: false,
-    } as FlagAPI);
-
-    expect(response.write).toHaveBeenCalledTimes(2);
+    await liveFlagSync.applyFlagChange({ key: 'beta', value: true } as FlagAPI);
     liveFlagSync.stop();
+
+    expect(onValuesChange).toHaveBeenLastCalledWith({
+      beta: true,
+      layout: 'grid',
+    });
+    expect(JSON.parse(await readFile(valuesFilePath(), 'utf8'))).toEqual({
+      beta: false,
+    });
   });
 
   it('ignores the flags that are not declared and the invalid values', async () => {
-    const liveFlagSync = createLiveFlagSync(getConfiguration());
+    const liveFlagSync = createLiveFlagSync(getConfiguration(), vi.fn());
     await liveFlagSync.start({ pullFromBackend: false });
 
     await liveFlagSync.applyFlagChange({
@@ -132,24 +105,5 @@ describe('createLiveFlagSync', () => {
     liveFlagSync.stop();
 
     expect(liveFlagSync.getValues()).toEqual({ beta: false, layout: 'grid' });
-  });
-
-  it('answers GET /flags and leaves the other paths alone', async () => {
-    const liveFlagSync = createLiveFlagSync(getConfiguration());
-    await liveFlagSync.start({ pullFromBackend: false });
-    liveFlagSync.stop();
-
-    const flagsExchange = createExchange('/flags?cache=1');
-    const otherExchange = createExchange('/dictionaries');
-
-    expect(
-      liveFlagSync.handleRequest(flagsExchange.request, flagsExchange.response)
-    ).toBe(true);
-    expect(flagsExchange.response.end).toHaveBeenCalledWith(
-      '{"beta":false,"layout":"grid"}'
-    );
-    expect(
-      liveFlagSync.handleRequest(otherExchange.request, otherExchange.response)
-    ).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import type {
 } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { resolveInterpreterLocale } from '../interpreter/resolveInterpreterLocale';
+import { readForRender } from '../live/readForRender';
 import {
   findPlainDynamicLoader,
   type PlainDynamicLoaderMap,
@@ -295,6 +296,8 @@ export const resolveDynamicContentAsync = async <Content>(
 export type DynamicStoreRead = DictionaryRead & {
   loaderMap: DynamicLoaderMap;
   key: string;
+  /** Live version of the key the read renders (see `readForRender`). */
+  liveVersion?: number;
 };
 
 /** Settled content of a read; wrapped, since `null` is a valid content. */
@@ -307,6 +310,11 @@ export type DynamicReadContext = {
   localeOrSelector?: LocalesValues | DictionarySelector | null;
   contextLocale?: LocalesValues;
   contextVariant?: ProviderVariantBase;
+  /**
+   * `getLiveDictionaryVersion(key)` as the component renders it, with live
+   * sync (`intlayer live`): a new version reads the content again.
+   */
+  liveVersion?: number;
 };
 
 /**
@@ -359,10 +367,28 @@ export const createDynamicContentStore = <Content>(
     Map<string, DynamicStoreEntry<Content>>
   >();
 
-  const getReadId = ({ locale, selector }: DynamicStoreRead): string =>
-    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-      ? `${locale}|${getDictionarySelectorCacheKey(selector)}`
-      : locale;
+  const getReadId = ({
+    locale,
+    selector,
+    liveVersion,
+  }: DynamicStoreRead): string => {
+    const readId =
+      process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
+        ? `${locale}|${getDictionarySelectorCacheKey(selector)}`
+        : locale;
+
+    return liveVersion === undefined ? readId : `${readId}|${liveVersion}`;
+  };
+
+  // The transform of a live read runs in the mode of its render, even after
+  // the chunks loaded
+  const getReadTransform = ({
+    liveVersion,
+  }: DynamicStoreRead): DynamicChunkTransform<Content> =>
+    process.env.INTLAYER_LIVE_SYNC === 'false' || liveVersion === undefined
+      ? transform
+      : (dictionary, argument) =>
+          readForRender(() => transform(dictionary, argument), liveVersion);
 
   const peek = (
     read: DynamicStoreRead
@@ -388,7 +414,7 @@ export const createDynamicContentStore = <Content>(
 
     return {
       content: readLoadedChunks(
-        { ...read, transform },
+        { ...read, transform: getReadTransform(read) },
         collected,
         collected.chunks.map((chunk) => chunk.preloaded!)
       ),
@@ -408,7 +434,10 @@ export const createDynamicContentStore = <Content>(
     if (existingEntry) return existingEntry.promise;
 
     const entry: DynamicStoreEntry<Content> = {
-      promise: resolveDynamicContentAsync({ ...read, transform }),
+      promise: resolveDynamicContentAsync({
+        ...read,
+        transform: getReadTransform(read),
+      }),
     };
 
     entries.set(readId, entry);
@@ -435,6 +464,7 @@ export const createDynamicContentStore = <Content>(
       const read: DynamicStoreRead = {
         loaderMap,
         key: dictionaryKey,
+        liveVersion: context.liveVersion,
         ...resolveDictionaryRead({ ...context, dictionaryKey }),
       };
       latestRead = read;

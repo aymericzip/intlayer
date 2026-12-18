@@ -19,6 +19,8 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
+    // No server render: hydrating reads the values of the store
+    getHydrationFlags: () => flagStoreReference.current?.getValues(),
   };
 });
 

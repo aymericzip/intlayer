@@ -6,6 +6,7 @@ export * from './formatter';
 export * from './getChunk';
 export * from './getContentExtension';
 export * from './getFormatFromExtension';
+export * from './getDictionaryRevision';
 export * from './getPathHash';
 export * from './isDirectoryExcluded';
 export * from './isValidDictionaryKey';

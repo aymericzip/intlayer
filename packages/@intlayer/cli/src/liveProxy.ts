@@ -1,0 +1,243 @@
+import {
+  type IncomingHttpHeaders,
+  type IncomingMessage,
+  request as httpRequest,
+  type ServerResponse,
+} from 'node:http';
+import { connect, type Socket } from 'node:net';
+import type { Duplex } from 'node:stream';
+import { LIVE_ROUTE_PREFIX } from '@intlayer/core/live';
+
+export type LiveProxyPorts = {
+  /** Port the browser reaches (`3000` in `intlayer live 3000:4143`). */
+  publicPort: number;
+  /** Port the application listens on (`4143`). */
+  applicationPort: number;
+};
+
+/**
+ * Reads `<public>:<application>` (`3000:4143`).
+ *
+ * @returns The ports, or `undefined` when the value is not two ports.
+ */
+export const parseLiveProxyPorts = (
+  value: string | undefined
+): LiveProxyPorts | undefined => {
+  const match = /^(\d{1,5}):(\d{1,5})$/.exec(value?.trim() ?? '');
+
+  if (!match) return undefined;
+
+  const publicPort = Number(match[1]);
+  const applicationPort = Number(match[2]);
+  const isValidPort = (port: number) => port > 0 && port <= 65_535;
+
+  if (
+    !isValidPort(publicPort) ||
+    !isValidPort(applicationPort) ||
+    publicPort === applicationPort
+  ) {
+    return undefined;
+  }
+
+  return { publicPort, applicationPort };
+};
+
+export type LiveSyncURLIssue = {
+  level: 'error' | 'warn';
+  message: string;
+};
+
+/** Hosts of this machine, where the port of the URL is the listening port. */
+const isLocalHostname = (hostname: string): boolean =>
+  ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(hostname) ||
+  hostname.endsWith('.localhost');
+
+/**
+ * Checks that pages reach `intlayer live` with this `liveSyncURL`.
+ * - proxy mode: pages use their own origin, `liveSyncURL` stays unset;
+ * - own port: pages need its origin in `liveSyncURL`.
+ * A local `liveSyncURL` (`http://localhost:4000`) on another port than the
+ * one `intlayer live` listens on is an error.
+ *
+ * @returns The issue, or `undefined` when the setup matches.
+ */
+export const checkLiveSyncURL = (
+  liveSyncURL: string | undefined,
+  proxyPorts: LiveProxyPorts | undefined,
+  liveSyncPort: number
+): LiveSyncURLIssue | undefined => {
+  const listenPort = proxyPorts?.publicPort ?? liveSyncPort;
+
+  if (!liveSyncURL) {
+    return proxyPorts
+      ? undefined
+      : {
+          level: 'warn',
+          message: `editor.liveSyncURL is not set: pages look for ${LIVE_ROUTE_PREFIX} on their own origin. Set editor.liveSyncURL to "http://localhost:${listenPort}", or start the proxy mode: intlayer live <public port>:<application port> --with '...'.`,
+        };
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(liveSyncURL);
+  } catch {
+    return {
+      level: 'error',
+      message: `editor.liveSyncURL "${liveSyncURL}" is not an origin, such as http://localhost:${listenPort}.`,
+    };
+  }
+
+  const urlPort = Number(url.port || (url.protocol === 'https:' ? 443 : 80));
+
+  if (isLocalHostname(url.hostname) && urlPort !== listenPort) {
+    return {
+      level: 'error',
+      message: proxyPorts
+        ? `editor.liveSyncURL "${liveSyncURL}" does not match the public port ${listenPort}. Remove liveSyncURL: with the proxy mode, pages use their own origin.`
+        : `editor.liveSyncURL "${liveSyncURL}" does not match the port intlayer live listens on (${listenPort}, editor.liveSyncPort). Use the same port in both, or remove liveSyncPort.`,
+    };
+  }
+
+  return proxyPorts && !isLocalHostname(url.hostname)
+    ? {
+        level: 'warn',
+        message: `editor.liveSyncURL is "${liveSyncURL}": pages reach ${liveSyncURL}${LIVE_ROUTE_PREFIX} instead of this proxy. Remove liveSyncURL unless that origin serves this proxy.`,
+      }
+    : undefined;
+};
+
+/**
+ * Removes the live prefix from a URL.
+ *
+ * @returns The URL of the live route, or `undefined` for an application URL.
+ *
+ * @example
+ * getLiveRoutePath('/_intlayer/state'); // '/state'
+ * getLiveRoutePath('/about'); // undefined
+ */
+export const getLiveRoutePath = (
+  url: string | undefined
+): string | undefined => {
+  if (!url) return undefined;
+  if (url === LIVE_ROUTE_PREFIX) return '/';
+
+  return url.startsWith(`${LIVE_ROUTE_PREFIX}/`) ||
+    url.startsWith(`${LIVE_ROUTE_PREFIX}?`)
+    ? url.slice(LIVE_ROUTE_PREFIX.length) || '/'
+    : undefined;
+};
+
+const getForwardedHeaders = (request: IncomingMessage): IncomingHttpHeaders => {
+  const remoteAddress = request.socket.remoteAddress ?? '';
+  const forwardedFor = request.headers['x-forwarded-for'];
+  const isEncrypted = Boolean(
+    (request.socket as Socket & { encrypted?: boolean }).encrypted
+  );
+
+  return {
+    ...request.headers,
+    'x-forwarded-for': forwardedFor
+      ? `${forwardedFor}, ${remoteAddress}`
+      : remoteAddress,
+    'x-forwarded-host':
+      request.headers['x-forwarded-host'] ?? request.headers.host,
+    'x-forwarded-proto':
+      request.headers['x-forwarded-proto'] ?? (isEncrypted ? 'https' : 'http'),
+  };
+};
+
+const sendUnavailable = (response: ServerResponse, isStarting: boolean) => {
+  if (!response.headersSent) {
+    response.writeHead(isStarting ? 503 : 502, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Retry-After': '1',
+    });
+  }
+
+  response.end(isStarting ? 'Application starting' : 'Bad Gateway');
+};
+
+export type LiveProxy = {
+  /** Forwards an HTTP request to the application. */
+  handleRequest: (request: IncomingMessage, response: ServerResponse) => void;
+  /** Forwards a WebSocket upgrade (HMR, application sockets). */
+  handleUpgrade: (
+    request: IncomingMessage,
+    socket: Duplex,
+    head: Buffer
+  ) => void;
+};
+
+/**
+ * Forwards every request to the application listening on `applicationPort`,
+ * bodies streamed in both directions (streamed HTML, SSE).
+ *
+ * @param applicationPort - Port of the `--with` application.
+ * @param applicationHost - Its host. Node 20+ and Bun try every address of
+ * `localhost`: `vite preview` listens on `::1` only, others on IPv4 only.
+ */
+export const createLiveProxy = (
+  applicationPort: number,
+  applicationHost = 'localhost'
+): LiveProxy => ({
+  handleRequest: (request, response) => {
+    const proxyRequest = httpRequest(
+      {
+        host: applicationHost,
+        port: applicationPort,
+        method: request.method,
+        path: request.url,
+        headers: getForwardedHeaders(request),
+      },
+      (proxyResponse) => {
+        response.writeHead(
+          proxyResponse.statusCode ?? 502,
+          proxyResponse.statusMessage,
+          proxyResponse.headers
+        );
+        proxyResponse.pipe(response);
+      }
+    );
+
+    proxyRequest.on('error', (error: NodeJS.ErrnoException) =>
+      sendUnavailable(response, error.code === 'ECONNREFUSED')
+    );
+    // The browser left: stop the work of the application too
+    response.on('close', () => {
+      if (!response.writableFinished) proxyRequest.destroy();
+    });
+
+    request.pipe(proxyRequest);
+  },
+
+  handleUpgrade: (request, socket, head) => {
+    const applicationSocket = connect(applicationPort, applicationHost, () => {
+      const headerLines = Object.entries(getForwardedHeaders(request)).flatMap(
+        ([name, value]) =>
+          Array.isArray(value)
+            ? value.map((item) => `${name}: ${item}`)
+            : value === undefined
+              ? []
+              : [`${name}: ${value}`]
+      );
+
+      applicationSocket.write(
+        `${request.method} ${request.url} HTTP/${request.httpVersion}\r\n${headerLines.join('\r\n')}\r\n\r\n`
+      );
+
+      if (head.length > 0) applicationSocket.write(head);
+
+      applicationSocket.pipe(socket);
+      socket.pipe(applicationSocket);
+    });
+
+    const closeBoth = () => {
+      applicationSocket.destroy();
+      socket.destroy();
+    };
+
+    applicationSocket.on('error', closeBoth);
+    socket.on('error', closeBoth);
+  },
+});

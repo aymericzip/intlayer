@@ -1,50 +1,39 @@
 'use client';
 
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-import react, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext } from 'react';
+import { DynamicDictionaryCollectorContext } from '../client/dynamicDictionaryCollectorContext';
+import { useSyncExternalStoreCompat } from '../useSyncExternalStoreCompat';
 
-type Subscribe = (onStoreChange: () => void) => () => void;
-
-/**
- * `useSyncExternalStore` for React 16/17: re-renders when the snapshot
- * changes after mount.
- */
-const useSyncExternalStoreFallback = <Snapshot>(
-  subscribe: Subscribe,
-  getSnapshot: () => Snapshot
-): Snapshot => {
-  // Only a trigger: React skips the render while the snapshot is unchanged
-  const [, setLastSnapshot] = useState(getSnapshot);
-
-  useEffect(() => {
-    const renderOnChange = () => setLastSnapshot(() => getSnapshot());
-
-    const unsubscribe = subscribe(renderOnChange);
-    // A change may have landed between the render and the subscription
-    renderOnChange();
-
-    return unsubscribe;
-  }, [subscribe, getSnapshot]);
-
-  return getSnapshot();
-};
-
-// Resolved once at load: React 18+ uses its own, 16/17 the fallback.
-const useSyncExternalStore: <Snapshot>(
-  subscribe: Subscribe,
-  getSnapshot: () => Snapshot,
-  getServerSnapshot?: () => Snapshot
-) => Snapshot = react.useSyncExternalStore ?? useSyncExternalStoreFallback;
-
-const subscribeToFlags: Subscribe = (onStoreChange) =>
+const subscribeToFlags = (onStoreChange: () => void) =>
   getFlagStore().subscribe(onStoreChange);
 
 const getFlagValues = () => getFlagStore().getValues();
+
+/**
+ * Values rendered on the server and while hydrating. Next.js sends the live
+ * values with the HTML (`recordLiveFlags`); elsewhere, the server renders
+ * those of the build and the browser hydrates with them.
+ */
+const useServerFlagValues = (): (() => FlagRegistryValues) => {
+  const collector = useContext(DynamicDictionaryCollectorContext);
+
+  return useCallback(() => {
+    if (!collector?.recordLiveFlags) return getHydrationFlags();
+
+    const values = getFlagValues() as FlagRegistryValues;
+
+    // The browser hydrates with these values, even if newer ones arrive
+    collector.recordLiveFlags(values);
+
+    return values;
+  }, [collector]);
+};
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`. Re-renders when
@@ -58,12 +47,17 @@ const getFlagValues = () => getFlagStore().getValues();
  * ```
  */
 export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
+  const getServerFlagValues = useServerFlagValues();
   const getFlagValue = useCallback(() => getFlagStore().getValue(key), [key]);
+  const getServerFlagValue = useCallback(
+    () => getServerFlagValues()[key],
+    [getServerFlagValues, key]
+  );
 
-  return useSyncExternalStore(
+  return useSyncExternalStoreCompat(
     subscribeToFlags,
     getFlagValue,
-    getFlagValue
+    getServerFlagValue
   ) as FlagValueOf<Key>;
 };
 
@@ -76,8 +70,8 @@ export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
  * ```
  */
 export const useFlags = (): FlagRegistryValues =>
-  useSyncExternalStore(
+  useSyncExternalStoreCompat(
     subscribeToFlags,
     getFlagValues,
-    getFlagValues
+    useServerFlagValues()
   ) as FlagRegistryValues;

@@ -12,6 +12,7 @@ import {
   resolveDictionaryRead,
   resolveDynamicContentAsync,
 } from '@intlayer/core/dictionaryManipulator';
+import { readForRender } from '@intlayer/core/live';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -27,6 +28,7 @@ import { createAsyncValue, trackAsyncValue } from '../solidCompat';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
 import { useDictionary } from './useDictionary';
+import { useLiveVersion } from './useLiveVersion';
 import { seedDynamicValue, useLoadDynamic } from './useLoadDynamic';
 
 type DynamicDictionarySource = DictionaryRead & {
@@ -149,6 +151,8 @@ export const useDictionaryDynamic = <
       )
     );
 
+    const liveVersion = useLiveVersion(() => dictionaryKey);
+
     const accessor = createMemo(() => {
       const resolved = resolvedEntries();
 
@@ -159,7 +163,10 @@ export const useDictionaryDynamic = <
 
       const { locale } = readAccessor();
 
-      return resolved.map((dictionary) => getDictionary(dictionary, locale));
+      return readForRender(
+        () => resolved.map((dictionary) => getDictionary(dictionary, locale)),
+        liveVersion()
+      );
     });
 
     // Read the async value in a render effect so the loading boundary holds

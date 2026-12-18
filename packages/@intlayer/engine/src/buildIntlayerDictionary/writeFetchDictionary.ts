@@ -7,6 +7,7 @@ import {
   normalizePath,
   parallelize,
 } from '@intlayer/config/utils';
+import { LIVE_ROUTE_PREFIX } from '@intlayer/core/live';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { getPathHash } from '../utils/getPathHash';
 import { writeFileIfChanged } from '../writeFileIfChanged';
@@ -18,6 +19,13 @@ import type { LocalizedDictionaryOutput } from './writeDynamicDictionary';
  */
 const dynamicLoaderIdentifier = (key: string): string =>
   `_dyn${getPathHash(key)}`;
+
+/**
+ * Template literal of the live route of a dictionary. Without
+ * `editor.liveSyncURL`, it resolves on the origin of the page.
+ */
+const liveDictionaryURL = (key: string, locale: string): string =>
+  `\`\${editor.liveSyncURL ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
 
 /**
  * Fetches one dictionary for a locale from the live-sync server, falling back
@@ -33,7 +41,7 @@ const buildLiveFetchExpression = (
 ): string =>
   `(async () => {\n` +
   `      try {\n` +
-  `        const res = await fetch(\`\${editor.liveSyncURL}/dictionaries/${key}/${locale}\`);\n` +
+  `        const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
   `        return await res.json();\n` +
   `      } catch {\n` +
   `        return ${fallbackLoader}['${locale}']();\n` +
@@ -71,7 +79,7 @@ export const generateDictionaryEntryPoint = (
         return (
           `  '${locale}': async () => {\n` +
           `    try {\n` +
-          `      const res = await fetch(\`\${editor.liveSyncURL}/dictionaries/${key}/${locale}\`);\n` +
+          `      const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
           `      return await res.json();\n` +
           `    } catch {\n` +
           `      return dynContent['${locale}']();\n` +

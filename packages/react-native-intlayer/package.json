@@ -152,7 +152,13 @@
   },
   "peerDependencies": {
     "expo": ">=52",
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "react-native": ">=0.76.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=14.18"

@@ -175,7 +175,9 @@ export const intlayerOptimize = async (
     // `keyPath` reported by `ContentSelector` would no longer resolve against
     // the unmerged dictionaries the visual editor edits. Purging and the
     // keyPath-neutral part of minification stay active while the editor is on.
-    const isFieldRenameEnabled = !editorEnabled && !!minify;
+    // Live sync serves content with the original field names.
+    const isFieldRenameEnabled =
+      !editorEnabled && !intlayerConfig.editor.liveSync && !!minify;
 
     const isAnalysisEnabled = (_config: unknown, env: { command: string }) =>
       (!!purge || !!minify) && isBuildOptimizeEnabled(_config, env);

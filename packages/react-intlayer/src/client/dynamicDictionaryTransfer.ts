@@ -1,4 +1,6 @@
+import { createLiveTransferCollector } from '@intlayer/core/live';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import type { FlagValues } from '@intlayer/types/flag';
 
 /**
  * Global the transfer scripts push into: one `cacheKey → chunk` record per
@@ -68,6 +70,16 @@ export type DynamicDictionaryCollector = {
     dictionary: T
   ) => T;
   /**
+   * Records a live dictionary (`intlayer live`) read during the render.
+   * Absent when live sync is off.
+   */
+  recordLiveDictionary?: (dictionary: Dictionary) => void;
+  /**
+   * Records the feature flag values the render read, sent so the browser
+   * hydrates with them. Absent when live sync is off.
+   */
+  recordLiveFlags?: (values: FlagValues) => void;
+  /**
    * Inline script source for the chunks recorded since the previous call, or
    * `undefined` when there are none — called before each HTML flush.
    */
@@ -80,6 +92,21 @@ export const createDynamicDictionaryCollector =
     const recordedKeys = new Set<string>();
     let pendingDictionaries: TransferredDictionaries = {};
 
+    // Dropped from the bundle when live sync is off (build-time flag)
+    const liveTransferCollector =
+      process.env.INTLAYER_LIVE_SYNC !== 'false'
+        ? createLiveTransferCollector()
+        : undefined;
+
+    const flushDictionaryScript = (): string | undefined => {
+      if (Object.keys(pendingDictionaries).length === 0) return undefined;
+
+      const script = getTransferScript(pendingDictionaries);
+      pendingDictionaries = {};
+
+      return script;
+    };
+
     return {
       record: (cacheKey, dictionary) => {
         if (dictionary && !recordedKeys.has(cacheKey)) {
@@ -89,13 +116,15 @@ export const createDynamicDictionaryCollector =
 
         return dictionary;
       },
+      recordLiveDictionary: liveTransferCollector?.record,
+      recordLiveFlags: liveTransferCollector?.recordFlags,
       flushScript: () => {
-        if (Object.keys(pendingDictionaries).length === 0) return undefined;
+        const scripts = [
+          flushDictionaryScript(),
+          liveTransferCollector?.flushScript(),
+        ].filter(Boolean);
 
-        const script = getTransferScript(pendingDictionaries);
-        pendingDictionaries = {};
-
-        return script;
+        return scripts.length > 0 ? scripts.join(';') : undefined;
       },
     };
   };

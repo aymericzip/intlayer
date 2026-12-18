@@ -1,4 +1,4 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -16,12 +16,17 @@ import { onMounted } from '../solidCompat';
  * @param getSnapshot - Reads the value from the store.
  */
 const useFlagSnapshot = <Snapshot>(
-  getSnapshot: () => Snapshot
+  getSnapshot: () => Snapshot,
+  getHydrationSnapshot: () => Snapshot
 ): Accessor<Snapshot> => {
   const [version, setVersion] = createSignal(0);
-  let lastSnapshot = getSnapshot();
+  // Until mounted, the values the server rendered: hydration matches them
+  let isMounted = false;
+  let lastSnapshot = getHydrationSnapshot();
 
   onMounted(() => {
+    isMounted = true;
+
     const updateOnChange = () => {
       const snapshot = getSnapshot();
 
@@ -41,7 +46,7 @@ const useFlagSnapshot = <Snapshot>(
   return () => {
     version();
 
-    return getSnapshot();
+    return isMounted ? getSnapshot() : getHydrationSnapshot();
   };
 };
 
@@ -59,7 +64,10 @@ const useFlagSnapshot = <Snapshot>(
 export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Accessor<FlagValueOf<Key>> =>
-  useFlagSnapshot(() => getFlagStore().getValue(key) as FlagValueOf<Key>);
+  useFlagSnapshot(
+    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
+    () => getHydrationFlags()[key] as FlagValueOf<Key>
+  );
 
 /**
  * Values of every feature flag, by key, as an accessor updated when any flag
@@ -71,4 +79,7 @@ export const useFlag = <Key extends FlagKey>(
  * ```
  */
 export const useFlags = (): Accessor<FlagRegistryValues> =>
-  useFlagSnapshot(() => getFlagStore().getValues() as FlagRegistryValues);
+  useFlagSnapshot(
+    () => getFlagStore().getValues() as FlagRegistryValues,
+    getHydrationFlags
+  );

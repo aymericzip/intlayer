@@ -1,5 +1,6 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -14,6 +15,7 @@ import type {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_TOKEN, type IntlayerProvider } from './installIntlayer';
+import { useLiveVersion } from './useLiveVersion';
 
 /**
  * Angular hook that transforms a dictionary (or qualified dictionary group)
@@ -35,29 +37,33 @@ export const useDictionary = <
   const intlayer = inject<IntlayerProvider>(INTLAYER_TOKEN);
 
   /** a *stable* reactive dictionary object */
-  const content = computed(() => {
-    const currentLocale = intlayer?.locale();
+  const liveVersion = useLiveVersion(dictionary.key);
 
-    if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-      // Layers the provider's locale and variant under the call-site argument.
-      // This is also the seam the build-time optimize transform lands on, which
-      // rewrites `useIntlayer('key', selector)` into `useDictionary(dict, …)`.
+  const content = computed(() =>
+    readForRender(() => {
+      const currentLocale = intlayer?.locale();
+
+      if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+        // Layers the provider's locale and variant under the call-site argument.
+        // This is also the seam the build-time optimize transform lands on, which
+        // rewrites `useIntlayer('key', selector)` into `useDictionary(dict, …)`.
+        return getDictionary(
+          dictionary,
+          resolveDictionaryArgument({
+            localeOrSelector,
+            contextLocale: currentLocale,
+            contextVariant: intlayer?.variant?.(),
+            dictionaryKey: dictionary.key,
+          }) as A
+        ) as any;
+      }
+
       return getDictionary(
         dictionary,
-        resolveDictionaryArgument({
-          localeOrSelector,
-          contextLocale: currentLocale,
-          contextVariant: intlayer?.variant?.(),
-          dictionaryKey: dictionary.key,
-        }) as A
+        (localeOrSelector ?? currentLocale) as A
       ) as any;
-    }
-
-    return getDictionary(
-      dictionary,
-      (localeOrSelector ?? currentLocale) as A
-    ) as any;
-  });
+    }, liveVersion())
+  );
 
   return content; // all consumers keep full reactivity
 };

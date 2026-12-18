@@ -65,7 +65,9 @@ export const useIntlayer = <
         )
       : readIntlayer(key, (localeOrSelector ?? contextLocale) as A);
 
-  return attachOnChange(read(client.locale), (locale, callback) =>
-    callback(read(locale))
+  return attachOnChange(
+    read(client.locale),
+    (locale, callback) => callback(read(locale)),
+    key as string
   );
 };

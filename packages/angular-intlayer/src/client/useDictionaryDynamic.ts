@@ -18,6 +18,7 @@ import type {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_TOKEN, type IntlayerProvider } from './installIntlayer';
+import { useLiveVersion } from './useLiveVersion';
 
 /** Content cache shared by every dynamic read of the app. */
 const dynamicContentStore = createDynamicContentStore<unknown>(
@@ -55,6 +56,7 @@ export const useDictionaryDynamic = <
 
   /** Bumped when a load lands, so the content reads the store again. */
   const settledLoadCount = signal(0);
+  const liveVersion = useLiveVersion(String(key));
   let latestContent: unknown = loadingContentPlaceholder;
 
   return computed(() => {
@@ -67,6 +69,7 @@ export const useDictionaryDynamic = <
         localeOrSelector,
         contextLocale: intlayer?.locale(),
         contextVariant: intlayer?.variant?.(),
+        liveVersion: liveVersion(),
       },
       () => settledLoadCount.update((count) => count + 1)
     );

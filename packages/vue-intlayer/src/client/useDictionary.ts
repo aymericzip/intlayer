@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelector,
@@ -28,6 +29,7 @@ import {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_SYMBOL, type IntlayerProvider } from './installIntlayer';
+import { useLiveVersion } from './useLiveVersion';
 
 export const atPath = (obj: any, path: (string | number)[]) =>
   path.reduce((acc, k) => (acc == null ? undefined : acc[k as any]), obj);
@@ -287,6 +289,9 @@ export const useResolvedContent = <Source>(params: {
 
   // single reactive source for the entire content tree
   const source = shallowRef<unknown>({});
+  const liveVersion = useLiveVersion(() =>
+    params.getDictionaryKey(params.getSource())
+  );
 
   watch(
     () => {
@@ -307,10 +312,13 @@ export const useResolvedContent = <Source>(params: {
             })
           : ((callArgument as LocalesValues | undefined) ?? contextLocale);
 
-      return [currentSource, argument] as const;
+      return [currentSource, argument, liveVersion.value] as const;
     },
-    ([currentSource, argument]) => {
-      source.value = params.readContent(currentSource, argument);
+    ([currentSource, argument, currentLiveVersion]) => {
+      source.value = readForRender(
+        () => params.readContent(currentSource, argument),
+        currentLiveVersion
+      );
     },
     { immediate: true, flush: 'sync' }
   );

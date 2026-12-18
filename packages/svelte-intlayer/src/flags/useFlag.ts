@@ -1,4 +1,4 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -13,14 +13,18 @@ import { type Readable, readable } from 'svelte/store';
  * @param getSnapshot - Reads the value from the flag store.
  */
 const createFlagSnapshotStore = <Snapshot>(
-  getSnapshot: () => Snapshot
+  getSnapshot: () => Snapshot,
+  getHydrationSnapshot: () => Snapshot
 ): Readable<Snapshot> =>
-  readable(getSnapshot(), (setSnapshot) => {
+  // First the values the server rendered: hydration matches them
+  readable(getHydrationSnapshot(), (setSnapshot) => {
+    if (typeof window === 'undefined') return;
+
     const updateSnapshot = () => setSnapshot(getSnapshot());
 
     const unsubscribe = getFlagStore().subscribe(updateSnapshot);
-    // A change may have landed between the creation and the subscription
-    updateSnapshot();
+    // After the synchronous hydration of the subscribing component
+    queueMicrotask(updateSnapshot);
 
     return unsubscribe;
   });
@@ -42,7 +46,8 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Readable<FlagValueOf<Key>> =>
   createFlagSnapshotStore(
-    () => getFlagStore().getValue(key) as FlagValueOf<Key>
+    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
+    () => getHydrationFlags()[key] as FlagValueOf<Key>
   );
 
 /**
@@ -58,5 +63,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Readable<FlagRegistryValues> =>
   createFlagSnapshotStore(
-    () => getFlagStore().getValues() as FlagRegistryValues
+    () => getFlagStore().getValues() as FlagRegistryValues,
+    getHydrationFlags
   );
