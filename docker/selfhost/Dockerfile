@@ -75,6 +75,11 @@ COPY \
     --exclude=plugins \
     . .
 
+# The dashboard chatbot runs the MCP doc tools in-process (`@intlayer/mcp/tools`,
+# no MCP server needed); `get-doc*` read these markdown files from disk at
+# runtime. English only: the tools always read the default locale.
+COPY docs/docs/en/ docs/docs/en/
+
 RUN bun install --ignore-scripts --filter=./apps/backend
 RUN bun x turbo run build:ci --filter=./apps/backend
 
