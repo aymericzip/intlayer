@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-17
 priority: 8
 title: "Configuration d'Intlayer (intlayer.config.ts)"
 description: Apprenez à configurer Intlayer pour votre application. Comprenez les différents paramètres et options disponibles pour personnaliser Intlayer selon vos besoins.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`liveSyncURL` est optionnel et ne prend qu'une origine : les routes live sont sous `/_intlayer`, sur l'origine de la page si elle n'est pas définie. `liveSyncPort` vaut par défaut le port de `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Exclure par défaut les fichiers de test et de spec dans `excludedPath`"
@@ -739,8 +742,8 @@ Définit les paramètres liés à l'éditeur intégré, y compris le port du ser
 | `clientSecret`               | Permet aux paquets intlayer de s'authentifier auprès du backend via oAuth2. Pour obtenir un jeton d'accès, rendez-vous sur [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | Garder secret ; stocker dans les variables d'environnement.                                                                                                                                                                                                            |
 | `dictionaryPriorityStrategy` | Stratégie de priorité des dictionnaires lorsque le local et le distant sont présents.                                                                                                | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: donne la priorité au distant sur le local.<br/>• `'local_first'`: donne la priorité au local sur le distant.                                                                                                                                      |
 | `liveSync`                   | Indique si le serveur de l'application doit recharger le contenu à chaud lorsqu'un changement est détecté sur le CMS <br/> Éditeur Visuel <br/> Backend.                             | `boolean`                         | `true`                              | `true`                                                                                          | • Lorsqu'un dictionnaire est ajouté/mis à jour, l'application met à jour le contenu de la page.<br/>• La synchronisation en direct externalise le contenu, ce qui peut impacter légèrement les performances.<br/>• Recommandé d'héberger les deux sur la même machine. |
-| `liveSyncPort`               | Le port du serveur de synchronisation en direct.                                                                                                                                     | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                                                                                                                                        |
-| `liveSyncURL`                | L'URL du serveur de synchronisation en direct.                                                                                                                                       | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | Pointe vers localhost par défaut ; peut être changé pour un serveur de synchronisation en direct distant.                                                                                                                                                              |
+| `liveSyncPort`               | Le port sur lequel `intlayer live` écoute lorsqu'il est lancé sans ports (sans proxy).                                                                                               | `number`                          | port de `liveSyncURL`, sinon `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                                                        |
+| `liveSyncURL`                | Origine de `intlayer live`, sans chemin. Les routes live sont toujours sous `/_intlayer`.                                                                                            | `string`                          | `undefined` (origine de la page)    | `'http://localhost:4000'`                                                                       | • Laissez-le non défini avec le mode proxy (`intlayer live 3000:4143`).<br/>• Définissez-le quand `intlayer live` tourne sur son propre port, et pour React Native.                                                                                                    |
 
 ### Configuration des Analytics (Analytics Configuration)
 
