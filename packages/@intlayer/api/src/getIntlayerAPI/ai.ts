@@ -12,6 +12,8 @@ import type {
   AuditTagResult,
   AutocompleteResponse,
   aiContract,
+  ApprovedChange,
+  ChangeApproval,
   ChatCompletionRequestMessage,
   ChatResult,
   CustomQueryBody,
@@ -53,11 +55,14 @@ export type AskDocQuestionBody = {
 
 export type ClientAction =
   | { type: 'navigate'; path: string }
-  | { type: 'invalidate_queries' };
+  | { type: 'invalidate_queries' }
+  | { type: 'request_approval'; approval: ChangeApproval };
 
 export type ChatBody = {
   messages: ChatCompletionRequestMessage[];
   discussionId: string;
+  /** Change the user approved: applied first, then the assistant goes on. */
+  approvedChange?: ApprovedChange;
   onMessage?: (chunk: string) => void;
   onDone?: (response: ChatResult) => void;
   onAction?: (action: ClientAction) => void;

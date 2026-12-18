@@ -139,7 +139,7 @@ export default config;
 Intlayer はこれを単にドキュメント化するのではなく、強制します:
 
 - `clientSecret` はバンドラーがインラインする設定から **削除される** ため、使用するフレームワーク統合に関わらず、ブラウザバンドルに到達することはできません。サーバー側でのみ、ランタイムで環境から読み込まれます。
-- `clientId` は異なります: これは **公開** プロジェクトキーで、安全に配布でき、[`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#how-events-are-authenticated) で短時間有効な取り込み専用トークンを取得するために使用されます。
+- `clientId` は異なります: これは **公開** プロジェクトキーで、安全に配布でき、[`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#configuration) で短時間有効な取り込み専用トークンを取得するために使用されます。
 
 `clientId` をコメントアウトするだけで、環境変数がまだ定義されていても、すべての認証済み動作（リモート辞書フェッチ、CMS アクセス、analytics）を無効にするのに十分です。
 

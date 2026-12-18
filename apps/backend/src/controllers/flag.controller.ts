@@ -105,3 +105,55 @@ export const deleteFlag = async (
 
     reply.send(formatResponse<FlagAPI>({ data: flag }));
   });
+
+/**
+ * Replaces the target and rollout rules of a flag and pushes it to
+ * `intlayer live`. The rules of running experiments stay.
+ */
+export const updateFlagRules = async (
+  request: ContractRequest<FlagRoutes['updateFlagRules']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:write');
+
+    const flag = mapFlagToAPI(
+      await flagService.updateFlagRules(
+        context.scope,
+        request.params.flagKey,
+        request.body.rules,
+        context.session.user.id
+      )
+    );
+
+    sendFlagUpdate({ flags: [flag], status: 'UPDATED' });
+
+    reply.send(formatResponse<FlagAPI>({ data: flag }));
+  });
+
+/**
+ * Creates the implicit flag driving the variants of a dictionary or a table.
+ */
+export const createContentFlag = async (
+  request: ContractRequest<FlagRoutes['createContentFlag']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('flag:write');
+
+    const flag = mapFlagToAPI(
+      await flagService.createContentFlag(
+        context.scope,
+        request.body.target,
+        context.session.user.id
+      )
+    );
+
+    sendFlagUpdate({ flags: [flag], status: 'UPDATED' });
+
+    reply.send(formatResponse<FlagAPI>({ data: flag }));
+  });

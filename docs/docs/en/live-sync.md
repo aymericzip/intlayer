@@ -214,6 +214,8 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 - A Next.js page rendered at build time (static) keeps the content of its build in Server Components: make it dynamic to show the changes. Client components update on every page.
 - A `liveSyncURL` on another origin than your site must be allowed in the `connect-src` of your security policy (CSP).
 - If `intlayer live` cannot be reached, open pages keep the content they last received and reconnect on their own.
+- The `/_intlayer` routes are public and read-only. Content and flags only change in the CMS, with an account or access key allowed to write. `clientSecret` never reaches the browser.
+- Visitors can read every flag and dictionary served. Never put a secret in them, and check permissions on your server, not with a flag.
 
 ## FAQ
 

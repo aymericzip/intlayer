@@ -142,6 +142,9 @@ describe('createLiveDictionaryRoutes', () => {
       join(dictionariesDir, 'home.json'),
       JSON.stringify({
         key: 'home',
+        filePath: 'src/home.content.ts',
+        creatorId: 'user',
+        projectIds: ['project'],
         content: {
           title: {
             nodeType: 'translation',
@@ -209,15 +212,22 @@ describe('createLiveDictionaryRoutes', () => {
     expect(requestRoute(routes, '/dictionaries/%E0%A4%A/en').status).toBe(404);
   });
 
-  it('serves every dictionary, and the unmerged ones', () => {
-    expect(
-      Object.keys(JSON.parse(requestRoute(routes, '/dictionaries').body ?? ''))
-    ).toEqual(['home']);
-    expect(
-      JSON.parse(requestRoute(routes, '/unmerged_dictionaries/home').body ?? '')
-    ).toHaveLength(1);
-    expect(requestRoute(routes, '/unmerged_dictionaries/missing').body).toBe(
-      'null'
+  it('keeps the fields the browser does not read private', () => {
+    const { body } = requestRoute(routes, '/dictionaries/home/fr');
+
+    expect(Object.keys(JSON.parse(body ?? '')).sort()).toEqual([
+      'content',
+      'key',
+      'locale',
+      'revision',
+    ]);
+  });
+
+  it('never lists the dictionaries', () => {
+    expect(requestRoute(routes, '/dictionaries').status).toBe(404);
+    expect(requestRoute(routes, '/dictionaries/home').status).toBe(404);
+    expect(requestRoute(routes, '/unmerged_dictionaries').isAnswered).toBe(
+      false
     );
   });
 

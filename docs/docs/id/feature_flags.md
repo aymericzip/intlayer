@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flag: flag bertipe yang Anda ubah dari CMS, tanpa rebuild"
 description: "Deklarasikan feature flag boolean dan string bertipe di intlayer.config.ts, baca dengan useFlag di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, dan ubah dari Intlayer CMS tanpa rebuild."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Menambahkan `experiments`: aturan penargetan, rollout bertahap, dan uji A/B pada flag, serta kamus dan tabel yang variannya mengikuti flag"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Menambahkan useFlag untuk Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, dan vanilla JS; nilai ditulis di modul JS; flags.json hanya berisi nilai yang Anda atur"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 Setiap paket framework mengekspor ulang `getFlag`, `getFlags`, dan `subscribeFlags`. `subscribeFlags` memanggil Anda kembali pada setiap perubahan.
 
+## Penargetan dan eksperimen
+
+Secara default, setiap pengunjung mendapat nilai dari environment. `experiments` menyajikan nilai lain kepada sebagian pengunjung, dan dapat memilih konten yang mengikuti flag. Flag hanya mendeklarasikan nilainya: selebihnya ada di eksperimennya.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // Semua pengunjung berbahasa Prancis
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // Lalu 10 % pengunjung seluler
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % pengunjung ikut serta
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| Field          | Deskripsi                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| `flag`         | Wajib. Key flag yang disajikan eksperimen.                                                        |
+| `rules`        | Aturan yang menentukan pengunjung mana mendapat nilai mana.                                       |
+| `dictionaries` | Kamus yang variannya mengikuti flag. Lihat [Flag yang memilih konten](#flag-yang-memilih-konten). |
+| `database`     | Tabel database yang variannya mengikuti flag.                                                     |
+| `description`  | Tujuan eksperimen.                                                                                |
+
+Intlayer membaca aturan secara berurutan, aturan eksperimen pertama sebuah flag sebelum eksperimen berikutnya. Aturan pertama yang berlaku menentukan hasilnya, dan pengunjung yang tidak terkena aturan apa pun mendapat nilai dari environment.
+
+| Aturan       | Berlaku untuk                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | Semua pengunjung yang cocok dengan `when`.                                                                                               |
+| `rollout`    | `percentage` % pengunjung yang cocok dengan `when`. Menaikkan persentase mempertahankan pengunjung yang sudah termasuk.                  |
+| `experiment` | `allocation` % pengunjung yang cocok dengan `when` (default semua), dibagi antar `arms` menurut `weight`. Lengan pertama adalah kontrol. |
+
+`when` mempersempit aturan ke audiens tertentu. Semua field yang Anda setel harus cocok:
+
+| Field         | Cocok dengan                                                      |
+| ------------- | ----------------------------------------------------------------- |
+| `locales`     | Locale pengunjung. `"fr"` juga cocok dengan `"fr-CA"`.            |
+| `countries`   | Negara pengunjung (kode ISO), jika server Anda menyediakannya.    |
+| `urlPatterns` | Pathname halaman. `*` cocok dengan karakter apa pun: `"/blog/*"`. |
+| `devices`     | `"mobile"`, `"tablet"`, atau `"desktop"`.                         |
+
+Pengunjung mendapat nilai yang sama di setiap kunjungan. Intlayer menyimpan id anonim di cookie `INTLAYER_VISITOR` dan menurunkan nilainya dari id itu: tanpa request dan tanpa penyimpanan per flag. Rollout dan eksperimen membutuhkan id ini, jadi pembacaan tanpa pengunjung (build, skrip) hanya menerapkan aturan `target`.
+
+Untuk memeriksa sebuah nilai, paksa lewat URL. Nilai itu tetap dipaksa selama sisa kunjungan:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` dan `getFlag` mengembalikan nilai yang disajikan kepada pengunjung. `getFlagDecision` juga memberi tahu aturan atau eksperimen mana yang memilihnya:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+Untuk uji A/B langkah demi langkah, dari deklarasi hingga hasil, lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
+
+> Eksperimen ditulis saat build. Untuk saat ini, mengubahnya memerlukan rebuild.
+
+## Flag yang memilih konten
+
+Eksperimen dapat membuat kamus mengikuti flag-nya. Komponen Anda membaca kamus seperti biasa: komponen tidak pernah membaca flag.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      id: "Tersisa 3 tempat",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // varian dari lengan pengunjung
+```
+
+- Flag string menyajikan varian yang namanya sama dengan nilainya. `"default"` menyajikan entri default, jadi flag yang memilih konten harus mendeklarasikan `"default"` di antara `values`.
+- Flag boolean menyajikan varian yang namanya sama dengan flag saat `true`, dan entri default saat `false`.
+- Varian yang tidak dideklarasikan kamus digantikan oleh varian dari provider, lalu entri default.
+- Varian yang diberikan pada panggilan (`useIntlayer("cta", { variant: "urgent" })`) selalu menang.
+- Sebuah kamus hanya dapat mengikuti satu flag.
+
+### Rendering sisi server
+
+Server belum mengenal pengunjung: server me-render nilai yang didapat pengunjung tanpa id, dan browser melakukan hydrate dengan output yang sama. Nilai pengunjung berlaku tepat setelah hydration. Single-page app menampilkannya sejak render pertama.
+
+Untuk me-render nilai pengunjung di server, beri tahu Intlayer siapa pengunjung dari request tersebut:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+Aplikasi Anda hanya menanggung biaya fitur ini saat memakainya: proyek tanpa `experiments` tidak menyertakan kode ini sama sekali.
+
 ## Dari mana nilai berasal
 
 Intlayer memilih nilai valid pertama, dengan urutan ini:
@@ -418,7 +568,7 @@ Tidak. Tanpa access key, edit `.intlayer/flag/flags.json` dan aplikasi Anda memb
 </Question>
 <Question title="Bisakah saya menargetkan pengguna, locale, atau persentase pengunjung?">
 
-Belum. Sebuah flag memiliki satu nilai per environment. Aturan penargetan dan rollout bertahap sedang direncanakan.
+Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung, atau uji A/B. Lihat [Penargetan dan eksperimen](#penargetan-dan-eksperimen). Untuk saat ini eksperimen berada di `intlayer.config.ts`: CMS belum dapat mengeditnya.
 
 </Question>
 <Question title="Apakah perubahan flag berlaku untuk aplikasi yang sudah di-deploy?">

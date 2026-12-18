@@ -84,7 +84,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   const liveServerState = createLiveServerState(configuration);
   const liveFlagSync = createLiveFlagSync(
     configuration,
-    liveServerState.setFlagValues
+    liveServerState.setFlagValues,
+    liveServerState.setFlagDefinitions
   );
   const liveDictionaryRoutes = createLiveDictionaryRoutes(
     configuration,
@@ -261,10 +262,16 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       liveServerState.removeRemoteDictionary(dictionary);
     };
     eventListener.onFlagChange = (flag) => liveFlagSync.applyFlagChange(flag);
-    eventListener.onFlagDeleted = (flag) =>
+    eventListener.onFlagDeleted = (flag) => {
       appLogger(
         `Feature flag ${colorizeKey(flag.key)} deleted from the CMS: its current value stays`
       );
+      liveFlagSync.applyFlagDeletion(flag).catch((error) =>
+        appLogger(`Failed to apply a deleted flag: ${String(error)}`, {
+          level: 'warn',
+        })
+      );
+    };
 
     try {
       await eventListener.initialize();

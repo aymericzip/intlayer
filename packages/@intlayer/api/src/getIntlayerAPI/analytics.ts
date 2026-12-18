@@ -8,7 +8,6 @@ import type {
   GetAnalyticsSchemaResult,
   GetAudienceResult,
   GetContentStatsResult,
-  GetExperimentResultsResult,
   GetLiveVisitorFlowResult,
   GetPageFlowResult,
   GetPageMetadataResult,
@@ -45,7 +44,6 @@ const analyticsEndpoints = {
     path: '/audience/live/visitors/:visitorId',
   },
   getContentStats: { method: 'GET', path: '/content-stats' },
-  getExperimentResults: { method: 'GET', path: '/experiments/:experimentKey' },
   getPageMetadata: { method: 'GET', path: '/page-metadata' },
   getAnalyticsSchema: { method: 'GET', path: '/schema' },
   runAnalyticsReport: { method: 'POST', path: '/report' },
@@ -139,27 +137,6 @@ export const getAnalyticsAPI = (
       authAPIOptions,
       otherOptions,
       { method: analyticsEndpoints.getContentStats.method }
-    );
-
-  /**
-   * A/B experiment results with per-variant conversion rates and significance.
-   * @param experimentKey - The experiment to evaluate.
-   * @returns The experiment result set.
-   */
-  const getExperimentResults = async (
-    experimentKey: string,
-    otherOptions: FetcherOptions = {}
-  ) =>
-    await fetcher<GetExperimentResultsResult>(
-      buildRouteURL(
-        backendURL,
-        analyticsGroup,
-        analyticsEndpoints.getExperimentResults,
-        { experimentKey }
-      ),
-      authAPIOptions,
-      otherOptions,
-      { method: analyticsEndpoints.getExperimentResults.method }
     );
 
   /**
@@ -324,7 +301,6 @@ export const getAnalyticsAPI = (
     getLiveVisitorFlow,
     getPageFlow,
     getContentStats,
-    getExperimentResults,
     getPageMetadata,
   };
 };

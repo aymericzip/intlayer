@@ -4,6 +4,7 @@ import { Loader } from '@intlayer/design-system/loader';
 import { RotateCcw, ShieldX, Table2 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 /** Loading state of a database page (UI-03). */
 export const DatabaseLoading: FC = () => (
@@ -16,12 +17,13 @@ export const DatabaseLoading: FC = () => (
 );
 
 type DatabaseErrorProps = {
+  title?: ReactNode;
   /** Retries the failed request. */
   onRetry: () => void;
 };
 
 /** Error state with a retry button (UI-03). The backend message is toasted. */
-export const DatabaseError: FC<DatabaseErrorProps> = ({ onRetry }) => {
+export const DatabaseError: FC<DatabaseErrorProps> = ({ onRetry, title }) => {
   const { states, actions } = useIntlayer('database-common');
 
   return (
@@ -33,7 +35,7 @@ export const DatabaseError: FC<DatabaseErrorProps> = ({ onRetry }) => {
       className="items-center gap-4 text-center"
       role="alert"
     >
-      <p className="font-medium">{states.errorTitle}</p>
+      <p className="font-medium">{title ?? states.errorTitle}</p>
       <p className="text-sm text-neutral">{states.errorDescription}</p>
       <Button
         label={actions.retry.value}
@@ -55,11 +57,7 @@ type DatabaseEmptyProps = {
 
 /** Empty state of a page or a list (UI-03). */
 export const DatabaseEmpty: FC<DatabaseEmptyProps> = ({ title, children }) => (
-  <div className="flex flex-col items-center gap-6 py-16 text-center">
-    <Table2 className="mb-2 size-8 text-neutral" aria-hidden />
-    <p className="text-lg font-medium">{title}</p>
-    {children}
-  </div>
+  <EmptyState Icon={Table2} title={title} description={children} />
 );
 
 /** Page shown without `databaseSchema:read`, opened by URL (UI-80). */

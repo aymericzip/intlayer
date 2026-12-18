@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { MarkdownField } from './MarkdownField';
 
@@ -17,7 +18,51 @@ vi.mock('@components/MarkDownRender', () => ({
   ),
 }));
 
+// Uncontrolled like the real editor: only reads its initial value
+vi.mock('@components/MarkdownEditor', () => ({
+  MarkdownEditor: ({
+    defaultValue,
+    onChange,
+  }: {
+    defaultValue: string;
+    onChange: (markdown: string) => void;
+  }) => (
+    <textarea
+      aria-label="Rich"
+      defaultValue={defaultValue}
+      onChange={(event) => onChange(event.currentTarget.value)}
+    />
+  ),
+}));
+
+const StatefulMarkdownField = () => {
+  const [value, setValue] = useState('saved');
+
+  return (
+    <>
+      <MarkdownField value={value} onChange={setValue} />
+      <button type="button" onClick={() => setValue('saved')}>
+        Discard
+      </button>
+    </>
+  );
+};
+
 describe('MarkdownField', () => {
+  it('keeps the rich editor mounted while typing, resets it on discard', async () => {
+    render(<StatefulMarkdownField />);
+    const editor = await screen.findByLabelText<HTMLTextAreaElement>('Rich');
+
+    fireEvent.change(editor, { target: { value: 'saved t' } });
+    fireEvent.change(editor, { target: { value: 'saved tk' } });
+    expect(screen.getByLabelText('Rich')).toBe(editor);
+
+    fireEvent.click(screen.getByText('Discard'));
+    const resetEditor = screen.getByLabelText<HTMLTextAreaElement>('Rich');
+    expect(resetEditor).not.toBe(editor);
+    expect(resetEditor.value).toBe('saved');
+  });
+
   it('switches to the raw mode and writes the typed markdown', async () => {
     const onChange = vi.fn();
     render(

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: Sincronização ao vivo | Reflita as alterações de conteúdo do CMS em tempo real
 description: Permita que sua aplicação reflita as alterações de conteúdo do CMS Intlayer em tempo de execução, sem necessidade de rebuild ou reimplantação.
@@ -215,6 +215,8 @@ O `intlayer live` mantém uma conexão HTTPS aberta com `editor.backendURL` (`ht
 - Uma página Next.js renderizada no build (estática) mantém o conteúdo do seu build nos Server Components: torne-a dinâmica para exibir as mudanças. Os componentes de cliente são atualizados em todas as páginas.
 - Uma `liveSyncURL` em outra origem que não a do seu site deve ser permitida no `connect-src` da sua política de segurança (CSP).
 - Se o `intlayer live` não puder ser alcançado, as páginas abertas mantêm o último conteúdo recebido e se reconectam sozinhas.
+- As rotas `/_intlayer` são públicas e somente leitura. O conteúdo e as flags só mudam no CMS, com uma conta ou chave de acesso com permissão de escrita. O `clientSecret` nunca chega ao navegador.
+- Os visitantes podem ler todas as flags e todos os dicionários servidos. Nunca coloque um segredo neles e verifique as permissões no seu servidor, não com uma flag.
 
 ## FAQ
 

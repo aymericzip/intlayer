@@ -16,6 +16,9 @@ const content = useIntlayer('feature-flags-demo');
 const cardTheme = useFlag('card-theme'); // store of 'indigo' | 'emerald' | 'amber'
 const isBenchmarkShown = useFlag('show-benchmark'); // store of a boolean
 const flagValues = useFlags();
+// `cta-copy` drives the variant of this dictionary: no selector needed
+const cta = useIntlayer('feature-flags-cta');
+const ctaCopy = useFlag('cta-copy'); // store of 'default' | 'urgent'
 
 const accentColor = $derived(ACCENT_COLORS[$cardTheme]);
 </script>
@@ -38,6 +41,11 @@ const accentColor = $derived(ACCENT_COLORS[$cardTheme]);
       <li>{flagKey}: {JSON.stringify(flagValue)}</li>
     {/each}
   </ul>
+  <div data-testid="feature-flags-cta" data-cta-copy={$ctaCopy}>
+    <h3>{$cta.title}</h3>
+    <button type="button">{$cta.label}</button>
+    <p>{$cta.description}</p>
+  </div>
 </section>
 
 <style>

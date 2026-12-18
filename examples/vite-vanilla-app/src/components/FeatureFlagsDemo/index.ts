@@ -17,6 +17,9 @@ export const setupFeatureFlagsDemo = (container: HTMLElement): void => {
   const cardTheme = useFlag('card-theme'); // .value: 'indigo' | 'emerald' | 'amber'
   const isBenchmarkShown = useFlag('show-benchmark'); // .value: boolean
   const flags = useFlags();
+  // `cta-copy` drives the variant of this dictionary: no selector needed
+  let cta = useIntlayer('feature-flags-cta');
+  const ctaCopy = useFlag('cta-copy'); // .value: 'default' | 'urgent'
 
   const render = () => {
     const accentColor = ACCENT_COLORS[cardTheme.value];
@@ -34,6 +37,11 @@ export const setupFeatureFlagsDemo = (container: HTMLElement): void => {
         <p>${isBenchmarkShown.value ? content.benchmarkShown : content.benchmarkHidden}</p>
         <h3>${content.currentValues}</h3>
         <ul style="margin: 0; padding: 0; list-style: none; font-family: monospace; font-size: 0.9em;">${valueItems}</ul>
+        <div data-testid="feature-flags-cta" data-cta-copy="${ctaCopy.value}">
+          <h3>${cta.title}</h3>
+          <button type="button">${cta.label}</button>
+          <p>${cta.description}</p>
+        </div>
       </section>
     `;
   };
@@ -44,6 +52,11 @@ export const setupFeatureFlagsDemo = (container: HTMLElement): void => {
   flags.subscribe(render);
   content.onChange((newContent) => {
     content = newContent as typeof content;
+    render();
+  });
+  // A change of `cta-copy` (or of the locale) reads the other variant
+  cta.onChange((newContent) => {
+    cta = newContent as typeof cta;
     render();
   });
 };

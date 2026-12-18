@@ -223,31 +223,37 @@ const queueAutoFill = (
   }).catch(() => undefined);
 };
 
-/** Inserts one or several records. */
-export const insertRecords = async (
-  request: ContractRequest<DatabaseRoutes['insertRecords']>,
-  reply: FastifyReply
-): Promise<void> =>
-  handleDatabaseRequest(reply, async () => {
-    const context = getDatabaseRequestContext(request);
-    const { table } = request.params;
-    const { options = {} } = request.body;
-    const operationContext = context.createOperationContext();
-    const tableContext = await operationContext.getTable(table);
-    const served = resolveServedSchema(
-      tableContext,
-      request.headers[SCHEMA_HASH_HEADER]
-    );
-    const records = request.body.records.map((record) =>
-      toStoredWrite(served, record as PlainObject, 'insert')
-    );
+/**
+ * Checks an insertion without writing anything: table, permission and locales.
+ *
+ * @param context - Session, project and environment of the request.
+ * @param table - Table receiving the records.
+ * @param input - Records, as sent by the client.
+ * @param options - Write options.
+ * @param schemaHash - Schema version the client was built with.
+ * @returns Inserts the checked records and resolves with their ids.
+ */
+export const prepareRecordInsertion = async (
+  context: DatabaseRequestContext,
+  table: string,
+  input: PlainObject[],
+  options: Parameters<typeof insertStoredRecords>[3] = {},
+  schemaHash?: Parameters<typeof resolveServedSchema>[1]
+): Promise<() => Promise<string[]>> => {
+  const operationContext = context.createOperationContext();
+  const tableContext = await operationContext.getTable(table);
+  const served = resolveServedSchema(tableContext, schemaHash);
+  const records = input.map((record) =>
+    toStoredWrite(served, record, 'insert')
+  );
 
-    for (const record of records) {
-      assertContentWrite(context, tableContext, record, {
-        locale: options.locale,
-      });
-    }
+  for (const record of records) {
+    assertContentWrite(context, tableContext, record, {
+      locale: options.locale,
+    });
+  }
 
+  return async () => {
     const ids = await insertStoredRecords(
       operationContext,
       table,
@@ -256,7 +262,30 @@ export const insertRecords = async (
     );
 
     queueAutoFill(context, operationContext, table);
-    reply.send(formatResponse<InsertRecordsResult['data']>({ data: { ids } }));
+
+    return ids;
+  };
+};
+
+/** Inserts one or several records. */
+export const insertRecords = async (
+  request: ContractRequest<DatabaseRoutes['insertRecords']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const insert = await prepareRecordInsertion(
+      getDatabaseRequestContext(request),
+      request.params.table,
+      request.body.records as PlainObject[],
+      request.body.options,
+      request.headers[SCHEMA_HASH_HEADER]
+    );
+
+    reply.send(
+      formatResponse<InsertRecordsResult['data']>({
+        data: { ids: await insert() },
+      })
+    );
   });
 
 /** Updates the fields of a record. */

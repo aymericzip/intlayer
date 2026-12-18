@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: 实时同步（Live Sync）| 让应用实时反映 CMS 内容变更
 description: 让您的应用在运行时实时反映 Intlayer CMS 的内容变更，无需重新构建或重新部署。
@@ -215,6 +215,8 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - 在 build 时渲染的（静态）Next.js 页面会在 Server Components 中保留其 build 时的内容：请将其改为动态，才能显示变更。客户端组件会在每个页面上更新。
 - 位于与你的站点不同 origin 上的 `liveSyncURL`，必须在安全策略（CSP）的 `connect-src` 中被允许。
 - 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
+- `/_intlayer` 路由是公开且只读的。内容和 flags 只能在 CMS 中更改，并且需要具有写入权限的账户或访问密钥。`clientSecret` 绝不会到达浏览器。
+- 访客可以读取所有提供的 flag 和字典。切勿在其中放置密钥，并在你的服务器上检查权限，而不是用 flag。
 
 ## FAQ
 

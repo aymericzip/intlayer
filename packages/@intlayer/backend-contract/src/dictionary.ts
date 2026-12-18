@@ -130,6 +130,8 @@ export const dictionaryContract = defineRouteGroup({
           key: z.optional(z.string()),
           keys: z.optional(repeatableQueryValueSchema),
           tags: z.optional(repeatableQueryValueSchema),
+          kind: z.optional(z.enum(['dictionary', 'collection', 'variant'])),
+          type: z.optional(repeatableQueryValueSchema),
           location: z.optional(z.enum(['remote', 'local', 'both', 'none'])),
         }),
         response: { 200: paginatedResponseSchema(dictionarySchema) },

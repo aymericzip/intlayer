@@ -139,7 +139,7 @@ export default config;
 يفرض Intlayer هذا بدلاً من توثيقه فقط:
 
 - `clientSecret` **تم حذفه من الإعدادات التي ينقلها bundler الخاص بك**، لذا لا يمكن أن يصل إلى حزمة متصفح مهما كان التكامل الإطار الذي تستخدمه. يتم قراءته فقط من جانب الخادم، في وقت التشغيل، من البيئة.
-- `clientId` مختلف: فهو **المفتاح العام** للمشروع، آمن للشحن، وتستخدمه [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#how-events-are-authenticated) للحصول على رمز قصير العمر وحصري للإدخال.
+- `clientId` مختلف: فهو **المفتاح العام** للمشروع، آمن للشحن، وتستخدمه [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#configuration) للحصول على رمز قصير العمر وحصري للإدخال.
 
 التعليق على `clientId` كافٍ لتعطيل كل السلوك المفوّض، جلب القاموس عن بعد، والوصول إلى CMS، والتحليلات، حتى عندما تكون متغيرات البيئة محددة.
 

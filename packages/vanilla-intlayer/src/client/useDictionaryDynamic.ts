@@ -16,6 +16,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import { readFlagVariant } from './dictionaryFlagVariant';
 import { getIntlayerClient } from './installIntlayer';
 import {
   attachOnChange,
@@ -110,6 +111,7 @@ export const useDictionaryDynamic = <
     localeOrSelector,
     contextLocale,
     contextVariant: client.variant,
+    flagVariant: readFlagVariant(String(key), contextLocale),
     // A change in the CMS reads the content again
     liveVersion:
       process.env.INTLAYER_LIVE_SYNC !== 'false'

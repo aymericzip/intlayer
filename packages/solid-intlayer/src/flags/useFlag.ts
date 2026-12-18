@@ -1,54 +1,14 @@
-import { getFlagStore, getHydrationFlags } from '@intlayer/core/flags';
+import {
+  getDecidedHydrationFlags,
+  getVisitorFlags,
+} from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-import { type Accessor, createSignal } from 'solid-js';
-import { onMounted } from '../solidCompat';
-
-/**
- * Accessor of `getSnapshot()`, re-run by Solid when the snapshot changes.
- * Subscribed once mounted only: no listener is left behind by a server
- * render. A version signal tracks the changes, so any snapshot type works
- * with the signal typings of Solid 1 and 2.
- *
- * @param getSnapshot - Reads the value from the store.
- */
-const useFlagSnapshot = <Snapshot>(
-  getSnapshot: () => Snapshot,
-  getHydrationSnapshot: () => Snapshot
-): Accessor<Snapshot> => {
-  const [version, setVersion] = createSignal(0);
-  // Until mounted, the values the server rendered: hydration matches them
-  let isMounted = false;
-  let lastSnapshot = getHydrationSnapshot();
-
-  onMounted(() => {
-    isMounted = true;
-
-    const updateOnChange = () => {
-      const snapshot = getSnapshot();
-
-      if (Object.is(snapshot, lastSnapshot)) return;
-
-      lastSnapshot = snapshot;
-      setVersion((previousVersion) => previousVersion + 1);
-    };
-
-    const unsubscribe = getFlagStore().subscribe(updateOnChange);
-    // A change may have landed between the setup and the subscription
-    updateOnChange();
-
-    return unsubscribe;
-  });
-
-  return () => {
-    version();
-
-    return isMounted ? getSnapshot() : getHydrationSnapshot();
-  };
-};
+import type { Accessor } from 'solid-js';
+import { useFlagSnapshot } from './flagSnapshot';
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`, as an accessor
@@ -65,8 +25,8 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Accessor<FlagValueOf<Key>> =>
   useFlagSnapshot(
-    () => getFlagStore().getValue(key) as FlagValueOf<Key>,
-    () => getHydrationFlags()[key] as FlagValueOf<Key>
+    () => getVisitorFlags()[key] as FlagValueOf<Key>,
+    () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
   );
 
 /**
@@ -80,6 +40,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Accessor<FlagRegistryValues> =>
   useFlagSnapshot(
-    () => getFlagStore().getValues() as FlagRegistryValues,
-    getHydrationFlags
+    () => getVisitorFlags() as FlagRegistryValues,
+    getDecidedHydrationFlags
   );

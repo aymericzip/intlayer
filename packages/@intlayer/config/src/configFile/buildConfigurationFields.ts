@@ -866,6 +866,7 @@ export const buildConfigurationFields = (
     schemas: customConfiguration?.schemas,
     database: customConfiguration?.database,
     flags: customConfiguration?.flags,
+    experiments: customConfiguration?.experiments,
   } as IntlayerConfig;
 
   return storedConfiguration;

@@ -30,13 +30,18 @@ import * as auditContentDeclarationMetadataUtil from '@utils/AI/auditDictionaryM
 import * as auditTagUtil from '@utils/AI/auditTag';
 import * as autocompleteUtil from '@utils/AI/autocomplete';
 import * as chatUtil from '@utils/AI/chat';
-import { createSessionTools } from '@utils/AI/chat/sessionTools';
+import { getChatSession } from '@utils/AI/chat/chatAccess';
+import {
+  applyApprovedChange,
+  type ClientAction,
+  createSessionTools,
+} from '@utils/AI/chat/sessionTools';
 import * as customQueryUtil from '@utils/AI/customQuery';
 import { getProjectAIOptions } from '@utils/AI/getProjectAIOptions';
 import * as translateJSONUtil from '@utils/AI/translateJSON';
 import { parseAICreditUsageDays } from '@utils/aiCredits';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
-import { AppError, ErrorHandler } from '@utils/errors';
+import { AppError, ErrorHandler, GenericError } from '@utils/errors';
 import {
   type DiscussionFiltersParams,
   getDiscussionFiltersAndPagination,
@@ -745,8 +750,10 @@ export const chat = async (
   request: ContractRequest<AIRoutes['chat']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { messages = [], discussionId } = request.body;
-  const { user, project, organization, roles } = request.session || {};
+  const { messages = [], discussionId, approvedChange } = request.body;
+  // The assistant never reaches further than the session allows
+  const session = getChatSession(request.session);
+  const { user, project, organization } = session ?? {};
 
   reply.hijack();
 
@@ -757,9 +764,11 @@ export const chat = async (
     }
   }
 
-  const projectAIOptions = await getProjectAIOptions(project);
-
   try {
+    if (!session) throw new GenericError('PERMISSION_DENIED');
+
+    const projectAIOptions = await getProjectAIOptions(project);
+
     let aiConfig: AIConfig;
     try {
       aiConfig = await getAIConfig(
@@ -805,21 +814,31 @@ export const chat = async (
 
     reply.raw.write(': connected\n\n');
 
-    const sessionTools = createSessionTools({
-      projectId: project?.id ? String(project.id) : undefined,
-      organizationId: organization?.id ? String(organization.id) : undefined,
-      userId: user?.id ? String(user.id) : undefined,
-      roles: roles || [],
-      session: request.session,
-      onAction: (action) => {
+    const sessionToolsOptions = {
+      session,
+      onAction: (action: ClientAction) => {
         if (!reply.raw.writableEnded) {
           reply.raw.write(`data: ${JSON.stringify({ action })}\n\n`);
         }
       },
-    });
+    };
 
-    const fullResponse = await chatUtil.chat(messages, aiConfig, {
-      tools: sessionTools,
+    const modelMessages: ChatCompletionRequestMessage[] = [...messages];
+
+    if (approvedChange) {
+      const result = await applyApprovedChange(
+        sessionToolsOptions,
+        approvedChange
+      );
+
+      modelMessages.push({
+        role: 'user',
+        content: `[Approved change] ${approvedChange.tool} ran with ${JSON.stringify(approvedChange.input)}. Result: ${result}`,
+      });
+    }
+
+    const fullResponse = await chatUtil.chat(modelMessages, aiConfig, {
+      tools: createSessionTools(sessionToolsOptions),
       onMessage: (chunk) => {
         if (!reply.raw.writableEnded) {
           reply.raw.write(`data: ${JSON.stringify({ chunk })}\n\n`);
@@ -868,7 +887,8 @@ export const chat = async (
       if (fullResponse.aiModel) updatePayload.aiModel = fullResponse.aiModel;
 
       await DiscussionModel.findOneAndUpdate(
-        { discussionId: String(discussionId) },
+        // The id comes from the client: never overwrite another user's discussion
+        { discussionId: String(discussionId), userId: user?.id },
         { $set: updatePayload },
         { upsert: true, returnDocument: 'after' }
       );

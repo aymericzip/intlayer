@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { useStickToBottom } from '@intlayer/design-system/hooks';
 import { Loader } from '@intlayer/design-system/loader';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { type FC, memo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ChatBumble, ChatBumbleType } from './ChatBumble';
@@ -92,10 +93,7 @@ export const MessagesList: FC<MessagesListProps> = ({
   };
 
   return (
-    <div
-      ref={scrollRef}
-      className="size-full overflow-x-hidden overflow-y-auto"
-    >
+    <ScrollFade ref={scrollRef} className="size-full overflow-x-hidden">
       <div ref={contentRef} className="flex flex-col">
         {hiddenCount > 0 && (
           <Button
@@ -134,6 +132,6 @@ export const MessagesList: FC<MessagesListProps> = ({
           className="sticky inset-s-0 bottom-0 m-auto h-14 w-auto rounded-full p-2"
         />
       </div>
-    </div>
+    </ScrollFade>
   );
 };

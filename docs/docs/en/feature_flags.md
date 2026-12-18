@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "Add `experiments`: targeting rules, progressive rollouts and A/B tests on a flag, and the dictionaries and tables whose variant follows it"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Add useFlag for Next.js, Vue, Svelte, Solid, Preact, Angular, Lit and vanilla JS; values written in a JS module; flags.json only holds the values you set"
@@ -362,6 +367,147 @@ const unsubscribe = subscribeFlags((flags) => {
 
 Every framework package re-exports `getFlag`, `getFlags` and `subscribeFlags`. `subscribeFlags` calls you back on every change.
 
+## Targeting and experiments
+
+By default, every visitor gets the value of the environment. `experiments` serve another value to some visitors, and can pick the content that follows the flag. A flag only declares its values: everything else lives in its experiments.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // Every French-speaking visitor
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // Then 10 % of the mobile visitors
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % of the visitors take part
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| Field          | Description                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `flag`         | Required. Key of the flag the experiment serves.                                                      |
+| `rules`        | Rules deciding which visitor gets which value.                                                        |
+| `dictionaries` | Dictionaries whose variant follows the flag. See [Flags that pick content](#flags-that-pick-content). |
+| `database`     | Database tables whose variant follows the flag.                                                       |
+| `description`  | Purpose of the experiment.                                                                            |
+
+Intlayer reads the rules in order, those of the first experiment of a flag before those of the next one. The first rule that applies decides, and a visitor no rule applies to gets the value of the environment.
+
+| Rule         | Applies to                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | Every visitor matching `when`.                                                                                                   |
+| `rollout`    | `percentage` % of the visitors matching `when`. Raising the percentage keeps the visitors already included.                      |
+| `experiment` | `allocation` % of the visitors matching `when` (all by default), split between `arms` by `weight`. The first arm is the control. |
+
+`when` narrows a rule to an audience. Every field you set must match:
+
+| Field         | Matches                                                              |
+| ------------- | -------------------------------------------------------------------- |
+| `locales`     | The locale of the visitor. `"fr"` also matches `"fr-CA"`.            |
+| `countries`   | The country of the visitor (ISO code), when your server provides it. |
+| `urlPatterns` | The pathname of the page. `*` matches any characters: `"/blog/*"`.   |
+| `devices`     | `"mobile"`, `"tablet"` or `"desktop"`.                               |
+
+A visitor keeps the same value on every visit. Intlayer stores an anonymous id in the `INTLAYER_VISITOR` cookie and derives the value from it: no request and no storage per flag. Rollouts and experiments need this id, so a read without a visitor (a build, a script) only applies `target` rules.
+
+To check a value, force it with the URL. It stays forced for the rest of the visit:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` and `getFlag` return the value served to the visitor. `getFlagDecision` also tells which rule or experiment chose it:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+For a step-by-step A/B test, from the declaration to the results, see [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md).
+
+> Experiments are written at build time. Changing them needs a rebuild for now.
+
+## Flags that pick content
+
+An experiment can make a dictionary follow its flag. Your components read the dictionary as usual: they never read the flag.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({ en: "Only 3 spots left", fr: "Plus que 3 places" }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // the variant of the visitor's arm
+```
+
+- A string flag serves the variant named like its value. `"default"` serves the default entry, so a flag that picks content must declare `"default"` among its `values`.
+- A boolean flag serves the variant named like the flag when `true`, the default entry when `false`.
+- A variant the dictionary does not declare falls back to the variant of the provider, then to the default entry.
+- A variant passed to the call (`useIntlayer("cta", { variant: "urgent" })`) always wins.
+- A dictionary can follow one flag only.
+
+### Server-side rendering
+
+The server does not know the visitor yet: it renders the value a visitor without an id gets, and the browser hydrates with the same output. The value of the visitor applies right after hydration. A single-page app shows it from the first render.
+
+To render the value of the visitor on the server, tell Intlayer who the visitor of the request is:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+Your app only pays for these features when it uses them: a project without `experiments` bundles none of this code.
+
 ## Where values come from
 
 Intlayer picks the first valid value, in this order:
@@ -418,7 +564,7 @@ No. Without an access key, edit `.intlayer/flag/flags.json` and your app reads i
 </Question>
 <Question title="Can I target a user, a locale or a percentage of visitors?">
 
-Not yet. A flag has one value per environment. Targeting rules and progressive rollouts are planned.
+Yes, with `experiments`: a locale, a country, a URL, a device, a percentage of visitors, or an A/B test. See [Targeting and experiments](#targeting-and-experiments). Experiments live in `intlayer.config.ts` for now: the CMS cannot edit them yet.
 
 </Question>
 <Question title="Does a flag change apply to an app that is already deployed?">

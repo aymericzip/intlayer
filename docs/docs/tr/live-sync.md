@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: Canlı senkronizasyon | CMS içerik değişikliklerini çalışma zamanında yansıtın
 description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer CMS içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
@@ -215,6 +215,8 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 - Build sırasında render edilen (statik) bir Next.js sayfası, Server Components'te build'inin içeriğini korur: değişiklikleri göstermek için onu dinamik yapın. Client bileşenleri her sayfada güncellenir.
 - Sitenizden farklı bir origin'deki `liveSyncURL`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
+- `/_intlayer` route'ları herkese açık ve salt okunurdur. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.
+- Ziyaretçiler sunulan her flag'i ve sözlüğü okuyabilir. Bunlara asla gizli bilgi koymayın ve izinleri bir flag ile değil, sunucunuzda kontrol edin.
 
 ## FAQ
 

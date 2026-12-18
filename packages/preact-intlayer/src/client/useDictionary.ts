@@ -14,6 +14,7 @@ import type {
 import { useContext, useMemo } from 'preact/hooks';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveRead } from './useLiveRead';
 
 /**
@@ -38,12 +39,16 @@ export const useDictionary = <
   // This is the seam the build-time optimize transform lands on: it rewrites
   // `useIntlayer('key', selector)` into `useDictionary(dict, selector)`, so an
   // ambient variant has to be applied here to survive the rewrite.
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(dictionary.key, currentLocale);
+
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant,
+          flagVariant,
           dictionaryKey: dictionary.key,
         })
       : (localeOrSelector ?? currentLocale);

@@ -1,15 +1,17 @@
 import type { DatabaseAPI } from '@intlayer/api';
 import { databaseContract } from '@intlayer/backend-contract/database';
 import { z } from 'zod/mini';
-import { authSchema, fail, ok } from './api';
-import { type APIToolsOptions, getAuthenticatedAPI } from './apiAuth';
+import type { APIToolsOptions } from './apiAuth';
 import type { McpServer } from './docs';
+import {
+  createAPIToolRegistrar,
+  destructive,
+  readOnly,
+  type ToolAnnotations,
+} from './registerAPITool';
 
 const { routes } = databaseContract;
 const queryFields = routes.queryRecords.schemas.body.shape;
-const toolArguments = z.looseObject(authSchema);
-const readOnly = { readOnlyHint: true, openWorldHint: false };
-const destructive = { readOnlyHint: false, destructiveHint: true };
 const table = z.string().check(z.regex(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/));
 const recordId = z.string().check(z.regex(/^[A-Za-z0-9_-]{1,64}$/));
 const recordTarget = { table, recordId };
@@ -41,40 +43,26 @@ export const loadDatabaseTools = (
   server: McpServer,
   options: APIToolsOptions = {}
 ): void => {
-  /** Validate tool arguments and keep credentials out of database requests. */
+  const registerAPITool = createAPIToolRegistrar(server, options);
+
+  /** Registers a tool calling the database client. */
   const register = <Shape extends Record<string, z.ZodMiniType>>(
     name: string,
     description: string,
     shape: Shape,
-    annotations: { readOnlyHint: boolean; destructiveHint?: boolean },
+    annotations: ToolAnnotations,
     execute: (
       database: DatabaseAPI,
       input: z.output<z.ZodMiniObject<Shape>>
     ) => Promise<{ data: unknown }>
-  ) => {
-    const schema = z.strictObject(shape);
-
-    server.registerTool(
+  ) =>
+    registerAPITool(
       `intlayer-database-${name}`,
-      { description, inputSchema: { ...authSchema, ...shape }, annotations },
-      async (parameters: unknown) => {
-        try {
-          const { clientId, clientSecret, ...input } =
-            toolArguments.parse(parameters);
-          const validatedInput = schema.parse(input);
-          const api = await getAuthenticatedAPI(
-            { clientId, clientSecret },
-            options
-          );
-          const result = await execute(api.database, validatedInput);
-
-          return ok(result.data);
-        } catch (error) {
-          return fail(`Database ${name}`, error);
-        }
-      }
+      description,
+      shape,
+      annotations,
+      (api, input) => execute(api.database, input)
     );
-  };
 
   register(
     'list-tables',

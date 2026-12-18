@@ -119,10 +119,10 @@ export type ActionLockReason = Extract<
  */
 export const getActionLockReason = (
   session: Pick<SessionAPI, 'permissions' | 'roles'> | null | undefined,
-  permission: DatabasePermission,
+  permission: Permission,
   isTranslationAction = false
 ): ActionLockReason | null => {
-  if (!hasDatabasePermission(session, permission)) return 'permission';
+  if (!session?.permissions?.includes(permission)) return 'permission';
 
   if (
     permission === 'databaseRecord:write' &&

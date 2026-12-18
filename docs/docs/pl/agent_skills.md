@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills dla agentów AI do kodowania"
 description: "Daj swojemu agentowi AI umiejętności Intlayer: przewodniki konfiguracji treści, metadanych, sitemap i server actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Uczy agenta śledzenia odsłon stron i wyświetleń treści za pomocą `@intlayer/analytics`, prowadzenia testów A/B na wariantach treści z `useExperiment` i `useConversion` oraz odczytu wyników dla każdego wariantu.
+- Uczy agenta śledzenia odsłon stron i wyświetleń treści za pomocą `@intlayer/analytics`, prowadzenia testów A/B na wariantach treści z `useTracker` oraz odczytu wyników dla każdego wariantu.
 
 **intlayer-feature-flags**
 

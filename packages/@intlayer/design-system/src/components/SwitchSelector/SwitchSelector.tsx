@@ -33,6 +33,8 @@ export type SwitchSelectorBaseProps<T = boolean> = {
   onChange?: (choice: T) => void;
   className?: string;
   itemClassName?: string;
+  /** Extra classes for the sliding indicator (e.g. to match a custom radius). */
+  indicatorClassName?: string;
   hoverable?: boolean;
   disabled?: boolean;
   [key: string]: any;
@@ -107,6 +109,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
     size = 'md',
     className,
     itemClassName,
+    indicatorClassName,
   } = props;
 
   const {
@@ -132,11 +135,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
 
   return (
     <div
-      className={switchSelectorVariant({
-        color,
-        disabled,
-        className,
-      })}
+      className={cn(switchSelectorVariant({ color, disabled }), className)}
       role="tablist"
       aria-disabled={disabled ? 'true' : undefined}
     >
@@ -184,7 +183,8 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
             className={cn(
               indicatorVariant({
                 color,
-              })
+              }),
+              indicatorClassName
             )}
             style={choiceIndicatorPosition}
             ref={indicatorRef}

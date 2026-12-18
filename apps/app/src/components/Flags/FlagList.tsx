@@ -1,5 +1,6 @@
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import {
+  useGetExperiments,
   useGetUsers,
   useSession,
   useUpdateFlagValue,
@@ -8,10 +9,12 @@ import { Button } from '@intlayer/design-system/button';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
+import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
-import { Flag, RotateCcw, Trash2 } from 'lucide-react';
+import { Flag, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import {
@@ -23,6 +26,11 @@ import {
   toggleFilterValue,
 } from '#components/Database/FilterChoiceList';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
+import { NoResults } from '#components/EmptyState/NoResults';
+import { FlagRulesDrawer } from '#components/Experiments/FlagRulesDrawer';
+import { Link } from '#components/Link/Link';
+import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
+import { useViewMode, type ViewMode } from '#hooks/useViewMode';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import {
   ConfirmFlagChangeModal,
@@ -83,6 +91,10 @@ type FlagRowsProps = {
   savingValues: Map<string, FlagAPI['value']>;
   onValueChange: (flag: FlagAPI, value: FlagAPI['value']) => void;
   onDelete: (flag: FlagAPI) => void;
+  onEditRules: (flag: FlagAPI) => void;
+  /** Name of the running experiment, by flag key. */
+  runningExperiments: Map<string, { key: string; name: string }>;
+  viewMode: ViewMode;
 };
 
 /** Flags in the dictionary list style; rows keep the keyboard for controls. */
@@ -96,9 +108,13 @@ const FlagRows: FC<FlagRowsProps> = ({
   savingValues,
   onValueChange,
   onDelete,
+  onEditRules,
+  runningExperiments,
+  viewMode,
 }) => {
   const { locale } = useLocale();
   const { list, delete: deleteContent } = useIntlayer('flags-dashboard');
+  const { flagRules } = useIntlayer('experiments-dashboard');
   const dateFormat = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -195,6 +211,65 @@ const FlagRows: FC<FlagRowsProps> = ({
       ),
     },
     {
+      id: 'rules',
+      header: flagRules.columnRules.value,
+      cell: ({ row }) => {
+        const flag = row.original;
+        const ruleCount = flag.rules?.length ?? 0;
+        const experiment = runningExperiments.get(flag.key);
+
+        return (
+          <div className="flex items-center gap-2">
+            <span className={ruleCount === 0 ? 'text-neutral' : undefined}>
+              {ruleCount === 0
+                ? flagRules.noRules
+                : flagRules.ruleCount(ruleCount)}
+            </span>
+            {experiment && (
+              <Link
+                to={getAppExperimentRoute(experiment.key)}
+                label={experiment.name}
+                color="text"
+                variant="invisible-link"
+              >
+                <Tag color="success" size="xs">
+                  {flagRules.inTest}
+                </Tag>
+              </Link>
+            )}
+            <PopoverHint hint={flagRules.edit.value} xAlign="end">
+              <Button
+                variant="hoverable"
+                color="text"
+                size="icon-sm"
+                Icon={SlidersHorizontal}
+                label={flagRules.edit.value}
+                onClick={() => onEditRules(flag)}
+              />
+            </PopoverHint>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'drivenContent',
+      header: flagRules.columnContent.value,
+      cell: ({ row }) => {
+        const dictionaries = row.original.content?.dictionaries ?? [];
+        const tables = row.original.content?.tables ?? [];
+
+        if (dictionaries.length + tables.length === 0) {
+          return <span className="text-neutral">—</span>;
+        }
+
+        return (
+          <span dir="ltr" className="line-clamp-2 max-w-48 whitespace-normal">
+            {[...dictionaries, ...tables].join(', ')}
+          </span>
+        );
+      },
+    },
+    {
       id: 'lastUpdate',
       header: renderSortHeader('lastUpdate', list.columns.lastUpdate.value),
       cell: ({ row }) => {
@@ -245,6 +320,15 @@ const FlagRows: FC<FlagRowsProps> = ({
       isPending={false}
       noDataFound={list.noFlagsFound.value}
       skeleton={null}
+      viewMode={viewMode}
+      renderCard={(row) => (
+        <DataTableCard
+          row={row}
+          titleColumnId="key"
+          bodyColumnIds={['type', 'value', 'default', 'drivenContent']}
+          footerColumnIds={['rules', 'lastUpdate']}
+        />
+      )}
     />
   );
 };
@@ -318,6 +402,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const { session } = useSession();
   const updateFlagValueMutation = useUpdateFlagValue();
   const authorNames = useFlagAuthorNames(flags);
+  const [viewMode, setViewMode] = useViewMode('intlayer:view-mode:flags');
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FlagFilters>(EMPTY_FLAG_FILTERS);
   const [sort, setSort] = useState<FlagSort>({
@@ -327,6 +412,22 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const [pendingAction, setPendingAction] = useState<PendingFlagAction | null>(
     null
   );
+  const [rulesFlagKey, setRulesFlagKey] = useState<string | null>(null);
+  const experimentsQuery = useGetExperiments();
+  const { flagRules } = useIntlayer('experiments-dashboard');
+
+  const runningExperiments = useMemo(
+    () =>
+      new Map(
+        (experimentsQuery.data?.data ?? [])
+          .filter((experiment) => experiment.status === 'running')
+          .map((experiment) => [
+            experiment.flagKey,
+            { key: experiment.key, name: experiment.name },
+          ])
+      ),
+    [experimentsQuery.data]
+  );
 
   const permissions = session?.permissions ?? [];
   const isProduction = isProductionEnvironment(session?.environment);
@@ -335,8 +436,13 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     () => sortFlags(filterFlags(flags, search, filters), sort),
     [flags, search, filters, sort]
   );
-  const declaredFlags = matches.filter((flag) => flag.isDeclared);
-  const undeclaredFlags = matches.filter((flag) => !flag.isDeclared);
+  const contentFlags = matches.filter((flag) => flag.kind === 'content');
+  const declaredFlags = matches.filter(
+    (flag) => flag.isDeclared && flag.kind !== 'content'
+  );
+  const undeclaredFlags = matches.filter(
+    (flag) => !flag.isDeclared && flag.kind !== 'content'
+  );
   const isFiltered = Boolean(search.trim()) || countFlagFilters(filters) > 0;
 
   const savingValues = new Map<string, FlagAPI['value']>(
@@ -377,6 +483,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     }));
 
   const rowsProps = {
+    viewMode,
     sort,
     onSort: handleSort,
     authorNames,
@@ -386,7 +493,10 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     onValueChange: handleValueChange,
     onDelete: (flag: FlagAPI) =>
       setPendingAction({ type: 'delete', flagKey: flag.key }),
+    onEditRules: (flag: FlagAPI) => setRulesFlagKey(flag.key),
+    runningExperiments,
   };
+  const rulesFlag = flags.find((flag) => flag.key === rulesFlagKey);
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
@@ -406,15 +516,33 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         >
           <FlagFiltersPanel filters={filters} onChange={setFilters} />
         </DatabaseFilters>
+        <ViewModeToggle value={viewMode} onChange={setViewMode} />
       </div>
 
       {matches.length === 0 && (
-        <div className="flex min-h-60 items-center justify-center">
-          <span className="text-neutral">{content.list.noFlagsFound}</span>
-        </div>
+        <NoResults
+          title={content.list.noFlagsFound}
+          onReset={() => {
+            setSearch('');
+            setFilters(EMPTY_FLAG_FILTERS);
+          }}
+        />
       )}
       {declaredFlags.length > 0 && (
         <FlagRows flags={declaredFlags} {...rowsProps} />
+      )}
+      {contentFlags.length > 0 && (
+        <details open={isFiltered} className="flex flex-col gap-3 px-10">
+          <summary className="cursor-pointer font-medium">
+            {flagRules.contentFlagsTitle({ count: contentFlags.length })}
+          </summary>
+          <p className="mt-2 text-neutral">
+            {flagRules.contentFlagsDescription}
+          </p>
+          <div className="-mx-10 mt-3">
+            <FlagRows flags={contentFlags} {...rowsProps} />
+          </div>
+        </details>
       )}
       {undeclaredFlags.length > 0 && (
         <details open={isFiltered} className="flex flex-col gap-3 px-10">
@@ -428,6 +556,15 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         </details>
       )}
 
+      {rulesFlag && (
+        <FlagRulesDrawer
+          // Rules restart from the saved flag each time the panel opens
+          key={`${rulesFlag.key}-${rulesFlag.revision ?? 0}`}
+          flag={rulesFlag}
+          canWrite={permissions.includes('flag:write')}
+          onClose={() => setRulesFlagKey(null)}
+        />
+      )}
       <DeleteFlagModal
         flagKey={
           pendingAction?.type === 'delete' ? pendingAction.flagKey : null

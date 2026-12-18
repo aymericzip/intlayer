@@ -3,18 +3,24 @@ import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { getAppLogger } from '@intlayer/config/logger';
 import {
+  FLAGS_ENTRY_DEFINITIONS_START,
   FLAGS_ENTRY_FILE_NAME,
   FLAGS_ENTRY_VALUES_END,
   FLAGS_ENTRY_VALUES_START,
   FLAGS_VALUES_FILE_NAME,
 } from '@intlayer/config/utils';
 import {
+  buildFlagDefinitions,
   type FlagValueSource,
   isValidFlagValue,
   resolveFlagValues,
 } from '@intlayer/core/flags';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { FlagsConfig, FlagValues } from '@intlayer/types/flag';
+import type {
+  FlagDefinitions,
+  FlagsConfig,
+  FlagValues,
+} from '@intlayer/types/flag';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 
 type OutputFormat = 'cjs' | 'esm';
@@ -53,8 +59,19 @@ export const readFlagValuesFile = async (
 };
 
 /**
+ * JSON written as a JS expression; U+2028/U+2029 are escaped for old engines.
+ *
+ * @param value - Object to write.
+ */
+const toObjectLiteral = (value: object): string =>
+  JSON.stringify(value, null, 2)
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+/**
  * Content of the generated entry: `getFlags()` returns the values, written in
- * the module itself. No JSON import: every bundler and runtime loads it, and
+ * the module itself, and `getFlagDefinitions()` the rules and content of the
+ * flags that have any. No JSON import: every bundler and runtime loads it, and
  * the bundle keeps working once `.intlayer` is gone. The entry is rewritten
  * whenever `flags.json` changes (build, `intlayer live`, watcher). Without a
  * bundler, `@intlayer/entry/flags` reads it as text (`parseFlagsEntryValues`).
@@ -64,18 +81,17 @@ export const readFlagValuesFile = async (
  */
 export const generateFlagsEntryContent = (
   values: FlagValues,
-  format: OutputFormat
+  format: OutputFormat,
+  definitions: FlagDefinitions = {}
 ): string => {
-  // JSON is a valid JS expression; U+2028/U+2029 are escaped for old engines
-  const valuesLiteral = JSON.stringify(values, null, 2)
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
-
-  const valuesDeclaration = `${FLAGS_ENTRY_VALUES_START}${valuesLiteral}${FLAGS_ENTRY_VALUES_END}`;
+  const declarations = [
+    `${FLAGS_ENTRY_VALUES_START}${toObjectLiteral(values)}${FLAGS_ENTRY_VALUES_END}`,
+    `${FLAGS_ENTRY_DEFINITIONS_START}${toObjectLiteral(definitions)}${FLAGS_ENTRY_VALUES_END}`,
+  ].join('\n');
 
   return format === 'esm'
-    ? `${valuesDeclaration}\nexport const getFlags = () => flags;\n\nexport default flags;\n`
-    : `${valuesDeclaration}\nconst getFlags = () => flags;\n\nmodule.exports = { getFlags, default: flags };\n`;
+    ? `${declarations}\nexport const getFlags = () => flags;\nexport const getFlagDefinitions = () => flagDefinitions;\n\nexport default flags;\n`
+    : `${declarations}\nconst getFlags = () => flags;\nconst getFlagDefinitions = () => flagDefinitions;\n\nmodule.exports = { getFlags, getFlagDefinitions, default: flags };\n`;
 };
 
 /**
@@ -203,7 +219,11 @@ export const writeFlags = async (
       await mkdir(mainDir, { recursive: true });
       await writeFileIfChanged(
         entryPath,
-        generateFlagsEntryContent(values, format)
+        generateFlagsEntryContent(
+          values,
+          format,
+          buildFlagDefinitions(configuration.experiments)
+        )
       );
     })
   );

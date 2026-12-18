@@ -13,6 +13,7 @@ import type { DeepTransformContent } from '../plugins';
 import { readIntlayer } from '../readIntlayer';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveVersion } from './useLiveVersion';
 
 /**
@@ -59,6 +60,13 @@ export const useIntlayer = <
 
   const liveVersion = useLiveVersion(() => key as string);
 
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(
+    () => key as string,
+    () => context?.locale?.(),
+    key as string
+  );
+
   // @ts-ignore Type instantiation is excessively deep and possibly infinite
   const accessor = createMemo(() =>
     readForRender(() => {
@@ -72,6 +80,7 @@ export const useIntlayer = <
             localeOrSelector,
             contextLocale: currentLocale,
             contextVariant: context?.variant?.(),
+            flagVariant: flagVariant(),
             dictionaryKey: key as string,
           }) as A
         );

@@ -288,6 +288,13 @@ export const buildFilterCondition = (
   const flags = filter.caseSensitive ? '' : 'i';
   const value = filter.value ?? '';
 
+  // Rows show a missing field as `(not set)`: the filter matches it the same
+  if (filter.operator === 'exact' && value === NOT_SET) {
+    const missingValues = [null, ''];
+
+    return filter.not ? { $nin: missingValues } : { $in: missingValues };
+  }
+
   if (filter.operator === 'inList') {
     const values = filter.values ?? [];
     const matchers = filter.caseSensitive

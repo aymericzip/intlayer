@@ -459,10 +459,21 @@ export const resolveDictionaryArgument = (params: {
   localeOrSelector?: LocalesValues | DictionarySelector;
   contextLocale?: LocalesValues;
   contextVariant?: ProviderVariantBase;
+  /**
+   * Variant chosen by the feature flag driving this dictionary
+   * (`experiments.<key>.dictionaries`). Placed before the provider chain, which stays the
+   * fallback; a call-site variant still wins.
+   */
+  flagVariant?: string;
   dictionaryKey: string;
 }): LocalesValues | DictionarySelector | undefined => {
-  const { localeOrSelector, contextLocale, contextVariant, dictionaryKey } =
-    params;
+  const {
+    localeOrSelector,
+    contextLocale,
+    contextVariant,
+    flagVariant,
+    dictionaryKey,
+  } = params;
 
   const callSelector =
     typeof localeOrSelector === 'object' && localeOrSelector !== null
@@ -477,10 +488,22 @@ export const resolveDictionaryArgument = (params: {
   // selector narrows `locale` to the declared ones — the value is the same.
   const locale = (callLocale ?? contextLocale) as DictionarySelector['locale'];
 
-  // A call-site variant is authoritative; the provider only fills the gap.
+  const providerVariant = resolveProviderVariant(contextVariant, dictionaryKey);
+
+  // A call-site variant is authoritative; the flag, then the provider, only
+  // fill the gap.
   const variant =
     callSelector?.variant ??
-    resolveProviderVariant(contextVariant, dictionaryKey);
+    (flagVariant === undefined
+      ? providerVariant
+      : providerVariant === undefined
+        ? flagVariant
+        : ([
+            flagVariant,
+            ...(Array.isArray(providerVariant)
+              ? providerVariant
+              : [providerVariant]),
+          ] as DictionaryVariantChain));
 
   if (variant === undefined) {
     // Nothing to add: keep the argument in its original shape so the identity

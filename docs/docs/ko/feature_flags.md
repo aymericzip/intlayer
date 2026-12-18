@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags: CMS에서 rebuild 없이 전환하는 타입이 있는 flag"
 description: "intlayer.config.ts에서 boolean과 타입이 있는 string feature flags를 선언하고, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 useFlag로 읽고, Intlayer CMS에서 rebuild 없이 전환하세요."
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`experiments` 추가: flag에 대한 타기팅 규칙, 점진적 롤아웃, A/B 테스트, 그리고 변형이 flag를 따르는 사전과 테이블"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, vanilla JS용 useFlag 추가. 값은 JS 모듈에 기록되며, flags.json에는 설정한 값만 저장됨"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 각 프레임워크 패키지는 `getFlag`, `getFlags`, `subscribeFlags`를 다시 export합니다. `subscribeFlags`는 변경될 때마다 콜백을 호출합니다.
 
+## 타기팅과 실험
+
+기본적으로 모든 방문자는 환경의 값을 받습니다. `experiments`는 일부 방문자에게 다른 값을 제공하고, flag를 따르는 콘텐츠를 선택할 수 있습니다. flag는 값만 선언하며 나머지는 모두 실험에 있습니다.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // 프랑스어를 사용하는 모든 방문자
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // 그다음 모바일 방문자의 10 %
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 방문자의 20 %가 참여
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| 필드           | 설명                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `flag`         | 필수. 실험이 제공하는 flag의 키.                                                           |
+| `rules`        | 어떤 방문자가 어떤 값을 받을지 정하는 규칙.                                                |
+| `dictionaries` | 변형이 flag를 따르는 사전. [콘텐츠를 선택하는 flag](#콘텐츠를-선택하는-flag)를 참고하세요. |
+| `database`     | 변형이 flag를 따르는 데이터베이스 테이블.                                                  |
+| `description`  | 실험의 목적.                                                                               |
+
+Intlayer는 규칙을 순서대로 읽으며, flag의 첫 번째 실험 규칙을 다음 실험 규칙보다 먼저 읽습니다. 처음으로 해당하는 규칙이 값을 결정하고, 어떤 규칙에도 해당하지 않는 방문자는 환경의 값을 받습니다.
+
+| 규칙         | 적용 대상                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | `when`과 일치하는 모든 방문자.                                                                                             |
+| `rollout`    | `when`과 일치하는 방문자의 `percentage` %. 비율을 높여도 이미 포함된 방문자는 유지됩니다.                                  |
+| `experiment` | `when`과 일치하는 방문자의 `allocation` %(기본값은 전체)를 `weight`에 따라 `arms`로 나눕니다. 첫 번째 그룹이 대조군입니다. |
+
+`when`은 규칙의 대상을 좁힙니다. 설정한 모든 필드가 일치해야 합니다.
+
+| 필드          | 일치 대상                                                     |
+| ------------- | ------------------------------------------------------------- |
+| `locales`     | 방문자의 로케일. `"fr"`은 `"fr-CA"`와도 일치합니다.           |
+| `countries`   | 방문자의 국가(ISO 코드). 서버가 제공하는 경우에만 해당합니다. |
+| `urlPatterns` | 페이지의 pathname. `*`는 모든 문자와 일치합니다: `"/blog/*"`. |
+| `devices`     | `"mobile"`, `"tablet"` 또는 `"desktop"`.                      |
+
+방문자는 방문할 때마다 같은 값을 받습니다. Intlayer는 익명 id를 `INTLAYER_VISITOR` 쿠키에 저장하고 여기에서 값을 계산합니다. 요청도, flag별 저장도 없습니다. 롤아웃과 실험에는 이 id가 필요하므로 방문자가 없는 읽기(build, 스크립트)에는 `target` 규칙만 적용됩니다.
+
+값을 확인하려면 URL로 강제하세요. 방문이 끝날 때까지 강제된 상태로 유지됩니다.
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag`와 `getFlag`는 방문자에게 제공된 값을 반환합니다. `getFlagDecision`은 어떤 규칙이나 실험이 그 값을 선택했는지도 알려 줍니다.
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+선언부터 결과까지 단계별 A/B 테스트는 [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
+
+> 실험은 build 시점에 기록됩니다. 현재는 변경하려면 rebuild가 필요합니다.
+
+## 콘텐츠를 선택하는 flag
+
+실험은 사전이 flag를 따르게 할 수 있습니다. 컴포넌트는 평소처럼 사전을 읽으며 flag는 읽지 않습니다.
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      ko: "3자리 남았습니다",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // 방문자 그룹의 변형
+```
+
+- 문자열 flag는 값과 이름이 같은 변형을 제공합니다. `"default"`는 기본 항목을 제공하므로 콘텐츠를 선택하는 flag는 `values`에 `"default"`를 선언해야 합니다.
+- 불리언 flag는 `true`이면 flag와 이름이 같은 변형을, `false`이면 기본 항목을 제공합니다.
+- 사전이 선언하지 않은 변형은 provider의 변형으로, 그다음 기본 항목으로 대체됩니다.
+- 호출에 전달한 변형(`useIntlayer("cta", { variant: "urgent" })`)이 항상 우선합니다.
+- 사전은 하나의 flag만 따를 수 있습니다.
+
+### 서버 사이드 렌더링
+
+서버는 아직 방문자를 모릅니다. id가 없는 방문자가 받는 값을 렌더링하고 브라우저는 같은 출력으로 hydration합니다. 방문자의 값은 hydration 직후에 적용됩니다. 싱글 페이지 앱은 첫 렌더링부터 이 값을 표시합니다.
+
+서버에서 방문자의 값을 렌더링하려면 요청의 방문자가 누구인지 Intlayer에 알려 주세요.
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+이 기능의 비용은 사용할 때만 발생합니다. `experiments`가 없는 프로젝트에는 이 코드가 전혀 번들되지 않습니다.
+
 ## 값이 오는 곳
 
 Intlayer는 다음 순서로 처음 유효한 값을 선택합니다.
@@ -418,7 +568,7 @@ CMS의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열됩�
 </Question>
 <Question title="특정 사용자, 로케일 또는 방문자 비율을 대상으로 지정할 수 있나요?">
 
-아직은 아닙니다. flag는 환경마다 값이 하나입니다. 타겟팅 규칙과 점진적 롤아웃은 계획 중입니다.
+네, `experiments`로 로케일, 국가, URL, 기기, 방문자 비율 또는 A/B 테스트를 지정할 수 있습니다. [타기팅과 실험](#타기팅과-실험)을 참고하세요. 현재 실험은 `intlayer.config.ts`에 있으며 CMS에서는 아직 편집할 수 없습니다.
 
 </Question>
 <Question title="flag 변경이 이미 배포된 앱에도 적용되나요?">

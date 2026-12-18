@@ -139,7 +139,7 @@ export default config;
 Intlayer 强制执行此操作，而不仅仅是记录它：
 
 - `clientSecret` **从您的 bundler 内联的配置中被删除**，因此无论您使用何种框架集成，它都无法到达浏览器包。它仅在服务器端、运行时从环境中读取。
-- `clientId` 不同：它是**公开的**项目密钥，可以安全地交付，并由 [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#how-events-are-authenticated) 使用以获取短期的、仅供摄取的 token。
+- `clientId` 不同：它是**公开的**项目密钥，可以安全地交付，并由 [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#configuration) 使用以获取短期的、仅供摄取的 token。
 
 注释掉 `clientId` 足以禁用每个需要凭证的行为（远程字典获取、CMS 访问、分析）即使环境变量仍然已定义。
 

@@ -13,6 +13,8 @@ import {
   CommandPrimitiveSeparator,
 } from './CommandPrimitive';
 
+export { getCommandScore } from './getCommandScore';
+
 export const CommandRoot: FC<ComponentProps<typeof CommandPrimitive>> = ({
   className,
   ...props

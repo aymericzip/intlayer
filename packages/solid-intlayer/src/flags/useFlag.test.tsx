@@ -18,6 +18,8 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
+    // Without rules, the values served are those of the store
+    getVisitorFlags: () => flagStoreReference.current?.getValues(),
   };
 });
 

@@ -1,4 +1,4 @@
-import { getFlagStore } from '@intlayer/core/flags';
+import { getFlagStore, getVisitorFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
@@ -62,7 +62,7 @@ const createFlagSnapshot = <Snapshot>(
 export const useFlag = <Key extends FlagKey>(
   key: Key
 ): UseFlagResult<FlagValueOf<Key>> =>
-  createFlagSnapshot(() => getFlagStore().getValue(key) as FlagValueOf<Key>);
+  createFlagSnapshot(() => getVisitorFlags()[key] as FlagValueOf<Key>);
 
 /**
  * Values of every feature flag, by key, and a `subscribe` function to react
@@ -75,4 +75,4 @@ export const useFlag = <Key extends FlagKey>(
  * ```
  */
 export const useFlags = (): UseFlagResult<FlagRegistryValues> =>
-  createFlagSnapshot(() => getFlagStore().getValues() as FlagRegistryValues);
+  createFlagSnapshot(() => getVisitorFlags() as FlagRegistryValues);

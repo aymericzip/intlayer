@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -43,6 +44,12 @@ export const useIntlayer = <
         localeOrSelector,
         contextLocale,
         contextVariant,
+        flagVariant:
+          process.env.INTLAYER_FLAG_CONTENT === 'false'
+            ? undefined
+            : getVisitorDictionaryFlagVariant(key as string, {
+                locale: contextLocale as string | undefined,
+              }),
         dictionaryKey: key as string,
       }) as A
     );

@@ -44,6 +44,30 @@ export const flagSchema = new Schema<FlagSchema>(
     description: {
       type: String,
     },
+    kind: {
+      type: String,
+      enum: ['code', 'content'],
+      default: 'code',
+    },
+    content: {
+      type: new Schema(
+        {
+          dictionaries: { type: [String], default: [] },
+          tables: { type: [String], default: [] },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
+    // Target, rollout and experiment rules: validated by the service
+    rules: {
+      type: Schema.Types.Mixed,
+      default: () => [],
+    },
+    revision: {
+      type: Number,
+      default: 0,
+    },
     isDeclared: {
       type: Boolean,
       default: true,

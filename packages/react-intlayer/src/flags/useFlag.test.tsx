@@ -10,9 +10,12 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   const flagModule =
     await importOriginal<typeof import('@intlayer/core/flags')>();
 
+  // Without rules, the values served are those of the store
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
+    getVisitorFlags: () => flagStoreReference.current?.getValues(),
+    getDecidedHydrationFlags: () => flagStoreReference.current?.getValues(),
   };
 });
 

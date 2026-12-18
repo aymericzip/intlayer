@@ -19,8 +19,11 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
+    // Without rules, the values served are those of the store
+    getVisitorFlags: () => flagStoreReference.current?.getValues(),
     // No server render: hydrating reads the values of the store
     getHydrationFlags: () => flagStoreReference.current?.getValues(),
+    getDecidedHydrationFlags: () => flagStoreReference.current?.getValues(),
   };
 });
 

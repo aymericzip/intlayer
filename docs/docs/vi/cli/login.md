@@ -143,7 +143,7 @@ export default config;
 Intlayer thực thi điều này thay vì chỉ ghi tài liệu:
 
 - `clientSecret` bị **loại bỏ khỏi cấu hình mà bundler của bạn inline**, do đó nó không thể đến được browser bundle cho dù bạn sử dụng framework integration nào. Nó chỉ được đọc phía máy chủ, tại runtime, từ môi trường.
-- `clientId` khác: nó là **public** project key, an toàn để ship, và được sử dụng bởi [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#how-events-are-authenticated) để lấy một token có thời hạn ngắn, chỉ dùng cho ingest.
+- `clientId` khác: nó là **public** project key, an toàn để ship, và được sử dụng bởi [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#configuration) để lấy một token có thời hạn ngắn, chỉ dùng cho ingest.
 
 Chỉ cần comment `clientId` là đủ để vô hiệu hóa mọi hành vi có xác thực (fetching từ điển từ xa, truy cập CMS, analytics) thậm chí khi các biến môi trường vẫn được định nghĩa.
 

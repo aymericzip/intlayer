@@ -19,6 +19,7 @@ import { useContext } from 'react';
 import { getDictionary } from '../getDictionary';
 import { DynamicDictionaryCollectorContext } from './dynamicDictionaryCollectorContext';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveRead } from './useLiveRead';
 // `useLoadDynamic` is a suspender cache, not a React hook — aliased to a
 // non-hook name so it can be invoked in loops / conditionally (e.g. when a
@@ -80,10 +81,14 @@ export const useDictionaryDynamic = <
   const loaderMap = dictionaryPromise as DynamicLoaderMap;
   const { readForRender } = useLiveRead(dictionaryKey);
 
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(dictionaryKey);
+
   const { locale, selector } = resolveDictionaryRead({
     localeOrSelector,
     contextLocale: currentLocale,
     contextVariant,
+    flagVariant,
     dictionaryKey,
   });
 

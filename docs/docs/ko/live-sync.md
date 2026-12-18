@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: 라이브 동기화 | CMS 콘텐츠 변경 사항을 실시간으로 반영
 description: 재빌드나 재배포 없이 Intlayer CMS 콘텐츠 변경 사항을 앱에 실시간으로 반영하세요.
@@ -215,6 +215,8 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - build 시점에 렌더링되는(정적) Next.js 페이지는 Server Components에서 build 시점의 콘텐츠를 유지합니다. 변경 사항을 표시하려면 동적으로 만드세요. 클라이언트 컴포넌트는 모든 페이지에서 업데이트됩니다.
 - 사이트와 다른 origin에 있는 `liveSyncURL`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
 - `intlayer live`에 연결할 수 없으면 열려 있는 페이지는 마지막으로 받은 콘텐츠를 유지하고 스스로 다시 연결합니다.
+- `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 CMS에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
+- 방문자는 제공되는 모든 flag와 사전을 읽을 수 있습니다. 비밀 정보를 절대 넣지 말고, 권한은 flag가 아니라 서버에서 확인하세요.
 
 ## FAQ
 

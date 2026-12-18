@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "AI कोडिंग एजेंट के लिए Intlayer Agent Skills"
 description: "अपने AI कोडिंग एजेंट को Intlayer skills दें: कंटेंट, मेटाडेटा, साइटमैप और server actions के लिए सेटअप गाइड।"
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- एजेंट को `@intlayer/analytics` से पेज व्यू और दिखाए गए कंटेंट को मापना, `useExperiment` और `useConversion` से कंटेंट वेरिएंट पर A/B टेस्ट चलाना और हर वेरिएंट के नतीजे पढ़ना सिखाता है।
+- एजेंट को `@intlayer/analytics` से पेज व्यू और दिखाए गए कंटेंट को मापना, `useTracker` से कंटेंट वेरिएंट पर A/B टेस्ट चलाना और हर वेरिएंट के नतीजे पढ़ना सिखाता है।
 
 **intlayer-feature-flags**
 

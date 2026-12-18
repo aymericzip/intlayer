@@ -289,6 +289,55 @@ export const buildDisplayItems = (
 /** Location of one cell in the visible grid. */
 export type GridCellPosition = { rowId: string; cellKey: string };
 
+const stripTranslations = (keyPath: KeyPath[]): KeyPath[] =>
+  keyPath.filter((segment) => segment.type !== NodeTypes.TRANSLATION);
+
+/**
+ * First leaf cell designated by a key path. An exact match wins; otherwise
+ * translation segments are ignored and the locale they name is preferred.
+ */
+export const findCellByKeyPath = (
+  rows: ContentRow[],
+  keyPath: KeyPath[]
+): GridCellPosition | undefined => {
+  const cells = rows
+    .filter((row) => row.kind === 'leaf')
+    .flatMap((row) =>
+      Object.entries(row.cells).map(([cellKey, cell]) => ({
+        row,
+        cellKey,
+        cell,
+      }))
+    );
+
+  const exactMatch = cells.find(({ cell }) =>
+    isSameKeyPath(keyPath, cell.keyPath)
+  );
+  if (exactMatch) {
+    return { rowId: exactMatch.row.id, cellKey: exactMatch.cellKey };
+  }
+
+  const strippedKeyPath = stripTranslations(keyPath);
+  const looseMatch = cells.find(({ cell }) => {
+    const strippedCell = stripTranslations(cell.keyPath);
+    return (
+      isSameKeyPath(strippedKeyPath, strippedCell) ||
+      isSameKeyPath(strippedCell, strippedKeyPath)
+    );
+  });
+  if (!looseMatch) return undefined;
+
+  const preferredLocale = keyPath.find(
+    (segment) => segment.type === NodeTypes.TRANSLATION
+  )?.key;
+  const cellKey =
+    typeof preferredLocale === 'string' && looseMatch.row.cells[preferredLocale]
+      ? preferredLocale
+      : looseMatch.cellKey;
+
+  return { rowId: looseMatch.row.id, cellKey };
+};
+
 /**
  * First missing cell after `from` (wrapping around), scanning visible leaf
  * rows left to right, top to bottom.

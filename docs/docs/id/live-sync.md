@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: Sinkronisasi langsung | Refleksikan perubahan konten CMS saat runtime
 description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer CMS saat runtime, tanpa perlu build ulang atau deploy ulang.
@@ -215,6 +215,8 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 - Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
 - `liveSyncURL` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
+- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di CMS, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
+- Pengunjung dapat membaca semua flag dan kamus yang disajikan. Jangan pernah menaruh secret di dalamnya, dan periksa izin di server Anda, bukan dengan flag.
 
 ## FAQ
 

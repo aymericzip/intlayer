@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills cho agent lập trình AI"
 description: "Trang bị kỹ năng Intlayer cho agent lập trình AI của bạn: hướng dẫn thiết lập nội dung, metadata, sitemap và server actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Hướng dẫn agent đo lượt xem trang và nội dung được hiển thị bằng `@intlayer/analytics`, chạy A/B test trên các biến thể nội dung với `useExperiment` và `useConversion`, rồi đọc kết quả theo từng biến thể.
+- Hướng dẫn agent đo lượt xem trang và nội dung được hiển thị bằng `@intlayer/analytics`, chạy A/B test trên các biến thể nội dung với `useTracker`, rồi đọc kết quả theo từng biến thể.
 
 **intlayer-feature-flags**
 

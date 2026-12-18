@@ -1,5 +1,5 @@
 import { jsonSchema, tool } from '@intlayer/ai';
-import { loadAPITools, loadDocsTools } from '@intlayer/mcp/tools';
+import { loadDocsTools } from '@intlayer/mcp/tools';
 import { z } from 'zod/mini';
 
 type ZodShape = Record<string, z.ZodMiniType>;
@@ -41,7 +41,12 @@ const createToolCollector = () => {
   return { server, collected };
 };
 
-const shapeToJsonSchema = (shape: ZodShape) => {
+/**
+ * Input schema of a chat tool from the fields of a zod object.
+ *
+ * @param shape - Fields, by name.
+ */
+export const shapeToJsonSchema = (shape: ZodShape) => {
   const { $schema: _schema, ...raw } = z.toJSONSchema(z.object(shape), {
     target: 'draft-7',
   });
@@ -52,20 +57,11 @@ const resultToString = (result: {
   content: { type: string; text: string }[];
 }) => result.content.map((c) => c.text).join('\n');
 
-export type LoadMCPInProcessOptions = {
-  includeAPI?: boolean;
-};
-
-export const loadMCPToolsInProcess = async (
-  options?: LoadMCPInProcessOptions
-): Promise<Record<string, any>> => {
+/** Only public documentation tools can be shared across chat sessions. */
+export const loadMCPToolsInProcess = async (): Promise<Record<string, any>> => {
   const { server, collected } = createToolCollector();
 
   await loadDocsTools(server);
-
-  if (options?.includeAPI) {
-    loadAPITools(server);
-  }
 
   const tools: Record<string, any> = {};
 
@@ -78,7 +74,8 @@ export const loadMCPToolsInProcess = async (
         Object.keys(inputShape).length > 0
           ? shapeToJsonSchema(inputShape)
           : jsonSchema({ type: 'object', properties: {} }),
-      execute: async (params) => resultToString(await handler(params)),
+      execute: async (params) =>
+        resultToString(await handler(z.object(inputShape).parse(params))),
     });
   }
 

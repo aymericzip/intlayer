@@ -237,6 +237,54 @@ const flagKeySchema = z.string().check(
   })
 );
 
+const flagAudienceSchema = z.object({
+  locales: z.optional(z.array(z.string())),
+  countries: z.optional(z.array(z.string())),
+  urlPatterns: z.optional(z.array(z.string())),
+  devices: z.optional(z.array(z.enum(['mobile', 'tablet', 'desktop']))),
+});
+
+/** Share of visitors, from 0 to 100. */
+const percentageSchema = z.number().check(z.minimum(0), z.maximum(100));
+
+/**
+ * Rules of a flag whose values match `valueSchema`.
+ *
+ * @param valueSchema - Schema of one value of the flag.
+ */
+const createFlagRulesSchema = <ValueSchema extends z.ZodMiniType>(
+  valueSchema: ValueSchema
+) =>
+  z.array(
+    z.discriminatedUnion('kind', [
+      z.object({
+        kind: z.literal('target'),
+        when: flagAudienceSchema,
+        value: valueSchema,
+      }),
+      z.object({
+        kind: z.literal('rollout'),
+        percentage: percentageSchema,
+        value: valueSchema,
+        when: z.optional(flagAudienceSchema),
+      }),
+      z.object({
+        kind: z.literal('experiment'),
+        experiment: z.string().check(z.minLength(1)),
+        arms: z
+          .array(
+            z.object({
+              value: valueSchema,
+              weight: z.optional(z.number().check(z.positive())),
+            })
+          )
+          .check(z.minLength(2)),
+        allocation: z.optional(percentageSchema),
+        when: z.optional(flagAudienceSchema),
+      }),
+    ])
+  );
+
 const booleanFlagSchema = z.object({
   type: z.literal('boolean'),
   default: z.optional(z.boolean()),
@@ -272,6 +320,126 @@ export const flagsSchema = z.record(
   flagKeySchema,
   z.discriminatedUnion('type', [booleanFlagSchema, stringFlagSchema])
 );
+
+/** Rules of an experiment: their values are checked against the flag. */
+const experimentRulesSchema = createFlagRulesSchema(
+  z.union([z.boolean(), z.string()])
+);
+
+/**
+ * Values a list of rules serves.
+ *
+ * @param rules - Rules of an experiment.
+ */
+const getRuleValues = (
+  rules: z.output<typeof experimentRulesSchema> | undefined
+): (boolean | string)[] =>
+  (rules ?? []).flatMap((rule) =>
+    rule.kind === 'experiment'
+      ? rule.arms.map((arm) => arm.value)
+      : [rule.value]
+  );
+
+/** Experiment declarations (`experiments`). */
+export const experimentsSchema = z
+  .record(
+    flagKeySchema,
+    z.object({
+      flag: flagKeySchema,
+      dictionaries: z.optional(z.array(z.string())),
+      database: z.optional(z.array(z.string())),
+      rules: z.optional(experimentRulesSchema),
+      description: z.optional(z.string()),
+    })
+  )
+  .check(
+    z.superRefine((experiments, context) => {
+      // A dictionary or a table follows one flag only
+      for (const field of ['dictionaries', 'database'] as const) {
+        const flagByName = new Map<string, string>();
+
+        for (const [experimentKey, experiment] of Object.entries(experiments)) {
+          for (const name of experiment[field] ?? []) {
+            const boundFlag = flagByName.get(name);
+
+            if (boundFlag !== undefined && boundFlag !== experiment.flag) {
+              context.addIssue({
+                code: 'custom',
+                input: experiment,
+                message: `"${name}" already follows the flag "${boundFlag}": it can follow one flag only`,
+                path: [experimentKey, field],
+              });
+            }
+            flagByName.set(name, experiment.flag);
+          }
+        }
+      }
+    })
+  );
+
+/**
+ * Checks each experiment against the flag it serves: the flag exists, every
+ * rule serves one of its values, and a string flag driving content declares
+ * `'default'`.
+ *
+ * @param configuration - The `flags` and `experiments` of the configuration.
+ * @param context - Receives one issue per mismatch.
+ */
+const checkExperimentsAgainstFlags = (
+  configuration: {
+    flags?: z.output<typeof flagsSchema>;
+    experiments?: z.output<typeof experimentsSchema>;
+  },
+  context: Parameters<Parameters<typeof z.superRefine>[0]>[1]
+): void => {
+  for (const [experimentKey, experiment] of Object.entries(
+    configuration.experiments ?? {}
+  )) {
+    const flag = configuration.flags?.[experiment.flag];
+    const addIssue = (message: string, field: string) =>
+      context.addIssue({
+        code: 'custom',
+        input: experiment,
+        message,
+        path: ['experiments', experimentKey, field],
+      });
+
+    if (!flag) {
+      addIssue(
+        `The flag "${experiment.flag}" is not declared in \`flags\``,
+        'flag'
+      );
+      continue;
+    }
+
+    const isValidValue = (value: boolean | string) =>
+      flag.type === 'boolean'
+        ? typeof value === 'boolean'
+        : typeof value === 'string' && flag.values.includes(value);
+
+    if (!getRuleValues(experiment.rules).every(isValidValue)) {
+      addIssue(
+        `Every value of a rule must be a value of the flag "${experiment.flag}"`,
+        'rules'
+      );
+    }
+
+    const drivesContent =
+      Boolean(experiment.dictionaries?.length) ||
+      Boolean(experiment.database?.length);
+
+    if (
+      drivesContent &&
+      flag.type === 'string' &&
+      !flag.values.includes('default')
+    ) {
+      addIssue(
+        `The flag "${experiment.flag}" drives content: list \`default\` in its \`values\`, the value serving the default entry`,
+        'flag'
+      );
+    }
+  }
+};
 
 const databaseTableIndexSchema = z.union([
   z.array(z.string()),
@@ -353,31 +521,34 @@ export const databaseSchema = z.object({
   functions: z.optional(z.string().check(z.minLength(1))),
 });
 
-export const intlayerConfigSchema = z.object({
-  preset: z.optional(z.union([z.string(), z.array(z.string())])),
-  internationalization: z.optional(internationalizationSchema),
-  routing: z.optional(routingSchema),
-  content: z.optional(contentSchema),
-  system: z.optional(systemSchema),
-  editor: z.optional(editorSchema),
-  analytics: z.optional(analyticsSchema),
-  log: z.optional(logSchema),
-  ai: z.optional(aiSchema),
-  build: z.optional(buildSchema),
-  compiler: z.optional(compilerSchema),
-  dictionary: z.optional(dictionarySchema),
-  plugins: z.optional(z.array(z.unknown())),
-  schemas: z.optional(z.record(z.string(), z.unknown())),
-  database: z.optional(databaseSchema),
-  flags: z.optional(flagsSchema),
-  metadata: z.optional(
-    z.object({
-      name: z.optional(z.string()),
-      version: z.optional(z.string()),
-      doc: z.optional(z.string()),
-    })
-  ),
-});
+export const intlayerConfigSchema = z
+  .object({
+    preset: z.optional(z.union([z.string(), z.array(z.string())])),
+    internationalization: z.optional(internationalizationSchema),
+    routing: z.optional(routingSchema),
+    content: z.optional(contentSchema),
+    system: z.optional(systemSchema),
+    editor: z.optional(editorSchema),
+    analytics: z.optional(analyticsSchema),
+    log: z.optional(logSchema),
+    ai: z.optional(aiSchema),
+    build: z.optional(buildSchema),
+    compiler: z.optional(compilerSchema),
+    dictionary: z.optional(dictionarySchema),
+    plugins: z.optional(z.array(z.unknown())),
+    schemas: z.optional(z.record(z.string(), z.unknown())),
+    database: z.optional(databaseSchema),
+    flags: z.optional(flagsSchema),
+    experiments: z.optional(experimentsSchema),
+    metadata: z.optional(
+      z.object({
+        name: z.optional(z.string()),
+        version: z.optional(z.string()),
+        doc: z.optional(z.string()),
+      })
+    ),
+  })
+  .check(z.superRefine(checkExperimentsAgainstFlags));
 
 /**
  * Parse context restoring English issue messages: `zod/mini` ships no default

@@ -1,3 +1,4 @@
+import { useSession } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
 import { ChevronRight, Pause } from 'lucide-react';
@@ -20,16 +21,19 @@ import {
  * drawer (dictionaries and database records); clicking it opens the drawer
  * with the full detail.
  *
- * Rendered only while at least one translation job is running.
+ * Rendered only while at least one translation job is running and the
+ * project has Auto-fill on push enabled.
  */
 export const TranslationStatusBar: FC = () => {
   const content = useIntlayer('translation-status-bar');
+  const { session } = useSession();
   const { runningJobs } = useTranslationJobs();
   const { runningJobs: databaseRunningJobs } = useDatabaseTranslationJobs();
   const { open: openPanel } = useDashboardRightPanel();
   const runningCount = runningJobs.length + databaseRunningJobs.length;
 
-  if (runningCount === 0) return null;
+  // The drawer it opens only exists with Auto-fill on push
+  if (runningCount === 0 || !session?.project?.autoFill) return null;
 
   // Dictionaries and database records share the bar
   const percentage =

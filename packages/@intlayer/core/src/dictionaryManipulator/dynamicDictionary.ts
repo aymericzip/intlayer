@@ -74,6 +74,8 @@ export const resolveDictionaryRead = (params: {
   localeOrSelector?: LocalesValues | DictionarySelector | null;
   contextLocale?: LocalesValues;
   contextVariant?: ProviderVariantBase;
+  /** Variant chosen by the feature flag driving the dictionary. */
+  flagVariant?: string;
   dictionaryKey: string;
 }): DictionaryRead => {
   const localeOrSelector = params.localeOrSelector ?? undefined;
@@ -310,6 +312,8 @@ export type DynamicReadContext = {
   localeOrSelector?: LocalesValues | DictionarySelector | null;
   contextLocale?: LocalesValues;
   contextVariant?: ProviderVariantBase;
+  /** Variant chosen by the feature flag driving the dictionary. */
+  flagVariant?: string;
   /**
    * `getLiveDictionaryVersion(key)` as the component renders it, with live
    * sync (`intlayer live`): a new version reads the content again.

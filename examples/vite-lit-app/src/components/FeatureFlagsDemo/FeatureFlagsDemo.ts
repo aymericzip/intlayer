@@ -21,6 +21,9 @@ export class FeatureFlagsDemo extends LitElement {
   private cardTheme = useFlag(this, 'card-theme'); // .value: 'indigo' | 'emerald' | 'amber'
   private benchmarkShown = useFlag(this, 'show-benchmark'); // .value: boolean
   private flags = useFlags(this);
+  // `cta-copy` drives the variant of this dictionary: no selector needed
+  private cta = useIntlayer('feature-flags-cta').observe(this);
+  private ctaCopy = useFlag(this, 'cta-copy'); // .value: 'default' | 'urgent'
 
   static override styles = css`
     .card {
@@ -71,6 +74,14 @@ export class FeatureFlagsDemo extends LitElement {
               html`<li>${flagKey}: ${JSON.stringify(flagValue)}</li>`
           )}
         </ul>
+        <div
+          data-testid="feature-flags-cta"
+          data-cta-copy=${this.ctaCopy.value}
+        >
+          <h3>${this.cta.title}</h3>
+          <button type="button">${this.cta.label}</button>
+          <p>${this.cta.description}</p>
+        </div>
       </section>
     `;
   }

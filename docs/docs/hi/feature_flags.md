@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags: CMS से बिना rebuild बदले जाने वाले टाइप्ड flags"
 description: "intlayer.config.ts में boolean और टाइप्ड string feature flags घोषित करें, उन्हें React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में useFlag से पढ़ें, और Intlayer CMS से बिना rebuild के बदलें।"
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`experiments` जोड़ा गया: flag पर टारगेटिंग नियम, क्रमिक rollouts और A/B टेस्ट, साथ ही वे dictionaries और tables जिनका variant उसके अनुसार चलता है"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit और vanilla JS के लिए useFlag जोड़ा गया; मान JS मॉड्यूल में लिखे जाते हैं; flags.json में केवल वही मान होते हैं जो आप सेट करते हैं"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 हर framework पैकेज `getFlag`, `getFlags` और `subscribeFlags` को दोबारा export करता है। `subscribeFlags` हर बदलाव पर आपको कॉल करता है।
 
+## टारगेटिंग और प्रयोग
+
+डिफ़ॉल्ट रूप से हर विज़िटर को environment का मान मिलता है। `experiments` कुछ विज़िटर्स को दूसरा मान देते हैं, और flag के अनुसार चलने वाला कंटेंट चुन सकते हैं। Flag सिर्फ़ अपने मान घोषित करता है: बाकी सब उसके प्रयोगों में रहता है।
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // सभी फ़्रेंच-भाषी विज़िटर
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // फिर 10 % मोबाइल विज़िटर
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 20 % विज़िटर हिस्सा लेते हैं
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| फ़ील्ड           | विवरण                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `flag`         | आवश्यक। उस flag की key जिसे प्रयोग परोसता है।                                                     |
+| `rules`        | नियम जो तय करते हैं कि किस विज़िटर को कौन-सा मान मिलेगा।                                           |
+| `dictionaries` | वे dictionaries जिनका variant flag के अनुसार चलता है। [कंटेंट चुनने वाले flags](#कंटेंट-चुनने-वाले-flags) देखें। |
+| `database`     | वे database tables जिनका variant flag के अनुसार चलता है।                                          |
+| `description`  | प्रयोग का उद्देश्य।                                                                               |
+
+Intlayer नियमों को क्रम से पढ़ता है, flag के पहले प्रयोग के नियम अगले प्रयोग के नियमों से पहले। लागू होने वाला पहला नियम फ़ैसला करता है, और जिस विज़िटर पर कोई नियम लागू नहीं होता, उसे environment का मान मिलता है।
+
+| नियम         | किस पर लागू                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `target`     | `when` से मेल खाने वाले सभी विज़िटर।                                                                                               |
+| `rollout`    | `when` से मेल खाने वाले विज़िटर्स में से `percentage` %। प्रतिशत बढ़ाने पर पहले से शामिल विज़िटर बने रहते हैं।                                   |
+| `experiment` | `when` से मेल खाने वाले विज़िटर्स में से `allocation` % (डिफ़ॉल्ट रूप से सभी), जो `weight` के अनुसार `arms` में बाँटे जाते हैं। पहला arm control है। |
+
+`when` नियम को किसी audience तक सीमित करता है। आपके सेट किए गए सभी फ़ील्ड मेल खाने चाहिए:
+
+| फ़ील्ड          | किससे मेल खाता है                                             |
+| ------------- | ---------------------------------------------------------- |
+| `locales`     | विज़िटर का locale। `"fr"`, `"fr-CA"` से भी मेल खाता है।        |
+| `countries`   | विज़िटर का देश (ISO कोड), जब आपका सर्वर इसे देता है।             |
+| `urlPatterns` | पेज का pathname। `*` किसी भी अक्षर से मेल खाता है: `"/blog/*"`। |
+| `devices`     | `"mobile"`, `"tablet"` या `"desktop"`।                     |
+
+विज़िटर को हर विज़िट पर वही मान मिलता है। Intlayer `INTLAYER_VISITOR` cookie में एक अनाम id रखता है और उसी से मान निकालता है: न कोई request, न हर flag के लिए storage। Rollouts और प्रयोगों को यह id चाहिए, इसलिए बिना विज़िटर वाली read (build, script) सिर्फ़ `target` नियम लागू करती है।
+
+किसी मान की जाँच के लिए उसे URL से force करें। वह बाकी विज़िट के लिए force रहता है:
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag` और `getFlag` विज़िटर को परोसा गया मान लौटाते हैं। `getFlagDecision` यह भी बताता है कि उसे किस नियम या प्रयोग ने चुना:
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+घोषणा से नतीजों तक, चरण-दर-चरण A/B टेस्ट के लिए [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) देखें।
+
+> प्रयोग build के समय लिखे जाते हैं। फ़िलहाल उन्हें बदलने के लिए rebuild चाहिए।
+
+## कंटेंट चुनने वाले flags
+
+प्रयोग किसी dictionary को अपने flag के अनुसार चला सकता है। आपके कॉम्पोनेंट dictionary को हमेशा की तरह पढ़ते हैं: वे flag कभी नहीं पढ़ते।
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      hi: "सिर्फ़ 3 जगहें बची हैं",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // विज़िटर के arm का variant
+```
+
+- String flag अपने मान के नाम वाला variant परोसता है। `"default"` default entry परोसता है, इसलिए कंटेंट चुनने वाले flag को अपने `values` में `"default"` घोषित करना होगा।
+- Boolean flag `true` होने पर flag के नाम वाला variant और `false` होने पर default entry परोसता है।
+- अगर dictionary कोई variant घोषित नहीं करती, तो provider का variant और फिर default entry इस्तेमाल होती है।
+- कॉल में दिया गया variant (`useIntlayer("cta", { variant: "urgent" })`) हमेशा प्राथमिकता पाता है।
+- एक dictionary सिर्फ़ एक flag के अनुसार चल सकती है।
+
+### सर्वर-साइड रेंडरिंग
+
+सर्वर अभी विज़िटर को नहीं जानता: वह वही मान render करता है जो बिना id वाले विज़िटर को मिलता है, और ब्राउज़र उसी आउटपुट से hydrate होता है। विज़िटर का मान hydration के ठीक बाद लागू होता है। Single-page app इसे पहले render से ही दिखाता है।
+
+सर्वर पर विज़िटर का मान render करने के लिए Intlayer को बताएँ कि request का विज़िटर कौन है:
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+आपका ऐप इन सुविधाओं की लागत तभी उठाता है जब वह इनका उपयोग करता है: जिस प्रोजेक्ट में `experiments` नहीं हैं, उसके bundle में यह कोड नहीं आता।
+
 ## मान कहाँ से आते हैं
 
 Intlayer इस क्रम में पहला मान्य मान चुनता है:
@@ -418,7 +568,7 @@ CMS का **Feature flags** पेज चुने गए environment के fl
 </Question>
 <Question title="क्या मैं किसी यूज़र, locale या विज़िटर्स के प्रतिशत को टार्गेट कर सकता हूँ?">
 
-अभी नहीं। एक flag का हर environment के लिए एक ही मान होता है। targeting rules और क्रमिक rollouts की योजना है।
+हाँ, `experiments` के साथ: locale, देश, URL, डिवाइस, विज़िटर्स का प्रतिशत या A/B टेस्ट। [टारगेटिंग और प्रयोग](#टारगेटिंग-और-प्रयोग) देखें। फ़िलहाल प्रयोग `intlayer.config.ts` में रहते हैं: CMS अभी उन्हें edit नहीं कर सकता।
 
 </Question>
 <Question title="क्या flag का बदलाव पहले से deploy किए गए ऐप पर लागू होता है?">

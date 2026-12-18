@@ -13,13 +13,19 @@ import {
   ShowingResultsNumberItems,
 } from '@intlayer/design-system/pagination';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { ArrowRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Plus, Trash2, Tags } from 'lucide-react';
 import { type FC, type MouseEvent, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { DatabaseError } from '#components/Database/DatabaseStates';
+import { EmptyState } from '#components/EmptyState/EmptyState';
+import { NoResults } from '#components/EmptyState/NoResults';
+import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { useViewMode } from '#hooks/useViewMode';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
+import { DataTableCard } from '../DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '../DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '../DictionaryListDashboard/SortHeader';
 import { DeleteTagsModal } from './DeleteTagsModal';
@@ -46,6 +52,7 @@ export const TagList: FC = () => {
   } = useIntlayer('tag-list');
   const formatDate = useDate();
   const navigate = useLocalizedNavigate();
+  const [viewMode, setViewMode] = useViewMode('intlayer:view-mode:tags');
 
   const { params, setParam, setParams } = useSearchParamState({
     page: { type: 'number', fallbackValue: 1 },
@@ -57,6 +64,7 @@ export const TagList: FC = () => {
 
   const {
     data: tagResponse,
+    isError,
     isPending,
     refetch,
   } = useGetTags({
@@ -203,16 +211,22 @@ export const TagList: FC = () => {
     getRowId: (row) => row.key,
   });
 
+  if (isError) return <DatabaseError onRetry={() => refetch()} />;
+
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
       <div className="flex items-center justify-between gap-4 px-10">
-        <SearchInput
-          placeholder={searchPlaceholder.value}
-          className="max-w-md"
-          name="search"
-          defaultValue={params.search}
-          onChange={(event) => setParam('search', event.target.value)}
-        />
+        <div className="flex max-w-md flex-1 items-center gap-4">
+          <SearchInput
+            placeholder={searchPlaceholder.value}
+            name="search"
+            value={params.search}
+            onChange={(event) =>
+              setParams({ search: event.target.value, page: 1 })
+            }
+          />
+          <ViewModeToggle value={viewMode} onChange={setViewMode} />
+        </div>
         <div className="flex items-center gap-2">
           {selectedCount > 0 && (
             <Button
@@ -248,6 +262,20 @@ export const TagList: FC = () => {
           table={table}
           isPending={isPending}
           noDataFound={noTagView.title.value}
+          emptyState={
+            params.search ? (
+              <NoResults
+                title={noTagView.title}
+                onReset={() => setParams({ search: '', page: 1 })}
+              />
+            ) : (
+              <EmptyState
+                Icon={Tags}
+                title={noTagView.title}
+                description={noTagView.description}
+              />
+            )
+          }
           onRowClick={(row) =>
             navigate({
               to: '/tags/$tagKey',
@@ -255,6 +283,15 @@ export const TagList: FC = () => {
             })
           }
           skeleton={<TagListSkeleton showToolBar={false} />}
+          viewMode={viewMode}
+          renderCard={(row) => (
+            <DataTableCard
+              row={row}
+              titleColumnId="key"
+              bodyColumnIds={['name', 'description']}
+              footerColumnIds={['createdAt']}
+            />
+          )}
         />
       </div>
 
@@ -279,26 +316,28 @@ export const TagList: FC = () => {
         count={tagsToDelete?.length ?? 1}
       />
 
-      <div className="flex w-full flex-row items-end justify-between px-10">
-        <div className="flex flex-col gap-4">
-          <ShowingResultsNumberItems
+      {totalItems > 0 && (
+        <div className="flex w-full flex-row items-end justify-between px-10">
+          <div className="flex flex-col gap-4">
+            <ShowingResultsNumberItems
+              currentPage={params.page}
+              pageSize={params.pageSize}
+              totalItems={totalItems}
+            />
+            <NumberItemsSelector
+              value={params.pageSize.toString()}
+              onValueChange={(val) =>
+                setParams({ pageSize: Number(val), page: 1 })
+              }
+            />
+          </div>
+          <Pagination
             currentPage={params.page}
-            pageSize={params.pageSize}
-            totalItems={totalItems}
-          />
-          <NumberItemsSelector
-            value={params.pageSize.toString()}
-            onValueChange={(val) =>
-              setParams({ pageSize: Number(val), page: 1 })
-            }
+            totalPages={totalPages}
+            onPageChange={(page) => setParam('page', page)}
           />
         </div>
-        <Pagination
-          currentPage={params.page}
-          totalPages={totalPages}
-          onPageChange={(page) => setParam('page', page)}
-        />
-      </div>
+      )}
     </div>
   );
 };

@@ -7,7 +7,6 @@ import { Tag } from '@components/Tag';
 import { useFocusUnmergedDictionary } from '@editor/index';
 import { useDragReorder } from '@hooks/useDragReorder';
 import { getLocaleName } from '@intlayer/core/localization';
-import { isSameKeyPath } from '@intlayer/core/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -18,7 +17,6 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -51,6 +49,7 @@ import {
 import { GridToolbar } from './GridToolbar';
 import { AI_HOVER_CLASS_NAME, AI_TEXT_CLASS_NAME } from './StatusDot';
 import { TypeBadge } from './TypeBadge';
+import { useFocusedCell } from './useFocusedCell';
 import { useIsNarrowContainer } from './useIsNarrowContainer';
 
 /** Group rows deeper than this start collapsed. */
@@ -158,57 +157,12 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
   const [toggledRowIds, setToggledRowIds] = useState<ReadonlySet<string>>(
     () => new Set()
   );
-  const [focusedCell, setFocusedCell] = useState<GridCellPosition>();
   const [narrowLocale, setNarrowLocale] = useState<string>();
-
-  useEffect(() => {
-    if (!focusedKeyPath || focusedKeyPath.length === 0) {
-      setFocusedCell(undefined);
-      return;
-    }
-
-    // 1. Check exact match with a cell's keyPath
-    for (const row of rows) {
-      if (row.kind !== 'leaf') continue;
-      for (const [cellKey, cell] of Object.entries(row.cells)) {
-        if (isSameKeyPath(focusedKeyPath, cell.keyPath)) {
-          setFocusedCell({ rowId: row.id, cellKey });
-          return;
-        }
-      }
-    }
-
-    // 2. Check stripped keyPath (ignoring translation segment)
-    const strippedFocused = focusedKeyPath.filter(
-      (segment) => segment.type !== NodeTypes.TRANSLATION
-    );
-    const translationSegment = focusedKeyPath.find(
-      (segment) => segment.type === NodeTypes.TRANSLATION
-    );
-    const preferredLocale = translationSegment?.key as string | undefined;
-
-    for (const row of rows) {
-      if (row.kind !== 'leaf') continue;
-      for (const [cellKey, cell] of Object.entries(row.cells)) {
-        const strippedCell = cell.keyPath.filter(
-          (segment) => segment.type !== NodeTypes.TRANSLATION
-        );
-        if (
-          isSameKeyPath(strippedFocused, strippedCell) ||
-          isSameKeyPath(strippedCell, strippedFocused)
-        ) {
-          if (preferredLocale && row.cells[preferredLocale]) {
-            setFocusedCell({ rowId: row.id, cellKey: preferredLocale });
-          } else {
-            setFocusedCell({ rowId: row.id, cellKey });
-          }
-          return;
-        }
-      }
-    }
-
-    setFocusedCell(undefined);
-  }, [focusedKeyPath, rows]);
+  const {
+    focusedCell,
+    openCell: openEditor,
+    closeCell: closeEditor,
+  } = useFocusedCell(rows, focusedKeyPath);
 
   const wideLocaleKeys = useMemo(() => {
     const visibleLocales = selectedLocales
@@ -335,13 +289,6 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
       }),
     []
   );
-
-  const openEditor = useCallback(
-    (rowId: string, cellKey: string) => setFocusedCell({ rowId, cellKey }),
-    []
-  );
-
-  const closeEditor = useCallback(() => setFocusedCell(undefined), []);
 
   const focusCellElement = (position: GridCellPosition) => {
     const rowIndex = displayItems.findIndex(

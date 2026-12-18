@@ -1,5 +1,4 @@
 export * from './AnalyticsClient';
-export * from './abTesting';
 export * from './eventBuffer';
 export * from './globalManager';
 export * from './initAnalyticsClient';

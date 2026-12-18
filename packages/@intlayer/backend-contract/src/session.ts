@@ -23,6 +23,7 @@ type Resource =
   | 'dictionary'
   | 'tag'
   | 'flag'
+  | 'experiment'
   | 'user'
   | 'databaseSchema'
   | 'databaseRecord';

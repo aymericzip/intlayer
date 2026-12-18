@@ -125,6 +125,9 @@ export const TabSelector = <T extends TabSelectorItemProps>({
       {tabs.map((Tab, index) => {
         const key = Tab.key!;
 
+        // Non-selectable decoration (section heading, divider) between tabs.
+        if ((Tab.props as Record<string, unknown>)['data-tab-skip']) return Tab;
+
         const isSelected = selectedChoice === key;
 
         return cloneElement(Tab, {

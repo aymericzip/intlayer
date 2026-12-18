@@ -113,7 +113,7 @@ export const getConfigEnvVars = (
   wrapKey = (key: string) => key,
   wrapValue = (value: string) => value
 ): Record<string, string> => {
-  const { routing, editor, analytics } = config;
+  const { routing, editor, analytics, experiments } = config;
 
   const envVars: Record<string, string> = {
     [wrapKey('INTLAYER_ROUTING_MODE')]: wrapValue(routing.mode),
@@ -167,6 +167,23 @@ export const getConfigEnvVars = (
   // Drops the live sync overlay and its connection from the bundle
   if (!editor?.liveSync) {
     envVars[wrapKey('INTLAYER_LIVE_SYNC')] = wrapValue('false');
+  }
+
+  const experimentDeclarations = Object.values(experiments ?? {});
+
+  // Drops the per-visitor evaluation (rules, visitor id) from the bundle
+  if (!experimentDeclarations.some((experiment) => experiment.rules?.length)) {
+    envVars[wrapKey('INTLAYER_FLAG_RULES')] = wrapValue('false');
+  }
+
+  // Drops the flag lookup from every dictionary read
+  if (
+    !experimentDeclarations.some(
+      (experiment) =>
+        experiment.dictionaries?.length || experiment.database?.length
+    )
+  ) {
+    envVars[wrapKey('INTLAYER_FLAG_CONTENT')] = wrapValue('false');
   }
 
   // Analytics is opt-out: `analytics.enabled` defaults to `true` and is

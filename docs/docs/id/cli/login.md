@@ -139,7 +139,7 @@ export default config;
 Intlayer memberlakukan ini daripada hanya mendokumentasikannya:
 
 - `clientSecret` adalah **dihapus dari konfigurasi yang bundler Anda inline**, sehingga tidak dapat mencapai bundle browser apa pun integrasi framework yang Anda gunakan. Ini hanya pernah dibaca sisi server, saat runtime, dari lingkungan.
-- `clientId` berbeda: ini adalah **kunci proyek publik**, aman untuk dikirim, dan digunakan oleh [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#how-events-are-authenticated) untuk mendapatkan token berumur pendek dan ingest-only.
+- `clientId` berbeda: ini adalah **kunci proyek publik**, aman untuk dikirim, dan digunakan oleh [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#configuration) untuk mendapatkan token berumur pendek dan ingest-only.
 
 Mengomentari `clientId` sudah cukup untuk menonaktifkan setiap perilaku terautentikasi (pengambilan kamus jarak jauh, akses CMS, analytics) bahkan ketika variabel lingkungan masih didefinisikan.
 

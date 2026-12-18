@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills voor AI-programmeerassistenten"
 description: "Geef je AI-programmeerassistent de skills van Intlayer. Daarmee kan de agent in je project instructies volgen voor het instellen van content, metadata, sitemaps en serveracties."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Leert de agent paginaweergaven en getoonde content te meten met `@intlayer/analytics`, A/B-tests op contentvarianten uit te voeren met `useExperiment` en `useConversion` en de resultaten per variant te lezen.
+- Leert de agent paginaweergaven en getoonde content te meten met `@intlayer/analytics`, A/B-tests op contentvarianten uit te voeren met `useTracker` en de resultaten per variant te lezen.
 
 **intlayer-feature-flags**
 

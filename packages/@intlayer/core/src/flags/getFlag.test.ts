@@ -10,11 +10,18 @@ vi.mock('@intlayer/config/built', () => ({
   },
 }));
 
+const flagDefinitions = vi.hoisted(() => ({
+  current: {} as Record<string, unknown>,
+}));
+
 // Values written in the bundle at build time
 vi.mock('@intlayer/entry/flags', () => {
-  const buildValues = { beta: false };
+  const buildValues = { beta: false, copy: 'default' };
 
-  return { getFlags: () => buildValues };
+  return {
+    getFlags: () => buildValues,
+    getFlagDefinitions: () => flagDefinitions.current,
+  };
 });
 
 /** Lets the pending promise callbacks run. */
@@ -72,7 +79,7 @@ describe('getFlag on a server', () => {
     await flushPromises();
 
     expect(getFlag('beta')).toBe(true);
-    expect(getHydrationFlags()).toEqual({ beta: false });
+    expect(getHydrationFlags()).toEqual({ beta: false, copy: 'default' });
   });
 
   it('never requests the live server without live sync', async () => {
@@ -84,5 +91,175 @@ describe('getFlag on a server', () => {
 
     expect(fetch).not.toHaveBeenCalled();
     expect(getFlag('beta')).toBe(false);
+  });
+});
+
+describe('getFlag with rules', () => {
+  afterEach(() => {
+    flagDefinitions.current = {};
+    editorConfiguration.current = {};
+  });
+
+  it('applies the rules for the visitor of the request', async () => {
+    flagDefinitions.current = {
+      beta: {
+        rules: [{ kind: 'target', when: { locales: ['fr'] }, value: true }],
+      },
+    };
+    const { getFlag, getFlags } = await loadGetFlag();
+    const { setFlagContextResolver } = await import('./flagContext');
+
+    expect(getFlag('beta')).toBe(false);
+
+    setFlagContextResolver(() => ({ locale: 'fr' }));
+
+    expect(getFlag('beta')).toBe(true);
+    expect(getFlags()).toEqual({ beta: true, copy: 'default' });
+    expect(getFlags()).toBe(getFlags());
+
+    setFlagContextResolver(undefined);
+  });
+
+  it('keeps one identity per visitor when reads alternate', async () => {
+    flagDefinitions.current = {
+      beta: {
+        rules: [{ kind: 'target', when: { locales: ['fr'] }, value: true }],
+      },
+    };
+    const { getVisitorFlags, getDecidedHydrationFlags } = await loadGetFlag();
+
+    const visitorValues = getVisitorFlags({ locale: 'fr' });
+    const hydrationValues = getDecidedHydrationFlags();
+
+    expect(visitorValues).toEqual({ beta: true, copy: 'default' });
+    expect(hydrationValues).toEqual({ beta: false, copy: 'default' });
+    expect(getVisitorFlags({ locale: 'fr' })).toBe(visitorValues);
+    expect(getDecidedHydrationFlags()).toBe(hydrationValues);
+  });
+
+  it('reports the experiment that decided', async () => {
+    flagDefinitions.current = {
+      copy: {
+        rules: [
+          {
+            kind: 'experiment',
+            experiment: 'copy-test',
+            arms: [{ value: 'default' }, { value: 'urgent' }],
+          },
+        ],
+      },
+    };
+    const { getFlagDecision } = await loadGetFlag();
+
+    expect(
+      getFlagDecision('copy', { visitorId: 'visitor-1' })?.experiment
+    ).toBe('copy-test');
+    expect(getFlagDecision('copy')?.experiment).toBeUndefined();
+  });
+
+  it('lists the experiments the visitor takes part in', async () => {
+    flagDefinitions.current = {
+      copy: {
+        rules: [
+          {
+            kind: 'experiment',
+            experiment: 'copy-test',
+            arms: [{ value: 'default' }, { value: 'urgent' }],
+          },
+        ],
+      },
+    };
+    const { getExperimentParticipations, getFlagDecision } =
+      await loadGetFlag();
+    const decision = getFlagDecision('copy', { visitorId: 'visitor-1' });
+
+    expect(getExperimentParticipations({ visitorId: 'visitor-1' })).toEqual([
+      { experimentKey: 'copy-test', variant: String(decision?.value) },
+    ]);
+    // Without a visitor id, nobody enters the experiment
+    expect(getExperimentParticipations()).toEqual([]);
+    // A forced arm is never measured
+    expect(
+      getExperimentParticipations({
+        visitorId: 'visitor-1',
+        forced: { copy: 'urgent' },
+      })
+    ).toEqual([]);
+  });
+
+  it('applies the rules received from intlayer live before the build ones', async () => {
+    flagDefinitions.current = {
+      copy: { content: { dictionaries: ['checkout-cta'] } },
+    };
+    const { getFlagDecision, getFlagDefinitions } = await loadGetFlag();
+    const { applyLiveState } = await import('../live/liveStore');
+
+    applyLiveState({
+      flagDefinitions: {
+        copy: {
+          rules: [
+            {
+              kind: 'experiment',
+              experiment: 'cms-copy-test',
+              arms: [{ value: 'urgent' }],
+            },
+          ],
+          content: { tables: ['post'] },
+        },
+      },
+    });
+
+    expect(getFlagDefinitions().copy).toEqual({
+      rules: [
+        {
+          kind: 'experiment',
+          experiment: 'cms-copy-test',
+          arms: [{ value: 'urgent' }],
+        },
+      ],
+      content: { dictionaries: ['checkout-cta'], tables: ['post'] },
+    });
+    expect(getFlagDefinitions()).toBe(getFlagDefinitions());
+    expect(getFlagDecision('copy', { visitorId: 'visitor-1' })).toMatchObject({
+      value: 'urgent',
+      experiment: 'cms-copy-test',
+    });
+  });
+
+  it('maps a dictionary to the variant its flag serves', async () => {
+    flagDefinitions.current = {
+      copy: { content: { dictionaries: ['checkout-cta'] } },
+    };
+    const { getDictionaryFlagVariant, getDictionaryFlagKey } =
+      await loadGetFlag();
+
+    expect(getDictionaryFlagKey('checkout-cta')).toBe('copy');
+    expect(getDictionaryFlagVariant('checkout-cta', { copy: 'urgent' })).toBe(
+      'urgent'
+    );
+    expect(
+      getDictionaryFlagVariant('checkout-cta', { copy: 'default' })
+    ).toBeUndefined();
+    expect(
+      getDictionaryFlagVariant('other', { copy: 'urgent' })
+    ).toBeUndefined();
+  });
+
+  it('gives a table the variant its flag serves to the visitor', async () => {
+    flagDefinitions.current = {
+      copy: {
+        rules: [{ kind: 'target', when: { locales: ['fr'] }, value: 'urgent' }],
+        content: { tables: ['post'] },
+      },
+    };
+    const { getVisitorTableFlagVariant } = await loadGetFlag();
+
+    expect(getVisitorTableFlagVariant('post', { locale: 'fr' })).toBe('urgent');
+    expect(
+      getVisitorTableFlagVariant('post', { locale: 'en' })
+    ).toBeUndefined();
+    expect(
+      getVisitorTableFlagVariant('author', { locale: 'fr' })
+    ).toBeUndefined();
   });
 });

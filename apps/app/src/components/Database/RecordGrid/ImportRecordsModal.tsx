@@ -50,7 +50,7 @@ export const ImportRecordsModal: FC<ImportRecordsModalProps> = ({
       isOpen={recordCount !== null}
       onClose={close}
       onConfirm={() => onConfirm(mode)}
-      title={content.title({ count: String(recordCount ?? 0) })}
+      title={content.title(recordCount ?? 0)}
       confirmLabel={content.confirm.value}
       isDestructive={isReplace}
       isLoading={isLoading}

@@ -1,7 +1,10 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type RowData } from '@tanstack/react-table';
 import { memo, type ReactNode, useEffect } from 'react';
+import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
+import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
 import { useDashboardScroll } from '../DashboardScrollContext';
 import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
@@ -18,6 +21,10 @@ type DataTableProps<TData extends RowData> = {
    */
   onRowClick?: (row: DataTableRow<TData>) => void;
   skeleton: ReactNode;
+  /** `grid` renders `renderCard` for each row instead of the table. */
+  viewMode?: ViewMode;
+  /** Card of a row, shown in grid mode. Click and keyboard open the row. */
+  renderCard?: (row: DataTableRow<TData>) => ReactNode;
   /** Classes of the table, merged over the default spacing. */
   className?: string;
 };
@@ -29,6 +36,8 @@ const DataTableComponent = <TData extends RowData>({
   emptyState,
   onRowClick,
   skeleton,
+  viewMode = 'list',
+  renderCard,
   className,
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
@@ -40,8 +49,8 @@ const DataTableComponent = <TData extends RowData>({
   if (isPending) return <>{skeleton}</>;
 
   return (
-    <div
-      className="flex w-full max-w-screen flex-1 flex-col overflow-auto"
+    <ScrollFade
+      className="flex w-full max-w-screen flex-1 flex-col"
       onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
     >
       {table.getRowModel().rows.length === 0 ? (
@@ -50,6 +59,33 @@ const DataTableComponent = <TData extends RowData>({
             <span className="text-neutral">{noDataFound}</span>
           </div>
         ))
+      ) : viewMode === 'grid' && renderCard ? (
+        <ResponsiveCardGrid className="px-10 pb-2">
+          {table.getRowModel().rows.map((row) => (
+            <div
+              key={row.id}
+              className={cn(
+                'rounded-2xl border border-neutral-200 bg-card/20 transition-colors dark:border-neutral-700',
+                onRowClick &&
+                  'cursor-pointer hover:bg-card/50 focus-visible:ring-1 focus-visible:ring-text focus-visible:outline-none'
+              )}
+              {...(onRowClick && {
+                role: 'button',
+                tabIndex: 0,
+                onClick: () => onRowClick(row),
+                onKeyDown: (event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onRowClick(row);
+                  }
+                },
+              })}
+            >
+              {renderCard(row)}
+            </div>
+          ))}
+        </ResponsiveCardGrid>
       ) : (
         <Table className={cn(DATA_TABLE_CLASS_NAMES.table, 'px-10', className)}>
           <thead>
@@ -136,7 +172,7 @@ const DataTableComponent = <TData extends RowData>({
           </tbody>
         </Table>
       )}
-    </div>
+    </ScrollFade>
   );
 };
 

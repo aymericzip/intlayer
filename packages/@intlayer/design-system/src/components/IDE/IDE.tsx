@@ -3,6 +3,7 @@
 import { cn } from '@utils/cn';
 import { type FC, type HTMLAttributes, useEffect, useState } from 'react';
 import { Container } from '../Container';
+import { ScrollFade } from '../ScrollFade';
 import { WithResizer } from '../WithResizer';
 import { FileTree } from './FileTree';
 import { MarkdownRenderer } from './MarkDownRender';
@@ -100,13 +101,13 @@ export const IDE: FC<IDEProps> = ({
         <div className="absolute inset-s-0 top-0 size-full">
           <div className="flex size-full">
             <WithResizer initialWidth={150}>
-              <div className="max-h-full flex-1 overflow-y-auto">
+              <ScrollFade className="max-h-full flex-1">
                 <FileTree
                   filesPaths={filePaths}
                   activeFile={path}
                   onClickFile={handleClickFile}
                 />
-              </div>
+              </ScrollFade>
             </WithResizer>
 
             <div className="size-full flex-1 overflow-auto bg-background text-xs">

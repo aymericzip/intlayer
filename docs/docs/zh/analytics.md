@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-13
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "`useTracker()` 取代 `useConversion()` 和 `useExperiment()`：实验来自 flag，目标自动归因"
   - version: 10.0.0
     date: 2026-12-13
     changes: "Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
@@ -47,20 +50,19 @@ author: aymericzip
 | ------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `page_view`        | Provider 级别 (`IntlayerProvider`)     | 会话在首次加载、路由更改或切换区域设置时查看了哪个页面和区域设置。                                               |
 | `content_exposure` | Node 级别 (`useIntlayer` / 解释器插件) | 实际解析并显示了哪个字典键 (dictionary key) / 键路径，并且，如果它是实验的一部分，具体是哪个**变体 (variant)**。 |
-| `conversion`       | 任何调用 `useConversion()` 的地方      | 将达成的目标（注册、点击、购买等）归因于该会话所暴露的 A/B 变体。                                                |
+| `conversion`       | 凡是调用 `track()` 的地方              | 达成的目标（注册、点击、购买……），同时计入每个运行中实验的分组。                                                 |
 
 事件收集在内存中，并作为**大约每 20 秒一次的单一批量请求**发送，而不是在每次击键或渲染时发送，因此分析功能永远不会影响首次渲染时间，也不会在每次交互时增加网络请求。
 
 ## 它如何为内容的 A/B 测试提供支持
 
-Intlayer 已经允许您声明内容 [变体 (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)（例如，一个具有 `control` 和 `black_friday` 变体的 `hero-banner` 字典）。`@intlayer/analytics` 完成了整个循环：
+[实验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)决定每位访客获得 flag 的哪个值，也就是内容的哪个[变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)。Analytics 无需额外代码即可形成闭环：
 
-1. `getVariant(experimentKey, variants)` 确定性地将每个匿名会话分配给一个变体，它是会话 ID 和实验键 (experiment key) 的纯函数，因此分配在**整个会话期间保持稳定**，并且在首次渲染之前**不需要服务器往返**（无闪烁，无布局偏移）。
-2. 每个 `content_exposure` 事件都会携带所显示的 `variant`。
-3. `useConversion()` 允许您将目标（例如 `"cta_click"`）归因于该变体。
-4. 仪表板的实验结果端点 (endpoint) 比较各变体的转化率，包括统计显著性（z 检验）。
+1. 每次页面浏览都会记录访客参与的每个实验的分组。
+2. 每次调用 `track()` 都会计入这些分组。
+3. 仪表盘的实验页面会比较各分组，并在某个分组胜出时告诉你。
 
-- [变体 (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
+- [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
 
 ## 为什么选择 Intlayer Analytics 而不是 Google Analytics？
 
@@ -148,21 +150,6 @@ export default config;
 - `editor.clientId`：归因于每个摄取事件的公共项目密钥。它也充当**启用开关**：在配置 `clientId` 之前，分析将保持完全禁用（并被摇树优化去除，见下文）。
 
 如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `editor.backendURL`。
-
-### 从浏览器调用 API
-
-同一个令牌支撑着一个无需凭证的小型客户端，因此静态站点或 SPA 可以在运行时读取其 CMS 内容，无需服务器、无需 Server Action，也不会在打包产物中泄露任何密钥：
-
-```ts fileName="content.ts"
-import { createPublicClient } from "@intlayer/api/public";
-
-const client = createPublicClient();
-
-const keys = await client.getDictionaryKeys();
-const [navbar] = await client.getDictionaries(["navbar"]);
-```
-
-它根据 `editor.clientId` 自行完成身份验证，令牌的交换、缓存与续期均在内部处理。其作用域限定了它能访问的范围：已发布的字典内容与分析数据摄取。其他任何操作（推送字典、读取项目、消耗 AI 额度）都需要真正的凭证，因此需要服务器或已登录的用户。
 
 ### 如何关闭
 
@@ -321,32 +308,20 @@ export default config;
 
 每次 `useIntlayer` 解析用于显示的内容片段时，解释器都会为该确切的 `dictionaryKey` + 键路径 + 区域设置报告一个 `content_exposure` 事件，同样，无需更改代码。在刷新窗口内同一节点的重复曝光会合并为一个带有 `count`（计数）的事件，因此重新渲染 50 次的列表不会发送 50 个事件。
 
-### 跟踪 A/B 测试的转化
+### 追踪目标
 
-使用 `useConversion()` 将目标归因于会话看到的变体：
+在访客达成目标的地方调用 `track()`：注册、点击 call to action、购买。每个框架包都导出 `useTracker()`，签名相同：
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer/analytics";
+    import { useTracker } from "react-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          开始使用
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -356,51 +331,27 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer/analytics";
+    import { useTracker } from "next-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          开始使用
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
-
-    > `useConversion` 是一个客户端 Hook：请将组件标记为 `"use client"`。
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer/analytics";
+    import { useTracker } from "vue-intlayer/analytics";
 
-    const trackConversion = useConversion();
+    const { track } = useTracker();
     </script>
 
     <template>
-      <button
-        @click="
-          trackConversion({
-            experimentKey: 'homepage-hero',
-            variant: 'black_friday',
-            goal: 'cta_click',
-          })
-        "
-      >
-        开始使用
-      </button>
+      <button @click="track('cta_click')">Get started</button>
     </template>
     ```
 
@@ -409,45 +360,24 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer/analytics";
+      import { useTracker } from "svelte-intlayer/analytics";
 
-      const trackConversion = useConversion();
+      const { track } = useTracker();
     </script>
 
-    <button
-      onclick={() =>
-        trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        })}
-    >
-      开始使用
-    </button>
+    <button onclick={() => track("cta_click")}>Get started</button>
     ```
 
   </Tab>
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer/analytics";
+    import { useTracker } from "preact-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          开始使用
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -455,24 +385,12 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer/analytics";
+    import { useTracker } from "solid-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          开始使用
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -481,228 +399,25 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer/analytics";
+    import { useTracker } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
-      template: `<button (click)="onClick()">开始使用</button>`,
+      template: `<button (click)="tracker.track('cta_click')">Get started</button>`,
     })
-    export class CtaButtonComponent {
-      private trackConversion = useConversion();
-
-      onClick() {
-        this.trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        });
-      }
+    export class CTAButtonComponent {
+      tracker = useTracker();
     }
     ```
 
   </Tab>
 </Tabs>
 
-### 在客户端解析变体
+传入一个值即可按目标求和，例如收入：`track("purchase", { value: 49 })`。
 
-`useExperiment()` 会将会话分配到一个变体，并记录用作转化率分母的曝光。请用 `isAssigned` 来控制依赖变体的子树的渲染，避免访问者在分配结果确定之前看到对照组内容一闪而过：
+每个目标都会出现在 Analytics 页面的 **信号** 区域。当访客参与某个[实验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)时，目标也会计入其获得的分组，无需传入任何参数。
 
-<Tabs group="framework">
-  <Tab label="React" value="react">
-
-    `variant` 是一个普通字符串。
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer/analytics";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Next.js" value="nextjs">
-
-    `variant` 是一个普通字符串。分配发生在浏览器中，因此该组件必须是客户端组件。
-
-    ```tsx fileName="Hero.tsx"
-    "use client";
-
-    import { useExperiment } from "next-intlayer/analytics";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Vue" value="vue">
-
-    `variant` 和 `isAssigned` 是 `Ref`。
-
-    ```vue fileName="Hero.vue"
-    <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer/analytics";
-    import HeroBanner from "./HeroBanner.vue";
-
-    const { variant, isAssigned } = useExperiment("homepage-hero", [
-      "default",
-      "black_friday",
-    ]);
-    </script>
-
-    <template>
-      <HeroBanner v-if="isAssigned" :variant="variant" />
-    </template>
-    ```
-
-  </Tab>
-  <Tab label="Svelte" value="svelte">
-
-    `variant` 和 `isAssigned` 是 store：请使用 `$` 前缀读取它们。
-
-    ```svelte fileName="Hero.svelte"
-    <script lang="ts">
-      import { useExperiment } from "svelte-intlayer/analytics";
-      import HeroBanner from "./HeroBanner.svelte";
-
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-    </script>
-
-    {#if $isAssigned}
-      <HeroBanner variant={$variant} />
-    {/if}
-    ```
-
-  </Tab>
-  <Tab label="Preact" value="preact">
-
-    `variant` 是一个普通字符串。
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer/analytics";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Solid" value="solid">
-
-    `variant` 和 `isAssigned` 是 `Accessor`：调用它们即可读取值。
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer/analytics";
-    import { Show } from "solid-js";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      return (
-        <Show when={isAssigned()}>
-          <HeroBanner variant={variant()} />
-        </Show>
-      );
-    };
-    ```
-
-  </Tab>
-  <Tab label="Angular" value="angular">
-
-    `variant` 和 `isAssigned` 是 `Signal`：调用它们即可读取值。
-
-    ```typescript fileName="hero.component.ts"
-    import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer/analytics";
-    import { HeroBannerComponent } from "./hero-banner.component";
-
-    @Component({
-      selector: "app-hero",
-      imports: [HeroBannerComponent],
-      template: `@if (experiment.isAssigned()) {
-        <app-hero-banner [variant]="experiment.variant()" />
-      }`,
-    })
-    export class HeroComponent {
-      experiment = useExperiment("homepage-hero", ["default", "black_friday"]);
-    }
-    ```
-
-  </Tab>
-</Tabs>
-
-权重是可选的，为每个变体传递一个权重来改变分割比例，例如 `useExperiment("homepage-hero", ["default", "black_friday"], [9, 1])`。
-
-子应用随后读取与之匹配的字典的 [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)：
-
-```tsx fileName="HeroBanner.tsx"
-import { useIntlayer } from "react-intlayer";
-
-export const HeroBanner = ({ variant }: { variant: string }) => {
-  const { headline, cta } = useIntlayer("hero-banner", { variant });
-
-  return (
-    <section>
-      <h1>{headline}</h1>
-      <a>{cta}</a>
-    </section>
-  );
-};
-```
-
-- [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)
-
-> 在**子组件**中读取 variant 是使其在 React 之外工作的关键：在 Vue、Svelte、Solid 和 Angular 中，传递给 `useIntlayer` 的选择器在组件设置时被捕获，所以读取必须发生在仅在 variant 已知时才挂载的组件中。
-
-如果实验涵盖整个页面而不是单个字典，请将变体提升到提供者上，参见 [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md#ambient-variant)。下面的每个 `useIntlayer` 都会针对它进行解析，无需更改调用站点。
-
-- [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md#ambient-variant)
-
-如果你需要在组件外部获取原始赋值，直接访问客户端：
-
-```tsx fileName="useHeroVariant.ts" codeFormat="tsx"
-import { getGlobalAnalyticsClient } from "@intlayer/analytics/client";
-
-const client = getGlobalAnalyticsClient();
-const variant = client?.getVariant("homepage-hero", [
-  "control",
-  "black_friday",
-]);
-```
-
-> `getVariant` 只进行分配，它不记录曝光。优先使用 `useExperiment()`，否则转化率将没有分母。
+- [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
 
 ## 隐私与性能
 
@@ -714,11 +429,9 @@ const variant = client?.getVariant("homepage-hero", [
 
 ### 未安装时零成本
 
-`@intlayer/analytics` 遵循与 `@intlayer/editor` 完全相同的可选依赖模式：
+未安装 `@intlayer/analytics`、设置 `analytics.enabled: false` 或未配置 `editor.clientId` 时，集成会在构建时从 bundle 中移除：没有额外代码、请求或错误。
 
-- 每个集成点通过**包裹在 `try/catch` 中的动态 `import()`** 加载包，从未安装 `@intlayer/analytics` 的应用程序永远不会支付包大小或运行时成本，也永远不会看到错误；
-- 一个编译时环境变量（`INTLAYER_ANALYTICS_ENABLED`），当该包未安装、`analytics.enabled` 为 `false`，或未配置 `editor.clientId` 时，它会由 `@intlayer/config` 自动设置为 `'false'`，允许打包器 (bundlers) **将整个集成作为死代码消除 (dead-code-eliminate)**；
-- 分析在 Intlayer 编辑器/CMS 预览 iframe 中被禁用，因此编辑器会话永远不会算作真实流量。
+Intlayer 可视化编辑器中的会话永远不会被计入。
 
 ## 仪表板：Analytics 页面
 
@@ -729,33 +442,7 @@ const variant = client?.getVariant("homepage-hero", [
 - 选定窗口内的 **页面浏览量**。
 - 每日独立访客的 **演变图**。
 - **区域设置 (Locales)** 和 **位置 (Location)** 细分选项卡，按区域设置和国家/地区对您的受众进行排名。
-
-## 后端 API 参考
-
-所有读取端点都需要身份验证；数据摄取是公开的，并且由主体中的 `clientId` 进行归因。
-
-| 方法 (Method) | 端点 (Endpoint)                             | 描述                                                       |
-| ------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| `POST`        | `/api/analytics/events`                     | 摄取一批事件（公开，由主体中的 `clientId` 归因）。         |
-| `GET`         | `/api/analytics/overview`                   | 认证项目的页面/区域设置总数。                              |
-| `GET`         | `/api/analytics/audience?days=30`           | 独立访客，页面浏览量，每日序列，区域设置 + 国家/地区分类。 |
-| `GET`         | `/api/analytics/content-stats`              | 每个内容的曝光总数，按字典键 / 键路径 / 区域设置分组。     |
-| `GET`         | `/api/analytics/experiments/:experimentKey` | A/B 实验中每个变体的转化率和统计显著性。                   |
-
-您还可以使用 [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 以编程方式调用这些端点：
-
-```ts fileName="analytics.ts"
-import { createIntlayerCMS } from "@intlayer/api";
-import { analyticsEndpoint } from "@intlayer/api/analytics";
-
-const cms = createIntlayerCMS();
-
-const { data: audience } = await analyticsEndpoint(cms).getAudience(30);
-```
-
-- [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
-
-> **仅限服务器端。** `createIntlayerCMS()` 使用 `clientId` + `clientSecret` 进行身份验证，secret 永远不会在浏览器中可用，如果此代码片段在浏览器中运行，它将发出未经身份验证的请求。请将其保留在路由处理程序、服务器操作或脚本中。
+- **信号**：通过 `track()` 发送的每个目标的每日数量，以及计入它的实验。
 
 ## 有用的链接
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Mengajarkan agen cara melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, menjalankan A/B test pada varian konten dengan `useExperiment` dan `useConversion`, serta membaca hasilnya per varian.
+- Mengajarkan agen cara melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, menjalankan A/B test pada varian konten dengan `useTracker`, serta membaca hasilnya per varian.
 
 **intlayer-feature-flags**
 

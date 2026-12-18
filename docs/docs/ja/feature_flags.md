@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 8
 title: "Feature flags：CMSからrebuildなしで切り替える型付きフラグ"
 description: "intlayer.config.tsでbooleanと型付きstringのfeature flagsを宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでuseFlagを使って読み取り、Intlayer CMSからrebuildなしで切り替えます。"
@@ -9,6 +9,8 @@ keywords:
   - Feature Toggles
   - useFlag
   - Kill Switch
+  - A/B Testing
+  - Progressive Rollout
   - Live Sync
   - CMS
   - React
@@ -22,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "`experiments`を追加：フラグに対するターゲティングルール、段階的ロールアウト、A/Bテスト、およびバリアントがフラグに従う辞書とテーブル"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JS向けのuseFlagを追加。値はJSモジュールに書き込まれ、flags.jsonには設定した値のみを保持"
@@ -362,6 +367,151 @@ const unsubscribe = subscribeFlags((flags) => {
 
 各フレームワークのパッケージは、`getFlag`、`getFlags`、`subscribeFlags`を再エクスポートします。`subscribeFlags`は、変更のたびにコールバックを呼び出します。
 
+## ターゲティングと実験
+
+デフォルトでは、すべての訪問者が環境の値を受け取ります。`experiments`は一部の訪問者に別の値を配信し、フラグに従うコンテンツを選ぶこともできます。フラグが宣言するのは値だけで、それ以外はすべて実験に記述します。
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"], default: "grid" },
+},
+experiments: {
+  "new-checkout": {
+    flag: "new-checkout",
+    rules: [
+      // フランス語を話すすべての訪問者
+      { kind: "target", when: { locales: ["fr"] }, value: true },
+      // 次にモバイル訪問者の10 %
+      { kind: "rollout", percentage: 10, value: true, when: { devices: ["mobile"] } },
+    ],
+  },
+  "pricing-layout": {
+    flag: "pricing-layout",
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "pricing-layout-test",
+        allocation: 20, // 訪問者の20 %が参加
+        arms: [{ value: "grid" }, { value: "list", weight: 1 }],
+      },
+    ],
+  },
+},
+```
+
+| フィールド     | 説明                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `flag`         | 必須。実験が配信するフラグのキー。                                                                  |
+| `rules`        | どの訪問者がどの値を受け取るかを決めるルール。                                                      |
+| `dictionaries` | バリアントがフラグに従う辞書。[コンテンツを選ぶフラグ](#コンテンツを選ぶフラグ)を参照してください。 |
+| `database`     | バリアントがフラグに従うデータベーステーブル。                                                      |
+| `description`  | 実験の目的。                                                                                        |
+
+Intlayerはルールを順番に読み取ります。フラグの最初の実験のルールが、次の実験のルールより先です。最初に当てはまったルールで決まり、どのルールにも当てはまらない訪問者は環境の値を受け取ります。
+
+| ルール       | 適用対象                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `target`     | `when`に一致するすべての訪問者。                                                                                                     |
+| `rollout`    | `when`に一致する訪問者の`percentage` %。割合を上げても、すでに含まれている訪問者は維持されます。                                     |
+| `experiment` | `when`に一致する訪問者の`allocation` %（デフォルトは全員）を、`weight`に応じて`arms`に振り分けます。最初のアームがコントロールです。 |
+
+`when`はルールの対象を絞り込みます。設定したすべてのフィールドが一致する必要があります。
+
+| フィールド    | 一致する対象                                                 |
+| ------------- | ------------------------------------------------------------ |
+| `locales`     | 訪問者のロケール。`"fr"`は`"fr-CA"`にも一致します。          |
+| `countries`   | 訪問者の国（ISOコード）。サーバーが提供する場合に限ります。  |
+| `urlPatterns` | ページのpathname。`*`は任意の文字に一致します：`"/blog/*"`。 |
+| `devices`     | `"mobile"`、`"tablet"`、`"desktop"`のいずれか。              |
+
+訪問者は訪問のたびに同じ値を受け取ります。Intlayerは匿名のidを`INTLAYER_VISITOR` cookieに保存し、そこから値を導き出します。リクエストもフラグごとの保存も不要です。ロールアウトと実験にはこのidが必要なため、訪問者のいない読み取り（buildやスクリプト）では`target`ルールだけが適用されます。
+
+値を確認するには、URLで強制します。その訪問が終わるまで強制されたままになります。
+
+```
+https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
+```
+
+`useFlag`と`getFlag`は、訪問者に配信された値を返します。`getFlagDecision`は、どのルールまたは実験がその値を選んだかも教えてくれます。
+
+```ts
+import { getFlagDecision } from "@intlayer/core/flags";
+
+getFlagDecision("pricing-layout");
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+```
+
+宣言から結果までのA/Bテストの手順は、[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
+
+> 実験はbuild時に書き込まれます。現時点では、変更にはrebuildが必要です。
+
+## コンテンツを選ぶフラグ
+
+実験によって、辞書をフラグに従わせることができます。コンポーネントはこれまでどおり辞書を読み取り、フラグを読み取ることはありません。
+
+```ts fileName="intlayer.config.ts"
+flags: {
+  "cta-copy": { type: "string", values: ["default", "urgent"], default: "default" },
+},
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      {
+        kind: "experiment",
+        experiment: "cta-copy-test",
+        arms: [{ value: "default" }, { value: "urgent" }],
+      },
+    ],
+  },
+},
+```
+
+```ts fileName="cta.urgent.content.ts"
+import { type Dictionary, t } from "intlayer";
+
+export default {
+  key: "cta",
+  variant: "urgent",
+  content: {
+    label: t({
+      ja: "残り3枠",
+      en: "Only 3 spots left",
+      fr: "Plus que 3 places",
+    }),
+  },
+} satisfies Dictionary;
+```
+
+```tsx fileName="Cta.tsx"
+const { label } = useIntlayer("cta"); // 訪問者のアームのバリアント
+```
+
+- 文字列フラグは、その値と同じ名前のバリアントを配信します。`"default"`はデフォルトのエントリを配信するため、コンテンツを選ぶフラグは`values`に`"default"`を宣言する必要があります。
+- 真偽値フラグは、`true`のときはフラグと同じ名前のバリアントを、`false`のときはデフォルトのエントリを配信します。
+- 辞書が宣言していないバリアントの場合は、プロバイダーのバリアント、次にデフォルトのエントリが使われます。
+- 呼び出しに渡したバリアント（`useIntlayer("cta", { variant: "urgent" })`）が常に優先されます。
+- 辞書が従えるフラグは1つだけです。
+
+### サーバーサイドレンダリング
+
+サーバーはまだ訪問者を知りません。idのない訪問者が受け取る値をレンダリングし、ブラウザは同じ出力でhydrationを行います。訪問者の値はhydrationの直後に適用されます。シングルページアプリでは、最初のレンダリングから表示されます。
+
+サーバーで訪問者の値をレンダリングするには、リクエストの訪問者が誰かをIntlayerに伝えます。
+
+```ts
+import { setFlagContextResolver } from "@intlayer/core/flags";
+
+setFlagContextResolver(() => ({
+  visitorId: readCookie("INTLAYER_VISITOR"),
+  country: readHeader("cf-ipcountry"),
+}));
+```
+
+これらの機能のコストは、使ったときにだけかかります。`experiments`のないプロジェクトには、このコードは一切bundleされません。
+
 ## 値の取得元
 
 Intlayerは、次の順序で最初の有効な値を選びます。
@@ -418,7 +568,7 @@ CMSの**Feature flags**ページには、選択した環境のフラグが一覧
 </Question>
 <Question title="ユーザー、ロケール、訪問者の一定割合をターゲットにできますか？">
 
-まだできません。フラグの値は環境ごとに1つです。ターゲティングルールと段階的なロールアウトは計画中です。
+はい、`experiments`を使えば、ロケール、国、URL、デバイス、訪問者の割合、A/Bテストで対象を絞れます。[ターゲティングと実験](#ターゲティングと実験)を参照してください。現時点では、実験は`intlayer.config.ts`に記述します。CMSではまだ編集できません。
 
 </Question>
 <Question title="フラグの変更は、すでにデプロイ済みのアプリにも適用されますか？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "כישורי סוכן Intlayer עבור סוכני קידוד AI (Agent Skills)"
 description: "העניקו לסוכן הקידוד שלכם מבוסס AI כישורי Intlayer: מדריכי הגדרה לתוכן, מטא-דאטה, מפות אתר ו-server actions שהוא יכול לבצע בפרויקט שלכם."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- מלמד את הסוכן למדוד צפיות בדפים ואת התוכן המוצג באמצעות `@intlayer/analytics`, להריץ מבחני A/B על וריאנטים של תוכן עם `useExperiment` ו־`useConversion` ולקרוא את התוצאות לכל וריאנט.
+- מלמד את הסוכן למדוד צפיות בדפים ואת התוכן המוצג באמצעות `@intlayer/analytics`, להריץ מבחני A/B על וריאנטים של תוכן עם `useTracker` ולקרוא את התוצאות לכל וריאנט.
 
 **intlayer-feature-flags**
 

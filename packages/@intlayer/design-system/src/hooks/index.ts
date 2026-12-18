@@ -17,5 +17,6 @@ export * from './useScrollBlockage';
 export * from './useScrollDetection';
 export * from './useScrollY';
 export * from './useSearch';
+export * from './useSearchShortcut';
 export * from './useStickToBottom';
 export * from './useWebMCPTools';

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FLAGS_ENTRY_DEFINITIONS_START,
   FLAGS_ENTRY_VALUES_END,
   FLAGS_ENTRY_VALUES_START,
+  parseFlagsEntryDefinitions,
   parseFlagsEntryValues,
 } from './flagsEntry';
 
@@ -23,5 +25,24 @@ describe('parseFlagsEntryValues', () => {
       parseFlagsEntryValues(`${FLAGS_ENTRY_VALUES_START}{ "beta": `)
     ).toBeUndefined();
     expect(parseFlagsEntryValues(createEntry('[true]'))).toBeUndefined();
+  });
+});
+
+describe('parseFlagsEntryDefinitions', () => {
+  it('reads the definitions written after the values', () => {
+    const definitions = {
+      beta: { rules: [{ kind: 'rollout', percentage: 10, value: true }] },
+    };
+
+    expect(
+      parseFlagsEntryDefinitions(
+        `${createEntry('{ "beta": false }')}\n${FLAGS_ENTRY_DEFINITIONS_START}${JSON.stringify(definitions)}${FLAGS_ENTRY_VALUES_END}`
+      )
+    ).toEqual(definitions);
+  });
+
+  it('returns {} for an entry without definitions, undefined for anything else', () => {
+    expect(parseFlagsEntryDefinitions(createEntry('{}'))).toEqual({});
+    expect(parseFlagsEntryDefinitions('export default {};\n')).toBeUndefined();
   });
 });

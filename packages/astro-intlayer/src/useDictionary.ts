@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -62,6 +63,13 @@ export const useDictionary = <
         ? resolveDictionaryArgument({
             localeOrSelector,
             contextLocale: getRequestLocale(),
+            // Variant chosen by the feature flag driving it, if any
+            flagVariant:
+              process.env.INTLAYER_FLAG_CONTENT === 'false'
+                ? undefined
+                : getVisitorDictionaryFlagVariant(dictionary.key, {
+                    locale: getRequestLocale() as string | undefined,
+                  }),
             dictionaryKey: dictionary.key,
           })
         : (localeOrSelector ?? getRequestLocale())) as A

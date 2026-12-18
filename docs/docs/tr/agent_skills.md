@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useExperiment` ve `useConversion` ile içerik varyantları üzerinde A/B testleri yapmayı ve sonuçları varyant bazında okumayı öğretir.
+- Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useTracker` ile içerik varyantları üzerinde A/B testleri yapmayı ve sonuçları varyant bazında okumayı öğretir.
 
 **intlayer-feature-flags**
 
