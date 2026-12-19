@@ -89,6 +89,36 @@ For integration with Vite + React, refer to the [setup guide](https://github.com
 
 - [Vite + React i18n - Complete guide to translate your app](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_vite+react.md)
 
+## Install the editor and analytics packages
+
+The CMS needs two packages in your application to work fully:
+
+- **`@intlayer/editor`** lets the CMS open your application in its visual editor, so you edit the content directly on your pages.
+- **`@intlayer/analytics`** records which content and which variant your visitors see. It feeds the audience reports and the A/B tests of the CMS.
+
+Both are optional dependencies of the framework packages (`react-intlayer`, `vue-intlayer`…), so they are often already installed. Install them explicitly if your package manager skips optional dependencies (`npm install --omit=optional`, for example):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Then set `editor.enabled` to `true` in your configuration, as shown below. Analytics starts on its own once the package is installed and `auth.clientId` is set.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)
+- [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)
+
 ## Configuration
 
 Run the following command to login to the Intlayer CMS:
@@ -138,6 +168,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * Required to edit your application from the CMS
+     *
+     * Lets the CMS visual editor interact with your application.
+     * Default: `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -443,6 +482,8 @@ If you encounter any issues with the CMS, check the following:
     - The CMS URL
 
 - Ensure that the project configuration was pushed to the Intlayer CMS.
+
+- The `@intlayer/editor` package is installed in your application and `editor.enabled` is `true`.
 
 - The visual editor uses an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows the CMS URL as `frame-ancestors` ('https://app.intlayer.org' by default). Check the editor console for any errors.
 
