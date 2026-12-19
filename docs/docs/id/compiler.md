@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Ekstraksi Konten Otomatis untuk i18n
 description: "Ekstrak konten dari komponen secara otomatis dengan compiler Intlayer untuk i18n yang lebih cepat di Vite, Next.js, dan lainnya."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Ekstraksi template Angular dan template Pug Vue, `translate="no"` dilewati, parsing file Flow, tambah `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Perbaikan petunjuk penyiapan compiler dengan `intlayer init --interactive`"
@@ -131,6 +134,8 @@ Plugin Vite secara otomatis mendeteksi dan menangani berbagai jenis file:
 - **Vue**: Ditangani oleh `vue-intlayer/compiler`, yang disertakan dalam `vue-intlayer`.
 
 - **Svelte**: Ditangani oleh `svelte-intlayer/compiler`, yang disertakan dalam `svelte-intlayer`.
+
+- **Vue dengan Pug** (`<template lang="pug">`): dibaca melalui paket `pug` yang sudah diinstal proyek Anda untuk mengompilasinya.
 
 Tidak perlu paket tambahan: ekstraktor Vue dan Svelte sudah disertakan dalam `vue-intlayer` dan `svelte-intlayer`, yang sudah terpasang di proyek Anda.
 
@@ -425,7 +430,17 @@ export const Author = () => {
 };
 ```
 
-Di template Vue dan Svelte, gunakan komentar HTML: `<!-- intlayer-ignore-next-line -->`.
+Di template Vue, Svelte, dan Angular, gunakan komentar HTML: `<!-- intlayer-ignore-next-line -->`. Di template Pug, gunakan `//- intlayer-ignore-next-line`.
+
+[ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) menulis komentar ini untuk Anda: setiap baris yang berisi teks hardcode diakhiri dengan `Extract · Ignore`, di file React, Vue, Svelte, dan Angular.
+
+- [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
+
+Elemen yang ditandai `translate="no"` mempertahankan teks dan atributnya apa adanya, di template JSX, Vue, Svelte, dan Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 Aturan ESLint `intlayer/no-raw-text` membaca direktif yang sama, sehingga string yang dilewati juga tidak dilaporkan.
 
@@ -483,6 +498,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Di proyek Angular, `intlayer extract` menulis ulang setiap komponen beserta template-nya, inline (`template`) atau di file `templateUrl`. Class membaca kontennya lewat field signal, `content = useIntlayer('key')`: template dengan `content().title`, method dengan `this.content().title.value`. Field teks menjadi getter agar mengikuti locale; field yang di-assign ulang oleh kode mempertahankan teks locale saat field itu dibuat.
+
+### Pemeriksaan di CI
+
+`intlayer extract --check` mengekstrak semua komponen di memori dan tidak menulis apa pun. Perintah ini keluar dengan kode 1 jika sebuah teks tidak ada di dictionary-nya (ekstraksi saat build), atau jika sebuah komponen masih berisi teks yang perlu diekstrak (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Untuk rincian lebih lanjut, silakan merujuk ke [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)

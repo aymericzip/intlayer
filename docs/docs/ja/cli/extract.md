@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract：コンポーネントから文字列を抽出"
 description: コンポーネントの近くに .content ファイルを作成して、コンポーネントから文字列を抽出する方法を学びます。
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**: コンテンツ宣言のみを生成する（コンポーネントの書き換えは行わない）。
 
   > 例: `npx intlayer extract --declaration-only`
+
+- **`--check`**: 何も書き込まず、テキストが辞書にない場合、または `compiler.saveComponents` でコンポーネントに残っている場合に終了コード 1 で終了します。CI 向けです。
+
+  > 例: `npx intlayer extract --check`
 
 **設定オプション:**
 

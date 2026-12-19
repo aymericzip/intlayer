@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Extension officielle VS Code
 description: Apprenez à utiliser l'extension Intlayer dans VS Code pour améliorer votre flux de travail de développement. Naviguez rapidement entre les contenus localisés et gérez efficacement vos dictionnaires.
@@ -46,7 +46,7 @@ Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intla
 
 ![Extraire le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Extraire le contenu** – Extrayez le contenu de vos composants React / Vue / Svelte
+- **Extraire le contenu** – Extrayez le contenu de vos composants React / Vue / Svelte / Angular, en une fois ou texte par texte grâce aux indications `Extract · Ignore` en fin de ligne
 
 ![Remplir les dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

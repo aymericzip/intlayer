@@ -730,4 +730,41 @@ describe('intlayerVueExtract – Pug template', () => {
     expect(result!.code).toContain("const label = 'Inline script text';");
     expect(result!.code).toContain('p {{ content.welcomeToTheCard }}');
   });
+  it('skips a line under a `//-` ignore comment', () => {
+    const result = extractPug(`div
+  //- intlayer-ignore-next-line
+  h1 Brand Name Here
+  p Welcome to the card
+`);
+
+    expect(result!.code).toContain('h1 Brand Name Here');
+    expect(result!.code).toContain('p {{ content.welcomeToTheCard }}');
+  });
+
+  it('reports each text and rewrites only the selected one', () => {
+    const template = `div
+  h1 Welcome to the card
+  p Second paragraph text
+`;
+    const code = `<template lang="pug">\n${template}</template>\n`;
+    const found: string[] = [];
+    const start = code.indexOf('Second paragraph text');
+    const result = intlayerVueExtract(
+      code,
+      join(process.cwd(), 'src/compiler/Card.vue'),
+      {
+        packageName: 'vue-intlayer',
+        dictionaryKey: 'card',
+        shouldExtract,
+        generateKey,
+        attributesToExtract: ATTRS,
+        selection: { start, end: start + 'Second paragraph text'.length },
+        onText: ({ text }) => found.push(text),
+      }
+    );
+
+    expect(found).toEqual(['Welcome to the card', 'Second paragraph text']);
+    expect(result!.code).toContain('h1 Welcome to the card');
+    expect(result!.code).toContain('p {{ content.secondParagraphText }}');
+  });
 });

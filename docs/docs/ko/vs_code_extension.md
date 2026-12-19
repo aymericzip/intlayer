@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: 공식 VS 코드 확장
 description: VS 코드에서 Intlayer 확장을 사용하여 개발 워크플로우를 향상시키는 방법을 알아보세요. 현지화된 콘텐츠 간 빠른 탐색과 사전 관리를 효율적으로 수행할 수 있습니다.
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![콘텐츠 추출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **콘텐츠 추출** – React / Vue / Svelte 컴포넌트에서 콘텐츠를 추출합니다
+- **콘텐츠 추출** – React / Vue / Svelte / Angular 컴포넌트에서 콘텐츠를 추출합니다. 한 번에 모두 추출하거나, 각 줄 끝의 `Extract · Ignore` 힌트로 텍스트 하나씩 추출할 수 있습니다
 
 ![사전 채우기](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

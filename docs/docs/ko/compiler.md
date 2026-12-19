@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular 템플릿과 Vue Pug 템플릿 추출, `translate="no"` 건너뜀, Flow 파일 파싱, `intlayer extract --check` 추가'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive`를 사용한 컴파일러 설정 안내 수정"
@@ -131,6 +134,8 @@ Vite 플러그인은 다양한 파일 유형을 자동으로 감지하고 처리
 - **Vue**: `vue-intlayer`에 포함된 `vue-intlayer/compiler`가 처리합니다.
 
 - **Svelte**: `svelte-intlayer`에 포함된 `svelte-intlayer/compiler`가 처리합니다.
+
+- **Pug를 쓰는 Vue** (`<template lang="pug">`): 컴파일을 위해 프로젝트에 이미 설치된 `pug` 패키지로 읽습니다.
 
 추가 패키지는 필요하지 않습니다. Vue 및 Svelte 추출기는 프로젝트에 이미 설치된 `vue-intlayer`와 `svelte-intlayer`에 포함되어 있습니다.
 
@@ -427,7 +432,17 @@ export const Author = () => {
 };
 ```
 
-Vue와 Svelte 템플릿에서는 HTML 주석을 사용하세요: `<!-- intlayer-ignore-next-line -->`.
+Vue, Svelte, Angular 템플릿에서는 HTML 주석을 사용하세요: `<!-- intlayer-ignore-next-line -->`. Pug 템플릿에서는 `//- intlayer-ignore-next-line`을 사용하세요.
+
+[VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)이 이 주석을 대신 작성해 줍니다. React, Vue, Svelte, Angular 파일에서 하드코딩된 텍스트가 있는 각 줄 끝에 `Extract · Ignore`가 표시됩니다.
+
+- [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
+
+`translate="no"`로 표시한 요소는 JSX, Vue, Svelte, Angular 템플릿 모두에서 텍스트와 속성이 그대로 유지됩니다:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 ESLint 규칙 `intlayer/no-raw-text`도 같은 지시어를 읽으므로, 건너뛴 문자열은 보고되지 않습니다.
 
@@ -485,6 +500,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Angular 프로젝트에서 `intlayer extract`는 각 컴포넌트를 템플릿과 함께 다시 작성합니다. 템플릿은 인라인(`template`)이든 `templateUrl` 파일이든 상관없습니다. 클래스는 signal 필드 `content = useIntlayer('key')`로 콘텐츠를 읽습니다. 템플릿에서는 `content().title`, 메서드에서는 `this.content().title.value`입니다. 텍스트 필드는 로케일을 따르도록 getter가 되며, 코드가 다시 할당하는 필드는 생성 시점 로케일의 텍스트를 유지합니다.
+
+### CI에서 검사
+
+`intlayer extract --check`는 모든 컴포넌트를 메모리에서 추출하며 아무것도 쓰지 않습니다. 텍스트가 사전에 없거나(빌드 시 추출), 컴포넌트에 추출할 텍스트가 남아 있으면(`compiler.saveComponents`) 종료 코드 1로 끝납니다.
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > 자세한 내용은 [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: استخراج النصوص من المكوّنات"
 description: تعلم كيفية استخراج السلاسل من مكوناتك إلى ملف .content بجانب المكون.
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**: إنشاء إعلان المحتوى فقط (لا يعيد كتابة المكون).
 
   > مثال: `npx intlayer extract --declaration-only`
+
+- **`--check`**: لا يكتب شيئًا، وينتهي برمز الخروج 1 عندما ينقص نص من قاموسه، أو يبقى في مكوّن مع `compiler.saveComponents`. مخصص لـ CI.
+
+  > مثال: `npx intlayer extract --check`
 
 **خيارات التكوين:**
 

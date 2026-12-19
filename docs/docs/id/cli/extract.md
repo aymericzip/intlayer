@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: ekstrak teks dari komponen"
 description: Pelajari cara mengekstrak string dari komponen Anda ke file .content yang berada dekat dengan komponen.
@@ -57,6 +57,10 @@ Perintah ini menganalisis berkas kode Anda untuk mengekstrak string dari kompone
 - **`--declaration-only`**: Hanya menghasilkan deklarasi konten (tidak menulis ulang komponen).
 
   > Contoh: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Tidak menulis apa pun, dan keluar dengan kode 1 jika sebuah teks tidak ada di dictionary-nya, atau tertinggal di komponen dengan `compiler.saveComponents`. Dibuat untuk CI.
+
+  > Contoh: `npx intlayer extract --check`
 
 **Opsi konfigurasi:**
 

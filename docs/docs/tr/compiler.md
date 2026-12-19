@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular şablonları ve Vue Pug şablonları çıkarılır, `translate="no"` atlanır, Flow dosyaları ayrıştırılır, `intlayer extract --check` eklendi'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` ile derleyici kurulum ipucu düzeltildi"
@@ -131,6 +134,8 @@ Vite eklentisi farklı dosya türlerini otomatik olarak algılar ve işler:
 - **Vue**: `vue-intlayer` içinde yer alan `vue-intlayer/compiler` tarafından işlenir.
 
 - **Svelte**: `svelte-intlayer` içinde yer alan `svelte-intlayer/compiler` tarafından işlenir.
+
+- **Pug ile Vue** (`<template lang="pug">`): projenizin derlemek için zaten kurduğu `pug` paketi üzerinden okunur.
 
 Ek bir pakete gerek yoktur: Vue ve Svelte çıkarıcıları, projenizde zaten kurulu olan `vue-intlayer` ve `svelte-intlayer` ile birlikte gelir.
 
@@ -425,7 +430,17 @@ export const Author = () => {
 };
 ```
 
-Vue ve Svelte şablonlarında bir HTML yorumu kullanın: `<!-- intlayer-ignore-next-line -->`.
+Vue, Svelte ve Angular şablonlarında bir HTML yorumu kullanın: `<!-- intlayer-ignore-next-line -->`. Pug şablonunda `//- intlayer-ignore-next-line` kullanın.
+
+[VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bu yorumları sizin yerinize yazar: kodun içine yazılmış metin içeren her satır, React, Vue, Svelte ve Angular dosyalarında `Extract · Ignore` ile biter.
+
+- [VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
+
+`translate="no"` ile işaretlenen bir öğe, JSX, Vue, Svelte ve Angular şablonlarında metnini ve niteliklerini olduğu gibi korur:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 `intlayer/no-raw-text` ESLint kuralı aynı direktifleri okur, bu nedenle atlanan dizeler raporlanmaz.
 
@@ -483,6 +498,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Bir Angular projesinde `intlayer extract`, her bileşeni şablonuyla birlikte yeniden yazar; şablon satır içi (`template`) ya da `templateUrl` dosyasında olabilir. Sınıf içeriğini bir signal alanı üzerinden okur, `content = useIntlayer('key')`: şablonda `content().title`, metotlarda `this.content().title.value`. Bir metin alanı, dili izlemesi için getter olur; kodun yeniden atadığı bir alan, oluşturulduğu dilin metnini korur.
+
+### CI'da kontrol
+
+`intlayer extract --check` tüm bileşenleri bellekte çıkarır ve hiçbir şey yazmaz. Bir metin sözlüğünde eksikse (build sırasında çıkarma) veya bir bileşen hâlâ çıkarılacak metin içeriyorsa (`compiler.saveComponents`) 1 koduyla sonlanır.
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Daha fazla ayrıntı için [CLI belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) bakın.

@@ -436,7 +436,11 @@ export const Author = () => {
 };
 ```
 
-In Vue, Svelte and Angular templates, use an HTML comment: `<!-- intlayer-ignore-next-line -->`.
+In Vue, Svelte and Angular templates, use an HTML comment: `<!-- intlayer-ignore-next-line -->`. In a Pug template, use `//- intlayer-ignore-next-line`.
+
+The [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) writes these comments for you: each line holding hardcoded text ends with `Extract · Ignore`, in React, Vue, Svelte and Angular files.
+
+- [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
 
 An element marked `translate="no"` keeps its text and attributes as written, in JSX, Vue, Svelte and Angular templates alike:
 

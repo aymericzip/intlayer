@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract：从组件中提取文本"
 description: 了解如何将组件中的字符串提取到靠近组件的 .content 文件中。
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**：仅生成内容声明（不重写组件）。
 
   > 示例：`npx intlayer extract --declaration-only`
+
+- **`--check`**：不写入任何内容；当文本在其字典中缺失，或在 `compiler.saveComponents` 下仍留在组件中时，以退出码 1 结束。适用于 CI。
+
+  > 示例：`npx intlayer extract --check`
 
 **配置选项：**
 

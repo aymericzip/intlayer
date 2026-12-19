@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: 公式 VS Code 拡張機能
 description: VS Code で Intlayer 拡張機能を使用して開発ワークフローを強化する方法を学びます。ローカライズされたコンテンツ間を素早く移動し、辞書を効率的に管理できます。
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![コンテンツを抽出](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **コンテンツを抽出** – React / Vue / Svelte コンポーネントからコンテンツを抽出します
+- **コンテンツを抽出** – React / Vue / Svelte / Angular コンポーネントからコンテンツを抽出します。一括でも、各行末の `Extract · Ignore` ヒントからテキストごとでも抽出できます
 
 ![辞書を埋める](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

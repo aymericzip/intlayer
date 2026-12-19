@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Официальное расширение VS Code
 description: Узнайте, как использовать расширение Intlayer в VS Code для улучшения вашего рабочего процесса разработки. Быстро переходите между локализованным контентом и эффективно управляйте своими словарями.
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![Извлечение контента](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Извлечение контента** – Извлекайте контент из ваших компонентов React / Vue / Svelte
+- **Извлечение контента** – Извлекайте контент из ваших компонентов React / Vue / Svelte / Angular, сразу всё или по одному тексту с помощью подсказок `Extract · Ignore` в конце строки
 
 ![Заполнение словарей](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

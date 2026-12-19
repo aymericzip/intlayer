@@ -13,7 +13,9 @@ import {
   getIdentifierName,
   getReadFieldNames,
   isImported,
+  type FoundText,
   type ScriptNode,
+  type SourceSpan,
   type TextPart,
   trimHtmlWhitespaceSpan,
   walkScript,
@@ -53,6 +55,10 @@ export type ExtractPluginOptions = {
    * stored name, so adding or moving a text never swaps translations.
    */
   getStableKeys?: StableKeysResolver;
+  /** Replace only the texts overlapping this span (offsets of the file). */
+  selection?: SourceSpan;
+  /** Called with each text the extraction finds, selected or not. */
+  onText?: (text: FoundText) => void;
 };
 
 /** Fields to rename, given the content extracted for a dictionary. */
@@ -227,6 +233,8 @@ export const intlayerVueExtract = (
     extractDictionaryKeyFromPath,
     generateKey,
     getStableKeys,
+    selection,
+    onText,
   } = options;
 
   if (!shouldProcessFile(filename, filesList)) return null;
@@ -289,6 +297,8 @@ export const intlayerVueExtract = (
     generateKey,
     isOffsetIgnored: ignoreDirectives.isOffsetIgnored,
     reservedFields: existingCall && getReadFieldNames(code, existingCall),
+    selection,
+    onText,
   });
 
   /** Variable names the template and scripts mention. */
@@ -602,6 +612,8 @@ type Tools = {
   attributesToExtract: readonly string[];
   isTranslatableAttribute?: TranslatableAttributePredicate;
   getStableKeys?: StableKeysResolver;
+  selection?: SourceSpan;
+  onText?: (text: FoundText) => void;
 };
 
 export const processVueFile = (

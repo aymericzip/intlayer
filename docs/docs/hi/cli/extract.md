@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: कंपोनेंट से टेक्स्ट निकालें"
 description: अपने कंपोनेंट्स से स्ट्रिंग्स को निकालीए और उन्हें कंपोनेंट के पास .content फ़ाइल में रखें।
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**: केवल सामग्री घोषणा उत्पन्न करें (घटक को फिर से न लिखें)।
 
   > उदाहरण: `npx intlayer extract --declaration-only`
+
+- **`--check`**: कुछ नहीं लिखता, और जब कोई टेक्स्ट अपनी डिक्शनरी में नहीं है, या `compiler.saveComponents` के साथ कंपोनेंट में बचा है, तो कोड 1 के साथ समाप्त होता है। CI के लिए बनाया गया।
+
+  > उदाहरण: `npx intlayer extract --check`
 
 **कॉन्फ़िगरेशन विकल्प:**
 

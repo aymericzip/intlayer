@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract : extraire les textes des composants"
 description: Apprenez comment extraire des chaînes depuis vos composants dans un fichier .content proche du composant.
@@ -57,6 +57,10 @@ Cette commande analyse vos fichiers de code pour extraire les chaînes des compo
 - **`--declaration-only`** : Générer uniquement la déclaration de contenu (ne pas réécrire le composant).
 
   > Exemple : `npx intlayer extract --declaration-only`
+
+- **`--check`** : N'écrit rien et se termine avec le code 1 lorsqu'un texte manque dans son dictionnaire, ou reste dans un composant avec `compiler.saveComponents`. Conçu pour la CI.
+
+  > Exemple : `npx intlayer extract --check`
 
 **Options de configuration :**
 

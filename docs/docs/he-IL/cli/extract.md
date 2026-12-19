@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: חילוץ מחרוזות מתוך רכיבים"
 description: למד כיצד לחלץ מחרוזות מתוך הרכיבים שלך לקובץ .content סמוך לרכיב.
@@ -60,6 +60,10 @@ bun x intlayer extract
 - **`--declaration-only`**: יצירת הצהרת תוכן בלבד (ללא שכתוב של הרכיב).
 
   > דוגמה: `npx intlayer extract --declaration-only`
+
+- **`--check`**: אינו כותב דבר, ומסתיים בקוד 1 כשטקסט חסר במילון שלו, או נשאר בקומפוננטה עם `compiler.saveComponents`. מיועד ל-CI.
+
+  > דוגמה: `npx intlayer extract --check`
 
 **אפשרויות תצורה:**
 
