@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { describe, expect, it } from 'vitest';
 import { getTranslation } from './getTranslation';
 
 /** Loosely typed locale map, since the test locales are not augmented. */

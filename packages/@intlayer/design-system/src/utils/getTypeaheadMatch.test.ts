@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getTypeaheadMatch } from './getTypeaheadMatch';
 
 const options = ['Apple', 'Banana', 'Blueberry', 'Cherry'];

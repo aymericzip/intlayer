@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
 import { Elysia } from 'elysia';
-import { describe, expect, it } from 'vitest';
 import { intlayer, t } from './index';
 
 const greeting = {

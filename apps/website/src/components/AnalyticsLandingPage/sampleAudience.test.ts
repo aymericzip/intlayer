@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { sampleCountries, sampleLocales, samplePages } from './sampleAudience';
 import { sampleJourneys } from './samplePageFlow';
 

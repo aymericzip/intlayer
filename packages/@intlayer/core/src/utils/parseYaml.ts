@@ -62,7 +62,7 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     if (
       PRESERVED_LITERALS.has(raw) ||
       /^0x[0-9a-fA-F]+$/.test(raw) ||
-      /^#/.test(raw)
+      raw.startsWith('#')
     ) {
       return raw;
     }

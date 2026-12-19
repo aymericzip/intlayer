@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   PRELOADED_DYNAMIC_KEY,

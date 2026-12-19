@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { Types } from 'mongoose';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const sendMock = vi.fn();
 

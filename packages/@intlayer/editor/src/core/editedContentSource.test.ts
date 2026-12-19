@@ -1,10 +1,10 @@
 // @vitest-environment node
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 // jsdom breaks esbuild, loaded through the dictionary manipulator imports
 import type { Locale } from '@intlayer/types/allLocales';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   resolveEditedSource,
   subscribeToEditedContentSource,

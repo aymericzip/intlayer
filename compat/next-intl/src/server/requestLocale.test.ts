@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 // React's `cache()` is request-scoped in Next.js; for a unit test we stub it
 // with a process-level singleton so `set`/`get` share the same holder.

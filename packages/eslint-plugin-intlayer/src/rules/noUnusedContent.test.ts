@@ -1,3 +1,4 @@
+import { afterAll, beforeAll } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -7,7 +8,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterAll, beforeAll } from 'vitest';
 import { createRuleTester, SOURCE_FILENAME } from '../utils/_ruleTester';
 import { getProjectUsageIndex } from '../utils/projectUsage';
 import { noUnusedContent } from './noUnusedContent';

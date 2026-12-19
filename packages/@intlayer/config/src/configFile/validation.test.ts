@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { runInNewContext } from 'node:vm';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it, vi } from 'vitest';
 import { buildConfigurationFields } from './buildConfigurationFields';
 import { validateConfiguration } from './validateConfiguration';
 
@@ -70,7 +70,7 @@ describe('Configuration Validation', () => {
       { error: throwingLogger } as any
     );
 
-    // An unhandled rejection would fail the vitest run.
+    // An unhandled rejection would fail the test run.
     await vi.waitFor(() => expect(throwingLogger).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 0));
   });

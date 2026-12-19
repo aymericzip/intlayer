@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 // No DNS in tests: hosts containing "internal" resolve to a private address.
 vi.mock('node:dns/promises', () => {

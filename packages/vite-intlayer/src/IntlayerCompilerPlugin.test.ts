@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const COMPONENT_PATH = '/app/src/Home.tsx';
 const OTHER_COMPONENT_PATH = '/app/src/About.tsx';

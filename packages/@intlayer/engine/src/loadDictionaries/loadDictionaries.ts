@@ -120,11 +120,10 @@ const printSummary = (configuration: IntlayerConfig) => {
         `${iconFor(rec.local)} ${rec.local}`,
         colorFor(rec.local)
       );
-      const coloredLocal =
-        `${ANSIColors.GREY}[` +
-        colorize('local: ', ANSIColors.GREY) +
-        inner +
-        `${ANSIColors.GREY}]${ANSIColors.RESET}`;
+      const coloredLocal = `${ANSIColors.GREY}[${colorize(
+        'local: ',
+        ANSIColors.GREY
+      )}${inner}${ANSIColors.GREY}]${ANSIColors.RESET}`;
 
       // Pad to align distant label across rows
       const visibleLocal = `[local: ${iconFor(rec.local)} ${rec.local}]`;
@@ -141,10 +140,9 @@ const printSummary = (configuration: IntlayerConfig) => {
         colorFor(rec.remote)
       );
       labels.push(
-        `${ANSIColors.GREY}[` +
-          colorize('distant: ', ANSIColors.GREY) +
-          inner +
-          `${ANSIColors.GREY}]${ANSIColors.RESET}`
+        `${ANSIColors.GREY}[${colorize('distant: ', ANSIColors.GREY)}${
+          inner
+        }${ANSIColors.GREY}]${ANSIColors.RESET}`
       );
     }
 

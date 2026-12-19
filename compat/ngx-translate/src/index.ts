@@ -50,6 +50,7 @@ export type {
   TranslateServiceConfig,
   Translation,
   TranslationChangeEvent,
+  TranslationLookupResult,
   TranslationObject,
 } from './types';
 export {

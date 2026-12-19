@@ -1,8 +1,8 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nextNavigation } from '@intlayer/config/navigationAliases';
-import { afterAll, describe, expect, it } from 'vitest';
 import intlayerNavigationLoader from './navigationLoader';
 
 const projectDir = mkdtempSync(join(tmpdir(), 'intlayer-navigation-'));

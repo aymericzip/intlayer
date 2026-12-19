@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { CompilerTextField } from '@intlayer/lsp/utils';
-import { describe, expect, it } from 'vitest';
 import { excludeExtractedContent } from './excludeExtractedContent';
 
 const createField = (text: string): CompilerTextField => ({

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getMemberDifferences,
@@ -8,7 +9,6 @@ import {
 } from '@utils/compat-api-parity';
 import * as upstream from 'react-intl';
 import * as upstreamServer from 'react-intl/server';
-import { describe, expect, it } from 'vitest';
 import * as compat from './index';
 import * as compatServer from './server';
 

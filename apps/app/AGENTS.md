@@ -7,10 +7,11 @@ Intlayer CMS dashboard. TanStack Start (SSR) + React. `https://app.intlayer.org`
 ```sh
 bun run dev          # vite dev --port 3000
 bun run build        # vite build
-bun run test         # vitest run
-bun run lint         # oxlint
-bun run lint:fix     # oxlint --fix
-bun run typecheck    # tsc --noEmit
+bun run test         # bun test --isolate
+bun lint
+bun lint --fix
+bun fmt --check
+bun check
 ```
 
 ## Path aliases (`imports` in package.json)

@@ -1,9 +1,9 @@
+import { describe, expect, it } from 'bun:test';
 import {
   svelteKitNavigation,
   tanstackRouterNavigation,
 } from '@intlayer/config/navigationAliases';
 import type { Alias, Plugin } from 'vite';
-import { describe, expect, it } from 'vitest';
 import {
   applyResolveAlias,
   intlayerNavigation,

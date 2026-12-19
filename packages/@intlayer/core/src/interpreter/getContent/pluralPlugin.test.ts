@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { enu, insert, plural } from '../../transpiler';
 import { deepTransformNode } from './deepTransform';
 import {

@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { gunzipSync } from 'node:zlib';
 import fastifyCompress from '@fastify/compress';
 import Fastify from 'fastify';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isPublicS3Key, rewriteS3Urls, rewriteS3UrlsOnSend } from './s3Url';
 
 const originalS3PublicUrl = process.env.S3_PUBLIC_URL;

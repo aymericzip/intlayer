@@ -1,9 +1,9 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   DictionarySelector,
   DictionarySelectorForGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
-import { describe, expectTypeOf, it } from 'vitest';
 
 /**
  * Compile-time counterpart of `qualifiedItemId.test.ts`: string item ids

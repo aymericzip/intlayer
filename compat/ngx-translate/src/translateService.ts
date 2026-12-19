@@ -82,6 +82,11 @@ const readInput = <T>(input: T | (() => T)): T =>
  */
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- mirrors upstream's public declaration
 export interface ITranslateService {
+  instantArray?(
+    keys: readonly string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Translation[];
   setFallbackLangs?(
     langs: readonly Language[]
   ): Observable<InterpolatableTranslationObject[]>;
@@ -645,6 +650,15 @@ export class TranslateService extends ITranslateService {
 
     const result = this.getParsedResult(key, interpolateParams, lang);
     return isObservable(result) ? key : result;
+  }
+
+  /** Translates keys in input order, preserving duplicates. */
+  instantArray(
+    keys: readonly string[],
+    interpolateParams?: InterpolationParameters,
+    lang?: Language
+  ): Translation[] {
+    return keys.map((key) => this.instant(key, interpolateParams, lang));
   }
 
   hasTranslationKey(key: string, language?: Language): boolean {

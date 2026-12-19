@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it } from 'vitest';
 import { generateSitemap, generateSitemapUrl } from './generateSitemap';
 
 const baseOptions = {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'bun:test';
 import { probeApplication } from './useApplicationStatus';
 
 const applicationURL = 'http://localhost:5173';

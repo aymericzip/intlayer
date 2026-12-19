@@ -63,8 +63,7 @@ const getAll = (callback: ProcessListCallback): void => {
   if (method === undefined) {
     callback(
       new Error(
-        os.platform() +
-          ' is not supported yet, please open an issue (https://github.com/simonepri/pidtree)'
+        `${os.platform()} is not supported yet, please open an issue (https://github.com/simonepri/pidtree)`
       ),
       undefined
     );

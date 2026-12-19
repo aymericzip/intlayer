@@ -1,11 +1,11 @@
 // @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Plain function, not `vi.fn`: this package's vitest config resets mocks
+// Plain function, not `vi.fn`: this package's test config resets mocks
 // before each test. The provider is irrelevant here; only the config is.
 vi.mock('next-intlayer', () => ({
   IntlayerProvider: ({ children }: { children: ReactNode }) => children,

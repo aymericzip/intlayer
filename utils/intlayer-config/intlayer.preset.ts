@@ -47,7 +47,7 @@ const preset: IntlayerConfig = {
     // fields it reads (hooks and providers too, not only components)
     contentDir: ['./src', '@intlayer/design-system'],
     codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
-    formatCommand: 'bun x oxfmt "{{file}}"',
+    formatCommand: 'bun fmt "{{file}}"',
   },
   editor: {
     enabled: process.env.NODE_ENV === 'development',

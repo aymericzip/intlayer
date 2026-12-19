@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 // jsdom breaks esbuild, loaded through the built configuration in Node
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { getLocalizedApplicationUrl } from './getLocalizedApplicationUrl';
 
 const APPLICATION_URL = 'http://localhost:3000';

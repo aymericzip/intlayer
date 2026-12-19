@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   type Injector,
   Injector as InjectorClass,
@@ -6,7 +7,6 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => ({
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
@@ -114,6 +114,16 @@ describe('ngx-translate compat adapter', () => {
       missing: 'missing',
     });
     expect(service.instant('')).toBe('');
+  });
+
+  it('translates an ordered list with duplicates and missing keys', () => {
+    const keys = ['home.title', 'missing', 'home.title'] as const;
+    expect(service.instantArray(keys, { name: 'Ada' }, 'fr')).toEqual([
+      'Bonjour Ada',
+      'missing',
+      'Bonjour Ada',
+    ]);
+    expect(service.instantArray([])).toEqual([]);
   });
 
   it('shares the language with angular-intlayer', () => {

@@ -12,11 +12,11 @@ runs:
   steps:
     - uses: oven-sh/setup-bun@v2
       with:
-        bun-version: 1.4.5
+        bun-version: 1.5.0
     - uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.4.5-${{ inputs.all-platforms }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ inputs.all-platforms }}-${{ hashFiles('bun.lock') }}
     - shell: bash
       env:
         WORKSPACE: ${{ inputs.workspace }}

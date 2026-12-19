@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { get, writable } from 'svelte/store';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => ({
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },

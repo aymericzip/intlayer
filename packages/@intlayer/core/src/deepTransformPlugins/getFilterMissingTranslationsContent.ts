@@ -237,12 +237,10 @@ export const filterMissingTranslationsOnlyPlugin = (
           result[key as unknown as keyof typeof result],
           {
             ...childProps,
-            plugins: [
-              ...(props.plugins ?? ([] as Plugins[])).filter(
-                (plugin) =>
-                  plugin.id !== 'filter-missing-translations-only-plugin'
-              ),
-            ],
+            plugins: (props.plugins ?? ([] as Plugins[])).filter(
+              (plugin) =>
+                plugin.id !== 'filter-missing-translations-only-plugin'
+            ),
           }
         );
       }

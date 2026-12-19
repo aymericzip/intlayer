@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, test } from 'bun:test';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, describe, expect, test } from 'vitest';
 import { useLastDefinedValue } from './useLastDefinedValue';
 
 const container = document.createElement('div');

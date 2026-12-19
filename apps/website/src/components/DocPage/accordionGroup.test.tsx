@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 
 const renderMarkdown = (source: string) =>

@@ -1,5 +1,5 @@
+import { describe, expect, test, vi } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
 import { Select } from './Select';
 
 type HarnessProps = {

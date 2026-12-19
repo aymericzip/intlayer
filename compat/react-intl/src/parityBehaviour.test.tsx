@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { describe, expect, it, vi } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as upstream from 'react-intl';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/core/interpreter', () => ({
   getIntlayer: () => {

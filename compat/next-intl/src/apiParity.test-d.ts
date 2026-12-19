@@ -1,9 +1,9 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   ExpectNoIncompatibleMembers,
   IncompatibleMembers,
 } from '@utils/compat-api-parity';
 import type * as upstreamRoot from 'next-intl';
-import { describe, expectTypeOf, it } from 'vitest';
 import type * as compatRoot from './index';
 
 /** `next-intl` exports typed differently from upstream, and why. */

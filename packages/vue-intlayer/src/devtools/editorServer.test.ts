@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getEditorAPI } from '@intlayer/api/editor';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditorServerSession } from './editorServer';
 
 vi.mock('@intlayer/api/editor', () => ({

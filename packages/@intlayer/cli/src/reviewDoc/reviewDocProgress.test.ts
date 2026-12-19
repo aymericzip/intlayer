@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { createReviewProgressLogger } from './reviewDocProgress';
 
 /** Remove the ANSI escape sequences so assertions stay readable. */

@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { Editor } from '@tiptap/core';
-import { describe, expect, it, vi } from 'vitest';
 import { defaultExtensions } from './extensions';
 import type { EditorInstance, UploadFn } from './novel';
 import { getSuggestionItems } from './slashCommand';

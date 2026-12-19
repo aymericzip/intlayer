@@ -12,7 +12,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 export type SubscriptionPaymentCancellationProps = {
   username: string; // The name of the user receiving the email

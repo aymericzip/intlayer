@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import {
   cond,
   enu,
@@ -6,7 +7,6 @@ import {
   plural,
   select,
 } from '@intlayer/core/transpiler';
-import { describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },

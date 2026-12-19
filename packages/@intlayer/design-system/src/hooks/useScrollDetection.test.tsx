@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test';
 import { render, waitFor } from '@testing-library/react';
 import type { FC } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { useScrollDetection } from './useScrollDetection';
 
 /** Callbacks handed to the `ResizeObserver`s the hook creates. */

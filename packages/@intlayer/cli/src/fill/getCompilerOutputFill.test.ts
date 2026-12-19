@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, Fill } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { getCompilerOutputFill } from './getCompilerOutputFill';
 
 const baseDir = '/project';

@@ -12,6 +12,12 @@ export type InterpolateFunction = (
 /** Translation key and the language supplying an interpolated value. */
 export type InterpolationContext = { key?: string; lang?: string };
 
+/** A resolved translation and the context used for interpolation. */
+export type TranslationLookupResult = {
+  translation: InterpolatableTranslation;
+  context: InterpolationContext;
+};
+
 export type InterpolationParameters = Record<string, unknown>;
 
 export type TranslationObject = {

@@ -1,12 +1,12 @@
 // @vitest-environment node
 
+import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createPruneContext, type PruneContext } from '@intlayer/babel';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
-import { afterAll, describe, expect, it } from 'vitest';
 import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerPrune } from './intlayerPrunePlugin';
 

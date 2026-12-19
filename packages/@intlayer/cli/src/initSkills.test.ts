@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initMCP } from './initMCP';
 import { initSkills, parsePlatform, parseSkills } from './initSkills';
 import { SKIP_VALUE } from './utils/skipStep';
@@ -72,7 +72,7 @@ describe('init skills and MCP without a terminal', () => {
     rmSync(projectRoot, { recursive: true, force: true });
     vi.unstubAllEnvs();
     vi.clearAllMocks();
-    process.exitCode = undefined;
+    process.exitCode = 0;
   });
 
   it('installs the stack skills for the given platform without prompting', async () => {

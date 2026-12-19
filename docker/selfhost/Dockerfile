@@ -23,7 +23,7 @@
 # ---------------------------------------------------------------------------
 # backend-builder — mirrors apps/backend/Dockerfile build logic
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.5-alpine AS backend-builder
+FROM oven/bun:1.5.0-alpine AS backend-builder
 
 RUN apk add --no-cache build-base zlib-dev autoconf automake
 
@@ -113,7 +113,7 @@ RUN bun install --production --ignore-scripts --libc=glibc --filter=./apps/backe
 # ---------------------------------------------------------------------------
 # app-builder — mirrors apps/app/Dockerfile build logic
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.5-alpine AS app-builder
+FROM oven/bun:1.5.0-alpine AS app-builder
 
 RUN apk add --no-cache build-base zlib-dev autoconf automake
 
@@ -188,7 +188,7 @@ RUN bun run build && bun scripts/generate-sw.ts
 # ---------------------------------------------------------------------------
 # backend — standalone API image (target for docker-compose / orchestrators)
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.5-alpine AS backend
+FROM oven/bun:1.5.0-alpine AS backend
 
 # System deps for headless Chromium (Puppeteer screenshots)
 RUN apk add --no-cache \
@@ -231,7 +231,7 @@ CMD ["bun", "dist/esm/index.mjs"]
 # ---------------------------------------------------------------------------
 # app — standalone dashboard image (target for docker-compose / orchestrators)
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.5-alpine AS app
+FROM oven/bun:1.5.0-alpine AS app
 
 ENV NODE_ENV=production \
     PORT=3000 \

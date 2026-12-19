@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test';
 import { scheduleFrameTask } from './scheduleFrameTask';
 
 /** Frame callbacks queued by the scheduler, keyed by their handle. */

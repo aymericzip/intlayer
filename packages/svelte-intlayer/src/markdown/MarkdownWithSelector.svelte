@@ -9,11 +9,10 @@ export let dictionaryKey: string;
 export let keyPath: KeyPath[];
 export let value: string | ParsedMarkdown;
 
-$: overrides = { ...$$restProps };
 // Live preview of the source edited in the visual editor
 $: editedSource = getEditedContentSource(dictionaryKey, keyPath);
 </script>
 
 <ContentSelector {dictionaryKey} {keyPath}>
-  <MarkdownRenderer value={$editedSource ?? value} {overrides} />
+  <MarkdownRenderer value={$editedSource ?? value} {...$$restProps} />
 </ContentSelector>

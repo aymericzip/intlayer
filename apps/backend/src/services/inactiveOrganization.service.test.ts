@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 vi.mock('@schemas/oAuth2.schema', () => ({ OAuth2AccessTokenModel: {} }));
 vi.mock('@schemas/organization.schema', () => ({ OrganizationModel: {} }));

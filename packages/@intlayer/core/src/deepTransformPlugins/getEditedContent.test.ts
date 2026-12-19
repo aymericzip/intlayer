@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getEditedContent, getEditedDictionary } from './getEditedContent';
 
 const translation = (map: Record<string, unknown>) => ({

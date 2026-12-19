@@ -55,10 +55,10 @@
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "tsdown --config tsdown.config.ts --watch",
     "fix:links": "bun tools/fixLocalizedLinks.ts",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
@@ -66,12 +66,12 @@
     "publish:latest": "bun publish --access public --tag latest || true",
     "review": "bun tools/review.ts",
     "serve": "webpack serve --config ./webpack.config.ts",
-    "test": "bun --bun vitest run",
+    "test": "bun test --isolate",
     "test:markdown": "bun tools/markdownFormatting.ts && bun tools/metadataValidity.ts",
-    "test:watch": "bun --bun vitest",
+    "test:watch": "bun test --isolate --watch",
     "translate": "bun tools/translate.ts",
     "transpile": "webpack --config ./webpack.config.ts",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json",
     "watch": "webpack --config ./webpack.config.ts --watch"
   },
   "dependencies": {
@@ -87,10 +87,9 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "fast-glob": "3.3.3",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.10",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=14.18"

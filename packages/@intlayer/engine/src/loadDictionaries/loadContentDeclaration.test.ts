@@ -1,3 +1,4 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -9,7 +10,6 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterAll, describe, expect, it } from 'vitest';
 import { loadContentDeclaration } from './loadContentDeclaration';
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'intlayer-workspace-')));

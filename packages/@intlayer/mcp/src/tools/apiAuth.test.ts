@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const { getOAuth2AccessToken } = vi.hoisted(() => ({
   getOAuth2AccessToken: vi.fn(),

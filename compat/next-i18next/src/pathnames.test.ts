@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import * as upstream from 'next-i18next';
 import type { I18nConfig } from 'next-i18next';
-import { describe, expect, it } from 'vitest';
 import { getInternalPath } from './getInternalPath';
 import { getLocalizedPath } from './getLocalizedPath';
 

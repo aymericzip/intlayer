@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { StrictModeLocaleMap } from '@intlayer/types/module_augmentation';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   // Disable the fire-and-forget renderer imports at the top of plugins.tsx so

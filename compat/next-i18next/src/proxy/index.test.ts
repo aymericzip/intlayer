@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import type { I18nConfig } from 'next-i18next';
 import { normalizeConfig as upstreamNormalizeConfig } from 'next-i18next';
 import { createProxy as upstreamCreateProxy } from 'next-i18next/proxy';
 import { NextRequest, type NextResponse } from 'next/server';
-import { describe, expect, it } from 'vitest';
 import { normalizeConfig } from '../config';
 import { createMiddleware, createProxy } from './index';
 

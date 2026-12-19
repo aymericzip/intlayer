@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { NextConfig } from 'next';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-intlayer/server', () => ({
   withIntlayer: async (nextConfig: NextConfig) => nextConfig,

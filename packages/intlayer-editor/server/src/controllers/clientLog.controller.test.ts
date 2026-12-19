@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { describe, expect, it, vi } from 'bun:test';
 import Fastify from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
 
 const { appLoggerMock } = vi.hoisted(() => ({ appLoggerMock: vi.fn() }));
 

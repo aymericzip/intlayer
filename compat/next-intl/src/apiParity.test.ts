@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getResolvedGaps,
@@ -9,7 +10,6 @@ import * as upstreamConfig from 'next-intl/config';
 import * as upstreamExtractor from 'next-intl/extractor';
 import * as upstreamRouting from 'next-intl/routing';
 import * as upstreamServer from 'next-intl/server';
-import { describe, expect, it } from 'vitest';
 import * as compatConfig from './config';
 import * as compatRoot from './index';
 import * as compatRouting from './routing';

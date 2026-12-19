@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { md } from '../transpiler/markdown';
 import { t as tCore } from '../transpiler/translation';
 import {

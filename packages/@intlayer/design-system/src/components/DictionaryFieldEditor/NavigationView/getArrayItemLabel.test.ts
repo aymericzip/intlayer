@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { getArrayItemLabel } from './getArrayItemLabel';
 
 /** Casts a plain fixture to a content node. */

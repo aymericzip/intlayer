@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'bun:test';
 import { getFrontmatterMetadata } from './loadMarkdownContentDeclaration';
 
 describe('getFrontmatterMetadata', () => {

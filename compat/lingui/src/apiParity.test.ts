@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,7 +13,6 @@ import {
   getExportDifferences,
   getMemberDifferences,
 } from '@utils/compat-api-parity';
-import { describe, expect, it, vi } from 'vitest';
 import * as compatCoreMacro from './core-macro';
 import * as compat from './index';
 import * as compatRsc from './index-rsc';

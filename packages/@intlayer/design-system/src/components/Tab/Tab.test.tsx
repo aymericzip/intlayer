@@ -1,5 +1,5 @@
+import { describe, expect, test } from 'bun:test';
 import { render } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
 import { Tab } from './Tab';
 
 describe('Tab', () => {

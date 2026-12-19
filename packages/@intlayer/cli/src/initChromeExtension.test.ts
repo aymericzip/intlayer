@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   BROWSER_EXTENSION_OPTIONS,
   CHROME_EXTENSION_URL,

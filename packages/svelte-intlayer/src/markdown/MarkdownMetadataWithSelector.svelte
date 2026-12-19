@@ -10,12 +10,5 @@ export let metadataKeyPath: KeyPath[];
 </script>
 
 <ContentSelector {dictionaryKey} {keyPath}>
-  <MarkdownMetadataRenderer
-    {dictionaryKey}
-    {keyPath}
-    {value}
-    {metadataKeyPath}
-  />
+  <MarkdownMetadataRenderer {value} {metadataKeyPath} />
 </ContentSelector>
-
-

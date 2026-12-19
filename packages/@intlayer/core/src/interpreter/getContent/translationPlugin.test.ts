@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { t } from '../../transpiler';
 import { deepTransformNode } from './deepTransform';
 import { type NodeProps, type Plugins, translationPlugin } from './plugins';

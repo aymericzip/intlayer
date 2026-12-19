@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'bun:test';
 import { getFrameErrorLogEntry } from './getFrameErrorLogEntry';
 
 const applicationURL = 'http://localhost:5173';

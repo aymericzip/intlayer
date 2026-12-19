@@ -7,9 +7,10 @@ Runtime engine of Intlayer. Dictionary interpretation, content transpilation, lo
 ```sh
 bun run dev          # tsdown --watch
 bun run build        # tsdown build
-bun run test         # vitest run
-bun run lint:fix     # oxlint --fix
-bun run typecheck    # tsc --noEmit
+bun run test         # bun test --isolate
+bun lint --fix
+bun fmt --check
+bun run typecheck    # bun check -p tsconfig.types.json
 ```
 
 ## Structure

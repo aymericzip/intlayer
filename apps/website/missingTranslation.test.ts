@@ -1,6 +1,6 @@
 /* @vitest-environment node */
+import { describe, expect, it } from 'bun:test';
 import { listMissingTranslations } from 'intlayer/cli';
-import { describe, expect, it } from 'vitest';
 
 describe('listMissingTranslations', () => {
   it('should return the missing translations', () => {

@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TRAVERSE_PATTERN } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildComponentFilesList } from './buildComponentFilesList';
 
 const createFile = async (filePath: string): Promise<void> => {

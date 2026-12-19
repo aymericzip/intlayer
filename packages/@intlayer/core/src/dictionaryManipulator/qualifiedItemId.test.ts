@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import type {
   Dictionary,
   QualifiedDictionaryGroup,
 } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { mergeQualifiedDictionaries } from './mergeQualifiedDictionaries';
 import {
   compareItemIds,

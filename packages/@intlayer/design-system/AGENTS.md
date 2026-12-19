@@ -7,9 +7,10 @@ Shared React UI library + TanStack Query API hooks. Used by `apps/app`, `apps/we
 ```sh
 bun run dev          # tsdown --watch
 bun run build        # tsdown build
-bun run test         # vitest run
-bun run lint:fix     # oxlint --fix
-bun run typecheck    # tsc --noEmit
+bun run test         # bun test --isolate
+bun lint --fix
+bun fmt --check
+bun run typecheck    # bun check -p tsconfig.types.json
 ```
 
 ## Sub-exports (always use specific, not barrel)

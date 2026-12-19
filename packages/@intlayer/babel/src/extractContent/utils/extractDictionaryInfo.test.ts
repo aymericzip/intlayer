@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveContentFilePaths } from './extractDictionaryInfo';
 
 vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({

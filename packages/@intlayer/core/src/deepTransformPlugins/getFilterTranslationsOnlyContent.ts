@@ -63,11 +63,9 @@ export const filterTranslationsOnlyPlugin = (
           result[key as unknown as keyof typeof result],
           {
             ...childProps,
-            plugins: [
-              ...(props.plugins ?? ([] as Plugins[])).filter(
-                (plugin) => plugin.id !== 'filter-translations-only-plugin'
-              ),
-            ],
+            plugins: (props.plugins ?? ([] as Plugins[])).filter(
+              (plugin) => plugin.id !== 'filter-translations-only-plugin'
+            ),
           }
         );
       }

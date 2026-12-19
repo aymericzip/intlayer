@@ -1,4 +1,3 @@
-import type { NextFetchEvent, NextRequest, NextResponse } from 'next/server';
 import {
   afterAll,
   beforeAll,
@@ -7,7 +6,8 @@ import {
   expect,
   it,
   vi,
-} from 'vitest';
+} from 'bun:test';
+import type { NextFetchEvent, NextRequest, NextResponse } from 'next/server';
 
 // ── Hoisted mock state ────────────────────────────────────────────────────────
 

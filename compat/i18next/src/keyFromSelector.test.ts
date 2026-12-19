@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import i18next, {
   isSafeLanguageCode as upstreamIsSafeLanguageCode,
   keyFromSelector as upstreamKeyFromSelector,
 } from 'i18next';
-import { describe, expect, it } from 'vitest';
 import { isSafeLanguageCode } from './isSafeLanguageCode';
 import { keyFromSelector } from './keyFromSelector';
 

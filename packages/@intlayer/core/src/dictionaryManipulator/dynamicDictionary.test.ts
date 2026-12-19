@@ -1,10 +1,10 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { PRELOADED_DYNAMIC_KEY } from '@intlayer/config/defaultValues';
 import type {
   Dictionary,
   DictionarySelector,
 } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { describe, expect, it, vi } from 'vitest';
 import {
   createChunkSuspenseCache,
   createDynamicContentStore,

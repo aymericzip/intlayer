@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
-import { describe, expect, it } from 'vitest';
 import {
   buildNestedRenameMapFromContent,
   buildNestedRenameMapFromDictionary,

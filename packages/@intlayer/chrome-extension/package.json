@@ -37,14 +37,14 @@
     "build:ci": "vite build",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "vite build --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
     "lint:firefox": "npx -y web-ext@latest lint --source-dir dist",
-    "lint:fix": "oxlint --fix .",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit",
+    "lint:fix": "bun lint --fix",
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit",
     "zip": "cd dist && zip -r ../intlayer-chrome-extension.zip . -x '*/.*' '.*'",
     "zip:source": "git -C ../../.. archive --format=zip -o packages/@intlayer/chrome-extension/intlayer-extension-source.zip HEAD"
   },
@@ -54,7 +54,7 @@
     "@intlayer/engine": "workspace:*",
     "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
-    "lucide-react": "1.91.0",
+    "lucide-react": "1.94.0",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*"
   },
@@ -64,11 +64,10 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/chrome": "0.3.10",
     "@utils/intlayer-config": "workspace:*",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "vite-intlayer": "workspace:*",
-    "vitest": "5.1.2"
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vite-intlayer": "workspace:*"
   }
 }

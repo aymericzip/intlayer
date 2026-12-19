@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { render } from 'solid-js/web';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from '@solidjs/web';
 import { LoadingBoundary } from '../LoadingBoundary';
 
 vi.mock('@intlayer/config/built', () => {

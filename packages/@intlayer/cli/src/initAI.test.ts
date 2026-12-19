@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { getAiProviderSetup } from '@intlayer/engine/cli';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initAI } from './initAI';
 import { SKIP_VALUE } from './utils/skipStep';
 

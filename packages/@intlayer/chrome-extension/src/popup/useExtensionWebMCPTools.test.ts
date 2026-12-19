@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import type { PageDetectionResult } from '../detector/types';
 import type { SitemapPages } from '../navigation/useSitemapPages';
 import { initialAuditScanState } from '../scan/auditScanState';

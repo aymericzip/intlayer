@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -25,7 +26,6 @@ import {
   useLocation,
   useNavigate as useReactRouterNavigate,
 } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
 
 // The default routing mode, `prefix-no-default`, keeps English unprefixed
 const mockConfig = vi.hoisted(() => ({

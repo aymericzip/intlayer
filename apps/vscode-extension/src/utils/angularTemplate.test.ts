@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { collectMessageUsages } from '@intlayer/lsp/utils';
-import { describe, expect, it } from 'vitest';
 import {
   extractAngularTemplateExpressions,
   inlineAngularTemplates,

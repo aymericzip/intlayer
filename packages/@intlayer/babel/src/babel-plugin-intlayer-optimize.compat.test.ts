@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import {
@@ -10,7 +11,6 @@ import {
   SVELTE_I18N_CALLERS,
   VUE_I18N_CALLERS,
 } from '@intlayer/config/callers';
-import { describe, expect, it, vi } from 'vitest';
 import {
   intlayerOptimizeBabelPlugin,
   type OptimizePluginOptions,

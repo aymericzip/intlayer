@@ -1,11 +1,11 @@
 /* @vitest-environment node */
 
+import { beforeAll, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
-import { beforeAll, describe, expect, it } from 'vitest';
 
 /**
  * Shape of the h3 event the middleware consumes, mirrored here so the tests

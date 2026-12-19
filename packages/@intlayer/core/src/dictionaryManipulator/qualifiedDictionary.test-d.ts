@@ -1,8 +1,8 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   DictionarySelectorForGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
-import { describe, expectTypeOf, it } from 'vitest';
 import type { DeepTransformContent } from '../interpreter/getContent/plugins';
 
 /**

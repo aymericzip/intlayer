@@ -93,7 +93,8 @@ export const HideShow: FC<HideShowProps> = ({
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          isRevealed ? hide() : reveal();
+          if (isRevealed) hide();
+          else reveal();
         }
       }}
       role="button"

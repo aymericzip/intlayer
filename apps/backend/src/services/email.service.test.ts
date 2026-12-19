@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { logger } from '@logger';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   isMailerConfigured,
   parseMailFrom,

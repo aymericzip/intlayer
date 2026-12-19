@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import {
   buildUseIntlayerSnippet,
   findSiblingForSelection,

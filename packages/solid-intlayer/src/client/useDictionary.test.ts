@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { createRoot } from 'solid-js';
-import { describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },

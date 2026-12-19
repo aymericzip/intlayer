@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { Hono } from 'hono';
-import { describe, expect, it } from 'vitest';
 import { intlayer, t } from './index';
 
 const greeting = { en: 'Hello', fr: 'Bonjour' } as never;

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   BACKEND_INTERNAL_URL_ENVIRONMENT_VARIABLE,
   resolveInternalBackendUrl,

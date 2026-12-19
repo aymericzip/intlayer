@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
-import { describe, expect, it } from 'vitest';
 import {
   collectTransformCacheWrites,
   deleteTransformCacheWrites,
@@ -67,7 +67,7 @@ describe('transform cache plugin scoping', () => {
 
   /**
    * Returns a function forcing a full garbage collection, on Bun
-   * (`bun --bun vitest`) as on Node — where `gc` is exposed at runtime, so the
+   * (`bun test`) as on Node — where `gc` is exposed at runtime, so the
    * suite needs no `--expose-gc` flag. `undefined` when the runtime has neither.
    */
   const getGarbageCollector = (): (() => void) | undefined => {

@@ -7,7 +7,7 @@
     "build:turbo": "bun --bun next build --turbopack",
     "dev": "bun --bun next dev",
     "dev:turbo": "bun --bun next dev --turbopack",
-    "lint": "bun --bun next lint",
+    "lint": "bun lint",
     "start": "bun --bun next start",
     "start:editor": "bun intlayer-editor start",
     "start:live": "bun intlayer live --with 'bun --bun next start'",
@@ -25,11 +25,11 @@
     "@next/bundle-analyzer": "15.5.29",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^26",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "intlayer-editor": "workspace:*",
-    "postcss": "8.5.33",
+    "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

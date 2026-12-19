@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import { normalizePath } from '@intlayer/config/utils';
 import type { Plugin } from 'vite';
-import { describe, expect, it, vi } from 'vitest';
 import {
   type LinkedModule,
   linkPartialDeclarationsPlugin,

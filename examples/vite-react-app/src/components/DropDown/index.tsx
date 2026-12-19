@@ -36,14 +36,13 @@ export const DropDown: UnrollablePanelType = ({
     id={`unrollable-panel-${identifier}`}
   >
     <MaxHeightSmoother
-      className={
-        `overflow-x-hidden ${className} ` +
-        (isOverable
+      className={`overflow-x-hidden ${className} ${
+        isOverable
           ? `group-hover/unrollable-panel:grid-rows-[1fr] group-hover/unrollable-panel:overflow-x-auto`
           : `${isFocusable}`
             ? `group-focus/unrollable-panel:grid-rows-[1fr] group-focus/unrollable-panel:overflow-x-auto`
-            : '')
-      }
+            : ''
+      }`}
       tabIndex={isHidden !== false ? undefined : -1}
       {...props}
     >

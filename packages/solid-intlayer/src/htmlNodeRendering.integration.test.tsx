@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { html, insert, plural, t } from '@intlayer/core/transpiler';
-import { render } from 'solid-js/web';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from '@solidjs/web';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },

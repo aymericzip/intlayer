@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types';
-import { describe, expect, it } from 'vitest';
 import { getRelatedContentFiles } from './relatedContentFiles';
 
 const createDictionary = (dictionary: Partial<Dictionary>): Dictionary =>

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getResolvedGaps,
@@ -9,7 +10,6 @@ import * as upstreamCore from 'use-intl/core';
 import * as upstreamFormatMessage from 'use-intl/format-message';
 import * as upstreamFormatOnly from 'use-intl/format-message/format-only';
 import * as upstreamReact from 'use-intl/react';
-import { describe, expect, it } from 'vitest';
 import * as compatReact from './client/index';
 import * as compatCore from './core/index';
 import * as compatFormatOnly from './format-message/format-only';

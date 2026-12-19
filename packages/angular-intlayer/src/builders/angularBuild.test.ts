@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import type { BuilderContext, Target, json } from '@angular-devkit/architect';
-import { describe, expect, it } from 'vitest';
 import {
   ANGULAR_APPLICATION_BUILDER,
   CUSTOM_ESBUILD_APPLICATION_BUILDER,

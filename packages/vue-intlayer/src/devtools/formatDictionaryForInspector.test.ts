@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { formatDictionaryForInspector } from './formatDictionaryForInspector';
 
 const buildDictionary = (content: unknown): Dictionary =>

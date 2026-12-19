@@ -364,11 +364,9 @@ export const TEXT_STRIKETHROUGHED_R = new RegExp(
 // ============================================================================
 
 export const generateListItemPrefix = (type: ListType): string => {
-  return (
-    '( *)(' +
-    (type === ORDERED ? ORDERED_LIST_BULLET : UNORDERED_LIST_BULLET) +
-    ') +'
-  );
+  return `( *)(${
+    type === ORDERED ? ORDERED_LIST_BULLET : UNORDERED_LIST_BULLET
+  }) +`;
 };
 
 export const ORDERED_LIST_ITEM_PREFIX = generateListItemPrefix(ORDERED);
@@ -376,8 +374,9 @@ export const UNORDERED_LIST_ITEM_PREFIX = generateListItemPrefix(UNORDERED);
 
 export const generateListItemPrefixRegex = (type: ListType): RegExp => {
   return new RegExp(
-    '^' +
-      (type === ORDERED ? ORDERED_LIST_ITEM_PREFIX : UNORDERED_LIST_ITEM_PREFIX)
+    `^${
+      type === ORDERED ? ORDERED_LIST_ITEM_PREFIX : UNORDERED_LIST_ITEM_PREFIX
+    }`
   );
 };
 
@@ -387,14 +386,12 @@ export const UNORDERED_LIST_ITEM_PREFIX_R =
 
 export const generateListItemRegex = (type: ListType): RegExp => {
   return new RegExp(
-    '^' +
-      (type === ORDERED
-        ? ORDERED_LIST_ITEM_PREFIX
-        : UNORDERED_LIST_ITEM_PREFIX) +
-      '[^\\n]*(?:\\n' +
-      '(?!\\1' +
-      (type === ORDERED ? ORDERED_LIST_BULLET : UNORDERED_LIST_BULLET) +
-      ' )[^\\n]*)*(\\n|$)',
+    `^${
+      type === ORDERED ? ORDERED_LIST_ITEM_PREFIX : UNORDERED_LIST_ITEM_PREFIX
+    }[^\\n]*(?:\\n` +
+      `(?!\\1${
+        type === ORDERED ? ORDERED_LIST_BULLET : UNORDERED_LIST_BULLET
+      } )[^\\n]*)*(\\n|$)`,
     'gm'
   );
 };
@@ -406,9 +403,7 @@ export const generateListRegex = (type: ListType): RegExp => {
   const bullet = type === ORDERED ? ORDERED_LIST_BULLET : UNORDERED_LIST_BULLET;
 
   return new RegExp(
-    '^( *)(' +
-      bullet +
-      ') ' +
+    `^( *)(${bullet}) ` +
       // The body advances a line at a time rather than a character at a time: a
       // list can only end at a line boundary, so the terminator — the expensive
       // half, with its two nested lookaheads — is tried once per line instead of
@@ -416,17 +411,13 @@ export const generateListRegex = (type: ListType): RegExp => {
       // terminator, which is why it now reads `\n+` and not `\n{2,}`, and the
       // leading lookahead keeps a source with nothing left after the bullet from
       // matching through a zero-width step.
-      '(?=[\\s\\S])(?:[^\\n]*(?:\\n|$))+?' +
-      '(?:\\n+(?! )' +
-      '(?!\\1' +
-      bullet +
-      ' (?!' +
-      bullet +
-      ' ))\\n*' +
+      `(?=[\\s\\S])(?:[^\\n]*(?:\\n|$))+?` +
+      `(?:\\n+(?! )` +
+      `(?!\\1${bullet} (?!${bullet} ))\\n*` +
       // `\s` already covers `\n`, so the trailing `\n*` the pattern used to
       // carry could only ever match empty — and paying for it at every step of
       // the lazy scan cost a third of the whole match.
-      '|\\s*$)'
+      `|\\s*$)`
   );
 };
 

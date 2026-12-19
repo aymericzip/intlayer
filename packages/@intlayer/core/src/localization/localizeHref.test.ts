@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RoutingOptions } from './getPrefix';
 import { localizeHref } from './localizeHref';
 

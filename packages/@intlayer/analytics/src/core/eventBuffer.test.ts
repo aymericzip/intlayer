@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { createEventBuffer } from './eventBuffer';
 import type { ContentExposureEvent, PageViewEvent } from './types';
 

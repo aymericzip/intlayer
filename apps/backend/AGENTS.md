@@ -7,19 +7,12 @@ Fastify REST API for Intlayer CMS. `https://api.intlayer.org`. Consumed by `apps
 ```sh
 bun run dev          # watch mode (bun --watch ./src/index.ts)
 bun run build        # tsdown build → dist/
-bun run test         # vitest run (node runtime — see note below)
-bun run lint         # oxlint
-bun run lint:fix     # oxlint --fix
-bun run typecheck    # tsc --noEmit
+bun run test         # bun test --isolate
+bun lint
+bun lint --fix
+bun fmt --check
+bun run typecheck    # bun check -p tsconfig.types.json
 ```
-
-Unlike the other workspaces, `test` runs `bun vitest` (node) rather than
-`bun --bun vitest`. Under `bun --bun`, Vite's SSR transform drops zod's
-re-exported `z` namespace (`import * as z` + `export { z }` in its ESM entry),
-so `import { z } from 'zod'` — and `'zod/v4'` — resolve to `undefined` and every
-validation schema throws at import time. Plain bun and node both handle the
-module correctly; only the test transform is affected. Keep the flag off until
-that is fixed upstream.
 
 ## Path aliases (tsconfig)
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createApp, toDisplayString, toRaw } from 'vue';
 import { useDictionary } from './useDictionary';
 

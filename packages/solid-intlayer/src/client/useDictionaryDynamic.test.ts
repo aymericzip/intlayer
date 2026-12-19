@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { StrictModeLocaleMap } from '@intlayer/types/module_augmentation';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   internationalization: { defaultLocale: 'en' },

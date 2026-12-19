@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'bun:test';
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
 import { useHashSection } from './useHashSection';
 
 const SECTION_IDS = ['general', 'members', 'danger-zone'] as const;

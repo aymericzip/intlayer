@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import {
   type Component,
   createSSRApp,
@@ -274,7 +274,7 @@ describe('vue-i18n composer', () => {
         ];
       },
     ],
-  ])('handles %s like upstream', (_case, scenario, options) => {
+  ])('handles %s like upstream', (_case, scenario, options = {}) => {
     const { compat: compatResult, upstream: upstreamResult } = runBoth(
       scenario,
       options

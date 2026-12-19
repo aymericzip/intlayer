@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { FastifyRequest } from 'fastify';
-import { describe, expect, it } from 'vitest';
 import {
   getRateLimitKeyFromIp,
   getRequestClientIp,

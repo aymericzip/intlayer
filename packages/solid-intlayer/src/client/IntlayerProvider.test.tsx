@@ -1,7 +1,7 @@
-import { render } from '@solidjs/testing-library';
+import { describe, expect, it, vi } from 'bun:test';
 import * as Solid from 'solid-js';
 import { createSignal } from 'solid-js';
-import { describe, expect, it, vi } from 'vitest';
+import { render } from '../../test/render';
 import { isSolidTwo } from '../solidCompat';
 
 const mockConfig = vi.hoisted(() => ({

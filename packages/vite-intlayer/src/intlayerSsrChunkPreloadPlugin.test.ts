@@ -1,10 +1,10 @@
+import { describe, expect, it } from 'bun:test';
 import {
   QUALIFIER_DYNAMIC_METADATA_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { parseSync } from 'vite';
-import { describe, expect, it } from 'vitest';
 import { collectDictionaryChunksByKey } from './dictionaryChunks';
 import {
   buildClientDictionaryChunksModule,

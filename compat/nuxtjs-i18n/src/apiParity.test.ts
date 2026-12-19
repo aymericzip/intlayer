@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import * as upstream from '@nuxtjs/i18n';
 import upstreamManifest from '@nuxtjs/i18n/package.json';
 // @vitest-environment node
 import { getExportDifferences } from '@utils/compat-api-parity';
-import { describe, expect, it } from 'vitest';
 import compatManifest from '../package.json';
 import * as compat from './index';
 

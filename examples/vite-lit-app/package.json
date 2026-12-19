@@ -4,20 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "bun check && vite build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
     "start:editor": "bun intlayer-editor start -e development --with 'vite dev'"
   },
   "dependencies": {
     "intlayer": "workspace:*",
-    "lit": "3.3.2",
+    "lit": "3.3.3",
     "lit-intlayer": "workspace:*"
   },
   "devDependencies": {
     "intlayer-editor": "workspace:*",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vite-intlayer": "workspace:*"
   }
 }

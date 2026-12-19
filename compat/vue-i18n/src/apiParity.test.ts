@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getMemberDifferences,
@@ -6,7 +7,6 @@ import {
   getResolvedGaps,
   type KnownGaps,
 } from '@utils/compat-api-parity';
-import { describe, expect, it } from 'vitest';
 import * as upstream from 'vue-i18n';
 import * as compat from './index';
 

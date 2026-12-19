@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { extractScriptContent } from './extractScript';
 import type { UsageTarget } from './resolveDictionaryTarget';
 import { collectValueHints } from './valueHints';

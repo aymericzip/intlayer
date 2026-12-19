@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 // `prefix-no-default` keeps English unprefixed
 vi.mock('@intlayer/config/built', () => {

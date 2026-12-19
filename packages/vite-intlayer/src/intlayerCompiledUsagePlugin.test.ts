@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { afterAll, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +13,6 @@ import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   collectQuotedLiterals,
   intlayerCompiledUsage,

@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { describe, expect, it, vi } from 'vitest';
 import type { RoutingOptions } from './getPrefix';
 import { localize } from './localize';
 import { createDestinationLocalizer } from './localizeDestination';

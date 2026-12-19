@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { t } from '@intlayer/core/transpiler';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { QualifiedDictionaryGroup } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import {
   buildMetadataIndex,
   generateDictionaryEntryPoint,

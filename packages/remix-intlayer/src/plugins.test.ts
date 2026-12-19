@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { html } from 'remix/html-template';
-import { describe, expect, it, vi } from 'vitest';
 import { useDictionary, useIntlayer } from './index';
 
 vi.mock('@intlayer/engine/build', () => ({

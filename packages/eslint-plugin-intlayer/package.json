@@ -64,17 +64,17 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
     "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -89,15 +89,14 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "astro-eslint-parser": "3.2.0",
-    "eslint": "10.15.0",
-    "rimraf": "6.1.4",
-    "svelte": "5.60.2",
-    "svelte-eslint-parser": "1.12.0",
-    "tsdown": "0.23.10",
+    "eslint": "10.17.0",
+    "rimraf": "6.1.5",
+    "svelte": "5.62.0",
+    "svelte-eslint-parser": "1.13.0",
+    "tsdown": "0.23.11",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "vitest": "5.1.2",
-    "vue-eslint-parser": "10.4.2"
+    "typescript-eslint": "8.76.0",
+    "vue-eslint-parser": "10.5.1"
   },
   "peerDependencies": {
     "eslint": ">=9.0.0"

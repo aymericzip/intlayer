@@ -1,6 +1,6 @@
+import { expect, it, vi } from 'bun:test';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
 import { H2, H3 } from './';
 
 vi.mock('react-intlayer', () => ({

@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { format } from 'prettier';
-import { describe, expect, it } from 'vitest';
 import intlayerPlugin, { createLocaleComparator } from './index';
 
 const formatWithPlugin = (

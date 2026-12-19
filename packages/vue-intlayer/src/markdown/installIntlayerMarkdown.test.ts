@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { createApp, h, nextTick, type VNodeChild } from 'vue';
 import type { IntlayerMarkdownPluginOptions } from './installIntlayerMarkdown';
 
@@ -41,18 +41,15 @@ describe('installIntlayerMarkdown', () => {
     markdown: string,
     pluginOptions: IntlayerMarkdownPluginOptions
   ) => {
-    let useMarkdownRef: (() => { renderMarkdown: Function }) | undefined;
-
     const app = createApp({
       setup: () => {
-        const { renderMarkdown } = useMarkdownRef!();
+        const { renderMarkdown } = useMarkdown();
 
         return () => renderMarkdown(markdown) as VNodeChild;
       },
     });
 
     const { useMarkdown } = await installFreshMarkdown(app, pluginOptions);
-    useMarkdownRef = useMarkdown as any;
 
     app.mount(container);
 

@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { createInstance } from '@intlayer/i18next';
 import type { i18n } from 'i18next';
 import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { IntlayerProvider, useLocale } from 'react-intlayer';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Every `@intlayer/config/built` export: `useLocale` (react-intlayer) reads
 // several of them
@@ -37,7 +37,7 @@ const registry = vi.hoisted(
     }) as Record<string, Record<string, unknown>>
 );
 
-// Plain functions, not `vi.fn`: this package's vitest config resets mocks
+// Plain functions, not `vi.fn`: this package's test config resets mocks
 // before each test.
 vi.mock('@intlayer/dictionaries-entry', () => ({
   getDictionaries: () => registry.en,

@@ -1,8 +1,8 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { CLIENT_DICTIONARY_CHUNKS_GLOBAL } from '@intlayer/config/defaultValues';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FC } from 'react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   process.env.INTLAYER_NODE_TYPE_MARKDOWN = 'false';

@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { render } from '@solidjs/web';
 import { For } from 'solid-js';
-import { render } from 'solid-js/web';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LoadingBoundary } from '../LoadingBoundary';
 
 vi.mock('@intlayer/config/built', () => ({

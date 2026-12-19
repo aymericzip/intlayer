@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { createPublicClient } from './createPublicClient';
 
 const BACKEND_URL = 'https://back.intlayer.org';

@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { act, renderHook } from '@testing-library/react';
 import { useEffect } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
 import { useIframePointerEventsShield } from './useIframePointerEventsShield';
 
 afterEach(() => {

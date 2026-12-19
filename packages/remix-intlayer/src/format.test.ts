@@ -1,7 +1,7 @@
 // @vitest-environment node
 
+import { describe, expect, it } from 'bun:test';
 import { createRouter } from 'remix/router';
-import { describe, expect, it } from 'vitest';
 import {
   useCompact,
   useCurrency,

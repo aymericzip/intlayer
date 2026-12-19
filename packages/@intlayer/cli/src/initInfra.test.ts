@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { INFRA_MODES, initInfra, parseInfraMode } from './initInfra';
 import { SKIP_VALUE } from './utils/skipStep';
 
@@ -37,7 +37,7 @@ describe('parseInfraMode', () => {
 
 describe('initInfra', () => {
   const originalFetch = globalThis.fetch;
-  const originalExitCode = process.exitCode;
+  const originalExitCode = process.exitCode ?? 0;
 
   afterEach(() => {
     globalThis.fetch = originalFetch;

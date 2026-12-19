@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { renderIntlayerNode } from './renderIntlayerNode';
 
 // Records the directive results the html plugin builds; can freeze the next one

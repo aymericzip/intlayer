@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { i18n as I18nInstance } from 'i18next';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const request = vi.hoisted(() => ({
   headers: new Map<string, string>(),

@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import {
   applyEditorServerOverride,
   EDITOR_SERVER_PORT_ENV_VAR,

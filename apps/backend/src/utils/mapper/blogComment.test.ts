@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { Types } from 'mongoose';
-import { describe, expect, it } from 'vitest';
 import { mapBlogCommentToAPI, mapBlogCommentToPublicAPI } from './blogComment';
 
 const commentId = new Types.ObjectId();

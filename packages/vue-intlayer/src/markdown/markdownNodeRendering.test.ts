@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { insert, md, plural, t } from '@intlayer/core/transpiler';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, type VNodeChild } from 'vue';
 
 const mockConfig = vi.hoisted(() => ({

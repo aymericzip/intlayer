@@ -1,8 +1,8 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { createElement } from 'remix/component';
 import { renderToString } from 'remix/component/server';
 import { createRouter } from 'remix/router';
-import { describe, expect, it, vi } from 'vitest';
 import {
   getIntlayerState,
   intlayer,

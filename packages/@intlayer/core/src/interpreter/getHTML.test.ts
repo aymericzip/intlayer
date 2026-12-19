@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getHTML } from './getHTML';
 
 describe('getHTML – HTML parsing and component rendering', () => {

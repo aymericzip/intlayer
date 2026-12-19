@@ -1,9 +1,9 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   LocalizedPath,
   LocalizedPathname,
   LocalizedUrl,
 } from '@intlayer/types/module_augmentation';
-import { describe, expectTypeOf, it } from 'vitest';
 import { getLocalizedPath } from './getLocalizedPath';
 import { getLocalizedUrl } from './getLocalizedUrl';
 

@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { decode } from '@jridgewell/sourcemap-codec';
 import MagicString from 'magic-string';
 import { parseSync } from 'vite';
-import { describe, expect, it } from 'vitest';
 import {
   applyTextEdits,
   collectFacadeRedirectEdits,

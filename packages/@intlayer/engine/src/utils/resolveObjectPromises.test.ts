@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { resolveObjectPromises } from './resolveObjectPromises';
 
 const delay = async (ms: number) => {

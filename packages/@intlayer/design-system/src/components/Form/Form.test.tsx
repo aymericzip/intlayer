@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { FC } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
 import {
   Form,

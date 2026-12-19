@@ -6,7 +6,7 @@ import {
   it,
   type Mock,
   vi,
-} from 'vitest';
+} from 'bun:test';
 
 // We are testing the public helper. The helper itself internally relies on
 // `checkLastUpdateTime`, which hits the file-system. To keep the test

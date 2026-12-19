@@ -1,9 +1,9 @@
 /** @jsxImportSource remix-intlayer */
 
+import { describe, expect, it, vi } from 'bun:test';
 import { renderToString } from 'remix/component/server';
 import { redirect } from 'remix/response/redirect';
 import { createRouter } from 'remix/router';
-import { describe, expect, it, vi } from 'vitest';
 import { intlayer } from './index';
 import { localize } from './navigation';
 

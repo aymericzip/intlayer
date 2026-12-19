@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -8,7 +9,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('utils:asset', () => ({ readAsset: () => '' }));
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createApp, ref } from 'vue';
 import { INTLAYER_SYMBOL, installIntlayer } from 'vue-intlayer';
 

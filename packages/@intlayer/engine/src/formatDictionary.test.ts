@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { html, t } from '@intlayer/core/transpiler';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { formatDictionary } from './formatDictionary';
 
 describe('formatDictionary', () => {

@@ -1,6 +1,6 @@
+import { afterEach, beforeAll, describe, expect, test, vi } from 'bun:test';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { SmartTable } from './SmartTable';
 
 // The real packages load the config and dictionaries (and esbuild) at import

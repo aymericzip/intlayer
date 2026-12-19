@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { describe, expect, it, vi } from 'bun:test';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
 
 // Mock getIntlayer so tests don't need real compiled dictionaries: every
 // message falls back to its `message` prop.

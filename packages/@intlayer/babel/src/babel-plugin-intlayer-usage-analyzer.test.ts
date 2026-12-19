@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
 import { REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS } from '@intlayer/config/callers';
-import { describe, expect, it } from 'vitest';
 import {
   type CallerDescriptor,
   createPruneContext,

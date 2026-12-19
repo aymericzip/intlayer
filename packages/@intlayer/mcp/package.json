@@ -89,10 +89,10 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "manange:permissions": "bun -e \"require('fs').chmodSync('dist/esm/server/stdio.mjs', 0o755); require('fs').chmodSync('dist/esm/server/sse.mjs', 0o755)\"",
     "process-files": "ts-node src/transpiler/processFilesCLI.ts --dir $npm_config_dir --extension $npm_config_extension --no-node-snapshot",
     "prepublish": "cp -f ../../../README.md ./README.md",
@@ -107,12 +107,12 @@
     "start:inspector:sse": "npx @modelcontextprotocol/inspector bun dist/esm/server/sse.mjs",
     "start:sse": "bun dist/esm/server/sse.mjs",
     "start:stdio": "bun dist/esm/server/stdio.mjs",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@ai-sdk/mcp": "2.0.115",
+    "@ai-sdk/mcp": "2.0.119",
     "@fastify/cors": "11.4.3",
     "@fastify/helmet": "13.2.1",
     "@intlayer/api": "workspace:*",
@@ -123,7 +123,7 @@
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
     "dotenv": "18.0.10",
-    "fastify": "5.12.9",
+    "fastify": "5.12.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -132,10 +132,9 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.10",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=14.18"

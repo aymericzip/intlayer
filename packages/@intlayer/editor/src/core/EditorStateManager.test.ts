@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 // jsdom breaks esbuild, loaded through the dictionary manipulator imports
 import type { Locale } from '@intlayer/types/allLocales';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MessageKey } from '../messageKey';
 import {
   CLIENT_HEARTBEAT_TIMEOUT_MS,

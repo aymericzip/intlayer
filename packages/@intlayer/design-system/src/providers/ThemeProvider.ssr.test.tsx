@@ -1,7 +1,7 @@
 // @vitest-environment node
 
+import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, test } from 'vitest';
 import { ThemeProvider, ThemeScript } from './ThemeProvider';
 
 describe('ThemeProvider server rendering', () => {

@@ -63,7 +63,7 @@ Need a folder back? Run `git sparse-checkout add '/path/to/include'`, or `git sp
 #### Installing packages manager
 
 ```sh
-npm install -g bun@1.3.10
+npm install -g bun@1.5.0
 ```
 
 or visit [https://bun.com/docs/installation](https://bun.com/docs/installation) for installation instructions.
@@ -92,6 +92,22 @@ The `--filter '!./examples/**'` argument in bun install is used to exclude all p
 ##### Packages List
 
 To understand the interest of all packages, you can read the [documentation named "How Intlayer Works"](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/how_works_intlayer.md).
+
+### Checking changes
+
+Run these commands at the repository root with Bun 1.5.
+
+```sh
+bun lint
+bun fmt --check
+bun run typecheck
+bun run test
+```
+
+Use `bun lint --fix` and `bun fmt` with file paths to apply fixes.
+For one project, run `bun check -p scripts` or pass the path to its TypeScript config.
+Run `bun run test` inside a workspace to include its type assertions and isolated
+Bun tests. Use `bun test ./path/to/file.test.ts` there for a single test file.
 
 ### Building packages
 

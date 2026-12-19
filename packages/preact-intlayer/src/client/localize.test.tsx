@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { Component, type ComponentChildren, render } from 'preact';
 import { forwardRef } from 'preact/compat';
 import { act } from 'preact/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // `prefix-no-default` keeps English unprefixed
 const mockConfig = vi.hoisted(() => ({

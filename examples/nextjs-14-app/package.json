@@ -6,7 +6,7 @@
     "build": "next build",
     "dev": "next dev",
     "dev:turbo": "next dev --turbo",
-    "lint": "next lint",
+    "lint": "bun lint",
     "serve": "npx intlayer serve",
     "start": "next start",
     "start:editor": "bun intlayer-editor start",
@@ -18,8 +18,8 @@
     "intlayer": "workspace:*",
     "next": "14.2.35",
     "next-intlayer": "workspace:*",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -28,8 +28,8 @@
     "@types/react-dom": "18.3.7",
     "autoprefixer": "10.7.1",
     "intlayer-editor": "workspace:*",
-    "postcss": "8.5.33",
+    "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

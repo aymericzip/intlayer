@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { codebergService } from './codeberg.service';
 import { ForgeRequestError } from './forge.service';
 import { giteeService } from './gitee.service';

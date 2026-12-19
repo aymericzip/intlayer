@@ -1,5 +1,5 @@
+import { describe, expect, test, vi } from 'bun:test';
 import { createRef } from 'react';
-import { describe, expect, test, vi } from 'vitest';
 import { getCommandScore } from '../components/Command/getCommandScore';
 import { composeRefs } from './composeRefs';
 import { getTypeaheadMatch } from './getTypeaheadMatch';

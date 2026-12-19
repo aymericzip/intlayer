@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it, vi } from 'vitest';
 import { createLocalizeAnchorHref } from './localizeAnchorHref';
 
 const mockConfig = vi.hoisted(() => ({

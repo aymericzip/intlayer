@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { zodToTsString } from './createType/createModuleAugmentation';
 import { filterInvalidDictionaries } from './filterInvalidDictionaries';

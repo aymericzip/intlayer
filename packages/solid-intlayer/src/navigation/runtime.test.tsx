@@ -1,7 +1,7 @@
-import { render } from '@solidjs/testing-library';
+import { describe, expect, it, vi } from 'bun:test';
 import * as Solid from 'solid-js';
 import { createSignal } from 'solid-js';
-import { describe, expect, it, vi } from 'vitest';
+import { render } from '../../test/render';
 import { getContextProvider, isSolidTwo } from '../solidCompat';
 
 const mockConfig = vi.hoisted(() => ({
@@ -40,7 +40,7 @@ const Anchor = (props: AnchorProps) => (
 );
 
 const renderInLocale = (
-  children: () => Solid.JSX.Element,
+  children: () => import('@solidjs/web').JSX.Element,
   locale: () => LocalesValues
 ) =>
   render(() => (

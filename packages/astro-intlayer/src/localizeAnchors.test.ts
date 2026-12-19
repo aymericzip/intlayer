@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { LOCALIZE_ANCHOR_HREF_NAME, localizeAnchors } from './localizeAnchors';
 
 const RUNTIME_IMPORT = `import { localizeAnchorHref as ${LOCALIZE_ANCHOR_HREF_NAME} } from 'astro-intlayer/navigation/runtime';`;

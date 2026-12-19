@@ -186,7 +186,7 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🔎 Check release version alignment
         if: steps.check.outputs.changed == 'true'
@@ -226,7 +226,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         if: ${{ !inputs.dry-run }}
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: Check whether npm already serves this release
         id: registry
@@ -250,7 +250,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🟢 Setup node
         uses: actions/setup-node@v4
@@ -308,7 +308,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🟢 Setup node
         uses: actions/setup-node@v4
@@ -361,7 +361,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🟢 Setup node
         uses: actions/setup-node@v4
@@ -396,7 +396,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: ⏳ Wait for npm latest, then trigger deploy hooks
         env:
@@ -425,7 +425,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🦀 Setup rust
         uses: dtolnay/rust-toolchain@1.89.0
@@ -786,7 +786,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🔎 Compare with the Marketplace and Open VSX
         id: stores
@@ -910,7 +910,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: 🔎 Compare with the Chrome Web Store and addons.mozilla.org
         id: stores
@@ -935,7 +935,7 @@ jobs:
       - name: 🥡 Setup bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - uses: ./.github/actions/restore-workspaces
 

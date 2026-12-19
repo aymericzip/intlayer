@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { FastifyRequest } from 'fastify';
-import { describe, expect, it } from 'vitest';
 import { isBotRequest, isBotUserAgent } from './isBotRequest';
 
 /** Minimal request stub carrying only the header the filter reads. */

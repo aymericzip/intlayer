@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { parseSync, type Plugin } from 'vite';
-import { describe, expect, it, vi } from 'vitest';
 import type { BundleChunk } from './dictionaryChunks';
 import {
   AWAIT_PRELOADS_IDENTIFIER,

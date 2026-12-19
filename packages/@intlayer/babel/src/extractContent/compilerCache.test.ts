@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   existsSync,
   mkdirSync,
@@ -9,7 +10,6 @@ import { join } from 'node:path';
 import { COMPILER_CACHE_DIR } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { SourceMap } from 'magic-string';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   type CompilerCacheInput,
   getCompilerCacheFilePath,

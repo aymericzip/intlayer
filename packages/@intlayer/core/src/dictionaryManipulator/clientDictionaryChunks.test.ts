@@ -1,9 +1,9 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import {
   CLIENT_DICTIONARY_CHUNKS_GLOBAL,
   QUALIFIER_DYNAMIC_METADATA_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from '@intlayer/config/defaultValues';
-import { afterEach, describe, expect, it } from 'vitest';
 import { getClientDictionaryChunkUrls } from './clientDictionaryChunks';
 
 type Scope = typeof globalThis & { [key: string]: unknown };

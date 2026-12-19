@@ -1,3 +1,4 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type * as upstreamCore from '@lingui/core';
 import type * as upstreamReact from '@lingui/react';
 import type {
@@ -5,7 +6,6 @@ import type {
   IncompatibleMembers,
   IncompatibleParameters,
 } from '@utils/compat-api-parity';
-import { describe, expectTypeOf, it } from 'vitest';
 import type * as compat from './index';
 
 describe('@intlayer/lingui type parity', () => {

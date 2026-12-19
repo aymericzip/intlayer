@@ -1,5 +1,4 @@
 import { Readable } from 'node:stream';
-import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import {
   GetObjectCommand,
   NoSuchKey,
@@ -56,9 +55,9 @@ export const getS3Object = async (
     const body =
       response.Body instanceof Readable
         ? response.Body
-        : Readable.fromWeb(
-            response.Body.transformToWebStream() as NodeReadableStream
-          );
+        : Readable.from(response.Body.transformToWebStream(), {
+            objectMode: false,
+          });
 
     return {
       status: 'found',

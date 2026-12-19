@@ -6,11 +6,11 @@
 // intermittently. The test asserts on request batching only and needs no DOM,
 // so run it in node.
 
+import { describe, expect, it, vi } from 'bun:test';
 import type {
   PushDictionariesBody,
   PushDictionariesResult,
 } from '@intlayer/backend-contract/dictionary';
-import { describe, expect, it, vi } from 'vitest';
 import {
   PUSH_BATCH_SIZE,
   PUSH_CONCURRENCY,

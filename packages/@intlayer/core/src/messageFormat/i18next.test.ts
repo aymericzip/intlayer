@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { enu, gender, html, insert, plural, select } from '../transpiler';
 import {
   i18nextToIntlayerFormatter,

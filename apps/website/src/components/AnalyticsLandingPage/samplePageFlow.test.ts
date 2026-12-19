@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
-import { describe, expect, it } from 'vitest';
 import { getSamplePageFlow, samplePageOptions } from './samplePageFlow';
 
 describe('sample navigation reports', () => {

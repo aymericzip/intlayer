@@ -52,18 +52,20 @@ plugins/
 
 ## Commands (run from root)
 
-Package manager: **Bun**.
+Package manager: **Bun 1.5**.
 
 ```sh
 bun run build             # build all publishable packages + backend
 bun run turbo build --filter=./apps/app
 bun run turbo build --filter=./packages/react-intlayer
-bun run lint              # oxlint
-bun run lint:fix
-bun run check             # oxlint + oxfmt --check
-bun run check:fix
-bun run typecheck         # tsc --noEmit (sequential)
-bun run test              # vitest (concurrency=2)
+bun lint                  # lint the repository
+bun lint --fix
+bun fmt --check           # check formatting
+bun fmt                   # apply formatting
+bun run check:style       # lint and check formatting
+bun check -p scripts      # check one TypeScript project
+bun run typecheck         # check workspace projects sequentially
+bun run test              # run workspace tests with Turbo (concurrency=2)
 ```
 
 ## Content declaration flow
@@ -85,8 +87,8 @@ Format: `<type>(<scope>): <subject>` — enforced by commitlint + husky.
 
 ## Tooling
 
-- **oxlint** — lint (`.oxlintrc.json`). Suppress with `// oxlint-disable-next-line <rule> -- <reason>`.
-- **oxfmt** — format (`.oxfmtrc.json`): 2-space indent, `printWidth: 80`, single quotes; sorts imports, Tailwind classes and `package.json`.
+- **bun lint** — lint (`.oxlintrc.json`). Suppress with `// oxlint-disable-next-line <rule> -- <reason>`.
+- **bun fmt** — format (`.oxfmtrc.json`): 2-space indent, `printWidth: 80`, single quotes; sorts imports, Tailwind classes and `package.json`.
 - **tsdown** — build tool per package (`tsdown.config.ts`).
 - **Turborepo** — build graph; `^build` = build deps first.
 - New packages → add to `scripts/package-build-order.ts`.

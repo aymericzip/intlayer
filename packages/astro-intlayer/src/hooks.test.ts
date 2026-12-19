@@ -1,8 +1,8 @@
 // @vitest-environment node
 
+import { describe, expect, it, vi } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import type { APIContext } from 'astro';
-import { describe, expect, it, vi } from 'vitest';
 import {
   getIntlayerLocals,
   type IntlayerLocals,

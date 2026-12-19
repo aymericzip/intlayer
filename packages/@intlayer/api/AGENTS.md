@@ -7,8 +7,9 @@ Typed fetch client wrapping every Intlayer backend endpoint. Published as `@intl
 ```sh
 bun run dev          # tsdown --watch
 bun run build        # tsdown build
-bun run test         # vitest run
-bun run lint:fix     # oxlint --fix
+bun run test         # bun test --isolate
+bun lint --fix
+bun fmt --check
 ```
 
 ## Structure

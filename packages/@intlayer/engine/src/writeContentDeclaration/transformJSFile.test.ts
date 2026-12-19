@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileContent } from '@intlayer/core/file';
@@ -19,7 +20,6 @@ import * as Locales from '@intlayer/types/locales';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { defu } from 'defu';
-import { describe, expect, it, vi } from 'vitest';
 import { transformJSFile } from './transformJSFile';
 
 // Compute absolute path to the test content file

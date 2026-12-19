@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { processTsxFile } from './processTsxFile';
 import type { PackageName } from './utils';
 

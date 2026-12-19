@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import * as upstream from '@ngx-translate/core';
 import upstreamManifest from '@ngx-translate/core/package.json';
 import { getExportDifferences } from '@utils/compat-api-parity';
-import { describe, expect, it } from 'vitest';
 import compatManifest from '../package.json';
 import * as compat from './index';
 

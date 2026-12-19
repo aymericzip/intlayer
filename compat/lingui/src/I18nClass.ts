@@ -196,9 +196,10 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
   private _registry?: RegistryResolver;
   private _variables: Variables = {};
   private _formatters: Formatters = {};
+  private _changeCount = 0;
 
   constructor({
-    locale = internationalization.defaultLocale,
+    locale,
     locales,
     messages,
     variables,
@@ -210,12 +211,29 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
       typeof locale === 'string' ? locale : internationalization.defaultLocale;
     this._locales = locales;
     this._registry = registry;
-    if (messages) this.mergeAllCatalogs(messages);
+    if (messages) {
+      this.mergeAllCatalogs(messages);
+      this.emit('change');
+    }
+    if (typeof locale === 'string' || locales) this.emit('change');
     if (variables) this._variables = { ...variables };
     if (formatters) {
       assertNoReservedFormatters(formatters);
       this._formatters = { ...formatters };
     }
+  }
+
+  /** Lets subscribers detect changes even when the locale stays the same. */
+  get changeCount(): number {
+    return this._changeCount;
+  }
+
+  override emit<Event extends keyof LinguiEvents>(
+    event: Event,
+    ...args: Parameters<LinguiEvents[Event]>
+  ): void {
+    if (event === 'change') this._changeCount++;
+    super.emit(event, ...args);
   }
 
   /** Values every message can reference without passing them. */
@@ -363,6 +381,7 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
       this.mergeAllCatalogs(localeOrAll);
     }
 
+    this.emit('change');
     if (process.env.NODE_ENV === 'development' && !this._loadFallbackWarned) {
       this._loadFallbackWarned = true;
       console.warn(

@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { describe, expect, it, vi } from 'bun:test';
 import Fastify from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@services/editorAuth.service', () => ({}));
 vi.mock('@intlayer/config/node', () => ({ getConfiguration: () => ({}) }));

@@ -52,8 +52,8 @@ swc_core = { version = "=0.90.30", features = [
   "ecma_ast",
   "common",
 ] }
-twox-hash = "2.1.0"
-base62 = "2.2.1"
+twox-hash = "2.1.5"
+base62 = "2.2.6"
 
 [dev-dependencies]
 # Dev-only features never reach the release Wasm (resolver 2 keeps dev and

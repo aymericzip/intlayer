@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { isValidElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /** Shape of a React 19 production element: a plain, mutable object. */
 type ProductionElement = {

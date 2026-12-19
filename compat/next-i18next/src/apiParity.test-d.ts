@@ -1,3 +1,4 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   ExpectNoIncompatibleMembers,
   IncompatibleMembers,
@@ -10,7 +11,6 @@ import type * as upstreamPages from 'next-i18next/pages';
 import type * as upstreamServerSideTranslations from 'next-i18next/pages/serverSideTranslations';
 import type * as upstreamProxy from 'next-i18next/proxy';
 import type * as upstreamServer from 'next-i18next/server';
-import { describe, expectTypeOf, it } from 'vitest';
 import type * as compatClient from './client/index';
 import type * as compatIcu from './icu/index';
 import type * as compat from './index';

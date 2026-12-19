@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getIntlayerNodePrototype } from './intlayerNodePrototype';
 
 /** Builds a node the way framework packages do: own fields, shared prototype. */

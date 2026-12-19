@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { getHTML } from '@intlayer/core/interpreter';
 import { html, t } from '@intlayer/core/transpiler';
-import { describe, expect, it } from 'vitest';
 import { decodeHTMLEntities, decodeHTMLNodes } from './decodeHTMLEntities';
 
 describe('decodeHTMLEntities', () => {

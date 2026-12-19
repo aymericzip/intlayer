@@ -1,6 +1,6 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type { ComponentChildren } from 'preact';
 import { forwardRef } from 'preact/compat';
-import { describe, expectTypeOf, it } from 'vitest';
 import { localize } from './localize';
 
 type RouteParams = {

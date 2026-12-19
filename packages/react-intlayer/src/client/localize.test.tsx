@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import {
   Component,
@@ -8,7 +9,6 @@ import {
   type ReactNode,
   Suspense,
 } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 
 // The default routing mode, `prefix-no-default`, keeps English unprefixed
 const mockConfig = vi.hoisted(() => ({

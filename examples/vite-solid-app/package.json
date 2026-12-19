@@ -4,24 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "bun check && vite build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
     "start:editor": "bun intlayer-editor start -e development --with 'vite dev'"
   },
   "dependencies": {
-    "@solidjs/router": "2.0.0",
-    "@solidjs/web": "2.0.1",
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.5",
     "intlayer": "workspace:*",
     "solid-intlayer": "workspace:*",
-    "solid-js": "2.0.1"
+    "solid-js": "2.0.5"
   },
   "devDependencies": {
-    "@solidjs/vite-plugin": "3.0.0-next.35",
+    "@solidjs/vite-plugin": "3.0.1",
     "@types/convert-source-map": "^2.0.3",
     "intlayer-editor": "workspace:*",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vite-intlayer": "workspace:*"
   }
 }

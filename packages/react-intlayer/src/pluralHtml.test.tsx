@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it, vi } from 'vitest';
 
 // HTML/Markdown rendering must stay enabled for this suite (unlike
 // getDictionary.test.ts which disables them).

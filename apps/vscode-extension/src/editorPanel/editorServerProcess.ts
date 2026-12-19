@@ -278,7 +278,7 @@ export const stopEditorServer = (projectDir: string): void => {
 
 /** Stops every editor server the extension started. */
 export const stopAllEditorServers = (): void => {
-  for (const projectDir of [...editorServerProcesses.keys()]) {
+  for (const projectDir of editorServerProcesses.keys()) {
     stopEditorServer(projectDir);
   }
 

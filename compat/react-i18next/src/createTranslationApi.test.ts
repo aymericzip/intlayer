@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { i18n } from 'i18next';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -20,7 +20,7 @@ const registry = vi.hoisted(
     }) as Record<string, unknown>
 );
 
-// Plain functions, not `vi.fn`: this package's vitest config resets mocks
+// Plain functions, not `vi.fn`: this package's test config resets mocks
 // before each test.
 vi.mock('@intlayer/dictionaries-entry', () => ({
   getDictionaries: () => registry,

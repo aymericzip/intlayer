@@ -1,7 +1,7 @@
+import { afterAll, describe, expect, it, vi } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it, vi } from 'vitest';
 
 const project = vi.hoisted(() => ({ dir: '' }));
 

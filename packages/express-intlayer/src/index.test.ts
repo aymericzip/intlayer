@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
 import type { NextFunction, Request, Response } from 'express';
-import { describe, expect, it } from 'vitest';
 import { intlayer, t } from './index';
 
 /**

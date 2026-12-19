@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as Solid from 'solid-js';
 import { createRoot, createSignal } from 'solid-js';
-import { describe, expect, it, vi } from 'vitest';
 import {
   addServerHeadModulePreloads,
   createChangeEffect,

@@ -7,10 +7,11 @@ Main user-facing package (`npm install intlayer`). Re-exports public API of `@in
 ```sh
 bun run dev          # tsdown --watch
 bun run build        # tsdown build
-bun run test         # vitest run
-bun run test:watch   # vitest (watch)
-bun run typecheck    # tsc --noEmit
-bun run lint:fix     # oxlint --fix
+bun run test         # bun test --isolate
+bun run test:watch   # bun test --isolate --watch
+bun run typecheck    # bun check -p tsconfig.types.json
+bun lint --fix
+bun fmt --check
 ```
 
 ## Structure

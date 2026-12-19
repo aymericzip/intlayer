@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getResolvedGaps,
@@ -8,7 +9,6 @@ import * as upstream from 'react-i18next';
 import * as upstreamIcuTransWithoutContext from 'react-i18next/IcuTransWithoutContext';
 import * as upstreamInitReactI18next from 'react-i18next/initReactI18next';
 import * as upstreamTransWithoutContext from 'react-i18next/TransWithoutContext';
-import { describe, expect, it } from 'vitest';
 import * as compatIcuTransWithoutContext from './IcuTransWithoutContext';
 import * as compat from './index';
 import * as compatInitReactI18next from './initReactI18next';

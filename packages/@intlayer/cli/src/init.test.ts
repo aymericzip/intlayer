@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_INIT_STEPS,
   getContentInitOptions,
@@ -245,7 +245,7 @@ describe('INIT_STEP_COMMANDS', () => {
 
 describe('init', () => {
   afterEach(() => {
-    process.exitCode = undefined;
+    process.exitCode = 0;
     vi.clearAllMocks();
   });
 

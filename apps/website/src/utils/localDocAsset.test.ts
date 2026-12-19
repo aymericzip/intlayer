@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { LOCAL_DOC_ASSETS_PATH, getDocImageProps } from './localDocAsset';
 
 const assetPath = 't3_code/gt_react_npm_downloads.webp';

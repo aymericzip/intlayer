@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { getParentPathStartIndices } from './getParentPathStartIndices';
 
 const row = (dictionaryKey: string, ...keys: string[]) => [

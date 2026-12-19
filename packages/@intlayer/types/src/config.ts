@@ -1488,7 +1488,7 @@ export type ContentConfig = {
    * ```
    *
    * ```bash
-   * bun format {{file}}
+   * bun fmt {{file}}
    * ```
    *
    * ```bash

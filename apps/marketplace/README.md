@@ -102,8 +102,8 @@ We welcome contributions! If you want to improve the showcase or fix a bug:
 3. Ensure your code passes linting and formatting:
 
 ```bash
-bun check
-
+bun lint
+bun fmt --check
 ```
 
 4. Open a Pull Request.

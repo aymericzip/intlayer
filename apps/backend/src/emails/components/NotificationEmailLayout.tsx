@@ -14,7 +14,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 /** Locales every notification email is translated into. */
 export type EmailLocale =

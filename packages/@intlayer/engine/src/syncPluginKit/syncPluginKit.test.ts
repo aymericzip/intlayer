@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -5,7 +6,6 @@ import { t } from '@intlayer/core/transpiler';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeMergedDictionaries } from '../buildIntlayerDictionary/writeMergedDictionary';
 import { writeUnmergedDictionaries } from '../buildIntlayerDictionary/writeUnmergedDictionary';
 import { createFileAdapter } from './createFileAdapter';

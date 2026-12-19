@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { afterAll, beforeAll, describe, expect, it, vi } from 'bun:test';
 import { Component, signal, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -6,7 +7,6 @@ import {
   platformBrowserTesting,
 } from '@angular/platform-browser/testing';
 import * as upstream from '@ngx-translate/core';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TranslateDefaultParser } from './handlers';
 import { TranslateService } from './translateService';
 import {

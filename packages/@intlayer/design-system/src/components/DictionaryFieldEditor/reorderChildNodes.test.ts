@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { reorderChildNodes } from './reorderChildNodes';
 
 describe('reorderChildNodes', () => {

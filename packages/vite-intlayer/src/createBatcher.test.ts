@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createBatcher } from './createBatcher';
 
 /** Promise whose resolution is driven by the test. */

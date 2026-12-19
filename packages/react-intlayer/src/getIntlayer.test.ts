@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { registerAsyncAmbientLocaleResolver } from '@intlayer/core/interpreter';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   process.env.INTLAYER_NODE_TYPE_MARKDOWN = 'false';

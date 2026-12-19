@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { render } from '@testing-library/react';
 import type { FC } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ModelContext,
   ModelContextHost,

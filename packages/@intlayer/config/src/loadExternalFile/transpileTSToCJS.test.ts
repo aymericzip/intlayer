@@ -1,3 +1,4 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -8,7 +9,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as esbuild from 'esbuild';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearTranspileCache,
   transpileTSToCJS,

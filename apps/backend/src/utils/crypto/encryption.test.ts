@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { decryptSecret, encryptSecret, isEncryptedSecret } from './encryption';
 
 const ORIGINAL_SECRET = process.env.BETTER_AUTH_SECRET;

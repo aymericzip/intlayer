@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { AI_BOT_USER_AGENTS, buildRobotsTxt } from './buildRobotsTxt';
 
 describe('buildRobotsTxt', () => {

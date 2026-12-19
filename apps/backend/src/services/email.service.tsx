@@ -390,13 +390,13 @@ import {
 } from '@emails/Welcome';
 import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
-import { render } from '@react-email/components';
 import * as organizationService from '@services/organization.service';
 import { decryptSecret } from '@utils/crypto/encryption';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { t } from 'fastify-intlayer';
 import nodemailer from 'nodemailer';
 import type { ComponentProps, JSX, ReactElement } from 'react';
+import { render } from 'react-email';
 import { Resend } from 'resend';
 import type {
   Organization,

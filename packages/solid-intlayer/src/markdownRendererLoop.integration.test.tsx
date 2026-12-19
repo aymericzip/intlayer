@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { render } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLoadableProxy } from './client/useLoadDynamic';
 import { LoadingBoundary } from './LoadingBoundary';
 

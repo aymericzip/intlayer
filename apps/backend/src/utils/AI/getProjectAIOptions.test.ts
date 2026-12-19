@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 
 vi.mock('@services/project.service', () => ({
   getProjectById: vi.fn(),

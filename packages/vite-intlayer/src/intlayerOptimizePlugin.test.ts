@@ -1,9 +1,9 @@
 // @vitest-environment node
 
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
 
 const BASE_DIR = '/project';

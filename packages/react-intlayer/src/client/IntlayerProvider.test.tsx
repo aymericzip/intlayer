@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { act, render } from '@testing-library/react';
 import { type FC, memo } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },

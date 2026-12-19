@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import { createHash } from 'node:crypto';
 import * as upstream from '@lingui/core/runtime-macro';
-import { describe, expect, it } from 'vitest';
 import { generateMessageId } from './generateMessageId';
 import * as compat from './index';
 import { sha256 } from './sha256';
@@ -54,22 +54,23 @@ describe('runtime macros', () => {
     expect(compat.defineMessage).toBe(compat.msg);
   });
 
-  it.each([undefined, null, 2, 'text', [], {}, { a: 1, b: 2 }, () => 'value'])(
-    'matches invalid placeholder errors %#',
-    (value) => {
-      for (const call of [
-        (api: typeof upstream) => api.msg`Invalid ${value}`,
-        (api: typeof upstream) => api.plural(value, {}),
-      ]) {
-        let expected: unknown;
-        try {
-          call(upstream);
-        } catch (error) {
-          expected = error;
-        }
-        expect(expected).toBeInstanceOf(Error);
-        expect(() => call(compat)).toThrow((expected as Error).message);
+  it.each(
+    [undefined, null, 2, 'text', [], {}, { a: 1, b: 2 }, () => 'value'].map(
+      (value) => ({ value })
+    )
+  )('matches invalid placeholder errors %#', ({ value }) => {
+    for (const call of [
+      (api: typeof upstream) => api.msg`Invalid ${value}`,
+      (api: typeof upstream) => api.plural(value, {}),
+    ]) {
+      let expected: unknown;
+      try {
+        call(upstream);
+      } catch (error) {
+        expected = error;
       }
+      expect(expected).toBeInstanceOf(Error);
+      expect(() => call(compat)).toThrow((expected as Error).message);
     }
-  );
+  });
 });

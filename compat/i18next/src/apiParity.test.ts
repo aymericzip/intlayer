@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getMemberDifferences,
@@ -7,7 +8,6 @@ import {
   type KnownGaps,
 } from '@utils/compat-api-parity';
 import * as upstream from 'i18next';
-import { describe, expect, it } from 'vitest';
 import * as compat from './index';
 
 /** `i18next` exports the compat does not match yet, and why. */

@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { findFieldDeclaration } from '@intlayer/lsp/utils';
-import { describe, expect, it, vi } from 'vitest';
 import { getCmsDictionaryUrl } from './cmsDictionaryUrl';
 import { renderRemoteDictionaryDocument } from './remoteDictionaryDocument';
 

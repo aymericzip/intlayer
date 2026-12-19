@@ -1,9 +1,9 @@
 // oxlint-disable react/jsx-key, jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label -- element arrays stand in for JSX children
+import { describe, expect, it, vi } from 'bun:test';
 import i18next from 'i18next';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as upstream from 'react-i18next';
-import { describe, expect, it, vi } from 'vitest';
 
 // Every `@intlayer/config/built` export: `useLocale` (react-intlayer) reads
 // several of them
@@ -46,7 +46,7 @@ const registry = vi.hoisted(
   () => ({ translation: messages }) as Record<string, unknown>
 );
 
-// Plain functions, not `vi.fn`: this package's vitest config resets mocks
+// Plain functions, not `vi.fn`: this package's test config resets mocks
 // before each test.
 vi.mock('@intlayer/dictionaries-entry', () => ({
   getDictionaries: () => registry,

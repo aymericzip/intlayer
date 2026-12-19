@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { BENCHMARK_METRICS, type MetricId } from './benchmarkMetrics';
 import {
   buildChartData,

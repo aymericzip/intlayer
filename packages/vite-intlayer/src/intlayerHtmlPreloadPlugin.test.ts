@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'bun:test';
 import { runInNewContext } from 'node:vm';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
@@ -6,7 +7,6 @@ import {
   type Plugin,
   parseSync,
 } from 'vite';
-import { describe, expect, it } from 'vitest';
 import {
   buildStartupPreloadScript,
   collectStartupDictionaryChunks,

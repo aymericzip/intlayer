@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { detectRoutingStrategy } from './detectRoutingStrategy';
 import { getLocalizedPages, isBaseLocalePage } from './localizedPages';
 

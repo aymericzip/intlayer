@@ -1,10 +1,10 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { QUALIFIER_DYNAMIC_METADATA_KEY } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   Dictionary,
   QualifiedDictionaryGroup,
 } from '@intlayer/types/dictionary';
-import { describe, expect, it, vi } from 'vitest';
 import { getPerLocaleDictionary } from '../deepTransformPlugins';
 import type { Plugins } from '../interpreter/getContent';
 import { getDictionary } from '../interpreter/getDictionary';

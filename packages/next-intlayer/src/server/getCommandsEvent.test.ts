@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { getCommandsEvent } from './withIntlayer';
 
 describe('getCommandsEvent', () => {

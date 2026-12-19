@@ -1,5 +1,5 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type { OpenAIProvider } from '@ai-sdk/openai';
-import { describe, expectTypeOf, it } from 'vitest';
 import type { AiConfig, ProviderModelId } from './config';
 
 type ModelOf<Provider> = Extract<

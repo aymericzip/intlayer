@@ -1,9 +1,9 @@
 // @vitest-environment node
 
+import { describe, expect, it, vi } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 import type { Plugin } from 'vite';
-import { describe, expect, it, vi } from 'vitest';
 import intlayerDefault, { intlayer } from './index';
 
 vi.mock('@intlayer/engine/build', () => ({

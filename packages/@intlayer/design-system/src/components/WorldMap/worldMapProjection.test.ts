@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { LiveVisitor } from '@intlayer/backend-contract/analytics';
-import { describe, expect, it } from 'vitest';
 import { groupVisitorsByPlace, projectCoordinates } from './worldMapProjection';
 
 /** Live visitor with sensible defaults. */

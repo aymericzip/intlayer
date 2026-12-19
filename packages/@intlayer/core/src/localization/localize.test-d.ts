@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, it } from 'vitest';
+import { describe, expectTypeOf, it } from 'bun:test';
 import { localize } from './localize';
 
 type Route = '/{-$locale}' | '/{-$locale}/about' | '/sitemap.xml' | '..';

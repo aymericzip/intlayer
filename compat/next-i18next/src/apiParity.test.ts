@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import {
   getExportDifferences,
   getResolvedGaps,
@@ -10,7 +11,6 @@ import * as upstreamPages from 'next-i18next/pages';
 import * as upstreamServerSideTranslations from 'next-i18next/pages/serverSideTranslations';
 import * as upstreamProxy from 'next-i18next/proxy';
 import * as upstreamServer from 'next-i18next/server';
-import { describe, expect, it } from 'vitest';
 import * as compatClient from './client/index';
 import * as compat from './index';
 import * as compatPages from './pages/index';

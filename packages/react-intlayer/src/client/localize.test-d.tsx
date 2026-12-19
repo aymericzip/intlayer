@@ -1,5 +1,5 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import { Component, forwardRef, type ReactNode } from 'react';
-import { describe, expectTypeOf, it } from 'vitest';
 import { localize } from './localize';
 
 type RouteParams = {

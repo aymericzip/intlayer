@@ -1,5 +1,3 @@
-/// <reference types="vitest" />
-
 import analog from '@analogjs/platform';
 import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';

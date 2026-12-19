@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
-import { describe, expect, it, vi } from 'vitest';
 import {
   DICTIONARY_ENTRY_HMR_FOOTER,
   findDictionaryConsumers,

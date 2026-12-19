@@ -1,9 +1,9 @@
+import { beforeEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
 import type { LogConfig } from '@intlayer/types/config';
-import { beforeEach, describe, expect, it } from 'vitest';
 import {
   type PurgePluginOptions,
   runIntlayerPurgePipeline,

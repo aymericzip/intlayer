@@ -1,8 +1,8 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type {
   ExpectNoIncompatibleMembers,
   IncompatibleMembers,
 } from '@utils/compat-api-parity';
-import { describe, expectTypeOf, it } from 'vitest';
 import type * as upstream from 'vue-i18n';
 import type * as compat from './index';
 

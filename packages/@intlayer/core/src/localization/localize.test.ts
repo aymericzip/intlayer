@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerAmbientLocaleResolver } from '../interpreter/resolveInterpreterLocale';
 import type { RoutingOptions } from './getPrefix';
 import { createLocalize, localize } from './localize';

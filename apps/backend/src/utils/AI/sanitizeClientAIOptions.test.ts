@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { type AIOptions, AIProvider } from '@intlayer/ai';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { isPublicHttpUrlMock, isSelfHostedMock } = vi.hoisted(() => ({
   isPublicHttpUrlMock: vi.fn<(url: string) => Promise<boolean>>(),

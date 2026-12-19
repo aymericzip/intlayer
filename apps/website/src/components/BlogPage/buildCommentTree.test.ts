@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { buildCommentTree, type ThreadableComment } from './buildCommentTree';
 
 const comment = (id: string, parentId: string | null = null) =>

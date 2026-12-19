@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { describe, expect, it, vi } from 'bun:test';
 import { getExportDifferences } from '@utils/compat-api-parity';
 import * as upstream from 'svelte-i18n';
 import { writable } from 'svelte/store';
-import { describe, expect, it, vi } from 'vitest';
 import * as compat from './index';
 
 vi.mock('svelte-intlayer', () => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 // Mock getIntlayer so tests don't need real compiled dictionaries.
 vi.mock('@intlayer/core/interpreter', () => ({
@@ -150,6 +150,17 @@ describe('I18nClass', () => {
     i18n.activate('de');
     expect(i18n.locale).toBe('de');
     expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it('counts changes before notifying subscribers, including catalog updates', () => {
+    const i18n = createI18n({ locale: 'en', messages: { en: {} } });
+    expect(i18n.changeCount).toBe(2);
+    const counts: number[] = [];
+    i18n.on('change', () => counts.push(i18n.changeCount));
+    i18n.load('en', { greeting: 'Hello' });
+    i18n.emit('missing', { locale: 'en', id: 'missing' });
+    i18n.activate('en');
+    expect(counts).toEqual([3, 4]);
   });
 
   it('loadAndActivate delegates to activate()', () => {

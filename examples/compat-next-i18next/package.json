@@ -5,7 +5,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "lint": "eslint",
+    "lint": "bun lint",
     "start": "next start"
   },
   "dependencies": {
@@ -14,7 +14,7 @@
     "@intlayer/swc": "workspace:*",
     "@intlayer/types": "workspace:*",
     "intlayer": "workspace:*",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "next-intlayer": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -29,6 +29,6 @@
     "i18next": "26.4.2",
     "react-i18next": "17.0.11",
     "tailwindcss": "4",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

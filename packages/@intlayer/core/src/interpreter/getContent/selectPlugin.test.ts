@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { enu, select } from '../../transpiler';
 import { deepTransformNode } from './deepTransform';
 import {

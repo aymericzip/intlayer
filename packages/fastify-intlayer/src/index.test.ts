@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import Fastify from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
 import { intlayer, t } from './index';
 
 vi.mock('@intlayer/config/built', async (importOriginal) => {

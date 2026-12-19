@@ -1,8 +1,8 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, normalize } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 import {
   type AngularWatcher,
   type AngularWatcherModule,

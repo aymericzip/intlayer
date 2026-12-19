@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { buildNestedRenameMapFromContent } from './babel-plugin-intlayer-field-rename';
 import type { OptimizePluginOptions } from './babel-plugin-intlayer-optimize';
 import {

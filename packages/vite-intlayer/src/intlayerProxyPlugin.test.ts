@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NodeMiddleware } from './intlayerProxyHandler';
 
 // ── Hoisted mock state ────────────────────────────────────────────────────────

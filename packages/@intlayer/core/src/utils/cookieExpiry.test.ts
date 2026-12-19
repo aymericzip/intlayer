@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { buildCookieString, resolveExpiresToTimestamp } from './cookieExpiry';
 
 const SECONDS_PER_YEAR = 60 * 60 * 24 * 365;

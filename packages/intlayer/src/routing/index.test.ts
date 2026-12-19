@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import {
   getCanonicalPath,
   resolveLocalizedPath,
 } from '@intlayer/core/localization';
-import { describe, expect, it } from 'vitest';
 import {
   nextjsRewrite,
   reactRouterRewrite,

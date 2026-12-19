@@ -66,8 +66,7 @@ const PRERENDER_PREVIEW_PORT = 4300;
 
 /**
  * Vite's command for the current run, captured so `closeBundle` can tell a real
- * production build from a dev server or a Vitest run — both of which also close
- * bundles, against directories that hold no shippable output.
+ * production build from a dev server that closes bundles without shipping them.
  */
 let viteCommand: 'build' | 'serve' | undefined;
 

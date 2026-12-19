@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { intlayerVueExtract } from './vue-intlayer-extract';
 
 // ── Shared test utilities ────────────────────────────────────────────────────
@@ -453,7 +453,7 @@ describe('intlayerVueExtract – onExtract callback', () => {
 
 // ─── Full SFC transformation snapshots ───────────────────────────────────────
 // These tests document the exact before → after output.
-// Run `vitest --update-snapshots` to refresh.
+// Run `bun test --update-snapshots` to refresh.
 
 describe('transformation snapshot – Vue SFC', () => {
   it('transforms a component with template text, attributes and script strings', async () => {

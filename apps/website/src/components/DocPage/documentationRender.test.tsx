@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { parse } from 'node-html-parser';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
 import type { DocHeaderProps } from './DocHeader/DocHeader';
 import { DocumentationRender } from './DocumentationRender';
 

@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { FC } from 'react';
-import { beforeEach, describe, expect, test } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 
 /** jsdom ships no `matchMedia`, and the provider follows the OS preference. */

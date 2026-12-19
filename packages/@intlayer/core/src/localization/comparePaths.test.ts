@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it } from 'vitest';
 import { comparePaths, normalizePath } from './comparePaths';
 
 const locales = [Locales.ENGLISH, Locales.FRENCH, Locales.RUSSIAN];

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { detectTechnologies } from './detectTechnologies';
 
 const detectedIds = (...args: Parameters<typeof detectTechnologies>) =>

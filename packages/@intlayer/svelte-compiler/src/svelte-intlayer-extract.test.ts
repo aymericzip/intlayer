@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { intlayerSvelteExtract } from './svelte-intlayer-extract';
 
 // ── Shared test utilities ────────────────────────────────────────────────────
@@ -409,7 +409,7 @@ describe('intlayerSvelteExtract – onExtract callback', () => {
 
 // ─── Full component transformation snapshots ─────────────────────────────────
 // These tests document the exact before → after output.
-// Run `vitest --update-snapshots` to refresh.
+// Run `bun test --update-snapshots` to refresh.
 
 describe('transformation snapshot – Svelte', () => {
   it('transforms a component with template text, attributes and script strings', () => {

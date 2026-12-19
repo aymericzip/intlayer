@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { createElement, Fragment } from 'react';
-import { describe, expect, it } from 'vitest';
 import { renderReactElement } from './renderReactElement';
 
 describe('renderReactElement', () => {

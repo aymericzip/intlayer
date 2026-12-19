@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { extractScriptContent, findTemplateBlock } from './extractScript';
 
 const lineOf = (text: string, needle: string): number =>

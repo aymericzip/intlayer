@@ -1,8 +1,8 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getMarkdownMetadata } from '@intlayer/core/transpiler';
-import { afterAll, describe, expect, it } from 'vitest';
 import { MARKDOWN_HEAD_CHUNK_SIZE, readMarkdownHead } from './readMarkdownHead';
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'docs-markdown-head-'));

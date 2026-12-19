@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,7 +7,6 @@ import { buildConfigurationFields } from '@intlayer/config/node';
 import { t } from '@intlayer/core/transpiler';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildDictionary } from './buildIntlayerDictionary';
 
 const buildDeclaration = (

@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { getStoredLocaleRedirect } from './localeRedirect';
 
 const mockStoredLocale = vi.hoisted(() =>

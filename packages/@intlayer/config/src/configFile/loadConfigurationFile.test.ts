@@ -1,3 +1,4 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -7,7 +8,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
 import { getConfigurationAndFilePath } from './getConfiguration';
 import { loadConfigurationFile } from './loadConfigurationFile';
 

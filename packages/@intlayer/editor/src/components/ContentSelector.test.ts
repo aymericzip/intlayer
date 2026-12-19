@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'bun:test';
 import { isSelectionClick } from '../core/selectionClick';
 import { defineIntlayerElements } from './ContentSelector';
 

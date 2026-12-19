@@ -1,6 +1,6 @@
+import { describe, expect, test } from 'bun:test';
 import { render } from '@testing-library/react';
 import type { FC } from 'react';
-import { describe, expect, test } from 'vitest';
 import { TabProvider, useTabContext } from './TabContext';
 
 describe('TabProvider', () => {

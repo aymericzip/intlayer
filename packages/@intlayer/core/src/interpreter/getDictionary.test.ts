@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Plugins } from './getContent';
 import { getDictionary } from './getDictionary';
 

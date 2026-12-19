@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
-import { describe, expect, it, vi } from 'vitest';
 import {
   intlayerOptimizeBabelPlugin,
   type OptimizePluginOptions,

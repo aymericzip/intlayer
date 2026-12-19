@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { createElement, type FC } from 'react';
 import { renderToString } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSearchParamState } from './useSearchParamState';
 
 const mockNavigate = vi.fn();

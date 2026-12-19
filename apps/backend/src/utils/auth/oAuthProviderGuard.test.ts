@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { logger } from '@logger';
 import { isAPIError } from 'better-auth/api';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { assertOAuthProviderConfiguredForAuthPath } from './oAuthProviderGuard';
 
 beforeEach(() => {

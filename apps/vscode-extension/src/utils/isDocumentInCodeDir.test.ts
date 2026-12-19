@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { matchesGlob, relative } from 'node:path';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types';
-import { describe, expect, it, vi } from 'vitest';
 import type { TextDocument } from 'vscode';
 import { isDocumentInCodeDir } from './isDocumentInCodeDir';
 

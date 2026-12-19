@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import type { i18n as I18nInstance } from 'i18next';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { IcuTransWithoutContext as UpstreamIcuTransWithoutContext } from 'react-i18next/IcuTransWithoutContext';
-import { describe, expect, it } from 'vitest';
 import { IcuTransWithoutContext } from './IcuTrans';
 
 type IcuTransProps = Parameters<typeof IcuTransWithoutContext>[0];

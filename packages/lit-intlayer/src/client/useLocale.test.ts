@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
+import { describe, expect, it, vi } from 'bun:test';
 import type { ReactiveControllerHost } from 'lit';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => {
   const config = {

@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { act, render } from '@testing-library/react';
 import { type FC, Suspense } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   process.env.INTLAYER_NODE_TYPE_MARKDOWN = 'false';

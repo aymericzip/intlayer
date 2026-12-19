@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { QUALIFIER_DYNAMIC_TYPES_KEY } from '@intlayer/config/defaultValues';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it, vi } from 'vitest';
 import { getDictionaryAsync } from './getDictionaryAsync';
 
 vi.mock('@intlayer/config/built', () => {
