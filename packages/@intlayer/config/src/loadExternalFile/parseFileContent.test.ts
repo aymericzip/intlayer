@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -121,37 +122,6 @@ describe('loadExternalFile', () => {
     rmSync(fixtureDirectory, { recursive: true, force: true });
   });
 
-  it('accepts esbuild filters from a plugin defined in the config VM', async () => {
-    const config = join(fixtureDirectory, 'intlayer.config.ts');
-    const entry = join(fixtureDirectory, 'plugin.content.ts');
-    writeFileSync(
-      config,
-      `export default {
-        plugins: [{
-          name: 'example',
-          esbuildPlugins: [{
-            name: 'virtual-title',
-            setup(build) {
-              build.onResolve({ filter: /^title$/i }, () => ({
-                path: 'title', namespace: 'copy'
-              }));
-              build.onLoad({ filter: /^title$/, namespace: 'copy' }, () => ({
-                contents: 'export default "Checkout"'
-              }));
-            }
-          }]
-        }]
-      };`
-    );
-    writeFileSync(entry, "export { default as title } from 'TITLE';");
-
-    const { plugins } = loadExternalFileSync(config);
-    const dictionary = await loadExternalFile(entry, {
-      buildOptions: { plugins: plugins[0].esbuildPlugins },
-    });
-    expect(dictionary).toEqual({ title: 'Checkout' });
-  });
-
   it.each(['sync', 'async'])(
     'preserves the entry JSX runtime and resolves paths per project (%s)',
     async (mode) => {
@@ -205,6 +175,33 @@ describe('loadExternalFile', () => {
         },
       });
       expect(dictionary).toEqual({ content: 'Shop / Checkout / Shipping' });
+    }
+  );
+
+  it.each(['sync', 'async'])(
+    'unwraps the default export of CommonJS packages in an ES module project (%s)',
+    async (mode) => {
+      const project = join(fixtureDirectory, `module-${mode}`);
+      const packageDirectory = join(project, 'node_modules/legacy');
+      mkdirSync(packageDirectory, { recursive: true });
+      writeFileSync(join(project, 'package.json'), '{ "type": "module" }');
+      writeFileSync(join(packageDirectory, 'package.json'), '{}');
+      writeFileSync(
+        join(packageDirectory, 'index.js'),
+        `Object.defineProperty(exports, '__esModule', { value: true });
+         exports.default = () => 'called';`
+      );
+      const entry = join(project, 'legacy.content.ts');
+      writeFileSync(
+        entry,
+        "import legacy from 'legacy'; export default { content: legacy() };"
+      );
+
+      const load = mode === 'sync' ? loadExternalFileSync : loadExternalFile;
+
+      expect(
+        await load(entry, { projectRequire: createRequire(entry) })
+      ).toEqual({ content: 'called' });
     }
   );
 

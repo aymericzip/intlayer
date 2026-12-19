@@ -97,8 +97,7 @@ const hasDefaultExport = (
 const loadTypeScriptModule = async (modulePath: string): Promise<unknown> => {
   const commonJsCode = await transpileTSToCJS(
     await readFile(modulePath, 'utf-8'),
-    modulePath,
-    { entryPoints: [modulePath] }
+    modulePath
   );
 
   if (commonJsCode === undefined) {
