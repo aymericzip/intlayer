@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database עם טבלאות רב־לשוניות בתרגום בינה מלאכותית"
 description: "שמרו מוצרים, מאמרים ותוכן משתמשים בטבלאות עם טיפוסים מוגדרים ב־Zod. ‏Auto Fill מתרגם שדות רב־לשוניים וכל משתמש יכול לערוך את הרשומות שלו מהדפדפן או מאפליקציית React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | גרסת ברירת המחדל לכל קריאה (ראו [גרסאות של רשומות](#גרסאות-של-רשומות))                             |
 | `schemas`                  | סכמות Zod שלכם. הכתיבות נבדקות תחילה מקומית, כולל `refine` ו־`transform`                           |
 | `auth`                     | המשתמש המחובר שמתקבל מ־`createEndUserAuth()` (ראו [רשומות בבעלות משתמשים](#רשומות-בבעלות-משתמשים)) |
-| `backendURL`               | כתובת השרת, כברירת מחדל `editor.backendURL`                                                        |
-| `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `editor.clientId` ו־`INTLAYER_CLIENT_SECRET`                               |
+| `backendURL`               | כתובת השרת, כברירת מחדל `cms.backendURL`                                                           |
+| `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `auth.clientId` ו־`INTLAYER_CLIENT_SECRET`                                 |
 
 ## רשומות בבעלות משתמשים
 

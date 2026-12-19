@@ -15,6 +15,7 @@ import type { Types } from 'mongoose';
 import type {
   Flag,
   FlagAudienceData,
+  FlagContentData,
   FlagDocument,
   FlagRuleData,
 } from '@/types/flag.types';
@@ -409,16 +410,21 @@ export type SyncFlagDeclarationsResult = {
  * - an existing key gets the new declaration but keeps its value, unless the
  *   value is no longer valid (it then falls back to the default);
  * - a key absent from `declarations` is marked `isDeclared: false`, never
- *   deleted: another branch may still read it.
+ *   deleted: another branch may still read it;
+ * - with `contents`, each declared flag gets the dictionaries and tables that
+ *   follow it in the configuration (none when absent from `contents`).
  *
  * @param scope - Project environment.
  * @param declarations - The `flags` of the configuration.
  * @param creatorId - User pushing the configuration.
+ * @param contents - Content following each flag; omitted by older CLIs, the
+ * stored binding is then kept.
  */
 export const syncFlagDeclarations = async (
   scope: FlagScope,
   declarations: FlagsConfig,
-  creatorId: Types.ObjectId | string
+  creatorId: Types.ObjectId | string,
+  contents?: Record<string, FlagContentData>
 ): Promise<SyncFlagDeclarationsResult> => {
   const existingFlags = await FlagModel.find(getScopeFilter(scope));
   const existingFlagsByKey = new Map(
@@ -435,6 +441,9 @@ export const syncFlagDeclarations = async (
       defaultValue,
       description: declaration.description,
       isDeclared: true,
+      ...(contents
+        ? { content: contents[key] ?? { dictionaries: [], tables: [] } }
+        : {}),
     };
     const existingFlag = existingFlagsByKey.get(key);
 

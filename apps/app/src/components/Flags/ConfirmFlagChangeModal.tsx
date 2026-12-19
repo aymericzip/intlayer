@@ -2,7 +2,7 @@ import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import type { useUpdateFlagValue } from '@intlayer/design-system/api';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/Database/ConfirmModal';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 export type FlagChange = {
   flag: Pick<FlagAPI, 'key' | 'value'>;

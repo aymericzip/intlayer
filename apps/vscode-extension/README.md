@@ -110,7 +110,7 @@ Use the side tab to browse and manage dictionaries:
 
 ### Visual Editor Panel
 
-In an Intlayer project, an Intlayer button appears at the top right of the editor. It opens the visual editor (`editor.editorURL`) in a panel beside your code:
+In an Intlayer project, an Intlayer button appears at the top right of the editor. It opens the visual editor (`editor.url`) in a panel beside your code:
 
 - Edit your content directly on the rendered application.
 - Select a field to open the content file declaring it, with the field selected.

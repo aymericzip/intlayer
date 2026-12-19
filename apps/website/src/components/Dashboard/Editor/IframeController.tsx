@@ -38,7 +38,7 @@ export const IframeController: FC<{
 }> = ({ iframeRef }) => {
   const content = useIntlayer('iframe-controller');
 
-  const { editor } = useConfiguration() ?? {};
+  const { auth } = useConfiguration() ?? {};
 
   // Driven by the CLIENT_READY → EDITOR_ACTIVATE handshake
   const { enabled } = useEditorEnabled();
@@ -48,7 +48,7 @@ export const IframeController: FC<{
 
   const iframePath = useCrossURLPathState();
 
-  if (!editor?.applicationURL) {
+  if (!auth?.applicationURL) {
     return (
       <Container className="max-w-xl" padding="xl" roundedSize="2xl">
         <NoApplicationURLView />
@@ -60,10 +60,10 @@ export const IframeController: FC<{
     <div className="contents size-full flex-1">
       <Browser
         path={iframePath}
-        initialUrl={editor.applicationURL}
-        domainRestriction={editor.applicationURL}
+        initialUrl={auth.applicationURL}
+        domainRestriction={auth.applicationURL}
         className="size-full flex-1 overflow-hidden rounded-lg"
-        sandbox={getApplicationSandbox(editor.applicationURL)}
+        sandbox={getApplicationSandbox(auth.applicationURL)}
         ref={iframeRef}
         onLoad={pingClient}
       />

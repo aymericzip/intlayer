@@ -37,10 +37,10 @@ const config: Partial<CustomIntlayerConfig> = {
     apiKey: process.env.ANTROPIC_API_KEY,
   },
 
-  editor: {
-    backendURL: process.env.BACKEND_URL,
+  cms: {
     // clientId: process.env.INTLAYER_CLIENT_ID,
     // clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    backendURL: process.env.BACKEND_URL,
   },
 };
 

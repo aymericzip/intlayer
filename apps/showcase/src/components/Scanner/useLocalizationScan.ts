@@ -180,7 +180,7 @@ export const useLocalizationScan = (globalErrorMessage: string) => {
     abortControllerRef.current = abortController;
 
     const auditAPI = getAuditAPI({}, {
-      editor: { backendURL: BACKEND_URL },
+      cms: { backendURL: BACKEND_URL },
     } as any);
 
     try {

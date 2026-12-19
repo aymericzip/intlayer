@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS：外部化你的多语言内容"
 description: 将您的内容外部化到 Intlayer CMS，以将内容管理委托给您的团队。
@@ -115,7 +115,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 其他配置设置
-  editor: {
+  auth: {
     /**
      * 必填
      *
@@ -135,7 +135,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * 可选
      *
@@ -144,7 +145,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS 的 URL。
      * 默认情况下，设置为 https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * 可选
@@ -304,9 +305,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // 可选的，用于自托管后端：
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,9 +434,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - 应用程序正在运行。
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#editor-configuration) 配置在您的 Intlayer 配置文件中设置正确。
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#auth-configuration) 配置在您的 Intlayer 配置文件中设置正确。
   - 必需字段：
-    - 应用程序 URL 应该与您在编辑器配置中设置的 URL 相匹配（`applicationURL`）。
+    - 应用程序 URL 应该与您在配置中设置的 URL 相匹配（`auth.applicationURL`）。
     - CMS URL
 
 - 确保项目配置已推送到 Intlayer CMS。

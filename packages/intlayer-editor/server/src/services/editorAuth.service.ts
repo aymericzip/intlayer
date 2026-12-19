@@ -64,7 +64,7 @@ const getCredentials = (
 ): EditorCredentials | null => {
   if (runtimeCredentials) return runtimeCredentials;
 
-  const { clientId, clientSecret } = configuration.editor;
+  const { clientId, clientSecret } = configuration.auth;
 
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 };
@@ -128,7 +128,8 @@ const resolveAccessKeyAuth = async (
 
   try {
     const result = await getOAuthAPI(undefined, {
-      editor: { ...configuration.editor, ...credentials },
+      auth: { ...configuration.auth, ...credentials },
+      cms: configuration.cms,
     }).getOAuth2AccessToken();
 
     const token = result.data;

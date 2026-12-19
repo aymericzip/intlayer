@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { liveSync } from '@intlayer/config/built';
 
 /**
  * Set by `intlayer live` for the `--with` process: the origin the application
@@ -18,12 +18,12 @@ export const LIVE_DICTIONARIES_PATH = '/dictionaries';
 const trimTrailingSlashes = (url: string): string => url.replace(/\/+$/, '');
 
 /**
- * The `editor` of the built configuration. Read in a try: a test double of
+ * The `liveSync` of the built configuration. Read in a try: a test double of
  * `@intlayer/config/built` (vitest) throws on a missing export.
  */
-const readEditorConfiguration = (): typeof editor | undefined => {
+const readLiveSyncConfiguration = (): typeof liveSync | undefined => {
   try {
-    return editor;
+    return liveSync;
   } catch {
     return undefined;
   }
@@ -47,22 +47,22 @@ export const readInternalLiveSyncURL = (): string | undefined => {
 
 /**
  * Base URL of the live routes (`<origin>/_intlayer`), or `undefined` when
- * live sync is off. Without `editor.liveSyncURL`, the browser uses the origin
+ * live sync is off. Without `liveSync.url`, the browser uses the origin
  * of the page; a server uses the origin set by `intlayer live`.
  *
  * @example
- * // liveSyncURL unset, in the browser
+ * // liveSync.url unset, in the browser
  * getLiveSyncBaseURL(); // '/_intlayer'
- * // liveSyncURL: 'http://localhost:4000'
+ * // liveSync.url: 'http://localhost:4000'
  * getLiveSyncBaseURL(); // 'http://localhost:4000/_intlayer'
  */
 export const getLiveSyncBaseURL = (): string | undefined => {
-  const editorConfiguration = readEditorConfiguration();
+  const liveSyncConfiguration = readLiveSyncConfiguration();
 
-  if (!editorConfiguration?.liveSync) return undefined;
+  if (!liveSyncConfiguration?.enabled) return undefined;
 
-  const liveSyncURL = editorConfiguration.liveSyncURL
-    ? trimTrailingSlashes(editorConfiguration.liveSyncURL)
+  const liveSyncURL = liveSyncConfiguration.url
+    ? trimTrailingSlashes(liveSyncConfiguration.url)
     : undefined;
 
   if (isServerEnvironment()) {

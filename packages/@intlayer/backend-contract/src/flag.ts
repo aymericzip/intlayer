@@ -149,6 +149,14 @@ export const flagContract = defineRouteGroup({
       schemas: {
         body: z.object({
           flags: z.record(flagKeySchema, flagDeclarationSchema),
+          /**
+           * Dictionaries and tables following each flag
+           * (`experiments.<key>.dictionaries` / `database`). Omitted by older
+           * CLIs: the stored binding is then kept.
+           */
+          content: z.optional(
+            z.record(flagKeySchema, flagContentBindingSchema)
+          ),
         }),
         response: { 200: responseDataSchema(z.array(flagSchema)) },
       },

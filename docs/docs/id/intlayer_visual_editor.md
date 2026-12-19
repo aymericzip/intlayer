@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Editor visual Intlayer: edit konten langsung di tempat"
 description: Temukan cara menggunakan Intlayer Editor untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk mengatur proyek Anda dalam beberapa menit.
@@ -127,7 +127,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... pengaturan konfigurasi lainnya
-  editor: {
+  auth: {
     /**
      * Wajib
      * URL dari aplikasi.
@@ -135,6 +135,8 @@ const config: IntlayerConfig = {
      * Contoh: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Opsional
      * Default sebagai `true`. Jika `false`, editor tidak aktif dan tidak dapat diakses.
@@ -152,7 +154,7 @@ const config: IntlayerConfig = {
      * Default sebagai "http://localhost:8000"
      * URL dari server editor.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -179,7 +181,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Perlu diperhatikan bahwa Anda harus menjalankan aplikasi Anda secara paralel.** URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi editor (`applicationURL`).
+   > **Perlu diperhatikan bahwa Anda harus menjalankan aplikasi Anda secara paralel.** URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
 
    > **Perlu diperhatikan bahwa perintah ini diekspor ulang oleh paket `intlayer`. Anda dapat menggunakan `npx intlayer editor start` sebagai gantinya.**
 
@@ -233,7 +235,7 @@ Jika Anda mengalami masalah dengan visual editor, periksa hal-hal berikut:
 
 - Konfigurasi [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#editor-configuration) sudah diatur dengan benar di file konfigurasi Intlayer Anda.
   - Field yang diperlukan:
-    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi editor (`applicationURL`).
+    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
 
 - Visual editor menggunakan iframe untuk menampilkan situs web Anda. Pastikan Content Security Policy (CSP) situs web Anda mengizinkan URL CMS sebagai `frame-ancestors` (`http://localhost:8000` secara default). Periksa konsol editor untuk setiap kesalahan.
 

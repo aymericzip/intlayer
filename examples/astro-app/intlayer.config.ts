@@ -13,6 +13,7 @@ const config: IntlayerConfig = {
      */
     defaultLocale: Locales.ENGLISH,
   },
+
   routing: {
     /**
      * Locale routing strategy.
@@ -24,17 +25,21 @@ const config: IntlayerConfig = {
      */
     mode: 'prefix-no-default',
   },
-  editor: {
-    /**
-     * Whether the visual editor is enabled.
-     */
-    enabled: false,
 
+  auth: {
     /**
      * URL of your application for origin validation.
      */
     applicationURL: 'http://localhost:3000',
   },
+
+  editor: {
+    /**
+     * Whether the visual editor is enabled.
+     */
+    enabled: false,
+  },
+
   ai: {
     /**
      * AI provider to use.
@@ -50,6 +55,7 @@ const config: IntlayerConfig = {
      */
     applicationContext: [''].join('\n'),
   },
+
   compiler: {
     enabled: false,
 
@@ -88,7 +94,6 @@ const config: IntlayerConfig = {
      *   - `componentDirPath`:   The directory path of the component.
      */
     output: ({ fileName }) => `./${fileName}.content.ts`,
-
     /**
      * Indicates if the components should be saved after being transformed.
      *
@@ -104,7 +109,6 @@ const config: IntlayerConfig = {
      * - "static":   Statically imported at build time.
      * - "dynamic":  Dynamically imported using Suspense.
      * - "fetch":    Fetched dynamically via the live sync API.
-
      */
     importMode: 'static',
   },
@@ -115,14 +119,12 @@ const config: IntlayerConfig = {
      * Minify the dictionaries to reduce the bundle size.
      */
     minify: true,
-
     /**
      * (Experimental feature)
      *
      * Purge the unused keys in a dictionaries
      */
     purge: true,
-
     /**
      * Indicates if the build should check TypeScript types
      */

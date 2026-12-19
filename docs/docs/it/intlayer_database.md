@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: tabelle multilingue tradotte dall'IA"
 description: "Archivia prodotti, articoli e contenuti degli utenti in tabelle tipizzate dichiarate con zod. Auto Fill traduce i campi multilingue e ogni utente può modificare i propri record dal browser o da un'app React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Opzioni di `createDB`:
 | `variant`                  | Variante predefinita per ogni lettura (vedi [Varianti dei record](#varianti-dei-record))          |
 | `schemas`                  | I tuoi schemi zod: le scritture vengono prima validate localmente, inclusi `refine` e `transform` |
 | `auth`                     | Utente autenticato, da `createEndUserAuth()` (vedi [Record degli utenti](#record-degli-utenti))   |
-| `backendURL`               | URL del backend, `editor.backendURL` per impostazione predefinita                                 |
-| `clientId`, `clientSecret` | Chiave di accesso, `editor.clientId` e `INTLAYER_CLIENT_SECRET` per impostazione predefinita      |
+| `backendURL`               | URL del backend, `cms.backendURL` per impostazione predefinita                                    |
+| `clientId`, `clientSecret` | Chiave di accesso, `auth.clientId` e `INTLAYER_CLIENT_SECRET` per impostazione predefinita        |
 
 ## Record degli utenti
 

@@ -243,6 +243,61 @@ describe('writeFlags', () => {
     });
   });
 
+  it('serves the CMS values, content flags and rules of the last fetch, without writing them to flags.json', async () => {
+    await writeValuesFile('{ "layout": "grid" }');
+    const configuration = {
+      ...getConfiguration(declarations),
+      system: {
+        ...getConfiguration().system,
+        cacheDir: join(baseDir, '.intlayer', 'cache'),
+      },
+      auth: { clientId: 'id', clientSecret: 'secret' },
+    } as unknown as IntlayerConfig;
+
+    await mkdir(join(baseDir, '.intlayer', 'cache'), { recursive: true });
+    await writeFile(
+      join(baseDir, '.intlayer', 'cache', 'remote_flags.json'),
+      JSON.stringify([
+        {
+          key: 'layout',
+          kind: 'code',
+          value: 'list',
+          rules: [{ id: 'r1', kind: 'rollout', percentage: 10, value: 'grid' }],
+        },
+        {
+          key: 'content.cta',
+          kind: 'content',
+          value: 'b',
+          rules: [],
+          content: { dictionaries: ['cta'], tables: [] },
+        },
+      ])
+    );
+
+    expect(await writeFlags(configuration, { formats: ['esm'] })).toEqual({
+      'new-checkout': true,
+      layout: 'list',
+      'content.cta': 'b',
+    });
+    expect(JSON.parse(await readValuesFileText(configuration))).toEqual({
+      layout: 'grid',
+    });
+
+    const entryContent = await readFile(
+      join(baseDir, '.intlayer', 'main', 'flags.mjs'),
+      'utf-8'
+    );
+
+    expect(parseFlagsEntryDefinitions(entryContent)).toEqual({
+      layout: {
+        remote: {
+          rules: [{ kind: 'rollout', id: 'r1', percentage: 10, value: 'grid' }],
+        },
+      },
+      'content.cta': { remote: { content: { dictionaries: ['cta'] } } },
+    });
+  });
+
   it('needs no flagsDir when no flag is declared', async () => {
     const configuration = getConfiguration();
     const { flagsDir: _flagsDir, ...systemWithoutFlagsDir } =

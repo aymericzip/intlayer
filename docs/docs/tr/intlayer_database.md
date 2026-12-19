@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: yapay zekâ ile çevrilen çok dilli tablolar"
 description: "Ürünleri, makaleleri ve kullanıcı içeriklerini Zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill çok dilli alanları çevirir. Kullanıcılar kendi kayıtlarını tarayıcıdan veya React Native uygulamasından düzenleyebilir."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Tarayıcıdaki diğer yazma işlemleri henüz istek gönderilmeden `SERVER_ONLY`
 | `variant`                  | Tüm okumalarda kullanılan varsayılan varyant (bkz. [Kayıt varyantları](#kayıt-varyantları))                 |
 | `schemas`                  | Yazma işlemlerini önce yerel olarak doğrulayan Zod şemalarınız. `refine` ve `transform` da uygulanır        |
 | `auth`                     | `createEndUserAuth()` ile alınan, oturum açmış kullanıcı (bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları)) |
-| `backendURL`               | Backend URL'si, varsayılan olarak `editor.backendURL`                                                       |
-| `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `editor.clientId` ve `INTLAYER_CLIENT_SECRET`                            |
+| `backendURL`               | Backend URL'si, varsayılan olarak `cms.backendURL`                                                          |
+| `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET`                              |
 
 ## Kullanıcı kayıtları
 

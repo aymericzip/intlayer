@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { auth, cms } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { FetcherOptions } from '../fetcher';
 import {
@@ -38,8 +38,9 @@ export type IntlayerCMS = AuthManager;
  * > create the authenticator on the server side — never ship `clientId` /
  * > `clientSecret` to the browser.
  *
- * @param intlayerConfig - Intlayer configuration carrying the `editor`
- * credentials. Defaults to the build-time configuration.
+ * @param intlayerConfig - Intlayer configuration carrying the `auth`
+ * credentials and the `cms` backend URL. Defaults to the build-time
+ * configuration.
  * @param options - Optional CLI session token and base fetcher options.
  *
  * @example
@@ -58,7 +59,10 @@ export type IntlayerCMS = AuthManager;
  * ```
  */
 export const createIntlayerCMS = (
-  intlayerConfig: Pick<IntlayerConfig, 'editor'> = { editor },
+  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>> = {
+    auth,
+    cms,
+  },
   options: IntlayerCMSOptions = {}
 ): IntlayerCMS => createAuthManager(intlayerConfig, options);
 

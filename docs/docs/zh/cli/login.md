@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login：登录 CMS"
 description: 了解如何使用 Intlayer CLI 的 login 命令与 Intlayer CMS 进行身份验证并获取访问凭证。
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

@@ -113,7 +113,7 @@ export const getConfigEnvVars = (
   wrapKey = (key: string) => key,
   wrapValue = (value: string) => value
 ): Record<string, string> => {
-  const { routing, editor, analytics, experiments } = config;
+  const { routing, editor, liveSync, auth, analytics, experiments } = config;
 
   const envVars: Record<string, string> = {
     [wrapKey('INTLAYER_ROUTING_MODE')]: wrapValue(routing.mode),
@@ -165,7 +165,7 @@ export const getConfigEnvVars = (
   }
 
   // Drops the live sync overlay and its connection from the bundle
-  if (!editor?.liveSync) {
+  if (!liveSync?.enabled) {
     envVars[wrapKey('INTLAYER_LIVE_SYNC')] = wrapValue('false');
   }
 
@@ -188,10 +188,10 @@ export const getConfigEnvVars = (
 
   // Analytics is opt-out: `analytics.enabled` defaults to `true` and is
   // resolved to `false` when the optional `@intlayer/analytics` package is not
-  // installed. It also requires a project key (`editor.clientId`) for
+  // installed. It also requires a project key (`auth.clientId`) for
   // attribution. Otherwise, disable it so bundlers dead-code-eliminate the
   // whole `@intlayer/analytics` integration (providers + node plugins).
-  if (analytics?.enabled !== true || !editor?.clientId) {
+  if (analytics?.enabled !== true || !auth?.clientId) {
     envVars[wrapKey('INTLAYER_ANALYTICS_ENABLED')] = wrapValue('false');
   }
 

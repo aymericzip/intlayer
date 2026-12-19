@@ -3,7 +3,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
-  editor: { liveSync: true, liveSyncURL: 'http://localhost:4000' },
+  liveSync: { enabled: true, url: 'http://localhost:4000' },
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
   routing: { mode: 'prefix-no-default', storage: [] },
   analytics: { enabled: false },

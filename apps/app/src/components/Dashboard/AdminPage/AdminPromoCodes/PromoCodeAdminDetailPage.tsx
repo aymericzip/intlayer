@@ -14,9 +14,10 @@ import {
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
 import { TicketPercent, Trash2 } from 'lucide-react';
-import type { FC, ReactNode } from 'react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
@@ -45,6 +46,8 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   const { mutateAsync: deletePromoCode, isPending: isDeleting } =
     useDeletePromoCode();
 
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -64,10 +67,8 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   }
 
   const handleDelete = async () => {
-    if (confirm(content.deleteConfirm.value)) {
-      await deletePromoCode({ id: promoCodeId });
-      navigate({ to: App_Admin_PromoCodes_Path });
-    }
+    await deletePromoCode({ id: promoCodeId });
+    navigate({ to: App_Admin_PromoCodes_Path });
   };
 
   return (
@@ -87,14 +88,22 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
           </Badge>
           <Button
             label={content.deleteAction.value}
-            color="text"
+            color="error"
             variant="outline"
-            className="h-auto p-2"
+            size="icon-md"
+            Icon={Trash2}
+            onClick={() => setIsDeleteModalOpen(true)}
+          />
+          <ConfirmModal
+            isOpen={isDeleteModalOpen}
+            onClose={() => setIsDeleteModalOpen(false)}
+            onConfirm={handleDelete}
+            title={content.deleteAction}
+            description={content.deleteConfirm}
+            confirmLabel={content.deleteAction.value}
+            isDestructive
             isLoading={isDeleting}
-            onClick={handleDelete}
-          >
-            <Trash2 className="size-4 text-error" />
-          </Button>
+          />
         </div>
       </div>
 

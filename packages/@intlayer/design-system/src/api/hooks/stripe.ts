@@ -3,6 +3,7 @@
 import type {
   CreatePromoCodeBody,
   GetAffiliatesParams,
+  GetPromoCodesQuerystring,
   GetCheckoutSessionBody,
   GetPricingBody,
   GetPricingResult,
@@ -289,13 +290,13 @@ export const useGetPromoCodeById = (
 };
 
 export const useGetPromoCodes = (
-  params: { affiliateId?: string } = {},
+  params: GetPromoCodesQuerystring = {},
   options?: AppQueryOptions
 ) => {
   const stripeAPI = useStripeAPI();
 
   return useAppQuery({
-    queryKey: ['promo-codes', params.affiliateId ?? 'all'],
+    queryKey: ['promo-codes', 'list', params],
     queryFn: ({ signal }) => stripeAPI.getPromoCodes(params, { signal }),
     requireUser: true,
     ...options,

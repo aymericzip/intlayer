@@ -10,7 +10,7 @@ export type InitEditorOptions = {
 
 /** What to do once the editor is installed. */
 export const EDITOR_NEXT_STEPS_MESSAGE =
-  'Set `editor.applicationURL` to the URL of your app in your config, start your app, then run `intlayer editor start`. Guide: https://intlayer.org/doc/concept/editor';
+  'Set `auth.applicationURL` to the URL of your app in your config, start your app, then run `intlayer editor start`. Guide: https://intlayer.org/doc/concept/editor';
 
 /**
  * Sets up the local visual editor: installs `intlayer-editor`, enables the

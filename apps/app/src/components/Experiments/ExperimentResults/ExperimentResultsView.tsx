@@ -4,11 +4,8 @@ import { Container } from '@intlayer/design-system/container';
 import { TriangleAlert } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
 import { ProgressBar } from '#components/Database/ProgressBar';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import {
   formatArmValue,
   formatCount,
@@ -58,14 +55,14 @@ export const ExperimentResultsView: FC<{ experiment: ExperimentAPI }> = ({
     );
   }
 
-  if (resultsQuery.isPending) return <DatabaseLoading />;
+  if (resultsQuery.isPending) return <PageLoading />;
 
   const results = resultsQuery.data?.data;
 
   if (resultsQuery.isError || !results) {
     return (
       <div className="px-4 md:px-10">
-        <DatabaseError onRetry={() => resultsQuery.refetch()} />
+        <PageError onRetry={() => resultsQuery.refetch()} />
       </div>
     );
   }

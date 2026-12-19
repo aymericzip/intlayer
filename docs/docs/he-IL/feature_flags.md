@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: flags עם טיפוסים שמחליפים מה-CMS, בלי rebuild"
 description: "הגדירו feature flags בוליאניים ומסוג string עם טיפוסים ב-intlayer.config.ts, קראו אותם עם useFlag ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, והחליפו אותם מתוך Intlayer CMS בלי rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` של כלל מקבל כברירת מחדל את המפתח של הניסוי שלו; `intlayer build` כולל את הערכים והכללים של ה-CMS כשיש לו מפתח גישה"
   - version: 10.0.0
     date: 2026-12-17
     changes: "נוספו `experiments`: כללי טרגוט, rollouts הדרגתיים ובדיקות A/B על flag, וגם המילונים והטבלאות שהווריאנט שלהם עוקב אחריו"
@@ -313,10 +316,12 @@ bun intlayer config push
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % מהמבקרים משתתפים
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 לבדיקת A/B שלב אחר שלב, מההגדרה ועד התוצאות, ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
 
-> הניסויים נכתבים בזמן ה-build. כרגע, שינוי שלהם דורש rebuild.
+> כללים שמוגדרים ב-CMS חלים לפני הכללים של `intlayer.config.ts`. הם מגיעים לאפליקציה דרך `intlayer live`, או עם ה-`intlayer build` הבא שיש לו מפתח גישה.
 
 ## flags שבוחרים תוכן
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // הווריאנט של הזרוע של �
 - אם המילון לא מגדיר וריאנט מסוים, נעשה שימוש בווריאנט של ה-provider ואז בערך ברירת המחדל.
 - וריאנט שמועבר בקריאה (`useIntlayer("cta", { variant: "urgent" })`) תמיד גובר.
 - מילון יכול לעקוב אחרי flag אחד בלבד.
+- `intlayer build` מזהיר כשלמילון חסר ה-variant של ערך של ה-flag שלו: מבקרים שמקבלים את הערך הזה יראו את רשומת ברירת המחדל.
 
 ### רינדור בצד השרת
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
-1. ערך ה-CMS של הסביבה, כל עוד `intlayer live` רץ עם מפתח גישה. הוא נשאר בזיכרון.
+1. ערך ה-CMS של הסביבה, כל עוד `intlayer live` רץ עם מפתח גישה, או כפי ש-`intlayer build` מושך אותו עם מפתח גישה.
 2. ‏`.intlayer/flag/flags.json`, שאפשר לערוך ביד.
 3. ה-`default` של ההגדרה.
 
@@ -528,7 +532,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 }
 ```
 
-`intlayer build` קורא רק את הקובץ ואת ברירות המחדל. ערך שלא תואם להגדרה שלו (שגיאת כתיב ב-JSON, ערך string שהוסר) מתעלמים ממנו עם אזהרה בטרמינל, וחלה ברירת המחדל. הקובץ עצמו נשאר כפי שכתבתם אותו.
+בלי מפתח גישה, `intlayer build` קורא רק את הקובץ ואת ערכי ברירת המחדל. עם מפתח, הוא מושך גם את הערכים והכללים שהוגדרו ב-CMS וכותב אותם ל-build, אף פעם לא ל-`flags.json`. ערך שלא תואם להגדרה שלו (שגיאת הקלדה ב-JSON, ערך string שהוסר) נדחה עם אזהרה בטרמינל, וברירת המחדל חלה. הקובץ עצמו נשאר כפי שכתבתם אותו.
 
 בצעו commit ל-`flags.json` אם הצוות שלכם צריך לחלוק את אותם ערכים מקומיים, או התעלמו ממנו כדי שכל מפתח ישמור את שלו. ‏`npx intlayer build --clean` שומר עליו.
 
@@ -568,7 +572,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 </Question>
 <Question title="האם אפשר למקד משתמש, locale או אחוז מהמבקרים?">
 
-כן, עם `experiments`: ‏locale, מדינה, URL, מכשיר, אחוז מהמבקרים או בדיקת A/B. ראו [טרגוט וניסויים](#טרגוט-וניסויים). כרגע הניסויים נמצאים ב-`intlayer.config.ts`: ה-CMS עדיין לא יכול לערוך אותם.
+כן, עם `experiments`: ‏locale, מדינה, URL, מכשיר, אחוז מהמבקרים או בדיקת A/B. ראו [טרגוט וניסויים](#טרגוט-וניסויים). אפשר גם להפעיל בדיקת A/B מה-CMS: ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
 
 </Question>
 <Question title="האם שינוי flag חל על אפליקציה שכבר נפרסה?">

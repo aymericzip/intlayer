@@ -11,11 +11,16 @@ import {
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';
 import {
+  findFlagContentConflicts,
+  getFlagContentBindings,
+} from './utils/flagContentBindings';
+import {
   hasDatabaseTables,
   type PushDatabaseSchemasOptions,
   pushDatabaseSchemas,
 } from './utils/pushDatabaseSchemas';
 import { selectCmsEnvironment } from './utils/selectCmsEnvironment';
+import { toProjectConfiguration } from './utils/toProjectConfiguration';
 
 type PushOptions = PushDatabaseSchemasOptions & {
   configOptions?: GetConfigurationOptions;
@@ -42,7 +47,7 @@ export const pushConfig = async (options?: PushOptions) => {
     // Push the project configuration
     const pushConfigurationResult =
       await intlayerAPI.project.pushProjectConfiguration({
-        ...config,
+        ...toProjectConfiguration(config),
         sidebarSections: {
           database: config.database !== undefined,
           variants: Object.values(config.database?.tables ?? {}).some((table) =>
@@ -80,6 +85,7 @@ export const pushConfig = async (options?: PushOptions) => {
   if (!options?.dryRun && Object.keys(flagDeclarations).length > 0) {
     const pushFlagsResult = await intlayerAPI.flag.pushFlagDeclarations({
       flags: flagDeclarations,
+      content: getFlagContentBindings(config.experiments),
     });
 
     if (!pushFlagsResult.data) {
@@ -89,6 +95,13 @@ export const pushConfig = async (options?: PushOptions) => {
       appLogger(
         `Feature flags pushed: ${pushFlagsResult.data.map((flag) => colorize(flag.key, CYAN)).join(', ')}`
       );
+
+      for (const conflict of findFlagContentConflicts(pushFlagsResult.data)) {
+        appLogger(
+          `The ${conflict.type} ${colorize(conflict.name, CYAN)} follows the flag ${colorize(conflict.flagKey, CYAN)} in the configuration and the flag ${colorize(conflict.contentFlagKey, CYAN)} created in the CMS: delete one of them`,
+          { level: 'warn' }
+        );
+      }
     }
   }
 

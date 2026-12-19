@@ -19,7 +19,7 @@ export const getFrameErrorLogEntry = ({
     return {
       level: 'warn',
       message:
-        'No application to edit: set `editor.applicationURL` in intlayer.config.ts (e.g. http://localhost:3000), then restart the editor.',
+        'No application to edit: set `auth.applicationURL` in intlayer.config.ts (e.g. http://localhost:3000), then restart the editor.',
     };
   }
 

@@ -12,6 +12,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { detectGitRepository } from '../utils/detectGitRepository';
 import { getLocalProjectName } from '../utils/getLocalProjectName';
 import { openBrowser } from '../utils/openBrowser';
+import { toProjectConfiguration } from '../utils/toProjectConfiguration';
 import { writeCliSessionToken } from './sessionToken';
 import { getRepositorySearchParams } from './setupRepository';
 
@@ -197,15 +198,16 @@ const pushLocalConfiguration = async (
           )
         : getIntlayerAPIProxy(undefined, {
             ...configuration,
-            editor: {
-              ...configuration.editor,
+            auth: {
+              ...configuration.auth,
               clientId: authentication.clientId,
               clientSecret: authentication.clientSecret,
             },
           });
 
-    const result =
-      await intlayerAPI.project.pushProjectConfiguration(configuration);
+    const result = await intlayerAPI.project.pushProjectConfiguration(
+      toProjectConfiguration(configuration)
+    );
 
     if (!result.data) throw new Error('empty response');
 
@@ -226,7 +228,7 @@ export const login = async (options: LoginOptions = {}) => {
 
   const logger = getAppLogger(configuration);
 
-  const cmsUrl = options.cmsUrl ?? configuration.editor.cmsURL;
+  const cmsUrl = options.cmsUrl ?? configuration.cms.url;
 
   return new Promise<void>((resolve) => {
     /**
@@ -371,11 +373,15 @@ export const login = async (options: LoginOptions = {}) => {
             );
             [
               `${ANSIColors.GREY_LIGHT}{`,
+              `  auth: {`,
+              `     clientId: ${colorize('process.env.INTLAYER_CLIENT_ID', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)},`,
+              `     clientSecret: ${colorize('process.env.INTLAYER_CLIENT_SECRET', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)},`,
+              `  },`,
               `  editor: {`,
               `     enabled: true,`,
-              `     cmsURL: '${colorizePath(cmsUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
-              `     clientId: '${colorize('process.env.INTLAYER_CLIENT_ID', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)}',`,
-              `     clientSecret: '${colorize('process.env.INTLAYER_CLIENT_SECRET', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)}',`,
+              `  },`,
+              `  cms: {`,
+              `     url: '${colorizePath(cmsUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
               `  },`,
               `}`,
             ].forEach((line) => {
@@ -441,7 +447,7 @@ export const login = async (options: LoginOptions = {}) => {
 
       const websiteUrl =
         cmsUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
-      const backendUrl = configuration.editor.backendURL ?? '';
+      const backendUrl = configuration.cms.backendURL ?? '';
       // Lets the page offer a one-click project for this local repository
       const { baseDir } = configuration.system;
       const detectedRepository = detectGitRepository(baseDir);

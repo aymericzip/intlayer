@@ -24,7 +24,7 @@ export const useDemoBootstrap = () => {
     try {
       const backendUrl = import.meta.env.VITE_BACKEND_URL ?? '';
       const { ok } = await getStatusAPI({}, {
-        editor: { backendURL: backendUrl },
+        cms: { backendURL: backendUrl },
       } as any).getDemoSession();
 
       if (!ok) {

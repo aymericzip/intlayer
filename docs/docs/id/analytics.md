@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -59,7 +59,7 @@ Peristiwa (events) dikumpulkan di dalam memori dan dikirimkan sebagai **sebuah p
 [Eksperimen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md) menentukan nilai flag mana, dan dengan begitu [varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md) konten mana, yang diterima setiap pengunjung. Analytics menutup siklusnya tanpa kode tambahan:
 
 1. Setiap tampilan halaman mencatat lengan setiap eksperimen yang diikuti pengunjung.
-2. Setiap panggilan `track()` dihitung untuk lengan tersebut.
+2. Setiap pengunjung yang mencapai tujuan `track()` dihitung sekali untuk lengan tersebut, di halaman mana pun.
 3. Halaman eksperimen di dashboard membandingkan lengan dan memberi tahu Anda saat salah satunya menang.
 
 - [Pengujian A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer mencatat **locale yang benar-benar disajikan aplikasi Anda**, sedangkan
 </Accordion>
 <Accordion header="Privasi">
 
-**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya, tidak pernah menyimpan alamat IP, dan hanya mencatat lokasi pengunjung di tingkat negara. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri.
+**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya, tidak pernah menyimpan alamat IP, dan hanya mencatat lokasi pengunjung di tingkat negara. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri. Rollout flag dan eksperimen menambahkan satu cookie anonim, `INTLAYER_VISITOR`, yang menjaga setiap pengunjung di lengan yang sama.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,20 +136,22 @@ Analitik tidak memerlukan konfigurasi untuk memulai: fitur ini **aktif secara de
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Turut dipakai pula untuk keperluan analytics (berfungsi selaku analytics ingestion endpoint)
+  auth: {
     clientId: "your-client-id", // Juga dipakai pada fungsi kunci proyek analytics / analytics project key
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Turut dipakai pula untuk keperluan analytics (berfungsi selaku analytics ingestion endpoint)
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: merujuk terhadap pengunci (key) bagi proyek publik agar dipertautkan / diatribusikan ke beragam input data. Tak hanya itu fungsinya turut bertindak layaknya **pemicu aktivasi (enable switch)**: analitik sepenuhnya dibuat pada tingkatan non-aktif (dan dalam kondisi ter-tree-shaken, perhatikan penjabarannya di bawah) sampai kemudian di saat fungsi `clientId` ini ditata & dikonfigurasikan.
+- `cms.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: merujuk terhadap pengunci (key) bagi proyek publik agar dipertautkan / diatribusikan ke beragam input data. Tak hanya itu fungsinya turut bertindak layaknya **pemicu aktivasi (enable switch)**: analitik sepenuhnya dibuat pada tingkatan non-aktif (dan dalam kondisi ter-tree-shaken, perhatikan penjabarannya di bawah) sampai kemudian di saat fungsi `clientId` ini ditata & dikonfigurasikan.
 
-Dalam situasi ketika melakukan hosting (self-host) mandiri akan halnya fungsi Intlayer ini, analitik bakal terpusat tanpa penyesuaian baru (otomatis) terhadap instalasi server Anda disebabkan rujukan pengaturannya adalah identik terhadap rujukan `editor.backendURL`.
+Dalam situasi ketika melakukan hosting (self-host) mandiri akan halnya fungsi Intlayer ini, analitik bakal terpusat tanpa penyesuaian baru (otomatis) terhadap instalasi server Anda disebabkan rujukan pengaturannya adalah identik terhadap rujukan `cms.backendURL`.
 
 ### Menonaktifkan (opt-out)
 
@@ -177,7 +179,7 @@ Menghapus `@intlayer/analytics` memberi efek yang sama dengan `enabled: false`. 
 
 ### Pelacakan tingkat provider (Automatic provider-level tracking)
 
-Tidak perlu ada perubahan kode atau modifikasi koding apa pun. Setelah instalan dari `@intlayer/analytics` dipastikan, serta konfigurasinya mengacu terhadap `editor.clientId`, dengan cara yang langsung `IntlayerProvider` bertindak untuk:
+Tidak perlu ada perubahan kode atau modifikasi koding apa pun. Setelah instalan dari `@intlayer/analytics` dipastikan, serta konfigurasinya mengacu terhadap `auth.clientId`, dengan cara yang langsung `IntlayerProvider` bertindak untuk:
 
 - Melakukan proses inisialisasi awal klien (analytics client) saat mounting awal (mount),
 - Mencatatkan satu rekam jejak rupa tampilan layar `page_view` sewaktu pemuatan yang pertama,
@@ -422,6 +424,7 @@ Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjun
 ## Privasi dan Peforma (Privacy & performance)
 
 - **Anonim semenjak disajikan di dalam rancang bangun rancangan arsitektur** (Anonymous by design): keseluruhan lalu-lintas data pengguna hanya akan mempergunakan nama acak yang bergilir secara unik (rotating id); fungsi-fungsi bagian hulu dari mesin server (backend) tidak pernah (secara langsung & tak sadar) me-rekam hasil catatan rujukan dalam hal ini IP dari pengguna asalnya, namun alih-alih me-rekam atau men-sirkulasikannya pada **rangkaian fungsi Hash SHA-256 (SHA-256 hash)** demi tujuan keutuhan.
+- **Eksperimen**: id `INTLAYER_VISITOR` hanya dikirim bersama exposure dan goal eksperimen, sehingga setiap pengunjung dihitung sekali.
 - **Batasan dan acuan dari pemosisian sangat acak / menyeluruh (Location is coarse)**: rincian data disuplai melalui serangkaian fungsi pelacakan geo-posisi atau geolokasi di CDN headers (`cf-ipcountry`, `x-vercel-ip-country`, ...). Rangkaian tidak merekam data maupun menyalin posisi akurat IP penggunanya secara keseluruhan maupun sebagian di sepanjang lalu lalang dari setiap interaksi data di lapangan.
 - **Rujukan URL senantiasa tidak menyingkap serpihan/sandi atau referensinya (URLs exclude search params)** berkat penetapan bawaan sistem di balik layar (default settings) demi kemaslahatan fungsi yang menyeluruh dari pengguna saat men-skrining pelacakan referensi penyamaran yang berkesinambungan.
 - **Batasan perbandingan sampling (Sampling)**: `sampleRate` dapat diselaraskan atau diformat berdasarkan dari rentetan trafik atau kerumitan penelusuran demi fungsi kinerja tinggi aplikasi.
@@ -429,7 +432,7 @@ Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjun
 
 ### Nol-biaya saat tidak diinstal (Zero-cost when not installed)
 
-Tanpa `@intlayer/analytics` terpasang, dengan `analytics.enabled: false`, atau tanpa `editor.clientId`, integrasi dihapus dari bundle saat build: tanpa kode tambahan, tanpa request, tanpa error.
+Tanpa `@intlayer/analytics` terpasang, dengan `analytics.enabled: false`, atau tanpa `auth.clientId`, integrasi dihapus dari bundle saat build: tanpa kode tambahan, tanpa request, tanpa error.
 
 Sesi di dalam editor visual Intlayer tidak pernah dihitung.
 

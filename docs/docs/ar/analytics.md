@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: ظهور المحتوى واختبارات A/B"
 description: اكتشف كيف يقوم @intlayer/analytics بتتبع مشاهدات الصفحات/اللغات وعرض المحتوى، وكيفية استخدامه لإجراء اختبارات A/B على محتوى Intlayer الخاص بك.
@@ -59,7 +59,7 @@ author: aymericzip
 تقرّر [التجارب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md) أيّ قيمة من الـ flag، وبالتالي أيّ [متغيّر](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md) من المحتوى، يحصل عليه كل زائر. تُكمل التحليلات الحلقة دون أي كود إضافي:
 
 1. كل مشاهدة صفحة تسجّل فرع كل تجربة يشارك فيها الزائر.
-2. كل استدعاء لـ `track()` يُحتسب لهذه الفروع.
+2. كل زائر يبلغ هدف `track()` يُحتسب مرة واحدة لهذه الفروع، أيًّا كانت الصفحة.
 3. تقارن صفحة التجربة في لوحة التحكم بين الفروع وتخبرك عندما يفوز أحدها.
 
 - [اختبار A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md)
@@ -86,7 +86,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="الخصوصية">
 
-**بدون cookies**، بينما يضع Google Analytics ملفات cookies باسم `_ga` تدوم سنتين. معرّف الجلسة خاص بكل تبويب ويتغيّر دوريًا؛ ولا تخزّن الواجهة الخلفية (backend) سوى تجزئة SHA-256 الخاصة به، ولا تخزّن عنوان IP أبدًا، وتحدّد موقع الزوار على مستوى البلد فقط. لا تتم مشاركة أي شيء مع Google، ويمكنك [استضافة الـ backend ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) للاحتفاظ بالبيانات على بنيتك التحتية الخاصة.
+**بدون cookies**، بينما يضع Google Analytics ملفات cookies باسم `_ga` تدوم سنتين. معرّف الجلسة خاص بكل تبويب ويتغيّر دوريًا؛ ولا تخزّن الواجهة الخلفية (backend) سوى تجزئة SHA-256 الخاصة به، ولا تخزّن عنوان IP أبدًا، وتحدّد موقع الزوار على مستوى البلد فقط. لا تتم مشاركة أي شيء مع Google، ويمكنك [استضافة الـ backend ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) للاحتفاظ بالبيانات على بنيتك التحتية الخاصة. تضيف rollouts الـ flags والتجارب cookie مجهولة واحدة، `INTLAYER_VISITOR`، تُبقي كل زائر في الفرع نفسه.
 
 </Accordion>
 <Accordion header="جاهز للاستخدام (Plug and play)">
@@ -136,20 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // يستخدم أيضًا كنقطة نهاية لاستيعاب أحداث التحليلات
+  auth: {
     clientId: "your-client-id", // يستخدم أيضًا كمفتاح مشروع التحليلات
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // يستخدم أيضًا كنقطة نهاية لاستيعاب أحداث التحليلات
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: عنوان URL الأساسي الذي يتم إرسال أحداث التحليلات إليه (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: مفتاح المشروع العام المنسوب إلى كل حدث يتم استيعابه. وهو يعمل أيضًا كـ **مفتاح تفعيل**: تظل التحليلات معطلة تمامًا (ومحذوفة كتعليمات برمجية ميتة، انظر أدناه) حتى يتم تكوين `clientId`.
+- `cms.backendURL`: عنوان URL الأساسي الذي يتم إرسال أحداث التحليلات إليه (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: مفتاح المشروع العام المنسوب إلى كل حدث يتم استيعابه. وهو يعمل أيضًا كـ **مفتاح تفعيل**: تظل التحليلات معطلة تمامًا (ومحذوفة كتعليمات برمجية ميتة، انظر أدناه) حتى يتم تكوين `clientId`.
 
-إذا قمت بالاستضافة الذاتية لـ Intlayer (self-host)، فإن التحليلات تشير تلقائيًا إلى النسخة الخاصة بك لأنها تتشارك `editor.backendURL`.
+إذا قمت بالاستضافة الذاتية لـ Intlayer (self-host)، فإن التحليلات تشير تلقائيًا إلى النسخة الخاصة بك لأنها تتشارك `cms.backendURL`.
 
 ### إلغاء الاشتراك (Opt-out)
 
@@ -177,7 +179,7 @@ export default config;
 
 ### التتبع التلقائي على مستوى المزود
 
-لا توجد تغييرات برمجية مطلوبة. بمجرد تثبيت `@intlayer/analytics` وتكوين `editor.clientId`، يقوم `IntlayerProvider` تلقائيًا بـ:
+لا توجد تغييرات برمجية مطلوبة. بمجرد تثبيت `@intlayer/analytics` وتكوين `auth.clientId`، يقوم `IntlayerProvider` تلقائيًا بـ:
 
 - تهيئة عميل التحليلات عند التحميل (mount)،
 - تسجيل `page_view` عند التحميل الأولي،
@@ -422,6 +424,7 @@ export default config;
 ## الخصوصية والأداء
 
 - **مجهول حسب التصميم**: يتم تحديد الجلسات بواسطة معرّف متغير (rotating id)؛ وتقوم الواجهة الخلفية (backend) دائمًا بتخزين **تجزئة SHA-256** فقط لهذا المعرف، ولا تقوم أبدًا بتخزين المعرف الخام، ولا تقوم أبدًا بتخزين عنوان IP.
+- **التجارب**: لا يُرسَل المعرّف `INTLAYER_VISITOR` إلا مع مرات ظهور التجارب وأهدافها، فيُحتسب كل زائر مرة واحدة.
 - **الموقع تقريبي**: فقط رمز الدولة، المستمد من رؤوس تحديد الموقع الجغرافي الخاصة بشبكة CDN (مثل `cf-ipcountry`، `x-vercel-ip-country`، ...)، لا يتم قراءة أو تخزين أي IP.
 - **تستبعد عناوين URL معلمات البحث** افتراضيًا، لذلك لا يتم التقاط سلاسل الاستعلام (query strings) أبدًا.
 - **أخذ العينات (Sampling)**: يتيح لك `sampleRate` الاحتفاظ بجزء بسيط فقط من أحداث عرض المحتوى في التطبيقات ذات حركة المرور العالية.
@@ -429,7 +432,7 @@ export default config;
 
 ### تكلفة صفرية عند عدم التثبيت
 
-من دون تثبيت `@intlayer/analytics`، أو مع `analytics.enabled: false`، أو من دون `editor.clientId`، تُزال عملية الدمج من الـ bundle عند البناء: لا كود إضافي، ولا طلبات، ولا أخطاء.
+من دون تثبيت `@intlayer/analytics`، أو مع `analytics.enabled: false`، أو من دون `auth.clientId`، تُزال عملية الدمج من الـ bundle عند البناء: لا كود إضافي، ولا طلبات، ولا أخطاء.
 
 لا تُحتسب أبدًا الجلسات داخل المحرّر المرئي لـ Intlayer.
 

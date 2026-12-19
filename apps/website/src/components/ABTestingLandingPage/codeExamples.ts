@@ -47,7 +47,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: 'experiment',
-          experiment: 'hero-test',
           arms: [{ value: 'default' }, { value: 'black_friday' }],
         },
       ],

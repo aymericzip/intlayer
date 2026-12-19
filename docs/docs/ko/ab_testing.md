@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B 테스트: feature flags로 하는 콘텐츠 실험"
 description: "Intlayer로 콘텐츠 A/B 테스트를 실행하세요. intlayer.config.ts에 실험을 선언하고 React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 그룹마다 사전 변형을 제공합니다. 깜빡임이나 hydration 불일치가 없습니다."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "규칙의 `experiment`는 기본적으로 실험의 키입니다. 결과는 방문자마다 한 번 집계합니다"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "초기 기록"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B 테스트는 페이지의 두 버전을 두 방문자 그룹에 보여 주�
 <AccordionGroup>
 <Accordion header="요청 없이 브라우저에서 배정">
 
-각 방문자는 `INTLAYER_VISITOR` 쿠키에 저장되는 익명 id를 받습니다. 그룹은 이 id와 실험 이름으로 계산됩니다. 서버 호출도, 실험별 저장도 없으며 방문할 때마다 같은 그룹이 유지됩니다.
+각 방문자는 `INTLAYER_VISITOR` 쿠키에 저장되는 익명 id를 받습니다. 그룹은 이 id와 실험 이름으로 계산됩니다. 서버 호출도, 실험별 저장도 없으며 방문할 때마다 같은 그룹이 유지됩니다. Analytics는 이 id를 노출 및 목표와 함께 전송하므로 각 방문자는 한 번만 집계됩니다. 백엔드는 그 SHA-256 해시만 저장합니다.
 
 </Accordion>
 <Accordion header="타입 지원과 번역">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 첫 번째 그룹이 대조군입니다. `weight`가 없으면 그룹들이 방문자를 균등하게 나눕니다.
+
+결과는 실험의 키(`cta-copy`)로 기록됩니다. 다른 이름을 쓰려면 규칙에 `experiment`를 설정하세요. 예를 들어 여러 flag가 같은 분할을 공유할 때 사용합니다.
 
 </Step>
 <Step number={2} title="그룹마다 변형 작성하기">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 프랑스 모바일 방문자의 20 %
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-목표는 방문자가 참여한 모든 실험에 집계됩니다. 강제된 그룹과 실험 밖의 방문자는 제외됩니다. 결과는 대시보드의 실험 페이지에 표시됩니다.
+결과는 페이지 조회가 아니라 방문자를 셉니다. 다섯 페이지를 보거나 두 번 클릭한 방문자도 한 번으로 집계됩니다. 목표는 방문자가 목표에 도달하기 전에 참여한 모든 실험에, 어느 페이지에서든 집계됩니다. 강제된 그룹과 실험 밖의 방문자는 제외됩니다. 결과는 대시보드의 실험 페이지에 표시됩니다.
 
 다른 분석 도구를 사용하려면 `getFlagDecision`으로 그룹을 읽어 이벤트와 함께 보내세요.
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 실험 밖의 방문자에게는 `experiment` 필드가 없고, 강제된 그룹에는 `isForced: true`가 있습니다. 둘 다 결과에서 제외하세요.
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment` 이름 변경**은 모든 그룹을 다시 배정합니다. 처음부터 다시 시작할 때만 하세요.
 - **`experiment` 이름이 같고** 그룹도 같은 두 flag는 방문자를 양쪽에서 같은 그룹에 넣습니다. 여러 flag에 걸친 변경을 테스트할 때 사용하세요.
 
-`intlayer.config.ts`에 선언한 실험은 build 시점에 기록되므로 변경하려면 rebuild가 필요합니다. 대시보드에서 실행한 실험은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 rebuild 없이 앱에 전달됩니다.
+`intlayer.config.ts`에 선언한 실험은 rebuild로 변경됩니다. 대시보드에서 실행한 실험은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 rebuild 없이 앱에 전달되고, 액세스 키가 있는 다음 `intlayer build`에도 포함됩니다.
 
 ## 실험 종료하기
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="CMS에서 실험을 시작하거나 중지할 수 있나요?">
 
-네, 대시보드의 **Experiments** 페이지에서 할 수 있습니다. 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다.
+네, 대시보드의 **Experiments** 페이지에서 할 수 있습니다. 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`가 없으면 액세스 키가 있는 다음 `intlayer build`에서 반영됩니다.
 
 </Question>
 <Question title="클릭 대신 페이지를 목표로 할 수 있나요?">

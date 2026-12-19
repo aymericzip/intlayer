@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Live Sync | Reflect CMS content changes at runtime
 description: Let your app reflect Intlayer CMS content changes at runtime, with no rebuild or redeploy required.
@@ -54,12 +54,13 @@ Your app keeps the content of its build. `intlayer live` runs next to it, keeps 
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // Access key of your project, to receive the CMS changes
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -68,7 +69,7 @@ export default config;
 
 Build your app after this change: each dictionary carries a revision Live Sync compares with. Live Sync works with every `importMode`.
 
-The live routes are always under `/_intlayer`. Without `liveSyncURL`, pages look for them on the origin of your app: the proxy mode below serves them there, so it works on any domain with no CORS or CSP change.
+The live routes are always under `/_intlayer`. Without `liveSync.url`, pages look for them on the origin of your app: the proxy mode below serves them there, so it works on any domain with no CORS or CSP change.
 
 </Step>
 <Step number={2} title="Start your app behind intlayer live">
@@ -118,7 +119,7 @@ For a server built by TanStack Start, React Router, Nuxt, SvelteKit, SolidStart 
   </Tab>
   <Tab label="React Native" value="react-native">
 
-The app runs on a device, not behind a proxy: start `intlayer live` alone and point `liveSyncURL` to the IP of your computer.
+The app runs on a device, not behind a proxy: start `intlayer live` alone and point `liveSync.url` to the IP of your computer.
 
 ```json5 fileName="package.json"
 {
@@ -129,16 +130,16 @@ The app runs on a device, not behind a proxy: start `intlayer live` alone and po
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 on the Android emulator
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 on the Android emulator
 },
 ```
 
   </Tab>
 </Tabs>
 
-Without ports, `intlayer live` runs alone and does not serve your app. Set `liveSyncURL` to its origin, without path: `intlayer live` listens on the port of this URL (`4000` when it has none).
+Without ports, `intlayer live` runs alone and does not serve your app. Set `liveSync.url` to its origin, without path: `intlayer live` listens on the port of this URL (`4000` when it has none).
 
 ```json5 fileName="package.json"
 {
@@ -149,13 +150,13 @@ Without ports, `intlayer live` runs alone and does not serve your app. Set `live
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` stops at startup when a local `liveSyncURL` does not point to the port it listens on, such as `http://localhost:4000` with `intlayer live 3000:4143`. Behind a reverse proxy, where the public URL has another port, set `liveSyncPort` to the port `intlayer live` listens on.
+`intlayer live` stops at startup when a local `liveSync.url` does not point to the port it listens on, such as `http://localhost:4000` with `intlayer live 3000:4143`. Behind a reverse proxy, where the public URL has another port, set `liveSync.port` to the port `intlayer live` listens on.
 
 </Step>
 <Step number={3} title="Edit a dictionary in the CMS">
@@ -187,7 +188,7 @@ Each framework renders the change the following way:
 | Astro pages, loaders, API routes (`getIntlayer`)          | Reads the new content.                                                                    | Islands follow their framework above.                                |
 | React Native                                              | None.                                                                                     | Shows the new content.                                               |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md) use the same connection.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md) use the same connection. Without Live Sync, `intlayer build` includes the flag values and experiments of the CMS when an access key is configured.
 
 ## Deploying Live Sync
 
@@ -204,7 +205,7 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 </Step>
 <Step number={3} title="Let it reach the Intlayer backend">
 
-`intlayer live` keeps an HTTPS connection open to `editor.backendURL` (`https://back.intlayer.org` by default) to receive the CMS changes. Allow this outbound connection.
+`intlayer live` keeps an HTTPS connection open to `cms.backendURL` (`https://back.intlayer.org` by default) to receive the CMS changes. Allow this outbound connection.
 
 </Step>
 </Steps>
@@ -212,7 +213,7 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 ## Notes and constraints
 
 - A Next.js page rendered at build time (static) keeps the content of its build in Server Components: make it dynamic to show the changes. Client components update on every page.
-- A `liveSyncURL` on another origin than your site must be allowed in the `connect-src` of your security policy (CSP).
+- A `liveSync.url` on another origin than your site must be allowed in the `connect-src` of your security policy (CSP).
 - If `intlayer live` cannot be reached, open pages keep the content they last received and reconnect on their own.
 - The `/_intlayer` routes are public and read-only. Content and flags only change in the CMS, with an account or access key allowed to write. `clientSecret` never reaches the browser.
 - Visitors can read every flag and dictionary served. Never put a secret in them, and check permissions on your server, not with a flag.

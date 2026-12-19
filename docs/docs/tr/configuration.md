@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer yapılandırması (intlayer.config.ts)"
 description: Uygulamanız için Intlayer'ı nasıl yapılandıracağınızı öğrenin. Intlayer'ı ihtiyaçlarınıza göre özelleştirmek için çeşitli ayarları ve seçenekleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor`, `auth`, `editor`, `cms` ve `liveSync` olarak bölündü: kimlik bilgileri ve `applicationURL` `auth`'a, `cmsURL` ve `backendURL` `cms`'e, `liveSync*` alanları `liveSync`'e taşındı ve `editorURL` `editor.url` oldu. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` komutunu çalıştırın"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` isteğe bağlıdır ve yalnızca bir origin alır: live rotaları `/_intlayer` altındadır, ayarlanmadığında sayfanın origin'indedir. `liveSyncPort` varsayılan olarak `liveSyncURL` portunu kullanır"
@@ -343,6 +346,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Projeyi Intlayer platformuna bağlayan kimlik bilgileri.
+   */
+  auth: {
+    /**
+     * Kaynak doğrulaması için uygulamanızın URL'si.
+     * Varsayılan: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Görsel Editör yapılandırması.
    */
   editor: {
@@ -351,12 +365,6 @@ const config: IntlayerConfig = {
      * Varsayılan: false
      */
     enabled: true,
-
-    /**
-     * Kaynak doğrulaması için uygulamanızın URL'si.
-     * Varsayılan: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Yerel editör sunucusu için port.
@@ -368,25 +376,35 @@ const config: IntlayerConfig = {
      * Editör için genel URL.
      * Varsayılan: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Intlayer CMS yapılandırması.
+   */
+  cms: {
     /**
      * Intlayer CMS URL'si.
      * Varsayılan: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * Arka uç API URL'si.
      * Varsayılan: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Live Sync yapılandırması.
+   */
+  liveSync: {
     /**
      * Gerçek zamanlı içerik senkronizasyonunun etkinleştirilip etkinleştirilmeyeceği.
      * Varsayılan: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -395,7 +413,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Analitik toplamanın etkin olup olmadığı (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları).
-     * `@intlayer/analytics` paketinin kurulu olması ve atıflandırma (attribution) için `editor.clientId` ayarlanmış olması gerekir.
+     * `@intlayer/analytics` paketinin kurulu olması ve atıflandırma (attribution) için `auth.clientId` ayarlanmış olması gerekir.
      * Varsayılan: true
      */
     enabled: true,
@@ -721,38 +739,60 @@ Mevcut diller ve uygulama için varsayılan dil de dahil olmak üzere uluslarara
 | `strictMode`      | TypeScript kullanarak uluslararasılaştırılmış içeriğin sağlam uygulamalarını sağlar. | `string`   | `'inclusive'`       |                      | • `"strict"` ise: `t` fonksiyonu bildirilen her dilin tanımlanmış olmasını gerektirir - eksikse veya bildirilmemişse hata verir.<br/>• `"inclusive"` ise: Eksik diller için uyarı verir ancak bildirilmeyenlerin kullanımına izin verir.<br/>• `"loose"` ise: Mevcut herhangi bir dili kabul eder. |
 | `defaultLocale`   | İstenen dil bulunamadığında geri dönüş olarak kullanılan varsayılan dil.             | `string`   | `Locales.ENGLISH`   | `'en'`               | URL'de, tanımlama bilgisinde (cookie) veya üstbilgide (header) belirtilmediğinde dili belirlemek için kullanılır.                                                                                                                                                                                  |
 
+### Kimlik Doğrulama Yapılandırması
+
+Projeyi Intlayer platformuna (CMS, Live Sync, Intlayer Database, analytics) bağlayan kimlik bilgilerini ve uygulamanın URL'sini tanımlar.
+
+| Alan             | Açıklama                                                                                                                                                                                           | Tür                               | Varsayılan  | Örnek                                                                                           | Not                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | intlayer paketlerinin oAuth2 üzerinden arka uç ile kimlik doğrulaması yapmasına olanak tanır. Erişim belirteci almak için [intlayer.org/project](https://app.intlayer.org/project) adresine gidin. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Gizli tutulmalıdır; ortam değişkenlerinde saklayın.                                                                                              |
+| `clientSecret`   | intlayer paketlerinin oAuth2 üzerinden arka uç ile kimlik doğrulaması yapmasına olanak tanır. Erişim belirteci almak için [intlayer.org/project](https://app.intlayer.org/project) adresine gidin. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Gizli tutulmalıdır; ortam değişkenlerinde saklayın.                                                                                              |
+| `applicationURL` | Uygulamanın URL'si.                                                                                                                                                                                | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Güvenlik nedeniyle editörün kaynağını kısıtlamak için kullanılır.<br/>• `'*'` olarak ayarlanırsa, editöre herhangi bir kaynaktan erişilebilir. |
+
 ### Editör Yapılandırması
 
 Sunucu portu ve etkinleştirme durumu dahil olmak üzere yerleşik görsel editör ayarlarını tanımlar.
 
-| Alan                         | Açıklama                                                                                                                                                                                           | Tür                               | Varsayılan                        | Örnek                                                                                           | Not                                                                                                                                                                                                                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `applicationURL`             | Uygulamanın URL'si.                                                                                                                                                                                | `string`                          | `undefined`                       | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Güvenlik nedeniyle editörün kaynağını kısıtlamak için kullanılır.<br/>• `'*'` olarak ayarlanırsa, editöre herhangi bir kaynaktan erişilebilir.                                                                                           |
-| `port`                       | Görsel editör sunucusu tarafından kullanılan port.                                                                                                                                                 | `number`                          | `8000`                            |                                                                                                 |                                                                                                                                                                                                                                            |
-| `editorURL`                  | Editör sunucusunun URL'si.                                                                                                                                                                         | `string`                          | `'http://localhost:8000'`         | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Uygulama ile etkileşime girebilecek kaynakları kısıtlamak için kullanılır.<br/>• `'*'` olarak ayarlanırsa, herhangi bir kaynaktan erişilebilir.<br/>• Port değiştirilirse veya editör farklı bir alanda barındırılıyorsa ayarlanmalıdır. |
-| `cmsURL`                     | Intlayer CMS URL'si.                                                                                                                                                                               | `string`                          | `'https://app.intlayer.org'`      | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                            |
-| `backendURL`                 | Arka uç sunucusunun URL'si.                                                                                                                                                                        | `string`                          | `https://back.intlayer.org`       | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                            |
-| `enabled`                    | Uygulamanın görsel editörle etkileşime girip girmeyeceği.                                                                                                                                          | `boolean`                         | `false`                           | `process.env.NODE_ENV !== 'production'`                                                         | • `false` ise editör uygulama ile etkileşime giremez.<br/>• Belirli ortamlar için devre dışı bırakmak güvenliği artırır.                                                                                                                   |
-| `clientId`                   | intlayer paketlerinin oAuth2 üzerinden arka uç ile kimlik doğrulaması yapmasına olanak tanır. Erişim belirteci almak için [intlayer.org/project](https://app.intlayer.org/project) adresine gidin. | `string` &#124; <br/> `undefined` | `undefined`                       |                                                                                                 | Gizli tutulmalıdır; ortam değişkenlerinde saklayın.                                                                                                                                                                                        |
-| `clientSecret`               | intlayer paketlerinin oAuth2 üzerinden arka uç ile kimlik doğrulaması yapmasına olanak tanır. Erişim belirteci almak için [intlayer.org/project](https://app.intlayer.org/project) adresine gidin. | `string` &#124; <br/> `undefined` | `undefined`                       |                                                                                                 | Gizli tutulmalıdır; ortam değişkenlerinde saklayın.                                                                                                                                                                                        |
-| `dictionaryPriorityStrategy` | Hem yerel hem de uzak sözlükler mevcut olduğunda sözlüklere öncelik verme stratejisi.                                                                                                              | `string`                          | `'local_first'`                   | `'distant_first'`                                                                               | • `'distant_first'`: uzak sözlüklere yerellere göre öncelik verir.<br/>• `'local_first'`: yerellere uzaklara göre öncelik verir.                                                                                                           |
-| `liveSync`                   | CMS <br/> Görsel Editör <br/> Arka Uç'ta bir değişiklik algılandığında uygulama sunucusunun içeriği anında yeniden yükleyip yüklemeyeceği.                                                         | `boolean`                         | `true`                            | `true`                                                                                          | • Bir sözlük eklendiğinde/güncellendiğinde uygulama sayfa içeriğini yeniler.<br/>• Live Sync, içeriği başka bir sunucuya taşır ve bu performansı biraz etkileyebilir.<br/>• Her ikisinin de aynı makinede barındırılması önerilir.         |
-| `liveSyncPort`               | `intlayer live` portsuz başlatıldığında (proxy yok) dinlediği port.                                                                                                                                | `number`                          | `liveSyncURL` portu, yoksa `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                            |
-| `liveSyncURL`                | `intlayer live` origin'i, path olmadan. Live rotaları her zaman `/_intlayer` altındadır.                                                                                                           | `string`                          | `undefined` (sayfanın origin'i)   | `'http://localhost:4000'`                                                                       | • Proxy modunda (`intlayer live 3000:4143`) ayarlamayın.<br/>• `intlayer live` kendi portunda çalışıyorsa ve React Native için ayarlayın.                                                                                                  |
+| Alan      | Açıklama                                                  | Tür       | Varsayılan                | Örnek                                                                                           | Not                                                                                                                                                                                                                                        |
+| --------- | --------------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled` | Uygulamanın görsel editörle etkileşime girip girmeyeceği. | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • `false` ise editör uygulama ile etkileşime giremez.<br/>• Belirli ortamlar için devre dışı bırakmak güvenliği artırır.                                                                                                                   |
+| `port`    | Görsel editör sunucusu tarafından kullanılan port.        | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                            |
+| `url`     | Editör sunucusunun URL'si.                                | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Uygulama ile etkileşime girebilecek kaynakları kısıtlamak için kullanılır.<br/>• `'*'` olarak ayarlanırsa, herhangi bir kaynaktan erişilebilir.<br/>• Port değiştirilirse veya editör farklı bir alanda barındırılıyorsa ayarlanmalıdır. |
+
+### CMS Yapılandırması
+
+Intlayer CMS'in nerede çalıştığını ve sözlüklerinin yerel sözlüklerle nasıl birleştirildiğini tanımlar.
+
+| Alan                         | Açıklama                                                                              | Tür       | Varsayılan                   | Örnek                        | Not                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | CMS sözlüklerini build sırasında yükler.                                              | `boolean` | `true`                       | `false`                      | `auth.clientId` ve `auth.clientSecret` gerektirir.                                                                               |
+| `url`                        | Intlayer CMS URL'si.                                                                  | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                  |
+| `backendURL`                 | Arka uç sunucusunun URL'si.                                                           | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                  |
+| `dictionaryPriorityStrategy` | Hem yerel hem de uzak sözlükler mevcut olduğunda sözlüklere öncelik verme stratejisi. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: uzak sözlüklere yerellere göre öncelik verir.<br/>• `'local_first'`: yerellere uzaklara göre öncelik verir. |
+
+### Live Sync Yapılandırması
+
+CMS değişikliklerini rebuild olmadan çalışan uygulamalara gönderen Live Sync'i tanımlar. Bkz. [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md).
+
+| Alan      | Açıklama                                                                                                                                   | Tür       | Varsayılan                      | Örnek                     | Not                                                                                                                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | CMS <br/> Görsel Editör <br/> Arka Uç'ta bir değişiklik algılandığında uygulama sunucusunun içeriği anında yeniden yükleyip yüklemeyeceği. | `boolean` | `false`                         | `true`                    | • Bir sözlük eklendiğinde/güncellendiğinde uygulama sayfa içeriğini yeniler.<br/>• Live Sync, içeriği başka bir sunucuya taşır ve bu performansı biraz etkileyebilir.<br/>• Her ikisinin de aynı makinede barındırılması önerilir. |
+| `port`    | `intlayer live` portsuz başlatıldığında (proxy yok) dinlediği port.                                                                        | `number`  | `url` portu, yoksa `4000`       | `4000`                    |                                                                                                                                                                                                                                    |
+| `url`     | `intlayer live` origin'i, path olmadan. Live rotaları her zaman `/_intlayer` altındadır.                                                   | `string`  | `undefined` (sayfanın origin'i) | `'http://localhost:4000'` | • Proxy modunda (`intlayer live 3000:4143`) ayarlamayın.<br/>• `intlayer live` kendi portunda çalışıyorsa ve React Native için ayarlayın.                                                                                          |
 
 ### Analitik Yapılandırması (Analytics)
 
 Intlayer analitiğiyle ilgili ayarları tanımlar: kullanıcılara gerçekten gösterilen içeriğin (sayfa görüntülemeleri, içerik gösterimleri) toplanması ve içerik üzerinde A/B testinin desteklenmesi.
 
-Analitik opt-out'tur: varsayılan olarak etkindir ve [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md) paketi kurulur kurulmaz **ve** atıflandırma için bir proje anahtarı (`editor.clientId`) yapılandırıldığı anda veri toplamaya başlar. `analytics.enabled` değerini `false` yapın, ya da paketi kurmayın, analitik entegrasyonunun tamamı uygulama paketinizden kaldırılır (dead-code elimination).
+Analitik opt-out'tur: varsayılan olarak etkindir ve [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md) paketi kurulur kurulmaz **ve** atıflandırma için bir proje anahtarı (`auth.clientId`) yapılandırıldığı anda veri toplamaya başlar. `analytics.enabled` değerini `false` yapın, ya da paketi kurmayın, analitik entegrasyonunun tamamı uygulama paketinizden kaldırılır (dead-code elimination).
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)
 
-| Alan            | Açıklama                                                                                     | Tür       | Varsayılan | Örnek   | Not                                                                                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları). | `boolean` | `true`     | `false` | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `editor.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
-| `flushInterval` | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                  | `number`  | `20000`    | `10000` |                                                                                                                                                                                     |
-| `sampleRate`    | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                       | `number`  | `1`        | `0.5`   | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                            |
+| Alan            | Açıklama                                                                                     | Tür       | Varsayılan | Örnek   | Not                                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları). | `boolean` | `true`     | `false` | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `auth.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
+| `flushInterval` | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                  | `number`  | `20000`    | `10000` |                                                                                                                                                                                   |
+| `sampleRate`    | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                       | `number`  | `1`        | `0.5`   | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                          |
 
 ### Yönlendirme Yapılandırması
 

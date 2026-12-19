@@ -117,7 +117,6 @@ describe('experimentUtils', () => {
     expect(body.allocation).toBe(0.5);
     expect(body.minimumDetectableEffect).toBe(0.05);
     expect(body.audience).toEqual({ locales: ['fr'] });
-    expect(body).not.toHaveProperty('layer');
   });
 
   it('filters by search and status', () => {

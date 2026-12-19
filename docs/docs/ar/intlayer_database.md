@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database وجداول متعددة اللغات يترجمها الذكاء الاصطناعي"
 description: "خزّن المنتجات والمقالات ومحتوى المستخدمين في جداول ذات أنواع محددة تعرّفها باستخدام Zod. تترجم Auto Fill الحقول متعددة اللغات ويستطيع كل مستخدم تعديل سجلاته من المتصفح أو تطبيق React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                |
 | `schemas`                  | مخططات Zod الخاصة بك. تُفحص الكتابات محليًا أولًا بما في ذلك `refine` و`transform`             |
 | `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين)) |
-| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `editor.backendURL`                                   |
-| `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `editor.clientId` و`INTLAYER_CLIENT_SECRET`               |
+| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `cms.backendURL`                                      |
+| `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                 |
 
 ## سجلات المستخدمين
 

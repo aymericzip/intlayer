@@ -4,13 +4,10 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
-import {
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
 import { ProjectCreation } from './ProjectCreation';
@@ -22,11 +19,7 @@ export const ProjectList: FC = () => {
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const itemsPerPage = 10;
 
-  const {
-    data: projectsResponse,
-    isPending,
-    refetch,
-  } = useGetProjects({
+  const { data: projectsResponse, isPending } = useGetProjects({
     search,
     page: currentPage.toString(),
     pageSize: itemsPerPage.toString(),
@@ -119,23 +112,14 @@ export const ProjectList: FC = () => {
         {createProjectButton.text}
       </Button>
 
-      <div className="flex w-full flex-row items-end justify-between gap-4 pt-8">
-        <div className="flex flex-col gap-4">
-          <ShowingResultsNumberItems
-            currentPage={currentPage}
-            pageSize={itemsPerPage}
-            totalItems={totalItems}
-          />
-        </div>
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => {
-            setCurrentPage(page);
-            refetch();
-          }}
-        />
-      </div>
+      <ListPagination
+        page={currentPage}
+        pageSize={itemsPerPage}
+        totalItems={totalItems}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        className="pt-8"
+      />
 
       {!isPending && (
         <ProjectCreation

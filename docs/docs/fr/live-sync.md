@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Synchronisation en direct (Live Sync) | Reflétez les changements de contenu du CMS en temps réel
 description: Laissez votre application refléter les modifications de contenu du CMS Intlayer en temps réel, sans reconstruction ni redéploiement.
@@ -55,12 +55,13 @@ Votre application garde le contenu de son build. `intlayer live` tourne à côt�
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // Clé d'accès de votre projet, pour recevoir les changements du CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 Refaites un build de votre application après ce changement : chaque dictionnaire porte une révision que Live Sync compare. Live Sync fonctionne avec tous les `importMode`.
 
-Les routes live sont toujours sous `/_intlayer`. Sans `liveSyncURL`, les pages les cherchent sur l'origine de votre application : le mode proxy ci-dessous les y sert, ce qui fonctionne sur n'importe quel domaine sans changement de CORS ni de CSP.
+Les routes live sont toujours sous `/_intlayer`. Sans `liveSync.url`, les pages les cherchent sur l'origine de votre application : le mode proxy ci-dessous les y sert, ce qui fonctionne sur n'importe quel domaine sans changement de CORS ni de CSP.
 
 </Step>
 <Step number={2} title="Démarrez votre application derrière intlayer live">
@@ -119,7 +120,7 @@ Pour un serveur construit par TanStack Start, React Router, Nuxt, SvelteKit, Sol
   </Tab>
   <Tab label="React Native" value="react-native">
 
-L'application tourne sur un appareil, pas derrière un proxy : lancez `intlayer live` seul et faites pointer `liveSyncURL` vers l'IP de votre ordinateur.
+L'application tourne sur un appareil, pas derrière un proxy : lancez `intlayer live` seul et faites pointer `liveSync.url` vers l'IP de votre ordinateur.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ L'application tourne sur un appareil, pas derrière un proxy : lancez `intlayer 
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 sur l'émulateur Android
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 sur l'émulateur Android
 },
 ```
 
   </Tab>
 </Tabs>
 
-Sans ports, `intlayer live` tourne seul et ne sert pas votre application. Définissez `liveSyncURL` sur son origine, sans chemin : `intlayer live` écoute sur le port de cette URL (`4000` si elle n'en a pas).
+Sans ports, `intlayer live` tourne seul et ne sert pas votre application. Définissez `liveSync.url` sur son origine, sans chemin : `intlayer live` écoute sur le port de cette URL (`4000` si elle n'en a pas).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ Sans ports, `intlayer live` tourne seul et ne sert pas votre application. Défin
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` s'arrête au démarrage lorsqu'une `liveSyncURL` locale ne pointe pas vers le port qu'il écoute, comme `http://localhost:4000` avec `intlayer live 3000:4143`. Derrière un reverse proxy, où l'URL publique a un autre port, définissez `liveSyncPort` sur le port que `intlayer live` écoute.
+`intlayer live` s'arrête au démarrage lorsqu'une `liveSync.url` locale ne pointe pas vers le port qu'il écoute, comme `http://localhost:4000` avec `intlayer live 3000:4143`. Derrière un reverse proxy, où l'URL publique a un autre port, définissez `liveSync.port` sur le port que `intlayer live` écoute.
 
 </Step>
 <Step number={3} title="Modifiez un dictionnaire dans le CMS">
@@ -188,7 +189,7 @@ Chaque framework rend le changement de la façon suivante :
 | Pages Astro, loaders, routes d'API (`getIntlayer`)        | Lit le nouveau contenu.                                                                                    | Les îlots suivent leur framework ci-dessus.                               |
 | React Native                                              | Aucun.                                                                                                     | Affiche le nouveau contenu.                                               |
 
-Les [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md) utilisent la même connexion.
+Les [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md) utilisent la même connexion. Sans Live Sync, `intlayer build` intègre les valeurs des flags et les expériences du CMS quand une clé d'accès est configurée.
 
 ## Déployer Live Sync
 
@@ -205,7 +206,7 @@ En mode proxy, votre application et les routes live partagent le port public (`3
 </Step>
 <Step number={3} title="Laissez-le joindre le backend Intlayer">
 
-`intlayer live` garde une connexion HTTPS ouverte vers `editor.backendURL` (`https://back.intlayer.org` par défaut) pour recevoir les changements du CMS. Autorisez cette connexion sortante.
+`intlayer live` garde une connexion HTTPS ouverte vers `cms.backendURL` (`https://back.intlayer.org` par défaut) pour recevoir les changements du CMS. Autorisez cette connexion sortante.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ En mode proxy, votre application et les routes live partagent le port public (`3
 ## Notes et contraintes
 
 - Une page Next.js rendue au build (statique) garde le contenu de son build dans les Server Components : rendez-la dynamique pour afficher les changements. Les composants client se mettent à jour sur toutes les pages.
-- Une `liveSyncURL` sur une autre origine que votre site doit être autorisée dans le `connect-src` de votre politique de sécurité (CSP).
+- Une `liveSync.url` sur une autre origine que votre site doit être autorisée dans le `connect-src` de votre politique de sécurité (CSP).
 - Si `intlayer live` est injoignable, les pages ouvertes gardent le dernier contenu reçu et se reconnectent d'elles-mêmes.
 - Les routes `/_intlayer` sont publiques et en lecture seule. Le contenu et les flags ne changent que dans le CMS, avec un compte ou une clé d'accès autorisés à écrire. `clientSecret` n'atteint jamais le navigateur.
 - Les visiteurs peuvent lire tous les flags et dictionnaires servis. N'y mettez jamais de secret, et vérifiez les permissions sur votre serveur, pas avec un flag.

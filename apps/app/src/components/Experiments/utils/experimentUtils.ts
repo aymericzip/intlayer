@@ -142,7 +142,6 @@ export type ExperimentDraft = {
   countries: string[];
   urlPatterns: string[];
   devices: ('mobile' | 'desktop' | 'tablet')[];
-  layer: string;
   goals: ExperimentGoal[];
   minimumDetectableEffectPercent: number;
   maxDurationDays: number | null;
@@ -168,7 +167,6 @@ export const EMPTY_EXPERIMENT_DRAFT: ExperimentDraft = {
   countries: [],
   urlPatterns: [],
   devices: [],
-  layer: '',
   goals: [{ ...NEW_EXPERIMENT_GOAL, isPrimary: true }],
   minimumDetectableEffectPercent: 5,
   maxDurationDays: null,
@@ -296,7 +294,6 @@ export const toExperimentBody = (draft: ExperimentDraft) => {
     arms: draft.arms,
     ...(Object.keys(audience).length > 0 && { audience }),
     allocation: draft.allocationPercent / 100,
-    ...(draft.layer.trim() && { layer: draft.layer.trim() }),
     goals: draft.goals,
     minimumDetectableEffect: draft.minimumDetectableEffectPercent / 100,
     ...(draft.maxDurationDays !== null && {

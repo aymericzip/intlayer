@@ -6,12 +6,12 @@ vi.mock('@intlayer/config/built', () => {
   const routing = {
     storage: { cookies: [], localStorage: [], sessionStorage: [] },
   };
-  const editor = { liveSync: true, liveSyncURL: 'http://localhost:4000' };
+  const liveSync = { enabled: true, url: 'http://localhost:4000' };
   return {
     internationalization,
     routing,
-    editor,
-    default: { internationalization, routing, editor },
+    liveSync,
+    default: { internationalization, routing, liveSync },
   };
 });
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Synchronizacja na żywo | Odzwierciedlaj zmiany treści CMS w czasie rzeczywistym
 description: Pozwól swojej aplikacji odzwierciedlać zmiany treści w Intlayer CMS w czasie działania, bez konieczności przebudowy czy ponownego wdrożenia.
@@ -55,12 +55,13 @@ Aplikacja zachowuje treść swojego builda. `intlayer live` działa obok niej, t
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // Klucz dostępu Twojego projektu, do odbierania zmian z CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 Po tej zmianie zbuduj aplikację ponownie: każdy słownik niesie rewizję, z którą porównuje Live Sync. Live Sync działa z każdym `importMode`.
 
-Trasy live są zawsze pod `/_intlayer`. Bez `liveSyncURL` strony szukają ich na origin Twojej aplikacji: tryb proxy poniżej serwuje je tam, więc działa to na dowolnej domenie bez zmian w CORS ani CSP.
+Trasy live są zawsze pod `/_intlayer`. Bez `liveSync.url` strony szukają ich na origin Twojej aplikacji: tryb proxy poniżej serwuje je tam, więc działa to na dowolnej domenie bez zmian w CORS ani CSP.
 
 </Step>
 <Step number={2} title="Uruchom aplikację za intlayer live">
@@ -119,7 +120,7 @@ Dla serwera zbudowanego przez TanStack Start, React Router, Nuxt, SvelteKit, Sol
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Aplikacja działa na urządzeniu, a nie za proxy: uruchom `intlayer live` osobno i wskaż w `liveSyncURL` IP swojego komputera.
+Aplikacja działa na urządzeniu, a nie za proxy: uruchom `intlayer live` osobno i wskaż w `liveSync.url` IP swojego komputera.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Aplikacja działa na urządzeniu, a nie za proxy: uruchom `intlayer live` osobno
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 w emulatorze Androida
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 w emulatorze Androida
 },
 ```
 
   </Tab>
 </Tabs>
 
-Bez portów `intlayer live` działa osobno i nie serwuje Twojej aplikacji. Ustaw `liveSyncURL` na jego origin, bez ścieżki: `intlayer live` nasłuchuje na porcie z tego URL (`4000`, gdy go nie ma).
+Bez portów `intlayer live` działa osobno i nie serwuje Twojej aplikacji. Ustaw `liveSync.url` na jego origin, bez ścieżki: `intlayer live` nasłuchuje na porcie z tego URL (`4000`, gdy go nie ma).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ Bez portów `intlayer live` działa osobno i nie serwuje Twojej aplikacji. Ustaw
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` zatrzymuje się przy starcie, gdy lokalny `liveSyncURL` nie wskazuje portu, na którym nasłuchuje, na przykład `http://localhost:4000` z `intlayer live 3000:4143`. Za reverse proxy, gdzie publiczny URL ma inny port, ustaw `liveSyncPort` na port, na którym nasłuchuje `intlayer live`.
+`intlayer live` zatrzymuje się przy starcie, gdy lokalny `liveSync.url` nie wskazuje portu, na którym nasłuchuje, na przykład `http://localhost:4000` z `intlayer live 3000:4143`. Za reverse proxy, gdzie publiczny URL ma inny port, ustaw `liveSync.port` na port, na którym nasłuchuje `intlayer live`.
 
 </Step>
 <Step number={3} title="Edytuj słownik w CMS">
@@ -188,7 +189,7 @@ Każdy framework renderuje zmianę w następujący sposób:
 | Strony Astro, loadery, trasy API (`getIntlayer`)          | Czyta nową treść.                                                                     | Islands podążają za swoim frameworkiem powyżej.                    |
 | React Native                                              | Brak.                                                                                 | Pokazuje nową treść.                                               |
 
-[Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia.
+[Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia. Bez Live Sync `intlayer build` dołącza wartości flag i eksperymenty z CMS, gdy skonfigurowany jest klucz dostępu.
 
 ## Wdrażanie Live Sync
 
@@ -205,7 +206,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 </Step>
 <Step number={3} title="Pozwól mu połączyć się z backendem Intlayer">
 
-`intlayer live` utrzymuje otwarte połączenie HTTPS z `editor.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z CMS. Zezwól na to połączenie wychodzące.
+`intlayer live` utrzymuje otwarte połączenie HTTPS z `cms.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z CMS. Zezwól na to połączenie wychodzące.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 ## Uwagi i ograniczenia
 
 - Strona Next.js renderowana w czasie builda (statyczna) zachowuje w Server Components treść swojego builda: uczyń ją dynamiczną, aby pokazywać zmiany. Komponenty klienckie aktualizują się na każdej stronie.
-- `liveSyncURL` na innym origin niż Twoja witryna musi być dozwolony w `connect-src` Twojej polityki bezpieczeństwa (CSP).
+- `liveSync.url` na innym origin niż Twoja witryna musi być dozwolony w `connect-src` Twojej polityki bezpieczeństwa (CSP).
 - Jeśli `intlayer live` jest niedostępny, otwarte strony zachowują ostatnio otrzymaną treść i łączą się ponownie same.
 - Trasy `/_intlayer` są publiczne i tylko do odczytu. Treść i flagi zmieniają się wyłącznie w CMS, z konta lub klucza dostępu z prawem zapisu. `clientSecret` nigdy nie trafia do przeglądarki.
 - Odwiedzający mogą odczytać każdą serwowaną flagę i każdy serwowany słownik. Nigdy nie umieszczaj w nich sekretów, a uprawnienia sprawdzaj na swoim serwerze, nie za pomocą flagi.

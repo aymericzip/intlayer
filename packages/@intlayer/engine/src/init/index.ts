@@ -101,7 +101,7 @@ export {
 
 /**
  * Resolves the default dev-server URL of the detected framework, used as the
- * `editor.applicationURL` of the generated configuration file. Frameworks that
+ * `auth.applicationURL` of the generated configuration file. Frameworks that
  * embed Vite (Astro, SvelteKit, …) are checked before the bare Vite fallback so
  * their own dev port wins.
  */

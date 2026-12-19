@@ -15,10 +15,16 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
+import { Target, Users } from 'lucide-react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
+import {
+  type DashboardTab,
+  DashboardTabs,
+} from '#components/Dashboard/DashboardTabs';
+import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';
 
@@ -87,15 +93,27 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   },
 });
 
+type AnalyticsSection = 'audience' | 'signals';
+
+const ANALYTICS_SECTIONS: AnalyticsSection[] = ['audience', 'signals'];
+
 function AnalyticsPage() {
-  const { title } = useIntlayer('analytics-dashboard-page');
+  const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
+  const { title: signalsTab } = useIntlayer('tracked-goals');
   const { locale } = useLocale();
+  const [section = 'audience', setSection] = useHashSection(ANALYTICS_SECTIONS);
+
+  const tabs: DashboardTab<AnalyticsSection>[] = [
+    { value: 'audience', label: audienceTab, icon: Users },
+    { value: 'signals', label: signalsTab, icon: Target },
+  ];
+
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
       <DashboardContentLayout title={title}>
-        <div className="flex shrink-0 flex-col gap-8 p-4 sm:p-6">
-          <DashboardAudience />
-          <TrackedGoals />
+        <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
+        <div className="flex shrink-0 flex-col gap-8 p-4 pt-0 sm:p-6 sm:pt-0">
+          {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
         </div>
       </DashboardContentLayout>
     </AuthenticationBarrier>

@@ -7,6 +7,7 @@ import {
   isPlainObject,
   type SortKey,
 } from '@intlayer/db/core';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import { type mongo, Types } from 'mongoose';
 import type { RecordDocument } from '@/types/database.types';
 
@@ -74,10 +75,6 @@ const toIdOperand = (
 
   return Array.isArray(value) ? value.map(convert) : convert(value);
 };
-
-/** Escapes the characters of a string that a regular expression interprets. */
-const escapeRegularExpression = (text: string): string =>
-  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Translates one condition of the DSL. */
 const translateCondition = (condition: FilterCondition): RecordFilter => {

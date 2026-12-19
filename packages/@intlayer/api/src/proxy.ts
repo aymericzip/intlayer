@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { auth, cms, editor } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createIntlayerCMS, type IntlayerCMS } from './cms/createIntlayerCMS';
 import type { FetcherOptions } from './fetcher';
@@ -96,7 +96,11 @@ const AUTH_FREE_SECTIONS: ReadonlySet<SectionKey> = new Set<SectionKey>([
  */
 export const getIntlayerAPIProxy = (
   baseAuthOptions: FetcherOptions = {},
-  intlayerConfig: Pick<IntlayerConfig, 'editor'> = { editor },
+  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms' | 'editor'>> = {
+    auth,
+    cms,
+    editor,
+  },
   sessionToken?: string
 ): IntlayerAPI => {
   const cms: IntlayerCMS = createIntlayerCMS(intlayerConfig, {

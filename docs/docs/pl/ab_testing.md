@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Testy A/B: eksperymenty na treści z feature flagami"
 description: "Uruchamiaj testy A/B treści z Intlayer: zadeklaruj eksperyment w intlayer.config.ts i serwuj osobny wariant słownika dla każdego ramienia w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS, bez migotania i niezgodności hydratacji."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` reguły domyślnie przyjmuje klucz jej eksperymentu; wyniki liczą każdego odwiedzającego raz"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Początkowa historia"
 author: aymericzip
@@ -43,7 +46,7 @@ Test A/B pokazuje dwie wersje strony dwóm grupom odwiedzających i porównuje i
 <AccordionGroup>
 <Accordion header="Przypisanie w przeglądarce, bez requestu">
 
-Każdy odwiedzający dostaje anonimowe id, zapisane w cookie `INTLAYER_VISITOR`. Ramię jest obliczane z tego id i nazwy eksperymentu: bez wywołania serwera, bez zapisywania danych dla każdego eksperymentu i z tym samym ramieniem przy każdej wizycie.
+Każdy odwiedzający dostaje anonimowe id, zapisane w cookie `INTLAYER_VISITOR`. Ramię jest obliczane z tego id i nazwy eksperymentu: bez wywołania serwera, bez zapisywania danych dla każdego eksperymentu i z tym samym ramieniem przy każdej wizycie. Analytics wysyła ten id razem z wyświetleniami i celami, więc każdy odwiedzający liczy się raz. Backend przechowuje tylko jego hash SHA-256.
 
 </Accordion>
 <Accordion header="Typowane i przetłumaczone">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 Pierwsze ramię to kontrola. Bez `weight` ramiona dzielą odwiedzających po równo.
+
+Wyniki są zapisywane pod kluczem eksperymentu (`cta-copy`). Ustaw `experiment` w regule, aby użyć innej nazwy, na przykład by ten sam podział obejmował kilka flag.
 
 </Step>
 <Step number={2} title="Napisz jeden wariant na ramię">
@@ -221,7 +225,6 @@ Te pola należą do reguły typu `experiment` w `rules` eksperymentu:
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % odwiedzających mobilnych we Francji
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-Cel jest liczony dla każdego eksperymentu, w którym bierze udział odwiedzający. Wymuszone ramiona i odwiedzający spoza eksperymentu są pomijani. Wyniki pojawiają się na stronie eksperymentu w dashboardzie.
+Wyniki liczą odwiedzających, a nie odsłony: odwiedzający, który ogląda pięć stron lub klika dwa razy, liczy się raz. Cel liczy się dla każdego eksperymentu, do którego odwiedzający wszedł przed jego osiągnięciem, na dowolnej stronie. Wymuszone ramiona i odwiedzający spoza eksperymentu są pomijani. Wyniki pojawiają się na stronie eksperymentu w dashboardzie.
 
 Aby użyć innego narzędzia analitycznego, odczytaj ramię przez `getFlagDecision` i wyślij je ze swoimi zdarzeniami:
 
@@ -264,7 +267,7 @@ Aby użyć innego narzędzia analitycznego, odczytaj ramię przez `getFlagDecisi
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Odwiedzający spoza eksperymentu nie ma pola `experiment`, a wymuszone ramię ma `isForced: true`: pomiń oba przypadki w wynikach.
@@ -278,7 +281,7 @@ Odwiedzający zachowuje swoje ramię, dopóki eksperyment zachowuje nazwę, rami
 - **Zmiana nazwy `experiment`** losuje wszystkie ramiona od nowa: rób to tylko, żeby zacząć od zera.
 - **Dwie flagi z tą samą nazwą `experiment`** i tymi samymi ramionami umieszczają odwiedzającego w tym samym ramieniu obu. Użyj tego, aby przetestować zmianę obejmującą kilka flag.
 
-Eksperymenty zadeklarowane w `intlayer.config.ts` są zapisywane podczas builda: zmiana wymaga rebuilda. Eksperymenty uruchomione z dashboardu trafiają do aplikacji przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md), bez rebuilda.
+Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. Eksperymenty uruchomione z dashboardu trafiają do aplikacji przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) bez rebuilda, a następny `intlayer build` z kluczem dostępu je uwzględnia.
 
 ## Kończenie eksperymentu
 
@@ -313,7 +316,7 @@ Tak. Każdy eksperyment dzieli odwiedzających niezależnie, więc ramię w jedn
 </Question>
 <Question title="Czy mogę uruchomić lub zatrzymać eksperyment z CMS?">
 
-Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`.
+Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
 
 </Question>
 <Question title="Czy celem może być strona zamiast kliknięcia?">

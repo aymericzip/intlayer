@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Hatalı Metinler Göndermeden CI/CD'de Çevirileri Otomatikleştirmek"
 description: i18n'i otomatikleştirebileceğiniz üç yer, pre-push, pull request ve çalışma zamanı. Bir derlemeyi kapsam üzerinden nasıl denetleyeceğinizi, güvenle otomatik dolduracağınızı ve sonsuz CI döngülerinden nasıl kaçınacağınızı öğrenin.
@@ -205,10 +205,12 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 

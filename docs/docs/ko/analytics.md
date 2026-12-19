@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: 콘텐츠 노출과 A/B 테스트"
 description: "@intlayer/analytics가 페이지/로케일 뷰와 콘텐츠 노출을 추적하는 방법, 그리고 이를 활용해 Intlayer 콘텐츠에서 A/B 테스트를 실행하는 방법을 알아보세요."
@@ -59,7 +59,7 @@ author: aymericzip
 [실험](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)은 각 방문자가 플래그의 어떤 값, 즉 콘텐츠의 어떤 [변형](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md)을 받을지 결정합니다. Analytics는 추가 코드 없이 흐름을 완성합니다.
 
 1. 페이지 뷰마다 방문자가 참여한 각 실험의 그룹을 기록합니다.
-2. `track()` 호출은 모두 해당 그룹에 집계됩니다.
+2. `track()` 목표에 도달한 방문자는 페이지와 관계없이 해당 그룹에 한 번 집계됩니다.
 3. 대시보드의 실험 페이지가 그룹을 비교하고 승자가 나오면 알려 줍니다.
 
 - [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer는 **앱이 실제로 제공한 로케일**을 기록합니다. 반면 
 </Accordion>
 <Accordion header="프라이버시">
 
-**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않으며 방문자 위치는 국가 단위로만 기록합니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다.
+**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않으며 방문자 위치는 국가 단위로만 기록합니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다.
 
 </Accordion>
 <Accordion header="플러그 앤 플레이">
@@ -136,20 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Analytics 이벤트 수집 엔드포인트로도 사용됨
+  auth: {
     clientId: "your-client-id", // Analytics 프로젝트 키로도 사용됨
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Analytics 이벤트 수집 엔드포인트로도 사용됨
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: 수집되는 모든 이벤트에 기여하는 퍼블릭 프로젝트 키. 이는 **활성화 스위치**의 역할도 합니다: `clientId`가 구성될 때까지 분석 기능은 완전히 비활성화(tree-shake 됨) 상태로 유지됩니다.
+- `cms.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: 수집되는 모든 이벤트에 기여하는 퍼블릭 프로젝트 키. 이는 **활성화 스위치**의 역할도 합니다: `clientId`가 구성될 때까지 분석 기능은 완전히 비활성화(tree-shake 됨) 상태로 유지됩니다.
 
-직접 Intlayer를 호스팅(self-host)하는 경우, `editor.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
+직접 Intlayer를 호스팅(self-host)하는 경우, `cms.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 
 ### 옵트아웃하기
 
@@ -177,7 +179,7 @@ export default config;
 
 ### 자동 프로바이더 레벨 추적
 
-코드를 변경할 필요가 없습니다. `@intlayer/analytics`가 설치되고 `editor.clientId`가 구성되면, `IntlayerProvider`는 자동으로 다음을 수행합니다:
+코드를 변경할 필요가 없습니다. `@intlayer/analytics`가 설치되고 `auth.clientId`가 구성되면, `IntlayerProvider`는 자동으로 다음을 수행합니다:
 
 - 마운트 시 Analytics 클라이언트를 초기화,
 - 초기 로드 시 `page_view`를 기록,
@@ -422,6 +424,7 @@ export default config;
 ## 프라이버시 & 성능
 
 - **설계상 익명(Anonymous by design)**: 세션은 회전하는(rotating) ID로 식별되며, 백엔드는 해당 ID의 **SHA-256 해시**만 저장합니다. 원시 ID나 IP 주소는 절대 저장하지 않습니다.
+- **실험**: `INTLAYER_VISITOR` id는 실험 노출 및 목표와 함께만 전송되므로 각 방문자는 한 번만 집계됩니다.
 - **대략적인 위치 정보**: CDN 지리적 위치 헤더(`cf-ipcountry`, `x-vercel-ip-country` 등)에서 도출된 국가 코드만 포함되며, IP를 읽거나 저장하지 않습니다.
 - **URL은 쿼리 매개변수 제외**: 쿼리 문자열은 절대 캡처되지 않도록 기본 설정되어 있습니다.
 - **샘플링**: 트래픽이 높은 앱의 경우 `sampleRate`를 사용하여 콘텐츠 노출 이벤트의 일부만 유지할 수 있습니다.
@@ -429,7 +432,7 @@ export default config;
 
 ### 미설치 시 제로 비용
 
-`@intlayer/analytics`가 설치되지 않았거나, `analytics.enabled: false`이거나, `editor.clientId`가 없으면 통합이 빌드 시 번들에서 제거됩니다. 추가 코드도, 요청도, 오류도 없습니다.
+`@intlayer/analytics`가 설치되지 않았거나, `analytics.enabled: false`이거나, `auth.clientId`가 없으면 통합이 빌드 시 번들에서 제거됩니다. 추가 코드도, 요청도, 오류도 없습니다.
 
 Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 

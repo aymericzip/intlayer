@@ -225,8 +225,8 @@ const getEditorSettings = async (
   );
 
   return {
-    editorURL: configuration?.editor?.editorURL ?? EDITOR_URL,
-    applicationURL: configuration?.editor?.applicationURL || undefined,
+    editorURL: configuration?.editor?.url ?? EDITOR_URL,
+    applicationURL: configuration?.auth?.applicationURL || undefined,
     configuration,
   };
 };
@@ -526,7 +526,7 @@ const createPanel = (
 };
 
 /**
- * Opens the visual editor (`editor.editorURL`) in a panel beside the code,
+ * Opens the visual editor (`editor.url`) in a panel beside the code,
  * starting its server for as long as the panel is open when none answers.
  * Selecting a field in it opens the content file declaring that field.
  */

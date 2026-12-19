@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const editorConfiguration = vi.hoisted(() => ({
-  current: { liveSync: true } as {
-    liveSync?: boolean;
-    liveSyncURL?: string;
+const liveSyncConfiguration = vi.hoisted(() => ({
+  current: { enabled: true } as {
+    enabled?: boolean;
+    url?: string;
   },
 }));
 
 vi.mock('@intlayer/config/built', () => ({
-  get editor() {
-    return editorConfiguration.current;
+  get liveSync() {
+    return liveSyncConfiguration.current;
   },
 }));
 
@@ -51,7 +51,7 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 beforeEach(() => {
   resetLiveStore();
   resetLiveConnection();
-  editorConfiguration.current = { liveSync: true };
+  liveSyncConfiguration.current = { enabled: true };
 });
 
 afterEach(() => {
@@ -117,7 +117,7 @@ describe('retainLiveConnection in a browser', () => {
   });
 
   it('opens nothing when live sync is off', () => {
-    editorConfiguration.current = { liveSync: false };
+    liveSyncConfiguration.current = { enabled: false };
 
     retainLiveConnection();
 
@@ -131,9 +131,9 @@ describe('retainLiveConnection without streaming (React Native)', () => {
     vi.stubGlobal('window', {});
     vi.stubGlobal('EventSource', undefined);
     vi.stubGlobal('navigator', { product: 'ReactNative' });
-    editorConfiguration.current = {
-      liveSync: true,
-      liveSyncURL: 'http://192.168.1.20:4000',
+    liveSyncConfiguration.current = {
+      enabled: true,
+      url: 'http://192.168.1.20:4000',
     };
     const fetchMock = vi
       .fn()
@@ -168,9 +168,9 @@ describe('retainLiveConnection without streaming (React Native)', () => {
 
 describe('on a server', () => {
   it('polls an absolute URL at most once per second', async () => {
-    editorConfiguration.current = {
-      liveSync: true,
-      liveSyncURL: 'http://localhost:4000',
+    liveSyncConfiguration.current = {
+      enabled: true,
+      url: 'http://localhost:4000',
     };
     const fetchMock = vi.fn(async () =>
       createStateResponse(200, { flags: { beta: true } })

@@ -58,7 +58,7 @@ const writeStoredToken = (cached: CachedToken): void => {
 export type PublicTokenManagerOptions = {
   /** Backend base URL, without a trailing slash. */
   backendURL: string;
-  /** The project's public key (`editor.clientId`). */
+  /** The project's public key (`auth.clientId`). */
   clientId?: string;
 };
 

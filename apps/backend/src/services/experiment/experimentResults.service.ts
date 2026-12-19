@@ -1,7 +1,12 @@
 import { AnalyticsRollupModel } from '@schemas/analyticsEvent.schema';
+import {
+  AnalyticsExperimentGoalModel,
+  AnalyticsExperimentParticipantModel,
+} from '@schemas/analyticsExperiment.schema';
 import type { FlagScope } from '@services/flag.service';
 import type { Types } from 'mongoose';
 import type { Experiment, ExperimentGoalData } from '@/types/experiment.types';
+import { EXPERIMENT_NODE_TYPE } from './experimentParticipation.service';
 import {
   compareWithControl,
   getRequiredSamplePerArm,
@@ -182,9 +187,6 @@ export const getVerdict = (
   };
 };
 
-/** Node type of the exposures the SDK records on each page view of an arm. */
-const EXPERIMENT_NODE_TYPE = 'experiment';
-
 /** Day filter from the start of the experiment. */
 const getStartFilter = (experiment: Pick<Experiment, 'startedAt'>) =>
   experiment.startedAt ? { day: { $gte: toDay(experiment.startedAt) } } : {};
@@ -336,6 +338,92 @@ const readConversionRows = async (
         count: 1,
       },
     },
+  ]);
+
+/** `YYYY-MM-DD` of a date field, in UTC, inside an aggregation. */
+const toDayExpression = (field: string) => ({
+  $dateToString: { format: '%Y-%m-%d', date: field, timezone: 'UTC' },
+});
+
+/**
+ * Participants of an experiment by day of entry, arm and locale: each visitor
+ * counts once, however many pages it views.
+ *
+ * @param projectId - Project of the experiment.
+ * @param experiment - Key and start of the experiment.
+ */
+const readParticipantRows = async (
+  projectId: Types.ObjectId,
+  experiment: Pick<Experiment, 'key' | 'startedAt'>
+): Promise<ExperimentCounterRow[]> =>
+  await AnalyticsExperimentParticipantModel.aggregate<ExperimentCounterRow>([
+    {
+      $match: {
+        projectId,
+        experimentKey: experiment.key,
+        ...(experiment.startedAt
+          ? { firstExposedAt: { $gte: experiment.startedAt } }
+          : {}),
+      },
+    },
+    {
+      $group: {
+        _id: {
+          day: toDayExpression('$firstExposedAt'),
+          variant: '$variant',
+          locale: '$locale',
+        },
+        count: { $sum: 1 },
+      },
+    },
+    projectCounterRow,
+  ]);
+
+/**
+ * Participants who reached a goal, by day of the first time, arm and locale:
+ * a visitor converting twice, or visiting two matching pages, counts once.
+ *
+ * @param projectId - Project of the experiment.
+ * @param experiment - Key and start of the experiment.
+ * @param goal - Goal counted; every `track()` goal when undefined.
+ */
+const readParticipantGoalRows = async (
+  projectId: Types.ObjectId,
+  experiment: Pick<Experiment, 'key' | 'startedAt'>,
+  goal: ExperimentGoalData | undefined
+): Promise<ExperimentCounterRow[]> =>
+  await AnalyticsExperimentGoalModel.aggregate<ExperimentCounterRow>([
+    {
+      $match: {
+        projectId,
+        experimentKey: experiment.key,
+        ...(goal?.kind === 'page' && goal.urlPattern
+          ? { kind: 'page', name: urlPatternToRegExp(goal.urlPattern) }
+          : { kind: 'event', ...(goal ? { name: goal.key } : {}) }),
+        ...(experiment.startedAt
+          ? { firstReachedAt: { $gte: experiment.startedAt } }
+          : {}),
+      },
+    },
+    {
+      $group: {
+        _id: '$visitorHash',
+        firstReachedAt: { $min: '$firstReachedAt' },
+        variant: { $first: '$variant' },
+        locale: { $first: '$locale' },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          day: toDayExpression('$firstReachedAt'),
+          variant: '$variant',
+          locale: '$locale',
+        },
+        count: { $sum: 1 },
+      },
+    },
+    projectCounterRow,
   ]);
 
 /**
@@ -505,6 +593,24 @@ export const getExperimentResults = async (
   currentContentRevisions: Record<string, string>
 ): Promise<ExperimentResultsData> => {
   const primaryGoal = getPrimaryGoal(experiment.goals);
+  const participants = await readParticipantRows(scope.projectId, experiment);
+
+  // Visitors of the current SDK; the counters stay for older ones
+  if (participants.length > 0) {
+    return buildExperimentResults(
+      experiment,
+      {
+        exposures: participants,
+        conversions: await readParticipantGoalRows(
+          scope.projectId,
+          experiment,
+          primaryGoal
+        ),
+      },
+      currentContentRevisions
+    );
+  }
+
   const [exposures, conversions] = await Promise.all([
     readExposureRows(scope.projectId, experiment),
     primaryGoal?.kind === 'page' && primaryGoal.urlPattern

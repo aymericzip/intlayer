@@ -14,7 +14,7 @@ export type InitDatabaseOptions = {
 export const DATABASE_NEXT_STEPS_MESSAGE =
   'Declare your tables in `schemas` and `database.tables` of your config, then run `intlayer config push`. Guide: https://intlayer.org/doc/concept/database';
 
-/** Reminds that the tables live in the CMS project of `editor.clientId`. */
+/** Reminds that the tables live in the CMS project of `auth.clientId`. */
 export const DATABASE_CMS_MESSAGE =
   'Intlayer Database stores your tables in your Intlayer CMS project. Run `intlayer init cms` if the project is not connected yet.';
 

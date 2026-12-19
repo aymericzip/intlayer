@@ -1,7 +1,6 @@
-import { FormButton } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 type DeleteTagsModalProps = {
   isOpen: boolean;
@@ -11,6 +10,7 @@ type DeleteTagsModalProps = {
   count?: number;
 };
 
+/** Confirms the deletion of one or several tags. */
 export const DeleteTagsModal: FC<DeleteTagsModalProps> = ({
   onClose,
   onConfirm,
@@ -18,54 +18,18 @@ export const DeleteTagsModal: FC<DeleteTagsModalProps> = ({
   isDeleting,
   count = 1,
 }) => {
-  const { confirmButton, cancelButton, description, title } =
-    useIntlayer('delete-tag-modal');
+  const { confirmButton, description, title } = useIntlayer('delete-tag-modal');
 
   return (
-    <Modal
+    <ConfirmModal
       isOpen={isOpen}
       onClose={onClose}
-      title={title.value}
-      size="md"
-      padding="md"
-      hasCloseButton
-      border
-      roundedSize="2xl"
-      borderColor="neutral"
-    >
-      <form className="size-full px-3">
-        <p className="py-4 text-sm text-neutral">
-          {count > 1 ? description.bulk : description.single}
-        </p>
-        <div className="mt-12 flex justify-end gap-2 max-md:flex-col">
-          <FormButton
-            variant="outline"
-            label={cancelButton.label.value}
-            color="text"
-            type="button"
-            isFullWidth={true}
-            className="w-auto"
-            onClick={onClose}
-          >
-            {cancelButton.text}
-          </FormButton>
-          <FormButton
-            variant="outline"
-            label={confirmButton.label.value}
-            isFullWidth={true}
-            color="error"
-            className="w-auto"
-            isLoading={isDeleting}
-            disabled={isDeleting}
-            onClick={(e) => {
-              e.preventDefault();
-              onConfirm();
-            }}
-          >
-            {confirmButton.text}
-          </FormButton>
-        </div>
-      </form>
-    </Modal>
+      onConfirm={onConfirm}
+      title={title}
+      description={count > 1 ? description.bulk : description.single}
+      confirmLabel={confirmButton.text.value}
+      isDestructive
+      isLoading={isDeleting}
+    />
   );
 };

@@ -9,12 +9,9 @@ import {
 } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
 import { EmptyTables } from '#components/Database/TableList/EmptyTables';
 import { TableList } from '#components/Database/TableList/TableList';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/database/')({
   component: DatabaseTablesPage,
@@ -68,11 +65,11 @@ function DatabaseTablesPage() {
   const tables = tablesQuery.data?.data?.tables ?? [];
 
   const renderTables = () => {
-    if (tablesQuery.isPending) return <DatabaseLoading />;
+    if (tablesQuery.isPending) return <PageLoading />;
     if (tablesQuery.isError) {
       return (
         <div className="px-10">
-          <DatabaseError
+          <PageError
             title={states.tablesErrorTitle}
             onRetry={() => tablesQuery.refetch()}
           />

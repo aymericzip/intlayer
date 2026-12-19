@@ -3,7 +3,7 @@
 import { useConfiguration } from '@editor/index';
 import { getOAuthAPI } from '@intlayer/api';
 import type { OAuth2Token } from '@intlayer/backend-contract/oAuth2';
-import { editor } from '@intlayer/config/built';
+import { auth, cms } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import { defu } from 'defu';
@@ -21,11 +21,12 @@ export type UseOAuth2Result = {
  * a `DeferredAuthProvider` — until the page has finished loading.
  */
 export const useOAuth2 = (
-  intlayerConfiguration?: Pick<IntlayerConfig, 'editor'>
+  intlayerConfiguration?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>
 ): UseOAuth2Result => {
   const configuration = useConfiguration();
   const config = defu(intlayerConfiguration, configuration, {
-    editor,
+    auth,
+    cms,
   }) as IntlayerConfig;
 
   const intlayerAPI = getOAuthAPI(undefined, config);
@@ -42,7 +43,7 @@ export const useOAuth2 = (
     // Held back until after page load when a `DeferredAuthProvider` is mounted
     // (content sites); unconditional everywhere else (the CMS dashboard).
     enabled:
-      !!(config.editor.clientId && config.editor.clientSecret) &&
+      !!(config.auth?.clientId && config.auth?.clientSecret) &&
       isAuthFetchEnabled,
     staleTime: 0,
     gcTime: 0,

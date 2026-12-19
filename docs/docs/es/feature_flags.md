@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: flags tipados que activas desde el CMS, sin rebuild"
 description: "Declara feature flags booleanos y string tipados en intlayer.config.ts, léelos con useFlag en React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS, y cámbialos desde el CMS de Intlayer sin rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` de una regla toma por defecto la clave de su experimento; `intlayer build` incluye los valores y reglas del CMS cuando tiene una clave de acceso"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Añadido `experiments`: reglas de segmentación, despliegues progresivos y tests A/B sobre un flag, y los diccionarios y tablas cuya variante lo sigue"
@@ -313,10 +316,12 @@ Activa Live Sync y luego inicia tu aplicación junto a `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // participa el 20 % de los visitantes
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Para ver un test A/B paso a paso, desde la declaración hasta los resultados, consulta [Tests A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/ab_testing.md).
 
-> Los experimentos se escriben en el build. Por ahora, cambiarlos requiere un rebuild.
+> Las reglas definidas en el CMS se aplican antes que las de `intlayer.config.ts`. Llegan a tu aplicación mediante `intlayer live`, o con el siguiente `intlayer build` que tenga una clave de acceso.
 
 ## Flags que eligen contenido
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // la variante del brazo del visitante
 - Si el diccionario no declara una variante, se usa la variante del provider y, si no, la entrada por defecto.
 - Una variante pasada en la llamada (`useIntlayer("cta", { variant: "urgent" })`) siempre tiene prioridad.
 - Un diccionario solo puede seguir a un flag.
+- `intlayer build` avisa cuando a un diccionario le falta la variante de un valor de su flag: los visitantes que reciban ese valor verían la entrada por defecto.
 
 ### Renderizado en el servidor
 
@@ -516,7 +520,7 @@ Tu aplicación solo paga por estas funciones cuando las usa: un proyecto sin `ex
 
 Intlayer elige el primer valor válido, en este orden:
 
-1. El valor del CMS para el entorno, mientras `intlayer live` se ejecuta con una clave de acceso. Se mantiene en memoria.
+1. El valor del CMS para el entorno, mientras `intlayer live` se ejecuta con una clave de acceso, o tal como lo obtiene `intlayer build` con una clave de acceso.
 2. `.intlayer/flag/flags.json`, que puedes editar a mano.
 3. El `default` de la declaración.
 
@@ -528,7 +532,7 @@ Intlayer elige el primer valor válido, en este orden:
 }
 ```
 
-`intlayer build` solo lee el archivo y los valores por defecto. Un valor que no coincide con su declaración (un error tipográfico en el JSON, un valor string eliminado) se ignora con una advertencia en el terminal, y se aplica el valor por defecto. El archivo en sí se queda tal como lo escribiste.
+Sin clave de acceso, `intlayer build` solo lee el archivo y los valores por defecto. Con una, también obtiene los valores y las reglas definidas en el CMS y los escribe en el build, nunca en `flags.json`. Un valor que no coincide con su declaración (una errata en el JSON, un valor string eliminado) se ignora con una advertencia en la terminal, y se aplica el valor por defecto. El archivo queda tal como lo escribiste.
 
 Haz commit de `flags.json` si tu equipo debe compartir los mismos valores locales, o ignóralo para que cada desarrollador conserve los suyos. `npx intlayer build --clean` lo conserva.
 
@@ -568,7 +572,7 @@ No. Sin una clave de acceso, edita `.intlayer/flag/flags.json` y tu aplicación 
 </Question>
 <Question title="¿Puedo segmentar por usuario, locale o porcentaje de visitantes?">
 
-Sí, con `experiments`: un locale, un país, una URL, un dispositivo, un porcentaje de visitantes o un test A/B. Consulta [Segmentación y experimentos](#segmentacion-y-experimentos). Por ahora, los experimentos están en `intlayer.config.ts`: el CMS todavía no puede editarlos.
+Sí, con `experiments`: un locale, un país, una URL, un dispositivo, un porcentaje de visitantes o un test A/B. Consulta [Segmentación y experimentos](#segmentacion-y-experimentos). También puedes lanzar un test A/B desde el CMS: consulta [Tests A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/ab_testing.md).
 
 </Question>
 <Question title="¿Un cambio de flag se aplica a una aplicación ya desplegada?">

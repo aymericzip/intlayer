@@ -12,10 +12,7 @@ import {
   DataTableStaticRow,
 } from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { ExperimentStatusTag } from './ExperimentStatusTag';
 import { formatRate, isExperimentStatus } from './utils/experimentUtils';
 
@@ -86,12 +83,12 @@ export const ExperimentHistoryView: FC<{ experiment: ExperimentAPI }> = ({
     timeStyle: 'short',
   });
 
-  if (historyQuery.isPending) return <DatabaseLoading />;
+  if (historyQuery.isPending) return <PageLoading />;
 
   if (historyQuery.isError) {
     return (
       <div className="px-4 md:px-10">
-        <DatabaseError onRetry={() => historyQuery.refetch()} />
+        <PageError onRetry={() => historyQuery.refetch()} />
       </div>
     );
   }

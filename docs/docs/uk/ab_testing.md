@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B-тестування: експерименти з контентом на feature flags"
 description: "Запускайте A/B-тести контенту з Intlayer: оголосіть експеримент в intlayer.config.ts і показуйте свій варіант словника в кожній гілці в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit або vanilla JS, без мерехтіння й помилок гідратації."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` правила за замовчуванням дорівнює ключу його експерименту; результати враховують кожного відвідувача один раз"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Початкова історія"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B-тест показує дві версії сторінки двом гру
 <AccordionGroup>
 <Accordion header="Призначається в браузері, без запитів">
 
-Кожен відвідувач отримує анонімний id, який зберігається в cookie `INTLAYER_VISITOR`. Гілка обчислюється з цього id та імені експерименту: без звернень до сервера, без зберігання даних для кожного експерименту й з тією самою гілкою під час кожного візиту.
+Кожен відвідувач отримує анонімний id, який зберігається в cookie `INTLAYER_VISITOR`. Гілка обчислюється з цього id та імені експерименту: без звернень до сервера, без зберігання даних для кожного експерименту й з тією самою гілкою під час кожного візиту. Analytics надсилає цей id разом із показами та цілями, тож кожен відвідувач враховується один раз. Backend зберігає лише його хеш SHA-256.
 
 </Accordion>
 <Accordion header="Типізовано й перекладено">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 Перша гілка є контрольною. Без `weight` відвідувачі діляться між гілками порівну.
+
+Результати записуються під ключем експерименту (`cta-copy`). Вкажіть `experiment` у правилі, щоб використати іншу назву, наприклад щоб один розподіл діяв для кількох прапорців.
 
 </Step>
 <Step number={2} title="Напишіть по варіанту на гілку">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % мобільних відвідувачів у Франції
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-Ціль зараховується кожному експерименту, у якому бере участь відвідувач. Примусові гілки й відвідувачі поза експериментом не враховуються. Результати з'являються на сторінці експерименту в дашборді.
+Результати рахують відвідувачів, а не перегляди сторінок: відвідувач, який бачить п'ять сторінок або клікає двічі, враховується один раз. Ціль зараховується кожному експерименту, в який відвідувач увійшов до її досягнення, на будь-якій сторінці. Примусові гілки й відвідувачі поза експериментом не враховуються. Результати з'являються на сторінці експерименту в дашборді.
 
 Щоб використати інший інструмент аналітики, прочитайте гілку через `getFlagDecision` і надішліть її разом зі своїми подіями:
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Відвідувач поза експериментом не має поля `experiment`, а примусова гілка має `isForced: true`: вилучіть і те й інше з результатів.
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **Перейменування `experiment`** заново розподіляє всі гілки: робіть це, лише щоб почати з нуля.
 - **Два прапорці з однаковим ім'ям `experiment`** та однаковими гілками поміщають відвідувача в ту саму гілку обох. Так можна протестувати зміну, що охоплює кілька прапорців.
 
-Експерименти з `intlayer.config.ts` записуються під час збірки: зміна потребує перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md), без перезбірки.
+Експерименти з `intlayer.config.ts` змінюються під час перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) без перезбірки, а наступний `intlayer build` з ключем доступу включає їх.
 
 ## Завершення експерименту
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Чи можна запустити або зупинити експеримент із CMS?">
 
-Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`.
+Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`. Без `intlayer live` зміну застосує наступний `intlayer build` з ключем доступу.
 
 </Question>
 <Question title="Чи може ціллю бути сторінка, а не клік?">

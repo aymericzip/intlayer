@@ -16,18 +16,17 @@ import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/Dat
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { ColumnsPopover } from '#components/Database/ColumnsPopover';
-import {
-  DatabaseFilterSection,
-  DatabaseFilters,
-} from '#components/Database/DatabaseFilters';
+import { NoResults } from '#components/EmptyState/NoResults';
 import {
   FilterChoiceList,
   toggleFilterValue,
-} from '#components/Database/FilterChoiceList';
-import { NoResults } from '#components/EmptyState/NoResults';
+} from '#components/Filters/FilterChoiceList';
+import { FilterMenu } from '#components/Filters/FilterMenu';
+import { FilterSection } from '#components/Filters/FilterSection';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useViewMode, type ViewMode } from '#hooks/useViewMode';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ExperimentStatusTag } from './ExperimentStatusTag';
 import {
@@ -306,13 +305,9 @@ export const ExperimentList: FC<ExperimentListProps> = ({
 
   /** Same toggle as the dictionary list: a new column starts ascending. */
   const handleSort = (column: string) =>
-    setSort((previous) => ({
-      sortBy: column as ExperimentSortColumn,
-      sortOrder:
-        previous.sortBy === column && previous.sortOrder === 'asc'
-          ? 'desc'
-          : 'asc',
-    }));
+    setSort((previous) =>
+      getNextSort(previous, column as ExperimentSortColumn)
+    );
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
@@ -328,13 +323,11 @@ export const ExperimentList: FC<ExperimentListProps> = ({
             />
           </div>
           <div className="flex items-center gap-2">
-            <DatabaseFilters
-              title={list.filtersTitle.value}
-              clearLabel={list.clearFilters.value}
+            <FilterMenu
               appliedCount={statuses.length}
               onClear={() => setStatuses([])}
             >
-              <DatabaseFilterSection title={list.statusFilter}>
+              <FilterSection title={list.statusFilter}>
                 <FilterChoiceList
                   name="experiment-filter-status"
                   choices={EXPERIMENT_STATUSES.map((value) => ({
@@ -346,8 +339,8 @@ export const ExperimentList: FC<ExperimentListProps> = ({
                     setStatuses(toggleFilterValue(statuses, value))
                   }
                 />
-              </DatabaseFilterSection>
-            </DatabaseFilters>
+              </FilterSection>
+            </FilterMenu>
             <ColumnsPopover
               identifier="experiment-columns"
               title={list.columnsTitle.value}

@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '../ConfirmModal';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 /** How an import treats the records of the table (spec §10.1). */
 export type ImportMode = 'upsert' | 'replace';

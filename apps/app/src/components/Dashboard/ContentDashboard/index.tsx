@@ -90,6 +90,15 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
     [siblingsResult, localeDictionaries, dictionaryKey]
   );
 
+  // Named variants: the flag driving them is shown from every entry point
+  const variantNames = useMemo(
+    () =>
+      [...new Set(siblings.map(getDictionaryVariantName))].filter(
+        (variantName) => variantName !== 'default'
+      ),
+    [siblings]
+  );
+
   // Item / variant selection is handled inside the editor
   const dictionary = remoteDictionary ?? localeDictionary;
   const isAccessible = Boolean(dictionary);
@@ -130,13 +139,11 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
               </Button>
             </div>
           )}
-          {dictionary && kind === 'variant' && (
+          {dictionary && (kind === 'variant' || variantNames.length > 0) && (
             <LinkedFlagBlock
               target={{ type: 'dictionary', name: dictionaryKey }}
               className="border-b border-neutral/20 px-4 py-3 md:px-10"
-              variantNames={[
-                ...new Set(siblings.map(getDictionaryVariantName)),
-              ].filter((variantName) => variantName !== 'default')}
+              variantNames={variantNames}
             />
           )}
           {dictionary && (

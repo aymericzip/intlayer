@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "Własny hosting Intlayer w Dockerze"
 description: "Uruchamiaj Intlayer na własnej infrastrukturze: aplikacja desktopowa, kontener Docker all-in-one lub stos Docker Compose, bez konta w chmurze."
@@ -547,15 +547,16 @@ Po uruchomieniu stosu skieruj swój projekt na samodzielnie hostowany backend i 
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Adres URL samodzielnie hostowanego pulpitu nawigacyjnego CMS.
      * Domyślnie: https://app.intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL, // np. http://localhost:3000
+    url: process.env.INTLAYER_CMS_URL, // np. http://localhost:3000
 
     /**
      * Adres URL samodzielnie hostowanego API backendu.
@@ -588,9 +589,11 @@ import { createIntlayerCMS } from "@intlayer/api";
 import { dictionaryEndpoint } from "@intlayer/api/dictionary";
 
 const cms = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });

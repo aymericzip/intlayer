@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer-Konfiguration (intlayer.config.ts)"
 description: Erfahren Sie, wie Sie Intlayer für Ihre Anwendung konfigurieren. Verstehen Sie die verschiedenen Einstellungen und Optionen, um Intlayer an Ihre Bedürfnisse anzupassen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` wird in `auth`, `editor`, `cms` und `liveSync` aufgeteilt: Die Zugangsdaten und `applicationURL` wandern nach `auth`, `cmsURL` und `backendURL` nach `cms`, die `liveSync*`-Felder nach `liveSync`, und `editorURL` wird zu `editor.url`. Führen Sie `npx intlayer config migrate` aus, um eine Konfigurationsdatei zu aktualisieren"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` ist optional und nimmt nur einen Origin: Die Live-Routen liegen unter `/_intlayer`, beim Origin der Seite, wenn nichts gesetzt ist. `liveSyncPort` ist standardmäßig der Port von `liveSyncURL`"
@@ -343,6 +346,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Zugangsdaten, die das Projekt mit der Intlayer-Plattform verbinden.
+   */
+  auth: {
+    /**
+     * URL Ihrer Anwendung zur Validierung der Herkunft.
+     * Standard: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Konfiguration des visuellen Editors.
    */
   editor: {
@@ -351,12 +365,6 @@ const config: IntlayerConfig = {
      * Standard: false
      */
     enabled: true,
-
-    /**
-     * URL Ihrer Anwendung zur Validierung der Herkunft.
-     * Standard: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Port für den lokalen Editor-Server.
@@ -368,25 +376,35 @@ const config: IntlayerConfig = {
      * Öffentliche URL für den Editor.
      * Standard: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Konfiguration des Intlayer CMS.
+   */
+  cms: {
     /**
      * Intlayer CMS URL.
      * Standard: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * Backend API URL.
      * Standard: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Konfiguration von Live Sync.
+   */
+  liveSync: {
     /**
      * Ob Echtzeit-Inhaltssynchronisierung aktiviert werden soll.
      * Standard: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -395,7 +413,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Ob die Analytics-Erfassung aktiviert ist (Seitenaufrufe, Content-Expositionen, A/B-Ereignisse).
-     * Erfordert, dass `@intlayer/analytics` installiert und `editor.clientId` für die Zuordnung gesetzt ist.
+     * Erfordert, dass `@intlayer/analytics` installiert und `auth.clientId` für die Zuordnung gesetzt ist.
      * Standard: true
      */
     enabled: true,
@@ -725,38 +743,60 @@ Definiert Einstellungen zur Internationalisierung, einschließlich der verfügba
 | `strictMode`      | Gewährleistet eine starke Implementierung von internationalisierten Inhalten mittels TypeScript.         | `string`   | `'inclusive'`       |                      | • Wenn `"strict"`: Die `t`-Funktion erfordert, dass jede deklarierte Sprache definiert ist - wirft einen Fehler, wenn eine fehlt oder nicht deklariert ist.<br/>• Wenn `"inclusive"`: Warnt vor fehlenden Sprachen, akzeptiert aber vorhandene, nicht deklarierte.<br/>• Wenn `"loose"`: Akzeptiert jede vorhandene Sprache. |
 | `defaultLocale`   | Die Standardsprache, die als Fallback verwendet wird, wenn die angeforderte Sprache nicht gefunden wird. | `string`   | `Locales.ENGLISH`   | `'en'`               | Wird verwendet, um die Sprache zu bestimmen, wenn keine in der URL, im Cookie oder im Header angegeben ist.                                                                                                                                                                                                                  |
 
+### Auth-Konfiguration
+
+Definiert die Zugangsdaten, die das Projekt mit der Intlayer-Plattform verbinden (CMS, Live Sync, Intlayer Database, Analytics), und die URL der Anwendung.
+
+| Feld             | Beschreibung                                                                                                                                                                         | Typ                               | Standard    | Beispiel                                                                                        | Hinweis                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Erlaubt Intlayer-Paketen die Authentifizierung beim Backend mittels oAuth2. Um ein Zugriffstoken zu erhalten, gehen Sie zu [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Geheim halten; in Umgebungsvariablen speichern.                                                                                                                |
+| `clientSecret`   | Erlaubt Intlayer-Paketen die Authentifizierung beim Backend mittels oAuth2. Um ein Zugriffstoken zu erhalten, gehen Sie zu [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Geheim halten; in Umgebungsvariablen speichern.                                                                                                                |
+| `applicationURL` | Die URL der Anwendung.                                                                                                                                                               | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wird aus Sicherheitsgründen verwendet, um die Herkunft des Editors einzuschränken.<br/>• Wenn auf `'*'` gesetzt, ist der Editor von jeder Quelle zugänglich. |
+
 ### Editorkonfiguration
 
 Definiert Einstellungen für den integrierten Editor, einschließlich Server-Port und Aktivierungsstatus.
 
-| Feld                         | Beschreibung                                                                                                                                                                         | Typ                               | Standard                             | Beispiel                                                                                        | Hinweis                                                                                                                                                                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | Die URL der Anwendung.                                                                                                                                                               | `string`                          | `undefined`                          | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wird aus Sicherheitsgründen verwendet, um die Herkunft des Editors einzuschränken.<br/>• Wenn auf `'*'` gesetzt, ist der Editor von jeder Quelle zugänglich.                                                                                                             |
-| `port`                       | Der vom visuellen Editor-Server verwendete Port.                                                                                                                                     | `number`                          | `8000`                               |                                                                                                 |                                                                                                                                                                                                                                                                            |
-| `editorURL`                  | Die URL des Editor-Servers.                                                                                                                                                          | `string`                          | `'http://localhost:8000'`            | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wird verwendet, um die Quellen einzuschränken, die mit der Anwendung interagieren können.<br/>• Wenn auf `'*'` gesetzt, von jeder Quelle zugänglich.<br/>• Sollte festgelegt werden, wenn der Port geändert wird oder der Editor auf einer anderen Domain gehostet wird. |
-| `cmsURL`                     | Die URL des Intlayer CMS.                                                                                                                                                            | `string`                          | `'https://app.intlayer.org'`         | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                                                            |
-| `backendURL`                 | Die URL des Backend-Servers.                                                                                                                                                         | `string`                          | `https://back.intlayer.org`          | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                                                            |
-| `enabled`                    | Gibt an, ob die Anwendung mit dem visuellen Editor interagiert.                                                                                                                      | `boolean`                         | `false`                              | `process.env.NODE_ENV !== 'production'`                                                         | • Wenn `false`, kann der Editor nicht mit der Anwendung interagieren.<br/>• Deaktivierung für bestimmte Umgebungen erhöht die Sicherheit.                                                                                                                                  |
-| `clientId`                   | Erlaubt Intlayer-Paketen die Authentifizierung beim Backend mittels oAuth2. Um ein Zugriffstoken zu erhalten, gehen Sie zu [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                          |                                                                                                 | Geheim halten; in Umgebungsvariablen speichern.                                                                                                                                                                                                                            |
-| `clientSecret`               | Erlaubt Intlayer-Paketen die Authentifizierung beim Backend mittels oAuth2. Um ein Zugriffstoken zu erhalten, gehen Sie zu [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                          |                                                                                                 | Geheim halten; in Umgebungsvariablen speichern.                                                                                                                                                                                                                            |
-| `dictionaryPriorityStrategy` | Strategie zur Priorisierung von Wörterbüchern, wenn sowohl lokale als auch entfernte vorhanden sind.                                                                                 | `string`                          | `'local_first'`                      | `'distant_first'`                                                                               | • `'distant_first'`: Priorisiert entfernte vor lokalen.<br/>• `'local_first'`: Priorisiert lokale vor entfernten.                                                                                                                                                          |
-| `liveSync`                   | Gibt an, ob der App-Server Inhalte im Hot-Reload-Verfahren aktualisieren soll, wenn eine Änderung im CMS <br/> Visual Editor <br/> Backend erkannt wird.                             | `boolean`                         | `true`                               | `true`                                                                                          | • Wenn ein Wörterbuch hinzugefügt/aktualisiert wird, aktualisiert die App den Seiteninhalt.<br/>• Live Sync verlagert Inhalte auf einen anderen Server, was die Leistung geringfügig beeinflussen kann.<br/>• Es wird empfohlen, beides auf derselben Maschine zu hosten.  |
-| `liveSyncPort`               | Der Port, auf dem `intlayer live` lauscht, wenn es ohne Ports gestartet wird (kein Proxy).                                                                                           | `number`                          | Port von `liveSyncURL`, sonst `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                                                            |
-| `liveSyncURL`                | Origin von `intlayer live`, ohne Pfad. Die Live-Routen liegen immer unter `/_intlayer`.                                                                                              | `string`                          | `undefined` (Origin der Seite)       | `'http://localhost:4000'`                                                                       | • Im Proxy-Modus (`intlayer live 3000:4143`) nicht setzen.<br/>• Setzen, wenn `intlayer live` auf einem eigenen Port läuft, und für React Native.                                                                                                                          |
+| Feld      | Beschreibung                                                    | Typ       | Standard                  | Beispiel                                                                                        | Hinweis                                                                                                                                                                                                                                                                    |
+| --------- | --------------------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Gibt an, ob die Anwendung mit dem visuellen Editor interagiert. | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • Wenn `false`, kann der Editor nicht mit der Anwendung interagieren.<br/>• Deaktivierung für bestimmte Umgebungen erhöht die Sicherheit.                                                                                                                                  |
+| `port`    | Der vom visuellen Editor-Server verwendete Port.                | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                                                            |
+| `url`     | Die URL des Editor-Servers.                                     | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wird verwendet, um die Quellen einzuschränken, die mit der Anwendung interagieren können.<br/>• Wenn auf `'*'` gesetzt, von jeder Quelle zugänglich.<br/>• Sollte festgelegt werden, wenn der Port geändert wird oder der Editor auf einer anderen Domain gehostet wird. |
+
+### CMS-Konfiguration
+
+Definiert, wo das Intlayer CMS läuft und wie seine Wörterbücher mit den lokalen zusammengeführt werden.
+
+| Feld                         | Beschreibung                                                                                         | Typ       | Standard                     | Beispiel                     | Hinweis                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Lädt die Wörterbücher des CMS beim Build.                                                            | `boolean` | `true`                       | `false`                      | Benötigt `auth.clientId` und `auth.clientSecret`.                                                                 |
+| `url`                        | Die URL des Intlayer CMS.                                                                            | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                   |
+| `backendURL`                 | Die URL des Backend-Servers.                                                                         | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                   |
+| `dictionaryPriorityStrategy` | Strategie zur Priorisierung von Wörterbüchern, wenn sowohl lokale als auch entfernte vorhanden sind. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: Priorisiert entfernte vor lokalen.<br/>• `'local_first'`: Priorisiert lokale vor entfernten. |
+
+### Live-Sync-Konfiguration
+
+Definiert Live Sync, das Änderungen aus dem CMS ohne Rebuild an laufende Anwendungen überträgt. Siehe [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
+
+| Feld      | Beschreibung                                                                                                                                             | Typ       | Standard                       | Beispiel                  | Hinweis                                                                                                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Gibt an, ob der App-Server Inhalte im Hot-Reload-Verfahren aktualisieren soll, wenn eine Änderung im CMS <br/> Visual Editor <br/> Backend erkannt wird. | `boolean` | `false`                        | `true`                    | • Wenn ein Wörterbuch hinzugefügt/aktualisiert wird, aktualisiert die App den Seiteninhalt.<br/>• Live Sync verlagert Inhalte auf einen anderen Server, was die Leistung geringfügig beeinflussen kann.<br/>• Es wird empfohlen, beides auf derselben Maschine zu hosten. |
+| `port`    | Der Port, auf dem `intlayer live` lauscht, wenn es ohne Ports gestartet wird (kein Proxy).                                                               | `number`  | Port von `url`, sonst `4000`   | `4000`                    |                                                                                                                                                                                                                                                                           |
+| `url`     | Origin von `intlayer live`, ohne Pfad. Die Live-Routen liegen immer unter `/_intlayer`.                                                                  | `string`  | `undefined` (Origin der Seite) | `'http://localhost:4000'` | • Im Proxy-Modus (`intlayer live 3000:4143`) nicht setzen.<br/>• Setzen, wenn `intlayer live` auf einem eigenen Port läuft, und für React Native.                                                                                                                         |
 
 ### Analytics-Konfiguration (Analytics Configuration)
 
 Definiert Einstellungen für Intlayer Analytics: die Erfassung, welche Inhalte Nutzern tatsächlich angezeigt werden (Seitenaufrufe, Content-Expositionen), und die Unterstützung von A/B-Tests für Inhalte.
 
-Analytics ist Opt-out: Es ist standardmäßig aktiviert und beginnt zu erfassen, sobald das Paket [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md) installiert **und** ein Projektschlüssel (`editor.clientId`) für die Zuordnung konfiguriert ist. Setzen Sie `analytics.enabled` auf `false`, oder installieren Sie das Paket nicht, und die gesamte Analytics-Integration wird aus Ihrem Anwendungs-Bundle per Dead-Code-Elimination entfernt.
+Analytics ist Opt-out: Es ist standardmäßig aktiviert und beginnt zu erfassen, sobald das Paket [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md) installiert **und** ein Projektschlüssel (`auth.clientId`) für die Zuordnung konfiguriert ist. Setzen Sie `analytics.enabled` auf `false`, oder installieren Sie das Paket nicht, und die gesamte Analytics-Integration wird aus Ihrem Anwendungs-Bundle per Dead-Code-Elimination entfernt.
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md)
 
-| Feld            | Beschreibung                                                                             | Typ       | Standard | Beispiel | Hinweis                                                                                                                                                                                  |
-| --------------- | ---------------------------------------------------------------------------------------- | --------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Aktiviert die Analytics-Erfassung (Seitenaufrufe, Content-Expositionen, A/B-Ereignisse). | `boolean` | `true`   | `false`  | Erfordert, dass `@intlayer/analytics` installiert und `editor.clientId` für die Zuordnung gesetzt ist; andernfalls bleibt Analytics deaktiviert, selbst wenn `enabled` auf `true` steht. |
-| `flushInterval` | Millisekunden zwischen automatischen gebündelten Übertragungen an das Backend.           | `number`  | `20000`  | `10000`  |                                                                                                                                                                                          |
-| `sampleRate`    | Anteil der zu erfassenden Sitzungen, von `0` (keine) bis `1` (alle).                     | `number`  | `1`      | `0.5`    | Das Sampling ist pro Sitzung deterministisch, sodass eine erfasste Sitzung alle ihre Ereignisse meldet (keine unvollständigen Funnels).                                                  |
+| Feld            | Beschreibung                                                                             | Typ       | Standard | Beispiel | Hinweis                                                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------- | --------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Aktiviert die Analytics-Erfassung (Seitenaufrufe, Content-Expositionen, A/B-Ereignisse). | `boolean` | `true`   | `false`  | Erfordert, dass `@intlayer/analytics` installiert und `auth.clientId` für die Zuordnung gesetzt ist; andernfalls bleibt Analytics deaktiviert, selbst wenn `enabled` auf `true` steht. |
+| `flushInterval` | Millisekunden zwischen automatischen gebündelten Übertragungen an das Backend.           | `number`  | `20000`  | `10000`  |                                                                                                                                                                                        |
+| `sampleRate`    | Anteil der zu erfassenden Sitzungen, von `0` (keine) bis `1` (alle).                     | `number`  | `1`      | `0.5`    | Das Sampling ist pro Sitzung deterministisch, sodass eine erfasste Sitzung alle ihre Ereignisse meldet (keine unvollständigen Funnels).                                                |
 
 ### Routing-Konfiguration
 

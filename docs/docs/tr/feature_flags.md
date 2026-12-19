@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flag'ler: CMS'ten rebuild olmadan değiştirdiğiniz tipli flag'ler"
 description: "intlayer.config.ts içinde boolean ve tipli string feature flag'leri tanımlayın, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te useFlag ile okuyun ve Intlayer CMS'ten rebuild olmadan değiştirin."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Bir kuralın `experiment` alanı varsayılan olarak deneyinin anahtarını alır; `intlayer build` erişim anahtarıyla CMS değerlerini ve kurallarını içerir"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`experiments` eklendi: bir flag üzerinde hedefleme kuralları, kademeli rollout'lar ve A/B testleri, ayrıca varyantı onu takip eden sözlükler ve tablolar"
@@ -313,10 +316,12 @@ Live Sync'i etkinleştirin, ardından uygulamanızı `intlayer live` ile birlikt
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // ziyaretçilerin %20'si katılır
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Tanımdan sonuçlara kadar adım adım bir A/B testi için [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) sayfasına bakın.
 
-> Deneyler build sırasında yazılır. Şimdilik onları değiştirmek rebuild gerektirir.
+> CMS'te tanımlanan kurallar `intlayer.config.ts` kurallarından önce uygulanır. Uygulamanıza `intlayer live` ile ya da erişim anahtarı olan bir sonraki `intlayer build` ile ulaşırlar.
 
 ## İçerik seçen flag'ler
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // ziyaretçinin kolunun varyantı
 - Sözlüğün tanımlamadığı bir varyant için önce provider'ın varyantı, sonra varsayılan giriş kullanılır.
 - Çağrıya verilen bir varyant (`useIntlayer("cta", { variant: "urgent" })`) her zaman önceliklidir.
 - Bir sözlük yalnızca tek bir flag'i takip edebilir.
+- `intlayer build`, bir sözlükte flag'inin bir değerine ait varyant eksik olduğunda uyarır: bu değeri alan ziyaretçiler varsayılan girdiyi görürdü.
 
 ### Sunucu taraflı render
 
@@ -516,7 +520,7 @@ Uygulamanız bu özelliklerin bedelini yalnızca onları kullandığında öder:
 
 Intlayer geçerli ilk değeri şu sırayla seçer:
 
-1. `intlayer live` bir erişim anahtarıyla çalışırken ortamın CMS değeri. Bellekte kalır.
+1. `intlayer live` bir erişim anahtarıyla çalışırken ya da `intlayer build` bir erişim anahtarıyla aldığında ortamın CMS değeri.
 2. Elle düzenleyebileceğiniz `.intlayer/flag/flags.json`.
 3. Tanımdaki `default`.
 
@@ -528,7 +532,7 @@ Intlayer geçerli ilk değeri şu sırayla seçer:
 }
 ```
 
-`intlayer build` yalnızca dosyayı ve varsayılan değerleri okur. Tanımıyla uyuşmayan bir değer (JSON'da bir yazım hatası, silinmiş bir string değer) terminalde bir uyarıyla yok sayılır ve varsayılan değer geçerli olur. Dosyanın kendisi yazdığınız gibi kalır.
+Erişim anahtarı olmadan `intlayer build` yalnızca dosyayı ve varsayılan değerleri okur. Anahtar varsa CMS'te tanımlanan değerleri ve kuralları da alır ve bunları build'e yazar, asla `flags.json`'a yazmaz. Tanımına uymayan bir değer (JSON'da yazım hatası, kaldırılmış bir string değeri) terminalde bir uyarıyla yok sayılır ve varsayılan değer uygulanır. Dosyanın kendisi yazdığınız gibi kalır.
 
 Ekibiniz aynı yerel değerleri paylaşacaksa `flags.json`'ı commit edin, her geliştirici kendi değerlerini tutsun istiyorsanız yok sayın. `npx intlayer build --clean` onu korur.
 
@@ -568,7 +572,7 @@ Hayır. Erişim anahtarı olmadan `.intlayer/flag/flags.json` dosyasını düzen
 </Question>
 <Question title="Bir kullanıcıyı, bir locale'i veya ziyaretçilerin bir yüzdesini hedefleyebilir miyim?">
 
-Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya A/B testi. Bkz. [Hedefleme ve deneyler](#hedefleme-ve-deneyler). Deneyler şimdilik `intlayer.config.ts` içindedir: CMS bunları henüz düzenleyemez.
+Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya A/B testi. Bkz. [Hedefleme ve deneyler](#hedefleme-ve-deneyler). CMS'ten de bir A/B testi başlatabilirsiniz: bkz. [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md).
 
 </Question>
 <Question title="Bir flag değişikliği zaten deploy edilmiş bir uygulamaya uygulanır mı?">

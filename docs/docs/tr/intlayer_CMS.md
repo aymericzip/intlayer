@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: çok dilli içeriğinizi dışarı taşıyın"
 description: İçeriğinizin yönetimini ekibinize devretmek için içeriğinizi Intlayer CMS'ye dışa aktarın.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... diğer konfigürasyon ayarları
-  editor: {
+  auth: {
     /**
      * Gerekli
      *
@@ -138,7 +138,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Opsiyonel
      *
@@ -147,7 +148,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS'nin URL'si.
      * Varsayılan olarak https://intlayer.org olarak ayarlanmıştır.
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Opsiyonel
@@ -307,9 +308,11 @@ Yapı zamanı yapılandırmasına güvenmemeyi tercih ederseniz, kimlik bilgiler
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // İsteğe bağlı, kendi barındırılan arka uçlar için:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,9 +437,9 @@ CMS ile ilgili herhangi bir sorunla karşılaşırsanız, aşağıdakileri kontr
 
 - Uygulamanın çalıştığından emin olun.
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#editor-configuration) yapılandırmasının Intlayer yapılandırma dosyanızda doğru şekilde ayarlandığından emin olun.
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#auth-configuration) yapılandırmasının Intlayer yapılandırma dosyanızda doğru şekilde ayarlandığından emin olun.
   - Gerekli alanlar:
-- Uygulama URL'si, editör yapılandırmasında (`applicationURL`) belirttiğinizle eşleşmelidir.
+- Uygulama URL'si, yapılandırmada (`auth.applicationURL`) belirttiğinizle eşleşmelidir.
 - CMS URL'si
 
 - Proje yapılandırmasının Intlayer CMS'ye gönderildiğinden emin olun.

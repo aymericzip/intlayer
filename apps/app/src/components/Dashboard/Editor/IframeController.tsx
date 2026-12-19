@@ -17,7 +17,7 @@ import { NoApplicationURLView } from './NoApplicationURLView/NoApplicationURLVie
 export const IframeController: FC<{
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }> = ({ iframeRef }) => {
-  const { editor } = useConfiguration() ?? {};
+  const { auth } = useConfiguration() ?? {};
   const pingClient = useEditorPingClient();
   const { isConnectionFailed, handleFrameLoad, dismiss } =
     useFrameConnectionStatus();
@@ -35,7 +35,7 @@ export const IframeController: FC<{
 
   // e.g. the application dev server restarted
   useFrameReconnection({
-    applicationURL: editor?.applicationURL,
+    applicationURL: auth?.applicationURL,
     isDisconnected: isConnectionFailed,
     reloadFrame,
   });
@@ -55,7 +55,7 @@ export const IframeController: FC<{
     }
   }, [iframePath, setParam, trackVisit]);
 
-  if (!editor?.applicationURL) {
+  if (!auth?.applicationURL) {
     return (
       <Container className="max-w-xl" padding="xl" roundedSize="2xl">
         <NoApplicationURLView />
@@ -67,8 +67,8 @@ export const IframeController: FC<{
     <div className="relative flex size-full flex-1 overflow-hidden rounded-lg">
       <Browser
         path={params.path || iframePath}
-        initialUrl={editor.applicationURL}
-        domainRestriction={editor.applicationURL}
+        initialUrl={auth.applicationURL}
+        domainRestriction={auth.applicationURL}
         className="size-full flex-1 overflow-hidden rounded-lg"
         sandbox="allow-scripts allow-same-origin"
         ref={iframeRef}
@@ -79,7 +79,7 @@ export const IframeController: FC<{
       />
       {isConnectionFailed && (
         <FrameConnectionError
-          applicationURL={editor.applicationURL}
+          applicationURL={auth.applicationURL}
           onRetry={reloadFrame}
           onDismiss={dismiss}
         />

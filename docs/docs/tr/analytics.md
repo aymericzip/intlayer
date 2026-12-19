@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -59,7 +59,7 @@ Olaylar bellekte toplanır ve **yaklaşık her 20 saniyede bir tek bir toplu ist
 [Deneyler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md), her ziyaretçinin bir flag'in hangi değerini, dolayısıyla içeriğinizin hangi [varyantını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md) alacağına karar verir. Analytics döngüyü ek kod olmadan tamamlar:
 
 1. Her sayfa görüntülemesi, ziyaretçinin katıldığı her deneyin kolunu kaydeder.
-2. Her `track()` çağrısı bu kollar için sayılır.
+2. Bir `track()` hedefine ulaşan her ziyaretçi, sayfa ne olursa olsun bu kollar için bir kez sayılır.
 3. Dashboard'daki deney sayfası kolları karşılaştırır ve birinin ne zaman kazandığını söyler.
 
 - [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer **uygulamanızın gerçekten sunduğu locale'i** kaydeder; Google Analy
 </Accordion>
 <Accordion header="Gizlilik">
 
-**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum kimliği her sekmeye özeldir ve döner (rotating); backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz ve ziyaretçileri yalnızca ülke düzeyinde konumlandırır. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz.
+**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum kimliği her sekmeye özeldir ve döner (rotating); backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz ve ziyaretçileri yalnızca ülke düzeyinde konumlandırır. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz. Flag rollout'ları ve deneyler, her ziyaretçiyi aynı kolda tutan tek bir anonim cookie ekler: `INTLAYER_VISITOR`.
 
 </Accordion>
 <Accordion header="Tak ve çalıştır">
@@ -136,20 +136,22 @@ Analitiğin başlaması için yapılandırma gerekmez: **varsayılan olarak etki
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
+  auth: {
     clientId: "your-client-id", // Analytics proje anahtarı olarak da kullanılır
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: yutulan her olaya atfedilen genel proje anahtarı. Aynı zamanda bir **etkinleştirme anahtarı (enable switch)** işlevi görür: `clientId` yapılandırılana kadar analizler tamamen devre dışı bırakılır (ve ölü kod olarak atılır (tree-shaken), aşağıya bakın).
+- `cms.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: yutulan her olaya atfedilen genel proje anahtarı. Aynı zamanda bir **etkinleştirme anahtarı (enable switch)** işlevi görür: `clientId` yapılandırılana kadar analizler tamamen devre dışı bırakılır (ve ölü kod olarak atılır (tree-shaken), aşağıya bakın).
 
-Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `editor.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
+Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `cms.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
 ### Devre dışı bırakma
 
@@ -177,7 +179,7 @@ export default config;
 
 ### Otomatik sağlayıcı (provider) düzeyinde izleme
 
-Kod değişikliği gerekmez. `@intlayer/analytics` kurulduktan ve `editor.clientId` yapılandırıldıktan sonra `IntlayerProvider` otomatik olarak:
+Kod değişikliği gerekmez. `@intlayer/analytics` kurulduktan ve `auth.clientId` yapılandırıldıktan sonra `IntlayerProvider` otomatik olarak:
 
 - mount edildiğinde (bağlandığında) analiz istemcisini başlatır,
 - ilk yüklemede bir `page_view` kaydeder,
@@ -422,6 +424,7 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 ## Gizlilik ve Performans
 
 - **Tasarım gereği anonim**: Oturumlar dönen (rotating) bir id ile tanımlanır; arka uç (backend) yalnızca o kimliğin bir **SHA-256 karmasını (hash)** saklar, asla ham id'yi ve asla bir IP adresini saklamaz.
+- **Deneyler**: `INTLAYER_VISITOR` kimliği yalnızca deney gösterimleri ve hedefleriyle gönderilir, böylece her ziyaretçi bir kez sayılır.
 - **Konum kabadır (coarse)**: Yalnızca CDN coğrafi konum başlıklarından (geolocation headers) (`cf-ipcountry`, `x-vercel-ip-country`, ...) elde edilen bir ülke kodu, hiçbir IP okunmaz veya saklanmaz.
 - **URL'ler arama parametrelerini varsayılan olarak hariç tutar**, bu nedenle sorgu dizeleri (query strings) asla yakalanmaz.
 - **Örnekleme (Sampling)**: `sampleRate`, trafiği yüksek uygulamalarda içerik gösterimi olaylarının yalnızca bir kısmını saklamanıza olanak tanır.
@@ -429,7 +432,7 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 
 ### Kurulmadığında sıfır maliyet (Zero-cost when not installed)
 
-`@intlayer/analytics` kurulu değilse, `analytics.enabled: false` ise ya da `editor.clientId` yoksa entegrasyon build sırasında bundle'dan çıkarılır: ek kod, istek veya hata olmaz.
+`@intlayer/analytics` kurulu değilse, `analytics.enabled: false` ise ya da `auth.clientId` yoksa entegrasyon build sırasında bundle'dan çıkarılır: ek kod, istek veya hata olmaz.
 
 Intlayer görsel editöründeki oturumlar asla sayılmaz.
 

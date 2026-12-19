@@ -1,6 +1,6 @@
 import { createAuthManager } from '@intlayer/api/cms';
-import { editor } from '@intlayer/config/built';
-import { getEditorClientSecret } from '@intlayer/config/secrets';
+import { auth, cms } from '@intlayer/config/built';
+import { getClientSecret } from '@intlayer/config/secrets';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   AuthorizationHeaders,
@@ -29,9 +29,9 @@ export type CreateDBOptions = {
    * map keyed by table name (`{ item: 'school1', default: 'base' }`).
    */
   variant?: DefaultVariantOption;
-  /** Backend URL. Default: `editor.backendURL`. */
+  /** Backend URL. Default: `cms.backendURL`. */
   backendURL?: string;
-  /** Access key id. Default: `editor.clientId`. */
+  /** Access key id. Default: `auth.clientId`. */
   clientId?: string;
   /** Access key secret, server only. Default: `INTLAYER_CLIENT_SECRET`. */
   clientSecret?: string;
@@ -91,7 +91,7 @@ export type ServerConnection = Pick<
 
 /**
  * Resolves the backend and the project access key of the server: the options
- * first, then `editor.backendURL`, `editor.clientId` and
+ * first, then `cms.backendURL`, `auth.clientId` and
  * `INTLAYER_CLIENT_SECRET`.
  *
  * @param options - Backend URL and credentials.
@@ -100,23 +100,24 @@ export type ServerConnection = Pick<
 export const createServerConnection = (
   options: ServerConnectionOptions = {}
 ): ServerConnection => {
-  const backendURL = options.backendURL ?? editor?.backendURL;
-  const clientId = options.clientId ?? editor?.clientId;
+  const backendURL = options.backendURL ?? cms?.backendURL;
+  const clientId = options.clientId ?? auth?.clientId;
   const clientSecret =
-    options.clientSecret ?? (clientId ? getEditorClientSecret() : undefined);
+    options.clientSecret ?? (clientId ? getClientSecret() : undefined);
 
   if (!backendURL) {
     throw new DatabaseError(
       'MISSING_BACKEND',
       {},
-      'Set editor.backendURL in intlayer.config.ts to use Intlayer Database.'
+      'Set cms.backendURL in intlayer.config.ts to use Intlayer Database.'
     );
   }
 
   const authManager = createAuthManager(
     {
-      editor: { ...editor, backendURL, clientId, clientSecret },
-    } as Pick<IntlayerConfig, 'editor'>,
+      auth: { clientId, clientSecret },
+      cms: { backendURL },
+    } as Pick<IntlayerConfig, 'auth' | 'cms'>,
     options.sessionToken ? { sessionToken: options.sessionToken } : {}
   );
 
@@ -127,7 +128,7 @@ export const createServerConnection = (
         throw new DatabaseError(
           'MISSING_CREDENTIALS',
           {},
-          'Set editor.clientId and INTLAYER_CLIENT_SECRET (or pass a sessionToken) to use Intlayer Database.'
+          'Set auth.clientId and INTLAYER_CLIENT_SECRET (or pass a sessionToken) to use Intlayer Database.'
         );
       }
 

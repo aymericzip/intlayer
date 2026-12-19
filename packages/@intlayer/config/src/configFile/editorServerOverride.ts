@@ -3,16 +3,16 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 /**
  * Port of the `intlayer-editor` server, set by `intlayer-editor start --with`
  * on the application it starts. Turns the editor on for that application and
- * points `editor.editorURL` at the server, without touching the configuration
+ * points `editor.url` at the server, without touching the configuration
  * file.
  */
 export const EDITOR_SERVER_PORT_ENV_VAR = 'INTLAYER_EDITOR_SERVER_PORT';
 
-/** Hostnames `editor.editorURL` may name the local editor server with. */
+/** Hostnames `editor.url` may name the local editor server with. */
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '[::1]']);
 
 /**
- * `editor.editorURL` adapted to the port the local editor server listens on,
+ * `editor.url` adapted to the port the local editor server listens on,
  * which differs from `editor.port` when that one is taken.
  *
  * @returns The adapted URL, or `undefined` when the URL already targets that
@@ -72,9 +72,9 @@ export const applyEditorServerOverride = (
       ...configuration.editor,
       enabled: true,
       port: editorServerPort,
-      editorURL:
-        getEditorURLForPort(configuration.editor.editorURL, editorServerPort) ??
-        configuration.editor.editorURL,
+      url:
+        getEditorURLForPort(configuration.editor.url, editorServerPort) ??
+        configuration.editor.url,
     },
   };
 };

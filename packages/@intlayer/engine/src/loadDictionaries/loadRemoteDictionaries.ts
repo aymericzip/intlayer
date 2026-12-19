@@ -7,6 +7,7 @@ import type {
   DictionaryKey,
 } from '@intlayer/types/dictionary';
 import { sortAlphabetically } from '../utils/sortAlphabetically';
+import { isRemoteDictionariesEnabled } from './isRemoteDictionariesEnabled';
 import type { DictionariesStatus } from './loadDictionaries';
 
 export const formatDistantDictionaries = (
@@ -27,12 +28,9 @@ export const loadRemoteDictionaries = async (
     onError?: (error: Error) => void;
   }
 ): Promise<Dictionary[]> => {
-  const { editor } = configuration;
   const remoteDictionariesRecord = getRemoteDictionaries(configuration);
 
-  const hasRemoteDictionaries = Boolean(editor.clientId && editor.clientSecret);
-
-  if (!hasRemoteDictionaries) return [];
+  if (!isRemoteDictionariesEnabled(configuration)) return [];
 
   try {
     options?.onStartRemoteCheck?.();

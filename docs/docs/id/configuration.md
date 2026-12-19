@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` dipecah menjadi `auth`, `editor`, `cms`, dan `liveSync`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `cms`, field `liveSync*` ke `liveSync`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` bersifat opsional dan hanya menerima origin: rute live berada di bawah `/_intlayer`, pada origin halaman jika tidak diatur. `liveSyncPort` secara default memakai port dari `liveSyncURL`"
@@ -343,6 +346,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Kredensial yang menghubungkan proyek ke platform Intlayer.
+   */
+  auth: {
+    /**
+     * URL aplikasi Anda untuk validasi asal (origin).
+     * Default: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Konfigurasi Visual Editor.
    */
   editor: {
@@ -351,12 +365,6 @@ const config: IntlayerConfig = {
      * Default: false
      */
     enabled: true,
-
-    /**
-     * URL aplikasi Anda untuk validasi asal (origin).
-     * Default: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Port untuk server editor lokal.
@@ -368,25 +376,35 @@ const config: IntlayerConfig = {
      * URL publik untuk editor.
      * Default: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Konfigurasi Intlayer CMS.
+   */
+  cms: {
     /**
      * URL Intlayer CMS.
      * Default: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * URL Back-end API.
      * Default: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Konfigurasi Live Sync.
+   */
+  liveSync: {
     /**
      * Apakah akan mengaktifkan sinkronisasi konten real-time.
      * Default: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -395,7 +413,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Apakah pengumpulan analitik diaktifkan (tampilan halaman, eksposur konten, peristiwa A/B).
-     * Membutuhkan `@intlayer/analytics` terpasang dan `editor.clientId` diatur agar atribusi berfungsi.
+     * Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi.
      * Default: true
      */
     enabled: true,
@@ -723,38 +741,60 @@ Mendefinisikan pengaturan yang terkait dengan internasionalisasi, termasuk local
 | `strictMode`      | Memastikan implementasi konten yang diinternasionalisasi yang kuat menggunakan TypeScript.          | `string`   | `'inclusive'`       |                      | • Jika `"strict"`: fungsi `t` mengharuskan setiap locale yang dideklarasikan ditentukan - memunculkan error jika ada yang hilang atau tidak dideklarasikan.<br/>• Jika `"inclusive"`: memperingatkan tentang locale yang hilang tetapi menerima yang tidak dideklarasikan.<br/>• Jika `"loose"`: menerima locale apa pun yang ada. |
 | `defaultLocale`   | Locale default yang digunakan sebagai cadangan (fallback) jika locale yang diminta tidak ditemukan. | `string`   | `Locales.ENGLISH`   | `'en'`               | Digunakan untuk menentukan locale saat tidak ada yang ditentukan di URL, cookie, atau header.                                                                                                                                                                                                                                      |
 
+### Konfigurasi Auth (Auth)
+
+Mendefinisikan kredensial yang menghubungkan proyek ke platform Intlayer (CMS, Live Sync, Intlayer Database, analytics) dan URL aplikasi.
+
+| Bidang           | Deskripsi                                                                                                                                                                                | Tipe                              | Default     | Contoh                                                                                          | Catatan                                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
+| `clientSecret`   | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
+| `applicationURL` | URL aplikasi.                                                                                                                                                                            | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal (origin) editor karena alasan keamanan.<br/>• Jika diatur ke `'*'`, editor dapat diakses dari asal mana pun. |
+
 ### Konfigurasi Editor (Editor)
 
 Mendefinisikan pengaturan yang terkait dengan editor terintegrasi, termasuk port server dan status aktif.
 
-| Bidang                       | Deskripsi                                                                                                                                                                                | Tipe                              | Default                               | Contoh                                                                                          | Catatan                                                                                                                                                                                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | URL aplikasi.                                                                                                                                                                            | `string`                          | `undefined`                           | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal (origin) editor karena alasan keamanan.<br/>• Jika diatur ke `'*'`, editor dapat diakses dari asal mana pun.                                                                                                                       |
-| `port`                       | Port yang digunakan oleh server visual editor.                                                                                                                                           | `number`                          | `8000`                                |                                                                                                 |                                                                                                                                                                                                                                                                     |
-| `editorURL`                  | URL server editor.                                                                                                                                                                       | `string`                          | `'http://localhost:8000'`             | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal yang dapat berinteraksi dengan aplikasi.<br/>• Jika diatur ke `'*'`, dapat diakses dari asal mana pun.<br/>• Harus diatur jika port diubah atau editor dihosting di domain yang berbeda.                                           |
-| `cmsURL`                     | URL Intlayer CMS.                                                                                                                                                                        | `string`                          | `'https://app.intlayer.org'`          | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                                                     |
-| `backendURL`                 | URL server backend.                                                                                                                                                                      | `string`                          | `https://back.intlayer.org`           | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                                                     |
-| `enabled`                    | Menunjukkan apakah aplikasi berinteraksi dengan visual editor.                                                                                                                           | `boolean`                         | `false`                               | `process.env.NODE_ENV !== 'production'`                                                         | • Jika `false`, editor tidak dapat berinteraksi dengan aplikasi.<br/>• Menonaktifkan untuk lingkungan tertentu akan menegakkan keamanan.                                                                                                                            |
-| `clientId`                   | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                           |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                                                                                                                                              |
-| `clientSecret`               | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                           |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                                                                                                                                              |
-| `dictionaryPriorityStrategy` | Strategi untuk memprioritaskan kamus saat ada kamus lokal dan jarak jauh.                                                                                                                | `string`                          | `'local_first'`                       | `'distant_first'`                                                                               | • `'distant_first'`: memprioritaskan jarak jauh daripada lokal.<br/>• `'local_first'`: memprioritaskan lokal daripada jarak jauh.                                                                                                                                   |
-| `liveSync`                   | Menunjukkan apakah server aplikasi harus memuat ulang konten secara panas (hot reload) saat terdeteksi perubahan pada CMS <br/> Visual Editor <br/> Backend.                             | `boolean`                         | `true`                                | `true`                                                                                          | • Saat kamus ditambahkan/diperbarui, aplikasi memperbarui konten halaman.<br/>• Sinkronisasi langsung mengeksternalisasi konten ke server lain, yang mungkin sedikit berdampak pada performa.<br/>• Direkomendasikan untuk menghosting keduanya di mesin yang sama. |
-| `liveSyncPort`               | Port yang didengarkan `intlayer live` saat dijalankan tanpa port (tanpa proxy).                                                                                                          | `number`                          | port `liveSyncURL`, jika tidak `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                                                     |
-| `liveSyncURL`                | Origin dari `intlayer live`, tanpa path. Rute live selalu berada di bawah `/_intlayer`.                                                                                                  | `string`                          | `undefined` (origin halaman)          | `'http://localhost:4000'`                                                                       | • Biarkan tidak diatur dengan mode proxy (`intlayer live 3000:4143`).<br/>• Atur saat `intlayer live` berjalan di port sendiri, dan untuk React Native.                                                                                                             |
+| Bidang    | Deskripsi                                                      | Tipe      | Default                   | Contoh                                                                                          | Catatan                                                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Menunjukkan apakah aplikasi berinteraksi dengan visual editor. | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • Jika `false`, editor tidak dapat berinteraksi dengan aplikasi.<br/>• Menonaktifkan untuk lingkungan tertentu akan menegakkan keamanan.                                                                                  |
+| `port`    | Port yang digunakan oleh server visual editor.                 | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                           |
+| `url`     | URL server editor.                                             | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal yang dapat berinteraksi dengan aplikasi.<br/>• Jika diatur ke `'*'`, dapat diakses dari asal mana pun.<br/>• Harus diatur jika port diubah atau editor dihosting di domain yang berbeda. |
+
+### Konfigurasi CMS (CMS)
+
+Mendefinisikan di mana Intlayer CMS berjalan dan bagaimana kamusnya digabungkan dengan kamus lokal.
+
+| Bidang                       | Deskripsi                                                                 | Tipe      | Default                      | Contoh                       | Catatan                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Memuat kamus CMS saat build.                                              | `boolean` | `true`                       | `false`                      | Memerlukan `auth.clientId` dan `auth.clientSecret`.                                                                               |
+| `url`                        | URL Intlayer CMS.                                                         | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                   |
+| `backendURL`                 | URL server backend.                                                       | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                   |
+| `dictionaryPriorityStrategy` | Strategi untuk memprioritaskan kamus saat ada kamus lokal dan jarak jauh. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: memprioritaskan jarak jauh daripada lokal.<br/>• `'local_first'`: memprioritaskan lokal daripada jarak jauh. |
+
+### Konfigurasi Live Sync (Live Sync)
+
+Mendefinisikan Live Sync, yang mengirim perubahan CMS ke aplikasi yang sedang berjalan tanpa rebuild. Lihat [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+
+| Bidang    | Deskripsi                                                                                                                                                    | Tipe      | Default                       | Contoh                    | Catatan                                                                                                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ----------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Menunjukkan apakah server aplikasi harus memuat ulang konten secara panas (hot reload) saat terdeteksi perubahan pada CMS <br/> Visual Editor <br/> Backend. | `boolean` | `false`                       | `true`                    | • Saat kamus ditambahkan/diperbarui, aplikasi memperbarui konten halaman.<br/>• Sinkronisasi langsung mengeksternalisasi konten ke server lain, yang mungkin sedikit berdampak pada performa.<br/>• Direkomendasikan untuk menghosting keduanya di mesin yang sama. |
+| `port`    | Port yang didengarkan `intlayer live` saat dijalankan tanpa port (tanpa proxy).                                                                              | `number`  | port `url`, jika tidak `4000` | `4000`                    |                                                                                                                                                                                                                                                                     |
+| `url`     | Origin dari `intlayer live`, tanpa path. Rute live selalu berada di bawah `/_intlayer`.                                                                      | `string`  | `undefined` (origin halaman)  | `'http://localhost:4000'` | • Biarkan tidak diatur dengan mode proxy (`intlayer live 3000:4143`).<br/>• Atur saat `intlayer live` berjalan di port sendiri, dan untuk React Native.                                                                                                             |
 
 ### Konfigurasi Analitik (Analytics)
 
 Menentukan pengaturan terkait analitik Intlayer: mengumpulkan konten apa yang sebenarnya ditampilkan kepada pengguna (tampilan halaman, eksposur konten) dan mendukung pengujian A/B pada konten.
 
-Analitik bersifat opt-out: aktif secara default dan mulai mengumpulkan data begitu paket [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md) terpasang **dan** kunci proyek (`editor.clientId`) dikonfigurasi untuk atribusi. Atur `analytics.enabled` ke `false`, atau jangan pasang paketnya, maka seluruh integrasi analitik dihilangkan dari bundel aplikasi Anda (dead-code elimination).
+Analitik bersifat opt-out: aktif secara default dan mulai mengumpulkan data begitu paket [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md) terpasang **dan** kunci proyek (`auth.clientId`) dikonfigurasi untuk atribusi. Atur `analytics.enabled` ke `false`, atau jangan pasang paketnya, maka seluruh integrasi analitik dihilangkan dari bundel aplikasi Anda (dead-code elimination).
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md)
 
-| Field           | Deskripsi                                                                             | Tipe      | Default | Contoh  | Catatan                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B). | `boolean` | `true`  | `false` | Membutuhkan `@intlayer/analytics` terpasang dan `editor.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
-| `flushInterval` | Milidetik antara pengiriman batch otomatis ke backend.                                | `number`  | `20000` | `10000` |                                                                                                                                                                           |
-| `sampleRate`    | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                    | `number`  | `1`     | `0.5`   | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                            |
+| Field           | Deskripsi                                                                             | Tipe      | Default | Contoh  | Catatan                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------- | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B). | `boolean` | `true`  | `false` | Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
+| `flushInterval` | Milidetik antara pengiriman batch otomatis ke backend.                                | `number`  | `20000` | `10000` |                                                                                                                                                                         |
+| `sampleRate`    | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                    | `number`  | `1`     | `0.5`   | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                          |
 
 ### Konfigurasi Routing (Routing)
 

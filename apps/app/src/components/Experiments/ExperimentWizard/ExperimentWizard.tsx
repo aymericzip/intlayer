@@ -11,10 +11,7 @@ import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import {
   EMPTY_EXPERIMENT_DRAFT,
@@ -258,10 +255,10 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
 export const ExperimentWizard: FC<ExperimentWizardProps> = (props) => {
   const flagsQuery = useGetFlags();
 
-  if (flagsQuery.isPending) return <DatabaseLoading />;
+  if (flagsQuery.isPending) return <PageLoading />;
 
   if (flagsQuery.isError) {
-    return <DatabaseError onRetry={() => flagsQuery.refetch()} />;
+    return <PageError onRetry={() => flagsQuery.refetch()} />;
   }
 
   return (

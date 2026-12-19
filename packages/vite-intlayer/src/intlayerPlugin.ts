@@ -153,7 +153,7 @@ export const intlayerPlugin = (
           env.command === 'serve' && env.mode === 'production';
 
         // But if liveSync is enabled, ensure the data are fresh
-        const isLiveSyncEnabled = intlayerConfig.editor.liveSync;
+        const isLiveSyncEnabled = intlayerConfig.liveSync.enabled;
 
         return !isPreviewCommand || isLiveSyncEnabled;
       },

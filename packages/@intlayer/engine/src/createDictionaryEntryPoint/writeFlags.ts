@@ -10,6 +10,7 @@ import {
   FLAGS_VALUES_FILE_NAME,
 } from '@intlayer/config/utils';
 import {
+  attachRemoteFlagDefinitions,
   buildFlagDefinitions,
   type FlagValueSource,
   isValidFlagValue,
@@ -21,6 +22,7 @@ import type {
   FlagsConfig,
   FlagValues,
 } from '@intlayer/types/flag';
+import { readRemoteFlagState } from '../remoteFlags/remoteFlags';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 
 type OutputFormat = 'cjs' | 'esm';
@@ -139,8 +141,10 @@ export type WriteFlagsOptions = {
  * `.intlayer/main/flags.{mjs,cjs}`, which `@intlayer/entry/flags` resolves to
  * (see `getAlias`).
  *
- * For each flag, the first valid value wins: `prioritySources`, then
- * `flags.json`, then the declared default. Invalid values are reported and
+ * For each flag, the first valid value wins: `prioritySources`, then the CMS
+ * (last values fetched by `loadRemoteFlags`), then `flags.json`, then the
+ * declared default. The rules and content flags of the CMS are written too,
+ * its rules before those of `experiments`; none of it goes to `flags.json`. Invalid values are reported and
  * replaced in the entry. `flags.json` only holds chosen values: it is created
  * empty, receives the priority values, and is otherwise left as written (a
  * malformed file is never overwritten). Without any declared flag, the entries
@@ -161,6 +165,9 @@ export const writeFlags = async (
   const hasFlags = Object.keys(declarations).length > 0;
   const appLogger = getAppLogger(configuration);
 
+  // Values, rules and content set in the CMS, from the last fetch
+  const remoteState = await readRemoteFlagState(configuration);
+
   let values: FlagValues = {};
 
   // Without a declared flag, `flagsDir` is not read: it may not be set
@@ -168,13 +175,17 @@ export const writeFlags = async (
     const valuesPath = getFlagValuesPath(configuration);
     const fileValues = await readFlagValuesFile(configuration);
 
-    values = resolveFlagValues(declarations, [...prioritySources, fileValues], {
-      onInvalidValue: ({ key, value }) =>
-        appLogger(
-          `Feature flag "${key}": ignored the invalid value ${JSON.stringify(value)}`,
-          { level: 'warn' }
-        ),
-    });
+    values = resolveFlagValues(
+      declarations,
+      [...prioritySources, remoteState?.values, fileValues],
+      {
+        onInvalidValue: ({ key, value }) =>
+          appLogger(
+            `Feature flag "${key}": ignored the invalid value ${JSON.stringify(value)}`,
+            { level: 'warn' }
+          ),
+      }
+    );
 
     const isValuesFileMissing = !existsSync(valuesPath);
 
@@ -204,6 +215,16 @@ export const writeFlags = async (
     }
   }
 
+  // Content flags of the CMS are never declared: served as set there
+  values = { ...values, ...remoteState?.contentFlagValues };
+
+  // Rules of the CMS, applied before those of the configuration until
+  // `intlayer live` sends newer ones
+  const definitions = attachRemoteFlagDefinitions(
+    buildFlagDefinitions(configuration.experiments),
+    remoteState?.definitions
+  );
+
   await Promise.all(
     (['cjs', 'esm'] as const).map(async (format) => {
       const entryPath = resolve(
@@ -219,11 +240,7 @@ export const writeFlags = async (
       await mkdir(mainDir, { recursive: true });
       await writeFileIfChanged(
         entryPath,
-        generateFlagsEntryContent(
-          values,
-          format,
-          buildFlagDefinitions(configuration.experiments)
-        )
+        generateFlagsEntryContent(values, format, definitions)
       );
     })
   );

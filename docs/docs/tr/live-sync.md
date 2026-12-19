@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Canlı senkronizasyon | CMS içerik değişikliklerini çalışma zamanında yansıtın
 description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer CMS içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
@@ -55,12 +55,13 @@ Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalı�
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // CMS değişikliklerini almak için projenizin erişim anahtarı
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 Bu değişiklikten sonra uygulamanızı yeniden build edin: her sözlük, Live Sync'in karşılaştırdığı bir revizyon taşır. Live Sync her `importMode` ile çalışır.
 
-Live rotaları her zaman `/_intlayer` altındadır. `liveSyncURL` olmadan sayfalar bunları uygulamanızın origin'inde arar: aşağıdaki proxy modu bunları orada sunar, bu yüzden CORS veya CSP değişikliği olmadan her domain'de çalışır.
+Live rotaları her zaman `/_intlayer` altındadır. `liveSync.url` olmadan sayfalar bunları uygulamanızın origin'inde arar: aşağıdaki proxy modu bunları orada sunar, bu yüzden CORS veya CSP değişikliği olmadan her domain'de çalışır.
 
 </Step>
 <Step number={2} title="Uygulamanızı intlayer live arkasında başlatın">
@@ -119,7 +120,7 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart veya Astro ile oluştu
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'ı tek başına başlatın ve `liveSyncURL`'i bilgisayarınızın IP'sine yönlendirin.
+Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'ı tek başına başlatın ve `liveSync.url`'i bilgisayarınızın IP'sine yönlendirin.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'�
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // Android emülatöründe 10.0.2.2
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // Android emülatöründe 10.0.2.2
 },
 ```
 
   </Tab>
 </Tabs>
 
-Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunmaz. `liveSyncURL`'i path olmadan onun origin'ine ayarlayın: `intlayer live` bu URL'nin portunu dinler (port yoksa `4000`).
+Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunmaz. `liveSync.url`'i path olmadan onun origin'ine ayarlayın: `intlayer live` bu URL'nin portunu dinler (port yoksa `4000`).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunma
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-Yerel bir `liveSyncURL`, `intlayer live`'ın dinlediği porta işaret etmiyorsa (örneğin `intlayer live 3000:4143` ile `http://localhost:4000`), `intlayer live` başlangıçta durur. Herkese açık URL'nin başka bir port kullandığı bir reverse proxy arkasında, `liveSyncPort`'u `intlayer live`'ın dinlediği porta ayarlayın.
+Yerel bir `liveSync.url`, `intlayer live`'ın dinlediği porta işaret etmiyorsa (örneğin `intlayer live 3000:4143` ile `http://localhost:4000`), `intlayer live` başlangıçta durur. Herkese açık URL'nin başka bir port kullandığı bir reverse proxy arkasında, `liveSync.port`'u `intlayer live`'ın dinlediği porta ayarlayın.
 
 </Step>
 <Step number={3} title="CMS'te bir sözlüğü düzenleyin">
@@ -188,7 +189,7 @@ Her framework değişikliği şu şekilde render eder:
 | Astro sayfaları, loader'lar, API rotaları (`getIntlayer`) | Yeni içeriği okur.                                                                                 | Island'lar yukarıdaki kendi framework'lerini izler.                     |
 | React Native                                              | Yok.                                                                                               | Yeni içeriği gösterir.                                                  |
 
-[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır.
+[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Sync olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` CMS'deki flag değerlerini ve deneyleri dahil eder.
 
 ## Live Sync'i deploy etme
 
@@ -205,7 +206,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 </Step>
 <Step number={3} title="Intlayer backend'ine ulaşmasına izin verin">
 
-`intlayer live`, CMS değişikliklerini almak için `editor.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
+`intlayer live`, CMS değişikliklerini almak için `cms.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 ## Notlar ve kısıtlamalar
 
 - Build sırasında render edilen (statik) bir Next.js sayfası, Server Components'te build'inin içeriğini korur: değişiklikleri göstermek için onu dinamik yapın. Client bileşenleri her sayfada güncellenir.
-- Sitenizden farklı bir origin'deki `liveSyncURL`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
+- Sitenizden farklı bir origin'deki `liveSync.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
 - `/_intlayer` route'ları herkese açık ve salt okunurdur. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.
 - Ziyaretçiler sunulan her flag'i ve sözlüğü okuyabilir. Bunlara asla gizli bilgi koymayın ve izinleri bir flag ile değil, sunucunuzda kontrol edin.

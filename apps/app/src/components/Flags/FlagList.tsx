@@ -17,20 +17,19 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
-import {
-  DatabaseFilterSection,
-  DatabaseFilters,
-} from '#components/Database/DatabaseFilters';
-import {
-  FilterChoiceList,
-  toggleFilterValue,
-} from '#components/Database/FilterChoiceList';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FlagRulesDrawer } from '#components/Experiments/FlagRulesDrawer';
+import {
+  FilterChoiceList,
+  toggleFilterValue,
+} from '#components/Filters/FilterChoiceList';
+import { FilterMenu } from '#components/Filters/FilterMenu';
+import { FilterSection } from '#components/Filters/FilterSection';
 import { Link } from '#components/Link/Link';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useViewMode, type ViewMode } from '#hooks/useViewMode';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import {
   ConfirmFlagChangeModal,
@@ -348,7 +347,7 @@ const FlagFiltersPanel: FC<FlagFiltersPanelProps> = ({ filters, onChange }) => {
 
   return (
     <>
-      <DatabaseFilterSection title={labels.type}>
+      <FilterSection title={labels.type}>
         <FilterChoiceList
           name="flag-filter-type"
           choices={FLAG_TYPES.map((type) => ({
@@ -363,8 +362,8 @@ const FlagFiltersPanel: FC<FlagFiltersPanelProps> = ({ filters, onChange }) => {
             })
           }
         />
-      </DatabaseFilterSection>
-      <DatabaseFilterSection title={labels.value}>
+      </FilterSection>
+      <FilterSection title={labels.value}>
         <FilterChoiceList
           name="flag-filter-value"
           choices={FLAG_VALUE_STATES.map((valueState) => ({
@@ -379,7 +378,7 @@ const FlagFiltersPanel: FC<FlagFiltersPanelProps> = ({ filters, onChange }) => {
             })
           }
         />
-      </DatabaseFilterSection>
+      </FilterSection>
     </>
   );
 };
@@ -474,13 +473,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
 
   /** Same toggle as the dictionary list: a new column starts ascending. */
   const handleSort = (column: string) =>
-    setSort((previous) => ({
-      sortBy: column as FlagSortColumn,
-      sortOrder:
-        previous.sortBy === column && previous.sortOrder === 'asc'
-          ? 'desc'
-          : 'asc',
-    }));
+    setSort((previous) => getNextSort(previous, column as FlagSortColumn));
 
   const rowsProps = {
     viewMode,
@@ -511,14 +504,12 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
           />
         </div>
         <div className="flex items-center gap-2">
-          <DatabaseFilters
-            title={content.filters.title.value}
-            clearLabel={content.filters.clearAll.value}
+          <FilterMenu
             appliedCount={countFlagFilters(filters)}
             onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
           >
             <FlagFiltersPanel filters={filters} onChange={setFilters} />
-          </DatabaseFilters>
+          </FilterMenu>
           <ViewModeToggle value={viewMode} onChange={setViewMode} />
         </div>
       </div>

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'bun:test';
 import { runInNewContext } from 'node:vm';
+import type {
+  CustomIntlayerConfig,
+  LogFunctions,
+} from '@intlayer/types/config';
 import * as Locales from '@intlayer/types/locales';
 import { buildConfigurationFields } from './buildConfigurationFields';
 import { validateConfiguration } from './validateConfiguration';
@@ -57,6 +61,31 @@ describe('Configuration Validation', () => {
         )
       )
     );
+  });
+
+  it('logs the issues of a configuration loaded several times once', async () => {
+    const errorSpy = vi.fn();
+    const logFunctions = { error: errorSpy } as unknown as LogFunctions;
+    const portIssue = {
+      editor: { port: 'not-a-number' },
+    } as unknown as CustomIntlayerConfig;
+    const localesIssue = {
+      internationalization: { locales: [] },
+    } as unknown as CustomIntlayerConfig;
+
+    buildConfigurationFields(portIssue, undefined, logFunctions);
+    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(1));
+
+    buildConfigurationFields(portIssue, undefined, logFunctions);
+    buildConfigurationFields(localesIssue, undefined, logFunctions);
+    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(2));
+    expect(errorSpy.mock.calls[1]?.[0]).toContain('internationalization');
+
+    // Logged again once another result came in between.
+    buildConfigurationFields(portIssue, undefined, logFunctions);
+    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(3));
+    expect(errorSpy.mock.calls[0]?.[0]).toContain('Invalid configuration:');
+    expect(errorSpy.mock.calls[2]?.[0]).toBe(errorSpy.mock.calls[0]?.[0]);
   });
 
   it('should not reject when a custom error logger throws', async () => {
@@ -127,30 +156,55 @@ describe('Configuration Validation', () => {
     ]);
   });
 
-  it('should accept an origin as liveSyncURL', async () => {
-    for (const liveSyncURL of [
+  it('should accept an origin as liveSync.url', async () => {
+    for (const url of [
       'http://localhost:4000',
       'https://live.example.com/',
       '',
     ]) {
-      expect(await validateConfiguration({ editor: { liveSyncURL } })).toEqual(
-        []
-      );
+      expect(await validateConfiguration({ liveSync: { url } })).toEqual([]);
     }
   });
 
-  it('should reject a liveSyncURL with a path or without origin', async () => {
-    for (const liveSyncURL of [
+  it('should reject a liveSync.url with a path or without origin', async () => {
+    for (const url of [
       '/_intlayer',
       'http://localhost:4000/_intlayer',
       '_intlayer',
       '//cdn.example.com',
     ]) {
-      expect(await validateConfiguration({ editor: { liveSyncURL } })).toEqual([
+      expect(await validateConfiguration({ liveSync: { url } })).toEqual([
         expect.objectContaining({
-          path: expect.stringContaining('editor.liveSyncURL'),
+          path: expect.stringContaining('liveSync.url'),
         }),
       ]);
     }
+  });
+
+  it('should reject the v9 editor keys with their new path', async () => {
+    const issues = await validateConfiguration({
+      editor: {
+        enabled: true,
+        clientId: 'client-id',
+        cmsURL: 'https://cms.example.com',
+        liveSync: true,
+      },
+    });
+
+    expect(issues).toEqual([
+      {
+        path: 'editor.clientId',
+        message: expect.stringContaining('`auth.clientId`'),
+      },
+      {
+        path: 'editor.cmsURL',
+        message: expect.stringContaining('`cms.url`'),
+      },
+      {
+        path: 'editor.liveSync',
+        message: expect.stringContaining('`liveSync.enabled`'),
+      },
+    ]);
+    expect(issues[0]?.message).toContain('npx intlayer config migrate');
   });
 });

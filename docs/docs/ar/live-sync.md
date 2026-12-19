@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: التزامن الحي | اعكس تغييرات محتوى CMS في الوقت الفعلي
 description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer CMS في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
@@ -55,12 +55,13 @@ author: aymericzip
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // مفتاح وصول مشروعك، لاستقبال تغييرات CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 أعد build تطبيقك بعد هذا التغيير: يحمل كل قاموس مراجعة (revision) يقارن بها Live Sync. يعمل Live Sync مع كل `importMode`.
 
-توجد مسارات live دائمًا تحت `/_intlayer`. بدون `liveSyncURL`، تبحث الصفحات عنها في origin تطبيقك: يقدّمها وضع proxy أدناه هناك، لذا يعمل على أي نطاق دون تغيير CORS أو CSP.
+توجد مسارات live دائمًا تحت `/_intlayer`. بدون `liveSync.url`، تبحث الصفحات عنها في origin تطبيقك: يقدّمها وضع proxy أدناه هناك، لذا يعمل على أي نطاق دون تغيير CORS أو CSP.
 
 </Step>
 <Step number={2} title="شغّل تطبيقك خلف intlayer live">
@@ -119,7 +120,7 @@ export default config;
   </Tab>
   <Tab label="React Native" value="react-native">
 
-يعمل التطبيق على جهاز، وليس خلف proxy: شغّل `intlayer live` وحده ووجّه `liveSyncURL` إلى عنوان IP لحاسوبك.
+يعمل التطبيق على جهاز، وليس خلف proxy: شغّل `intlayer live` وحده ووجّه `liveSync.url` إلى عنوان IP لحاسوبك.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ export default config;
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 على محاكي Android
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 على محاكي Android
 },
 ```
 
   </Tab>
 </Tabs>
 
-بدون منافذ، يعمل `intlayer live` وحده ولا يقدّم تطبيقك. اضبط `liveSyncURL` على origin الخاص به، بدون مسار: يستمع `intlayer live` على منفذ هذا الـ URL (`4000` إذا لم يكن له منفذ).
+بدون منافذ، يعمل `intlayer live` وحده ولا يقدّم تطبيقك. اضبط `liveSync.url` على origin الخاص به، بدون مسار: يستمع `intlayer live` على منفذ هذا الـ URL (`4000` إذا لم يكن له منفذ).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ editor: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-يتوقف `intlayer live` عند البدء إذا لم يشر `liveSyncURL` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveSyncPort` على المنفذ الذي يستمع عليه `intlayer live`.
+يتوقف `intlayer live` عند البدء إذا لم يشر `liveSync.url` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveSync.port` على المنفذ الذي يستمع عليه `intlayer live`.
 
 </Step>
 <Step number={3} title="حرّر قاموسًا في CMS">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | صفحات Astro وloaders ومسارات API (`getIntlayer`)          | يقرأ المحتوى الجديد.                                                         | تتبع islands إطار العمل الخاص بها أعلاه.                         |
 | React Native                                              | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
 
-تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه.
+تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Sync، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ CMS عند إعداد مفتاح وصول.
 
 ## نشر Live Sync
 
@@ -205,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="اسمح له بالوصول إلى الـ backend الخاص بـ Intlayer">
 
-يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `editor.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات CMS. اسمح بهذا الاتصال الصادر.
+يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `cms.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات CMS. اسمح بهذا الاتصال الصادر.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## ملاحظات وقيود
 
 - صفحة Next.js يتم عرضها وقت الـ build (ثابتة) تحتفظ بمحتوى الـ build الخاص بها في Server Components: اجعلها ديناميكية لإظهار التغييرات. تتحدث مكوّنات العميل في كل صفحة.
-- يجب السماح بـ `liveSyncURL` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
+- يجب السماح بـ `liveSync.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
 - إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
 - مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ CMS، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
 - يمكن للزوار قراءة كل flag وقاموس يُقدَّم. لا تضع فيها أسرارًا أبدًا، وتحقّق من الصلاحيات على خادمك، لا باستخدام flag.

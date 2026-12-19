@@ -10,10 +10,10 @@ import { formatFieldLabel } from '@intlayer/design-system/utils';
 import { Pause, Play, Undo2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
-import { ConfirmModal } from '../ConfirmModal';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
-import { DatabaseError, DatabaseLoading } from '../DatabaseStates';
 import { PermissionButton } from '../PermissionButton';
 import { ProgressBar } from '../ProgressBar';
 import { useDatabaseSession } from '../useDatabaseSession';
@@ -200,9 +200,9 @@ export const TableMigrations: FC<TableMigrationsProps> = ({ table }) => {
     <section className="flex flex-col gap-3" aria-label={content.title.value}>
       <h2 className="text-lg font-semibold">{content.title}</h2>
       {migrationsQuery.isPending ? (
-        <DatabaseLoading />
+        <PageLoading />
       ) : migrationsQuery.isError ? (
-        <DatabaseError onRetry={() => migrationsQuery.refetch()} />
+        <PageError onRetry={() => migrationsQuery.refetch()} />
       ) : migrations.length === 0 ? (
         <p className="text-sm text-neutral">{content.empty}</p>
       ) : (

@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const analyticsContent = {
   key: 'analytics-dashboard-page',
   content: {
+    audienceTab: t({
+      en: 'Audience',
+      ar: 'الجمهور',
+      de: 'Publikum',
+      'en-GB': 'Audience',
+      es: 'Audiencia',
+      fr: 'Audience',
+      'he-IL': 'קהל',
+      hi: 'ऑडिएंस',
+      id: 'Audiens',
+      it: 'Pubblico',
+      ja: 'オーディエンス',
+      ko: '오디언스',
+      pl: 'Odbiorcy',
+      pt: 'Audiência',
+      ru: 'Аудитория',
+      tr: 'Kitle',
+      uk: 'Аудиторія',
+      vi: 'Khán giả',
+      zh: '受众',
+    }),
     unavailable: t({
       en: 'Analytics unavailable',
       ar: 'الإحصاءات غير متاحة',

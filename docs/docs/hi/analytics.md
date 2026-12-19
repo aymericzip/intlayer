@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -59,7 +59,7 @@ author: aymericzip
 [प्रयोग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) तय करते हैं कि हर विज़िटर को flag की कौन-सी value, यानी कंटेंट का कौन-सा [variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md), मिलेगा। Analytics बिना अतिरिक्त कोड के यह चक्र पूरा करता है:
 
 1. हर page view उन सभी प्रयोगों का arm दर्ज करता है जिनमें विज़िटर शामिल है।
-2. हर `track()` कॉल उन arms के लिए गिनी जाती है।
+2. `track()` लक्ष्य तक पहुँचने वाला हर विज़िटर उन arms के लिए एक बार गिना जाता है, पेज कोई भी हो।
 3. डैशबोर्ड का प्रयोग पेज arms की तुलना करता है और बताता है कि कब कोई जीतता है।
 
 - [A/B टेस्टिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer **वह locale रिकॉर्ड करता है जो आप
 </Accordion>
 <Accordion header="प्राइवेसी">
 
-**कोई cookies नहीं**, जबकि Google Analytics दो साल तक चलने वाली `_ga` cookies सेट करता है। Session ID हर टैब के लिए अलग और rotating होता है; backend सिर्फ़ उसका SHA-256 hash स्टोर करता है, कभी IP एड्रेस नहीं, और विज़िटर्स की लोकेशन सिर्फ़ देश के स्तर पर दर्ज करता है। Google के साथ कुछ भी शेयर नहीं होता, और डेटा को अपने इंफ्रास्ट्रक्चर पर रखने के लिए आप backend को [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) कर सकते हैं।
+**कोई cookies नहीं**, जबकि Google Analytics दो साल तक चलने वाली `_ga` cookies सेट करता है। Session ID हर टैब के लिए अलग और rotating होता है; backend सिर्फ़ उसका SHA-256 hash स्टोर करता है, कभी IP एड्रेस नहीं, और विज़िटर्स की लोकेशन सिर्फ़ देश के स्तर पर दर्ज करता है। Google के साथ कुछ भी शेयर नहीं होता, और डेटा को अपने इंफ्रास्ट्रक्चर पर रखने के लिए आप backend को [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) कर सकते हैं। Flag rollouts और experiments एक ही anonymous cookie, `INTLAYER_VISITOR`, जोड़ते हैं, जो हर विज़िटर को उसी arm में रखती है।
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,20 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // एनालिटिक्स घटनाओं के लिए अंतर्ग्रहण (ingestion) एंडपॉइंट के रूप में भी उपयोग किया जाता है
+  auth: {
     clientId: "your-client-id", // एनालिटिक्स प्रोजेक्ट कुंजी के रूप में भी उपयोग किया जाता है
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // एनालिटिक्स घटनाओं के लिए अंतर्ग्रहण (ingestion) एंडपॉइंट के रूप में भी उपयोग किया जाता है
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/analytics/events`)।
-- `editor.clientId`: प्रत्येक अंतर्ग्रहण घटना के लिए जिम्मेदार सार्वजनिक प्रोजेक्ट कुंजी। यह **सक्षम स्विच (enable switch)** के रूप में भी कार्य करता है: जब तक `clientId` कॉन्फ़िगर नहीं किया जाता है, तब तक एनालिटिक्स पूरी तरह से अक्षम (और ट्री-शेक (tree-shaken), नीचे देखें) रहता है।
+- `cms.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/analytics/events`)।
+- `auth.clientId`: प्रत्येक अंतर्ग्रहण घटना के लिए जिम्मेदार सार्वजनिक प्रोजेक्ट कुंजी। यह **सक्षम स्विच (enable switch)** के रूप में भी कार्य करता है: जब तक `clientId` कॉन्फ़िगर नहीं किया जाता है, तब तक एनालिटिक्स पूरी तरह से अक्षम (और ट्री-शेक (tree-shaken), नीचे देखें) रहता है।
 
-यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `editor.backendURL` साझा करता है।
+यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `cms.backendURL` साझा करता है।
 
 ### ऑप्ट-आउट कैसे करें
 
@@ -177,7 +179,7 @@ export default config;
 
 ### स्वचालित प्रोवाइडर-स्तर ट्रैकिंग (Automatic provider-level tracking)
 
-कोड में कोई परिवर्तन आवश्यक नहीं है। एक बार जब `@intlayer/analytics` स्थापित हो जाता है और `editor.clientId` कॉन्फ़िगर हो जाता है, तो `IntlayerProvider` स्वचालित रूप से:
+कोड में कोई परिवर्तन आवश्यक नहीं है। एक बार जब `@intlayer/analytics` स्थापित हो जाता है और `auth.clientId` कॉन्फ़िगर हो जाता है, तो `IntlayerProvider` स्वचालित रूप से:
 
 - माउंट होने पर एनालिटिक्स क्लाइंट को इनिशियलाइज़ करता है,
 - प्रारंभिक लोड पर एक `page_view` रिकॉर्ड करता है,
@@ -422,6 +424,7 @@ export default config;
 ## गोपनीयता और प्रदर्शन (Privacy & performance)
 
 - **डिज़ाइन द्वारा अनाम (Anonymous by design)**: सत्र (sessions) एक घूर्णन आईडी (rotating id) द्वारा पहचाने जाते हैं; बैकएंड कभी भी केवल उस आईडी का **SHA-256 हैश** संग्रहीत करता है, कच्चा आईडी (raw id) कभी नहीं, और आईपी (IP) पता कभी नहीं।
+- **Experiments**: `INTLAYER_VISITOR` id केवल experiment के exposures और goals के साथ भेजा जाता है, ताकि हर विज़िटर एक ही बार गिना जाए।
 - **स्थान अनुमानित है (Location is coarse)**: केवल एक देश कोड, जिसे CDN जियोलोकेशन हेडर (`cf-ipcountry`, `x-vercel-ip-country`, ...) से प्राप्त किया जाता है, कोई IP पढ़ा या संग्रहीत नहीं किया जाता है।
 - **URL खोज मापदंडों (search params) को बाहर करते हैं** डिफ़ॉल्ट रूप से, इसलिए क्वेरी स्ट्रिंग कभी भी कैप्चर नहीं की जाती हैं।
 - **सैंपलिंग (Sampling)**: `sampleRate` आपको उच्च-ट्रैफ़िक ऐप्स पर सामग्री-एक्सपोज़र घटनाओं का केवल एक अंश (fraction) रखने की अनुमति देता है।
@@ -429,7 +432,7 @@ export default config;
 
 ### स्थापित न होने पर शून्य लागत (Zero-cost when not installed)
 
-`@intlayer/analytics` इंस्टॉल न होने पर, `analytics.enabled: false` होने पर, या `editor.clientId` न होने पर, integration build के समय bundle से हटा दिया जाता है: न अतिरिक्त कोड, न request, न error।
+`@intlayer/analytics` इंस्टॉल न होने पर, `analytics.enabled: false` होने पर, या `auth.clientId` न होने पर, integration build के समय bundle से हटा दिया जाता है: न अतिरिक्त कोड, न request, न error।
 
 Intlayer visual editor के अंदर के sessions कभी नहीं गिने जाते।
 

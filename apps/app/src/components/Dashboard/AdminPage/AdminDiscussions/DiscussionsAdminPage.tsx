@@ -7,49 +7,37 @@ import { useGetDiscussions, useGetUsers } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
-import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
-import { Table } from '@intlayer/design-system/table';
-import { cn } from '@intlayer/design-system/utils';
-import { flexRender, type SortingState } from '@tanstack/react-table';
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  MessagesSquare,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessagesSquare } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
+import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
+import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { DiscussionAdminDetail } from './DiscussionAdminDetail';
 import { DiscussionsAdminSkeleton } from './DiscussionsAdminSkeleton';
+
+/** Latest discussions first. */
+const DISCUSSION_LIST_PARAMS = {
+  ...ADMIN_LIST_PARAMS,
+  sortBy: { type: 'string', fallbackValue: 'updatedAt' },
+  sortOrder: { type: 'string', fallbackValue: 'desc' },
+} as const;
 
 type NavigationDirection = 'previous' | 'next';
 
 export const DiscussionsAdminPageContent: FC = () => {
-  type SortOrder = 'asc' | 'desc';
+  const { params, setParam, setParams } = useSearchParamState(
+    DISCUSSION_LIST_PARAMS
+  );
 
-  const { params, setParam, setParams } = useSearchParamState({
-    page: { type: 'number', fallbackValue: 1 },
-    pageSize: { type: 'number', fallbackValue: 10 },
-    search: { type: 'string', fallbackValue: undefined },
-    sortBy: { type: 'string', fallbackValue: 'updatedAt' },
-    sortOrder: { type: 'string', fallbackValue: 'desc' },
-  });
-
-  const { setSearch, search } = useSearch({});
   const formatDate = useDate();
   const [discussionId, setDiscussionId] = useState<string | undefined>(
     undefined
@@ -58,7 +46,6 @@ export const DiscussionsAdminPageContent: FC = () => {
   const discussionsQuery = useGetDiscussions({
     fetchAll: 'true',
     includeMessages: 'false',
-    ...(search && { search }),
     page: params.page.toString(),
     pageSize: params.pageSize.toString(),
     ...(params.sortBy && { sortBy: params.sortBy }),
@@ -68,7 +55,7 @@ export const DiscussionsAdminPageContent: FC = () => {
 
   // users fetched after discussions are loaded
 
-  const { data, error, isFetching } = discussionsQuery;
+  const { data, isError, isFetching, isPending, refetch } = discussionsQuery;
   const {
     tableHeaders,
     noData,
@@ -103,10 +90,7 @@ export const DiscussionsAdminPageContent: FC = () => {
   const userIdToUser = new Map<string, UserAPI>();
   for (const user of users) userIdToUser.set(String(user.id), user);
 
-  const totalPages: number = discussionsResponse?.total_pages ?? 1;
-  const totalItems: number = discussionsResponse?.total_items ?? 0;
-  const currentPage: number = params.page;
-  const itemsPerPage: number = params.pageSize;
+  const pageCount = discussionsResponse?.total_pages ?? 1;
 
   /**
    * Set when navigating past the edge of the current page: once the target
@@ -122,11 +106,11 @@ export const DiscussionsAdminPageContent: FC = () => {
   const isDiscussionInPage = currentDiscussionIndex !== -1;
   const currentDiscussion = discussions[currentDiscussionIndex];
   const hasPreviousDiscussion =
-    isDiscussionInPage && (currentDiscussionIndex > 0 || currentPage > 1);
+    isDiscussionInPage && (currentDiscussionIndex > 0 || params.page > 1);
   const hasNextDiscussion =
     isDiscussionInPage &&
     (currentDiscussionIndex < discussions.length - 1 ||
-      currentPage < totalPages);
+      params.page < pageCount);
 
   const navigateDiscussion = (direction: NavigationDirection) => {
     if (!isDiscussionInPage || pendingNavigation) return;
@@ -143,9 +127,9 @@ export const DiscussionsAdminPageContent: FC = () => {
       return;
     }
 
-    const targetPage = direction === 'next' ? currentPage + 1 : currentPage - 1;
+    const targetPage = direction === 'next' ? params.page + 1 : params.page - 1;
 
-    if (targetPage < 1 || targetPage > totalPages) return;
+    if (targetPage < 1 || targetPage > pageCount) return;
 
     setPendingNavigation({ direction, page: targetPage });
     setParam('page', targetPage);
@@ -200,31 +184,23 @@ export const DiscussionsAdminPageContent: FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
-  const sorting: SortingState = params.sortBy
-    ? [{ id: params.sortBy, desc: params.sortOrder === 'desc' }]
-    : [];
+  const renderSortHeader = (columnId: string, label: string) => (
+    <SortHeader
+      columnId={columnId}
+      label={label}
+      sortBy={params.sortBy}
+      sortOrder={params.sortOrder}
+      onSort={(sortedColumnId) =>
+        setParams({ ...getNextSort(params, sortedColumnId), page: 1 })
+      }
+    />
+  );
 
   const columns: DataTableColumnDef<DiscussionAPI>[] = [
     {
       accessorKey: 'id',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.id}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('id', tableHeaders.id.value),
       cell: ({ row }) => {
         const discussion = row.original as DiscussionAPI;
         return (
@@ -238,23 +214,11 @@ export const DiscussionsAdminPageContent: FC = () => {
     {
       accessorKey: 'numberOfMessages',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.numberOfMessages.value}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () =>
+        renderSortHeader(
+          'numberOfMessages',
+          tableHeaders.numberOfMessages.value
+        ),
       cell: ({ row }) => {
         const discussion = row.original as any;
         return (
@@ -265,23 +229,7 @@ export const DiscussionsAdminPageContent: FC = () => {
     {
       accessorKey: 'userName',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.userName.value}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('userName', tableHeaders.userName.value),
       cell: ({ row }) => {
         const discussion = row.original as DiscussionAPI;
         const user = userIdToUser.get(String(discussion.userId));
@@ -318,23 +266,7 @@ export const DiscussionsAdminPageContent: FC = () => {
     {
       accessorKey: 'createdAt',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.createdAt.value}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('createdAt', tableHeaders.createdAt.value),
       cell: ({ row }) => {
         const discussion = row.original as DiscussionAPI;
         return (
@@ -349,23 +281,7 @@ export const DiscussionsAdminPageContent: FC = () => {
     {
       accessorKey: 'updatedAt',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.updatedAt}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('updatedAt', tableHeaders.updatedAt.value),
       cell: ({ row }) => {
         const discussion = row.original as DiscussionAPI;
         return (
@@ -382,50 +298,8 @@ export const DiscussionsAdminPageContent: FC = () => {
   const table = useDataTable({
     data: discussions,
     columns,
-    state: { sorting },
-    manualSorting: true,
-    onSortingChange: (updater) => {
-      const next = typeof updater === 'function' ? updater(sorting) : updater;
-      if (next.length > 0) {
-        const s = next[0];
-        const field = s.id;
-        const order: SortOrder = s.desc ? 'desc' : 'asc';
-        setParams({ sortBy: field, sortOrder: order, page: 1 });
-      } else {
-        setParams({ sortBy: '', sortOrder: 'asc', page: 1 });
-      }
-    },
+    getRowId: (row) => String(row.id),
   });
-
-  const handleSearch = (value: string) => {
-    setSearch(value);
-    setParams({ search: value, page: 1 });
-  };
-
-  // Keep the input's search value in sync with URL param
-  useEffect(() => {
-    setSearch((params.search as string) ?? '');
-  }, [params.search, setSearch]);
-
-  const handlePageChange = (page: number) => {
-    setParam('page', page);
-  };
-
-  const handlePageSizeChange = (newPageSize: string) => {
-    const size = parseInt(newPageSize, 10);
-    setParams({ pageSize: size, page: 1 });
-  };
-
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="text-error">
-          {errorMessages.loadingError}:{' '}
-          {error instanceof Error ? error.message : String(error)}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-1 flex-col items-center p-4">
@@ -433,115 +307,37 @@ export const DiscussionsAdminPageContent: FC = () => {
         <div className="mb-4 space-y-4">
           <SearchInput
             placeholder={searchPlaceholder.value}
-            onChange={(e) => handleSearch(e.target.value)}
+            value={params.search}
+            onChange={(event) =>
+              setParams({ search: event.target.value, page: 1 })
+            }
             className="max-w-md"
           />
         </div>
 
-        {isFetching && discussions.length === 0 ? (
-          <DiscussionsAdminSkeleton showToolBar={false} />
-        ) : discussions.length === 0 ? (
-          <EmptyState Icon={MessagesSquare} title={noDiscussions} />
-        ) : (
-          <div className="h-full flex-1 space-y-4">
-            <Table className="w-full border-separate border-spacing-0 overflow-scroll">
-              <thead>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <th
-                        key={header.id}
-                        className={cn(
-                          'px-4 py-3 font-medium whitespace-nowrap text-neutral',
-                          header.id === 'numberOfMessages'
-                            ? 'text-center'
-                            : 'text-start',
-                          header.column.getCanSort() &&
-                            'cursor-pointer select-none hover:text-neutral-600'
-                        )}
-                        onClick={
-                          header.column.getCanSort()
-                            ? header.column.getToggleSortingHandler()
-                            : undefined
-                        }
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => {
-                  const visibleCells = row.getVisibleCells();
-                  return (
-                    <tr
-                      key={row.id}
-                      className="cursor-pointer rounded-xl border-b border-card whitespace-nowrap transition-colors hover:bg-card/30 focus-visible:ring-1 focus-visible:ring-card focus-visible:outline-none"
-                      onClick={() => setDiscussionId(String(row.original.id))}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          setDiscussionId(String(row.original.id));
-                        }
-                      }}
-                      tabIndex={0}
-                      role="button"
-                    >
-                      {visibleCells.map((cell, cellIndex) => (
-                        <td
-                          key={cell.id}
-                          className={cn(
-                            'px-4 py-3 whitespace-nowrap',
-                            cellIndex === 0 && 'first:rounded-s-2xl',
-                            cellIndex === visibleCells.length - 1 &&
-                              'last:rounded-e-2xl'
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              'flex items-center',
-                              cell.column.id === 'numberOfMessages'
-                                ? 'justify-center'
-                                : 'justify-start'
-                            )}
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </Table>
-          </div>
-        )}
-        <div className="flex w-full flex-row items-end justify-between gap-4 pt-8">
-          <div className="flex flex-col gap-4">
-            <ShowingResultsNumberItems
-              currentPage={currentPage}
-              pageSize={itemsPerPage}
-              totalItems={totalItems}
-            />
-            <NumberItemsSelector
-              value={itemsPerPage.toString()}
-              onValueChange={handlePageSizeChange}
-            />
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-          />
-        </div>
+        <AdminDataTable
+          table={table}
+          isPending={isPending}
+          isError={isError}
+          onRetry={() => refetch()}
+          errorTitle={errorMessages.loadingError}
+          Icon={MessagesSquare}
+          emptyTitle={noDiscussions}
+          skeleton={<DiscussionsAdminSkeleton showToolBar={false} />}
+          onReset={
+            params.search ? () => setParams({ search: '', page: 1 }) : undefined
+          }
+          onRowClick={(row) => setDiscussionId(String(row.original.id))}
+        />
+
+        <ListPagination
+          page={params.page}
+          pageSize={params.pageSize}
+          totalItems={discussionsResponse?.total_items ?? 0}
+          totalPages={discussionsResponse?.total_pages ?? 1}
+          onPageChange={(page) => setParam('page', page)}
+          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+        />
       </div>
       <Modal
         isOpen={!!discussionId}

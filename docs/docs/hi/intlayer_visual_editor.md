@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer विज़ुअल एडिटर: कंटेंट संदर्भ में बदलें"
 description: Intlayer एडिटर का उपयोग करके अपनी बहुभाषी वेबसाइट को प्रबंधित करने का तरीका जानें। इस ऑनलाइन दस्तावेज़ में दिए गए चरणों का पालन करके अपने प्रोजेक्ट को कुछ ही मिनटों में सेट करें।
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... अन्य कॉन्फ़िगरेशन सेटिंग्स
-  editor: {
+  auth: {
     /**
      * आवश्यक
      * एप्लिकेशन का URL।
@@ -126,6 +126,8 @@ const config: IntlayerConfig = {
      * उदाहरण: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * वैकल्पिक
      * डिफ़ॉल्ट रूप से `true`। यदि `false`, तो एडिटर निष्क्रिय है और इसे एक्सेस नहीं किया जा सकता।
@@ -143,7 +145,7 @@ const config: IntlayerConfig = {
      * डिफ़ॉल्ट रूप से "http://localhost:8000"
      * एडिटर सर्वर का URL।
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -170,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **ध्यान दें कि आपको अपने एप्लिकेशन को समानांतर में चलाना चाहिए।** एप्लिकेशन URL को एडिटर कॉन्फ़िगरेशन (`applicationURL`) में सेट किए गए URL से मेल खाना चाहिए।
+   > **ध्यान दें कि आपको अपने एप्लिकेशन को समानांतर में चलाना चाहिए।** एप्लिकेशन URL को कॉन्फ़िगरेशन (`auth.applicationURL`) में सेट किए गए URL से मेल खाना चाहिए।
 
    > **ध्यान दें कि कमांड `intlayer` पैकेज द्वारा पुनः निर्यात किया जाता है। आप इसके बजाय `npx intlayer editor start` का उपयोग कर सकते हैं।**
 
@@ -224,7 +226,7 @@ pnpm intlayer-editor start -e development
 
 - Intlayer कॉन्फ़िगरेशन फ़ाइल में [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#editor-configuration) कॉन्फ़िगरेशन सही ढंग से सेट हैं।
   - आवश्यक फ़ील्ड:
-    - एप्लिकेशन URL को एडिटर कॉन्फ़िगरेशन (`applicationURL`) में सेट किए गए URL से मेल खाना चाहिए।
+    - एप्लिकेशन URL को कॉन्फ़िगरेशन (`auth.applicationURL`) में सेट किए गए URL से मेल खाना चाहिए।
 
 - विज़ुअल एडिटर आपके वेबसाइट को प्रदर्शित करने के लिए एक iframe का उपयोग करता है। सुनिश्चित करें कि आपकी वेबसाइट की कंटेंट सिक्योरिटी पॉलिसी (CSP) CMS URL को `frame-ancestors` के रूप में अनुमति देती है (डिफ़ॉल्ट रूप से `http://localhost:8000`)। किसी भी त्रुटि के लिए एडिटर कंसोल की जांच करें।
 

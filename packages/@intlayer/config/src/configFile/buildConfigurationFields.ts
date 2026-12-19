@@ -56,12 +56,13 @@ import {
   TYPES_DIR,
   UNMERGED_DICTIONARIES_DIR,
 } from '../defaultValues/system';
+import { x } from '../logger';
 import { getProjectRequire, isPackageInstalled } from '../utils';
 import {
   bindLogFunction,
   buildAnalyticsFields,
+  buildAuthFields,
   buildBrowserConfiguration,
-  buildEditorFields,
   buildInternationalizationFields,
   buildLogFields,
 } from './buildBrowserConfiguration';
@@ -70,12 +71,17 @@ import { validateConfiguration } from './validateConfiguration';
 export {
   type BrowserIntlayerConfig,
   buildAnalyticsFields,
+  buildAuthFields,
   buildBrowserConfiguration,
+  buildCmsFields,
   buildEditorFields,
   buildInternationalizationFields,
+  buildLiveSyncFields,
   buildLogFields,
   buildRoutingFields,
   extractBrowserConfiguration,
+  type PublicAuthConfig,
+  toPublicAuthConfig,
 } from './buildBrowserConfiguration';
 
 let storedConfiguration: IntlayerConfig;
@@ -787,15 +793,63 @@ const buildDictionaryFields = (
 // ---------------------------------------------------------------------------
 
 /**
+ * Marks the issues an error logger printed last. A global symbol, because
+ * the content loader evaluates its own copy of this module in another realm
+ * that shares the host `console`.
+ */
+const LAST_LOGGED_ISSUES = Symbol.for('intlayer.lastLoggedConfigurationIssues');
+
+/** Error logger remembering the issues it printed last. */
+type IssueTrackingLogger = ((...messages: never[]) => unknown) & {
+  [LAST_LOGGED_ISSUES]?: string;
+};
+
+/**
+ * Validate a user configuration in the background and log its issues as one
+ * block, unless this logger already printed the same block last. A
+ * configuration loaded several times by one command is reported once.
+ *
+ * @param customConfiguration - User-supplied configuration object.
+ * @param logFunctions - Optional custom logging functions.
+ */
+const logConfigurationIssues = (
+  customConfiguration: CustomIntlayerConfig,
+  logFunctions?: LogFunctions
+): void => {
+  const issueTracker: IssueTrackingLogger =
+    logFunctions?.error ?? console.error;
+  const logError = bindLogFunction(logFunctions, 'error') ?? console.error;
+
+  // Non-blocking: the schema (and zod) is only loaded when a configuration
+  // is provided. A throwing custom logger must not surface as an unhandled
+  // rejection.
+  validateConfiguration(customConfiguration)
+    .then((issues) => {
+      const issueLines = issues
+        .map(({ path, message }) => ` - ${path}: ${message}`)
+        .join('\n');
+
+      if (issueTracker[LAST_LOGGED_ISSUES] === issueLines) return;
+
+      if (issueLines) {
+        logError(`${x} Invalid configuration:\n${issueLines}`);
+      }
+      issueTracker[LAST_LOGGED_ISSUES] = issueLines;
+    })
+    .catch(() => undefined);
+};
+
+/**
  * Build the complete Intlayer configuration by merging user-supplied values
  * with defaults.
  *
  * Internally this function:
  * 1. Calls {@link buildBrowserConfiguration} to produce the browser-safe
- *    subset (internationalization, routing, editor public fields, log, metadata).
+ *    subset (internationalization, routing, editor, CMS, Live Sync, public
+ *    auth fields, log, metadata).
  * 2. Extends the result with full server-side fields:
  *    - `internationalization` — adds `requiredLocales` and `strictMode`.
- *    - `editor` — adds `clientId` and `clientSecret`.
+ *    - `auth` — adds `clientSecret`.
  *    - `log` — adds custom log functions.
  *    - `system`, `content`, `ai`, `build`, `compiler`, `dictionary`.
  *
@@ -810,18 +864,7 @@ export const buildConfigurationFields = (
   logFunctions?: LogFunctions
 ): IntlayerConfig => {
   if (customConfiguration) {
-    const logError = bindLogFunction(logFunctions, 'error') ?? console.error;
-
-    // Non-blocking: the schema (and zod) is only loaded when a configuration
-    // is provided, and issues are logged once it resolves. A throwing custom
-    // logger must not surface as an unhandled rejection.
-    validateConfiguration(customConfiguration)
-      .then((issues) => {
-        for (const issue of issues) {
-          logError(`${issue.path}: ${issue.message}`);
-        }
-      })
-      .catch(() => undefined);
+    logConfigurationIssues(customConfiguration, logFunctions);
   }
 
   // build browser-safe config (shared defaults, no Node.js deps)
@@ -831,8 +874,6 @@ export const buildConfigurationFields = (
   const internationalizationConfig = buildInternationalizationFields(
     customConfiguration?.internationalization
   );
-
-  const editorConfig = buildEditorFields(customConfiguration?.editor);
 
   const logConfig = buildLogFields(customConfiguration?.log, logFunctions);
 
@@ -849,7 +890,10 @@ export const buildConfigurationFields = (
     routing: browserConfig.routing,
     // Full (extended) shared fields
     internationalization: internationalizationConfig,
-    editor: editorConfig,
+    auth: buildAuthFields(customConfiguration?.auth),
+    editor: browserConfig.editor,
+    cms: browserConfig.cms,
+    liveSync: browserConfig.liveSync,
     analytics: buildAnalyticsFields(
       customConfiguration?.analytics,
       isPackageInstalled(ANALYTICS_PACKAGE_NAME, systemConfig.baseDir)

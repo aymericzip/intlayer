@@ -2,6 +2,8 @@ import type { RoutingConfig } from '@intlayer/types/config';
 import * as recast from 'recast';
 import { typescriptParser } from '../../utils/babelParser';
 import { isModuleScopeBinding } from './astImports';
+import { genericRecastVisit } from './configObjectVisitor';
+import { migrateIntlayerConfig } from './migrateIntlayerConfig';
 import type {
   CompatSyncConfig,
   CompatVitePluginConfig,
@@ -403,14 +405,15 @@ export const setIntlayerConfigDictionaryLocale = (
 
 /**
  * Enables the Intlayer visual editor in a configuration file: sets
- * `editor.enabled` to `true` and wires `clientId` / `clientSecret` to the
- * `INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET` environment variables.
- * Idempotent and non-destructive — existing `clientId` / `clientSecret` values
- * are preserved. Only `.ts`, `.mjs`, `.js` and `.cjs` configs are supported
- * (JSON cannot reference `process.env`).
+ * `editor.enabled` to `true` and wires `auth.clientId` / `auth.clientSecret`
+ * to the `INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET` environment
+ * variables. A v9 configuration is migrated first, so its credentials are not
+ * duplicated. Idempotent and non-destructive — existing `clientId` /
+ * `clientSecret` values are preserved. Only `.ts`, `.mjs`, `.js` and `.cjs`
+ * configs are supported (JSON cannot reference `process.env`).
  */
 export const enableIntlayerEditorConfig = (content: string): string => {
-  const ast = recast.parse(content, {
+  const ast = recast.parse(migrateIntlayerConfig(content, 'ts').content, {
     parser: typescriptParser,
   });
 
@@ -423,14 +426,29 @@ export const enableIntlayerEditorConfig = (content: string): string => {
       b.objectExpression([])
     );
 
-    if (!isObjectExpression(editorProperty.value)) return;
+    if (isObjectExpression(editorProperty.value)) {
+      setObjectPropertyValue(
+        editorProperty.value,
+        'enabled',
+        b.booleanLiteral(true)
+      );
+    }
 
-    const editorObject = editorProperty.value;
+    const authProperty = ensureObjectProperty(
+      objExpr,
+      'auth',
+      b.objectExpression([])
+    );
 
-    setObjectPropertyValue(editorObject, 'enabled', b.booleanLiteral(true));
-    addEnvReferenceProperty(editorObject, 'clientId', 'INTLAYER_CLIENT_ID');
+    if (!isObjectExpression(authProperty.value)) return;
+
     addEnvReferenceProperty(
-      editorObject,
+      authProperty.value,
+      'clientId',
+      'INTLAYER_CLIENT_ID'
+    );
+    addEnvReferenceProperty(
+      authProperty.value,
       'clientSecret',
       'INTLAYER_CLIENT_SECRET'
     );
@@ -599,82 +617,6 @@ const updatePluginArray = (
       arrayValue.elements.push(b.callExpression(b.identifier(pluginName), []));
     }
   }
-};
-
-const genericRecastVisit = (
-  ast: any,
-  updateConfigObject: (obj: any) => void,
-  callNames: string[] = ['defineConfig']
-) => {
-  /**
-   * Unwraps a config expression — either a bare `{ ... }` object literal or a
-   * `defineConfig({ ... })` call — and runs `updateConfigObject` on its object
-   * expression.
-   */
-  const applyToConfigExpression = (expr: any) => {
-    if (!expr) return;
-
-    if (n.ObjectExpression.check(expr)) {
-      updateConfigObject(expr);
-    } else if (
-      n.CallExpression.check(expr) &&
-      n.Identifier.check(expr.callee) &&
-      callNames.includes(expr.callee.name)
-    ) {
-      if (n.ObjectExpression.check(expr.arguments[0])) {
-        updateConfigObject(expr.arguments[0]);
-      }
-    }
-  };
-
-  /**
-   * Resolves an identifier reference (e.g. `export default config` /
-   * `module.exports = config`) back to the config expression it was declared
-   * with, then runs the updater on it.
-   */
-  const resolveIdentifierConfig = (name: string) => {
-    ast.program.body.forEach((stmt: any) => {
-      if (n.VariableDeclaration.check(stmt)) {
-        stmt.declarations.forEach((vdecl: any) => {
-          if (
-            n.VariableDeclarator.check(vdecl) &&
-            n.Identifier.check(vdecl.id) &&
-            vdecl.id.name === name
-          ) {
-            applyToConfigExpression(vdecl.init);
-          }
-        });
-      }
-    });
-  };
-
-  recast.visit(ast, {
-    visitExportDefaultDeclaration(path) {
-      const decl = path.node.declaration;
-
-      if (n.Identifier.check(decl)) {
-        resolveIdentifierConfig(decl.name);
-      } else {
-        applyToConfigExpression(decl);
-      }
-      return false;
-    },
-    visitAssignmentExpression(path) {
-      const { left, right } = path.node;
-
-      if (
-        n.MemberExpression.check(left) &&
-        recast.print(left).code === 'module.exports'
-      ) {
-        if (n.Identifier.check(right)) {
-          resolveIdentifierConfig(right.name);
-        } else {
-          applyToConfigExpression(right);
-        }
-      }
-      return false;
-    },
-  });
 };
 
 /**

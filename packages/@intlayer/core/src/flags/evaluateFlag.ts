@@ -1,4 +1,5 @@
 import type {
+  ExperimentRuleDeclaration,
   ExperimentsConfig,
   FlagAudience,
   FlagContext,
@@ -7,6 +8,7 @@ import type {
   FlagDefinition,
   FlagDefinitions,
   FlagExperimentArm,
+  FlagRule,
   FlagValue,
   FlagValues,
 } from '@intlayer/types/flag';
@@ -148,22 +150,24 @@ export const matchesFlagAudience = (
 const pickArm = (
   arms: readonly FlagExperimentArm[],
   bucket: number
-): { arm: FlagExperimentArm; armIndex: number } => {
-  const weights = arms.map((arm) => Math.max(arm.weight ?? 1, 0));
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+): { arm: FlagExperimentArm; armIndex: number } | undefined => {
+  const totalWeight = arms.reduce(
+    (sum, arm) => sum + Math.max(arm.weight ?? 1, 0),
+    0
+  );
   const target = (bucket / FLAG_BUCKET_COUNT) * totalWeight;
 
   let cumulatedWeight = 0;
 
-  for (const [armIndex, weight] of weights.entries()) {
-    cumulatedWeight += weight;
+  for (const [armIndex, arm] of arms.entries()) {
+    cumulatedWeight += Math.max(arm.weight ?? 1, 0);
 
-    if (target < cumulatedWeight) return { arm: arms[armIndex], armIndex };
+    if (target < cumulatedWeight) return { arm, armIndex };
   }
 
-  const lastIndex = arms.length - 1;
+  const lastArm = arms.at(-1);
 
-  return { arm: arms[lastIndex], armIndex: lastIndex };
+  return lastArm ? { arm: lastArm, armIndex: arms.length - 1 } : undefined;
 };
 
 /**
@@ -208,13 +212,11 @@ export const evaluateFlag = (
     if (rule.kind === 'rollout') {
       const threshold = (rule.percentage / 100) * FLAG_BUCKET_COUNT;
 
-      if (getBucket(visitorId, `${key}:${ruleIndex}`) < threshold) {
+      if (getBucket(visitorId, `${key}:${rule.id ?? ruleIndex}`) < threshold) {
         return { value: rule.value, ruleIndex };
       }
       continue;
     }
-
-    if (rule.arms.length === 0) continue;
 
     const allocation = ((rule.allocation ?? 100) / 100) * FLAG_BUCKET_COUNT;
 
@@ -222,10 +224,11 @@ export const evaluateFlag = (
       continue;
     }
 
-    const { arm, armIndex } = pickArm(
-      rule.arms,
-      getBucket(visitorId, rule.experiment)
-    );
+    const picked = pickArm(rule.arms, getBucket(visitorId, rule.experiment));
+
+    if (!picked) continue;
+
+    const { arm, armIndex } = picked;
 
     return {
       value: arm.value,
@@ -319,6 +322,29 @@ const getContentFlagKeys = (
 };
 
 /**
+ * Runtime rule of a declared rule:
+ * - a rollout gets its position as `id`, so the rules the CMS places before
+ *   it never move its visitors;
+ * - an experiment rule without `experiment` is named after its experiment.
+ *
+ * @param rule - Rule of `experiments.<key>.rules`.
+ * @param position - Position of the rule among the declared rules of its flag.
+ * @param experimentKey - Key of the experiment declaring the rule.
+ */
+const toFlagRule = (
+  rule: ExperimentRuleDeclaration,
+  position: number,
+  experimentKey: string
+): FlagRule => {
+  if (rule.kind === 'rollout') return { id: String(position), ...rule };
+  if (rule.kind === 'experiment') {
+    return { ...rule, experiment: rule.experiment ?? experimentKey };
+  }
+
+  return rule;
+};
+
+/**
  * Definitions of the flags that experiments give rules or content: what the
  * runtime needs beyond the values. The experiments of one flag apply in their
  * declaration order.
@@ -330,11 +356,18 @@ export const buildFlagDefinitions = (
 ): FlagDefinitions => {
   const definitions: FlagDefinitions = {};
 
-  for (const experiment of Object.values(experiments ?? {})) {
+  for (const [experimentKey, experiment] of Object.entries(experiments ?? {})) {
     const definition: FlagDefinition = definitions[experiment.flag] ?? {};
 
     if (experiment.rules?.length) {
-      definition.rules = [...(definition.rules ?? []), ...experiment.rules];
+      const previousRules = definition.rules ?? [];
+
+      definition.rules = [
+        ...previousRules,
+        ...experiment.rules.map((rule, ruleIndex) =>
+          toFlagRule(rule, previousRules.length + ruleIndex, experimentKey)
+        ),
+      ];
     }
     if (experiment.dictionaries?.length) {
       definition.content = {

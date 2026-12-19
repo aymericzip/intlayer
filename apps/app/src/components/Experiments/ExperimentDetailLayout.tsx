@@ -17,14 +17,11 @@ import {
 import { createContext, type FC, type ReactNode, useContext } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
-import {
   DatabaseTabs,
   databaseTabClassName,
 } from '#components/Database/DatabaseTabs';
 import { Link } from '#components/Link/Link';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ExperimentLayout } from './ExperimentLayout';
 import { ExperimentStatusActions } from './ExperimentStatusActions';
@@ -70,12 +67,12 @@ export const ExperimentDetailLayout: FC<ExperimentDetailLayoutProps> = ({
   const experiment = experimentQuery.data?.data;
 
   const renderBody = () => {
-    if (experimentQuery.isPending) return <DatabaseLoading />;
+    if (experimentQuery.isPending) return <PageLoading />;
 
     if (experimentQuery.isError || !experiment) {
       return (
         <div className="px-4 md:px-10">
-          <DatabaseError onRetry={() => experimentQuery.refetch()} />
+          <PageError onRetry={() => experimentQuery.refetch()} />
         </div>
       );
     }

@@ -10,7 +10,7 @@ export const fetchDistantDictionaries = async (
   intlayerConfig: IntlayerConfig
 ): Promise<DictionaryAPI[] | null | undefined> => {
   try {
-    const { clientId, clientSecret } = intlayerConfig.editor;
+    const { clientId, clientSecret } = intlayerConfig.auth;
 
     if (!clientId || !clientSecret) {
       throw new Error(

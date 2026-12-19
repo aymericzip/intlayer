@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature Flags: typisierte Flags, die Sie im CMS umschalten, ohne Rebuild"
 description: "Deklarieren Sie boolesche und typisierte String-Feature-Flags in intlayer.config.ts, lesen Sie sie mit useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS und schalten Sie sie ohne Rebuild im Intlayer CMS um."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` einer Regel ist standardmäßig der Schlüssel ihres Experiments; `intlayer build` übernimmt mit Zugriffsschlüssel die Werte und Regeln des CMS"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`experiments` hinzugefügt: Targeting-Regeln, schrittweise Rollouts und A/B-Tests auf einem Flag sowie die Dictionarys und Tabellen, deren Variante ihm folgt"
@@ -313,10 +316,12 @@ Aktivieren Sie Live Sync und starten Sie Ihre App dann neben `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % der Besucher nehmen teil
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Einen A/B-Test Schritt für Schritt, von der Deklaration bis zu den Ergebnissen, finden Sie unter [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md).
 
-> Experimente werden beim Build geschrieben. Änderungen erfordern vorerst einen Rebuild.
+> Im CMS gesetzte Regeln gelten vor denen aus `intlayer.config.ts`. Sie erreichen Ihre App über `intlayer live` oder mit dem nächsten `intlayer build`, der einen Zugriffsschlüssel hat.
 
 ## Flags, die Content auswählen
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // die Variante des Arms des Besuchers
 - Deklariert das Dictionary eine Variante nicht, wird auf die Variante des Providers und dann auf den Standardeintrag zurückgegriffen.
 - Eine beim Aufruf übergebene Variante (`useIntlayer("cta", { variant: "urgent" })`) hat immer Vorrang.
 - Ein Dictionary kann nur einem Flag folgen.
+- `intlayer build` warnt, wenn einem Dictionary die Variante eines Werts seines Flags fehlt: Besucher mit diesem Wert würden den Standardeintrag sehen.
 
 ### Serverseitiges Rendering
 
@@ -516,7 +520,7 @@ Ihre App zahlt für diese Funktionen nur, wenn sie sie nutzt: Ein Projekt ohne `
 
 Intlayer wählt den ersten gültigen Wert in dieser Reihenfolge:
 
-1. Der CMS-Wert der Umgebung, solange `intlayer live` mit einem Zugriffsschlüssel läuft. Er bleibt im Speicher.
+1. Der CMS-Wert der Umgebung, solange `intlayer live` mit einem Zugriffsschlüssel läuft, oder wie ihn `intlayer build` mit einem Zugriffsschlüssel abruft.
 2. `.intlayer/flag/flags.json`, die Sie von Hand bearbeiten können.
 3. Der `default` der Deklaration.
 
@@ -528,7 +532,7 @@ Intlayer wählt den ersten gültigen Wert in dieser Reihenfolge:
 }
 ```
 
-`intlayer build` liest nur die Datei und die Standardwerte. Ein Wert, der nicht zu seiner Deklaration passt (ein Tippfehler im JSON, ein entfernter String-Wert), wird mit einer Warnung im Terminal ignoriert, und der Standardwert gilt. Die Datei selbst bleibt so, wie Sie sie geschrieben haben.
+Ohne Zugriffsschlüssel liest `intlayer build` nur die Datei und die Standardwerte. Mit einem Schlüssel ruft er auch die im CMS gesetzten Werte und Regeln ab und schreibt sie in den Build, nie in `flags.json`. Ein Wert, der nicht zu seiner Deklaration passt (ein Tippfehler im JSON, ein entfernter String-Wert), wird mit einer Warnung im Terminal ignoriert, und der Standardwert gilt. Die Datei selbst bleibt so, wie Sie sie geschrieben haben.
 
 Committen Sie `flags.json`, wenn Ihr Team dieselben lokalen Werte teilen soll, oder ignorieren Sie sie, damit jeder Entwickler seine eigenen behält. `npx intlayer build --clean` behält sie bei.
 
@@ -568,7 +572,7 @@ Nein. Ohne Zugriffsschlüssel bearbeiten Sie `.intlayer/flag/flags.json`, und Ih
 </Question>
 <Question title="Kann ich einen Nutzer, eine Locale oder einen Prozentsatz der Besucher ansprechen?">
 
-Ja, mit `experiments`: eine Locale, ein Land, eine URL, ein Gerät, ein Prozentsatz der Besucher oder ein A/B-Test. Siehe [Targeting und Experimente](#targeting-und-experimente). Experimente stehen vorerst in `intlayer.config.ts`: Das CMS kann sie noch nicht bearbeiten.
+Ja, mit `experiments`: eine Locale, ein Land, eine URL, ein Gerät, ein Prozentsatz der Besucher oder ein A/B-Test. Siehe [Targeting und Experimente](#targeting-und-experimente). Sie können einen A/B-Test auch im CMS starten: siehe [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md).
 
 </Question>
 <Question title="Gilt eine Flag-Änderung für eine bereits deployte App?">

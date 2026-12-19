@@ -1,7 +1,7 @@
 import { getIntlayerAPI } from '@intlayer/api';
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
 import type { OAuth2AccessAPI } from '@intlayer/backend-contract/project';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -207,7 +207,7 @@ const SessionAuthSelector: FC<{
     setError(null);
     try {
       const resolvedConfig = {
-        editor: { ...editor, backendURL: backendUrl ?? editor.backendURL },
+        cms: { ...cms, backendURL: backendUrl ?? cms.backendURL },
       };
 
       const result = await getIntlayerAPI(

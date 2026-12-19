@@ -49,7 +49,6 @@ export const experimentSchema = new Schema<ExperimentSchema>(
     },
     audience: { type: audienceSchema, default: undefined },
     allocation: { type: Number, default: 1 },
-    layer: { type: String },
     goals: {
       type: [
         new Schema(

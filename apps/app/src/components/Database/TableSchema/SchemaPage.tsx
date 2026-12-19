@@ -14,10 +14,10 @@ import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
 import { Braces, ListTree, Languages } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
-import { ConfirmModal } from '../ConfirmModal';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
-import { DatabaseError, DatabaseLoading } from '../DatabaseStates';
 import { DatabaseTable } from '../DatabaseTable';
 import { DatabaseTabs, databaseTabClassName } from '../DatabaseTabs';
 import { PermissionButton } from '../PermissionButton';
@@ -440,9 +440,9 @@ export const SchemaPage: FC<SchemaPageProps> = ({ definition }) => {
       <TableMigrations table={table.name} />
 
       {versionsQuery.isPending ? (
-        <DatabaseLoading />
+        <PageLoading />
       ) : versionsQuery.isError ? (
-        <DatabaseError onRetry={() => versionsQuery.refetch()} />
+        <PageError onRetry={() => versionsQuery.refetch()} />
       ) : (
         <SchemaVersions
           definition={definition}

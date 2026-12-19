@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B Testing: eksperimen konten dengan feature flag"
 description: "Jalankan uji A/B pada konten Anda dengan Intlayer: deklarasikan eksperimen di intlayer.config.ts dan sajikan satu varian kamus per lengan di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, tanpa flicker atau hydration mismatch."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` pada aturan default ke key eksperimennya; hasil menghitung setiap pengunjung sekali"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Riwayat awal"
 author: aymericzip
@@ -43,7 +46,7 @@ Uji A/B menampilkan dua versi halaman kepada dua kelompok pengunjung dan memband
 <AccordionGroup>
 <Accordion header="Ditetapkan di browser, tanpa request">
 
-Setiap pengunjung mendapat id anonim yang disimpan di cookie `INTLAYER_VISITOR`. Lengan dihitung dari id ini dan nama eksperimen: tanpa panggilan server, tanpa penyimpanan per eksperimen, dan lengan yang sama di setiap kunjungan.
+Setiap pengunjung mendapat id anonim yang disimpan di cookie `INTLAYER_VISITOR`. Lengan dihitung dari id ini dan nama eksperimen: tanpa panggilan server, tanpa penyimpanan per eksperimen, dan lengan yang sama di setiap kunjungan. Analytics mengirim id ini bersama exposure dan goal, sehingga setiap pengunjung dihitung sekali. Backend hanya menyimpan hash SHA-256-nya.
 
 </Accordion>
 <Accordion header="Bertipe dan diterjemahkan">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 Lengan pertama adalah kontrol. Tanpa `weight`, pengunjung dibagi rata antar lengan.
+
+Hasil dilaporkan dengan key eksperimen (`cta-copy`). Isi `experiment` pada aturan untuk memakai nama lain, misalnya untuk berbagi pembagian yang sama di beberapa flag.
 
 </Step>
 <Step number={2} title="Tulis satu varian per lengan">
@@ -221,7 +225,6 @@ Field ini milik aturan berjenis `experiment`, di dalam `rules` eksperimen:
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % pengunjung seluler di Prancis
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-Tujuan dihitung untuk setiap eksperimen yang diikuti pengunjung. Lengan yang dipaksa dan pengunjung di luar eksperimen tidak dihitung. Hasilnya muncul di halaman eksperimen pada dashboard.
+Hasil menghitung pengunjung, bukan tampilan halaman: pengunjung yang melihat lima halaman atau mengklik dua kali dihitung sekali. Sebuah tujuan dihitung untuk setiap eksperimen yang dimasuki pengunjung sebelum mencapainya, di halaman mana pun. Lengan yang dipaksa dan pengunjung di luar eksperimen tidak dihitung. Hasilnya muncul di halaman eksperimen pada dashboard.
 
 Untuk memakai alat analytics lain, baca lengan dengan `getFlagDecision` dan kirimkan bersama event Anda:
 
@@ -264,7 +267,7 @@ Untuk memakai alat analytics lain, baca lengan dengan `getFlagDecision` dan kiri
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Pengunjung di luar eksperimen tidak memiliki field `experiment`, dan lengan yang dipaksa memiliki `isForced: true`: keluarkan keduanya dari hasil Anda.
@@ -278,7 +281,7 @@ Pengunjung tetap di lengannya selama eksperimen mempertahankan nama, lengan, dan
 - **Mengganti nama `experiment`** mengundi ulang semua lengan: lakukan hanya untuk memulai dari nol.
 - **Dua flag dengan nama `experiment` yang sama** dan lengan yang sama menempatkan pengunjung di lengan yang sama untuk keduanya. Gunakan ini untuk menguji perubahan yang mencakup beberapa flag.
 
-Eksperimen yang dideklarasikan di `intlayer.config.ts` ditulis saat build: perubahan memerlukan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md), tanpa rebuild.
+Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
 
 ## Mengakhiri eksperimen
 
@@ -313,7 +316,7 @@ Ya. Setiap eksperimen membagi pengunjung secara mandiri, jadi lengan di satu eks
 </Question>
 <Question title="Bisakah saya memulai atau menghentikan eksperimen dari CMS?">
 
-Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`.
+Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
 
 </Question>
 <Question title="Bisakah tujuan berupa halaman, bukan klik?">

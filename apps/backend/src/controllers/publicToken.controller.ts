@@ -9,7 +9,7 @@ import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 export type CreatePublicBrowserTokenBody = {
-  /** The project's public key (`editor.clientId`). */
+  /** The project's public key (`auth.clientId`). */
   clientId?: string;
 };
 

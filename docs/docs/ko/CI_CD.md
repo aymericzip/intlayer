@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // 선택적 로케일은 원격으로 관리됩니다
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // 원격 콘텐츠가 우선순위를 가집니다
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // CMS에서 사용하는 애플리케이션 URL
 
     clientId: process.env.INTLAYER_CLIENT_ID, // CMS 자격 증명
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // 원격 콘텐츠가 우선순위를 가집니다
   },
   ai: {
     applicationContext: "This is a test application", // 일관된 번역 생성을 돕습니다
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // 선택적 로케일은 원격에서 처리됩니다
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

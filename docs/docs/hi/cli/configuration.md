@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: कॉन्फ़िग पढ़ें और भेजें"
 description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer CMS पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` कमांड जोड़ी गई"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 
 कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer CMS के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
+
+## कॉन्फ़िगरेशन माइग्रेट करें
+
+`configuration migrate` कमांड आपकी कॉन्फ़िगरेशन फ़ाइल की v9 keys को v10 में उनकी जगह पर ले जाती है: `editor` से `auth`, `cms` और `liveSync` में। यह फ़ाइल को वहीं संपादित करती है और हर वैल्यू को लिखे अनुसार रखती है, `process.env` रेफ़रेंस सहित। `npx intlayer upgrade` इसे आपके लिए चलाता है।
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## उपनाम:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## तर्क:
+
+- **`--file`**: माइग्रेट करने के लिए कॉन्फ़िगरेशन फ़ाइल, बेस डायरेक्टरी के सापेक्ष, जैसे कोई preset (डिफ़ॉल्ट: `intlayer.config.*`)।
+- **`--dry-run`**: फ़ाइल लिखे बिना स्थानांतरित होने वाली keys की सूची दिखाता है।
+- **`--base-dir`**: परियोजना के लिए बेस डायरेक्टरी निर्दिष्ट करें।

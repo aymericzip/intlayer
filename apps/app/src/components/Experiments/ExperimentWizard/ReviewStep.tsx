@@ -3,7 +3,7 @@ import { Tag } from '@intlayer/design-system/tag';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { DatabaseError } from '#components/Database/DatabaseStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { ArmLabel } from '../ArmLabel';
 import { DetailList, type DetailListItem } from '../DetailList';
 import { getArmColors } from '../utils/armColors';
@@ -107,7 +107,7 @@ export const ReviewStep: FC<ReviewStepProps> = ({
       <section className="flex flex-col gap-3" aria-live="polite">
         <h3 className="text-base font-medium">{review.checks}</h3>
         {hasPreflightFailed ? (
-          <DatabaseError onRetry={onRetryPreflight} />
+          <PageError onRetry={onRetryPreflight} />
         ) : !preflight ? (
           <p className="text-sm text-neutral">{review.running}</p>
         ) : (

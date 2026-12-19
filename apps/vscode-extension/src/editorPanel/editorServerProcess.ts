@@ -22,7 +22,7 @@ const editorServerUrls = new Map<string, string>();
 
 /**
  * URL the editor server started for a project listens at, once announced.
- * Differs from `editor.editorURL` when its port was taken.
+ * Differs from `editor.url` when its port was taken.
  */
 export const getEditorServerUrl = (projectDir: string): string | undefined =>
   editorServerUrls.get(projectDir);
@@ -153,7 +153,7 @@ const reportedEditorOverrides = new Map<string, Set<string>>();
 /**
  * Adapts the project's built configuration (`.intlayer` only): turns
  * `editor.enabled` on, so the application loads the editor client, and once
- * the editor server announced its URL, points `editor.editorURL` at its port.
+ * the editor server announced its URL, points `editor.url` at its port.
  * Logged to the "Intlayer Editor" output channel.
  *
  * @param editorServerURL - URL the started editor server announced.
@@ -170,8 +170,8 @@ export const adaptBuiltEditorConfiguration = async (
   const editorOverride: BuiltEditorOverride = {
     // Kept on when adapting the URL: the write starts from the configuration
     enabled: true,
-    editorURL: editorServerPort
-      ? getEditorURLForPort(configuration.editor.editorURL, editorServerPort)
+    url: editorServerPort
+      ? getEditorURLForPort(configuration.editor.url, editorServerPort)
       : undefined,
   };
 
@@ -278,6 +278,7 @@ export const stopEditorServer = (projectDir: string): void => {
 
 /** Stops every editor server the extension started. */
 export const stopAllEditorServers = (): void => {
+  // Deleting the visited entry does not disturb a Map iteration
   for (const projectDir of editorServerProcesses.keys()) {
     stopEditorServer(projectDir);
   }

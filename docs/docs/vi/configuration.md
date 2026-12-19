@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` được tách thành `auth`, `editor`, `cms` và `liveSync`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `cms`, các trường `liveSync*` sang `liveSync`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` là tùy chọn và chỉ nhận một origin: các route live nằm dưới `/_intlayer`, trên origin của trang khi không đặt. `liveSyncPort` mặc định là port của `liveSyncURL`"
@@ -342,6 +345,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Thông tin xác thực kết nối dự án với nền tảng Intlayer.
+   */
+  auth: {
+    /**
+     * URL ứng dụng của bạn để xác thực origin.
+     * Mặc định: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Cấu hình Visual Editor.
    */
   editor: {
@@ -350,12 +364,6 @@ const config: IntlayerConfig = {
      * Mặc định: false
      */
     enabled: true,
-
-    /**
-     * URL ứng dụng của bạn để xác thực origin.
-     * Mặc định: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Cổng của máy chủ editor cục bộ.
@@ -367,25 +375,35 @@ const config: IntlayerConfig = {
      * URL công khai của editor.
      * Mặc định: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Cấu hình Intlayer CMS.
+   */
+  cms: {
     /**
      * URL của Intlayer CMS.
      * Mặc định: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * URL của máy chủ API backend.
      * Mặc định: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Cấu hình Live Sync.
+   */
+  liveSync: {
     /**
      * Liệu có bật đồng bộ hóa nội dung thời gian thực.
      * Mặc định: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -394,7 +412,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Có bật thu thập dữ liệu phân tích hay không (lượt xem trang, hiển thị nội dung, sự kiện A/B).
-     * Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `editor.clientId` để phục vụ việc quy kết (attribution).
+     * Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết (attribution).
      * Mặc định: true
      */
     enabled: true,
@@ -720,38 +738,60 @@ Xác định các cài đặt liên quan đến quốc tế hóa, bao gồm các
 | `strictMode`      | Đảm bảo thực thi mạnh mẽ các nội dung quốc tế hóa bằng TypeScript.                | `string`     | `'inclusive'`       |                      | • Nếu `"strict"`: Việc định nghĩa mọi locale đã khai báo là bắt buộc cho hàm `t` - báo lỗi nếu thiếu hoặc nếu chưa khai báo.<br/>• Nếu `"inclusive"`: Cảnh báo cho các locale bị thiếu nhưng cho phép sử dụng các locale hiện có chưa khai báo.<br/>• Nếu `"loose"`: Chấp nhận bất kỳ locale nào hiện có. |
 | `defaultLocale`   | Locale mặc định được sử dụng làm dự phòng nếu locale được yêu cầu không khả dụng. | `string`     | `Locales.ENGLISH`   | `'en'`               | Được sử dụng để xác định locale nếu không được chỉ định trong URL, cookie hoặc header.                                                                                                                                                                                                                    |
 
+### Cấu hình Auth (Auth)
+
+Xác định thông tin xác thực kết nối dự án với nền tảng Intlayer (CMS, Live Sync, Intlayer Database, analytics) và URL của ứng dụng.
+
+| Trường           | Mô tả                                                                                                                                                             | Kiểu dữ liệu                      | Mặc định    | Ví dụ                                                                                           | Nhận xét                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
+| `clientSecret`   | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
+| `applicationURL` | URL ứng dụng của bạn.                                                                                                                                             | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế origin của editor vì lý do bảo mật.<br/>• Nếu được đặt thành `'*'`, editor có thể truy cập được từ bất kỳ origin nào. |
+
 ### Cấu hình Editor (Editor)
 
 Xác định cài đặt cho visual editor, bao gồm cổng máy chủ và trạng thái bật/tắt.
 
-| Trường                       | Mô tả                                                                                                                                                             | Kiểu dữ liệu                      | Mặc định                                     | Ví dụ                                                                                           | Nhận xét                                                                                                                                                                                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | URL ứng dụng của bạn.                                                                                                                                             | `string`                          | `undefined`                                  | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế origin của editor vì lý do bảo mật.<br/>• Nếu được đặt thành `'*'`, editor có thể truy cập được từ bất kỳ origin nào.                                                                                             |
-| `port`                       | Cổng của máy chủ visual editor.                                                                                                                                   | `number`                          | `8000`                                       |                                                                                                 |                                                                                                                                                                                                                                             |
-| `editorURL`                  | URL của máy chủ editor.                                                                                                                                           | `string`                          | `'http://localhost:8000'`                    | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế các origin có thể giao tiếp với ứng dụng.<br/>• Nếu được đặt thành `'*'`, nó có thể truy cập được từ bất kỳ origin nào.<br/>• Cần thiết nếu cổng bị thay đổi hoặc nếu editor được lưu trữ trên một tên miền khác. |
-| `cmsURL`                     | URL của Intlayer CMS.                                                                                                                                             | `string`                          | `'https://app.intlayer.org'`                 | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                             |
-| `backendURL`                 | URL của máy chủ backend.                                                                                                                                          | `string`                          | `https://back.intlayer.org`                  | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                             |
-| `enabled`                    | Liệu ứng dụng có nên giao tiếp với visual editor hay không.                                                                                                       | `boolean`                         | `false`                                      | `process.env.NODE_ENV !== 'production'`                                                         | • Nếu `false`, editor sẽ không thể giao tiếp với ứng dụng.<br/>• Vô hiệu hóa tính năng này cho một số môi trường sẽ tăng cường bảo mật.                                                                                                     |
-| `clientId`                   | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined`                                  |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                                                                                                              |
-| `clientSecret`               | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined`                                  |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                                                                                                              |
-| `dictionaryPriorityStrategy` | Chiến lược ưu tiên dictionary khi cả dictionary cục bộ và từ xa đều hiện diện.                                                                                    | `string`                          | `'local_first'`                              | `'distant_first'`                                                                               | • `'distant_first'`: Ưu tiên dictionary từ xa hơn dictionary cục bộ.<br/>• `'local_first'`: Ưu tiên dictionary cục bộ hơn dictionary từ xa.                                                                                                 |
-| `liveSync`                   | Liệu máy chủ ứng dụng có tải lại nội dung ngay lập tức khi phát hiện thay đổi trong <br/> CMS <br/> Visual Editor <br/> Máy chủ Backend.                          | `boolean`                         | `true`                                       | `true`                                                                                          | • Làm mới nội dung trang ứng dụng khi các dictionary được thêm/cập nhật.<br/>• Live Sync chấp nhận nội dung từ một máy chủ khác, điều này có thể ảnh hưởng nhẹ đến hiệu suất.<br/>• Khuyên dùng lưu trữ cả hai trên cùng một máy.           |
-| `liveSyncPort`               | Port mà `intlayer live` lắng nghe khi khởi động không kèm port (không có proxy).                                                                                  | `number`                          | port của `liveSyncURL`, nếu không thì `4000` | `4000`                                                                                          |                                                                                                                                                                                                                                             |
-| `liveSyncURL`                | Origin của `intlayer live`, không có path. Các route live luôn nằm dưới `/_intlayer`.                                                                             | `string`                          | `undefined` (origin của trang)               | `'http://localhost:4000'`                                                                       | • Không đặt khi dùng chế độ proxy (`intlayer live 3000:4143`).<br/>• Đặt khi `intlayer live` chạy trên port riêng, và cho React Native.                                                                                                     |
+| Trường    | Mô tả                                                       | Kiểu dữ liệu | Mặc định                  | Ví dụ                                                                                           | Nhận xét                                                                                                                                                                                                                                    |
+| --------- | ----------------------------------------------------------- | ------------ | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Liệu ứng dụng có nên giao tiếp với visual editor hay không. | `boolean`    | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • Nếu `false`, editor sẽ không thể giao tiếp với ứng dụng.<br/>• Vô hiệu hóa tính năng này cho một số môi trường sẽ tăng cường bảo mật.                                                                                                     |
+| `port`    | Cổng của máy chủ visual editor.                             | `number`     | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                             |
+| `url`     | URL của máy chủ editor.                                     | `string`     | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế các origin có thể giao tiếp với ứng dụng.<br/>• Nếu được đặt thành `'*'`, nó có thể truy cập được từ bất kỳ origin nào.<br/>• Cần thiết nếu cổng bị thay đổi hoặc nếu editor được lưu trữ trên một tên miền khác. |
+
+### Cấu hình CMS (CMS)
+
+Xác định nơi Intlayer CMS chạy và cách các dictionary của nó được hợp nhất với các dictionary cục bộ.
+
+| Trường                       | Mô tả                                                                          | Kiểu dữ liệu | Mặc định                     | Ví dụ                        | Nhận xét                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------ | ------------ | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Tải các dictionary của CMS trong lúc build.                                    | `boolean`    | `true`                       | `false`                      | Cần `auth.clientId` và `auth.clientSecret`.                                                                                                 |
+| `url`                        | URL của Intlayer CMS.                                                          | `string`     | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                             |
+| `backendURL`                 | URL của máy chủ backend.                                                       | `string`     | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                             |
+| `dictionaryPriorityStrategy` | Chiến lược ưu tiên dictionary khi cả dictionary cục bộ và từ xa đều hiện diện. | `string`     | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: Ưu tiên dictionary từ xa hơn dictionary cục bộ.<br/>• `'local_first'`: Ưu tiên dictionary cục bộ hơn dictionary từ xa. |
+
+### Cấu hình Live Sync (Live Sync)
+
+Xác định Live Sync, gửi các thay đổi từ CMS đến các ứng dụng đang chạy mà không cần rebuild. Xem [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+
+| Trường    | Mô tả                                                                                                                                    | Kiểu dữ liệu | Mặc định                             | Ví dụ                     | Nhận xét                                                                                                                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Liệu máy chủ ứng dụng có tải lại nội dung ngay lập tức khi phát hiện thay đổi trong <br/> CMS <br/> Visual Editor <br/> Máy chủ Backend. | `boolean`    | `false`                              | `true`                    | • Làm mới nội dung trang ứng dụng khi các dictionary được thêm/cập nhật.<br/>• Live Sync chấp nhận nội dung từ một máy chủ khác, điều này có thể ảnh hưởng nhẹ đến hiệu suất.<br/>• Khuyên dùng lưu trữ cả hai trên cùng một máy. |
+| `port`    | Port mà `intlayer live` lắng nghe khi khởi động không kèm port (không có proxy).                                                         | `number`     | port của `url`, nếu không thì `4000` | `4000`                    |                                                                                                                                                                                                                                   |
+| `url`     | Origin của `intlayer live`, không có path. Các route live luôn nằm dưới `/_intlayer`.                                                    | `string`     | `undefined` (origin của trang)       | `'http://localhost:4000'` | • Không đặt khi dùng chế độ proxy (`intlayer live 3000:4143`).<br/>• Đặt khi `intlayer live` chạy trên port riêng, và cho React Native.                                                                                           |
 
 ### Cấu hình Phân tích (Analytics)
 
 Xác định các cài đặt liên quan đến phân tích của Intlayer: thu thập dữ liệu về nội dung thực sự được hiển thị cho người dùng (lượt xem trang, hiển thị nội dung) và hỗ trợ thử nghiệm A/B trên nội dung.
 
-Tính năng phân tích là tùy chọn từ chối (opt-out): nó được bật theo mặc định và bắt đầu thu thập ngay khi gói [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md) được cài đặt **và** một khóa dự án (`editor.clientId`) được cấu hình để quy kết. Đặt `analytics.enabled` thành `false`, hoặc không cài gói, thì toàn bộ tích hợp phân tích sẽ bị loại bỏ khỏi gói ứng dụng của bạn (dead-code elimination).
+Tính năng phân tích là tùy chọn từ chối (opt-out): nó được bật theo mặc định và bắt đầu thu thập ngay khi gói [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md) được cài đặt **và** một khóa dự án (`auth.clientId`) được cấu hình để quy kết. Đặt `analytics.enabled` thành `false`, hoặc không cài gói, thì toàn bộ tích hợp phân tích sẽ bị loại bỏ khỏi gói ứng dụng của bạn (dead-code elimination).
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)
 
-| Trường          | Mô tả                                                                            | Kiểu      | Mặc định | Ví dụ   | Ghi chú                                                                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------- | --------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B). | `boolean` | `true`   | `false` | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `editor.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
-| `flushInterval` | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                     | `number`  | `20000`  | `10000` |                                                                                                                                                                           |
-| `sampleRate`    | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                    | `number`  | `1`      | `0.5`   | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                    |
+| Trường          | Mô tả                                                                            | Kiểu      | Mặc định | Ví dụ   | Ghi chú                                                                                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------- | --------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B). | `boolean` | `true`   | `false` | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
+| `flushInterval` | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                     | `number`  | `20000`  | `10000` |                                                                                                                                                                         |
+| `sampleRate`    | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                    | `number`  | `1`      | `0.5`   | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                  |
 
 ### Cấu hình Routing (Routing)
 
