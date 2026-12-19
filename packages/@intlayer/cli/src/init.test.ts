@@ -154,6 +154,21 @@ describe('analytics in init flow', () => {
   });
 });
 
+describe('visual editor in init flow', () => {
+  it('includes the visual editor in the CMS step group', () => {
+    expect(
+      INIT_STEP_GROUPS.CMS?.some((option) => option.value === 'visualEditor')
+    ).toBe(true);
+  });
+
+  it('is not selected by default (included in OPT_IN_INIT_STEPS)', () => {
+    expect(OPT_IN_INIT_STEPS).toContain('visualEditor');
+    expect(getInitialInitSteps({ react: '^19.0.0' })).not.toContain(
+      'visualEditor'
+    );
+  });
+});
+
 describe('database in init flow', () => {
   it('includes the database in the CMS step group', () => {
     expect(

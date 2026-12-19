@@ -1,7 +1,7 @@
 'use client';
 
+import { isEnabled } from '@intlayer/core/editor';
 import type { NodeProps } from '@intlayer/core/interpreter';
-import { isEnabled } from '@intlayer/editor/isEnabled';
 import { createElement, type FC, type HTMLAttributes } from 'react';
 
 export type ContentSelectorProps = NodeProps &

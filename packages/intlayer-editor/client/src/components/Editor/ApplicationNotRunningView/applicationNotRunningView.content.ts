@@ -57,6 +57,24 @@ const applicationNotRunningViewContent = {
         'אם האפליקציה שלכם רצה בכתובת URL אחרת, עדכנו את השדה `editor.applicationURL` בתצורה שלכם.',
       ru: 'Если приложение работает по другому URL, обновите поле `editor.applicationURL` в конфигурации.',
     }),
+    packageTip: t({
+      en: 'Ensure the `@intlayer/editor` package is installed in your application (`npm install @intlayer/editor`).',
+      'en-GB':
+        'Ensure the `@intlayer/editor` package is installed in your application (`npm install @intlayer/editor`).',
+      fr: 'Assurez-vous que le package `@intlayer/editor` est installé dans votre application (`npm install @intlayer/editor`).',
+      es: 'Asegúrese de que el paquete `@intlayer/editor` esté instalado en su aplicación (`npm install @intlayer/editor`).',
+      de: 'Stellen Sie sicher, dass das Paket `@intlayer/editor` in Ihrer Anwendung installiert ist (`npm install @intlayer/editor`).',
+      ja: 'アプリケーションに `@intlayer/editor` パッケージがインストールされていることを確認してください（`npm install @intlayer/editor`）。',
+      ko: '애플리케이션에 `@intlayer/editor` 패키지가 설치되어 있는지 확인하세요(`npm install @intlayer/editor`).',
+      zh: '确保您的应用程序中已安装 `@intlayer/editor` 包（`npm install @intlayer/editor`）。',
+      it: 'Assicurati che il pacchetto `@intlayer/editor` sia installato nella tua applicazione (`npm install @intlayer/editor`).',
+      pt: 'Certifique-se de que o pacote `@intlayer/editor` esteja instalado em sua aplicação (`npm install @intlayer/editor`).',
+      hi: 'सुनिश्चित करें कि आपके एप्लिकेशन में `@intlayer/editor` पैकेज इंस्टॉल है (`npm install @intlayer/editor`)।',
+      ar: 'تأكد من تثبيت الحزمة `@intlayer/editor` في تطبيقك (`npm install @intlayer/editor`).',
+      'he-IL':
+        'ודאו שהחבילה `@intlayer/editor` מותקנת באפליקציה שלכם (`npm install @intlayer/editor`).',
+      ru: 'Убедитесь, что пакет `@intlayer/editor` установлен в вашем приложении (`npm install @intlayer/editor`).',
+    }),
     retry: t({
       en: 'Retry',
       'en-GB': 'Retry',

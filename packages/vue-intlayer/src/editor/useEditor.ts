@@ -1,4 +1,4 @@
-import { isEnabled } from '@intlayer/editor/isEnabled';
+import { isEnabled } from '@intlayer/core/editor';
 import type { Locale } from '@intlayer/types/allLocales';
 import {
   type App,

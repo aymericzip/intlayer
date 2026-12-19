@@ -176,7 +176,6 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/editor": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
@@ -200,7 +199,8 @@
     "react-dom": ">=16.8.0"
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

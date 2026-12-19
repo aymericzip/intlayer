@@ -600,6 +600,19 @@ export const createProgram = (): Command => {
     });
 
   initCmd
+    .command('editor')
+    .description(
+      'Install intlayer-editor to edit your content from your running app, and enable it in the config'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initEditor } = await import('./initEditor');
+      return initEditor(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
     .command('analytics')
     .description(
       'Install @intlayer/analytics to track which content is shown and run A/B tests on it'

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-09-23
+updatedAt: 2026-12-18
 priority: 8
 title: "Trình chỉnh sửa trực quan Intlayer: sửa nội dung tại chỗ"
 description: Khám phá cách sử dụng Trình chỉnh sửa Intlayer để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Thêm init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Thêm tùy chọn with trên CLI"
@@ -85,7 +88,9 @@ Trình chỉnh sửa trực quan trong một ứng dụng bao gồm hai phần:
 
 ## Cài đặt
 
-Khi Intlayer đã được cấu hình trong dự án của bạn, chỉ cần cài đặt `intlayer-editor` như một phụ thuộc phát triển:
+Khi Intlayer đã được cấu hình trong dự án của bạn, chạy `npx intlayer init editor` để cài đặt `intlayer-editor` và bật editor trong cấu hình.
+
+Hoặc cài đặt `intlayer-editor` thủ công như một phụ thuộc phát triển:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -310,6 +315,8 @@ Có, đó chính là thiết kế dự kiến. Thay đổi được ghi vào t�
 <Question title="Editor hiển thị trang trắng hoặc từ chối tải trang. Cần kiểm tra gì?">
 
 Editor hiển thị ứng dụng trong iframe, do đó Content Security Policy (CSP) của bạn phải cho phép origin của editor trong chỉ thị `frame-ancestors`. Đồng thời đảm bảo cả server ứng dụng và server editor đều đang chạy.
+
+Ứng dụng của bạn cũng cần gói `@intlayer/editor` để giao tiếp với editor. Đây là phụ thuộc tùy chọn của các gói framework (`react-intlayer`, `vue-intlayer`…), được cài đặt mặc định. Nếu bạn cài đặt mà không có các phụ thuộc tùy chọn (ví dụ `npm install --omit=optional`), hãy tự thêm gói này: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Tôi có thể sử dụng visual editor trong môi trường production không?">

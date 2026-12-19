@@ -14,9 +14,8 @@ type ApplicationNotRunningViewProps = {
 export const ApplicationNotRunningView: FunctionComponent<
   ApplicationNotRunningViewProps
 > = ({ applicationURL, errorMessage, onRetry }) => {
-  const { title, description, configurationTip, retry } = useIntlayer(
-    'application-not-running-view'
-  );
+  const { title, description, configurationTip, packageTip, retry } =
+    useIntlayer('application-not-running-view');
 
   return (
     <div className="flex size-full items-center justify-center p-4">
@@ -39,6 +38,7 @@ export const ApplicationNotRunningView: FunctionComponent<
           </code>
         )}
         <p className="text-neutral">{configurationTip}</p>
+        <p className="text-neutral">{packageTip}</p>
         <Button
           label={retry.value}
           onClick={onRetry}

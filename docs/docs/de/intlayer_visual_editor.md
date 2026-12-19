@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Visueller Intlayer-Editor: Inhalte im Kontext bearbeiten"
 description: Erfahren Sie, wie Sie den Intlayer-Editor zur Verwaltung Ihrer mehrsprachigen Website nutzen können. Befolgen Sie die Schritte in dieser Online-Dokumentation, um Ihr Projekt in wenigen Minuten einzurichten.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor hinzugefügt"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historie initialisiert"
@@ -76,7 +79,9 @@ Der visuelle Editor in einer Anwendung umfasst zwei Dinge:
 
 ## Installation
 
-Sobald Intlayer in Ihrem Projekt konfiguriert ist, installieren Sie einfach `intlayer-editor` als Entwicklungsabhängigkeit:
+Sobald Intlayer in Ihrem Projekt konfiguriert ist, führen Sie `npx intlayer init editor` aus, um `intlayer-editor` zu installieren und den Editor in Ihrer Konfiguration zu aktivieren.
+
+Oder installieren Sie `intlayer-editor` manuell als Entwicklungsabhängigkeit:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ Ja, das ist die Absicht. Die Änderung landet in der Inhaltsdeklarationsdatei in
 <Question title="Der Editor zeigt eine leere Seite an oder weigert sich, meine Website zu laden. Was sollte ich prüfen?">
 
 Der Editor zeigt Ihre Anwendung in einem iframe an, sodass Ihre Content Security Policy den Editor-Origin als `frame-ancestors` zulassen muss, was standardmäßig `http://localhost:8000` ist. Prüfen Sie außerdem, dass die `applicationURL` in Ihrer Editor-Konfiguration mit der URL übereinstimmt, unter der Ihre App tatsächlich ausgeliefert wird. Die Editor-Konsole meldet beide Fehler.
+
+Ihre Anwendung benötigt außerdem das Paket `@intlayer/editor`, um mit dem Editor zu kommunizieren. Es ist eine optionale Abhängigkeit der Framework-Pakete (`react-intlayer`, `vue-intlayer`…) und wird standardmäßig installiert. Wenn Sie ohne optionale Abhängigkeiten installieren (z. B. `npm install --omit=optional`), fügen Sie es selbst hinzu: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Kann ich den visuellen Editor in der Produktion verwenden?">

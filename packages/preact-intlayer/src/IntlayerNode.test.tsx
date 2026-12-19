@@ -17,7 +17,7 @@ const mockConfig = vi.hoisted(() => ({
   internationalization: { defaultLocale: 'en', locales: ['en'] },
 }));
 
-// isEnabled is a module-level constant in @intlayer/editor/isEnabled that is
+// isEnabled is a module-level constant in @intlayer/core/editor that is
 // evaluated once at import time.  We need a getter so its value can change
 // between test cases.
 const mockIsEnabled = vi.hoisted(() => ({ value: false }));
@@ -29,7 +29,7 @@ vi.mock('@intlayer/config/built', () => ({
 }));
 
 // Make isEnabled a live getter so beforeEach can flip it.
-vi.mock('@intlayer/editor/isEnabled', () => ({
+vi.mock('@intlayer/core/editor', () => ({
   get isEnabled() {
     return mockIsEnabled.value;
   },

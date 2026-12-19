@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'bun:test';
 
-vi.mock('@intlayer/editor/isEnabled', () => ({ isEnabled: false }));
+vi.mock('@intlayer/core/editor', () => ({ isEnabled: false }));
 
 import { ContentSelector } from './ContentSelector';
 

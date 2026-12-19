@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Editor visual do Intlayer: edite o conteúdo em contexto"
 description: Descubra como usar o Editor Intlayer para gerenciar seu site multilíngue. Siga os passos nesta documentação online para configurar seu projeto em poucos minutos.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Adiciona init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Histórico inicial"
@@ -76,7 +79,9 @@ O editor visual em uma aplicação inclui duas coisas:
 
 ## Instalação
 
-Depois que o Intlayer estiver configurado em seu projeto, basta instalar o `intlayer-editor` como uma dependência de desenvolvimento:
+Depois que o Intlayer estiver configurado em seu projeto, execute `npx intlayer init editor` para instalar o `intlayer-editor` e ativar o editor na sua configuração.
+
+Ou instale o `intlayer-editor` manualmente como uma dependência de desenvolvimento:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ Sim, esse é exatamente o objetivo. A alteração é gravada no arquivo de decla
 <Question title="O editor exibe uma página em branco ou recusa carregar meu site. O que devo verificar?">
 
 O editor carrega a aplicação em um iframe; por isso, a Política de Segurança de Conteúdo (CSP) da sua aplicação deve permitir a origem do editor na diretiva `frame-ancestors` (`http://localhost:8000` por padrão). Verifique também se a URL definida em `applicationURL` nas configurações do editor coincide exatamente com o endereço em que sua aplicação está sendo servida. O console do navegador indicará eventuais bloqueios.
+
+Sua aplicação também precisa do pacote `@intlayer/editor` para se comunicar com o editor. Ele é uma dependência opcional dos pacotes de framework (`react-intlayer`, `vue-intlayer`…), instalada por padrão. Se você instala sem as dependências opcionais (por ex. `npm install --omit=optional`), adicione-o você mesmo: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Posso usar o editor visual em produção?">
