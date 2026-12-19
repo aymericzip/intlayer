@@ -187,7 +187,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
         isDestructive
         isLoading={deleteRecord.isPending || deleteRecords.isPending}
       >
-        <p className="text-sm">{bulkActions.deleteDescription({ count })}</p>
+        <p className="text-sm">{bulkActions.deleteDescription(count)}</p>
       </ConfirmModal>
 
       <ConfirmModal

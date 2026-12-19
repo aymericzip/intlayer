@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -148,8 +149,12 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-6 px-5 py-4">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="flex max-h-[75dvh] min-h-0 flex-1 flex-col"
+    >
+      <ScrollFade className="flex min-h-0 flex-1 flex-col gap-6 px-5 py-4">
         <WizardStepper
           stepIndex={stepIndex}
           lastReachableStepIndex={getLastReachableStepIndex(draft)}
@@ -182,9 +187,9 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
             onRetryPreflight={runPreflight}
           />
         )}
-      </div>
+      </ScrollFade>
 
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-neutral/30 bg-card px-5 py-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-neutral/30 bg-card px-5 py-4">
         {areErrorsShown && errors.length > 0 && (
           <ul className="me-auto text-xs font-medium text-error" role="alert">
             {errors.map((error) => (

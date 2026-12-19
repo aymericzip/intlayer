@@ -45,7 +45,6 @@ export const ExperimentCreationModal: FC<ExperimentCreationModalProps> = ({
       hasCloseButton
       size="lg"
       className="max-h-[85vh] max-w-3xl"
-      isScrollable="y"
       transparency="none"
       border
       borderColor="neutral"

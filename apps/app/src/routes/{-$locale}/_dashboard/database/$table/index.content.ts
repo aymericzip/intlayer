@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, insert, plural, t } from 'intlayer';
 
 const databaseRecordsContent = {
   key: 'database-records',
@@ -304,31 +304,95 @@ const databaseRecordsContent = {
         vi: 'Xóa các bản ghi đã chọn?',
         zh: '删除所选记录？',
       }),
-      deleteDescription: insert(
-        t({
-          en: '{{count}} records will be deleted. References to them follow their onDelete rule.',
-          ar: 'سيتم حذف {{count}} سجلات. تتبع المراجع إليها قاعدة onDelete الخاصة بها.',
-          de: '{{count}} Datensätze werden gelöscht. Verweise darauf folgen ihrer onDelete-Regel.',
-          'en-GB':
+      deleteDescription: t({
+        en: plural({
+          one: '{{count}} record will be deleted. References to it follow their onDelete rule.',
+          other:
             '{{count}} records will be deleted. References to them follow their onDelete rule.',
-          es: 'Se eliminarán {{count}} registros. Las referencias a ellos siguen su regla onDelete.',
-          fr: '{{count}} documents vont être supprimés. Les références vers eux suivent leur règle onDelete.',
-          'he-IL':
+        }),
+        ar: plural({
+          one: 'سيتم حذف سجل واحد. تتبع المراجع إليه قاعدة onDelete الخاصة بها.',
+          two: 'سيتم حذف سجلين. تتبع المراجع إليهما قاعدة onDelete الخاصة بها.',
+          few: 'سيتم حذف {{count}} سجلات. تتبع المراجع إليها قاعدة onDelete الخاصة بها.',
+          other:
+            'سيتم حذف {{count}} سجلًا. تتبع المراجع إليها قاعدة onDelete الخاصة بها.',
+        }),
+        de: plural({
+          one: '{{count}} Datensatz wird gelöscht. Verweise darauf folgen ihrer onDelete-Regel.',
+          other:
+            '{{count}} Datensätze werden gelöscht. Verweise darauf folgen ihrer onDelete-Regel.',
+        }),
+        'en-GB': plural({
+          one: '{{count}} record will be deleted. References to it follow their onDelete rule.',
+          other:
+            '{{count}} records will be deleted. References to them follow their onDelete rule.',
+        }),
+        es: plural({
+          one: 'Se eliminará {{count}} registro. Las referencias a él siguen su regla onDelete.',
+          other:
+            'Se eliminarán {{count}} registros. Las referencias a ellos siguen su regla onDelete.',
+        }),
+        fr: plural({
+          one: '{{count}} document va être supprimé. Les références vers lui suivent leur règle onDelete.',
+          other:
+            '{{count}} documents vont être supprimés. Les références vers eux suivent leur règle onDelete.',
+        }),
+        'he-IL': plural({
+          one: 'רשומה אחת תימחק. ההפניות אליה פועלות לפי כלל ה-onDelete שלהן.',
+          other:
             '{{count}} רשומות יימחקו. ההפניות אליהן פועלות לפי כלל ה-onDelete שלהן.',
-          hi: '{{count}} रिकॉर्ड हटाए जाएंगे। उनके संदर्भ अपने onDelete नियम का पालन करेंगे।',
-          id: '{{count}} record akan dihapus. Referensi ke record tersebut mengikuti aturan onDelete-nya.',
-          it: 'Verranno eliminati {{count}} record. I riferimenti a essi seguono la loro regola onDelete.',
-          ja: '{{count}} 件のレコードが削除されます。それらへの参照は onDelete ルールに従います。',
-          ko: '레코드 {{count}}개가 삭제됩니다. 이를 참조하는 항목은 onDelete 규칙을 따릅니다.',
-          pl: 'Zostanie usuniętych rekordów: {{count}}. Odwołania do nich podlegają regule onDelete.',
-          pt: '{{count}} registros serão excluídos. As referências a eles seguem a regra onDelete.',
-          ru: 'Будет удалено записей: {{count}}. Ссылки на них следуют своему правилу onDelete.',
-          tr: '{{count}} kayıt silinecek. Bunlara yapılan referanslar onDelete kuralına uyar.',
-          uk: 'Буде видалено записів: {{count}}. Посилання на них діють за правилом onDelete.',
-          vi: 'Sẽ xóa {{count}} bản ghi. Các tham chiếu tới chúng theo quy tắc onDelete.',
-          zh: '将删除 {{count}} 条记录。对它们的引用将遵循各自的 onDelete 规则。',
-        })
-      ),
+        }),
+        hi: plural({
+          other:
+            '{{count}} रिकॉर्ड हटाए जाएंगे। उनके संदर्भ अपने onDelete नियम का पालन करेंगे।',
+        }),
+        id: plural({
+          other:
+            '{{count}} record akan dihapus. Referensi ke record tersebut mengikuti aturan onDelete-nya.',
+        }),
+        it: plural({
+          one: 'Verrà eliminato {{count}} record. I riferimenti a esso seguono la loro regola onDelete.',
+          other:
+            'Verranno eliminati {{count}} record. I riferimenti a essi seguono la loro regola onDelete.',
+        }),
+        ja: plural({
+          other:
+            '{{count}} 件のレコードが削除されます。それらへの参照は onDelete ルールに従います。',
+        }),
+        ko: plural({
+          other:
+            '레코드 {{count}}개가 삭제됩니다. 이를 참조하는 항목은 onDelete 규칙을 따릅니다.',
+        }),
+        pl: plural({
+          other:
+            'Zostanie usuniętych rekordów: {{count}}. Odwołania do nich podlegają regule onDelete.',
+        }),
+        pt: plural({
+          one: '{{count}} registro será excluído. As referências a ele seguem a regra onDelete.',
+          other:
+            '{{count}} registros serão excluídos. As referências a eles seguem a regra onDelete.',
+        }),
+        ru: plural({
+          other:
+            'Будет удалено записей: {{count}}. Ссылки на них следуют своему правилу onDelete.',
+        }),
+        tr: plural({
+          other:
+            '{{count}} kayıt silinecek. Bunlara yapılan referanslar onDelete kuralına uyar.',
+        }),
+        uk: plural({
+          other:
+            'Буде видалено записів: {{count}}. Посилання на них діють за правилом onDelete.',
+        }),
+        vi: plural({
+          other:
+            'Sẽ xóa {{count}} bản ghi. Các tham chiếu tới chúng theo quy tắc onDelete.',
+        }),
+        zh: plural({
+          other:
+            '将删除 {{count}} 条记录。对它们的引用将遵循各自的 onDelete 规则。',
+        }),
+      }),
       translateTitle: t({
         en: 'Translate the selected records?',
         ar: 'ترجمة السجلات المحددة؟',

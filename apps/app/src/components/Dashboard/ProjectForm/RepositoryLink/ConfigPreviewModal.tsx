@@ -1,10 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
-import { CodeBlock } from '@intlayer/design-system/ide';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, RefreshCcw, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfigCodePreview } from '../Config/ConfigCodePreview';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import type {
   ConfigPreviewState,
@@ -133,43 +134,37 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
       borderColor="neutral"
     >
       <div className="flex size-full flex-col gap-4">
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto">
+        <ScrollFade className="flex min-h-0 flex-1 flex-col gap-4">
           <Loader
             isLoading={isFetchingConfig}
             className="flex h-64 items-center justify-center"
           >
             {hasContent ? (
-              <div className="flex flex-col gap-4 overflow-auto">
+              <div className="flex flex-col gap-4">
                 {showBoth ? (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-2">
                       <p className="text-sm font-semibold">
                         {content.modal?.currentConfig}
                       </p>
-                      <div className="max-h-156 overflow-auto rounded-xl bg-text-opposite/80 p-6">
-                        <CodeBlock lang="typescript">
-                          {currentConfigContent ?? ''}
-                        </CodeBlock>
-                      </div>
+                      <ConfigCodePreview>
+                        {currentConfigContent ?? ''}
+                      </ConfigCodePreview>
                     </div>
                     <div className="flex flex-col gap-2">
                       <p className="text-sm font-semibold">
                         {content.modal?.newConfig}
                       </p>
-                      <div className="max-h-156 overflow-auto rounded-xl bg-text-opposite/80 p-6">
-                        <CodeBlock lang="typescript">
-                          {configPreview?.content ?? ''}
-                        </CodeBlock>
-                      </div>
+                      <ConfigCodePreview>
+                        {configPreview?.content ?? ''}
+                      </ConfigCodePreview>
                     </div>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <div className="max-h-156 overflow-auto rounded-xl bg-text-opposite/80 p-6">
-                      <CodeBlock lang="typescript">
-                        {configPreview?.content ?? viewOnlyConfigContent ?? ''}
-                      </CodeBlock>
-                    </div>
+                    <ConfigCodePreview>
+                      {configPreview?.content ?? viewOnlyConfigContent ?? ''}
+                    </ConfigCodePreview>
                   </div>
                 )}
               </div>
@@ -180,7 +175,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
               </div>
             )}
           </Loader>
-        </div>
+        </ScrollFade>
 
         {isImportMode && (
           <div className="flex shrink-0 justify-end gap-2 pt-4">

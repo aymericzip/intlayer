@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { Input } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   type FC,
   type ReactNode,
@@ -128,7 +129,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
         onSubmit={handleSubmit}
         className="flex max-h-[75dvh] min-h-0 flex-col"
       >
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-2">
+        <ScrollFade className="flex min-h-0 flex-col gap-4 overscroll-contain px-5 py-2">
           {description && <p className="text-sm text-neutral">{description}</p>}
           {children}
           {typedConfirmations.map((confirmation, index) => (
@@ -147,7 +148,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
               }
             />
           ))}
-        </div>
+        </ScrollFade>
         <div className="flex shrink-0 flex-wrap justify-end gap-2 p-4">
           <Button
             type="button"

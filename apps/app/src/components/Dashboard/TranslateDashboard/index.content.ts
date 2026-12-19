@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, plural, t } from 'intlayer';
 
 const translateDashboardContent = {
   key: 'translate-dashboard',
@@ -46,29 +46,56 @@ const translateDashboardContent = {
       vi: 'Đi đến từ điển',
       zh: '跳转到字典',
     }),
-    modifiedCount: insert(
-      t({
-        en: '{{count}} dictionaries modified',
-        ar: '{{count}} قواميس معدلة',
-        de: '{{count}} geänderte Wörterbücher',
-        'en-GB': '{{count}} dictionaries modified',
-        es: '{{count}} diccionarios modificados',
-        fr: '{{count}} dictionnaires modifiés',
-        'he-IL': '{{count}} מילונים שונו',
-        hi: '{{count}} संशोधित शब्दकोश',
-        id: '{{count}} kamus yang dimodifikasi',
-        it: '{{count}} dizionari modificati',
-        ja: '{{count}} 個の変更された辞書',
-        ko: '{{count}}개의 수정된 사전',
-        pl: '{{count}} zmodyfikowanych słowników',
-        pt: '{{count}} dicionários modificados',
-        ru: '{{count}} измененных словаря',
-        tr: '{{count}} değiştirilmiş sözlük',
-        uk: '{{count}} змінених словників',
-        vi: '{{count}} từ điển đã sửa đổi',
-        zh: '{{count}} 个已修改的词典',
-      })
-    ),
+    modifiedCount: t({
+      en: plural({
+        one: '{{count}} dictionary modified',
+        other: '{{count}} dictionaries modified',
+      }),
+      ar: plural({
+        one: 'قاموس واحد معدل',
+        two: 'قاموسان معدلان',
+        few: '{{count}} قواميس معدلة',
+        other: '{{count}} قاموسًا معدلًا',
+      }),
+      de: plural({
+        one: '{{count}} geändertes Wörterbuch',
+        other: '{{count}} geänderte Wörterbücher',
+      }),
+      'en-GB': plural({
+        one: '{{count}} dictionary modified',
+        other: '{{count}} dictionaries modified',
+      }),
+      es: plural({
+        one: '{{count}} diccionario modificado',
+        other: '{{count}} diccionarios modificados',
+      }),
+      fr: plural({
+        one: '{{count}} dictionnaire modifié',
+        other: '{{count}} dictionnaires modifiés',
+      }),
+      'he-IL': plural({
+        one: 'מילון אחד שונה',
+        other: '{{count}} מילונים שונו',
+      }),
+      hi: plural({ other: '{{count}} संशोधित शब्दकोश' }),
+      id: plural({ other: '{{count}} kamus yang dimodifikasi' }),
+      it: plural({
+        one: '{{count}} dizionario modificato',
+        other: '{{count}} dizionari modificati',
+      }),
+      ja: plural({ other: '{{count}} 個の変更された辞書' }),
+      ko: plural({ other: '{{count}}개의 수정된 사전' }),
+      pl: plural({ other: 'Zmodyfikowane słowniki: {{count}}' }),
+      pt: plural({
+        one: '{{count}} dicionário modificado',
+        other: '{{count}} dicionários modificados',
+      }),
+      ru: plural({ other: 'Изменено словарей: {{count}}' }),
+      tr: plural({ other: '{{count}} değiştirilmiş sözlük' }),
+      uk: plural({ other: 'Змінено словників: {{count}}' }),
+      vi: plural({ other: '{{count}} từ điển đã sửa đổi' }),
+      zh: plural({ other: '{{count}} 个已修改的词典' }),
+    }),
     noDictionaries: t({
       en: 'No dictionaries found',
       ar: 'لم يتم العثور على قواميس',
