@@ -1,4 +1,3 @@
-import type { Plugin as ESBuildPlugin } from 'esbuild';
 import type { IntlayerConfig } from './config';
 import type { LocalesValues } from './module_augmentation';
 
@@ -40,11 +39,6 @@ export type Plugin = {
    * Name of the plugin
    */
   name: string;
-
-  /**
-   * Plugins passed to esbuild when it bundles a content declaration file.
-   */
-  esbuildPlugins?: ESBuildPlugin[];
 
   /**
    * Optional hook to load dictionaries from custom sources.

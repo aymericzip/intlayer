@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, extname, join, relative } from 'node:path';
-import { loadExternalFile } from '@intlayer/config/file';
+import { createRequire } from 'node:module';
+import { dirname, extname, isAbsolute, join, relative } from 'node:path';
+import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
 import {
   cacheDisk,
   getPackageJsonPath,
@@ -54,48 +55,76 @@ type LoadContentDeclarationOptions = {
   logError?: boolean;
 };
 
-// Initialize a module-level cache
-let cachedExternalDeps: string[] | null = null;
+/** `intlayer` is aliased to its prebuilt bundle, `esbuild` to the host's. */
+const ALWAYS_EXTERNAL = ['intlayer', 'esbuild'];
 
-// Helper to fetch and cache the dependencies
-const getExternalDeps = async (baseDir: string): Promise<string[]> => {
-  if (cachedExternalDeps) {
-    return cachedExternalDeps; // Return instantly on subsequent calls
-  }
+type PackageManifest = Partial<
+  Record<
+    | 'dependencies'
+    | 'devDependencies'
+    | 'optionalDependencies'
+    | 'peerDependencies',
+    Record<string, string>
+  >
+>;
 
-  try {
-    const packageJsonPath = getPackageJsonPath(baseDir);
+/** Whether a package.json lists the package, whatever the kind of dependency. */
+const isDeclaredDependency = (
+  manifest: PackageManifest,
+  packageName: string
+): boolean =>
+  [
+    manifest.dependencies,
+    manifest.devDependencies,
+    manifest.optionalDependencies,
+    manifest.peerDependencies,
+  ].some((dependencies) => dependencies?.[packageName] !== undefined);
 
-    const packageJSON = await readFile(
-      packageJsonPath.packageJsonPath,
-      'utf-8'
-    );
-    const parsedPackages = JSON.parse(packageJSON);
-    const allDependencies = Object.keys({
-      ...parsedPackages.dependencies,
-      ...parsedPackages.devDependencies,
+/** Files Node cannot load as is, e.g. the entry of an unbuilt workspace package. */
+const SOURCE_FILE_REGEX = /\.(?:[cm]?tsx?|jsx)$/;
+
+/**
+ * Keeps the declared dependencies external, except those exposing TypeScript or
+ * JSX sources: esbuild bundles them, each with the tsconfig of its own project.
+ *
+ * Dependencies are resolved from the importing file, as a linked package may be
+ * the only one to have them installed. The built ones stay external so they
+ * keep their own `__dirname`, environment and module instance.
+ */
+const externalizeBuiltDependencies: ESBuildPlugin = {
+  name: 'intlayer-externalize-built-dependencies',
+  setup: (build) => {
+    // Bare imports only: neither relative nor absolute paths
+    build.onResolve({ filter: /^[^./\\]/ }, async ({ path, resolveDir }) => {
+      if (isAbsolute(path) || ALWAYS_EXTERNAL.includes(path)) {
+        return undefined;
+      }
+
+      const packageName = path
+        .split('/', path.startsWith('@') ? 2 : 1)
+        .join('/');
+
+      try {
+        const { packageJsonPath } = getPackageJsonPath(resolveDir);
+        // Not required: a long-lived process (VS Code) would keep a stale copy
+        const manifest: PackageManifest = JSON.parse(
+          await readFile(packageJsonPath, 'utf-8')
+        );
+
+        if (!isDeclaredDependency(manifest, packageName)) return undefined;
+
+        const importerRequire = createRequire(join(resolveDir, 'importer.js'));
+        const resolvedPath = importerRequire.resolve(path);
+
+        return SOURCE_FILE_REGEX.test(resolvedPath)
+          ? undefined
+          : { path: resolvedPath, external: true };
+      } catch {
+        // A tsconfig alias or an import-only export: esbuild resolves it
+        return undefined;
+      }
     });
-
-    // Specify the ESM packages to bundle
-    const esmPackagesToBundle: string[] = [];
-
-    const externalDeps = allDependencies.filter(
-      (dep) => !esmPackagesToBundle.includes(dep)
-    );
-
-    externalDeps.push('esbuild');
-
-    // Save to cache
-    cachedExternalDeps = externalDeps;
-  } catch (error) {
-    console.warn(
-      'Could not read package.json for externalizing dependencies, fallback to empty array',
-      error
-    );
-    cachedExternalDeps = ['esbuild'];
-  }
-
-  return cachedExternalDeps;
+  },
 };
 
 export const loadContentDeclaration = async (
@@ -114,23 +143,17 @@ export const loadContentDeclaration = async (
 
   const { build, system } = configuration;
 
-  const [externalDeps, resolvedBundleFilePath, resolvedPlugins] =
-    await Promise.all([
-      getExternalDeps(system.baseDir),
-      bundleFilePath ?? ensureIntlayerBundle(configuration),
-      Promise.all(configuration.plugins ?? []),
-    ]);
+  const resolvedBundleFilePath =
+    bundleFilePath ?? (await ensureIntlayerBundle(configuration));
 
   try {
     const dictionary = await loadExternalFile(path, {
       logError: options?.logError,
-      projectRequire: build.require ?? getProjectRequire(),
+      projectRequire: build.require ?? getProjectRequire(system.baseDir),
       buildOptions: {
-        plugins: resolvedPlugins.flatMap(
-          (plugin) => plugin.esbuildPlugins ?? []
-        ),
+        plugins: [externalizeBuiltDependencies],
         packages: undefined, // It fixes the import of ESM packages in the content declaration
-        external: externalDeps,
+        external: ALWAYS_EXTERNAL,
         banner: {
           js: [
             `var __filename = ${JSON.stringify(path)};`,
