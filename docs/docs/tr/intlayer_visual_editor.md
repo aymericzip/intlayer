@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer görsel editörü: içeriği bağlamında düzenleyin"
 description: Çok dilli web sitenizi yönetmek için Intlayer Düzenleyici'yi nasıl kullanacağınızı keşfedin. Bu çevrimiçi dokümantasyondaki adımları takip ederek projenizi birkaç dakikada kurun.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor eklendi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -76,7 +79,9 @@ Görsel düzenleyici, iki şeyi içeren bir uygulamadır:
 
 ## Kurulum
 
-Intlayer projenizde yapılandırıldıktan sonra, `intlayer-editor`'ı geliştirme bağımlılığı olarak yükleyin:
+Intlayer projenizde yapılandırıldıktan sonra, `intlayer-editor` paketini yüklemek ve yapılandırmanızda düzenleyiciyi etkinleştirmek için `npx intlayer init editor` komutunu çalıştırın.
+
+Ya da `intlayer-editor` paketini geliştirme bağımlılığı olarak elle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ Evet, amaç budur. Değişiklik kod tabanınızdaki içerik bildirim dosyasına 
 <Question title="Düzenleyici boş bir sayfa gösteriyor veya sitemi yüklemeyi reddediyor. Neyi kontrol etmeliyim?">
 
 Düzenleyici sitenizi iframe içinde görüntüler, bu nedenle İçerik Güvenlik Politikanızın (CSP) düzenleyici kaynağına `frame-ancestors` direktifinde izin vermesi gerekir. Ayrıca hem uygulama hem düzenleyici sunucusunun çalıştığından emin olun.
+
+Uygulamanızın düzenleyiciyle iletişim kurmak için `@intlayer/editor` paketine de ihtiyacı vardır. Bu paket, framework paketlerinin (`react-intlayer`, `vue-intlayer`…) isteğe bağlı bir bağımlılığıdır ve varsayılan olarak yüklenir. İsteğe bağlı bağımlılıklar olmadan yükleme yapıyorsanız (ör. `npm install --omit=optional`), paketi kendiniz ekleyin: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Görsel düzenleyiciyi üretimde kullanabilir miyim?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Éditeur visuel Intlayer : modifier le contenu en contexte"
 description: Découvrez comment utiliser l'Éditeur Intlayer pour gérer votre site web multilingue. Suivez les étapes de cette documentation en ligne pour configurer votre projet en quelques minutes.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Ajout de la commande init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historique initial"
@@ -76,7 +79,9 @@ L'éditeur visuel dans une application comprend deux éléments :
 
 ## Installation
 
-Une fois Intlayer configuré dans votre projet, installez simplement `intlayer-editor` en tant que dépendance de développement :
+Une fois Intlayer configuré dans votre projet, lancez `npx intlayer init editor` pour installer `intlayer-editor` et activer l'éditeur dans votre configuration.
+
+Ou installez `intlayer-editor` manuellement en tant que dépendance de développement :
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ Oui, c'est l'intention. Le changement arrive dans le fichier de déclaration de 
 <Question title="L'éditeur affiche une page blanche ou refuse de charger mon site. Que dois-je vérifier ?">
 
 L'éditeur affiche votre application dans une iframe, votre Content Security Policy doit donc autoriser l'origine de l'éditeur comme `frame-ancestors`, c'est-à-dire `http://localhost:8000` par défaut. Vérifiez aussi que l'`applicationURL` de votre configuration d'éditeur correspond à l'URL depuis laquelle votre application est réellement servie. La console de l'éditeur signale les deux échecs.
+
+Votre application a aussi besoin du package `@intlayer/editor` pour communiquer avec l'éditeur. C'est une dépendance optionnelle des packages de framework (`react-intlayer`, `vue-intlayer`…), installée par défaut. Si vous installez sans les dépendances optionnelles (par ex. `npm install --omit=optional`), ajoutez-le vous-même : `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Puis-je utiliser l'éditeur visuel en production ?">

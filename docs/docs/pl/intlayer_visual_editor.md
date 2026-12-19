@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-09-23
+updatedAt: 2026-12-18
 priority: 8
 title: "Edytor wizualny Intlayer: edycja treści w kontekście"
 description: Odkryj, jak korzystać z Intlayer Editor do zarządzania swoją wielojęzyczną stroną internetową. Postępuj zgodnie z krokami w tej dokumentacji online, aby skonfigurować swój projekt w kilka minut.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Dodano init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Dodano opcję with w CLI"
@@ -85,7 +88,9 @@ Edytor wizualny w aplikacji obejmuje dwie rzeczy:
 
 ## Instalacja
 
-Gdy Intlayer jest skonfigurowany w Twoim projekcie, po prostu zainstaluj `intlayer-editor` jako zależność deweloperską:
+Gdy Intlayer jest skonfigurowany w Twoim projekcie, uruchom `npx intlayer init editor`, aby zainstalować `intlayer-editor` i włączyć edytor w konfiguracji.
+
+Możesz też zainstalować `intlayer-editor` ręcznie jako zależność deweloperską:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -310,6 +315,8 @@ Tak, taki jest cel. Zmiana jest zapisywana w pliku deklaracji treści w Twojej b
 <Question title="Edytor wyświetla pustą stronę lub odmawia załadowania witryny. Co sprawdzić?">
 
 Edytor wyświetla aplikację w iframe, więc Twoja Polityka Bezpieczeństwa Treści (CSP) musi zezwalać na adres edytora w dyrektywie `frame-ancestors`. Upewnij się również, że serwer aplikacji i serwer edytora działają.
+
+Twoja aplikacja potrzebuje również pakietu `@intlayer/editor`, aby komunikować się z edytorem. Jest to opcjonalna zależność pakietów dla frameworków (`react-intlayer`, `vue-intlayer`…), instalowana domyślnie. Jeśli instalujesz bez zależności opcjonalnych (np. `npm install --omit=optional`), dodaj go samodzielnie: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Czy mogę używać edytora wizualnego na produkcji?">

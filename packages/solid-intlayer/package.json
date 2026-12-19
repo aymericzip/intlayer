@@ -162,7 +162,6 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/editor": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
@@ -195,7 +194,8 @@
     }
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

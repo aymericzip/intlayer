@@ -3,6 +3,7 @@ export * from './getContentDeclarationFileTemplate';
 export * from './init/aiSetup';
 export * from './init/analyticsSetup';
 export * from './init/databaseSetup';
+export * from './init/editorSetup';
 export {
   type CmsCredentials,
   enableEditorInConfig,

@@ -1,6 +1,6 @@
 'use client';
 
-import { isEnabled } from '@intlayer/editor/isEnabled';
+import { isEnabled } from '@intlayer/core/editor';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import { useEffect, useState } from 'react';
 

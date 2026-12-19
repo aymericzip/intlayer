@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer Visual Editor: Edit Content In Context"
 description: Discover how to use the Intlayer Editor to manage your multilingual website. Follow the steps in this online documentation to set up your project in a few minutes.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Add init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -76,7 +79,9 @@ The visual editor in an application that includes two things:
 
 ## Installation
 
-Once Intlayer is configured in your project, simply install `intlayer-editor` as a development dependency:
+Once Intlayer is configured in your project, run `npx intlayer init editor` to install `intlayer-editor` and enable the editor in your config.
+
+Or install `intlayer-editor` manually as a development dependency:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ Yes, that is the intent. The change lands in the content declaration file in you
 <Question title="The editor shows a blank page or refuses to load my site. What should I check?">
 
 The editor displays your application in an iframe, so your Content Security Policy has to allow the editor origin as `frame-ancestors`, which is `http://localhost:8000` by default. Also confirm that the `applicationURL` in your editor configuration matches the URL your app is actually served from. The editor console reports both failures.
+
+Your application also needs the `@intlayer/editor` package to communicate with the editor. It is an optional dependency of the framework packages (`react-intlayer`, `vue-intlayer`…), installed by default. If you install without optional dependencies (e.g. `npm install --omit=optional`), add it yourself: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Can I use the visual editor in production?">
