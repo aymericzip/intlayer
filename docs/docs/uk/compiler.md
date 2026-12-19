@@ -123,18 +123,12 @@ export default defineConfig({
 Плагін Vite автоматично визначає та обробляє різні типи файлів:
 
 - **React / JSX / TSX**: Обробляються нативно.
-- **Vue**: Потребує `@intlayer/vue-compiler`.
-- **Svelte**: Потребує `@intlayer/svelte-compiler`.
 
-Переконайтеся, що встановили відповідний пакет компілятора для вашого фреймворку:
+- **Vue**: Обробляється `vue-intlayer/compiler`, що входить до `vue-intlayer`.
 
-```bash
-# Для Vue
-npm install @intlayer/vue-compiler
+- **Svelte**: Обробляється `svelte-intlayer/compiler`, що входить до `svelte-intlayer`.
 
-# Для Svelte
-npm install @intlayer/svelte-compiler
-```
+Додаткові пакети не потрібні: екстрактори для Vue та Svelte входять до `vue-intlayer` і `svelte-intlayer`, які вже встановлені у вашому проєкті.
 
  </Tab>
  <Tab value='nextjs'>

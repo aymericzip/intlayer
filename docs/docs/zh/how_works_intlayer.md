@@ -467,16 +467,6 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 `@intlayer/swc` 包提供工具，用于优化基于 Next.js 应用程序的字典打包。
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Vue 文件。
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Svelte 文件。
-
-  </Tab>
 </Tabs>
 
 ### 框架兼容包

@@ -1,8 +1,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { parse } from '@babel/parser';
-import _traverse, { type NodePath, type Scope } from '@babel/traverse';
+import type { NodePath, Scope } from '@babel/traverse';
 import * as t from '@babel/types';
+import {
+  getDestructuredLocalName,
+  getDestructuredLocalNames,
+  getDestructuringInsertion,
+} from '@intlayer/config/extract';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -10,10 +15,12 @@ import type { SourceMap } from 'magic-string';
 import {
   type EdgeWhitespace,
   extractBabelContentForComponents,
+  type InsertionExpression,
   type SourceSelection,
 } from './babelProcessor';
 import {
   type ExistingIntlayerInfo,
+  getContentScopeParent,
   getParserPlugins,
   NODE_INSERTION_PACKAGES,
   type PackageName,
@@ -28,26 +35,30 @@ export type TextEdit = {
 };
 
 /**
- * Returns true when a string literal sits inside a JSX child expression
- * container (i.e. a React node slot), meaning content.key renders as an
- * IntlayerNode and should NOT receive a .value suffix.
- * Returns false for attribute-value containers and non-JSX contexts.
+ * Whether a string literal is rendered as a JSX child, directly or behind a
+ * ternary, logical operator or cast: `content.key` then renders as a node.
+ * Anywhere else (attribute, call argument, concatenation, property) the code
+ * around it expects a string, read through `.value`.
  */
 const isInJsxNodeContext = (path: NodePath): boolean => {
   let current: NodePath | null = path.parentPath;
-  while (current) {
-    if (current.isJSXExpressionContainer()) {
-      return !current.parentPath?.isJSXAttribute();
-    }
-    if (current.isFunction() || current.isProgram()) return false;
+
+  while (
+    current?.isConditionalExpression() ||
+    current?.isLogicalExpression() ||
+    current?.isParenthesizedExpression() ||
+    current?.isTSAsExpression() ||
+    current?.isTSSatisfiesExpression() ||
+    current?.isTSNonNullExpression()
+  ) {
     current = current.parentPath;
   }
-  return false;
-};
 
-const traverse = (
-  typeof _traverse === 'function' ? _traverse : (_traverse as any).default
-) as typeof _traverse;
+  return (
+    current?.isJSXExpressionContainer() === true &&
+    !current.parentPath?.isJSXAttribute()
+  );
+};
 
 /**
  * Wraps a JSX child access with the whitespace its text rendered around it:
@@ -60,30 +71,77 @@ const wrapJsxChildWhitespace = (
   `${leadingWhitespace ? `{${JSON.stringify(leadingWhitespace)}}` : ''}${jsxChildCode}${trailingWhitespace ? `{${JSON.stringify(trailingWhitespace)}}` : ''}`;
 
 /**
- * Wraps an expression access with the whitespace of the string it replaces,
- * as a concatenation in value position (`'in ' + link` keeps its space) and
- * as a fragment in a JSX child slot, where the access renders a node.
+ * Code to emit before and after an expression access to keep the whitespace of
+ * the string it replaces: a concatenation in value position (`'in ' + link`
+ * keeps its space), a fragment in a JSX child slot, where the access renders a
+ * node.
  */
+const getExpressionWhitespaceAffixes = (
+  { leadingWhitespace, trailingWhitespace }: Partial<EdgeWhitespace>,
+  isJsxNodeContext = false
+): [prefix: string, suffix: string] => {
+  if (!leadingWhitespace && !trailingWhitespace) return ['', ''];
+
+  const leading = leadingWhitespace ? JSON.stringify(leadingWhitespace) : '';
+  const trailing = trailingWhitespace ? JSON.stringify(trailingWhitespace) : '';
+
+  return isJsxNodeContext
+    ? [`<>${leading && `{${leading}}`}{`, `}${trailing && `{${trailing}}`}</>`]
+    : [`(${leading && `${leading} + `}`, `${trailing && ` + ${trailing}`})`];
+};
+
+/** Wraps an expression access (see {@link getExpressionWhitespaceAffixes}). */
 const wrapExpressionWhitespace = (
   expressionCode: string,
   edgeWhitespace: Partial<EdgeWhitespace>,
   isJsxNodeContext = false
 ): string => {
-  const { leadingWhitespace, trailingWhitespace } = edgeWhitespace;
+  const [prefix, suffix] = getExpressionWhitespaceAffixes(
+    edgeWhitespace,
+    isJsxNodeContext
+  );
 
-  if (!leadingWhitespace && !trailingWhitespace) return expressionCode;
+  return `${prefix}${expressionCode}${suffix}`;
+};
 
-  if (isJsxNodeContext) {
-    return `<>${wrapJsxChildWhitespace(`{${expressionCode}}`, edgeWhitespace)}</>`;
-  }
+type InsertionEditsParams = {
+  /** Span replaced by the call. */
+  start: number;
+  end: number;
+  /** Code emitted before the content access and after the closing `)`. */
+  prefix: string;
+  suffix: string;
+  contentAccessCode: string;
+  expressions: InsertionExpression[];
+};
 
-  const operands = [
-    leadingWhitespace ? JSON.stringify(leadingWhitespace) : undefined,
-    expressionCode,
-    trailingWhitespace ? JSON.stringify(trailingWhitespace) : undefined,
-  ].filter((operand): operand is string => operand !== undefined);
+/**
+ * Edits turning a text with expressions into `content.key({ name: expression })`.
+ * The expressions stay in place, so the edits nested in them still apply.
+ */
+const getInsertionEdits = ({
+  start,
+  end,
+  prefix,
+  suffix,
+  contentAccessCode,
+  expressions,
+}: InsertionEditsParams): TextEdit[] => {
+  const edits: TextEdit[] = [];
+  let cursor = start;
 
-  return `(${operands.join(' + ')})`;
+  expressions.forEach(({ name, node }, index) => {
+    edits.push({
+      start: cursor,
+      end: node.start!,
+      replacement: `${index === 0 ? `${prefix}${contentAccessCode}({ ` : ', '}${name}: `,
+    });
+    cursor = node.end!;
+  });
+
+  edits.push({ start: cursor, end, replacement: ` })${suffix}` });
+
+  return edits;
 };
 
 /**
@@ -108,7 +166,7 @@ export const processTsxFile = (
 
   const ast = parse(fileCode, {
     sourceType: 'module',
-    plugins: getParserPlugins(filePath),
+    plugins: getParserPlugins(filePath, fileCode),
   });
 
   const hasUseClient = ast.program.directives.some(
@@ -177,7 +235,7 @@ export const processTsxFile = (
           return undefined;
         }
       }
-      current = current.parentPath;
+      current = getContentScopeParent(current);
     }
     return undefined;
   };
@@ -200,7 +258,7 @@ export const processTsxFile = (
           return hookMap.get(componentPath.node) || 'useIntlayer';
         }
       }
-      current = current.parentPath;
+      current = getContentScopeParent(current);
     }
     return 'useIntlayer';
   };
@@ -210,7 +268,7 @@ export const processTsxFile = (
     for (
       let current: NodePath | null = path;
       current;
-      current = current.parentPath
+      current = getContentScopeParent(current)
     ) {
       const componentPath = componentNodeToPath.get(current.node);
 
@@ -281,6 +339,50 @@ export const processTsxFile = (
     }
     generatedVarNames.set(componentPath, varName);
   }
+
+  /**
+   * Local name of each field per destructured content: the bound ones and the
+   * ones to add to the pattern.
+   */
+  const destructuredNamesByProvider = new Map<
+    NodePath,
+    { bound: Map<string, string>; added: Map<string, string> }
+  >();
+
+  for (const { path, key } of replacements) {
+    const providerPath = getProviderPath(path);
+    const pattern =
+      providerPath &&
+      existingInfoCache.get(providerPath.node)?.objectPatternNode;
+
+    if (!providerPath || !pattern) continue;
+
+    let names = destructuredNamesByProvider.get(providerPath);
+    if (!names) {
+      names = { bound: getDestructuredLocalNames(pattern), added: new Map() };
+      destructuredNamesByProvider.set(providerPath, names);
+    }
+
+    if (names.bound.has(key) || names.added.has(key)) continue;
+
+    const addedNames = new Set(names.added.values());
+    names.added.set(
+      key,
+      getDestructuredLocalName(
+        key,
+        (name) =>
+          !addedNames.has(name) && isVariableNameFree(providerPath, name)
+      )
+    );
+  }
+
+  /** Variable holding the destructured field `key` at `path`. */
+  const getDestructuredVariable = (path: NodePath, key: string): string => {
+    const providerPath = getProviderPath(path);
+    const names = providerPath && destructuredNamesByProvider.get(providerPath);
+
+    return names?.bound.get(key) ?? names?.added.get(key) ?? key;
+  };
 
   // An Astro frontmatter runs on each render, a module once per import
   const isModuleEvaluatedOnce = extname(filePath) !== '.astro';
@@ -359,23 +461,25 @@ export const processTsxFile = (
     path,
     key,
     type,
-    variables,
     childrenToReplace,
-    insertionExpressions,
+    insertionExpressions = [],
     leadingWhitespace,
     trailingWhitespace,
   } of replacements) {
     const edgeWhitespace = { leadingWhitespace, trailingWhitespace };
     const existingInfo = getExistingInfoForPath(path);
+    const hookType = getProvidingHookType(path);
     // When the existing call is destructured (e.g. `const { a } = getIntlayer(...)`),
-    // new keys are added directly to that destructuring, so access them by name alone.
+    // new keys are added directly to that destructuring, so access them by variable.
     const varName = existingInfo?.variableName ?? getProvidingVarName(path);
     const isReadThroughAccessor = isModuleAccessorProvider(
       getProviderPath(path)
     );
     const contentAccessCode = existingInfo?.isDestructured
-      ? key
-      : usesSignalAccessor || isReadThroughAccessor || existingInfo?.isAccessor
+      ? getDestructuredVariable(path, key)
+      : isReadThroughAccessor ||
+          existingInfo?.isAccessor ||
+          (usesSignalAccessor && hookType === 'useIntlayer')
         ? `${varName}().${key}`
         : `${varName}.${key}`;
 
@@ -392,7 +496,6 @@ export const processTsxFile = (
         fileCode.slice(path.node.start, path.node.end).replace(/\s+/g, ' ')
       );
     }
-    const hookType = getProvidingHookType(path);
     const valueSuffix = hookType === 'getIntlayer' ? '' : '.value';
 
     if (type === 'jsx-text' && path.isJSXText()) {
@@ -447,91 +550,49 @@ export const processTsxFile = (
       const start = firstChild.start;
       const end = lastChild.end;
       textEdits.push({ start, end, replacement: accessStr });
-    } else if (
-      type === 'jsx-insertion' &&
-      variables &&
-      childrenToReplace &&
-      childrenToReplace.length > 0
-    ) {
-      const objProps = variables
-        .map((variableString) => {
-          // Split on the first `:` only: the value may be a ternary
-          const separatorIndex = variableString.indexOf(':');
-          const key = variableString.slice(0, separatorIndex).trim();
-          const variableValue = variableString.slice(separatorIndex + 1).trim();
-          return `${key}: ${variableValue}`;
+    } else if (type === 'jsx-insertion' && childrenToReplace) {
+      const start = childrenToReplace[0]?.start;
+      const end = childrenToReplace[childrenToReplace.length - 1]?.end;
+
+      if (start == null || end == null) continue;
+
+      textEdits.push(
+        ...getInsertionEdits({
+          start,
+          end,
+          prefix: `${leadingWhitespace ? `{${JSON.stringify(leadingWhitespace)}}` : ''}{`,
+          suffix: `}${trailingWhitespace ? `{${JSON.stringify(trailingWhitespace)}}` : ''}`,
+          contentAccessCode,
+          expressions: insertionExpressions,
         })
-        .join(', ');
-
-      const firstChild = childrenToReplace[0];
-      const lastChild = childrenToReplace[childrenToReplace.length - 1];
-      if (
-        !firstChild ||
-        !lastChild ||
-        firstChild.start == null ||
-        lastChild.end == null
-      )
-        continue;
-      if (insertionExpressions && insertionExpressions.length > 0) {
-        // Rewrite the text around each expression and keep the expressions
-        // in place, so the edits nested in them still apply
-        let cursor = firstChild.start;
-
-        const leadingCode = leadingWhitespace
-          ? `{${JSON.stringify(leadingWhitespace)}}`
-          : '';
-        const trailingCode = trailingWhitespace
-          ? `{${JSON.stringify(trailingWhitespace)}}`
-          : '';
-
-        insertionExpressions.forEach(({ name, node }, index) => {
-          textEdits.push({
-            start: cursor,
-            end: node.start!,
-            replacement: `${index === 0 ? `${leadingCode}{${contentAccessCode}({ ` : ', '}${name}: `,
-          });
-          cursor = node.end!;
-        });
-
-        textEdits.push({
-          start: cursor,
-          end: lastChild.end,
-          replacement: ` })}${trailingCode}`,
-        });
-        continue;
-      }
-
-      const accessStr = wrapJsxChildWhitespace(
-        `{${contentAccessCode}({ ${objProps} })}`,
-        edgeWhitespace
       );
-      const start = firstChild.start;
-      const end = lastChild.end;
-      textEdits.push({ start, end, replacement: accessStr });
     } else if (type === 'template-literal' && path.isTemplateLiteral()) {
-      let replacement = `${contentAccessCode}`;
+      const start = path.node.start!;
+      const end = path.node.end!;
 
-      if (variables && variables.length > 0) {
-        const objProps = variables
-          .map((variableString) => {
-            const separatorIndex = variableString.indexOf(':');
-            const key = variableString.slice(0, separatorIndex).trim();
-            const variableValue = variableString
-              .slice(separatorIndex + 1)
-              .trim();
-            return `${key}: ${variableValue}`;
+      if (insertionExpressions.length > 0) {
+        const [prefix, suffix] = getExpressionWhitespaceAffixes(edgeWhitespace);
+
+        textEdits.push(
+          ...getInsertionEdits({
+            start,
+            end,
+            prefix,
+            suffix,
+            contentAccessCode,
+            expressions: insertionExpressions,
           })
-          .join(', ');
-        replacement += `({ ${objProps} })`;
+        );
       } else {
-        replacement += valueSuffix;
+        textEdits.push({
+          start,
+          end,
+          replacement: wrapExpressionWhitespace(
+            `${contentAccessCode}${valueSuffix}`,
+            edgeWhitespace
+          ),
+        });
       }
-
-      textEdits.push({
-        start: path.node.start!,
-        end: path.node.end!,
-        replacement: wrapExpressionWhitespace(replacement, edgeWhitespace),
-      });
     }
   }
 
@@ -549,41 +610,15 @@ export const processTsxFile = (
 
       // When the existing call is destructured, inject any missing keys into
       // the destructuring pattern so they can be accessed by name directly.
-      if (existingInfo.isDestructured && existingInfo.objectPatternNode) {
-        const neededKeys = new Set<string>();
+      const addedNames = destructuredNamesByProvider.get(componentPath)?.added;
 
-        for (const { path: rPath, key: rKey } of replacements) {
-          let current: NodePath | null = rPath;
-
-          while (current) {
-            if (current.node === componentPath.node) {
-              neededKeys.add(rKey);
-              break;
-            }
-            current = current.parentPath;
-          }
-        }
-
-        const missingKeys = [...neededKeys].filter(
-          (key) => !existingInfo.existingDestructuredKeys.includes(key)
+      if (existingInfo.objectPatternNode && addedNames?.size) {
+        const { position, code } = getDestructuringInsertion(
+          existingInfo.objectPatternNode,
+          addedNames
         );
 
-        if (missingKeys.length > 0) {
-          const { objectPatternNode } = existingInfo;
-          // Insert right after the last property so the space/newline before
-          // `}` is naturally preserved: `{ a }` → `{ a, b }`.
-          const lastProp =
-            objectPatternNode.properties[
-              objectPatternNode.properties.length - 1
-            ];
-          if (lastProp?.end != null) {
-            textEdits.push({
-              start: lastProp.end,
-              end: lastProp.end,
-              replacement: `, ${missingKeys.join(', ')}`,
-            });
-          }
-        }
+        textEdits.push({ start: position, end: position, replacement: code });
       }
     } else {
       const hook = hookMap.get(componentPath.node) || 'useIntlayer';
@@ -641,79 +676,55 @@ export const processTsxFile = (
           replacement: hookStatementStr,
         });
       } else if (bodyPath.isExpression()) {
-        const start = bodyPath.node.start!;
-        const end = bodyPath.node.end!;
+        // The parentheses of `() => (expression)` belong to the function, not
+        // to the expression. They are kept around the returned value, which
+        // may start on a new line.
+        const parenthesisStart = bodyPath.node.extra?.parenStart;
+        const start =
+          typeof parenthesisStart === 'number'
+            ? parenthesisStart
+            : bodyPath.node.start!;
+        const end = componentPath.node.end!;
 
-        // Detect wrapping parentheses: `() => (expr)` — scan backward from
-        // the expression start and forward from its end for matching `(` / `)`.
-        let parenStart = -1;
-        let parenEnd = -1;
-
-        for (let i = start - 1; i >= 0; i--) {
-          const char = fileCode[i];
-          if (char === '(') {
-            parenStart = i;
-            break;
-          }
-          if (char !== ' ' && char !== '\n' && char !== '\r' && char !== '\t')
-            break;
-        }
-
-        if (parenStart !== -1) {
-          for (let i = end; i < fileCode.length; i++) {
-            const char = fileCode[i];
-            if (char === ')') {
-              parenEnd = i;
-              break;
-            }
-            if (char !== ' ' && char !== '\n' && char !== '\r' && char !== '\t')
-              break;
-          }
-        }
-
-        if (parenStart !== -1 && parenEnd !== -1) {
-          // Replace the surrounding `(` … `)` with a block statement. We keep
-          // the parentheses as `return (…)` to prevent automatic semicolon
-          // insertion when the returned expression starts on a new line.
-          textEdits.push({
-            start: parenEnd,
-            end: parenEnd + 1,
-            replacement: `)\n}`,
-          });
-          textEdits.push({
-            start: parenStart,
-            end: parenStart + 1,
-            replacement: `{\n  const ${hookVarName} = ${hook}('${finalKey}');\n  return (`,
-          });
-        } else {
-          textEdits.push({
-            start: end,
-            end: end,
-            replacement: `\n}`,
-          });
-          textEdits.push({
-            start: start,
+        textEdits.push(
+          { start: end, end, replacement: `\n}` },
+          {
+            start,
             end: start,
             replacement: `{\n  const ${hookVarName} = ${hook}('${finalKey}');\n  return `,
-          });
-        }
+          }
+        );
       }
     }
   }
 
   const injectImport = (hookName: string, targetPackage: string) => {
-    let existingImportPath: NodePath<t.ImportDeclaration> | undefined;
+    // Possibly from another entry (`next-intlayer/server`, `express-intlayer`)
+    const isImported = ast.program.body.some(
+      (statement) =>
+        t.isImportDeclaration(statement) &&
+        statement.importKind !== 'type' &&
+        statement.specifiers.some(
+          (specifier) =>
+            specifier.local.name === hookName &&
+            !(t.isImportSpecifier(specifier) && specifier.importKind === 'type')
+        )
+    );
 
-    traverse(ast, {
-      ImportDeclaration(path) {
-        if (path.node.source.value === targetPackage) {
-          existingImportPath = path;
-          path.stop();
-        }
-      },
-    });
+    if (isImported) return;
 
-    if (!existingImportPath) {
+    const packageImports = ast.program.body.filter(
+      (statement): statement is t.ImportDeclaration =>
+        t.isImportDeclaration(statement) &&
+        statement.source.value === targetPackage &&
+        statement.importKind !== 'type'
+    );
+    // `import * as x` and `import x` have no braces to add the hook to
+    const existingImport = packageImports.find(({ specifiers }) =>
+      specifiers.some((specifier) => t.isImportSpecifier(specifier))
+    );
+
+    if (!existingImport) {
       const newImportStr = `import { ${hookName} } from '${targetPackage}';\n`;
       let insertPos = 0;
 
@@ -753,36 +764,19 @@ export const processTsxFile = (
         });
       }
     } else {
-      const existingSpecifiers = existingImportPath.node.specifiers;
-      const missingImport = !existingSpecifiers.some(
-        (specifier) =>
-          t.isImportSpecifier(specifier) &&
-          t.isIdentifier(specifier.imported) &&
-          specifier.imported.name === hookName
-      );
+      const importStart = existingImport.start!;
+      const importCode = fileCode.slice(importStart, existingImport.end!);
+      const closingBraceIndex = importCode.lastIndexOf('}');
+      const isCommaNeeded = !importCode
+        .slice(0, closingBraceIndex)
+        .trim()
+        .endsWith(',');
 
-      if (missingImport) {
-        const importCode = fileCode.slice(
-          existingImportPath.node.start!,
-          existingImportPath.node.end!
-        );
-        const closingBraceIndex = importCode.lastIndexOf('}');
-
-        if (closingBraceIndex !== -1) {
-          const isCommaNeeded = !importCode
-            .slice(0, closingBraceIndex)
-            .trim()
-            .endsWith(',');
-          const absolutePos =
-            existingImportPath.node.start! + closingBraceIndex;
-          const prefix = isCommaNeeded ? ', ' : ' ';
-          textEdits.push({
-            start: absolutePos,
-            end: absolutePos,
-            replacement: `${prefix}${hookName} `,
-          });
-        }
-      }
+      textEdits.push({
+        start: importStart + closingBraceIndex,
+        end: importStart + closingBraceIndex,
+        replacement: `${isCommaNeeded ? ', ' : ' '}${hookName} `,
+      });
     }
   };
 
@@ -796,14 +790,16 @@ export const processTsxFile = (
     return editB.end - editA.end;
   });
 
-  let formattedCode = fileCode;
+  // Sorted from the end: each edit leaves the offsets before it unchanged
+  const codeParts: string[] = [];
+  let cursor = fileCode.length;
 
-  for (const edit of textEdits) {
-    formattedCode =
-      formattedCode.slice(0, edit.start) +
-      edit.replacement +
-      formattedCode.slice(edit.end);
+  for (const { start, end, replacement } of textEdits) {
+    codeParts.push(fileCode.slice(end, cursor), replacement);
+    cursor = start;
   }
+
+  const formattedCode = `${fileCode.slice(0, cursor)}${codeParts.reverse().join('')}`;
 
   if (frozenModuleTexts.length > 0) {
     getAppLogger(configuration)(

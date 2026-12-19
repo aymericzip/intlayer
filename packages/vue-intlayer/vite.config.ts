@@ -83,6 +83,8 @@ export default defineConfig({
       // external,
       external: (id) => {
         return (
+          // Node built-ins (used by `./compiler`) must never be stubbed.
+          id.startsWith('node:') ||
           external.some((pkg) => id === pkg || id.startsWith(`${pkg}/`)) ||
           id.startsWith('vue')
         );

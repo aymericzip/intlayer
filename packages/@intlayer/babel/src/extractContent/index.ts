@@ -7,3 +7,4 @@ export * from './utils/extractDictionaryInfo';
 export * from './utils/extractDictionaryKey';
 export * from './utils/generateKey';
 export * from './utils/getComponentName';
+export { getUndeclaredTexts } from './utils/getStableContentKeys';

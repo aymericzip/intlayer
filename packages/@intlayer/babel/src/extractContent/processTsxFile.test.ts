@@ -695,3 +695,439 @@ export const readResult = () => {
     expect(code).toContain('_tag: "Failure"');
   });
 });
+
+describe('processTsxFile – template literals', () => {
+  it('stores the evaluated text, not its escapes', () => {
+    const { content } = transform(
+      'export const getLabel = () => `It\\u2019s \\`ready\\`\\nfor you`;'
+    );
+
+    expect(Object.values(content.component!)).toEqual([
+      'It’s `ready`\nfor you',
+    ]);
+  });
+
+  it('keeps apart two properties of the same name', () => {
+    const { code, content } = transform(
+      'export const getRoute = (from, to) => `From ${from.name} to ${to.name} today`;'
+    );
+
+    expect(Object.values(content.component!)).toEqual([
+      'From {{name}} to {{name2}} today',
+    ]);
+    expect(code).toContain('({ name: from.name, name2: to.name })');
+  });
+
+  it('extracts a template holding calls, casts and ternaries', () => {
+    const { code, content } = transform(
+      "export const getTotal = (price, user) => `Total of ${price.toFixed(2)} for ${user!} and ${price ? 'Best friends' : user}`;"
+    );
+
+    expect(Object.values(content.component!)).toEqual([
+      'Total of {{toFixed}} for {{user}} and {{value}}',
+      'Best friends',
+    ]);
+    expect(code).toContain(
+      'toFixed: price.toFixed(2), user: user!, value: price ? content.bestFriends : user })'
+    );
+  });
+
+  it('evaluates a repeated call each time, and a repeated variable once', () => {
+    const { code } = transform(
+      'export const getDraw = (name) => `Hello ${name}, you drew ${roll()} then ${roll()}, ${name}`;'
+    );
+
+    expect(code).toContain('({ name: name, roll: roll(), roll2: roll() })');
+  });
+
+  it('leaves tagged templates to their tag', () => {
+    const { code, content } = transform(`
+const Title = styled.h1\`Some Text: \${size}\`;
+const QUERY = gql\`
+  # Fetch all the things
+  { Users { Name } }
+\`;
+export const Page = () => <p>Hello world</p>;
+`);
+
+    expect(content).toEqual({ component: { helloWorld: 'Hello world' } });
+    expect(code).toContain('styled.h1`Some Text: ${size}`');
+    expect(code).toContain('gql`\n  # Fetch all the things');
+  });
+
+  it('does not merge a placeholder with the braces around it', () => {
+    expect(() =>
+      transform('export const getSlot = (id) => `Use {${id}} as value`;')
+    ).toThrow('Nothing was extracted');
+  });
+});
+
+describe('processTsxFile – default parameter values', () => {
+  it('reads them from the module, before the hook of the component exists', () => {
+    const { code, content } = transform(`
+export const Card = ({ label = 'Hello there friend' }) => (
+  <p title="Some title">{label}</p>
+);
+`);
+
+    expect(content).toEqual({
+      'component-module': { helloThereFriend: 'Hello there friend' },
+      component: { someTitle: 'Some title' },
+    });
+    expect(code).toContain('label = content().helloThereFriend }');
+    expect(code).toContain(
+      "const content = () => getIntlayer('component-module');"
+    );
+  });
+
+  it('injects no hook in a component whose only text is a default value', () => {
+    const { code } = transform(
+      `export function Card({ label = 'Hello there friend' }) {
+  return <p>{label}</p>;
+}`
+    );
+
+    expect(code).not.toContain('useIntlayer');
+    expect(code).toContain('label = content().helloThereFriend');
+  });
+});
+
+describe('processTsxFile – wrapped and anonymous components', () => {
+  it.each([
+    ['memo', 'export const Card = memo(() => <p>Hello world</p>);'],
+    [
+      'React.forwardRef',
+      'export const Card = React.forwardRef(function (props, ref) { return <p>Hello world</p>; });',
+    ],
+    [
+      'memo(forwardRef())',
+      'export const Card = memo(forwardRef((props, ref) => <p>Hello world</p>));',
+    ],
+    [
+      'a cast',
+      'export const Card = (() => <p>Hello world</p>) as FunctionComponent;',
+    ],
+    ['an anonymous default arrow', 'export default () => <p>Hello world</p>;'],
+    [
+      'an anonymous default function',
+      'export default function () { return <p>Hello world</p>; }',
+    ],
+  ])('reads the content of %s through the hook', (_name, source) => {
+    const { code } = transform(source);
+
+    expect(code).toContain("const content = useIntlayer('component');");
+    expect(code).not.toContain('getIntlayer');
+  });
+
+  it('gives no hook to a function passed to another call', () => {
+    const { code } = transform(
+      'export const columns = createColumns(() => <p>Hello world</p>);'
+    );
+
+    expect(code).not.toContain('useIntlayer');
+  });
+});
+
+describe('processTsxFile – decorators', () => {
+  it('extracts a decorated class and leaves its decorators literal', () => {
+    const { code, content } = transform(
+      `
+@Component({ selector: 'app-card', template: '<p>Hello there friend</p>' })
+export class Card {
+  @Input() label = 'Hello my world';
+  @property() accessor hint = 'Some hint here';
+  constructor(@Inject('Some Token Here') private token: string) {}
+}`,
+      { fileName: 'card.ts', packageName: 'angular-intlayer' }
+    );
+
+    expect(content).toEqual({
+      component: {
+        helloMyWorld: 'Hello my world',
+        someHintHere: 'Some hint here',
+      },
+    });
+    expect(code).toContain("template: '<p>Hello there friend</p>'");
+    expect(code).toContain("@Inject('Some Token Here')");
+  });
+});
+
+describe('processTsxFile – strings that are not copy', () => {
+  it('leaves property names and looked up keys untouched', () => {
+    const { content } = transform(`
+class Store { 'Some key here' = 1; 'Other key here'() {} }
+const record = { 'Third key here'() {}, get 'Fourth key here'() { return 1; } };
+export const Page = () => (
+  <p>{record?.['Third key here'] ?? ('Fifth key here' in record && 1)} Hello world</p>
+);
+`);
+
+    expect(content).toEqual({
+      component: { valueHelloWorld: '{{value}} Hello world' },
+    });
+  });
+
+  it('leaves the code of style and script elements untouched', () => {
+    const { content } = transform(
+      'export const Page = () => <div><style>{`Some Css Text`}</style><script>{"Some Script Text"}</script><p>Hello world</p></div>;'
+    );
+
+    expect(content).toEqual({ component: { helloWorld: 'Hello world' } });
+  });
+
+  it('skips technical attributes behind a ternary, not translatable ones', () => {
+    const { content } = transform(
+      `export const Page = ({ isOpen }) => (
+  <Card className={isOpen ? 'Open Card' : ''} data-testid={isOpen || 'Card number one'}>
+    <p title={isOpen ? 'Close it' : 'Open it'} id={isOpen ? 'Main Section' : 'Other Section'} />
+  </Card>
+);`
+    );
+
+    expect(content).toEqual({
+      component: { closeIt: 'Close it', openIt: 'Open it' },
+    });
+  });
+
+  it('passes a string, not a node, to a call rendered as a child', () => {
+    const { code } = transform(
+      `export const Page = () => <p>{format('Hello world')}{isOpen ? 'Close it' : null}</p>;`
+    );
+
+    expect(code).toContain('format(content.helloWorld.value)');
+    expect(code).toContain('isOpen ? content.closeIt : null');
+  });
+});
+
+describe('processTsxFile – no-break spaces', () => {
+  it('keeps them inside the text', () => {
+    const { content } = transform(
+      'export const Page = ({ count }) => <div><p>Price is 10&nbsp;euros</p><p>You have {count}&nbsp;items</p></div>;'
+    );
+
+    expect(Object.values(content.component!)).toEqual([
+      'Price is 10\u00a0euros',
+      'You have {{count}}\u00a0items',
+    ]);
+  });
+});
+
+describe('processTsxFile – fields added to a destructured content', () => {
+  it('renames the fields that cannot be declared under their own name', () => {
+    const { code } = transform(`
+export const Toolbar = ({ count }) => {
+  const { title } = useIntlayer('toolbar');
+  const search = '';
+  return (
+    <div>
+      <button>Delete</button><button>Search</button><i>Count</i><b>Save</b>
+      {[1].map((item) => <li key={item}>Item</li>)}
+    </div>
+  );
+};`);
+
+    expect(code).toContain(
+      '{ title, delete: deleteContent, search: searchContent, count: countContent, save, item: itemContent }'
+    );
+    expect(code).toContain('<button>{deleteContent}</button>');
+    expect(code).toContain('<li key={item}>{itemContent}</li>');
+  });
+
+  it('inserts them before a rest element and into an empty pattern', () => {
+    const withPattern = (pattern: string) =>
+      transform(`export const Page = () => {
+  const ${pattern} = useIntlayer('page');
+  return <p>Hello world</p>;
+};`).code;
+
+    expect(withPattern('{ title, ...rest }')).toContain(
+      '{ title, helloWorld, ...rest }'
+    );
+    expect(withPattern('{}')).toContain('{ helloWorld} =');
+  });
+});
+
+describe('processTsxFile – existing imports of the package', () => {
+  it.each([
+    "import type { IntlayerNode } from 'react-intlayer';",
+    "import * as Intlayer from 'react-intlayer';",
+    "import Intlayer from 'react-intlayer';",
+    "import {} from 'react-intlayer';",
+    "import { useIntlayer as useContent } from 'react-intlayer';",
+  ])('makes the hook available next to `%s`', (importStatement) => {
+    const { code } = transform(
+      `${importStatement}\nexport const Page = () => <p>Hello world</p>;`
+    );
+
+    expect(code).toMatch(
+      /import \{[^}]*\buseIntlayer \} from 'react-intlayer'/
+    );
+  });
+});
+
+describe('processTsxFile – injected code', () => {
+  it('reuses a reader imported from another Intlayer entry', () => {
+    const { code } = transform(
+      `import { getIntlayer } from 'express-intlayer';
+export const getMessage = () => 'Hello my world';`
+    );
+
+    expect(code.match(/import /g)).toHaveLength(1);
+  });
+
+  it('wraps a returned element preceded by a comment', () => {
+    const { code } = transform(`
+export const List = ({ items }) => (
+  // eslint-disable-next-line some-rule -- static list
+  <p>Hello world</p> /* end */
+);
+`);
+
+    expect(code).toContain(`=> {
+  const content = useIntlayer('component');
+  return (
+  // eslint-disable-next-line some-rule -- static list
+  <p>{content.helloWorld}</p> /* end */
+)
+};`);
+  });
+});
+
+describe('processTsxFile – stable field names', () => {
+  const extract = (
+    texts: string[],
+    unmergedDictionaries?: Record<string, Dictionary[]>
+  ) =>
+    processTsxFile(
+      `${BASE_DIR}/src/Component.tsx`,
+      'component',
+      'react-intlayer',
+      {
+        ...configuration,
+        internationalization: { defaultLocale: 'en' },
+      } as IntlayerConfig,
+      false,
+      unmergedDictionaries,
+      `export const Page = () => <div>${texts.map((text) => `<p>${text}</p>`).join('')}</div>;`
+    )!;
+
+  /** Dictionary a previous extraction of `texts` wrote. */
+  const declare = (texts: string[]) => {
+    const { component = {} } = extract(texts, {}).extractedContent;
+
+    return {
+      component: [
+        {
+          key: 'component',
+          componentFilePath: 'src/Component.tsx',
+          content: Object.fromEntries(
+            Object.entries(component).map(([key, text]) => [
+              key,
+              { nodeType: 'translation', translation: { en: text } },
+            ])
+          ),
+        } as unknown as Dictionary,
+      ],
+    };
+  };
+
+  it('keeps the field of a text when a colliding text is added above', () => {
+    const { extractedContent, modifiedCode } = extract(
+      ['Save changes?', 'Save changes'],
+      declare(['Save changes'])
+    );
+
+    expect(extractedContent.component).toEqual({
+      saveChanges1: 'Save changes?',
+      saveChanges: 'Save changes',
+    });
+    expect(modifiedCode).toContain(
+      '<p>{content.saveChanges1}</p><p>{content.saveChanges}</p>'
+    );
+  });
+
+  it('keeps the fields of colliding texts when one moves or is removed', () => {
+    const dictionaries = declare(['Save changes?', 'Save changes']);
+
+    expect(
+      extract(['Save changes', 'Save changes?'], dictionaries).extractedContent
+        .component
+    ).toEqual({ saveChanges: 'Save changes?', saveChanges1: 'Save changes' });
+    expect(
+      extract(['Save changes'], dictionaries).extractedContent.component
+    ).toEqual({ saveChanges1: 'Save changes' });
+  });
+});
+
+describe('processTsxFile – Angular classes', () => {
+  const transformAngular = (code: string) =>
+    transform(code, {
+      fileName: 'app.component.ts',
+      packageName: 'angular-intlayer',
+    }).code;
+
+  it('reads a class field content through `this`, never as a variable', () => {
+    const code =
+      transformAngular(`import { useIntlayer } from 'angular-intlayer';
+export class AppComponent {
+  content = useIntlayer('app');
+  title = 'Hello my world';
+}`);
+
+    expect(code).toContain("const content = () => getIntlayer('component');");
+    expect(code).toContain('title = content().helloMyWorld;');
+  });
+
+  it('reads a generated getIntlayer as content, not as a signal', () => {
+    const code = transformAngular(`export class AppComponent {
+  greeting = computed(() => \`Hello \${this.name()} there\`);
+}`);
+
+    expect(code).toContain('content.helloNameThere({ name: this.name() })');
+  });
+});
+
+describe('processTsxFile – strings before the existing call', () => {
+  it('leaves a string evaluated before its content is read', () => {
+    const { code } = transform(`import { useIntlayer } from 'react-intlayer';
+export const Card = () => {
+  const label = 'Save all changes';
+  const content = useIntlayer('component');
+  return <p title="Read the changes">{label} {content.title}</p>;
+};`);
+
+    expect(code).toContain("const label = 'Save all changes';");
+    expect(code).toContain('title={content.readTheChanges.value}');
+  });
+});
+
+describe('processTsxFile – translate="no"', () => {
+  it('leaves the text and attributes of an untranslated element', () => {
+    const { code } = transform(`export const Brand = () => (
+  <header>
+    <span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>
+    <p>Welcome to the studio</p>
+  </header>
+);`);
+
+    expect(code).toContain(
+      '<span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>'
+    );
+    expect(code).toContain('{content.welcomeToTheStudio}');
+  });
+});
+
+describe('processTsxFile – Flow', () => {
+  it('parses a JavaScript file marked @flow', () => {
+    const { code } = transform(
+      `// @flow
+type Props = {| name: ?string |};
+
+export const Greeting = ({ name }: Props) => <p>Welcome back home</p>;`,
+      { fileName: 'Greeting.js' }
+    );
+
+    expect(code).toContain('type Props = {| name: ?string |};');
+    expect(code).toContain('<p>{content.welcomeBackHome}</p>');
+  });
+});

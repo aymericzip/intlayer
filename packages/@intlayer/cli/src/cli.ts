@@ -1446,7 +1446,22 @@ export const createProgram = (): Command => {
     .option('-f, --file [files...]', 'List of files to extract')
     .option('--code-only', 'Only extract the component code', false)
     .option('--declaration-only', 'Only generate content declaration', false)
+    .option(
+      '--check',
+      'Check, without writing, that no text is left to extract or missing from its dictionary (CI)',
+      false
+    )
     .action(async (options) => {
+      if (options.check) {
+        const { checkExtraction } = await import('./extractCheck');
+
+        await checkExtraction({
+          files: options.file,
+          configOptions: extractConfigOptions(options),
+        });
+        return;
+      }
+
       const { extract } = await import('./extract');
       extract({
         files: options.file,

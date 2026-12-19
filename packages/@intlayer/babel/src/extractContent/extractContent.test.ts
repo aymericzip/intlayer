@@ -769,8 +769,38 @@ export const useCustomHook = () => {
     expect(updatedCode).toMatch(
       /const content = getIntlayer\(['"]template-literal-angular['"]\);/
     );
-    // Angular uses signal access content().key
-    expect(updatedCode).toContain('content().helloName({ name: name })');
+    // `getIntlayer` returns the content itself, only `useIntlayer` a signal
+    expect(updatedCode).toContain('content.helloName({ name: name })');
+  });
+
+  it('reads an Angular template through its component', async () => {
+    const componentPath = join(tmpDir, 'card.component.ts');
+    const templatePath = join(tmpDir, 'card.component.html');
+    const componentCode = `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-card', templateUrl: './card.component.html' })
+export class CardComponent {}
+`;
+
+    writeFileSync(componentPath, componentCode);
+    writeFileSync(templatePath, '<p>Welcome to the card</p>\n');
+
+    const extracted: Record<string, Record<string, string>> = {};
+    const result = await extractContent(templatePath, 'angular-intlayer', {
+      declarationOnly: true,
+      onExtract: ({ key, content }) => {
+        extracted[key] = content;
+      },
+    });
+
+    expect(result?.transformedCode).toBe(
+      '<p>{{ content().welcomeToTheCard }}</p>\n'
+    );
+    expect(extracted).toEqual({
+      'card-component': { welcomeToTheCard: 'Welcome to the card' },
+    });
+    // Nothing is written without saving
+    expect(readFileSync(componentPath, 'utf-8')).toBe(componentCode);
   });
 
   // ==========================================

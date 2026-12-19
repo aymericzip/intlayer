@@ -106,9 +106,7 @@
     "@intlayer/engine": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/lsp": "workspace:*",
-    "@intlayer/svelte-compiler": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "@intlayer/vue-compiler": "workspace:*",
     "@types/bun": "1.5.0",
     "@types/mocha": "10.0.10",
     "@types/node": ">=26",
@@ -122,9 +120,11 @@
     "fuse.js": "7.5.0",
     "ovsx": "1.5.0",
     "svelte": "5.62.0",
+    "svelte-intlayer": "workspace:*",
     "tsdown": "0.23.11",
     "typescript": "7.1.2",
-    "vscode-languageclient": "12.0.0"
+    "vscode-languageclient": "12.0.0",
+    "vue-intlayer": "workspace:*"
   },
   "optionalDependencies": {
     "@oxc-parser/binding-darwin-arm64": "0.163.0",

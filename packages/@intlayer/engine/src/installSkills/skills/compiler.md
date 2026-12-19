@@ -29,7 +29,7 @@ To set up the Intlayer compiler for your project (Vite, Next.js, Babel, Webpack)
 - **Vite** (React, Preact, Solid, Lit, Vue, Svelte, Astro): bundled into the `intlayer()` plugin of `vite-intlayer`.
 - **Next.js**: install `@intlayer/babel`; `withIntlayer` registers the extractor loader on Turbopack and webpack.
 - **Babel / Webpack**: add `intlayerExtractBabelPlugin` from `@intlayer/babel`.
-- `.vue` and `.svelte` files additionally require `@intlayer/vue-compiler` / `@intlayer/svelte-compiler`.
+- `.vue` and `.svelte` files additionally require `vue-intlayer/compiler` / `svelte-intlayer/compiler`.
 - Not using a supported bundler? Run `npx intlayer extract` instead.
 
 Once the compiler plugins are properly configured, simply write your translatable strings inline according to the framework's specifics, and the Intlayer compiler will automatically generate the dictionaries.

@@ -93,7 +93,7 @@ const splitVueSfc = (
     const templateMatch = /<template(?:[^>]*)>([\s\S]*)<\/template>/i.exec(
       code
     );
-    const templateSource = templateMatch ? templateMatch[1] : '';
+    const templateSource = templateMatch?.[1] ?? '';
     const scriptSource = code.replace(/<template[\s\S]*<\/template>/gi, '');
     return { scriptSource, templateSource };
   }

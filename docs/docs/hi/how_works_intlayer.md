@@ -472,16 +472,6 @@ Intlayer कई पैकेजों से बना है, जिनमे�
 `@intlayer/swc` पैकेज Next.js एप्लिकेशनों के लिए शब्दकोशों की बंडलिंग को अनुकूलित करने वाले उपकरण प्रदान करता है।
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` पैकेज Intlayer कंपाइलर और `extract` कमांड को Vue फ़ाइलें प्रोसेस करने देता है।
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` पैकेज Intlayer कंपाइलर और `extract` कमांड को Svelte फ़ाइलें प्रोसेस करने देता है।
-
-  </Tab>
 </Tabs>
 
 ### फ़्रेमवर्क संगतता पैकेज

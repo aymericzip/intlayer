@@ -192,7 +192,7 @@ describe('intlayerSvelteExtract – import and hook injection', () => {
 });
 
 describe('intlayerSvelteExtract – script extraction', () => {
-  it('extracts string literals in script and replaces with get(content).key', () => {
+  it('extracts string literals in script and replaces with $content.key', () => {
     const code = `
 <script>
   const msg = "Hello World";
@@ -201,26 +201,15 @@ describe('intlayerSvelteExtract – script extraction', () => {
 `;
     const result = extract(code, 'app');
     expect(result).not.toBeNull();
-    // Script strings use get(content) to unwrap the svelte store
-    expect(result!.code).toContain('get(content).helloWorld');
+    // `$content` keeps `$derived` and `$:` values in sync with the locale
+    expect(result!.code).toContain('$content.helloWorld');
     expect(result!.code).not.toContain('"Hello World"');
   });
 
-  it('injects svelte/store get import when script has extractable strings', () => {
+  it('does not import svelte/store', () => {
     const code = `
 <script>
-  const msg = "Hello World";
-</script>
-<div></div>
-`;
-    const result = extract(code, 'app');
-    expect(result).not.toBeNull();
-    expect(result!.code).toContain("import { get } from 'svelte/store';");
-  });
-
-  it('does not inject svelte/store get when only template text is extracted', () => {
-    const code = `
-<script>
+  const msg = "Good Morning";
 </script>
 <h1>Hello World</h1>
 `;
@@ -332,9 +321,9 @@ describe('intlayerSvelteExtract – existing destructured call', () => {
     const result = extract(code, 'app');
     expect(result).not.toBeNull();
 
-    // Script string replaced with bare key (no 'get(content).' prefix)
+    // Script string replaced with bare key (no '$content.' prefix)
     expect(result!.code).toContain('submitButton');
-    expect(result!.code).not.toContain('get(content).submitButton');
+    expect(result!.code).not.toContain('$content.submitButton');
 
     // Key added to destructuring
     expect(result!.code).toMatch(/\{\s*title,\s*submitButton\s*\}/);
@@ -427,10 +416,9 @@ describe('transformation snapshot – Svelte', () => {
     expect(result?.code).toMatchInlineSnapshot(`
       "<script>
         import { useIntlayer } from 'svelte-intlayer';
-        import { get } from 'svelte/store';
         const content = useIntlayer('my-component');
 
-        const msg = get(content).signInNow;
+        const msg = $content.signInNow;
       </script>
       <section>
         <h1>{$content.welcomeBack}</h1>
@@ -474,7 +462,7 @@ describe('transformation snapshot – Svelte', () => {
     expect(result?.code).toMatchInlineSnapshot(`
       "<script>
         import { useIntlayer } from 'svelte-intlayer';
-        const { title, enterYourEmail, newParagraphText } = useIntlayer('my-component');
+        const { title, newParagraphText, enterYourEmail } = useIntlayer('my-component');
       </script>
       <div>
         <h1>{title}</h1>
@@ -495,7 +483,6 @@ describe('transformation snapshot – Svelte', () => {
     expect(result?.code).toMatchInlineSnapshot(`
       "<script>
         import { useIntlayer } from 'svelte-intlayer';
-        
         const content = useIntlayer('my-component');
       </script>
 
@@ -575,5 +562,49 @@ describe('intlayerSvelteExtract – attribute predicate', () => {
     expect(seenElements).toEqual(['SettingsRow', 'div']);
     expect(result?.code).toContain('hint={$content.appliesToEveryWindow}');
     expect(result?.code).toContain('<div hint="Not a component prop"></div>');
+  });
+});
+
+describe('intlayerSvelteExtract – output faithful to the source', () => {
+  const transform = (markup: string, script = '') =>
+    extract(`<script lang="ts">\n${script}\n</script>\n${markup}`)?.code;
+
+  it('gives every interpolated expression a valid, unique variable', () => {
+    expect(
+      transform(
+        '<p>From {a.name} to {b.name}, {format(total)} for {count + 1}</p>'
+      )
+    ).toContain(
+      '({ name: a.name, name2: b.name, format: format(total), value: count + 1 })'
+    );
+  });
+
+  it('keeps the spaces between a text and the elements around it', () => {
+    expect(
+      transform('<p>Hello there <b>World wide</b> My friend</p>')
+    ).toContain(
+      '<p>{$content.helloThere} <b>{$content.worldWide}</b> {$content.myFriend}</p>'
+    );
+  });
+
+  it('leaves types and compared values untouched', () => {
+    const script = `type Status = 'Some Status';
+const isDone = step === 'Last Step';`;
+
+    expect(transform('<p>Hello world</p>', script)).toContain(script);
+  });
+});
+
+describe('intlayerSvelteExtract – translate="no"', () => {
+  it('leaves the text and attributes of an untranslated element', () => {
+    const result = extract(`
+<span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>
+<p>Welcome to the studio</p>
+`);
+
+    expect(result!.code).toContain(
+      '<span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>'
+    );
+    expect(result!.code).toContain('{$content.welcomeToTheStudio}');
   });
 });

@@ -127,22 +127,12 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 Vite 插件会自动检测并处理不同的文件类型：
 
 - **React / JSX / TSX**：原生支持。
-- **Vue**：需要安装 `@intlayer/vue-compiler`。
-- **Svelte**：需要安装 `@intlayer/svelte-compiler`。
 
-- **Vue**: 需要 `@intlayer/vue-compiler`。
+- **Vue**： 由 `vue-intlayer/compiler` 处理，它包含在 `vue-intlayer` 中。
 
-- **Svelte**: 需要 `@intlayer/svelte-compiler`。
+- **Svelte**： 由 `svelte-intlayer/compiler` 处理，它包含在 `svelte-intlayer` 中。
 
-请确保为你的框架安装了相应的编译器包：
-
-```bash
-# Vue 使用
-npm install @intlayer/vue-compiler
-
-# Svelte 使用
-npm install @intlayer/svelte-compiler
-```
+无需额外安装包：Vue 和 Svelte 的提取器已包含在项目中已安装的 `vue-intlayer` 和 `svelte-intlayer` 里。
 
  </Tab>
  <Tab value='nextjs'>

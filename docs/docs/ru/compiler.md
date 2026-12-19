@@ -128,21 +128,11 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 
 - **React / JSX / TSX**: Обрабатывается нативно.
 
-- **Vue**: Requires `@intlayer/vue-compiler`.
+- **Vue**: Обрабатывается `vue-intlayer/compiler`, входящим в `vue-intlayer`.
 
-- **React / JSX / TSX**: Обрабатывается нативно.
-- **Vue**: Требуется `@intlayer/vue-compiler`.
-- **Svelte**: Требуется `@intlayer/svelte-compiler`.
+- **Svelte**: Обрабатывается `svelte-intlayer/compiler`, входящим в `svelte-intlayer`.
 
-Убедитесь, что установлен соответствующий пакет компилятора для вашего фреймворка:
-
-```bash
-# Для Vue
-npm install @intlayer/vue-compiler
-
-# Для Svelte
-npm install @intlayer/svelte-compiler
-```
+Дополнительные пакеты не нужны: экстракторы для Vue и Svelte входят в `vue-intlayer` и `svelte-intlayer`, которые уже установлены в вашем проекте.
 
  </Tab>
  <Tab value='nextjs'>
