@@ -384,7 +384,7 @@ const RecordsView: FC<
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-0 flex-auto items-center gap-1">
+        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
           {canSearch && (
             <div className="max-w-lg min-w-32 flex-1">
               <SearchInput
