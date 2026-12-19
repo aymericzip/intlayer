@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+import vueSfc from '@vue/compiler-sfc';
 import { describe, expect, it } from 'bun:test';
 import { intlayerVueExtract } from './vue-intlayer-extract';
 
@@ -536,7 +538,7 @@ const { title } = useIntlayer('my-component');
       </template>
       <script setup lang="ts">
       import { useIntlayer } from 'vue-intlayer';
-      const { title, enterYourEmail, newParagraphText } = useIntlayer('my-component');
+      const { title, newParagraphText, enterYourEmail } = useIntlayer('my-component');
       </script>
       "
     `);
@@ -616,5 +618,116 @@ describe('intlayerVueExtract – attribute predicate', () => {
     expect(seenElements).toEqual(['SettingsRow', 'div']);
     expect(result?.code).toContain(':hint="content.appliesToEveryWindow"');
     expect(result?.code).toContain('<div hint="Not a component prop" />');
+  });
+});
+
+describe('intlayerVueExtract – output faithful to the source', () => {
+  const transform = (template: string, script = '') =>
+    extract(
+      `<script setup lang="ts">\n${script}\n</script>\n<template>${template}</template>`
+    )?.code;
+
+  it('gives every interpolated expression a valid, unique variable', () => {
+    expect(
+      transform(
+        '<p>From {{ a.name }} to {{ b.name }}, {{ format(total) }} for {{ count + 1 }}</p>'
+      )
+    ).toContain(
+      '({ name: a.name, name2: b.name, format: format(total), value: count + 1 })'
+    );
+  });
+
+  it('keeps the spaces between a text and the elements around it', () => {
+    expect(
+      transform('<p>Hello there <b>World wide</b> My friend</p>')
+    ).toContain(
+      '<p>{{ content.helloThere }} <b>{{ content.worldWide }}</b> {{ content.myFriend }}</p>'
+    );
+  });
+
+  it('leaves types, enums and compared values untouched', () => {
+    const script = `type Status = 'Some Status';
+enum Step { First = 'First Step' }
+const isDone = step === 'Last Step';`;
+
+    expect(transform('<p>Hello world</p>', script)).toContain(script);
+  });
+});
+
+describe('intlayerVueExtract – template already compiled', () => {
+  it('reads the source, not the tree a compilation rewrote', () => {
+    const code = `<script setup>
+const isOpen = true;
+</script>
+<template><div><template v-if="isOpen">Hello World</template></div></template>
+`;
+    const { descriptor } = vueSfc.parse(code);
+    vueSfc.compileScript(descriptor, { id: 'test', inlineTemplate: true });
+
+    expect(extract(code)?.code).toContain('{{ content.helloWorld }}');
+  });
+});
+
+describe('intlayerVueExtract – translate="no"', () => {
+  it('leaves the text and attributes of an untranslated element', () => {
+    const result = extract(`<template>
+  <span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>
+  <p>Welcome to the studio</p>
+</template>`);
+
+    expect(result!.code).toContain(
+      '<span translate="no" title="Acme Rocket Studio">Acme Rocket Studio</span>'
+    );
+    expect(result!.code).toContain('{{ content.welcomeToTheStudio }}');
+  });
+});
+
+describe('intlayerVueExtract – Pug template', () => {
+  const extractPug = (template: string) =>
+    intlayerVueExtract(
+      `<template lang="pug">\n${template}</template>\n`,
+      join(process.cwd(), 'src/compiler/Card.vue'),
+      {
+        packageName: 'vue-intlayer',
+        dictionaryKey: 'card',
+        shouldExtract,
+        generateKey,
+        attributesToExtract: ATTRS,
+      }
+    );
+
+  it('extracts the texts and attributes of each element', () => {
+    const result =
+      extractPug(`div.card(title="Card title here" :alt="busy ? 'Saving the file' : 'Save the file'")
+  h1 Welcome to the card
+  p Hello {{ name }}, welcome back
+  p
+    | Piped text line here
+`);
+
+    expect(result!.code).toContain(
+      `div.card(:title="content.cardTitleHere" :alt="busy ? content.savingTheFile : content.saveTheFile")`
+    );
+    expect(result!.code).toContain('h1 {{ content.welcomeToTheCard }}');
+    expect(result!.code).toContain(
+      'p {{ content.helloNameWelcomeBack({ name: name }) }}'
+    );
+    expect(result!.code).toContain('| {{ content.pipedTextLineHere }}');
+    expect(result!.code).toContain("const content = useIntlayer('card');");
+  });
+
+  it('leaves code and untranslated elements as written', () => {
+    const result = extractPug(`div
+  p(translate="no") Brand Name Here
+    span Nested brand text
+  script.
+    const label = 'Inline script text';
+  p Welcome to the card
+`);
+
+    expect(result!.code).toContain('p(translate="no") Brand Name Here');
+    expect(result!.code).toContain('span Nested brand text');
+    expect(result!.code).toContain("const label = 'Inline script text';");
+    expect(result!.code).toContain('p {{ content.welcomeToTheCard }}');
   });
 });

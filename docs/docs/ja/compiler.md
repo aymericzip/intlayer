@@ -129,20 +129,12 @@ Vite プラグインは異なるファイルタイプを自動的に検出して
 Viteプラグインは自動的に異なるファイルタイプを検出し処理します：
 
 - **React / JSX / TSX**: ネイティブに対応。
-- **Vue**: `@intlayer/vue-compiler` が必要です。
-- **Svelte**: `@intlayer/svelte-compiler` が必要です。
 
-使用しているフレームワークに応じて、適切なコンパイラーパッケージをインストールしてください：
+- **Vue**: `vue-intlayer` に含まれる `vue-intlayer/compiler` が処理します。
 
-お使いのフレームワークに適切なコンパイラーパッケージをインストールしてください：
+- **Svelte**: `svelte-intlayer` に含まれる `svelte-intlayer/compiler` が処理します。
 
-```bash
-# Vue用
-npm install @intlayer/vue-compiler
-
-# Svelte用
-npm install @intlayer/svelte-compiler
-```
+追加のパッケージは不要です。Vue と Svelte のエクストラクターは、プロジェクトに既にインストールされている `vue-intlayer` と `svelte-intlayer` に含まれています。
 
  </Tab>
  <Tab value='nextjs'>

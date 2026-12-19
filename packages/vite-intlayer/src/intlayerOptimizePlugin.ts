@@ -345,11 +345,11 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const vueCompiler = await import('@intlayer/vue-compiler');
+                const vueCompiler = await import('vue-intlayer/compiler');
                 extractVueIntlayerFieldUsage =
                   vueCompiler.extractVueIntlayerFieldUsage;
               } catch {
-                // @intlayer/vue-compiler not installed – fall back to 'all'
+                // vue-intlayer/compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of vuePending) {
@@ -390,12 +390,11 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const svelteCompiler =
-                  await import('@intlayer/svelte-compiler');
+                const svelteCompiler = await import('svelte-intlayer/compiler');
                 extractSvelteIntlayerFieldUsage =
                   svelteCompiler.extractSvelteIntlayerFieldUsage;
               } catch {
-                // @intlayer/svelte-compiler not installed – fall back to 'all'
+                // svelte-intlayer/compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of sveltePending) {

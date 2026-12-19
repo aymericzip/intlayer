@@ -127,22 +127,12 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 Vite eklentisi farklı dosya türlerini otomatik olarak algılar ve işler:
 
 - **React / JSX / TSX**: Yerel olarak desteklenir.
-- **Vue**: `@intlayer/vue-compiler` gerektirir.
-- **Svelte**: `@intlayer/svelte-compiler` gerektirir.
 
-- **Vue**: `@intlayer/vue-compiler` gerektirir.
+- **Vue**: `vue-intlayer` içinde yer alan `vue-intlayer/compiler` tarafından işlenir.
 
-- **Svelte**: `@intlayer/svelte-compiler` gerektirir.
+- **Svelte**: `svelte-intlayer` içinde yer alan `svelte-intlayer/compiler` tarafından işlenir.
 
-Framework'ünüz için uygun derleyici paketini kurduğunuzdan emin olun:
-
-```bash
-# Vue için
-npm install @intlayer/vue-compiler
-
-# Svelte için
-npm install @intlayer/svelte-compiler
-```
+Ek bir pakete gerek yoktur: Vue ve Svelte çıkarıcıları, projenizde zaten kurulu olan `vue-intlayer` ve `svelte-intlayer` ile birlikte gelir.
 
  </Tab>
  <Tab value='nextjs'>

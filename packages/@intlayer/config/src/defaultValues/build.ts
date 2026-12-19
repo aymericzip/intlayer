@@ -19,6 +19,7 @@ export const TRAVERSE_PATTERN = [
   '!**/.tanstack/**',
   '!**/.output/**',
   '!**/.svelte-kit/**',
+  '!**/.angular/**',
   '!**/*.config.*',
   '!**/*.test.*',
   '!**/*.spec.*',

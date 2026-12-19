@@ -468,16 +468,6 @@ Paket `@intlayer/babel` menyediakan alat yang mengoptimalkan bundling kamus untu
 Paket `@intlayer/swc` menyediakan alat yang mengoptimalkan bundling kamus untuk aplikasi Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Paket `@intlayer/vue-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Paket `@intlayer/svelte-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Paket Kompatibilitas Framework

@@ -473,16 +473,6 @@ Expressに基づいたサーバーは、ビジュアルエディターのリク�
 `@intlayer/swc`パッケージは、Next.jsアプリケーション向けに辞書のバンドルを最適化するツールを提供します。
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler`パッケージにより、Intlayerコンパイラーと`extract`コマンドでVueファイルを処理できます。
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler`パッケージにより、Intlayerコンパイラーと`extract`コマンドでSvelteファイルを処理できます。
-
-  </Tab>
 </Tabs>
 
 ### フレームワーク互換パッケージ

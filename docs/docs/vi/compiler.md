@@ -128,21 +128,11 @@ Plugin Vite tự động phát hiện và xử lý các loại file khác nhau:
 
 - **React / JSX / TSX**: Được xử lý một cách native.
 
-- **Vue**: Yêu cầu `@intlayer/vue-compiler`.
+- **Vue**: Được xử lý bởi `vue-intlayer/compiler`, đã có sẵn trong `vue-intlayer`.
 
-- **React / JSX / TSX**: Xử lý một cách tự nhiên.
-- **Vue**: Yêu cầu `@intlayer/vue-compiler`.
-- **Svelte**: Yêu cầu `@intlayer/svelte-compiler`.
+- **Svelte**: Được xử lý bởi `svelte-intlayer/compiler`, đã có sẵn trong `svelte-intlayer`.
 
-Hãy chắc chắn cài đặt gói trình biên dịch phù hợp với framework của bạn:
-
-```bash
-# Dành cho Vue
-npm install @intlayer/vue-compiler
-
-# Dành cho Svelte
-npm install @intlayer/svelte-compiler
-```
+Không cần cài thêm gói nào: bộ trích xuất cho Vue và Svelte được đi kèm trong `vue-intlayer` và `svelte-intlayer`, vốn đã được cài trong dự án của bạn.
 
  </Tab>
  <Tab value='nextjs'>

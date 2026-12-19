@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { extname, relative } from 'node:path';
-import type * as t from '@babel/types';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as ANSIColors from '@intlayer/config/colors';
 import {
   ATTRIBUTES_TO_EXTRACT,
@@ -17,8 +17,14 @@ import { getProjectRequire } from '@intlayer/config/utils';
 import { runFormatCommand } from '@intlayer/engine/cli';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { Dictionary } from '@intlayer/types/dictionary';
 import type { SourceMap } from 'magic-string';
-import { extractTsContent, type SourceSelection } from './babelProcessor';
+import type { AngularTemplateCompiler } from './angular/angularTemplate';
+import {
+  hasAngularClass,
+  processAngularFile,
+} from './angular/processAngularFile';
+import type { SourceSelection } from './babelProcessor';
 import {
   type CompilerCacheInput,
   isCompilerCacheEnabled,
@@ -27,7 +33,12 @@ import {
 } from './compilerCache';
 import { writeContentHelper } from './contentWriter';
 import { processTsxFile } from './processTsxFile';
-import { extractDictionaryKeyFromPath, type PackageName } from './utils';
+import {
+  extractDictionaryKeyFromPath,
+  getStableContentKeys,
+  type PackageName,
+  resolveDictionaryKey,
+} from './utils';
 import { extractDictionaryKey } from './utils/extractDictionaryKey';
 import { generateKey } from './utils/generateKey';
 
@@ -59,6 +70,9 @@ export type ExtractIntlayerOptions = {
 type ExternalCompilerResult = {
   extractedContent: Record<string, string>;
   code: string;
+  map?: SourceMap;
+  /** Absent from the compilers released before it was added. */
+  dictionaryKey?: string;
 };
 
 type ExternalCompilerOptions = {
@@ -71,24 +85,79 @@ type ExternalCompilerOptions = {
     value: string
   ) => boolean;
   extractDictionaryKeyFromPath: typeof extractDictionaryKeyFromPath;
-  extractTsContent: (
-    ast: unknown,
-    code: string,
-    keys: Set<string>,
-    config: IntlayerConfig,
-    path: string
-  ) => ReturnType<typeof extractTsContent>;
+  getStableKeys: (
+    dictionaryKey: string,
+    content: Record<string, string>,
+    reservedFields: ReadonlySet<string>
+  ) => ReadonlyMap<string, string>;
 };
 
 /** Files handled by the Babel processor itself. */
 const SCRIPT_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js', '.cjs', '.mjs'];
 
-type VueCompiler = typeof import('@intlayer/vue-compiler');
-type SvelteCompiler = typeof import('@intlayer/svelte-compiler');
+type VueCompiler = typeof import('vue-intlayer/compiler');
+type SvelteCompiler = typeof import('svelte-intlayer/compiler');
 
 // Module caches
 let vueCompiler: VueCompiler | null = null;
 let svelteCompiler: SvelteCompiler | null = null;
+/** `@angular/compiler` of the project, `false` once it is known to be absent. */
+let angularCompiler: AngularTemplateCompiler | false | undefined;
+
+/**
+ * Component file of an Angular template: `card.component.html` belongs to
+ * `card.component.ts`, when that file names it in its `templateUrl`.
+ */
+const getAngularComponentPath = (templatePath: string): string | undefined => {
+  const componentPath = join(
+    dirname(templatePath),
+    `${basename(templatePath, extname(templatePath))}.ts`
+  );
+
+  return existsSync(componentPath) &&
+    readFileSync(componentPath, 'utf-8').includes(basename(templatePath))
+    ? componentPath
+    : undefined;
+};
+
+/** Whether a file goes through the Angular processor. */
+const isAngularFile = (
+  packageName: PackageName,
+  filePath: string,
+  fileText: string
+): boolean =>
+  packageName === 'angular-intlayer' &&
+  (extname(filePath) === '.html' ||
+    (['.ts', '.mts'].includes(extname(filePath)) && hasAngularClass(fileText)));
+
+/** Loads `@angular/compiler` (ESM only) from the project. */
+const loadAngularCompiler = async (baseDir: string): Promise<void> => {
+  if (angularCompiler !== undefined) return;
+
+  try {
+    const compilerPath =
+      getProjectRequire(baseDir).resolve('@angular/compiler');
+
+    angularCompiler = (await import(
+      pathToFileURL(compilerPath).href
+    )) as AngularTemplateCompiler;
+  } catch {
+    angularCompiler = false;
+  }
+};
+
+/** Same, where the runtime can `require()` an ES module. */
+const loadAngularCompilerSync = (baseDir: string): void => {
+  if (angularCompiler !== undefined) return;
+
+  try {
+    angularCompiler = getProjectRequire(baseDir)(
+      '@angular/compiler'
+    ) as AngularTemplateCompiler;
+  } catch {
+    angularCompiler = false;
+  }
+};
 
 type InternalExtractResult = {
   extractedContentMap: Record<string, Record<string, string>> | null;
@@ -104,8 +173,11 @@ const formatCompilerResult = (
   if (!res) return undefined;
 
   return {
-    extractedContentMap: { [componentKey]: res.extractedContent },
+    extractedContentMap: {
+      [res.dictionaryKey ?? componentKey]: res.extractedContent,
+    },
     transformedCode: res.code,
+    createSourceMap: () => res.map ?? null,
   };
 };
 
@@ -147,6 +219,51 @@ const processFileInternal = (
   const { vueCompiler, svelteCompiler, unmergedDictionaries, configuration } =
     dependencies;
 
+  if (!options?.selection && isAngularFile(packageName, filePath, fileText)) {
+    const componentPath =
+      ext === '.html' ? getAngularComponentPath(filePath) : filePath;
+
+    if (!componentPath) return undefined;
+
+    const isTemplateGiven = componentPath !== filePath;
+    const componentCode = isTemplateGiven
+      ? readFileSync(componentPath, 'utf-8')
+      : fileText;
+    const result = processAngularFile({
+      filePath: componentPath,
+      code: componentCode,
+      dictionaryKey: resolveDictionaryKey(
+        isTemplateGiven
+          ? extractDictionaryKey(
+              componentPath,
+              componentCode,
+              configuration.compiler.dictionaryKeyPrefix
+            )
+          : componentKey,
+        componentPath,
+        configuration,
+        unmergedDictionaries
+      ),
+      packageName,
+      configuration,
+      unmergedDictionaries,
+      compiler: angularCompiler || undefined,
+      save: saveComponent,
+    });
+
+    if (!result) return undefined;
+
+    return {
+      extractedContentMap: { [result.dictionaryKey]: result.extractedContent },
+      // A template given alone is returned rewritten
+      transformedCode: isTemplateGiven
+        ? (result.templateFiles.find(({ path }) => path === filePath)?.code ??
+          fileText)
+        : result.code,
+      createSourceMap: isTemplateGiven ? undefined : result.createSourceMap,
+    };
+  }
+
   const compilerCommonOptions: ExternalCompilerOptions = {
     generateKey,
     shouldExtract,
@@ -160,27 +277,34 @@ const processFileInternal = (
         componentProps: configuration.compiler?.extractComponentProps,
       }),
     extractDictionaryKeyFromPath,
-    extractTsContent: (ast, code, keys, config, path) =>
-      extractTsContent(
-        ast as t.File,
-        code,
-        keys,
-        config,
-        path,
-        unmergedDictionaries
+    getStableKeys: (dictionaryKey, content, reservedFields) =>
+      getStableContentKeys(
+        content,
+        [unmergedDictionaries[dictionaryKey] ?? []].flat() as Dictionary[],
+        configuration.internationalization?.defaultLocale,
+        reservedFields
       ),
   };
+
+  /** Key of a Vue or Svelte component, unique among the dictionaries. */
+  const getComponentDictionaryKey = (): string =>
+    resolveDictionaryKey(
+      componentKey,
+      filePath,
+      configuration,
+      unmergedDictionaries
+    );
 
   if (ext === '.vue') {
     if (!vueCompiler) {
       throw new Error(
-        `Please install ${colorizePath('@intlayer/vue-compiler', ANSIColors.YELLOW)} to process Vue files.`
+        `Please install ${colorizePath('vue-intlayer', ANSIColors.YELLOW)} to process Vue files.`
       );
     }
 
     const res = vueCompiler.processVueFile(
       filePath,
-      componentKey,
+      getComponentDictionaryKey(),
       packageName,
       compilerCommonOptions,
       saveComponent,
@@ -195,13 +319,13 @@ const processFileInternal = (
   if (ext === '.svelte') {
     if (!svelteCompiler) {
       throw new Error(
-        `Please install ${colorizePath('@intlayer/svelte-compiler', ANSIColors.YELLOW)} to process Svelte files.`
+        `Please install ${colorizePath('svelte-intlayer', ANSIColors.YELLOW)} to process Svelte files.`
       );
     }
 
     const res = svelteCompiler.processSvelteFile(
       filePath,
-      componentKey,
+      getComponentDictionaryKey(),
       packageName,
       compilerCommonOptions,
       saveComponent,
@@ -368,7 +492,9 @@ const buildContext = (
   const appLogger = getAppLogger(configuration);
   const { baseDir } = configuration.system;
   const unmergedDictionaries =
-    options?.unmergedDictionaries ?? getUnmergedDictionaries(configuration);
+    options?.unmergedDictionaries ??
+    getUnmergedDictionaries(configuration) ??
+    {};
   const saveComponent = !options?.declarationOnly;
   const componentExtension = extname(filePath);
 
@@ -482,20 +608,23 @@ export const extractContent = async (
 
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
-      vueCompiler = await import('@intlayer/vue-compiler');
+      vueCompiler = await import('vue-intlayer/compiler');
     } catch {
       appLogger(
-        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('@intlayer/vue-compiler', ANSIColors.YELLOW)} to process Vue files.`
+        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('vue-intlayer', ANSIColors.YELLOW)} to process Vue files.`
       );
     }
   }
 
+  if (isAngularFile(packageName, filePath, fileText))
+    await loadAngularCompiler(baseDir);
+
   if (componentExtension === '.svelte' && !svelteCompiler) {
     try {
-      svelteCompiler = await import('@intlayer/svelte-compiler');
+      svelteCompiler = await import('svelte-intlayer/compiler');
     } catch {
       appLogger(
-        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('@intlayer/svelte-compiler', ANSIColors.YELLOW)} to process Svelte files.`
+        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('svelte-intlayer', ANSIColors.YELLOW)} to process Svelte files.`
       );
     }
   }
@@ -578,22 +707,25 @@ export const extractContentSync = (
 
   const requireFn = getProjectRequire();
 
+  if (isAngularFile(packageName, filePath, fileText))
+    loadAngularCompilerSync(baseDir);
+
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
-      vueCompiler = requireFn('@intlayer/vue-compiler') as VueCompiler;
+      vueCompiler = requireFn('vue-intlayer/compiler') as VueCompiler;
     } catch {
       appLogger(
-        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('@intlayer/vue-compiler', ANSIColors.YELLOW)} to process Vue files.`
+        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('vue-intlayer', ANSIColors.YELLOW)} to process Vue files.`
       );
     }
   }
 
   if (componentExtension === '.svelte' && !svelteCompiler) {
     try {
-      svelteCompiler = requireFn('@intlayer/svelte-compiler') as SvelteCompiler;
+      svelteCompiler = requireFn('svelte-intlayer/compiler') as SvelteCompiler;
     } catch {
       appLogger(
-        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('@intlayer/svelte-compiler', ANSIColors.YELLOW)} to process Svelte files.`
+        `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('svelte-intlayer', ANSIColors.YELLOW)} to process Svelte files.`
       );
     }
   }

@@ -128,21 +128,11 @@ Wtyczka Vite automatycznie wykrywa i obsługuje różne typy plików:
 
 - **React / JSX / TSX**: Obsługiwane natywnie.
 
-- **Vue**: Wymaga `@intlayer/vue-compiler`.
+- **Vue**: Obsługiwany przez `vue-intlayer/compiler`, wchodzący w skład `vue-intlayer`.
 
-- **React / JSX / TSX**: Obsługiwane natywnie.
-- **Vue**: Wymaga `@intlayer/vue-compiler`.
-- **Svelte**: Wymaga `@intlayer/svelte-compiler`.
+- **Svelte**: Obsługiwany przez `svelte-intlayer/compiler`, wchodzący w skład `svelte-intlayer`.
 
-Upewnij się, że zainstalowałeś odpowiedni pakiet kompilatora dla swojego frameworka:
-
-```bash
-# Dla Vue
-npm install @intlayer/vue-compiler
-
-# Dla Svelte
-npm install @intlayer/svelte-compiler
-```
+Nie potrzeba żadnego dodatkowego pakietu: ekstraktory dla Vue i Svelte są zawarte w `vue-intlayer` i `svelte-intlayer`, które Twój projekt już ma zainstalowane.
 
  </Tab>
  <Tab value='nextjs'>

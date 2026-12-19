@@ -468,16 +468,6 @@ Pakiet `@intlayer/babel` dostarcza narzędzia optymalizujące bundlowanie słown
 Pakiet `@intlayer/swc` dostarcza narzędzia optymalizujące bundlowanie słowników dla aplikacji Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Pakiet `@intlayer/vue-compiler` pozwala kompilatorowi Intlayer i komendzie `extract` przetwarzać pliki Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Pakiet `@intlayer/svelte-compiler` pozwala kompilatorowi Intlayer i komendzie `extract` przetwarzać pliki Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Pakiety zgodności z frameworkami

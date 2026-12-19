@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Automated Content Extraction for i18n
 description: "Extract content from your components automatically with the Intlayer Compiler, for faster i18n in Vite, Next.js and more."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Extract Angular templates and Vue Pug templates, skip `translate="no"`, parse Flow files, add `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Fix the `intlayer init --interactive` compiler setup hint"
@@ -127,19 +130,13 @@ The Vite plugin automatically detects and handles different file types:
 
 - **React / JSX / TSX**: Handled natively.
 
-- **Vue**: Requires `@intlayer/vue-compiler`.
+- **Vue**: Handled by `vue-intlayer/compiler`, included in `vue-intlayer`.
 
-- **Svelte**: Requires `@intlayer/svelte-compiler`.
+- **Svelte**: Handled by `svelte-intlayer/compiler`, included in `svelte-intlayer`.
 
-Make sure to install the appropriate compiler package for your framework:
+- **Vue with Pug** (`<template lang="pug">`): read through the `pug` package your project already installs to compile it.
 
-```bash
-# For Vue
-npm install @intlayer/vue-compiler
-
-# For Svelte
-npm install @intlayer/svelte-compiler
-```
+No extra package is needed: the Vue and Svelte extractors ship with `vue-intlayer` and `svelte-intlayer`, which your project already installs.
 
  </Tab>
  <Tab value='nextjs'>
@@ -439,7 +436,13 @@ export const Author = () => {
 };
 ```
 
-In Vue and Svelte templates, use an HTML comment: `<!-- intlayer-ignore-next-line -->`.
+In Vue, Svelte and Angular templates, use an HTML comment: `<!-- intlayer-ignore-next-line -->`.
+
+An element marked `translate="no"` keeps its text and attributes as written, in JSX, Vue, Svelte and Angular templates alike:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 The `intlayer/no-raw-text` ESLint rule reads the same directives, so ignored strings are not reported either.
 
@@ -497,6 +500,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+In an Angular project, `intlayer extract` rewrites each component with its template, inline (`template`) or in its `templateUrl` file. The class reads its content through a signal field, `content = useIntlayer('key')`: the template as `content().title`, the methods as `this.content().title.value`. A text field becomes a getter so that it follows the locale; a field the code assigns keeps the text of the locale it was built in.
+
+### Check in CI
+
+`intlayer extract --check` extracts every component in memory and writes nothing. It exits with code 1 when a text is missing from its dictionary (extraction at build time), or when a component still holds text to extract (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > For more details, refer to the [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)

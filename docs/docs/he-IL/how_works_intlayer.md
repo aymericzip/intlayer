@@ -467,16 +467,6 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 חבילת `@intlayer/swc` מספקת כלים המייעלים את אריזת ה-bundle של מילונים עבור אפליקציות Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-חבילת `@intlayer/vue-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-חבילת `@intlayer/svelte-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Svelte.
-
-  </Tab>
 </Tabs>
 
 ### חבילות תאימות לפריימוורקים
