@@ -52,6 +52,18 @@ describe('filterGlobalSearchItems', () => {
     ).toHaveLength(1);
   });
 
+  it('lists items sharing an id once, before capping the group', () => {
+    const siblings = [
+      createItem('dictionary:one', 'dictionaries', 'homePage'),
+      createItem('dictionary:one', 'dictionaries', 'homePage'),
+      createItem('dictionary:two', 'dictionaries', 'footer'),
+    ];
+
+    expect(
+      filterGlobalSearchItems(siblings, '', 2).map(({ id }) => id)
+    ).toEqual(['dictionary:one', 'dictionary:two']);
+  });
+
   it('returns nothing when nothing matches', () => {
     expect(filterGlobalSearchItems(items, 'zzz')).toEqual([]);
   });

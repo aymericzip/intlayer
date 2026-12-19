@@ -84,6 +84,7 @@ const SearchViewContent: FC<{
   isOpen?: boolean;
 }> = ({ onClickLink = () => {}, isOpen = false }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const searchQueryParam = new URLSearchParams(location.search).get('search');
@@ -163,6 +164,11 @@ const SearchViewContent: FC<{
     };
   }, [isOpen]);
 
+  // The input stays visible while the results scroll: a new search starts at the top
+  useEffect(() => {
+    if (resultsRef.current) resultsRef.current.scrollTop = 0;
+  }, [search]);
+
   const handleNavigate = useCallback(
     (doc: DocMetadata) => {
       navigate({ to: doc.relativeUrl });
@@ -201,7 +207,7 @@ const SearchViewContent: FC<{
 
   return (
     <>
-      <div className="relative flex w-full items-center gap-1">
+      <div className="relative flex w-full shrink-0 items-center gap-1">
         <Search />
         <AutoSizedTextArea
           name="search"
@@ -214,14 +220,17 @@ const SearchViewContent: FC<{
           rows={1}
         />
       </div>
-      <ScrollFade className="mt-8 flex flex-1 flex-col">
+      <ScrollFade
+        ref={resultsRef}
+        className="mt-4 flex min-h-0 flex-1 scroll-py-11 flex-col"
+      >
         {isNoResult && (
           <p className="text-center text-sm text-muted-foreground">
             {noContentText}
           </p>
         )}
         {results.length > 0 && (
-          <ul className="flex flex-col gap-10">
+          <ul className="flex flex-col gap-10 pb-10">
             {results.map((result, index) => (
               <li key={result.url}>
                 <SearchResultItem

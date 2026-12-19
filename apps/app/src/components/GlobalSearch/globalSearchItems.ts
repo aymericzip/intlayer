@@ -9,7 +9,7 @@ export type GlobalSearchGroup =
   | 'actions';
 
 export type GlobalSearchItem = {
-  /** Unique across groups. */
+  /** Unique across groups; items sharing an id are listed once. */
   id: string;
   group: GlobalSearchGroup;
   label: string;
@@ -33,6 +33,20 @@ export const GLOBAL_SEARCH_GROUPS: readonly GlobalSearchGroup[] = [
 /** Cap per group, so thousands of dictionaries never reach the DOM. */
 export const MAX_ITEMS_PER_GROUP = 8;
 
+/** Keeps the first item of each id: sibling dictionaries share a key and a page. */
+const getUniqueItems = (
+  items: readonly GlobalSearchItem[]
+): GlobalSearchItem[] => {
+  const seenIds = new Set<string>();
+
+  return items.filter(({ id }) => {
+    if (seenIds.has(id)) return false;
+
+    seenIds.add(id);
+    return true;
+  });
+};
+
 /**
  * Items matching the search, best match first, at most `maxItemsPerGroup` per
  * group. An empty search keeps the original order.
@@ -44,9 +58,11 @@ export const filterGlobalSearchItems = (
   items: readonly GlobalSearchItem[],
   search: string,
   maxItemsPerGroup: number = MAX_ITEMS_PER_GROUP
-): GlobalSearchItem[] =>
-  GLOBAL_SEARCH_GROUPS.flatMap((group) =>
-    items
+): GlobalSearchItem[] => {
+  const uniqueItems = getUniqueItems(items);
+
+  return GLOBAL_SEARCH_GROUPS.flatMap((group) =>
+    uniqueItems
       .filter((item) => item.group === group)
       .map((item) => ({
         item,
@@ -57,3 +73,4 @@ export const filterGlobalSearchItems = (
       .slice(0, maxItemsPerGroup)
       .map(({ item }) => item)
   );
+};
