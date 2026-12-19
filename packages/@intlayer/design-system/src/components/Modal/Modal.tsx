@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { Button, type ButtonColor } from '../Button';
 import { Container, type ContainerProps } from '../Container';
 import { H3 } from '../Headers';
+import { ScrollFade } from '../ScrollFade';
 
 /**
  * Enumeration of available modal sizes
@@ -30,7 +31,8 @@ type ModalProps = {
   title?: ReactNode;
   size?: ModalSize | `${ModalSize}`;
   /**
-   * Defines if the modal content area is scrollable.
+   * Defines if the modal content area is scrollable. The edges fade out where
+   * the content continues.
    */
   isScrollable?: boolean | 'x' | 'y';
 } & Partial<
@@ -186,6 +188,13 @@ export const Modal: FC<ModalProps> = ({
       (padding as keyof typeof contentPaddingVariants) || 'none'
     ];
 
+  // Padding sits inside the scroll area, so it marks the end of the content.
+  const paddedContent = (
+    <div className={cn('flex size-full flex-1 flex-col', contentPaddingClass)}>
+      {children}
+    </div>
+  );
+
   return createPortal(
     <m.div
       className="invisible fixed inset-s-0 top-0 z-50 flex size-full cursor-pointer items-center justify-center overflow-hidden bg-background/40 backdrop-blur"
@@ -254,28 +263,24 @@ export const Modal: FC<ModalProps> = ({
           )}
         </div>
 
-        {/* SCROLLABLE WRAPPER - Full width, no padding */}
-        <div
-          className={cn(
-            'flex min-h-0 w-full flex-1 flex-col',
-            // Scrollbars will now appear at the very edge of this div (the modal edge)
-            isScrollable === true && 'overflow-auto',
-            isScrollable === 'y' && 'overflow-x-hidden overflow-y-auto',
-            isScrollable === 'x' && 'overflow-x-auto overflow-y-hidden',
-            !isScrollable && 'overflow-visible'
-          )}
-        >
-          {/* CONTENT PADDING WRAPPER */}
-          {/* We apply the padding class here, effectively putting content inside the scroll area */}
-          <div
+        {/* CONTENT SECTION - Full width, so scrollbars hit the modal edge */}
+        {isScrollable ? (
+          <ScrollFade
+            orientation={isScrollable === 'x' ? 'horizontal' : 'vertical'}
             className={cn(
-              'flex size-full flex-1 flex-col',
-              contentPaddingClass
+              'flex min-h-0 w-full flex-1 flex-col',
+              isScrollable === true && 'overflow-auto',
+              isScrollable === 'y' && 'overflow-x-hidden',
+              isScrollable === 'x' && 'overflow-y-hidden'
             )}
           >
-            {children}
+            {paddedContent}
+          </ScrollFade>
+        ) : (
+          <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible">
+            {paddedContent}
           </div>
-        </div>
+        )}
       </MotionModal>
     </m.div>,
     containerElement

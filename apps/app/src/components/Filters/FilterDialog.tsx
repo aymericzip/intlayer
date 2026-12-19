@@ -1,5 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { Modal } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { FilterX } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -49,9 +50,9 @@ export const FilterDialog: FC<FilterDialogProps> = ({
             </Button>
           )}
         </div>
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-2">
+        <ScrollFade className="min-h-0 overscroll-contain px-5 py-2">
           <div className="flex flex-col gap-6">{children}</div>
-        </div>
+        </ScrollFade>
         <div className="flex shrink-0 justify-end border-t border-neutral/15 p-4">
           <Button label={close.value} color="text" onClick={onClose}>
             {close}

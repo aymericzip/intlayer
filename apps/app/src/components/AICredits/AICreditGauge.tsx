@@ -1,9 +1,9 @@
 import type { AICreditBalance } from '@intlayer/backend-contract/ai';
-import { cn } from '@intlayer/design-system/utils';
 import { TriangleAlert } from 'lucide-react';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate, useNumber } from 'react-intlayer/format';
+import { UsageMeter } from '#components/UsageMeter/UsageMeter';
 
 /** Share of the monthly allowance above which the gauge turns to warning. */
 export const WARNING_USAGE_RATIO = 0.8;
@@ -19,57 +19,61 @@ export const getUsageRatio = ({
 
 type AICreditGaugeProps = {
   balance: AICreditBalance;
+  /**
+   * Names the gauge where no heading does: the line then reads
+   * `title … used / total` instead of the full sentences.
+   */
+  title?: ReactNode;
 };
 
 /**
- * Monthly credit gauge: used / total, remaining, reset date and an
- * exhaustion warning.
+ * Monthly credit gauge: used / total, reset date and an exhaustion warning.
  */
-export const AICreditGauge: FC<AICreditGaugeProps> = ({ balance }) => {
-  const { usedOf, remaining, resetsOn, exhausted } = useIntlayer(
-    'organization-ai-credits'
-  );
+export const AICreditGauge: FC<AICreditGaugeProps> = ({ balance, title }) => {
+  const {
+    title: defaultTitle,
+    usedOf,
+    remaining,
+    resetsOn,
+    exhausted,
+  } = useIntlayer('organization-ai-credits');
   const formatNumber = useNumber();
   const formatDate = useDate();
 
   const usageRatio = getUsageRatio(balance);
   const isExhausted = balance.remainingCredits <= 0;
+  const used = formatNumber(balance.usedCredits);
+  const total = formatNumber(balance.monthlyCredits);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-        <span className="text-text">
-          {usedOf({
-            used: formatNumber(balance.usedCredits),
-            total: formatNumber(balance.monthlyCredits),
-          })}
-        </span>
-        <span className="font-medium text-text tabular-nums">
-          {remaining({ remaining: formatNumber(balance.remainingCredits) })}
-        </span>
-      </div>
-      <div
-        className="h-2 w-full overflow-hidden rounded-full bg-neutral/10"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={balance.monthlyCredits}
-        aria-valuenow={balance.usedCredits}
-      >
-        <div
-          className={cn(
-            'h-full rounded-full',
-            isExhausted
-              ? 'bg-error'
-              : usageRatio >= WARNING_USAGE_RATIO
-                ? 'bg-warning'
-                : 'bg-text/70'
-          )}
-          style={{ width: `${Math.round(usageRatio * 100)}%` }}
-        />
-      </div>
-      <span className="text-xs text-neutral">
-        {resetsOn({ date: formatDate(balance.periodEnd) })}
-      </span>
+      <UsageMeter
+        accessibleLabel={defaultTitle.value}
+        label={title ?? usedOf({ used, total })}
+        value={
+          title ? (
+            <bdi dir="ltr">{`${used} / ${total}`}</bdi>
+          ) : (
+            remaining({ remaining: formatNumber(balance.remainingCredits) })
+          )
+        }
+        ratio={usageRatio}
+        level={
+          isExhausted
+            ? 'full'
+            : usageRatio >= WARNING_USAGE_RATIO
+              ? 'warning'
+              : 'normal'
+        }
+        footnote={resetsOn({
+          // First instant of the next month in UTC: a timezone behind UTC
+          // would show the day before
+          date: formatDate(balance.periodEnd, {
+            dateStyle: 'long',
+            timeZone: 'UTC',
+          }),
+        })}
+      />
       {isExhausted && (
         <p className="flex items-start gap-2 text-sm text-error">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />

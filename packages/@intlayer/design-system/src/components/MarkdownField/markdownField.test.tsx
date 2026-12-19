@@ -137,7 +137,7 @@ describe('MarkdownField', () => {
     expect(onChange).toHaveBeenLastCalledWith('---\nkey: page\n---\n# Title');
   });
 
-  it('shows the front matter read-only in the preview mode', async () => {
+  it('hides the front matter in the preview mode', async () => {
     render(
       <MarkdownField
         value={'---\nkey: doc\n---\n# Title'}
@@ -147,9 +147,7 @@ describe('MarkdownField', () => {
 
     const preview = await screen.findByTestId('markdown-preview');
     expect(preview.textContent).toBe('# Title');
-    expect(screen.getByLabelText<HTMLTextAreaElement>('yaml').readOnly).toBe(
-      true
-    );
+    expect(screen.queryByLabelText('yaml')).toBeNull();
   });
 
   it('keeps the whole source in the raw mode', async () => {

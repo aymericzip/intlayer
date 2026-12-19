@@ -1,9 +1,10 @@
 import type { OrganizationStorageAPI } from '@intlayer/backend-contract/database';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import { UsageMeter } from '#components/UsageMeter/UsageMeter';
 import {
   formatBytes,
   getCountedStorageBytes,
@@ -15,27 +16,29 @@ type StorageGaugeProps = {
     OrganizationStorageAPI,
     'usedBytes' | 'assetsBytes' | 'limitBytes'
   >;
+  /** Replaces the default title, e.g. where the organization is obvious. */
+  title?: ReactNode;
+  /** Shows the share of the database and of the assets under the bar. */
+  isBreakdownVisible?: boolean;
   className?: string;
 };
-
-/** Color of the bar per level: orange from 80 %, red from 100 % (UI-13). */
-const BAR_CLASS_NAMES = {
-  normal: 'bg-text',
-  warning: 'bg-warning',
-  full: 'bg-error',
-  unlimited: 'bg-text',
-} as const;
 
 /**
  * Storage used by the organization against the limit of its plan, with a
  * link to the plans (UI-13). Unlimited plans show the volume only.
  */
-export const StorageGauge: FC<StorageGaugeProps> = ({ storage, className }) => {
+export const StorageGauge: FC<StorageGaugeProps> = ({
+  storage,
+  title,
+  isBreakdownVisible = false,
+  className,
+}) => {
   const { locale } = useLocale();
   const { storageGauge } = useIntlayer('database-tables-page');
   // Records and assets share the limit of the plan
   const countedBytes = getCountedStorageBytes(storage);
   const level = getStorageLevel(countedBytes, storage.limitBytes);
+  const isUnlimited = level === 'unlimited';
   const usedText = formatBytes(countedBytes, locale);
   const ratio =
     storage.limitBytes && storage.limitBytes > 0
@@ -45,54 +48,57 @@ export const StorageGauge: FC<StorageGaugeProps> = ({ storage, className }) => {
   return (
     <section
       aria-label={storageGauge.title.value}
-      className={cn('flex flex-col gap-2', className)}
+      className={cn('flex flex-col gap-3', className)}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-        <span className="text-text/70">{storageGauge.title}</span>
-        <span>
-          {level === 'unlimited'
-            ? storageGauge.unlimited({ used: usedText })
-            : storageGauge.usage({
+      <UsageMeter
+        accessibleLabel={storageGauge.title.value}
+        label={title ?? storageGauge.title}
+        value={
+          isUnlimited ? (
+            storageGauge.unlimited({ used: usedText })
+          ) : (
+            // A size and its unit would be split apart in RTL
+            <bdi dir="ltr">
+              {storageGauge.usage({
                 used: usedText,
                 limit: formatBytes(storage.limitBytes ?? 0, locale),
               })}
-        </span>
-      </div>
-      {level !== 'unlimited' && (
-        <>
-          <meter
-            className="sr-only"
-            aria-label={storageGauge.title.value}
-            value={ratio}
-          />
-          <div
-            aria-hidden
-            className="h-1.5 w-full overflow-hidden rounded-full bg-neutral/20"
-          >
-            <div
-              className={cn('h-full rounded-full', BAR_CLASS_NAMES[level])}
-              style={{ width: `${ratio * 100}%` }}
-            />
-          </div>
-          {level !== 'normal' && (
-            <p
-              className={cn(
-                'text-sm',
-                level === 'full' ? 'text-error' : 'text-warning'
-              )}
-            >
-              {level === 'full' ? storageGauge.full : storageGauge.warning}{' '}
-              <Link
-                to={App_Pricing_Path}
-                label={storageGauge.upgrade.value}
-                color="text"
-                underlined
-              >
-                {storageGauge.upgrade}
-              </Link>
-            </p>
+            </bdi>
+          )
+        }
+        ratio={isUnlimited ? undefined : ratio}
+        level={isUnlimited ? 'normal' : level}
+        footnote={
+          isBreakdownVisible && (
+            <>
+              {storageGauge.databaseLabel}{' '}
+              <bdi dir="ltr">{formatBytes(storage.usedBytes, locale)}</bdi>
+              {' · '}
+              {storageGauge.assetsLabel}{' '}
+              <bdi dir="ltr">
+                {formatBytes(storage.assetsBytes ?? 0, locale)}
+              </bdi>
+            </>
+          )
+        }
+      />
+      {(level === 'warning' || level === 'full') && (
+        <p
+          className={cn(
+            'text-sm',
+            level === 'full' ? 'text-error' : 'text-warning'
           )}
-        </>
+        >
+          {level === 'full' ? storageGauge.full : storageGauge.warning}{' '}
+          <Link
+            to={App_Pricing_Path}
+            label={storageGauge.upgrade.value}
+            color="text"
+            underlined
+          >
+            {storageGauge.upgrade}
+          </Link>
+        </p>
       )}
     </section>
   );
