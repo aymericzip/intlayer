@@ -89,6 +89,36 @@ Pour l’intégration avec Vite + React, référez-vous au [guide d’installati
 
 - [Vite + React i18n - Guide complet pour traduire votre application](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_vite+react.md)
 
+## Installer les packages de l'éditeur et d'analytics
+
+Pour fonctionner pleinement, le CMS a besoin de deux packages dans votre application :
+
+- **`@intlayer/editor`** permet au CMS d'ouvrir votre application dans son éditeur visuel, pour modifier le contenu directement sur vos pages.
+- **`@intlayer/analytics`** enregistre quels contenus et quelles variantes vos visiteurs voient. Il alimente les rapports d'audience et les tests A/B du CMS.
+
+Les deux sont des dépendances optionnelles des packages de framework (`react-intlayer`, `vue-intlayer`…), ils sont donc souvent déjà installés. Installez-les explicitement si votre gestionnaire de paquets ignore les dépendances optionnelles (`npm install --omit=optional`, par exemple) :
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Passez ensuite `editor.enabled` à `true` dans votre configuration, comme montré ci-dessous. Le suivi analytics démarre de lui-même dès que le package est installé et que `auth.clientId` est défini.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md)
+- [Tests A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md)
+
 ## Configuration
 
 Exécutez la commande suivante pour vous connecter à l'Intlayer CMS :
@@ -138,6 +168,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * Obligatoire pour modifier votre application depuis le CMS
+     *
+     * Permet à l'éditeur visuel du CMS d'interagir avec votre application.
+     * Par défaut : `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -443,6 +482,8 @@ Si vous rencontrez des problèmes avec le CMS, vérifiez les points suivants :
 - L'URL du CMS
 
 - Assurez-vous que la configuration du projet a été poussée vers le CMS Intlayer.
+
+- Le package `@intlayer/editor` est installé dans votre application et `editor.enabled` vaut `true`.
 
 - L'éditeur visuel utilise un iframe pour afficher votre site web. Assurez-vous que la politique de sécurité du contenu (Content Security Policy, CSP) de votre site autorise l'URL du CMS en tant que `frame-ancestors` ('https://app.intlayer.org' par défaut). Vérifiez la console de l'éditeur pour toute erreur.
 

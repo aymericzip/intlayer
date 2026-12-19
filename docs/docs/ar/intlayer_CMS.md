@@ -89,6 +89,36 @@ author: aymericzip
 
 - [تدويل Vite + React - الدليل الكامل لترجمة تطبيقك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 
+## تثبيت حزم المحرر والتحليلات
+
+لكي يعمل نظام إدارة المحتوى بالكامل، يحتاج تطبيقك إلى حزمتين:
+
+- **`@intlayer/editor`** تتيح لنظام إدارة المحتوى فتح تطبيقك في محرره المرئي، لتعدّل المحتوى مباشرة على صفحاتك.
+- **`@intlayer/analytics`** تسجّل المحتوى والمتغيّر الذي يراه زوارك. تغذّي هذه البيانات تقارير الجمهور واختبارات A/B في نظام إدارة المحتوى.
+
+كلتاهما تبعيتان اختياريتان لحزم أطر العمل (`react-intlayer`، `vue-intlayer`…)، لذا غالبًا ما تكونان مثبتتين مسبقًا. ثبّتهما صراحةً إذا كان مدير الحزم لديك يتخطى التبعيات الاختيارية (مثل `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+ثم اضبط `editor.enabled` على `true` في إعداداتك، كما هو موضح أدناه. تبدأ التحليلات تلقائيًا بمجرد تثبيت الحزمة وتعيين `auth.clientId`.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md)
+- [اختبار A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md)
+
 ## التهيئة
 
 قم بتشغيل الأمر التالي لتسجيل الدخول إلى Intlayer CMS:
@@ -138,6 +168,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * مطلوب لتعديل تطبيقك من نظام إدارة المحتوى
+     *
+     * يتيح للمحرر المرئي لنظام إدارة المحتوى التفاعل مع تطبيقك.
+     * القيمة الافتراضية: `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -443,6 +482,8 @@ curl -fsSL https://intlayer.org/install.sh | sh
     - عنوان URL الخاص بنظام إدارة المحتوى (CMS)
 
 - تأكد من أن تكوين المشروع تم دفعه إلى نظام إدارة محتوى Intlayer.
+
+- حزمة `@intlayer/editor` مثبتة في تطبيقك و`editor.enabled` مضبوط على `true`.
 
 - يستخدم المحرر المرئي إطار iframe لعرض موقعك الإلكتروني. تأكد من أن سياسة أمان المحتوى (CSP) لموقعك تسمح بعنوان URL الخاص بنظام إدارة المحتوى كـ `frame-ancestors` ('https://app.intlayer.org' بشكل افتراضي). تحقق من وحدة تحكم المحرر لأي أخطاء.
 

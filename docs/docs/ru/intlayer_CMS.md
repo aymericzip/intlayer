@@ -92,6 +92,36 @@ Intlayer различает «локальные» и «удалённые» с�
 
 - [Vite + React i18n - Полное руководство по переводу вашего приложения](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_vite+react.md)
 
+## Установка пакетов редактора и аналитики
+
+Чтобы CMS работала полностью, вашему приложению нужны два пакета:
+
+- **`@intlayer/editor`** позволяет CMS открыть ваше приложение в своём визуальном редакторе, чтобы вы редактировали контент прямо на страницах.
+- **`@intlayer/analytics`** записывает, какой контент и какой вариант видят ваши посетители. Эти данные питают отчёты об аудитории и A/B-тесты в CMS.
+
+Оба являются опциональными зависимостями пакетов фреймворков (`react-intlayer`, `vue-intlayer`…), поэтому часто уже установлены. Установите их явно, если ваш пакетный менеджер пропускает опциональные зависимости (например, `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Затем установите `editor.enabled` в `true` в вашей конфигурации, как показано ниже. Аналитика запускается сама, как только пакет установлен и задан `auth.clientId`.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/analytics.md)
+- [A/B-тестирование](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/ab_testing.md)
+
 ## Конфигурация
 
 Выполните следующую команду для входа в Intlayer CMS:
@@ -141,6 +171,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * Обязательно для редактирования приложения из CMS
+     *
+     * Позволяет визуальному редактору CMS взаимодействовать с вашим приложением.
+     * По умолчанию: `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -446,6 +485,8 @@ curl -fsSL https://intlayer.org/install.sh | sh
     - URL CMS
 
 - Убедитесь, что конфигурация проекта была отправлена в Intlayer CMS.
+
+- Пакет `@intlayer/editor` установлен в вашем приложении, а `editor.enabled` равно `true`.
 
 - Визуальный редактор использует iframe для отображения вашего сайта. Убедитесь, что политика безопасности контента (CSP) вашего сайта разрешает URL CMS в качестве `frame-ancestors` (по умолчанию 'https://app.intlayer.org'). Проверьте консоль редактора на наличие ошибок.
 

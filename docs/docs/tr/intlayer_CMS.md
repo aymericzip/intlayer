@@ -89,6 +89,36 @@ Vite + React ile entegrasyon için, [kurulum kılavuzuna](https://github.com/aym
 
 - [Vite + React i18n - Uygulamanızı çevirmek için eksiksiz kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
 
+## Editor ve analytics paketlerini yükleme
+
+CMS'nin tam olarak çalışması için uygulamanızda iki paket gerekir:
+
+- **`@intlayer/editor`**, CMS'nin uygulamanızı görsel editöründe açmasını sağlar; böylece içeriği doğrudan sayfalarınızda düzenlersiniz.
+- **`@intlayer/analytics`**, ziyaretçilerinizin hangi içeriği ve hangi varyantı gördüğünü kaydeder. CMS'nin kitle raporlarını ve A/B testlerini besler.
+
+Her ikisi de framework paketlerinin (`react-intlayer`, `vue-intlayer`…) isteğe bağlı bağımlılıklarıdır, bu yüzden çoğu zaman zaten yüklüdür. Paket yöneticiniz isteğe bağlı bağımlılıkları atlıyorsa (örneğin `npm install --omit=optional`) bunları açıkça yükleyin:
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Ardından, aşağıda gösterildiği gibi yapılandırmanızda `editor.enabled` değerini `true` yapın. Analytics, paket yüklendiğinde ve `auth.clientId` ayarlandığında kendiliğinden başlar.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)
+- [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)
+
 ## Konfigürasyon
 
 Intlayer CMS'ye giriş yapmak için aşağıdaki komutu çalıştırın:
@@ -138,6 +168,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * Uygulamanızı CMS'den düzenlemek için gereklidir
+     *
+     * CMS görsel editörünün uygulamanızla etkileşime girmesini sağlar.
+     * Varsayılan: `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -443,6 +482,8 @@ CMS ile ilgili herhangi bir sorunla karşılaşırsanız, aşağıdakileri kontr
 - CMS URL'si
 
 - Proje yapılandırmasının Intlayer CMS'ye gönderildiğinden emin olun.
+
+- `@intlayer/editor` paketi uygulamanızda yüklü ve `editor.enabled` değeri `true`.
 
 - Görsel editör, web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP), CMS URL'sine `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak 'https://intlayer.org'). Herhangi bir hata için editör konsolunu kontrol edin.
 
