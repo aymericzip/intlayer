@@ -3,6 +3,7 @@ import { Container } from '@intlayer/design-system/container';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Columns } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 
 type ColumnsPopoverProps = {
   identifier: string;
@@ -12,7 +13,7 @@ type ColumnsPopoverProps = {
   children: ReactNode;
 };
 
-/** Column picker of the dictionary list: icon button, popover on hover. */
+/** Column picker of the dictionary list: labelled button, popover on hover. */
 export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
   identifier,
   title,
@@ -22,10 +23,13 @@ export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
     <Button
       variant="hoverable"
       color="text"
-      size="icon-lg"
+      size="md"
+      className={TOOLBAR_BUTTON_CLASS_NAME}
       Icon={Columns}
       label={title}
-    />
+    >
+      {title}
+    </Button>
     <PopoverStatic.Detail
       identifier={identifier}
       className="w-max max-w-[90vw] rounded-xl"

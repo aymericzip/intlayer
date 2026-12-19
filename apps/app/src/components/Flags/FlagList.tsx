@@ -500,23 +500,27 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex max-w-md items-center gap-4 px-10">
-        <SearchInput
-          name="flags"
-          aria-label={content.list.searchPlaceholder.value}
-          placeholder={content.list.searchPlaceholder.value}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <DatabaseFilters
-          title={content.filters.title.value}
-          clearLabel={content.filters.clearAll.value}
-          appliedCount={countFlagFilters(filters)}
-          onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
-        >
-          <FlagFiltersPanel filters={filters} onChange={setFilters} />
-        </DatabaseFilters>
-        <ViewModeToggle value={viewMode} onChange={setViewMode} />
+      <div className="flex items-center gap-4 px-10">
+        <div className="w-full max-w-md">
+          <SearchInput
+            name="flags"
+            aria-label={content.list.searchPlaceholder.value}
+            placeholder={content.list.searchPlaceholder.value}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <DatabaseFilters
+            title={content.filters.title.value}
+            clearLabel={content.filters.clearAll.value}
+            appliedCount={countFlagFilters(filters)}
+            onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
+          >
+            <FlagFiltersPanel filters={filters} onChange={setFilters} />
+          </DatabaseFilters>
+          <ViewModeToggle value={viewMode} onChange={setViewMode} />
+        </div>
       </div>
 
       {matches.length === 0 && (

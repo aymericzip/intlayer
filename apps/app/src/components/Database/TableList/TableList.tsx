@@ -7,7 +7,6 @@ import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
-import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { Tag } from '@intlayer/design-system/tag';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { RowSelectionState } from '@tanstack/react-table';
@@ -23,6 +22,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { ViewSwitch } from '#components/ViewMode/ViewSwitch';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ColumnsPopover } from '../ColumnsPopover';
@@ -49,10 +49,6 @@ export type TableListView = 'list' | 'diagram';
 
 /** Last view chosen, kept across visits like the dictionary editor view. */
 const VIEW_STORAGE_KEY = 'intlayer:database:tables-view';
-
-/** Classes of a view switcher tab, as in the dictionary editor. */
-const VIEW_TAB_CLASS_NAME =
-  'inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-3 py-1 font-medium text-sm transition-colors focus:outline-none';
 
 /** Columns the list can be sorted by. */
 export type TableSortColumn = 'name' | 'records' | 'size' | 'lastPush';
@@ -568,15 +564,17 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
       <div className="flex items-center justify-between gap-4 px-10">
-        <div className="flex max-w-md flex-1 items-center gap-4">
-          <SearchInput
-            name="tables"
-            aria-label={navigation.searchTables.value}
-            placeholder={navigation.searchTables.value}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <div className="flex items-center gap-0.5">
+        <div className="flex flex-1 items-center gap-4">
+          <div className="w-full max-w-md">
+            <SearchInput
+              name="tables"
+              aria-label={navigation.searchTables.value}
+              placeholder={navigation.searchTables.value}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-2">
             <DatabaseFilters
               title={tableList.filters.title.value}
               clearLabel={tableList.filters.clearAll.value}
@@ -615,43 +613,27 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
                 ))}
               </ColumnsPopover>
             )}
-          </div>
-        </div>
-        <div className="flex items-center gap-4">
-          {!isDiagram && (
-            <TableBulkActions
-              tables={selectedTables}
-              onDone={() => setRowSelection({})}
-            />
-          )}
-          <div title={views.label.value}>
-            <TabSelector
-              selectedChoice={view}
-              tabs={[
-                { value: 'list' as const, label: views.list, Icon: List },
+            <ViewSwitch<TableListView>
+              label={views.label.value}
+              options={[
+                { value: 'list', label: views.list.value, Icon: List },
                 {
-                  value: 'diagram' as const,
-                  label: views.diagram,
+                  value: 'diagram',
+                  label: views.diagram.value,
                   Icon: Workflow,
                 },
-              ].map(({ value, label, Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={VIEW_TAB_CLASS_NAME}
-                  data-active={view === value}
-                  onClick={() => setView(value)}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </button>
-              ))}
-              hoverable
-              color="text"
-              className="w-auto"
+              ]}
+              value={view}
+              onChange={setView}
             />
           </div>
         </div>
+        {!isDiagram && (
+          <TableBulkActions
+            tables={selectedTables}
+            onDone={() => setRowSelection({})}
+          />
+        )}
       </div>
       {(isDiagram ? diagramTables : matches).length === 0 && (
         <NoResults
