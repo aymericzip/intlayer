@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Автоматизоване витягування контенту для i18n
 description: "Автоматично витягуйте контент із компонентів за допомогою компілятора Intlayer для швидшої i18n у Vite, Next.js та інших."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Витягування шаблонів Angular і Pug-шаблонів Vue, `translate="no"` пропускається, розбір файлів Flow, додано `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Виправлено підказку щодо налаштування компілятора через `intlayer init --interactive`"
@@ -127,6 +130,8 @@ export default defineConfig({
 - **Vue**: Обробляється `vue-intlayer/compiler`, що входить до `vue-intlayer`.
 
 - **Svelte**: Обробляється `svelte-intlayer/compiler`, що входить до `svelte-intlayer`.
+
+- **Vue з Pug** (`<template lang="pug">`): читається через пакет `pug`, який ваш проєкт уже встановлює для його компіляції.
 
 Додаткові пакети не потрібні: екстрактори для Vue та Svelte входять до `vue-intlayer` і `svelte-intlayer`, які вже встановлені у вашому проєкті.
 
@@ -423,7 +428,17 @@ export const Author = () => {
 };
 ```
 
-У шаблонах Vue та Svelte використовуйте HTML-коментар: `<!-- intlayer-ignore-next-line -->`.
+У шаблонах Vue, Svelte та Angular використовуйте HTML-коментар: `<!-- intlayer-ignore-next-line -->`. У шаблоні Pug використовуйте `//- intlayer-ignore-next-line`.
+
+[розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md) пише ці коментарі за вас: кожен рядок із жорстко заданим текстом закінчується підказкою `Extract · Ignore` у файлах React, Vue, Svelte та Angular.
+
+- [розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
+
+Елемент із `translate="no"` зберігає текст і атрибути як є, у шаблонах JSX, Vue, Svelte та Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 Правило ESLint `intlayer/no-raw-text` читає ті самі директиви, тож пропущені рядки теж не позначаються.
 
@@ -481,6 +496,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+У проєкті Angular `intlayer extract` переписує кожен компонент разом із його шаблоном, вбудованим (`template`) або у файлі `templateUrl`. Клас читає контент через поле signal, `content = useIntlayer('key')`: шаблон через `content().title`, методи через `this.content().title.value`. Текстове поле стає getter, щоб слідувати локалі; поле, яке код перепризначає, зберігає текст локалі, в якій його було створено.
+
+### Перевірка в CI
+
+`intlayer extract --check` витягує всі компоненти в пам'яті й нічого не записує. Команда завершується з кодом 1, якщо текст відсутній у своєму словнику (витягування під час збірки) або в компоненті ще залишився текст для витягування (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Для отримання детальнішої інформації див. [документацію CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)

@@ -59,6 +59,18 @@ describe('getExtractionIgnoreDirectives', () => {
     expect(directives.isOffsetIgnored(offsetOf(source, 'Welcome'))).toBe(false);
   });
 
+  it('supports the Pug unbuffered comment', () => {
+    const source = [
+      '//- intlayer-ignore-next-line',
+      'p John',
+      'p Welcome',
+    ].join('\n');
+    const directives = getExtractionIgnoreDirectives(source);
+
+    expect(directives.isOffsetIgnored(offsetOf(source, 'John'))).toBe(true);
+    expect(directives.isOffsetIgnored(offsetOf(source, 'Welcome'))).toBe(false);
+  });
+
   it('does not treat a directive inside a plain string as a comment', () => {
     const source = [
       'const hint = "Add intlayer-ignore-file to skip a file";',

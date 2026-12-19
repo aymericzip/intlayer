@@ -32,6 +32,12 @@ export type ExistingContentCall = {
 /** Text replacement, in offsets of the source. */
 export type SourceEdit = { start: number; end: number; replacement: string };
 
+/** Offsets of a span of the source, end exclusive. */
+export type SourceSpan = { start: number; end: number };
+
+/** A text the extraction would replace, with the span it replaces. */
+export type FoundText = SourceSpan & { text: string };
+
 /** Part of a text: static, or an expression kept in place in the code. */
 export type TextPart =
   | { text: string }
@@ -117,6 +123,10 @@ type ComponentExtractionOptions = {
   isOffsetIgnored: (offset: number) => boolean;
   /** Fields the component already reads, which a new text must not take. */
   reservedFields?: Iterable<string>;
+  /** Replace only the texts overlapping this span; leave the others as written. */
+  selection?: SourceSpan;
+  /** Called with each text the extraction would replace, selected or not. */
+  onText?: (text: FoundText) => void;
 };
 
 /** Code reading a field of the content (`content.title`). */
@@ -174,12 +184,29 @@ export const createComponentExtraction = ({
   generateKey,
   isOffsetIgnored,
   reservedFields = [],
+  selection,
+  onText,
 }: ComponentExtractionOptions) => {
   const usedFields = new Set<string>(reservedFields);
   const fieldByText = new Map<string, string>();
   const replacements: PendingReplacement[] = [];
   /** Edits of the source that read no field. */
   const surroundingEdits: SourceEdit[] = [];
+
+  /** Whether a span overlaps the selection, when there is one. */
+  const isSelected = (start: number, end: number): boolean =>
+    !selection || (start < selection.end && end > selection.start);
+
+  /** Reports a text found, and whether it is replaced. */
+  const isTextReplaced = (
+    text: string,
+    start: number,
+    end: number
+  ): boolean => {
+    onText?.({ start, end, text });
+
+    return isSelected(start, end);
+  };
 
   const getFieldOfText = (text: string): string => {
     const field = fieldByText.get(text) ?? generateKey(text, usedFields);
@@ -201,6 +228,9 @@ export const createComponentExtraction = ({
     const value = text.trim();
 
     if (!shouldExtract(value)) return false;
+
+    // An unselected text counts as handled, so the walk goes on as it would
+    if (!isTextReplaced(value, start, end)) return true;
 
     replacements.push({
       field: getFieldOfText(value),
@@ -249,6 +279,8 @@ export const createComponentExtraction = ({
       !shouldExtract(value)
     )
       return false;
+
+    if (!isTextReplaced(value, start, end)) return true;
 
     replacements.push({
       field: getFieldOfText(value),
@@ -370,7 +402,9 @@ export const createComponentExtraction = ({
             );
 
       // Texts of one property share its getter edits
-      for (const edit of isAdded ? (resolution?.edits ?? []) : []) {
+      for (const edit of isAdded && isSelected(start, end)
+        ? (resolution?.edits ?? [])
+        : []) {
         const isKnown = surroundingEdits.some(
           ({ start, end, replacement }) =>
             start === edit.start &&

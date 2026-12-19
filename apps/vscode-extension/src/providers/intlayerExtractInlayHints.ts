@@ -157,6 +157,11 @@ export const intlayerExtractInlayHintsProvider = (): Disposable[] => {
       [
         { language: 'typescriptreact', scheme: 'file' },
         { language: 'javascriptreact', scheme: 'file' },
+        { language: 'vue', scheme: 'file' },
+        { language: 'svelte', scheme: 'file' },
+        // Angular classes and templates
+        { language: 'typescript', scheme: 'file' },
+        { language: 'html', scheme: 'file' },
       ],
       createProvider(changeEmitter.event)
     ),

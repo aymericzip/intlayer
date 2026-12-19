@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Resmi VS Code Eklentisi
 description: Geliştirme iş akışınızı geliştirmek için VS Code'da Intlayer eklentisinin nasıl kullanılacağını öğrenin. Yerelleştirilmiş içerikler arasında hızlıca gezin ve sözlüklerinizi verimli bir şekilde yönetin.
@@ -46,7 +46,7 @@ Eklenti bağlantısı: [https://marketplace.visualstudio.com/items?itemName=Intl
 
 ![İçerik çıkar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **İçerik Çıkar** – React / Vue / Svelte bileşenlerinizden içerik çıkarın
+- **İçerik Çıkar** – React / Vue / Svelte / Angular bileşenlerinizden içeriği tek seferde veya satır sonundaki `Extract · Ignore` ipuçlarıyla metin metin çıkarın
 
 ![Sözlükleri doldur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

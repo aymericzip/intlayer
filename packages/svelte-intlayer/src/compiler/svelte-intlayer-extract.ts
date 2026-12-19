@@ -10,7 +10,9 @@ import {
   getExtractionIgnoreDirectives,
   getReadFieldNames,
   isImported,
+  type FoundText,
   type ScriptNode,
+  type SourceSpan,
   type TextPart,
   trimHtmlWhitespaceSpan,
 } from '@intlayer/config/extract';
@@ -44,6 +46,10 @@ export type ExtractPluginOptions = {
    * stored name, so adding or moving a text never swaps translations.
    */
   getStableKeys?: StableKeysResolver;
+  /** Replace only the texts overlapping this span (offsets of the file). */
+  selection?: SourceSpan;
+  /** Called with each text the extraction finds, selected or not. */
+  onText?: (text: FoundText) => void;
 };
 
 /** Fields to rename, given the content extracted for a dictionary. */
@@ -124,6 +130,8 @@ export const intlayerSvelteExtract = (
     extractDictionaryKeyFromPath,
     generateKey,
     getStableKeys,
+    selection,
+    onText,
   } = options;
 
   if (!shouldProcessFile(filename, filesList)) return null;
@@ -161,6 +169,8 @@ export const intlayerSvelteExtract = (
     generateKey,
     isOffsetIgnored: ignoreDirectives.isOffsetIgnored,
     reservedFields: existingCall && getReadFieldNames(code, existingCall),
+    selection,
+    onText,
   });
 
   /** Whether the `value` of `attributeName` on `elementName` is copy. */
@@ -380,6 +390,8 @@ type Tools = {
   attributesToExtract: readonly string[];
   isTranslatableAttribute?: TranslatableAttributePredicate;
   getStableKeys?: StableKeysResolver;
+  selection?: SourceSpan;
+  onText?: (text: FoundText) => void;
 };
 
 export const processSvelteFile = (

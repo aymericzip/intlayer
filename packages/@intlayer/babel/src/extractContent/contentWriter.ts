@@ -7,6 +7,8 @@ import { insertContentInDictionary } from '@intlayer/core/plugins';
 import {
   buildDictionary,
   ensureIntlayerBundle,
+  formatDictionary,
+  formatDictionaryOutput,
   formatLocalDictionaries,
   loadContentDeclaration,
   writeContentDeclaration,
@@ -347,6 +349,9 @@ const moveTranslationsToKey = async ({
 
         if (!movedDictionary) return undefined;
 
+        // Read as the file holds it: converted before it is built
+        const builtDictionary = formatDictionary(movedDictionary);
+
         // `localId` and `filePath` are not persisted, `location` would be
         await writeContentDeclaration(
           {
@@ -364,7 +369,7 @@ const moveTranslationsToKey = async ({
           }
         );
 
-        return movedDictionary;
+        return builtDictionary;
       })
   );
 
@@ -432,6 +437,32 @@ const isDeclarationUpToDate = (
 };
 
 /**
+ * A file written with `compiler.noMetadata` holds the content alone: wraps it
+ * back into a dictionary, so its fields are not mistaken for dictionary ones.
+ */
+const withoutMetadataWrapper = (
+  declaration: Dictionary | null,
+  dictionaryKey: DictionaryKey,
+  configuration: IntlayerConfig
+): Dictionary | null =>
+  declaration && configuration.compiler?.noMetadata
+    ? ({ key: dictionaryKey, content: declaration } as Dictionary)
+    : declaration;
+
+/**
+ * Message format of a per-locale declaration: its own `format`, else the
+ * project's `dictionary.format`. `undefined` for the intlayer format.
+ */
+const getMessageFormat = (
+  existingDictionary: Dictionary | null,
+  configuration: IntlayerConfig
+): Dictionary['format'] | undefined => {
+  const format = existingDictionary?.format ?? configuration.dictionary?.format;
+
+  return format && format !== 'intlayer' ? format : undefined;
+};
+
+/**
  * Merges extracted content into its content declaration and writes it, without
  * building. Callers build the returned dictionary themselves, which lets a
  * bundler plugin build many dictionaries in one `buildDictionary` call.
@@ -459,8 +490,9 @@ export const writeExtractedContent = async (
 
   const outputDir = dirname(absolutePath);
 
-  const existingDictionary = await loadExistingDeclaration(
-    absolutePath,
+  const existingDictionary = withoutMetadataWrapper(
+    await loadExistingDeclaration(absolutePath, configuration),
+    dictionaryKey,
     configuration
   );
 
@@ -480,12 +512,26 @@ export const writeExtractedContent = async (
       ? { componentFilePath: getComponentFilePath(filePath, configuration) }
       : {};
 
+  /**
+   * Message format the per-locale file is written in (`i18next`, `icu`…),
+   * `undefined` for the intlayer one. Translation nodes of multilingual files
+   * have no plain-string form.
+   */
+  const messageFormat = isPerLocale
+    ? getMessageFormat(existingDictionary, configuration)
+    : undefined;
+
   let mergedDictionary: Dictionary;
+  /** What is written: `mergedDictionary` in the message format. */
+  let writtenDictionary: Dictionary | undefined;
 
   if (isPerLocale) {
     const mergedContent = mergeWithExistingPerLocaleDictionary(
       extractedContent,
-      existingDictionary,
+      // Merged in the intlayer form, whatever the file holds
+      existingDictionary && messageFormat
+        ? formatDictionary({ ...existingDictionary, format: messageFormat })
+        : existingDictionary,
       isPruned,
       keptFields
     );
@@ -497,7 +543,15 @@ export const writeExtractedContent = async (
       locale: defaultLocale,
       filePath: relativeContentFilePath,
       ...ownership,
+      format: 'intlayer',
     };
+
+    if (messageFormat) {
+      writtenDictionary = formatDictionaryOutput(
+        mergedDictionary,
+        messageFormat
+      ) as Dictionary;
+    }
   } else {
     const mergedContent = mergeWithExistingMultilingualDictionary(
       extractedContent,
@@ -517,7 +571,11 @@ export const writeExtractedContent = async (
   }
 
   if (
-    isDeclarationUpToDate(existingDictionary, mergedDictionary, configuration)
+    isDeclarationUpToDate(
+      existingDictionary,
+      writtenDictionary ?? mergedDictionary,
+      configuration
+    )
   ) {
     return { absolutePath, dictionaryToBuild: null, movedDictionaries: [] };
   }
@@ -527,7 +585,7 @@ export const writeExtractedContent = async (
   const relativeDir = relative(baseDir, outputDir);
 
   const writeResult = await writeContentDeclaration(
-    mergedDictionary,
+    writtenDictionary ?? mergedDictionary,
     configuration,
     {
       newDictionariesPath: relativeDir,

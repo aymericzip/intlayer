@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Estensione Ufficiale per VS Code
 description: Scopri come utilizzare l'estensione Intlayer in VS Code per migliorare il tuo flusso di lavoro di sviluppo. Naviga rapidamente tra i contenuti localizzati e gestisci i tuoi dizionari in modo efficiente.
@@ -46,7 +46,7 @@ Link all'estensione: [https://marketplace.visualstudio.com/items?itemName=Intlay
 
 ![Estrai contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Estrai Contenuto** – Estrai contenuto dai tuoi componenti React / Vue / Svelte
+- **Estrai Contenuto** – Estrai contenuto dai tuoi componenti React / Vue / Svelte / Angular, tutto insieme o un testo alla volta con i suggerimenti `Extract · Ignore` a fine riga
 
 ![Riempi dizionari](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

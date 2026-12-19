@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Oficjalne rozszerzenie VS Code
 description: Dowiedz się, jak korzystać z rozszerzenia Intlayer w VS Code, aby usprawnić swój proces tworzenia oprogramowania. Szybko nawiguj między zlokalizowanymi treściami i efektywnie zarządzaj swoimi słownikami.
@@ -46,7 +46,7 @@ Link do rozszerzenia: [https://marketplace.visualstudio.com/items?itemName=Intla
 
 ![Wyodrębnij zawartość](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Wyodrębnij Zawartość** – Wyodrębnij zawartość z komponentów React / Vue / Svelte
+- **Wyodrębnij Zawartość** – Wyodrębniaj zawartość ze swoich komponentów React / Vue / Svelte / Angular, wszystko naraz lub tekst po tekście dzięki podpowiedziom `Extract · Ignore` na końcu linii
 
 ![Wypełnianie słowników](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

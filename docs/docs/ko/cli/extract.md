@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: 컴포넌트에서 문자열 추출"
 description: 컴포넌트 근처에 .content 파일로 컴포넌트의 문자열을 추출하는 방법을 알아보세요.
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**: content declaration만 생성합니다 (컴포넌트를 다시 쓰지 않습니다).
 
   > 예시: `npx intlayer extract --declaration-only`
+
+- **`--check`**: 아무것도 쓰지 않으며, 텍스트가 사전에 없거나 `compiler.saveComponents`로 컴포넌트에 남아 있으면 종료 코드 1로 끝납니다. CI용입니다.
+
+  > 예시: `npx intlayer extract --check`
 
 **구성 옵션:**
 

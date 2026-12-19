@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: извлечение строк из компонентов"
 description: Узнайте, как извлекать строки из ваших компонентов в файл .content, расположенный рядом с компонентом.
@@ -57,6 +57,10 @@ bun x intlayer extract
 - **`--declaration-only`**: Только сгенерировать декларацию контента (не переписывать компонент).
 
   > Пример: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Ничего не записывает и завершается с кодом 1, если текст отсутствует в своём словаре или остался в компоненте при `compiler.saveComponents`. Предназначена для CI.
+
+  > Пример: `npx intlayer extract --check`
 
 **Параметры конфигурации:**
 

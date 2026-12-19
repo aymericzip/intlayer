@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer コンパイラー | i18n のための自動コンテンツ抽出
 description: "Intlayer コンパイラでコンポーネントからコンテンツを自動抽出し、Vite や Next.js などでの i18n をより速く。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular テンプレートと Vue の Pug テンプレートを抽出、`translate="no"` をスキップ、Flow ファイルを解析、`intlayer extract --check` を追加'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` によるコンパイラー設定の説明を修正"
@@ -133,6 +136,8 @@ Viteプラグインは自動的に異なるファイルタイプを検出し処�
 - **Vue**: `vue-intlayer` に含まれる `vue-intlayer/compiler` が処理します。
 
 - **Svelte**: `svelte-intlayer` に含まれる `svelte-intlayer/compiler` が処理します。
+
+- **Pug を使う Vue**（`<template lang="pug">`）: コンパイル用にプロジェクトがすでにインストールしている `pug` パッケージ経由で読み取ります。
 
 追加のパッケージは不要です。Vue と Svelte のエクストラクターは、プロジェクトに既にインストールされている `vue-intlayer` と `svelte-intlayer` に含まれています。
 
@@ -429,7 +434,17 @@ export const Author = () => {
 };
 ```
 
-Vue と Svelte のテンプレートでは HTML コメントを使います: `<!-- intlayer-ignore-next-line -->`。
+Vue、Svelte、Angular のテンプレートでは HTML コメントを使います: `<!-- intlayer-ignore-next-line -->`。Pug テンプレートでは `//- intlayer-ignore-next-line` を使います。
+
+[VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)がこれらのコメントを代わりに書きます。React、Vue、Svelte、Angular のファイルで、ハードコードされたテキストを含む各行の末尾に `Extract · Ignore` が表示されます。
+
+- [VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
+
+`translate="no"` を付けた要素は、JSX、Vue、Svelte、Angular のテンプレートのいずれでも、テキストと属性がそのまま残ります:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 ESLint ルール `intlayer/no-raw-text` も同じディレクティブを読み取るため、スキップした文字列は報告されません。
 
@@ -487,6 +502,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Angular プロジェクトでは、`intlayer extract` は各コンポーネントをテンプレートごと書き換えます。テンプレートはインライン（`template`）でも `templateUrl` のファイルでも構いません。クラスは signal フィールド `content = useIntlayer('key')` でコンテンツを読み取ります。テンプレートでは `content().title`、メソッドでは `this.content().title.value` です。テキストフィールドは、ロケールに追従するよう getter になります。コードが再代入するフィールドは、作成時のロケールのテキストを保持します。
+
+### CI でのチェック
+
+`intlayer extract --check` はすべてのコンポーネントをメモリ上で抽出し、何も書き込みません。テキストが辞書にない場合（ビルド時の抽出）、またはコンポーネントに抽出すべきテキストが残っている場合（`compiler.saveComponents`）、終了コード 1 で終了します。
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > 詳細については、[CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)

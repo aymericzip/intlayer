@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import * as ANSIColors from '@intlayer/config/colors';
 import {
   ATTRIBUTES_TO_EXTRACT,
+  type FoundText,
   getExtractionIgnoreDirectives,
   isTranslatableAttribute,
   shouldExtract,
@@ -50,10 +51,21 @@ export type ExtractIntlayerOptions = {
   configuration?: IntlayerConfig;
   code?: string;
   /**
-   * Extract only the strings overlapping this offset range (JS/TS files).
-   * The content is merged into the existing dictionary, never pruned.
+   * Extract only the strings overlapping this offset range (JS/TS, Vue,
+   * Svelte and Angular files). The content is merged into the existing
+   * dictionary, never pruned.
    */
   selection?: SourceSelection;
+  /**
+   * Called with each text of a Vue, Svelte or Angular file the extraction
+   * finds, selected or not, as offsets of that file.
+   */
+  onText?: (text: FoundText) => void;
+  /**
+   * Content of a file extracted with this one (the class of an Angular
+   * template), when it differs from the disk: an editor's unsaved document.
+   */
+  readFile?: (filePath: string) => string | undefined;
   /**
    * Reuse the stored extraction of an unchanged source (`compiler.cache`).
    * A cache hit skips `onExtract`: its dictionaries are already on disk.
@@ -90,10 +102,15 @@ type ExternalCompilerOptions = {
     content: Record<string, string>,
     reservedFields: ReadonlySet<string>
   ) => ReadonlyMap<string, string>;
+  selection?: SourceSelection;
+  onText?: (text: FoundText) => void;
 };
 
 /** Files handled by the Babel processor itself. */
 const SCRIPT_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js', '.cjs', '.mjs'];
+
+/** Files a selection can be extracted from, besides Angular templates. */
+const SELECTION_EXTENSIONS = [...SCRIPT_EXTENSIONS, '.vue', '.svelte'];
 
 type VueCompiler = typeof import('vue-intlayer/compiler');
 type SvelteCompiler = typeof import('svelte-intlayer/compiler');
@@ -108,14 +125,17 @@ let angularCompiler: AngularTemplateCompiler | false | undefined;
  * Component file of an Angular template: `card.component.html` belongs to
  * `card.component.ts`, when that file names it in its `templateUrl`.
  */
-const getAngularComponentPath = (templatePath: string): string | undefined => {
+const getAngularComponentPath = (
+  templatePath: string,
+  readSource: (path: string) => string
+): string | undefined => {
   const componentPath = join(
     dirname(templatePath),
     `${basename(templatePath, extname(templatePath))}.ts`
   );
 
   return existsSync(componentPath) &&
-    readFileSync(componentPath, 'utf-8').includes(basename(templatePath))
+    readSource(componentPath).includes(basename(templatePath))
     ? componentPath
     : undefined;
 };
@@ -159,9 +179,17 @@ const loadAngularCompilerSync = (baseDir: string): void => {
   }
 };
 
+/** Another file an extraction rewrote, with its new code. */
+export type RewrittenFile = { filePath: string; code: string };
+
 type InternalExtractResult = {
   extractedContentMap: Record<string, Record<string, string>> | null;
   transformedCode: string | null;
+  /**
+   * Other files rewritten with the component: the class of an Angular
+   * template, its `templateUrl` files. Already written when it is saved.
+   */
+  otherFiles?: RewrittenFile[];
   /** Source map of `transformedCode`, when the processor can produce one. */
   createSourceMap?: () => SourceMap | null;
 };
@@ -210,24 +238,31 @@ const processFileInternal = (
     );
   const ext = extname(filePath);
 
-  if (options?.selection && !SCRIPT_EXTENSIONS.includes(ext)) {
+  const { vueCompiler, svelteCompiler, unmergedDictionaries, configuration } =
+    dependencies;
+  const isAngular = isAngularFile(packageName, filePath, fileText);
+
+  if (options?.selection && !SELECTION_EXTENSIONS.includes(ext) && !isAngular) {
     throw new Error(
-      `Extracting a selection is supported in ${SCRIPT_EXTENSIONS.join(', ')} files only.`
+      `Extracting a selection is supported in ${SELECTION_EXTENSIONS.join(', ')} and Angular files only.`
     );
   }
 
-  const { vueCompiler, svelteCompiler, unmergedDictionaries, configuration } =
-    dependencies;
-
-  if (!options?.selection && isAngularFile(packageName, filePath, fileText)) {
+  if (isAngular) {
+    const readSource = (path: string): string =>
+      path === filePath
+        ? fileText
+        : (options?.readFile?.(path) ?? readFileSync(path, 'utf-8'));
     const componentPath =
-      ext === '.html' ? getAngularComponentPath(filePath) : filePath;
+      ext === '.html'
+        ? getAngularComponentPath(filePath, readSource)
+        : filePath;
 
     if (!componentPath) return undefined;
 
     const isTemplateGiven = componentPath !== filePath;
     const componentCode = isTemplateGiven
-      ? readFileSync(componentPath, 'utf-8')
+      ? readSource(componentPath)
       : fileText;
     const result = processAngularFile({
       filePath: componentPath,
@@ -249,20 +284,45 @@ const processFileInternal = (
       unmergedDictionaries,
       compiler: angularCompiler || undefined,
       save: saveComponent,
+      readTemplate: readSource,
+      selection: options?.selection && {
+        ...options.selection,
+        path: filePath,
+      },
+      onText:
+        options?.onText &&
+        (({ path, ...text }) => {
+          if (path === filePath) options.onText?.(text);
+        }),
     });
 
     if (!result) return undefined;
 
+    const rewrittenFiles: RewrittenFile[] = [
+      { filePath: componentPath, code: result.code },
+      ...result.templateFiles.map(({ path, code }) => ({
+        filePath: path,
+        code,
+      })),
+    ];
+
     return {
       extractedContentMap: { [result.dictionaryKey]: result.extractedContent },
       // A template given alone is returned rewritten
-      transformedCode: isTemplateGiven
-        ? (result.templateFiles.find(({ path }) => path === filePath)?.code ??
-          fileText)
-        : result.code,
+      transformedCode:
+        rewrittenFiles.find((file) => file.filePath === filePath)?.code ??
+        fileText,
+      otherFiles: rewrittenFiles.filter(
+        (file) =>
+          file.filePath !== filePath &&
+          (file.filePath !== componentPath || file.code !== componentCode)
+      ),
       createSourceMap: isTemplateGiven ? undefined : result.createSourceMap,
     };
   }
+
+  /** Whether the compiler of a Vue or Svelte file reported a text. */
+  let isTextReported = false;
 
   const compilerCommonOptions: ExternalCompilerOptions = {
     generateKey,
@@ -284,6 +344,23 @@ const processFileInternal = (
         configuration.internationalization?.defaultLocale,
         reservedFields
       ),
+    selection: options?.selection,
+    onText: (text) => {
+      isTextReported = true;
+      options?.onText?.(text);
+    },
+  };
+
+  /**
+   * A compiler released before `selection` rewrites every text: refused, so
+   * that one string asked for never extracts the whole file.
+   */
+  const assertSelectionSupported = (packageToUpdate: string): void => {
+    if (options?.selection && !isTextReported) {
+      throw new Error(
+        `Update ${packageToUpdate} to extract a selection of this file.`
+      );
+    }
   };
 
   /** Key of a Vue or Svelte component, unique among the dictionaries. */
@@ -312,6 +389,8 @@ const processFileInternal = (
     );
 
     if (res) {
+      assertSelectionSupported('vue-intlayer');
+
       return formatCompilerResult(componentKey, res);
     }
   }
@@ -333,6 +412,8 @@ const processFileInternal = (
     );
 
     if (res) {
+      assertSelectionSupported('svelte-intlayer');
+
       return formatCompilerResult(componentKey, res);
     }
   }
@@ -467,6 +548,8 @@ const handleExtractionSideEffects = async (
 type ExtractResult = {
   transformedCode: string | null;
   extractedContentMap: Record<string, Record<string, string>>;
+  /** Other files rewritten with the component (Angular class, templates). */
+  otherFiles?: RewrittenFile[];
   /**
    * Builds the source map of `transformedCode` (JS/TS files). Absent or
    * returning `null` when no map can be produced.
@@ -579,33 +662,13 @@ const cacheExtraction = (
   return resultWithSourceMap;
 };
 
-export const extractContent = async (
+/** Loads the compiler a file needs: Vue, Svelte or `@angular/compiler`. */
+const loadFileCompilers = async (
   filePath: string,
   packageName: PackageName,
-  options?: ExtractIntlayerOptions
-): Promise<ExtractResult | undefined> => {
-  const context = buildContext(filePath, options);
-  const {
-    configuration,
-    appLogger,
-    baseDir,
-    unmergedDictionaries,
-    saveComponent,
-    componentExtension,
-  } = context;
-
-  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
-  const cacheInput = getCacheInput(
-    filePath,
-    packageName,
-    fileText,
-    options,
-    context
-  );
-  const cachedExtraction = readCachedExtraction(cacheInput, context);
-
-  if (cachedExtraction !== undefined) return cachedExtraction ?? undefined;
-
+  fileText: string,
+  { appLogger, baseDir, componentExtension }: ExtractContext
+): Promise<void> => {
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
       vueCompiler = await import('vue-intlayer/compiler');
@@ -628,6 +691,81 @@ export const extractContent = async (
       );
     }
   }
+};
+
+/**
+ * Texts the extraction would replace in a Vue, Svelte or Angular file, with
+ * the spans of the file they replace. Nothing is written; `[]` for a file
+ * that does not parse or whose compiler is not installed.
+ */
+export const findComponentTexts = async (
+  filePath: string,
+  packageName: PackageName,
+  options?: Pick<
+    ExtractIntlayerOptions,
+    'code' | 'configuration' | 'configOptions' | 'unmergedDictionaries'
+  >
+): Promise<FoundText[]> => {
+  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
+
+  if (
+    !['.vue', '.svelte'].includes(extname(filePath)) &&
+    !isAngularFile(packageName, filePath, fileText)
+  )
+    return [];
+
+  const context = buildContext(filePath, options);
+  const texts: FoundText[] = [];
+
+  await loadFileCompilers(filePath, packageName, fileText, context);
+
+  try {
+    processFileInternal(
+      filePath,
+      packageName,
+      { code: fileText, onText: (text) => texts.push(text) },
+      {
+        vueCompiler,
+        svelteCompiler,
+        unmergedDictionaries: context.unmergedDictionaries,
+        configuration: context.configuration,
+      },
+      false
+    );
+  } catch {
+    return [];
+  }
+
+  return texts;
+};
+
+export const extractContent = async (
+  filePath: string,
+  packageName: PackageName,
+  options?: ExtractIntlayerOptions
+): Promise<ExtractResult | undefined> => {
+  const context = buildContext(filePath, options);
+  const {
+    configuration,
+    appLogger,
+    baseDir,
+    unmergedDictionaries,
+    saveComponent,
+  } = context;
+
+  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
+  const cacheInput = getCacheInput(
+    filePath,
+    packageName,
+    fileText,
+    options,
+    context
+  );
+  const cachedExtraction = readCachedExtraction(cacheInput, context);
+
+  if (cachedExtraction !== undefined) return cachedExtraction ?? undefined;
+
+  await loadFileCompilers(filePath, packageName, fileText, context);
 
   const dictionaryKey = extractDictionaryKey(
     filePath,
@@ -664,6 +802,7 @@ export const extractContent = async (
   return cacheExtraction(cacheInput, {
     transformedCode: result.transformedCode,
     extractedContentMap: result.extractedContentMap,
+    otherFiles: result.otherFiles,
     createSourceMap: result.createSourceMap,
   });
 };
@@ -759,6 +898,7 @@ export const extractContentSync = (
   return cacheExtraction(cacheInput, {
     transformedCode,
     extractedContentMap,
+    otherFiles: result.otherFiles,
     createSourceMap: result.createSourceMap,
   });
 };
