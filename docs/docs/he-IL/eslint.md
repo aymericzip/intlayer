@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: "תוסף ESLint | כללי Lint עבור Intlayer"
 description: "תפוס מחרוזות מקודדות (hardcoded), קריאות דינמיות שהמהדר של Intlayer אינו יכול לבצע להן אופטימיזציה ותוכן שאינו בשימוש באמצעות eslint-plugin-intlayer, עבור ESLint ו-oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - בינאום
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-דורש ESLint 9 ומעלה (flat config). ישנה תמיכה ב-ESLint 10.
+דורש ESLint 9 ומעלה (flat config). ישנה תמיכה ב-ESLint 10. `bun lint` דורש Bun 1.5 ומעלה.
 
 ## שימוש
 
-התוסף פועל הן ב-ESLint והן ב-[oxlint](https://oxc.rs), עם אותם הכללים ואותן האפשרויות.
+התוסף פועל ב-ESLint, ב-[oxlint](https://oxc.rs) וב-[`bun lint`](https://bun.com/docs/lint), עם אותם הכללים ואותן האפשרויות.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 שתי הסתייגויות: תמיכת התוספים ב-JS של oxlint עדיין בשלב אלפא, ו-oxlint אינו תומך במפענחים מותאמים אישית (custom parsers), כך שתבניות `.vue`, `.svelte`, `.astro` ו-Angular אינן נבדקות שם. הרץ את oxlint על קובצי ה-JS/TS/JSX שלך ושמור את ESLint עבור השאר.
 
-הכלל `no-unused-content` הושמט למעלה בכוונה: הוא זקוק לספריית העבודה ולנתיב הקובץ הנבדק מתוך הקשר הכלל, מה שגשר תוספי ה-JS בשלב האלפא אינו מבטיח. הרץ אותו תחת ESLint.
+הכלל `no-unused-content` הושמט למעלה בכוונה: הוא זקוק לספריית העבודה ולנתיב הקובץ הנבדק מתוך הקשר הכלל, מה שגשר תוספי ה-JS בשלב האלפא אינו מבטיח. הרץ אותו תחת ESLint או `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` קורא את אותו `.oxlintrc.json` כמו oxlint. כל הכללים רצים שם, כולל `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+אם בפרויקט שלכם כבר יש `eslint.config.mjs`, `bun lint` מריץ אותו כפי שהוא, כולל ה-parsers, ולכן גם קבצים שנקראים על ידי parser מותאם (`.vue` עם `vue-eslint-parser`, …) נבדקים. ראו [פריימוורקים](#פריימוורקים). כששני הקבצים קיימים, בחרו אחד באמצעות `--flavor=eslint` או `--flavor=oxlint`.
+
+אם ב-`package.json` יש סקריפט `lint`, `bun lint` מריץ את הסקריפט הזה במקום זאת. הגדירו את הסקריפט כ-`bun lint`, או העבירו `--no-script`.
 
   </Tab>
 </Tabs>

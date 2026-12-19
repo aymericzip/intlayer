@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Prettier x Oxfmt 插件 | 排序 Intlayer 翻译并补充 .value
 description: "对内容声明中 t()、plural()、enu() 和 select() 的语言环境进行排序，并在内容被当作字符串使用的地方补充 .value，使类型在可视化编辑器下保持有效。支持 Prettier 和 oxfmt。"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - 格式化
   - 排序翻译
   - 排序语言环境
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 需要 Prettier 3 或更高版本。 `intlayer init` 只会在已使用 Prettier 的项目中配置该插件，因此请按下文所示手动配置。
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` 同样无法加载 Prettier 插件，因此排序通过 Prettier 运行。请在 Bun 旁边安装 Prettier。它只用于对内容声明排序，项目格式化仍由 `bun fmt` 负责。
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` 需要 Bun 1.5 或更高版本。
+
+  </Tab>
 </Tabs>
 
 ## 用法
 
-该插件同时适用于 Prettier 和 [oxfmt](https://oxc.rs/docs/guide/usage/formatter)。
+该插件同时适用于 Prettier 和 [oxfmt](https://oxc.rs/docs/guide/usage/formatter) 和 [`bun fmt`](https://bun.com/docs/format)。
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ format 脚本会运行两个工具，各司其职：
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+格式化脚本先运行带插件的 Prettier，再对整个项目运行 `bun fmt`：
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+通过 `--plugin` 传入插件，而不是写在 `.prettierrc.json` 中。没有 `.oxfmtrc.json` 时，`bun fmt` 会读取你的 Prettier 配置；如果该配置列出了它未内置的插件，它会拒绝格式化文件。
+
+请保持这个顺序。`bun fmt` 会用自己的布局替换 Prettier 写出的布局，但从不重新排列对象的键，因此排序结果会被保留。
+
+这种配置有一些限制：
+
+- **保存时格式化。** 使用 `bun fmt` 格式化的编辑器不会运行插件。请改为运行 `format` 脚本。
+- **check 模式。** 不要对 `bun fmt` 格式化过的文件使用 `prettier --check`：两者布局不同，它会报告每个文件。要在 CI 中检查顺序，请运行 `format` 脚本，并在有改动时让 job 失败：
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

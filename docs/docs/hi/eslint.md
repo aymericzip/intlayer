@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint प्लगइन | Intlayer के लिए लिंट नियम
 description: "eslint-plugin-intlayer से हार्डकोडेड टेक्स्ट, ऐसे डायनेमिक कॉल जिन्हें Intlayer कंपाइलर ऑप्टिमाइज़ नहीं कर सकता, और अप्रयुक्त कंटेंट पकड़ें, ESLint और oxlint के लिए।"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - लिंटिंग
   - i18n
   - अंतर्राष्ट्रीयकरण
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 या बाद के संस्करण (flat config) की आवश्यकता है। ESLint 10 समर्थित है।
+ESLint 9 या बाद के संस्करण (flat config) की आवश्यकता है। ESLint 10 समर्थित है। `bun lint` के लिए Bun 1.5 या बाद का संस्करण आवश्यक है।
 
 ## उपयोग
 
-यह प्लगइन ESLint और [oxlint](https://oxc.rs) दोनों में समान नियमों और विकल्पों के साथ चलता है।
+यह प्लगइन ESLint, [oxlint](https://oxc.rs) और [`bun lint`](https://bun.com/docs/lint) में समान नियमों और विकल्पों के साथ चलता है।
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 दो सावधानियां: oxlint का JS प्लगइन समर्थन अभी भी अल्फा चरण में है, और oxlint कस्टम पार्सर्स का समर्थन नहीं करता है, इसलिए `.vue`, `.svelte`, `.astro` और Angular टेम्प्लेट्स को वहां लिंट नहीं किया जाता है। अपनी JS/TS/JSX फ़ाइलों पर oxlint चलाएं और बाकी के लिए ESLint बनाए रखें।
 
-`no-unused-content` को ऊपर जानबूझकर छोड़ दिया गया है: इसे नियम संदर्भ से कार्यशील निर्देशिका और जांची गई फ़ाइल पथ की आवश्यकता होती है, जिसकी गारंटी अल्फा JS प्लगइन ब्रिज नहीं देता है। इसे ESLint के तहत चलाएं।
+`no-unused-content` को ऊपर जानबूझकर छोड़ दिया गया है: इसे नियम संदर्भ से कार्यशील निर्देशिका और जांची गई फ़ाइल पथ की आवश्यकता होती है, जिसकी गारंटी अल्फा JS प्लगइन ब्रिज नहीं देता है। इसे ESLint या `bun lint` के तहत चलाएं।
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` वही `.oxlintrc.json` पढ़ता है जो oxlint पढ़ता है। `no-unused-content` सहित सभी नियम वहाँ चलते हैं:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+यदि आपके प्रोजेक्ट में पहले से `eslint.config.mjs` है, तो `bun lint` उसे जैसा है वैसा ही चलाता है, parsers सहित, इसलिए कस्टम parser से पढ़ी जाने वाली फ़ाइलें (`.vue` के लिए `vue-eslint-parser`, …) भी लिंट होती हैं। [फ्रेमवर्क](#फ्रेमवर्क) देखें। दोनों फ़ाइलें होने पर `--flavor=eslint` या `--flavor=oxlint` से एक चुनें।
+
+यदि `package.json` में `lint` script है, तो `bun lint` उसकी जगह वही script चलाता है। script को `bun lint` पर सेट करें, या `--no-script` दें।
 
   </Tab>
 </Tabs>

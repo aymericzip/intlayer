@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Aturan Lint untuk Intlayer
 description: "Temukan teks hardcoded, panggilan dinamis yang tidak bisa dioptimalkan compiler Intlayer, dan konten tak terpakai dengan eslint-plugin-intlayer, untuk ESLint dan oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internasionalisasi
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Memerlukan ESLint 9 atau lebih baru (flat config). ESLint 10 didukung.
+Memerlukan ESLint 9 atau lebih baru (flat config). ESLint 10 didukung. `bun lint` membutuhkan Bun 1.5 atau lebih baru.
 
 ## Penggunaan
 
-Plugin ini berjalan di ESLint dan [oxlint](https://oxc.rs), aturan yang sama, opsi yang sama.
+Plugin ini berjalan di ESLint, [oxlint](https://oxc.rs), dan [`bun lint`](https://bun.com/docs/lint), dengan aturan dan opsi yang sama.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 Dua catatan: dukungan plugin JS di oxlint masih berstatus alfa, dan oxlint tidak mendukung parser kustom, sehingga file `.vue`, `.svelte`, `.astro`, dan template Angular tidak diperiksa di sana. Jalankan oxlint untuk file JS/TS/JSX Anda dan gunakan ESLint untuk sisanya.
 
-`no-unused-content` sengaja tidak disertakan di atas: aturan ini memerlukan direktori kerja dan path file yang diperiksa dari konteks aturan, yang belum dijamin oleh bridge plugin JS alfa. Jalankan aturan ini di bawah ESLint.
+`no-unused-content` sengaja tidak disertakan di atas: aturan ini memerlukan direktori kerja dan path file yang diperiksa dari konteks aturan, yang belum dijamin oleh bridge plugin JS alfa. Jalankan aturan ini di bawah ESLint atau `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` membaca `.oxlintrc.json` yang sama dengan oxlint. Semua aturan berjalan di sana, termasuk `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Jika proyek Anda sudah punya `eslint.config.mjs`, `bun lint` menjalankannya apa adanya, termasuk parser, sehingga file yang dibaca parser kustom (`.vue` dengan `vue-eslint-parser`, …) juga di-lint. Lihat [Framework](#framework). Jika kedua file ada, pilih salah satu dengan `--flavor=eslint` atau `--flavor=oxlint`.
+
+Jika `package.json` memiliki script `lint`, `bun lint` menjalankan script itu sebagai gantinya. Ubah script menjadi `bun lint`, atau berikan `--no-script`.
 
   </Tab>
 </Tabs>

@@ -10,10 +10,9 @@ import { type LazyDocument, readMarkdownHead } from '../readMarkdownHead';
 
 // Robustly resolve the base directory of the @intlayer/docs package in both
 // bundled environments (Next.js) and standalone CLIs (MCP via npx).
-const currentDir =
-  typeof __dirname !== 'undefined'
-    ? __dirname
-    : pathDirname(fileURLToPath(import.meta.url));
+const currentDir = typeof __dirname !== 'undefined'
+  ? __dirname
+  : pathDirname(fileURLToPath(import.meta.url));
 
 let baseDir: string;
 try {
@@ -50,13 +49,10 @@ const readLocaleFile = async (
     return await readContent(target2);
   }
 
-  throw new Error(
-    `[docs] File not found: ${relativeAfterLocale} - locale: ${locale} - path: ${target1} - path: ${target2}`
-  );
+  throw new Error(`[docs] File not found: ${relativeAfterLocale} - locale: ${locale} - path: ${target1} - path: ${target2}`);
 };
 
-const readWholeFile = (filePath: string): Promise<string> =>
-  readFile(filePath, 'utf8');
+const readWholeFile = (filePath: string): Promise<string> => readFile(filePath, 'utf8');
 
 /**
  * Builds a lazy, awaitable handle over a document.
@@ -71,10 +67,7 @@ const readWholeFile = (filePath: string): Promise<string> =>
  * the resulting promise is cached for subsequent reads. `readHead` reads only
  * the front matter, for callers that only need the metadata.
  */
-const readLocale = (
-  relativeAfterLocale: string,
-  locale: LocalesValues
-): LazyDocument => {
+const readLocale = (relativeAfterLocale: string, locale: LocalesValues): LazyDocument => {
   let pendingRead: Promise<string> | undefined;
   let pendingHeadRead: Promise<string> | undefined;
 
@@ -85,9 +78,7 @@ const readLocale = (
 
   // A whole read already in flight holds the front matter too
   const readHead = (): Promise<string> => {
-    pendingHeadRead ??=
-      pendingRead ??
-      readLocaleFile(relativeAfterLocale, locale, readMarkdownHead);
+    pendingHeadRead ??= pendingRead ?? readLocaleFile(relativeAfterLocale, locale, readMarkdownHead);
     return pendingHeadRead;
   };
 
@@ -100,68 +91,69 @@ const readLocale = (
   } as LazyDocument;
 };
 
+
 export const legalEntry = {
   './legal/en/about.md': {
-    en: readLocale('about.md', 'en'),
-    es: readLocale('about.md', 'es'),
-    ru: readLocale('about.md', 'ru'),
-    ja: readLocale('about.md', 'ja'),
-    fr: readLocale('about.md', 'fr'),
-    ko: readLocale('about.md', 'ko'),
-    zh: readLocale('about.md', 'zh'),
-    de: readLocale('about.md', 'de'),
-    ar: readLocale('about.md', 'ar'),
-    it: readLocale('about.md', 'it'),
+    'en': readLocale('about.md', 'en'),
+    'es': readLocale('about.md', 'es'),
+    'ru': readLocale('about.md', 'ru'),
+    'ja': readLocale('about.md', 'ja'),
+    'fr': readLocale('about.md', 'fr'),
+    'ko': readLocale('about.md', 'ko'),
+    'zh': readLocale('about.md', 'zh'),
+    'de': readLocale('about.md', 'de'),
+    'ar': readLocale('about.md', 'ar'),
+    'it': readLocale('about.md', 'it'),
     'en-GB': readLocale('about.md', 'en-GB'),
-    pt: readLocale('about.md', 'pt'),
-    hi: readLocale('about.md', 'hi'),
-    tr: readLocale('about.md', 'tr'),
-    pl: readLocale('about.md', 'pl'),
-    id: readLocale('about.md', 'id'),
-    vi: readLocale('about.md', 'vi'),
-    uk: readLocale('about.md', 'uk'),
-    'he-IL': readLocale('about.md', 'he-IL'),
+    'pt': readLocale('about.md', 'pt'),
+    'hi': readLocale('about.md', 'hi'),
+    'tr': readLocale('about.md', 'tr'),
+    'pl': readLocale('about.md', 'pl'),
+    'id': readLocale('about.md', 'id'),
+    'vi': readLocale('about.md', 'vi'),
+    'uk': readLocale('about.md', 'uk'),
+    'he-IL': readLocale('about.md', 'he-IL')
   } as unknown as Record<LocalesValues, Promise<string>>,
   './legal/en/privacy_notice.md': {
-    en: readLocale('privacy_notice.md', 'en'),
-    es: readLocale('privacy_notice.md', 'es'),
-    ru: readLocale('privacy_notice.md', 'ru'),
-    ja: readLocale('privacy_notice.md', 'ja'),
-    fr: readLocale('privacy_notice.md', 'fr'),
-    ko: readLocale('privacy_notice.md', 'ko'),
-    zh: readLocale('privacy_notice.md', 'zh'),
-    de: readLocale('privacy_notice.md', 'de'),
-    ar: readLocale('privacy_notice.md', 'ar'),
-    it: readLocale('privacy_notice.md', 'it'),
+    'en': readLocale('privacy_notice.md', 'en'),
+    'es': readLocale('privacy_notice.md', 'es'),
+    'ru': readLocale('privacy_notice.md', 'ru'),
+    'ja': readLocale('privacy_notice.md', 'ja'),
+    'fr': readLocale('privacy_notice.md', 'fr'),
+    'ko': readLocale('privacy_notice.md', 'ko'),
+    'zh': readLocale('privacy_notice.md', 'zh'),
+    'de': readLocale('privacy_notice.md', 'de'),
+    'ar': readLocale('privacy_notice.md', 'ar'),
+    'it': readLocale('privacy_notice.md', 'it'),
     'en-GB': readLocale('privacy_notice.md', 'en-GB'),
-    pt: readLocale('privacy_notice.md', 'pt'),
-    hi: readLocale('privacy_notice.md', 'hi'),
-    tr: readLocale('privacy_notice.md', 'tr'),
-    pl: readLocale('privacy_notice.md', 'pl'),
-    id: readLocale('privacy_notice.md', 'id'),
-    vi: readLocale('privacy_notice.md', 'vi'),
-    uk: readLocale('privacy_notice.md', 'uk'),
-    'he-IL': readLocale('privacy_notice.md', 'he-IL'),
+    'pt': readLocale('privacy_notice.md', 'pt'),
+    'hi': readLocale('privacy_notice.md', 'hi'),
+    'tr': readLocale('privacy_notice.md', 'tr'),
+    'pl': readLocale('privacy_notice.md', 'pl'),
+    'id': readLocale('privacy_notice.md', 'id'),
+    'vi': readLocale('privacy_notice.md', 'vi'),
+    'uk': readLocale('privacy_notice.md', 'uk'),
+    'he-IL': readLocale('privacy_notice.md', 'he-IL')
   } as unknown as Record<LocalesValues, Promise<string>>,
   './legal/en/terms_of_service.md': {
-    en: readLocale('terms_of_service.md', 'en'),
-    es: readLocale('terms_of_service.md', 'es'),
-    ru: readLocale('terms_of_service.md', 'ru'),
-    ja: readLocale('terms_of_service.md', 'ja'),
-    fr: readLocale('terms_of_service.md', 'fr'),
-    ko: readLocale('terms_of_service.md', 'ko'),
-    zh: readLocale('terms_of_service.md', 'zh'),
-    de: readLocale('terms_of_service.md', 'de'),
-    ar: readLocale('terms_of_service.md', 'ar'),
-    it: readLocale('terms_of_service.md', 'it'),
+    'en': readLocale('terms_of_service.md', 'en'),
+    'es': readLocale('terms_of_service.md', 'es'),
+    'ru': readLocale('terms_of_service.md', 'ru'),
+    'ja': readLocale('terms_of_service.md', 'ja'),
+    'fr': readLocale('terms_of_service.md', 'fr'),
+    'ko': readLocale('terms_of_service.md', 'ko'),
+    'zh': readLocale('terms_of_service.md', 'zh'),
+    'de': readLocale('terms_of_service.md', 'de'),
+    'ar': readLocale('terms_of_service.md', 'ar'),
+    'it': readLocale('terms_of_service.md', 'it'),
     'en-GB': readLocale('terms_of_service.md', 'en-GB'),
-    pt: readLocale('terms_of_service.md', 'pt'),
-    hi: readLocale('terms_of_service.md', 'hi'),
-    tr: readLocale('terms_of_service.md', 'tr'),
-    pl: readLocale('terms_of_service.md', 'pl'),
-    id: readLocale('terms_of_service.md', 'id'),
-    vi: readLocale('terms_of_service.md', 'vi'),
-    uk: readLocale('terms_of_service.md', 'uk'),
-    'he-IL': readLocale('terms_of_service.md', 'he-IL'),
+    'pt': readLocale('terms_of_service.md', 'pt'),
+    'hi': readLocale('terms_of_service.md', 'hi'),
+    'tr': readLocale('terms_of_service.md', 'tr'),
+    'pl': readLocale('terms_of_service.md', 'pl'),
+    'id': readLocale('terms_of_service.md', 'id'),
+    'vi': readLocale('terms_of_service.md', 'vi'),
+    'uk': readLocale('terms_of_service.md', 'uk'),
+    'he-IL': readLocale('terms_of_service.md', 'he-IL')
   } as unknown as Record<LocalesValues, Promise<string>>,
 } as const;

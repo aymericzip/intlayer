@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Prettier x Oxfmt Eklentisi | Intlayer çevirilerini sıralayın ve .value ekleyin
 description: "İçerik bildirimlerinizde t(), plural(), enu() ve select() locale'lerini sıralayın ve içeriğin string olarak kullanıldığı yerlere .value ekleyerek görsel editörle tiplerin geçerli kalmasını sağlayın. Prettier ve oxfmt ile çalışır."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Biçimlendirme
   - Çevirileri sırala
   - Yerel ayarları sırala
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Prettier 3 veya daha yenisini gerektirir. `intlayer init` eklentiyi yalnızca zaten Prettier kullanan projelerde ayarlar, bu yüzden aşağıda gösterildiği gibi elle yapılandırın.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` de Prettier eklentilerini yükleyemez, bu yüzden sıralama Prettier üzerinden çalışır. Prettier'ı Bun'ın yanına kurun. Yalnızca içerik bildirimlerinizi sıralamak için kullanılır; projenizi biçimlendirmeye `bun fmt` devam eder.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` için Bun 1.5 veya üzeri gerekir.
+
+  </Tab>
 </Tabs>
 
 ## Kullanım
 
-Eklenti Prettier ve [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ile çalışır.
+Eklenti Prettier ve [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ve [`bun fmt`](https://bun.com/docs/format) ile çalışır.
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Bu kurulumun bazı sınırları vardır:
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Format script'i önce eklentiyle Prettier'ı, ardından tüm projede `bun fmt` komutunu çalıştırır:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Eklentiyi `.prettierrc.json` içine yazmak yerine `--plugin` ile verin. `.oxfmtrc.json` yoksa `bun fmt` Prettier yapılandırmanızı okur ve bu yapılandırma kendisinde bulunmayan bir eklenti listeliyorsa dosyaları biçimlendirmeyi reddeder.
+
+Bu sırayı koruyun. `bun fmt`, Prettier'ın yazdığı düzeni kendi düzeniyle değiştirir ama nesne anahtarlarının sırasını asla değiştirmez, böylece sıralama korunur.
+
+Bu kurulumun bazı sınırları vardır:
+
+- **Kaydederken biçimlendirme.** `bun fmt` ile biçimlendiren bir editör eklentiyi çalıştırmaz. Bunun yerine `format` script'ini çalıştırın.
+- **Check modu.** `bun fmt` ile biçimlendirilmiş dosyalarda `prettier --check` kullanmayın: düzenler farklı olduğundan her dosyayı raporlar. CI'da sırayı kontrol etmek için `format` betiğini çalıştırın ve değişiklik varsa job'u başarısız yapın:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin Prettier x Oxfmt | Sắp xếp bản dịch Intlayer và sửa .value
 description: "Sắp xếp các locale của t(), plural(), enu() và select() trong khai báo nội dung, và thêm .value ở nơi nội dung được dùng như chuỗi để kiểu luôn hợp lệ với trình chỉnh sửa trực quan. Hoạt động với Prettier và oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Định dạng
   - Sắp xếp bản dịch
   - Sắp xếp locale
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Yêu cầu Prettier phiên bản 3 trở lên. `intlayer init` chỉ thiết lập plugin trong các dự án đã dùng Prettier, vì vậy hãy cấu hình thủ công như bên dưới.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` cũng không thể tải plugin Prettier, nên việc sắp xếp chạy qua Prettier. Hãy cài Prettier cạnh Bun. Nó chỉ dùng để sắp xếp các khai báo nội dung; `bun fmt` vẫn định dạng dự án của bạn.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` yêu cầu Bun 1.5 trở lên.
+
+  </Tab>
 </Tabs>
 
 ## Cách sử dụng
 
-Plugin hoạt động với Prettier và với [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Plugin hoạt động với Prettier và với [oxfmt](https://oxc.rs/docs/guide/usage/formatter) và [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Cách thiết lập này có một vài giới hạn:
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Script format chạy Prettier với plugin, rồi chạy `bun fmt` trên toàn bộ dự án:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Hãy truyền plugin bằng `--plugin` thay vì đặt trong `.prettierrc.json`. Khi không có `.oxfmtrc.json`, `bun fmt` đọc cấu hình Prettier của bạn và từ chối định dạng tệp nếu cấu hình đó liệt kê một plugin mà nó không đi kèm.
+
+Hãy giữ thứ tự này. `bun fmt` thay bố cục do Prettier viết bằng bố cục của riêng nó, nhưng không bao giờ sắp xếp lại các key của object, nên thứ tự đã sắp xếp được giữ nguyên.
+
+Cách thiết lập này có một vài giới hạn:
+
+- **Định dạng khi lưu.** Trình soạn thảo định dạng bằng `bun fmt` không chạy plugin. Hãy chạy script `format` thay thế.
+- **Chế độ check.** Không dùng `prettier --check` trên các tệp đã được `bun fmt` định dạng: bố cục khác nhau nên nó sẽ báo mọi tệp. Để kiểm tra thứ tự trong CI, hãy chạy script `format` và cho job thất bại nếu có thay đổi:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint 플러그인 | Intlayer 린트 규칙
 description: "eslint-plugin-intlayer로 하드코딩된 문자열, Intlayer 컴파일러가 최적화할 수 없는 동적 호출, 사용되지 않는 콘텐츠를 찾습니다. ESLint와 oxlint 지원."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - 린팅
   - i18n
   - 국제화
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 이상(Flat config)이 필요합니다. ESLint 10을 지원합니다.
+ESLint 9 이상(Flat config)이 필요합니다. ESLint 10을 지원합니다. `bun lint`에는 Bun 1.5 이상이 필요합니다.
 
 ## 사용법
 
-이 플러그인은 ESLint와 [oxlint](https://oxc.rs) 모두에서 동일한 규칙과 옵션으로 실행됩니다.
+이 플러그인은 ESLint, [oxlint](https://oxc.rs), [`bun lint`](https://bun.com/docs/lint) 모두에서 동일한 규칙과 옵션으로 실행됩니다.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 두 가지 주의 사항: oxlint의 JS 플러그인 지원은 아직 알파 단계이며, 커스텀 파서를 지원하지 않으므로 `.vue`, `.svelte`, `.astro` 및 Angular 템플릿은 oxlint에서 린트되지 않습니다. JS/TS/JSX 파일에는 oxlint를 사용하고 나머지는 ESLint를 계속 사용하세요.
 
-`no-unused-content`는 위에서 의도적으로 제외되었습니다. 이 규칙은 규칙 컨텍스트에서 작업 디렉터리와 린트 대상 파일 경로를 필요로 하지만, 알파 단계의 JS 플러그인 브리지에서는 이를 보장하지 못합니다. 이 규칙은 ESLint에서 실행하세요.
+`no-unused-content`는 위에서 의도적으로 제외되었습니다. 이 규칙은 규칙 컨텍스트에서 작업 디렉터리와 린트 대상 파일 경로를 필요로 하지만, 알파 단계의 JS 플러그인 브리지에서는 이를 보장하지 못합니다. 이 규칙은 ESLint 또는 `bun lint`에서 실행하세요.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint`는 oxlint와 같은 `.oxlintrc.json`을 읽습니다. `no-unused-content`를 포함해 모든 규칙이 그곳에서 실행됩니다:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+프로젝트에 이미 `eslint.config.mjs`가 있다면 `bun lint`는 파서를 포함해 그대로 실행하므로, 커스텀 파서가 읽는 파일(`vue-eslint-parser`를 쓰는 `.vue` 등)도 린트됩니다. [프레임워크](#프레임워크)를 참고하세요. 두 파일이 모두 있으면 `--flavor=eslint` 또는 `--flavor=oxlint`로 하나를 선택하세요.
+
+`package.json`에 `lint` 스크립트가 있으면 `bun lint`는 대신 그 스크립트를 실행합니다. 스크립트를 `bun lint`로 바꾸거나 `--no-script`를 전달하세요.
 
   </Tab>
 </Tabs>

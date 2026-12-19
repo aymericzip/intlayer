@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin Prettier x Oxfmt | Urutkan terjemahan Intlayer dan perbaiki .value
 description: "Urutkan locale pada t(), plural(), enu(), dan select() di deklarasi konten Anda, dan tambahkan .value di tempat konten dipakai sebagai string agar tipe tetap valid dengan editor visual. Berfungsi dengan Prettier dan oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Pemformatan
   - Urutkan terjemahan
   - Urutkan locale
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Memerlukan Prettier versi 3 atau lebih baru. `intlayer init` hanya menyiapkan plugin di proyek yang sudah menggunakan Prettier, jadi konfigurasikan secara manual seperti di bawah ini.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` juga tidak bisa memuat plugin Prettier, jadi pengurutan dijalankan lewat Prettier. Instal Prettier di samping Bun. Prettier hanya dipakai untuk mengurutkan deklarasi konten Anda; `bun fmt` tetap memformat proyek Anda.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` membutuhkan Bun 1.5 atau lebih baru.
+
+  </Tab>
 </Tabs>
 
 ## Penggunaan
 
-Plugin ini bekerja dengan Prettier dan dengan [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Plugin ini bekerja dengan Prettier dan dengan [oxfmt](https://oxc.rs/docs/guide/usage/formatter) dan [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Pengaturan ini memiliki beberapa batasan:
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Script format menjalankan Prettier dengan plugin, lalu `bun fmt` pada seluruh proyek:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Berikan plugin dengan `--plugin`, bukan di `.prettierrc.json`. Tanpa `.oxfmtrc.json`, `bun fmt` membaca konfigurasi Prettier Anda, dan menolak memformat file bila konfigurasi itu mencantumkan plugin yang tidak disertakannya.
+
+Pertahankan urutan ini. `bun fmt` mengganti tata letak yang ditulis Prettier dengan miliknya sendiri, tetapi tidak pernah mengubah urutan key objek, sehingga urutan yang sudah diurutkan tetap terjaga.
+
+Pengaturan ini memiliki beberapa batasan:
+
+- **Format saat menyimpan.** Editor yang memformat dengan `bun fmt` tidak menjalankan plugin. Jalankan skrip `format` sebagai gantinya.
+- **Mode check.** Jangan gunakan `prettier --check` pada file yang diformat oleh `bun fmt`: tata letaknya berbeda, sehingga setiap file dilaporkan. Untuk memeriksa urutan di CI, jalankan skrip `format` dan gagalkan job jika ada perubahan:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

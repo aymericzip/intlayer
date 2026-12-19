@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Prettier x Oxfmt প্লাগইন | Intlayer অনুবাদ সাজান এবং .value ঠিক করুন
 description: "আপনার কনটেন্ট ডিক্লারেশনে t(), plural(), enu() ও select()-এর locale সাজান, এবং যেখানে কনটেন্ট স্ট্রিং হিসেবে ব্যবহৃত হয় সেখানে .value যোগ করুন যাতে ভিজ্যুয়াল এডিটরের সাথে টাইপ ঠিক থাকে। Prettier ও oxfmt-এর সাথে কাজ করে।"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - ফর্ম্যাটিং
   - অনুবাদ সাজান
   - লোক্যাল সাজান
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Prettier ৩ বা তার পরবর্তী সংস্করণ প্রয়োজন। `intlayer init` শুধু সেই প্রজেক্টগুলিতে প্লাগইন সেট আপ করে যেগুলি আগে থেকেই Prettier ব্যবহার করে, তাই নিচে দেখানো মতো এটি নিজে কনফিগার করুন।
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt`-ও Prettier প্লাগইন লোড করতে পারে না, তাই সর্টিং Prettier-এর মাধ্যমে চলে। Bun-এর পাশে Prettier ইনস্টল করুন। এটি শুধু আপনার কনটেন্ট ডিক্লারেশন সর্ট করতে ব্যবহৃত হয়; প্রজেক্ট ফরম্যাট করা `bun fmt`-ই চালিয়ে যায়।
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt`-এর জন্য Bun 1.5 বা পরবর্তী সংস্করণ প্রয়োজন।
+
+  </Tab>
 </Tabs>
 
 ## ব্যবহার
 
-প্লাগইনটি Prettier এবং [oxfmt](https://oxc.rs/docs/guide/usage/formatter) দুটির সাথেই কাজ করে।
+প্লাগইনটি Prettier এবং [oxfmt](https://oxc.rs/docs/guide/usage/formatter) এবং [`bun fmt`](https://bun.com/docs/format) দুটির সাথেই কাজ করে।
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Prettier ৩ বা তার পরবর্তী সংস্করণ প্
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+format script প্রথমে প্লাগইন সহ Prettier চালায়, তারপর পুরো প্রজেক্টে `bun fmt` চালায়:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+প্লাগইনটি `.prettierrc.json`-এ না রেখে `--plugin` দিয়ে পাস করুন। `.oxfmtrc.json` না থাকলে `bun fmt` আপনার Prettier কনফিগ পড়ে, এবং সেই কনফিগে এমন প্লাগইন থাকলে যা এতে অন্তর্ভুক্ত নেই, তখন এটি ফাইল ফরম্যাট করতে অস্বীকার করে।
+
+এই ক্রম বজায় রাখুন। `bun fmt` Prettier-এর লেখা লেআউট নিজের লেআউট দিয়ে বদলে দেয়, কিন্তু কখনও অবজেক্টের key-এর ক্রম বদলায় না, তাই সাজানো ক্রম বজায় থাকে।
+
+এই সেটআপের কিছু সীমাবদ্ধতা আছে:
+
+- **সেভ করার সময় ফরম্যাট।** `bun fmt` দিয়ে ফরম্যাট করা এডিটর প্লাগইন চালায় না। এর বদলে `format` স্ক্রিপ্ট চালান।
+- **Check মোড।** `bun fmt` দিয়ে ফরম্যাট করা ফাইলে `prettier --check` ব্যবহার করবেন না: লেআউট আলাদা হওয়ায় এটি প্রতিটি ফাইল রিপোর্ট করে। CI-তে ক্রম যাচাই করতে `format` স্ক্রিপ্ট চালান এবং পরিবর্তন থাকলে job ব্যর্থ করুন:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>
