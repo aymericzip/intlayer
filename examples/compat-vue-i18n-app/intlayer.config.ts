@@ -37,16 +37,18 @@ const config: IntlayerConfig = {
     mode: 'prefix-no-default',
   },
 
+  auth: {
+    /**
+     * URL of your application for origin validation.
+     */
+    applicationURL: 'http://localhost:3000',
+  },
+
   editor: {
     /**
      * Whether the visual editor is enabled.
      */
     enabled: false,
-
-    /**
-     * URL of your application for origin validation.
-     */
-    applicationURL: 'http://localhost:3000',
   },
 
   ai: {
@@ -116,12 +118,12 @@ const config: IntlayerConfig = {
 
   dictionary: {
     /**
-     * Controls how dictionaries are imported.
-     * - "static":   Statically imported at build time.
-     * - "dynamic":  Dynamically imported using Suspense.
-     * - "fetch":    Fetched dynamically via the live sync API.
+    * Controls how dictionaries are imported.
+    * - "static":   Statically imported at build time.
+    * - "dynamic":  Dynamically imported using Suspense.
+    * - "fetch":    Fetched dynamically via the live sync API.
 
-     */
+    */
     importMode: 'static',
 
     format: 'vue-i18n',

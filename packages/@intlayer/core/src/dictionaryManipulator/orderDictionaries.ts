@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
 /**
@@ -11,14 +11,13 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 export const orderDictionaries = (
   dictionaries: Dictionary[],
   config?: {
-    editor: {
+    cms: {
       dictionaryPriorityStrategy: 'local_first' | 'distant_first';
     };
   }
 ): Dictionary[] => {
   const dictionaryPriorityStrategy =
-    config?.editor?.dictionaryPriorityStrategy ??
-    editor.dictionaryPriorityStrategy;
+    config?.cms?.dictionaryPriorityStrategy ?? cms.dictionaryPriorityStrategy;
 
   if (dictionaries.length <= 1) {
     return dictionaries;

@@ -3,8 +3,11 @@ import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { DatabaseFilterSection } from '../DatabaseFilters';
-import { FilterChoiceList, toggleFilterValue } from '../FilterChoiceList';
+import {
+  FilterChoiceList,
+  toggleFilterValue,
+} from '#components/Filters/FilterChoiceList';
+import { FilterSection } from '#components/Filters/FilterSection';
 import { ReferencePicker } from '../ReferencePicker';
 import type {
   FieldFilterDescriptor,
@@ -129,7 +132,7 @@ export const RecordFilters: FC<RecordFiltersProps> = ({
   onChange,
 }) =>
   descriptors.map((descriptor) => (
-    <DatabaseFilterSection
+    <FilterSection
       key={descriptor.path}
       title={<span dir="ltr">{formatFieldLabel(descriptor.path)}</span>}
     >
@@ -139,5 +142,5 @@ export const RecordFilters: FC<RecordFiltersProps> = ({
         value={state[descriptor.path] ?? {}}
         onChange={(value) => onChange({ ...state, [descriptor.path]: value })}
       />
-    </DatabaseFilterSection>
+    </FilterSection>
   ));

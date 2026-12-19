@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B testing : testez votre contenu avec les feature flags"
 description: "Lancez des tests A/B sur votre contenu avec Intlayer : déclarez une expérience dans intlayer.config.ts et servez une variante de dictionnaire par bras dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sans flash ni erreur d'hydratation."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` d'une règle prend par défaut la clé de son expérience ; les résultats comptent chaque visiteur une fois"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Historique initial"
 author: aymericzip
@@ -43,7 +46,7 @@ Un test A/B montre deux versions d'une page à deux groupes de visiteurs et comp
 <AccordionGroup>
 <Accordion header="Attribué dans le navigateur, sans requête">
 
-Chaque visiteur reçoit un id anonyme, stocké dans le cookie `INTLAYER_VISITOR`. Le bras est calculé à partir de cet id et du nom de l'expérience : aucun appel serveur, aucun stockage par expérience, et le même bras à chaque visite.
+Chaque visiteur reçoit un id anonyme, stocké dans le cookie `INTLAYER_VISITOR`. Le bras est calculé à partir de cet id et du nom de l'expérience : aucun appel serveur, aucun stockage par expérience, et le même bras à chaque visite. Analytics envoie cet id avec les expositions et les objectifs, pour que chaque visiteur compte une seule fois. Le backend n'en stocke que le hash SHA-256.
 
 </Accordion>
 <Accordion header="Typé et traduit">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 Le premier bras est le contrôle. Sans `weight`, les bras se partagent les visiteurs à parts égales.
+
+Les résultats sont rapportés sous la clé de l'expérience (`cta-copy`). Renseignez `experiment` sur la règle pour utiliser un autre nom, par exemple pour partager une même répartition entre plusieurs flags.
 
 </Step>
 <Step number={2} title="Écrire une variante par bras">
@@ -219,7 +223,6 @@ Ces champs appartiennent à une règle de type `experiment`, dans les `rules` de
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % des visiteurs mobiles en France
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -254,7 +257,7 @@ export const Cta = () => {
 };
 ```
 
-L'objectif est compté pour chaque expérience à laquelle le visiteur participe. Les bras forcés et les visiteurs hors de l'expérience sont exclus. Les résultats apparaissent sur la page de l'expérience dans le dashboard.
+Les résultats comptent des visiteurs, pas des pages vues : un visiteur qui voit cinq pages ou clique deux fois compte une seule fois. Un objectif compte pour chaque expérience dans laquelle le visiteur est entré avant de l'atteindre, sur n'importe quelle page. Les bras forcés et les visiteurs hors de l'expérience sont exclus. Les résultats apparaissent sur la page de l'expérience dans le dashboard.
 
 Pour utiliser un autre outil d'analytics, lisez le bras avec `getFlagDecision` et envoyez-le avec vos événements :
 
@@ -262,7 +265,7 @@ Pour utiliser un autre outil d'analytics, lisez le bras avec `getFlagDecision` e
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Un visiteur hors de l'expérience n'a pas de champ `experiment`, un bras forcé a `isForced: true` : excluez les deux de vos résultats.
@@ -276,7 +279,7 @@ Un visiteur garde son bras tant que l'expérience garde son nom, ses bras et leu
 - **Renommer `experiment`** réattribue tous les bras : ne le faites que pour repartir de zéro.
 - **Deux flags avec le même nom d'`experiment`** et les mêmes bras placent un visiteur dans le même bras pour les deux. Utilisez-le pour tester un changement qui touche plusieurs flags.
 
-Les expériences déclarées dans `intlayer.config.ts` sont écrites au build : un changement demande un rebuild. Les expériences lancées depuis le dashboard arrivent dans votre application via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md), sans rebuild.
+Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
 
 ## Terminer une expérience
 
@@ -311,7 +314,7 @@ Oui. Chaque expérience répartit les visiteurs de son côté : être dans un br
 </Question>
 <Question title="Puis-je démarrer ou arrêter une expérience depuis le CMS ?">
 
-Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`.
+Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
 
 </Question>
 <Question title="Un objectif peut-il être une page plutôt qu'un clic ?">

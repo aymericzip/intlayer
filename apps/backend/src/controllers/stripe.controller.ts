@@ -6,6 +6,7 @@ import { updatePlan } from '@services/organization.service';
 import * as promoCodeService from '@services/promoCode.service';
 import * as subscriptionService from '@services/subscription.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -598,7 +599,10 @@ export const getAffiliates = async (
 
     const query: Record<string, unknown> = {};
     if (filters.search) {
-      query.referralCode = { $regex: filters.search, $options: 'i' };
+      query.referralCode = {
+        $regex: escapeRegularExpression(filters.search),
+        $options: 'i',
+      };
     }
 
     const affiliates = await affiliateService.findAffiliates(
@@ -1062,16 +1066,15 @@ export const getPromoCodes = async (
     const { skip, pageSize, page, getNumberOfPages } =
       getFiltersAndPaginationFromBody<{ search?: string }>(request);
 
-    const affiliateIdFilter = (request.query as GetPromoCodesQuerystring)
-      .affiliateId;
+    const { affiliateId, search } = request.query;
+    const filters = { affiliateId, search };
 
     const promoCodes = await promoCodeService.getPromoCodes(
       skip,
       pageSize,
-      affiliateIdFilter
+      filters
     );
-    const totalItems =
-      await promoCodeService.countPromoCodes(affiliateIdFilter);
+    const totalItems = await promoCodeService.countPromoCodes(filters);
 
     return reply.send(
       formatPaginatedResponse<PromoCodeAPI>({

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -59,7 +59,7 @@ author: aymericzip
 [ניסויים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md) מחליטים איזה ערך של flag, ולכן איזה [וריאנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md) של התוכן, מקבל כל מבקר. Analytics סוגר את המעגל בלי קוד נוסף:
 
 1. כל צפייה בעמוד מתעדת את הזרוע של כל ניסוי שהמבקר משתתף בו.
-2. כל קריאה ל-`track()` נספרת לזרועות האלה.
+2. כל מבקר שמגיע ליעד של `track()` נספר פעם אחת לזרועות האלה, בכל עמוד.
 3. עמוד הניסוי בדשבורד משווה בין הזרועות ומודיע לכם כשאחת מנצחת.
 
 - [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer מתעד **את ה-locale שהאפליקציה שלכם הגישה בפ
 </Accordion>
 <Accordion header="פרטיות">
 
-**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, אף פעם לא כתובת IP, ומאתר מבקרים ברמת המדינה בלבד. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם.
+**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, אף פעם לא כתובת IP, ומאתר מבקרים ברמת המדינה בלבד. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם. Rollouts של flags וניסויים מוסיפים cookie אנונימי יחיד, `INTLAYER_VISITOR`, שמשאיר כל מבקר באותה זרוע.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,21 +136,23 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // משמש גם כנקודת קליטת האנליטיקה (ingestion endpoint)
+  auth: {
     clientId: "your-client-id", // משמש גם כמפתח פרויקט האנליטיקה
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // משמש גם כנקודת קליטת האנליטיקה (ingestion endpoint)
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
-- `editor.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
+- `cms.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
+- `auth.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
 
-אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `editor.backendURL`.
+אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `cms.backendURL`.
 
 ### ביטול הצטרפות (Opting out)
 
@@ -178,7 +180,7 @@ export default config;
 
 ### מעקב אוטומטי ברמת ה-Provider
 
-אין צורך בשינויי קוד. ברגע ש-`@intlayer/analytics` מותקנת ו-`editor.clientId` מוגדר, ה-provider של Intlayer שאתם כבר משלבים באפליקציה מבצע אוטומטית:
+אין צורך בשינויי קוד. ברגע ש-`@intlayer/analytics` מותקנת ו-`auth.clientId` מוגדר, ה-provider של Intlayer שאתם כבר משלבים באפליקציה מבצע אוטומטית:
 
 - אתחול לקוח האנליטיקה בעת הטעינה (mount),
 - רישום `page_view` בטעינה הראשונית,
@@ -423,6 +425,7 @@ export default config;
 ## פרטיות וביצועים
 
 - **אנונימי כברירת מחדל**: סשנים מזוהים באמצעות מזהה מתחלף. ה-backend שומר אך ורק **hash מסוג SHA-256** של אותו מזהה, לעולם לא את המזהה הגולמי, ולעולם לא כתובת IP.
+- **ניסויים**: המזהה `INTLAYER_VISITOR` נשלח רק עם חשיפות ויעדים של ניסויים, כך שכל מבקר נספר פעם אחת.
 - **מיקום גס (Coarse location)**: קוד מדינה בלבד, הנגזר מכותרות מיקום גיאוגרפי של CDN (`cf-ipcountry`, `x-vercel-ip-country` וכו'), ללא קריאה או שמירה של כתובת IP.
 - **כתובות URL אינן כוללות פרמטרים (search params)** כברירת מחדל, כך ששאילתות (query strings) לעולם אינן נלכדות.
 - **דגימה (Sampling)**: `sampleRate` מאפשר לכם לשמור רק חלק מאירועי חשיפת התוכן באפליקציות עמוסות תנועה.
@@ -430,7 +433,7 @@ export default config;
 
 ### אפס עלות כאשר אינה מותקנת (Zero-cost when not installed)
 
-בלי `@intlayer/analytics` מותקן, עם `analytics.enabled: false` או בלי `editor.clientId`, האינטגרציה מוסרת מה-bundle בזמן ה-build: בלי קוד נוסף, בלי בקשות ובלי שגיאות.
+בלי `@intlayer/analytics` מותקן, עם `analytics.enabled: false` או בלי `auth.clientId`, האינטגרציה מוסרת מה-bundle בזמן ה-build: בלי קוד נוסף, בלי בקשות ובלי שגיאות.
 
 סשנים בתוך העורך החזותי של Intlayer לעולם אינם נספרים.
 

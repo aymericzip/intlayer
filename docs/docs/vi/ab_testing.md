@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B Testing: thử nghiệm nội dung bằng feature flag"
 description: "Chạy A/B test trên nội dung của bạn với Intlayer: khai báo một thử nghiệm trong intlayer.config.ts và phục vụ một biến thể dictionary cho mỗi nhánh trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, không nhấp nháy hay hydration mismatch."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` của quy tắc mặc định là key của thử nghiệm; kết quả đếm mỗi khách truy cập một lần"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Lịch sử ban đầu"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B test hiển thị hai phiên bản của một trang cho hai nhóm khách tr
 <AccordionGroup>
 <Accordion header="Gán ngay trong trình duyệt, không cần request">
 
-Mỗi khách truy cập nhận một id ẩn danh, lưu trong cookie `INTLAYER_VISITOR`. Nhánh được tính từ id này và tên thử nghiệm: không gọi server, không lưu trữ theo từng thử nghiệm, và cùng một nhánh ở mọi lượt truy cập.
+Mỗi khách truy cập nhận một id ẩn danh, lưu trong cookie `INTLAYER_VISITOR`. Nhánh được tính từ id này và tên thử nghiệm: không gọi server, không lưu trữ theo từng thử nghiệm, và cùng một nhánh ở mọi lượt truy cập. Analytics gửi id này cùng các lượt hiển thị và mục tiêu, nên mỗi khách truy cập chỉ được tính một lần. Backend chỉ lưu hash SHA-256 của nó.
 
 </Accordion>
 <Accordion header="Có kiểu và được dịch">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 Nhánh đầu tiên là nhánh đối chứng. Nếu không có `weight`, các nhánh chia đều khách truy cập.
+
+Kết quả được ghi theo key của thử nghiệm (`cta-copy`). Đặt `experiment` trên quy tắc để dùng tên khác, chẳng hạn để dùng chung một cách chia cho nhiều flag.
 
 </Step>
 <Step number={2} title="Viết một biến thể cho mỗi nhánh">
@@ -221,7 +225,6 @@ Các trường này thuộc về một quy tắc loại `experiment`, trong `rul
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % khách truy cập di động tại Pháp
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-Mục tiêu được tính cho mọi thử nghiệm mà khách truy cập tham gia. Các nhánh bị ép và khách truy cập ngoài thử nghiệm không được tính. Kết quả xuất hiện trên trang thử nghiệm của dashboard.
+Kết quả đếm khách truy cập, không đếm lượt xem trang: một khách xem năm trang hoặc nhấp hai lần chỉ được tính một lần. Một mục tiêu được tính cho mọi thử nghiệm mà khách đã tham gia trước khi đạt nó, trên bất kỳ trang nào. Các nhánh bị ép và khách truy cập ngoài thử nghiệm không được tính. Kết quả xuất hiện trên trang thử nghiệm của dashboard.
 
 Để dùng công cụ analytics khác, đọc nhánh bằng `getFlagDecision` và gửi kèm các event của bạn:
 
@@ -264,7 +267,7 @@ Mục tiêu được tính cho mọi thử nghiệm mà khách truy cập tham g
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Khách truy cập ngoài thử nghiệm không có trường `experiment`, còn nhánh bị ép có `isForced: true`: hãy loại cả hai khỏi kết quả.
@@ -278,7 +281,7 @@ Khách truy cập giữ nguyên nhánh chừng nào thử nghiệm còn giữ t�
 - **Đổi tên `experiment`** phân lại toàn bộ các nhánh: chỉ làm vậy khi muốn bắt đầu lại từ đầu.
 - **Hai flag có cùng tên `experiment`** và cùng các nhánh sẽ đặt khách truy cập vào cùng một nhánh ở cả hai. Dùng cách này để thử nghiệm một thay đổi trải trên nhiều flag.
 
-Thử nghiệm khai báo trong `intlayer.config.ts` được ghi lúc build: thay đổi cần rebuild. Thử nghiệm chạy từ dashboard đến ứng dụng của bạn qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md), không cần rebuild.
+Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Thử nghiệm chạy từ dashboard đến ứng dụng của bạn qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) không cần rebuild, và lần `intlayer build` tiếp theo có access key sẽ bao gồm chúng.
 
 ## Kết thúc một thử nghiệm
 
@@ -313,7 +316,7 @@ Có. Mỗi thử nghiệm tự chia khách truy cập, nên nhánh trong thử n
 </Question>
 <Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ CMS không?">
 
-Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`.
+Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
 
 </Question>
 <Question title="Mục tiêu có thể là một trang thay vì một cú nhấp không?">

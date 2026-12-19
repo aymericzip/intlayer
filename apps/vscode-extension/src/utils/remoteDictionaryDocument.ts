@@ -36,7 +36,7 @@ export const parseRemoteDictionaryUri = (
  * `cmsUrl` is auto-linked by the editor.
  *
  * @param dictionary - Remote dictionary, as pulled from the CMS.
- * @param cmsURL - `editor.cmsURL` of the configuration.
+ * @param cmsURL - `cms.url` of the configuration.
  */
 export const renderRemoteDictionaryDocument = (
   dictionary: Pick<Dictionary, 'key' | 'content'> &

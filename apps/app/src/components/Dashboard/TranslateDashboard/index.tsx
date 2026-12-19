@@ -40,13 +40,14 @@ import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { ArrowRight, ArrowUp, Filter, Plus, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUp, Plus, Zap } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
-import { DatabaseError } from '#components/Database/DatabaseStates';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { FilterButton } from '#components/Filters/FilterButton';
 import { Link } from '#components/Link/Link';
+import { PageError } from '#components/PageStates/PageStates';
 import { Skeleton } from '#components/Skeleton';
 import {
   DashboardRightPanelId,
@@ -55,6 +56,10 @@ import {
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useVisualEditorKeys } from '#hooks/useVisualEditorKeys';
 import { useDashboardScroll } from '../DashboardScrollContext';
+import {
+  countDictionaryFilters,
+  parseDictionaryFilters,
+} from '../DictionaryListDashboard/dictionaryFilters';
 import {
   getDictionaryQueryTypes,
   getMatchesFilterTypes,
@@ -409,7 +414,6 @@ const TranslateDashboardList: FC = () => {
     noDictionaries,
     noTranslatableContent,
     scrollToTop,
-    filterLabels,
     translateDictionary,
     goToDictionary,
   } = useIntlayer('translate-dashboard');
@@ -629,36 +633,12 @@ const TranslateDashboardList: FC = () => {
               setSearch(e.target.value);
             }}
           />
-          <div className="relative">
-            <PopoverStatic identifier="dictionary-filters">
-              <Button
-                variant="hoverable"
-                color="text"
-                size="icon-lg"
-                onClick={() => setIsFiltersModalOpen(true)}
-                Icon={Filter}
-                label={filterLabels.button.value}
-              />
-              {!isFiltersModalOpen && (
-                <PopoverStatic.Detail identifier="dictionary-filters">
-                  <Container className="p-3" roundedSize="xl">
-                    <p>{filterLabels.popover}</p>
-                  </Container>
-                </PopoverStatic.Detail>
-              )}
-            </PopoverStatic>
-            {(!!params.type || params.location !== 'none' || !!params.tags) && (
-              <span className="absolute -inset-e-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text text-xs text-card">
-                {(params.type ? params.type.split(',').length : 0) +
-                  (params.tags ? params.tags.split(',').length : 0) +
-                  (params.location === 'both'
-                    ? 2
-                    : params.location === 'none'
-                      ? 0
-                      : 1)}
-              </span>
+          <FilterButton
+            appliedCount={countDictionaryFilters(
+              parseDictionaryFilters(params)
             )}
-          </div>
+            onClick={() => setIsFiltersModalOpen(true)}
+          />
         </div>
         <LocaleSwitcherContent />
       </div>
@@ -767,7 +747,7 @@ const TranslateDashboardList: FC = () => {
           </div>
         </div>
         {isError && !pages?.length ? (
-          <DatabaseError onRetry={() => refetch()} />
+          <PageError onRetry={() => refetch()} />
         ) : isPending ? (
           <TranslateSkeleton showToolBar={false} />
         ) : mergedNodes.length > 0 ? (

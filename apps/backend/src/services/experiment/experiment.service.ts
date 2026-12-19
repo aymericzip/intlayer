@@ -35,7 +35,6 @@ export type ExperimentInput = {
   arms: ExperimentArmData[];
   audience?: FlagAudienceData;
   allocation: number;
-  layer?: string;
   goals: ExperimentGoalData[];
   minimumDetectableEffect: number;
   maxDurationDays?: number;
@@ -614,7 +613,6 @@ export const duplicateExperiment = async (
     arms: experiment.arms,
     audience: experiment.audience,
     allocation: experiment.allocation,
-    layer: experiment.layer,
     goals: experiment.goals,
     minimumDetectableEffect: experiment.minimumDetectableEffect,
     maxDurationDays: experiment.maxDurationDays,

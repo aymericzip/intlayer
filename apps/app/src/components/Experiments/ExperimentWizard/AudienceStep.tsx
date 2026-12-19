@@ -15,11 +15,10 @@ type AudienceStepProps = {
 export const AudienceStep: FC<AudienceStepProps> = ({ draft, onChange }) => {
   const { wizard } = useIntlayer('experiments-dashboard');
   const { audience } = wizard;
-  const { locales, countries, urlPatterns, devices, layer } = draft;
-  const isTargeted =
-    [locales, countries, urlPatterns, devices].some(
-      (criterion) => criterion.length > 0
-    ) || layer !== '';
+  const { locales, countries, urlPatterns, devices } = draft;
+  const isTargeted = [locales, countries, urlPatterns, devices].some(
+    (criterion) => criterion.length > 0
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,19 +57,6 @@ export const AudienceStep: FC<AudienceStepProps> = ({ draft, onChange }) => {
             audience={{ locales, countries, urlPatterns, devices }}
             onChange={(criteria) => onChange({ ...draft, ...criteria })}
           />
-          <WizardField label={audience.layer} hint={audience.layerHint}>
-            {(id) => (
-              <Input
-                id={id}
-                name="audience-layer"
-                dir="ltr"
-                value={layer}
-                onChange={(event) =>
-                  onChange({ ...draft, layer: event.target.value })
-                }
-              />
-            )}
-          </WizardField>
         </div>
       </Accordion>
     </div>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: अपना बहुभाषी कंटेंट बाहर रखें"
 description: अपने कंटेंट को Intlayer CMS में बाहरीकृत करें ताकि आप अपनी टीम को कंटेंट प्रबंधन सौंप सकें।
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... अन्य कॉन्फ़िगरेशन सेटिंग्स
-  editor: {
+  auth: {
     /**
      * आवश्यक
      *
@@ -138,7 +138,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * वैकल्पिक
      *
@@ -147,7 +148,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS का URL।
      * डिफ़ॉल्ट रूप से, इसे https://intlayer.org पर सेट किया गया है।
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * वैकल्पिक
@@ -307,9 +308,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // वैकल्पिक, self-hosted backends के लिए:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,9 +437,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - एप्लिकेशन चल रहा है।
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#editor-configuration) कॉन्फ़िगरेशन आपके Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#auth-configuration) कॉन्फ़िगरेशन आपके Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
   - आवश्यक फ़ील्ड:
-- एप्लिकेशन URL को उस URL से मेल खाना चाहिए जिसे आपने संपादक कॉन्फ़िगरेशन (`applicationURL`) में सेट किया है।
+- एप्लिकेशन URL को उस URL से मेल खाना चाहिए जिसे आपने कॉन्फ़िगरेशन (`auth.applicationURL`) में सेट किया है।
 - CMS URL
 
 - सुनिश्चित करें कि प्रोजेक्ट कॉन्फ़िगरेशन Intlayer CMS में पुश किया गया है।

@@ -12,7 +12,7 @@ import { App_Dashboard_Experiment_Setup_Path } from '@intlayer/design-system/rou
 import { Archive, Copy, Pause, Play, Square, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/Database/ConfirmModal';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '#components/Database/PermissionButton';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';

@@ -1,11 +1,9 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
-import type { GetUsersResult } from '@intlayer/backend-contract/user';
-import { useGetUsers } from '@intlayer/design-system/api';
-import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { GitBranch } from 'lucide-react';
 import type { FC } from 'react';
+import { MemberAvatars } from '../Members/MemberAvatars';
 import { ScreenshotLink } from './ProjectScreenshot';
 
 export interface ProjectCardProps {
@@ -21,20 +19,6 @@ export const ProjectCard: FC<ProjectCardProps> = ({
   selectButtonLabel,
   selectButtonText,
 }) => {
-  // Fetch user data for all members
-  const { data: usersData, isPending: isLoadingUsers } = useGetUsers(
-    {
-      ids: project.membersIds.map(String),
-    },
-    {
-      enabled: project.membersIds.length > 0,
-    }
-  );
-
-  const users = (usersData as GetUsersResult | undefined)?.data ?? [];
-  const displayedUsers = users.slice(0, 5);
-  const remainingCount = users.length - displayedUsers.length;
-
   return (
     <Container
       roundedSize="2xl"
@@ -88,24 +72,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
         </div>
       )}
 
-      {project.membersIds.length > 0 && (
-        <div className="flex flex-row items-center gap-1">
-          <div className="flex flex-row -space-x-2">
-            {displayedUsers.map((user) => (
-              <Avatar
-                key={String(user.id)}
-                src={user.image ?? undefined}
-                fullname={user.name}
-                size="sm"
-                isLoading={isLoadingUsers}
-              />
-            ))}
-          </div>
-          {remainingCount > 0 && (
-            <span className="ms-1 text-xs text-neutral">+{remainingCount}</span>
-          )}
-        </div>
-      )}
+      <MemberAvatars membersIds={project.membersIds} />
 
       <Button
         onClick={() => onSelect(String(project.id))}

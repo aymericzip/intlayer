@@ -9,6 +9,7 @@ import {
   type DictionaryStatusTone,
   formatDictionaryStatusRows,
 } from '../utils/formatDictionaryStatusRows';
+import { isRemoteDictionariesEnabled } from './isRemoteDictionariesEnabled';
 import { loadContentDeclarations } from './loadContentDeclaration';
 import { loadRemoteDictionaries } from './loadRemoteDictionaries';
 import { DictionariesLogger, getDictionaryStatusId } from './log';
@@ -164,9 +165,7 @@ export const loadDictionaries = async (
 
   appLogger('Dictionaries:', { isVerbose: true });
 
-  const hasRemoteDictionaries = Boolean(
-    configuration.editor.clientId && configuration.editor.clientSecret
-  );
+  const hasRemoteDictionaries = isRemoteDictionariesEnabled(configuration);
 
   if (hasRemoteDictionaries) {
     // We expect to fetch remote dictionaries soon; suppress a transient local-only render

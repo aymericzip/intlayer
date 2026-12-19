@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags：CMSからrebuildなしで切り替える型付きフラグ"
 description: "intlayer.config.tsでbooleanと型付きstringのfeature flagsを宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでuseFlagを使って読み取り、Intlayer CMSからrebuildなしで切り替えます。"
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "ルールの`experiment`はデフォルトで実験のキーになります。アクセスキーがある場合、`intlayer build`はCMSの値とルールを含めます"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`experiments`を追加：フラグに対するターゲティングルール、段階的ロールアウト、A/Bテスト、およびバリアントがフラグに従う辞書とテーブル"
@@ -313,10 +316,12 @@ Live Syncを有効にしてから、アプリを`intlayer live`と一緒に起�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 訪問者の20 %が参加
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 宣言から結果までのA/Bテストの手順は、[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
 
-> 実験はbuild時に書き込まれます。現時点では、変更にはrebuildが必要です。
+> CMSで設定したルールは、`intlayer.config.ts`のルールより先に適用されます。`intlayer live`を通じて、またはアクセスキーを持つ次の`intlayer build`でアプリに反映されます。
 
 ## コンテンツを選ぶフラグ
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // 訪問者のアームのバリアント
 - 辞書が宣言していないバリアントの場合は、プロバイダーのバリアント、次にデフォルトのエントリが使われます。
 - 呼び出しに渡したバリアント（`useIntlayer("cta", { variant: "urgent" })`）が常に優先されます。
 - 辞書が従えるフラグは1つだけです。
+- 辞書にフラグの値に対応するバリアントがない場合、`intlayer build`が警告します。その値を割り当てられた訪問者にはデフォルトのエントリーが表示されます。
 
 ### サーバーサイドレンダリング
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayerは、次の順序で最初の有効な値を選びます。
 
-1. `intlayer live`がアクセスキーで動作している間は、環境のCMSの値。メモリ上に保持されます。
+1. `intlayer live`がアクセスキーで動作している間、またはアクセスキーを持つ`intlayer build`が取得した、環境のCMSの値。
 2. `.intlayer/flag/flags.json`。手動で編集できます。
 3. 宣言の`default`。
 
@@ -528,7 +532,7 @@ Intlayerは、次の順序で最初の有効な値を選びます。
 }
 ```
 
-`intlayer build`は、ファイルとデフォルト値だけを読み取ります。宣言に一致しない値（JSONのタイプミス、削除されたstring値）は、ターミナルに警告を出して無視され、デフォルトが適用されます。ファイル自体は書いたままです。
+アクセスキーがない場合、`intlayer build`はファイルとデフォルト値だけを読み取ります。アクセスキーがある場合は、CMSで設定した値とルールも取得してbuildに書き込みます。`flags.json`には書き込みません。宣言に一致しない値（JSONのタイプミス、削除されたstring値）は、ターミナルに警告を出して無視され、デフォルトが適用されます。ファイル自体は書いたままです。
 
 チームで同じローカルの値を共有する場合は`flags.json`をcommitし、各開発者が独自の値を持つ場合は無視してください。`npx intlayer build --clean`では保持されます。
 
@@ -568,7 +572,7 @@ CMSの**Feature flags**ページには、選択した環境のフラグが一覧
 </Question>
 <Question title="ユーザー、ロケール、訪問者の一定割合をターゲットにできますか？">
 
-はい、`experiments`を使えば、ロケール、国、URL、デバイス、訪問者の割合、A/Bテストで対象を絞れます。[ターゲティングと実験](#ターゲティングと実験)を参照してください。現時点では、実験は`intlayer.config.ts`に記述します。CMSではまだ編集できません。
+はい、`experiments`を使えば、ロケール、国、URL、デバイス、訪問者の割合、A/Bテストで対象を絞れます。[ターゲティングと実験](#ターゲティングと実験)を参照してください。CMSからA/Bテストを開始することもできます。[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
 
 </Question>
 <Question title="フラグの変更は、すでにデプロイ済みのアプリにも適用されますか？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: 다국어 콘텐츠 외부화"
 description: 콘텐츠 관리를 팀에 위임하기 위해 Intlayer CMS에 콘텐츠를 외부화하세요.
@@ -121,7 +121,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 기타 구성 설정
-  editor: {
+  auth: {
     /**
      * 필수
      *
@@ -141,7 +141,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * 선택 사항
      *
@@ -150,7 +151,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS의 URL입니다.
      * 기본값은 https://intlayer.org 로 설정되어 있습니다.
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * 선택 사항
@@ -310,9 +311,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // 선택 사항, 자체 호스팅 백엔드의 경우:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -437,9 +440,9 @@ CMS에서 문제가 발생하면 다음을 확인하세요:
 
 - 애플리케이션이 실행 중인지 확인하세요.
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#editor-configuration) 설정이 Intlayer 구성 파일에 올바르게 설정되어 있는지 확인하세요.
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#auth-configuration) 설정이 Intlayer 구성 파일에 올바르게 설정되어 있는지 확인하세요.
   - 필수 필드:
-- 애플리케이션 URL은 에디터 구성(`applicationURL`)에 설정한 값과 일치해야 합니다.
+- 애플리케이션 URL은 구성(`auth.applicationURL`)에 설정한 값과 일치해야 합니다.
 - CMS URL
 
 - 프로젝트 구성이 Intlayer CMS에 푸시되었는지 확인하세요.

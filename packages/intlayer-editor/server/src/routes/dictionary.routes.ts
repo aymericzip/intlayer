@@ -8,7 +8,7 @@ import type { Routes } from '@/types/Routes';
 
 const { editor } = getConfiguration();
 
-const getBaseURL = () => `${editor.editorURL}/api/dictionary`;
+const getBaseURL = () => `${editor.url}/api/dictionary`;
 
 export const getDictionaryRoutes = () =>
   ({

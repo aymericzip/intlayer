@@ -4,7 +4,7 @@ import type {
   PublicRoutes,
   publicContract,
 } from '@intlayer/backend-contract/public';
-import { editor } from '@intlayer/config/built';
+import { auth, cms } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /**
@@ -12,7 +12,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  * credential.
  *
  * This is the Google-Analytics model applied to the whole SDK: the page ships
- * only the **public** `editor.clientId`, exchanges it for a short-lived scoped
+ * only the **public** `auth.clientId`, exchanges it for a short-lived scoped
  * token, and calls the API directly. No server route, no server action, and no
  * `clientSecret` in the bundle.
  *
@@ -80,8 +80,8 @@ const writeStoredToken = (cached: CachedToken): void => {
 
 /** Options accepted by {@link createPublicClient}. */
 export type PublicClientOptions = {
-  /** Overrides the build-time `editor` configuration. */
-  intlayerConfig?: Pick<IntlayerConfig, 'editor'>;
+  /** Overrides the build-time `auth` and `cms` configuration. */
+  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>;
 };
 
 /** The credential-free client returned by {@link createPublicClient}. */
@@ -121,9 +121,12 @@ const publicEndpoints = {
 export const createPublicClient = ({
   intlayerConfig,
 }: PublicClientOptions = {}): PublicClient => {
-  const resolvedEditor = intlayerConfig?.editor ?? editor;
-  const backendURL = (resolvedEditor?.backendURL ?? '').replace(/\/$/, '');
-  const clientId = resolvedEditor?.clientId;
+  const backendURL = (
+    intlayerConfig?.cms?.backendURL ??
+    cms?.backendURL ??
+    ''
+  ).replace(/\/$/, '');
+  const clientId = (intlayerConfig?.auth ?? auth)?.clientId;
 
   let cached: CachedToken | null = null;
   let pendingExchange: Promise<string | null> | null = null;

@@ -66,22 +66,3 @@ export const countMarkdownWords = (markdown: string): number =>
     .replace(/[#>*_`~|[\]()-]/g, ' ')
     .split(/\s+/)
     .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
-
-/** A markdown document split into its front matter block and its body. */
-export type SplitFrontMatter = {
-  /** Raw front matter block, delimiters and trailing newline included. */
-  frontMatter: string;
-  body: string;
-};
-
-const FRONT_MATTER_PATTERN = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
-
-/**
- * Separates a leading `---` front matter block from the document body so the
- * body can be edited alone and the block re-attached on write.
- */
-export const splitFrontMatter = (markdown: string): SplitFrontMatter => {
-  const frontMatter = FRONT_MATTER_PATTERN.exec(markdown)?.[0] ?? '';
-
-  return { frontMatter, body: markdown.slice(frontMatter.length) };
-};

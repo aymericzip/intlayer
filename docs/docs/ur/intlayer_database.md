@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database میں AI سے ترجمہ شدہ کثیر لسانی ٹیبلز"
 description: "مصنوعات، مضامین اور صارفین کا مواد Zod میں متعین ٹائپ والی ٹیبلز میں رکھیں۔ Auto Fill کثیر لسانی فیلڈز کا ترجمہ کرتا ہے اور ہر صارف براؤزر یا React Native ایپ سے اپنے ریکارڈ میں ترمیم کر سکتا ہے۔"
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | ہر بار پڑھنے کا ڈیفالٹ ورژن ([ریکارڈ کے ورژن](#ریکارڈ-کے-ورژن) دیکھیں)                              |
 | `schemas`                  | آپ کے Zod اسکیمے۔ لکھنے سے پہلے مقامی طور پر `refine` اور `transform` سمیت جانچ ہوتی ہے             |
 | `auth`                     | `createEndUserAuth()` سے ملا ہوا لاگ ان صارف ([صارفین کے اپنے ریکارڈ](#صارفین-کے-اپنے-ریکارڈ) دیکھیں) |
-| `backendURL`               | بیک اینڈ کا URL، ڈیفالٹ `editor.backendURL`                                                         |
-| `clientId`، `clientSecret` | رسائی کی کلید، ڈیفالٹ `editor.clientId` اور `INTLAYER_CLIENT_SECRET`                                |
+| `backendURL`               | بیک اینڈ کا URL، ڈیفالٹ `cms.backendURL`                                                            |
+| `clientId`، `clientSecret` | رسائی کی کلید، ڈیفالٹ `auth.clientId` اور `INTLAYER_CLIENT_SECRET`                                  |
 
 ## صارفین کے اپنے ریکارڈ
 

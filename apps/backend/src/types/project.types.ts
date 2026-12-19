@@ -29,9 +29,14 @@ type ProjectConfigInternationalization = Partial<
   Pick<IntlayerConfig['internationalization'], 'locales' | 'defaultLocale'>
 >;
 
-type ProjectConfigEditor = Partial<
-  Pick<IntlayerConfig['editor'], 'applicationURL' | 'cmsURL'>
->;
+/**
+ * Project settings stored under `editor`, the shape every CLI version pushes:
+ * `auth.applicationURL` and `cms.url` of the configuration.
+ */
+type ProjectConfigEditor = {
+  applicationURL?: IntlayerConfig['auth']['applicationURL'];
+  cmsURL?: IntlayerConfig['cms']['url'];
+};
 
 type ProjectConfigAI = Partial<IntlayerConfig['ai']> & {
   apiKey?: string;

@@ -53,7 +53,7 @@ import type {
 } from '@intlayer/backend-contract/database';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -158,7 +158,7 @@ export const getDatabaseAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   /** Sends one request, never cached: database content changes at any time. */
   const send = <Result>(

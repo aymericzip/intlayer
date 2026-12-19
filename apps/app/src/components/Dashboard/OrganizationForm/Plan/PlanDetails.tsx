@@ -1,14 +1,13 @@
 import type { PlanAPI } from '@intlayer/backend-contract/organization';
 import { useCancelSubscription, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { FormButton } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
-import { Modal } from '@intlayer/design-system/modal';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { ChevronsUp, CircleX, CreditCard, RotateCcw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { BillingModal } from './BillingModal';
 
@@ -68,30 +67,16 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
 
   return (
     <>
-      <Modal
+      <ConfirmModal
         isOpen={isCancellationModalOpen}
         onClose={() => setIsCancellationModalOpen(false)}
-        size="lg"
-        transparency="xs"
-        padding="lg"
-        title={cancelModal.title.value}
-        hasCloseButton
-        border
-        borderColor="neutral"
-      >
-        <p className="text-sm text-neutral">{cancelModal.message}</p>
-        <FormButton
-          variant="outline"
-          label={cancelModal.buttonLabel.value}
-          color="error"
-          isFullWidth={true}
-          className="mt-10 w-auto"
-          isLoading={isDeleting}
-          onClick={() => handleCancelSubscription()}
-        >
-          {cancelModal.confirmText}
-        </FormButton>
-      </Modal>
+        onConfirm={handleCancelSubscription}
+        title={cancelModal.title}
+        description={cancelModal.message}
+        confirmLabel={cancelModal.buttonLabel.value}
+        isDestructive
+        isLoading={isDeleting}
+      />
       <div className="relative flex flex-col gap-2">
         <div className="mb-5 flex items-center gap-2">
           <CreditCard className="size-5" />

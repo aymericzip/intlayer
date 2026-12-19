@@ -215,6 +215,8 @@ export const analyticsContract = defineRouteGroup({
           /** @deprecated Superseded by `token`; still accepted. */
           clientId: z.optional(z.string()),
           sessionId: z.string(),
+          /** Flag visitor id, sent with experiment activity. */
+          visitorId: z.optional(z.string().check(z.maxLength(128))),
           sdkVersion: z.string(),
           events: z.array(incomingAnalyticsEventSchema),
         }),

@@ -14,6 +14,7 @@ import { Key, KeyRound, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
 
@@ -48,58 +49,27 @@ const AccessKeyItem: FC<{
 
   return (
     <>
-      <Modal
+      <ConfirmModal
         isOpen={isDeletionModalOpen}
         onClose={() => setIsDeletionModalOpen(false)}
-        size="lg"
-        roundedSize="2xl"
-        title={modal.deleteTitle.value}
-        hasCloseButton
-        isScrollable="y"
-        border
-        padding="md"
-        borderColor="neutral"
-      >
-        <p className="text-sm text-neutral">{modal.deleteMessage}</p>
-        <FormButton
-          variant="outline"
-          label={modal.deleteButtonLabel.value}
-          color="error"
-          isFullWidth={true}
-          className="mt-10 w-auto"
-          isLoading={isDeleting}
-          disabled={isLoading || !hasProjectWritePermission}
-          onClick={handleDelete}
-        >
-          {modal.deleteConfirmText}
-        </FormButton>
-      </Modal>
-      <Modal
+        onConfirm={handleDelete}
+        title={modal.deleteTitle}
+        description={modal.deleteMessage}
+        confirmLabel={modal.deleteButtonLabel.value}
+        isDestructive
+        isLoading={isDeleting}
+        isConfirmDisabled={isLoading || !hasProjectWritePermission}
+      />
+      <ConfirmModal
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
-        size="lg"
-        roundedSize="2xl"
-        title={modal.updateTitle.value}
-        className="p-3"
-        hasCloseButton
-        isScrollable="y"
-        border
-        borderColor="neutral"
-      >
-        <p className="text-sm text-neutral">{modal.updateMessage}</p>
-        <FormButton
-          variant="outline"
-          label={modal.updateButtonLabel.value}
-          color="text"
-          isFullWidth={true}
-          className="mt-10 w-auto"
-          isLoading={isRefreshing}
-          disabled={isLoading || !hasProjectWritePermission}
-          onClick={handleUpdate}
-        >
-          {modal.updateConfirmText}
-        </FormButton>
-      </Modal>
+        onConfirm={handleUpdate}
+        title={modal.updateTitle}
+        description={modal.updateMessage}
+        confirmLabel={modal.updateButtonLabel.value}
+        isLoading={isRefreshing}
+        isConfirmDisabled={isLoading || !hasProjectWritePermission}
+      />
       <Container
         key={String(accessKey.id)}
         roundedSize="4xl"

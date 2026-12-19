@@ -8,53 +8,37 @@ import {
 } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Badge } from '@intlayer/design-system/badge';
-import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { useSearch } from '@intlayer/design-system/hooks';
-import { Checkbox, SearchInput } from '@intlayer/design-system/input';
-import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
+import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Table } from '@intlayer/design-system/table';
-import { cn } from '@intlayer/design-system/utils';
-import {
-  flexRender,
-  type RowSelectionState,
-  type SortingState,
-} from '@tanstack/react-table';
-import { ChevronDown, ChevronUp, Trash2, Users } from 'lucide-react';
-import { type FC, useEffect, useState } from 'react';
+import type { RowSelectionState } from '@tanstack/react-table';
+import { Users } from 'lucide-react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
+import { ListPagination } from '#components/ListPagination/ListPagination';
+import { DeleteSelectionButton } from '#components/RowSelection/DeleteSelectionButton';
+import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
+import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { UsersAdminSkeleton } from './UsersAdminSkeleton';
 
 export const UsersAdminPageContent: FC = () => {
   const formatDate = useDate();
-  type SortOrder = 'asc' | 'desc';
-
   const { params, setParam, setParams } = useSearchParamState({
-    page: { type: 'number', fallbackValue: 1 },
-    pageSize: { type: 'number', fallbackValue: 10 },
-    search: { type: 'string', fallbackValue: undefined },
-    sortBy: { type: 'string', fallbackValue: undefined },
-    sortOrder: { type: 'string', fallbackValue: 'asc' },
+    ...ADMIN_LIST_PARAMS,
     organizationId: { type: 'string', fallbackValue: 'all' },
   });
 
   const navigate = useLocalizedNavigate();
-  const { setSearch, search } = useSearch({});
-  const { mutateAsync: deleteUserById, isPending: isDeleting } =
-    useDeleteUser();
+  const { mutateAsync: deleteUserById } = useDeleteUser();
   const { mutateAsync: updateUser } = useUpdateUser();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
@@ -66,12 +50,11 @@ export const UsersAdminPageContent: FC = () => {
 
   const usersQuery = useGetUsers({
     fetchAll: 'true',
-    ...(search && { search }),
     ...params,
     ...(params.organizationId === 'all' && { organizationId: undefined }),
   });
 
-  const { data: usersData, error, isFetching } = usersQuery;
+  const { data: usersData, isError, isPending, refetch } = usersQuery;
 
   const {
     tableHeaders,
@@ -88,59 +71,24 @@ export const UsersAdminPageContent: FC = () => {
   const usersResponse = usersData as GetUsersResult | undefined;
   const users = usersResponse?.data ?? [];
 
-  const totalPages: number = usersData?.total_pages ?? 1;
-  const totalItems: number = usersData?.total_items ?? 0;
-  const currentPage: number = params.page;
-  const itemsPerPage: number = params.pageSize;
-
-  const sorting: SortingState = params.sortBy
-    ? [{ id: params.sortBy, desc: params.sortOrder === 'desc' }]
-    : [];
+  const renderSortHeader = (columnId: string, label: string) => (
+    <SortHeader
+      columnId={columnId}
+      label={label}
+      sortBy={params.sortBy}
+      sortOrder={params.sortOrder}
+      onSort={(sortedColumnId) =>
+        setParams({ ...getNextSort(params, sortedColumnId), page: 1 })
+      }
+    />
+  );
 
   const columns: DataTableColumnDef<UserAPI>[] = [
-    {
-      id: 'selection',
-      enableSorting: false,
-      header: ({ table }) => (
-        <Checkbox
-          name="select-all"
-          size="sm"
-          color="text"
-          checked={table.getIsAllPageRowsSelected()}
-          onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          name={`select-row-${row.id}`}
-          size="sm"
-          color="text"
-          checked={row.getIsSelected()}
-          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-          onChange={(e) => row.toggleSelected(e.target.checked)}
-        />
-      ),
-    },
+    getSelectionColumn(),
     {
       accessorKey: 'name',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.name}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('name', tableHeaders.name.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -169,23 +117,7 @@ export const UsersAdminPageContent: FC = () => {
     {
       accessorKey: 'id',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.id.value}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('id', tableHeaders.id.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -204,23 +136,7 @@ export const UsersAdminPageContent: FC = () => {
     {
       accessorKey: 'email',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.email}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('email', tableHeaders.email.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -235,23 +151,8 @@ export const UsersAdminPageContent: FC = () => {
     {
       accessorKey: 'emailVerified',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.status}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () =>
+        renderSortHeader('emailVerified', tableHeaders.status.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -268,23 +169,7 @@ export const UsersAdminPageContent: FC = () => {
     {
       accessorKey: 'createdAt',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.createdAt}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('createdAt', tableHeaders.createdAt.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -297,23 +182,7 @@ export const UsersAdminPageContent: FC = () => {
     {
       accessorKey: 'updatedAt',
       enableSorting: true,
-      header: ({ column }) => (
-        <div className="group flex items-center gap-2">
-          {tableHeaders.updatedAt}
-          <div
-            className={cn(
-              'opacity-0 transition-opacity duration-300 group-hover:opacity-100',
-              column.getIsSorted() && 'opacity-100'
-            )}
-          >
-            {column.getIsSorted() === 'asc' ? (
-              <ChevronUp className="h-3 w-3" />
-            ) : column.getIsSorted() === 'desc' ? (
-              <ChevronDown className="h-3 w-3" />
-            ) : null}
-          </div>
-        </div>
-      ),
+      header: () => renderSortHeader('updatedAt', tableHeaders.updatedAt.value),
       cell: ({ row }) => {
         const user = row.original as UserAPI;
         return (
@@ -366,68 +235,18 @@ export const UsersAdminPageContent: FC = () => {
   const table = useDataTable({
     data: users,
     columns,
-    state: { sorting, rowSelection },
-    enableRowSelection: true,
+    state: { rowSelection },
     onRowSelectionChange: setRowSelection,
-    manualSorting: true,
-    onSortingChange: (updater) => {
-      const next = typeof updater === 'function' ? updater(sorting) : updater;
-      if (next.length > 0) {
-        const s = next[0];
-        const field = s.id;
-        const order: SortOrder = s.desc ? 'desc' : 'asc';
-        setParams({ sortBy: field, sortOrder: order, page: 1 });
-      } else {
-        setParams({ sortBy: '', sortOrder: 'asc', page: 1 });
-      }
-    },
+    getRowId: (row) => String(row.id),
   });
 
-  const selectedUserIds = Object.keys(rowSelection)
-    .filter((k) => rowSelection[k])
-    .map((idx) => users[parseInt(idx, 10)]?.id)
-    .filter(Boolean) as string[];
-
-  const handleBulkDelete = async () => {
-    for (const userId of selectedUserIds) {
-      await deleteUserById(userId);
-    }
-    setRowSelection({});
-  };
-
-  const handleSearch = (value: string) => {
-    setSearch(value);
-    setParams({ search: value, page: 1 });
-  };
+  const selectedItems = users
+    .filter(({ id }) => rowSelection[id])
+    .map(({ id, name, email }) => ({ id, name: name || email }));
 
   const handleOrganizationFilter = (value: string) => {
     setParams({ organizationId: value, page: 1 });
   };
-
-  // Keep the input's search value in sync with URL param
-  useEffect(() => {
-    setSearch((params.search as string) ?? '');
-  }, [params.search, setSearch]);
-
-  const handlePageChange = (page: number) => {
-    setParam('page', page);
-  };
-
-  const handlePageSizeChange = (newPageSize: string) => {
-    const size = parseInt(newPageSize, 10);
-    setParams({ pageSize: size, page: 1 });
-  };
-
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="text-error">
-          {errorMessages.loadingError}:{' '}
-          {error instanceof Error ? error.message : String(error)}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-1 flex-col items-center p-4">
@@ -436,7 +255,10 @@ export const UsersAdminPageContent: FC = () => {
           <div className="flex flex-col gap-4 sm:flex-row">
             <SearchInput
               placeholder={searchPlaceholder.value}
-              onChange={(e) => handleSearch(e.target.value)}
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
               className="max-w-md ps-10"
             />
 
@@ -461,123 +283,45 @@ export const UsersAdminPageContent: FC = () => {
           </div>
         </div>
 
-        {isFetching && users.length === 0 ? (
-          <UsersAdminSkeleton showToolBar={false} />
-        ) : users.length === 0 ? (
-          <EmptyState Icon={Users} title={noUsersMessage} />
-        ) : (
-          <div className="h-full flex-1 space-y-4">
-            {selectedUserIds.length > 0 && (
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  color="error"
-                  variant="outline"
-                  Icon={Trash2}
-                  label={actions.deleteSelected.value}
-                  onClick={handleBulkDelete}
-                  isLoading={isDeleting}
-                >
-                  {actions.deleteSelected} ({selectedUserIds.length})
-                </Button>
-              </div>
-            )}
-            <Table className="w-full border-separate border-spacing-0">
-              <thead>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <th
-                        key={header.id}
-                        className={cn(
-                          'px-4 py-3 font-medium whitespace-nowrap text-neutral',
-                          ['selection', 'actions', 'active'].includes(header.id)
-                            ? 'text-center'
-                            : 'text-start',
-                          header.column.getCanSort() &&
-                            'cursor-pointer select-none hover:text-neutral-600'
-                        )}
-                        onClick={
-                          header.column.getCanSort()
-                            ? header.column.getToggleSortingHandler()
-                            : undefined
-                        }
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => {
-                  const visibleCells = row.getVisibleCells();
-                  return (
-                    <tr
-                      key={row.id}
-                      className="cursor-pointer rounded-xl border-b border-card whitespace-nowrap transition-colors hover:bg-card/30 focus-visible:ring-1 focus-visible:ring-card focus-visible:outline-none"
-                      onClick={() => {
-                        navigate({
-                          to: getAppAdminUserRoute(row.original.id) as any,
-                        });
-                      }}
-                    >
-                      {visibleCells.map((cell, cellIndex) => (
-                        <td
-                          key={cell.id}
-                          className={cn(
-                            'px-4 py-3 whitespace-nowrap',
-                            cellIndex === 0 && 'first:rounded-s-2xl',
-                            cellIndex === visibleCells.length - 1 &&
-                              'last:rounded-e-2xl'
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              'flex items-center',
-                              ['selection', 'actions', 'active'].includes(
-                                cell.column.id
-                              )
-                                ? 'justify-center'
-                                : 'justify-start'
-                            )}
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </Table>
-          </div>
-        )}
-        <div className="flex w-full flex-row items-end justify-between gap-4 pt-8">
-          <div className="flex flex-col gap-4">
-            <ShowingResultsNumberItems
-              currentPage={currentPage}
-              pageSize={itemsPerPage}
-              totalItems={totalItems}
-            />
-            <NumberItemsSelector
-              value={itemsPerPage.toString()}
-              onValueChange={handlePageSizeChange}
-            />
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
+        <div className="flex justify-end empty:hidden">
+          <DeleteSelectionButton
+            selectedItems={selectedItems}
+            confirmation={actions.deleteSelectedConfirm}
+            onDelete={deleteUserById}
+            onSettled={() => setRowSelection({})}
           />
         </div>
+
+        <AdminDataTable
+          table={table}
+          isPending={isPending}
+          isError={isError}
+          onRetry={() => refetch()}
+          errorTitle={errorMessages.loadingError}
+          Icon={Users}
+          emptyTitle={noUsersMessage}
+          skeleton={<UsersAdminSkeleton showToolBar={false} />}
+          onReset={
+            params.search || params.organizationId !== 'all'
+              ? () => setParams({ search: '', organizationId: 'all', page: 1 })
+              : undefined
+          }
+          onRowClick={(row) =>
+            navigate({
+              to: '/admin/users/$id',
+              params: { id: row.original.id },
+            })
+          }
+        />
+
+        <ListPagination
+          page={params.page}
+          pageSize={params.pageSize}
+          totalItems={usersResponse?.total_items ?? 0}
+          totalPages={usersResponse?.total_pages ?? 1}
+          onPageChange={(page) => setParam('page', page)}
+          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+        />
       </div>
     </div>
   );

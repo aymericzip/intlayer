@@ -123,8 +123,9 @@ const createHybridSyncReporter = () => {
 /** Configuration of the SSE listener: console logs only, no notifications. */
 const getListenerConfiguration = (
   configuration: IntlayerConfig
-): Pick<IntlayerConfig, 'log' | 'editor'> => ({
-  editor: configuration.editor,
+): Pick<IntlayerConfig, 'log' | 'auth' | 'cms'> => ({
+  auth: configuration.auth,
+  cms: configuration.cms,
   log: {
     ...configuration.log,
     log: console.log,
@@ -151,7 +152,7 @@ const startProjectSync = async (
   const configurationOptions: GetConfigurationOptions =
     await getConfigurationOptions(projectDir, { isBackground: true });
   const configuration = getConfiguration(configurationOptions);
-  const { clientId, clientSecret } = configuration.editor;
+  const { clientId, clientSecret } = configuration.auth;
 
   if (!clientId || !clientSecret) return undefined;
 

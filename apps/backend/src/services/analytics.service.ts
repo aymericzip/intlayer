@@ -8,6 +8,7 @@ import {
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
+import { recordExperimentActivity } from '@services/experiment/experimentParticipation.service';
 import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
 import { load } from 'cheerio';
 import type { AnyBulkWriteOperation, Types } from 'mongoose';
@@ -41,6 +42,11 @@ import type {
 export type IngestContext = {
   /** Raw client session id (hashed before storage). */
   sessionId?: string;
+  /**
+   * Flag visitor id (hashed before storage), sent with experiment activity:
+   * the unit experiment results count.
+   */
+  visitorId?: string;
   /** ISO country code derived from the request, `ZZ` when unknown. */
   country?: string;
   /** City derived from the request's CDN geo headers. */
@@ -146,7 +152,7 @@ const sanitizeEvent = (
 const DEDUP_SEPARATOR = '';
 
 /**
- * Resolves the owning project for a public client id (`editor.clientId`).
+ * Resolves the owning project for a public client id (`auth.clientId`).
  *
  * @param clientId - The public project key sent by the SDK.
  * @returns The project's ObjectId, or `null` when the key is unknown.
@@ -466,9 +472,20 @@ export const ingestEvents = async (
 
   for (const rawEvent of events) {
     const event = sanitizeEvent(rawEvent);
-    if (!event) continue;
-    sanitizedEvents.push(event);
+    if (event) sanitizedEvents.push(event);
+  }
 
+  // Goals of the batch attributed to the experiments of the visitor, counted
+  // like the goals an older SDK attributed itself
+  const attributedGoals = context.visitorId
+    ? await recordExperimentActivity(
+        projectId,
+        context.visitorId,
+        sanitizedEvents
+      )
+    : [];
+
+  for (const event of [...sanitizedEvents, ...attributedGoals]) {
     const day = toDay(event.t);
     const increment = Math.max(1, Math.min(event.count ?? 1, 10_000));
 

@@ -6,7 +6,10 @@ import {
 import { Eraser, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal, type TypedConfirmation } from '../ConfirmModal';
+import {
+  ConfirmModal,
+  type TypedConfirmation,
+} from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '../PermissionButton';
 import { useDatabaseSession } from '../useDatabaseSession';
 

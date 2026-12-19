@@ -2,7 +2,9 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pushConfig } from './pushConfig';
 
-let configuration: Pick<IntlayerConfig, 'database' | 'flags'>;
+let configuration: Partial<
+  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'cms'>
+>;
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
 
 vi.mock('@intlayer/config/node', () => ({
@@ -37,18 +39,22 @@ describe('config push sidebar defaults', () => {
 
   it('sends explicit false values when declarations are removed', async () => {
     await pushConfig();
-    expect(pushProjectConfiguration).toHaveBeenCalledWith({
-      sidebarSections: { database: false, variants: false, flags: false },
-    });
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sidebarSections: { database: false, variants: false, flags: false },
+      })
+    );
   });
 
   it('enables declared flags even if their values default to false', async () => {
     configuration.flags = { checkout: { type: 'boolean', default: false } };
     await pushConfig();
-    expect(pushProjectConfiguration).toHaveBeenCalledWith({
-      ...configuration,
-      sidebarSections: { database: false, variants: false, flags: true },
-    });
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...configuration,
+        sidebarSections: { database: false, variants: false, flags: true },
+      })
+    );
   });
 
   it.each([false, true, { names: ['control', 'test'] }])(
@@ -56,16 +62,44 @@ describe('config push sidebar defaults', () => {
     async (variants) => {
       configuration.database = { tables: { user: {}, post: { variants } } };
       await pushConfig();
-      expect(pushProjectConfiguration).toHaveBeenCalledWith({
-        ...configuration,
-        sidebarSections: {
-          database: true,
-          variants: Boolean(variants),
-          flags: false,
-        },
-      });
+      expect(pushProjectConfiguration).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ...configuration,
+          sidebarSections: {
+            database: true,
+            variants: Boolean(variants),
+            flags: false,
+          },
+        })
+      );
     }
   );
+
+  it('sends the project settings under the stored keys, without the access key', async () => {
+    configuration = {
+      auth: {
+        clientId: 'client-id',
+        clientSecret: 'client-secret',
+        applicationURL: 'http://localhost:3000',
+      },
+      cms: {
+        enabled: true,
+        url: 'https://cms.example.com',
+        dictionaryPriorityStrategy: 'local_first',
+      },
+    };
+    await pushConfig();
+
+    const [body] = pushProjectConfiguration.mock.calls[0] as unknown as [
+      Record<string, unknown>,
+    ];
+
+    expect(body.editor).toEqual({
+      applicationURL: 'http://localhost:3000',
+      cmsURL: 'https://cms.example.com',
+    });
+    expect(JSON.stringify(body)).not.toContain('client-secret');
+  });
 
   it('leaves project defaults untouched on a dry run', async () => {
     await pushConfig({ dryRun: true });

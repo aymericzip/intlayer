@@ -12,7 +12,7 @@ import type {
   OAuth2Routes,
   oAuth2Contract,
 } from '@intlayer/backend-contract/oAuth2';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { type FetcherOptions, fetcher } from '../fetcher';
@@ -37,11 +37,11 @@ const cliSessionEndpoints = {
 
 export const getOAuthAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Pick<IntlayerConfig, 'editor'>
+  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
-  const { clientId, clientSecret } = intlayerConfig?.editor ?? {};
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const { clientId, clientSecret } = intlayerConfig?.auth ?? {};
 
   /**
    * Gets an oAuth2 accessToken via client_credentials grant

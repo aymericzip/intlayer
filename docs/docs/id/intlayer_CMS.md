@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: pindahkan konten multibahasa Anda"
 description: Eksternalisasi konten Anda ke Intlayer CMS untuk mendelegasikan pengelolaan konten kepada tim Anda.
@@ -115,7 +115,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... pengaturan konfigurasi lainnya
-  editor: {
+  auth: {
     /**
      * Wajib
      *
@@ -135,7 +135,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Opsional
      *
@@ -144,7 +145,7 @@ const config: IntlayerConfig = {
      * URL dari Intlayer CMS.
      * Secara default, diatur ke https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Opsi
@@ -304,9 +305,11 @@ Jika Anda lebih suka tidak mengandalkan konfigurasi waktu build, teruskan kreden
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Opsional, untuk backend yang di-host sendiri:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,9 +434,9 @@ Jika Anda mengalami masalah dengan CMS, periksa hal-hal berikut:
 
 - Aplikasi sedang berjalan.
 
-- Konfigurasi [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#editor-configuration) sudah diatur dengan benar dalam file konfigurasi Intlayer Anda.
+- Konfigurasi [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#auth-configuration) sudah diatur dengan benar dalam file konfigurasi Intlayer Anda.
   - Field yang diperlukan:
-    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi editor (`applicationURL`).
+    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
     - URL CMS
 
 - Pastikan konfigurasi proyek telah dipush ke Intlayer CMS.

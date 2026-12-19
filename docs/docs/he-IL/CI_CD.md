@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -46,11 +46,13 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // שפות אופציונליות ינוהלו מרחוק
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     // אישורי CMS אם אתה משתמש ב-CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   ai: {
     applicationContext: "This is a test application", // מסייע להבטיח עקביות ביצירת התרגום
@@ -79,7 +81,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // שפות אופציונליות מטופלות מרחוק
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: flags مُنمَّطة تبدّلها من CMS دون rebuild"
 description: "عرّف feature flags من نوع boolean وstring مُنمَّطة في intlayer.config.ts، واقرأها باستخدام useFlag في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، وبدّلها من Intlayer CMS دون rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "يأخذ `experiment` في القاعدة افتراضيًا مفتاح تجربتها؛ يتضمن `intlayer build` قيم CMS وقواعده عند وجود مفتاح وصول"
   - version: 10.0.0
     date: 2026-12-17
     changes: "إضافة `experiments`: قواعد الاستهداف والإطلاق التدريجي واختبارات A/B على flag، إضافةً إلى القواميس والجداول التي يتبعه متغيّرها"
@@ -313,10 +316,12 @@ bun intlayer config push
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // يشارك 20 % من الزوار
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 للاطلاع على اختبار A/B خطوة بخطوة، من التعريف إلى النتائج، راجع [اختبارات A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md).
 
-> تُكتب التجارب وقت الـ build. وتعديلها يتطلب rebuild في الوقت الحالي.
+> تُطبَّق القواعد المضبوطة في CMS قبل قواعد `intlayer.config.ts`. تصل إلى تطبيقك عبر `intlayer live`، أو مع `intlayer build` التالي الذي يملك مفتاح وصول.
 
 ## الـ flags التي تختار المحتوى
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // متغيّر فرع الزائر
 - إذا لم يعرّف القاموس متغيّرًا ما، يُستخدم متغيّر الـ provider ثم الإدخال الافتراضي.
 - الأولوية دائمًا للمتغيّر الممرَّر في الاستدعاء (`useIntlayer("cta", { variant: "urgent" })`).
 - لا يمكن للقاموس أن يتبع أكثر من flag واحد.
+- ينبّهك `intlayer build` عندما ينقص قاموسًا الـ variant الخاص بقيمة من قيم الـ flag الخاص به: سيرى الزوار الذين يحصلون على هذه القيمة الإدخال الافتراضي.
 
 ### العرض من جانب الخادم
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 يختار Intlayer أول قيمة صالحة بهذا الترتيب:
 
-1. قيمة CMS للبيئة، طالما يعمل `intlayer live` بمفتاح وصول. تبقى في الذاكرة.
+1. قيمة CMS للبيئة، طالما يعمل `intlayer live` بمفتاح وصول، أو كما يجلبها `intlayer build` بمفتاح وصول.
 2. `.intlayer/flag/flags.json`، الذي يمكنك تعديله يدويًا.
 3. `default` الخاص بالتعريف.
 
@@ -528,7 +532,7 @@ setFlagContextResolver(() => ({
 }
 ```
 
-يقرأ `intlayer build` الملف والقيم الافتراضية فقط. تُتجاهل أي قيمة لا تطابق تعريفها (خطأ إملائي في JSON، أو قيمة string محذوفة) مع تحذير في الطرفية، وتُطبَّق القيمة الافتراضية. يبقى الملف نفسه كما كتبته.
+من دون مفتاح وصول، يقرأ `intlayer build` الملف والقيم الافتراضية فقط. ومع مفتاح، يجلب أيضًا القيم والقواعد المضبوطة في CMS ويكتبها في الـ build، وليس في `flags.json` أبدًا. تُتجاهل أي قيمة لا تطابق تعريفها (خطأ إملائي في JSON، أو قيمة string محذوفة) مع تحذير في الطرفية، وتُطبَّق القيمة الافتراضية. يبقى الملف نفسه كما كتبته.
 
 أضف `flags.json` إلى commit إذا كان فريقك يريد مشاركة القيم المحلية نفسها، أو تجاهله ليحتفظ كل مطوّر بقيمه. يحتفظ به `npx intlayer build --clean`.
 
@@ -568,7 +572,7 @@ setFlagContextResolver(() => ({
 </Question>
 <Question title="هل يمكنني استهداف مستخدم أو لغة أو نسبة مئوية من الزوار؟">
 
-نعم، باستخدام `experiments`: لغة أو بلد أو URL أو جهاز أو نسبة من الزوار أو اختبار A/B. راجع [الاستهداف والتجارب](#الاستهداف-والتجارب). توجد التجارب حاليًا في `intlayer.config.ts`: ولا يمكن للـ CMS تعديلها بعد.
+نعم، باستخدام `experiments`: لغة أو بلد أو URL أو جهاز أو نسبة من الزوار أو اختبار A/B. راجع [الاستهداف والتجارب](#الاستهداف-والتجارب). يمكنك أيضًا بدء اختبار A/B من CMS: راجع [اختبارات A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md).
 
 </Question>
 <Question title="هل ينطبق تغيير الـ flag على تطبيق تم نشره بالفعل؟">

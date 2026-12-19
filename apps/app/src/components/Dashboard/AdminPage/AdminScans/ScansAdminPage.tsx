@@ -11,17 +11,15 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
-import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { Table } from '@intlayer/design-system/table';
 import { ScanSearch, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { FilterPills } from '#components/Filters/FilterPills';
+import { ListPagination } from '#components/ListPagination/ListPagination';
+import { PageError } from '#components/PageStates/PageStates';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { ScannedHostDetail } from './ScannedHostDetail';
 import { TechnologyTags } from './TechnologyTags';
@@ -94,38 +92,30 @@ export const ScansAdminPageContent: FC = () => {
     | undefined;
   const scannedHosts = scannedHostsResponse?.data ?? [];
 
-  const queryError = technologyUsageQuery.error ?? scannedHostsQuery.error;
-
-  if (queryError) {
+  if (technologyUsageQuery.isError || scannedHostsQuery.isError) {
     return (
-      <p className="p-6 text-error">
-        {loadingError}:{' '}
-        {queryError instanceof Error ? queryError.message : String(queryError)}
-      </p>
+      <PageError
+        title={loadingError}
+        onRetry={() => {
+          technologyUsageQuery.refetch();
+          scannedHostsQuery.refetch();
+        }}
+      />
     );
   }
 
   return (
     <div className="flex flex-1 flex-col gap-8 p-4">
-      <div className="flex flex-wrap gap-2">
-        {CATEGORY_FILTERS.map((categoryKey) => (
-          <Button
-            key={categoryKey}
-            label={categories[categoryKey].value}
-            variant="outline"
-            color="text"
-            size="sm"
-            roundedSize="full"
-            isActive={categoryKey === categoryFilter}
-            className="aria-[current=page]:bg-current/15"
-            onClick={() =>
-              setParams({ category: categoryKey, technologyId: '', page: 1 })
-            }
-          >
-            {categories[categoryKey]}
-          </Button>
-        ))}
-      </div>
+      <FilterPills
+        options={CATEGORY_FILTERS.map((value) => ({
+          value,
+          label: categories[value],
+        }))}
+        selected={categoryFilter}
+        onSelect={(selectedCategory) =>
+          setParams({ category: selectedCategory, technologyId: '', page: 1 })
+        }
+      />
 
       <section className="flex flex-col gap-3">
         <div>
@@ -284,26 +274,15 @@ export const ScansAdminPageContent: FC = () => {
           </Container>
         )}
 
-        <div className="flex w-full flex-row items-end justify-between gap-4 pt-4">
-          <div className="flex flex-col gap-4">
-            <ShowingResultsNumberItems
-              currentPage={params.page}
-              pageSize={params.pageSize}
-              totalItems={scannedHostsResponse?.total_items ?? 0}
-            />
-            <NumberItemsSelector
-              value={params.pageSize.toString()}
-              onValueChange={(pageSize) =>
-                setParams({ pageSize: Number(pageSize), page: 1 })
-              }
-            />
-          </div>
-          <Pagination
-            currentPage={params.page}
-            totalPages={scannedHostsResponse?.total_pages ?? 1}
-            onPageChange={(page) => setParam('page', page)}
-          />
-        </div>
+        <ListPagination
+          page={params.page}
+          pageSize={params.pageSize}
+          totalItems={scannedHostsResponse?.total_items ?? 0}
+          totalPages={scannedHostsResponse?.total_pages ?? 1}
+          onPageChange={(page) => setParam('page', page)}
+          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+          className="pt-4"
+        />
       </section>
 
       <Modal

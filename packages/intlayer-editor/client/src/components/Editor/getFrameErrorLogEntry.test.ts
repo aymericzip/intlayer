@@ -14,7 +14,7 @@ describe('getFrameErrorLogEntry', () => {
     ).toEqual(
       expect.objectContaining({
         level: 'warn',
-        message: expect.stringContaining('editor.applicationURL'),
+        message: expect.stringContaining('auth.applicationURL'),
       })
     );
   });

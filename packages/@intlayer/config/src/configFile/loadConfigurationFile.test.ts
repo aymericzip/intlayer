@@ -49,7 +49,8 @@ describe('loadConfigurationFile presets', () => {
         "import { sharedLocales } from './locales';",
         'export default {',
         "  internationalization: { locales: sharedLocales, defaultLocale: 'en' },",
-        "  editor: { enabled: true, applicationURL: 'https://shared.example' },",
+        "  auth: { applicationURL: 'https://shared.example' },",
+        '  editor: { enabled: true },',
         "  log: { mode: 'verbose' },",
         '};',
       ].join('\n')
@@ -57,7 +58,7 @@ describe('loadConfigurationFile presets', () => {
     const configPath = writeTypeScriptConfig('basic/app/intlayer.config.ts', {
       preset: '../shared/intlayer.config.ts',
       internationalization: { locales: ['en', 'de'] },
-      editor: { applicationURL: 'https://app.example' },
+      auth: { applicationURL: 'https://app.example' },
     });
 
     const { configuration, presetFilePaths } =
@@ -65,7 +66,8 @@ describe('loadConfigurationFile presets', () => {
 
     expect(configuration).toEqual({
       internationalization: { locales: ['en', 'de'], defaultLocale: 'en' },
-      editor: { enabled: true, applicationURL: 'https://app.example' },
+      auth: { applicationURL: 'https://app.example' },
+      editor: { enabled: true },
       log: { mode: 'verbose' },
     });
     expect(presetFilePaths).toEqual([presetPath]);

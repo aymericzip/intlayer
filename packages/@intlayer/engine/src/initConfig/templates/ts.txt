@@ -34,16 +34,17 @@ const config: IntlayerConfig = {
      */
     enableProxy: false,
   },
+  auth: {
+    /**
+     * URL of your application, allowed to talk to the visual editor and the CMS
+     */
+    applicationURL: 'http://localhost:3000',
+  },
   editor: {
     /**
      * Whether the visual editor is enabled
      */
     enabled: false,
-
-    /**
-     * URL of your application for origin validation
-     */
-    applicationURL: 'http://localhost:3000',
   },
   ai: {
     /**

@@ -45,7 +45,8 @@ export const pushFlagDeclarations = async (
     const { flags, changedFlags } = await flagService.syncFlagDeclarations(
       context.scope,
       request.body.flags as FlagsConfig,
-      context.session.user.id
+      context.session.user.id,
+      request.body.content
     );
 
     if (changedFlags.length > 0) {

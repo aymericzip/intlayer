@@ -134,9 +134,9 @@ const databaseDemoContent = {
       }),
     },
     errorHint: t({
-      en: 'Check that the backend runs, that editor.clientId is set and that the tables were pushed (intlayer config push).',
-      fr: 'Vérifiez que le backend tourne, que editor.clientId est défini et que les tables ont été poussées (intlayer config push).',
-      es: 'Comprueba que el backend esté en marcha, que editor.clientId esté definido y que las tablas se hayan enviado (intlayer config push).',
+      en: 'Check that the backend runs, that auth.clientId is set and that the tables were pushed (intlayer config push).',
+      fr: 'Vérifiez que le backend tourne, que auth.clientId est défini et que les tables ont été poussées (intlayer config push).',
+      es: 'Comprueba que el backend esté en marcha, que auth.clientId esté definido y que las tablas se hayan enviado (intlayer config push).',
     }),
   },
 

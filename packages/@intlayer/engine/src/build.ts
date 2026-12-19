@@ -7,6 +7,7 @@ export { handleContentDeclarationFilesChange } from './handleContentDeclarationF
 export * from './loadDictionaries/index';
 export * from './prepareIntlayer';
 export * from './prepareIntlayerServer';
+export * from './remoteFlags/remoteFlags';
 export * from './utils/readDictionariesFromDisk';
 export * from './writeConfiguration/index';
 export * from './writeContentDeclaration/index';

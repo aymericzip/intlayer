@@ -24,13 +24,13 @@ export type PushedTableReport = {
 /** Options of {@link pushDatabaseTables}. */
 export type PushDatabaseTablesOptions = ServerConnectionOptions & {
   /**
-   * Configuration with `schemas`, `database` and the locales; its `editor`
-   * gives the default backend URL and access key id.
+   * Configuration with `schemas`, `database` and the locales; its `cms` and
+   * `auth` give the default backend URL and access key id.
    *
    * Default: `intlayer.config.ts` of the working directory.
    */
   configuration?: DatabaseConfigurationInput &
-    Partial<Pick<IntlayerConfig, 'editor'>>;
+    Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>;
   /** Report the changes without applying them. */
   dryRun?: boolean;
   /**
@@ -86,9 +86,8 @@ export const pushDatabaseTables = async ({
   const requester = createBackendRequester({
     ...createServerConnection({
       ...connectionOptions,
-      backendURL:
-        connectionOptions.backendURL ?? configuration.editor?.backendURL,
-      clientId: connectionOptions.clientId ?? configuration.editor?.clientId,
+      backendURL: connectionOptions.backendURL ?? configuration.cms?.backendURL,
+      clientId: connectionOptions.clientId ?? configuration.auth?.clientId,
     }),
     access: 'server',
   });

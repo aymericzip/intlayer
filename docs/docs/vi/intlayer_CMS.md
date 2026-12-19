@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: tách nội dung đa ngôn ngữ ra ngoài"
 description: Đưa nội dung của bạn ra ngoài vào Intlayer CMS để ủy quyền quản lý nội dung cho nhóm của bạn.
@@ -115,7 +115,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... các thiết lập cấu hình khác
-  editor: {
+  auth: {
     /**
      * Bắt buộc
      *
@@ -135,7 +135,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Tùy chọn
      *
@@ -144,7 +145,7 @@ const config: IntlayerConfig = {
      * URL của Intlayer CMS.
      * Mặc định, nó được đặt là https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Tùy chọn
@@ -304,9 +305,11 @@ Nếu bạn không muốn dựa vào cấu hình build-time, hãy truyền thôn
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Tùy chọn, cho các backend tự lưu trữ:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,9 +434,9 @@ Nếu bạn gặp bất kỳ vấn đề nào với CMS, hãy kiểm tra các đ
 
 - Ứng dụng đang chạy.
 
-- Cấu hình [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#editor-configuration) được thiết lập chính xác trong file cấu hình Intlayer của bạn.
+- Cấu hình [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#auth-configuration) được thiết lập chính xác trong file cấu hình Intlayer của bạn.
   - Các trường bắt buộc:
-    - URL ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình editor (`applicationURL`).
+    - URL ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
     - URL CMS
 
 - Đảm bảo rằng cấu hình dự án đã được đẩy lên Intlayer CMS.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Çeviriler için Intlayer CI/CD entegrasyonu"
 description: Otomatik içerik yönetimi ve dağıtım için Intlayer'ı CI/CD hattınıza nasıl entegre edeceğinizi öğrenin.
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // İsteğe bağlı yerel ayarlar uzaktan yönetilecek
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // Uzak içerik öncelikli
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // CMS tarafından kullanılan uygulama URL'si
 
     clientId: process.env.INTLAYER_CLIENT_ID, // CMS kimlik bilgileri
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // Uzak içerik öncelikli
   },
   ai: {
     applicationContext: "This is a test application", // Tutarlı çeviri oluşturmayı sağlar
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // İsteğe bağlı yerel ayarlar uzaktan yönetilir
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

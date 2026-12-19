@@ -13,8 +13,9 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { Link } from '#components/Link/Link';
+import { PageLoading } from '#components/PageStates/PageStates';
 import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
-import { DatabaseAccessDenied, DatabaseLoading } from './DatabaseStates';
+import { DatabaseAccessDenied } from './DatabaseStates';
 import { DatabaseTabs, databaseTabClassName } from './DatabaseTabs';
 import { useDatabaseSession } from './useDatabaseSession';
 
@@ -157,7 +158,7 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
    * content keeps its height (and bottom padding), at least the visible one.
    */
   const renderContent = () => {
-    if (isSessionLoading) return <DatabaseLoading />;
+    if (isSessionLoading) return <PageLoading />;
     if (!can('databaseSchema:read')) return <DatabaseAccessDenied />;
 
     if (layout === 'list') {

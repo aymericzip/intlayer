@@ -1,10 +1,13 @@
 import type {
   AnalyticsConfig,
+  AuthConfig,
+  CmsConfig,
   CustomIntlayerConfig,
   CustomRoutingConfig,
   EditorConfig,
   InternationalizationConfig,
   IntlayerConfig,
+  LiveSyncConfig,
   LogConfig,
   LogFunctions,
   RoutingConfig,
@@ -14,23 +17,21 @@ import {
   ANALYTICS_FLUSH_INTERVAL,
   ANALYTICS_SAMPLE_RATE,
 } from '../defaultValues/analytics';
+import { APPLICATION_URL } from '../defaultValues/auth';
 import {
-  APPLICATION_URL,
   BACKEND_URL,
+  CMS_ENABLED,
   CMS_URL,
   DICTIONARY_PRIORITY_STRATEGY,
-  EDITOR_URL,
-  IS_ENABLED,
-  LIVE_SYNC,
-  LIVE_SYNC_PORT,
-  PORT,
-} from '../defaultValues/editor';
+} from '../defaultValues/cms';
+import { EDITOR_URL, IS_ENABLED, PORT } from '../defaultValues/editor';
 import {
   DEFAULT_LOCALE,
   LOCALES,
   REQUIRED_LOCALES,
   STRICT_MODE,
 } from '../defaultValues/internationalization';
+import { LIVE_SYNC, LIVE_SYNC_PORT } from '../defaultValues/liveSync';
 import { MODE, PREFIX } from '../defaultValues/log';
 import {
   BASE_PATH,
@@ -48,10 +49,10 @@ import { getStorageAttributes } from '../utils/getStorageAttributes';
  * Browser-safe subset of {@link IntlayerConfig}.
  *
  * Excludes server-only fields (`system`, `content`, `build`, `compiler`,
- * `dictionary`, `ai`) and the `editor.clientSecret`, which must never be
- * shipped to the browser.
+ * `dictionary`, `ai`) and `auth.clientSecret`, which must never be shipped to
+ * the browser.
  *
- * `editor.clientId` is kept: it is the **public** project key, used by
+ * `auth.clientId` is kept: it is the **public** project key, used by
  * `@intlayer/analytics` to identify the project when exchanging it for a
  * short-lived ingest token. It grants nothing on its own — every credentialed
  * backend call needs the secret, which only ever exists server-side.
@@ -62,9 +63,33 @@ export type BrowserIntlayerConfig = {
     'locales' | 'defaultLocale'
   >;
   routing: RoutingConfig;
-  editor: Omit<EditorConfig, 'clientSecret'>;
+  auth: PublicAuthConfig;
+  editor: EditorConfig;
+  cms: CmsConfig;
+  liveSync: LiveSyncConfig;
   analytics: AnalyticsConfig;
   log: Pick<LogConfig, 'mode' | 'prefix'>;
+};
+
+/**
+ * {@link AuthConfig} without `clientSecret`: what may reach a public asset.
+ */
+export type PublicAuthConfig = Omit<AuthConfig, 'clientSecret'>;
+
+/**
+ * Drops `clientSecret` from an auth section.
+ *
+ * Destructured rather than picked so that any future public field of
+ * {@link AuthConfig} is carried over, while the secret stays excluded by
+ * construction.
+ *
+ * @param auth - The full auth section.
+ * @returns The auth section without its secret.
+ */
+export const toPublicAuthConfig = (auth: AuthConfig): PublicAuthConfig => {
+  const { clientSecret: _clientSecret, ...publicAuth } = auth;
+
+  return publicAuth;
 };
 
 declare global {
@@ -260,11 +285,11 @@ const getExplicitPort = (url: string | undefined): number | undefined => {
 };
 
 /**
- * Build the editor section of the Intlayer configuration.
+ * Build the auth section of the Intlayer configuration.
  *
- * Returns the **full** {@link EditorConfig} including sensitive fields
- * (`clientId`, `clientSecret`). The browser-safe {@link BrowserIntlayerConfig}
- * omits those fields when exposing config to the client.
+ * Returns the **full** {@link AuthConfig}, `clientSecret` included. The
+ * browser-safe {@link BrowserIntlayerConfig} and the built configuration
+ * omit the secret.
  *
  * `clientId` / `clientSecret` are never inferred from the environment: the
  * configuration file is the single source of truth. A project that wants to
@@ -274,144 +299,71 @@ const getExplicitPort = (url: string | undefined): number | undefined => {
  * fetching, CMS access) even when the variables remain defined in the
  * environment.
  *
+ * @param customConfiguration - Partial user-supplied auth config.
+ * @returns A fully-defaulted {@link AuthConfig}.
+ */
+export const buildAuthFields = (
+  customConfiguration?: Partial<AuthConfig>
+): AuthConfig => ({
+  clientId: customConfiguration?.clientId,
+  clientSecret: customConfiguration?.clientSecret,
+  applicationURL: customConfiguration?.applicationURL || APPLICATION_URL,
+});
+
+/**
+ * Build the visual editor section of the Intlayer configuration.
+ *
  * @param customConfiguration - Partial user-supplied editor config.
  * @returns A fully-defaulted {@link EditorConfig}.
  */
 export const buildEditorFields = (
   customConfiguration?: Partial<EditorConfig>
-): EditorConfig => {
-  const liveSyncPort =
-    customConfiguration?.liveSyncPort ??
-    getExplicitPort(customConfiguration?.liveSyncURL) ??
-    LIVE_SYNC_PORT;
-  return {
-    /**
-     * URL of the application. Used to restrict the origin of the editor for security reasons.
-     *
-     * > '*' means that the editor is accessible from any origin
-     *
-     * Default: '*'
-     */
-    applicationURL: customConfiguration?.applicationURL || APPLICATION_URL,
+): EditorConfig => ({
+  enabled: customConfiguration?.enabled ?? IS_ENABLED,
+  url: customConfiguration?.url || EDITOR_URL,
+  port: customConfiguration?.port ?? PORT,
+});
 
-    /**
-     * URL of the editor server. Used to restrict the origin of the editor for security reasons.
-     *
-     * > '*' means that the editor is accessible from any origin
-     *
-     * Default: '*'
-     */
-    editorURL: customConfiguration?.editorURL || EDITOR_URL,
+/**
+ * Build the CMS section of the Intlayer configuration.
+ *
+ * @param customConfiguration - Partial user-supplied CMS config.
+ * @returns A fully-defaulted {@link CmsConfig}.
+ */
+export const buildCmsFields = (
+  customConfiguration?: Partial<CmsConfig>
+): CmsConfig => ({
+  enabled: customConfiguration?.enabled ?? CMS_ENABLED,
+  url: customConfiguration?.url || CMS_URL,
+  backendURL: customConfiguration?.backendURL || BACKEND_URL,
+  dictionaryPriorityStrategy:
+    customConfiguration?.dictionaryPriorityStrategy ??
+    DICTIONARY_PRIORITY_STRATEGY,
+});
 
-    /**
-     * URL of the CMS server. Used to restrict the origin of the editor for security reasons.
-     */
-    cmsURL: customConfiguration?.cmsURL || CMS_URL,
-
-    /**
-     * URL of the editor server
-     *
-     * Default: 'https://back.intlayer.org'
-     */
-    backendURL: customConfiguration?.backendURL || BACKEND_URL,
-
-    /** Port of the editor server
-     *
-     * Default: 8000
-     */
-    port: customConfiguration?.port ?? PORT,
-
-    /**
-     * Indicates if the application interact with the visual editor
-     *
-     * Default: false;
-     *
-     * If true, the editor will be able to interact with the application.
-     * If false, the editor will not be able to interact with the application.
-     * In any case, the editor can only be enabled by the visual editor.
-     * Disabling the editor for specific environments is a way to enforce the security.
-     *
-     * Usage:
-     * ```js
-     * {
-     *  // Other configurations
-     *  editor: {
-     *   enabled: process.env.NODE_ENV !== 'production',
-     *  }
-     * };
-     * ```
-     */
-    enabled: customConfiguration?.enabled ?? IS_ENABLED,
-
-    /**
-     * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-     * An access token is use to authenticate the user related to the project.
-     * To get an access token, go to https://app.intlayer.org/project and create an account.
-     *
-     * Default: undefined
-     *
-     * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
-     */
-    clientId: customConfiguration?.clientId,
-
-    /**
-     * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-     * An access token is use to authenticate the user related to the project.
-     * To get an access token, go to https://app.intlayer.org/project and create an account.
-     *
-     * Default: undefined
-     *
-     * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
-     */
-    clientSecret: customConfiguration?.clientSecret,
-
-    /**
-     * Strategy for prioritizing dictionaries. If a dictionary is both present online and locally, the content will be merge.
-     * However, is a field is defined in both dictionary, this setting determines which fields takes the priority over the other.
-     *
-     * Default: 'local_first'
-     *
-     * The strategy for prioritizing dictionaries. It can be either 'local_first' or 'distant_first'.
-     * - 'local_first': The first dictionary found in the locale is used.
-     * - 'distant_first': The first dictionary found in the distant locales is used.
-     */
-    dictionaryPriorityStrategy:
-      customConfiguration?.dictionaryPriorityStrategy ??
-      DICTIONARY_PRIORITY_STRATEGY,
-
-    /**
-     * Indicates if the application should hot reload the locale configurations when a change is detected.
-     * For example, when a new dictionary is added or updated, the application will update the content tu display in the page.
-     *
-     * The hot reload is only available for clients of the `enterprise` plan.
-     *
-     * Default: false
-     */
-    liveSync: customConfiguration?.liveSync ?? LIVE_SYNC,
-
-    /**
-     * Port `intlayer live` listens on without proxy.
-     *
-     * Default: the port of `liveSyncURL`, else 4000
-     */
-    liveSyncPort,
-
-    /**
-     * Origin of `intlayer live` when it runs on its own port. Unset: the
-     * origin of the page (proxy mode).
-     *
-     * Default: `undefined`
-     */
-    liveSyncURL: customConfiguration?.liveSyncURL,
-  };
-};
+/**
+ * Build the Live Sync section of the Intlayer configuration.
+ *
+ * @param customConfiguration - Partial user-supplied Live Sync config.
+ * @returns A fully-defaulted {@link LiveSyncConfig}.
+ */
+export const buildLiveSyncFields = (
+  customConfiguration?: Partial<LiveSyncConfig>
+): LiveSyncConfig => ({
+  enabled: customConfiguration?.enabled ?? LIVE_SYNC,
+  url: customConfiguration?.url,
+  port:
+    customConfiguration?.port ??
+    getExplicitPort(customConfiguration?.url) ??
+    LIVE_SYNC_PORT,
+});
 
 /**
  * Build the analytics section of the Intlayer configuration.
  *
  * Analytics is opt-out: `enabled` defaults to `true`, so installing the
  * optional `@intlayer/analytics` package is enough to turn it on. The runtime
- * additionally requires a project key (`editor.clientId`) for attribution
+ * additionally requires a project key (`auth.clientId`) for attribution
  * before collecting anything.
  *
  * An explicit `enabled` value always wins, so a project whose package manager
@@ -514,7 +466,7 @@ export const buildLogFields = (
  *
  * Applies defaults for every field and strips all server-only or sensitive
  * information (`system`, `content`, `build`, `compiler`, `dictionary`, `ai`,
- * `editor.clientSecret`). The public `editor.clientId` is kept — see
+ * `auth.clientSecret`). The public `auth.clientId` is kept — see
  * {@link BrowserIntlayerConfig}.
  *
  * This is the browser counterpart of `buildConfigurationFields`. It is safe
@@ -539,16 +491,16 @@ export const buildBrowserConfiguration = (
     customConfig?.internationalization
   );
   const routing = buildRoutingFields(customConfig?.routing);
-  const { clientSecret: _clientSecret, ...editorPublic } = buildEditorFields(
-    customConfig?.editor
-  );
   const analytics = buildAnalyticsFields(customConfig?.analytics);
   const { mode, prefix } = buildLogFields(customConfig?.log);
 
   return {
     internationalization: { locales, defaultLocale },
     routing,
-    editor: editorPublic,
+    auth: toPublicAuthConfig(buildAuthFields(customConfig?.auth)),
+    editor: buildEditorFields(customConfig?.editor),
+    cms: buildCmsFields(customConfig?.cms),
+    liveSync: buildLiveSyncFields(customConfig?.liveSync),
     analytics,
     log: { mode, prefix },
   };
@@ -568,11 +520,6 @@ export const buildBrowserConfiguration = (
 export const extractBrowserConfiguration = (
   config: IntlayerConfig
 ): BrowserIntlayerConfig => {
-  // Destructured rather than picked field by field so that any future addition
-  // to `EditorConfig` is carried over automatically, while `clientSecret` stays
-  // excluded by construction.
-  const { clientSecret: _clientSecret, ...editorPublic } = config.editor;
-
   return {
     internationalization: {
       locales: config.internationalization.locales,
@@ -585,7 +532,10 @@ export const extractBrowserConfiguration = (
       basePath: config.routing.basePath,
       rewrite: config.routing.rewrite,
     },
-    editor: editorPublic,
+    auth: toPublicAuthConfig(config.auth),
+    editor: config.editor,
+    cms: config.cms,
+    liveSync: config.liveSync,
     analytics: buildAnalyticsFields(config.analytics),
     log: {
       mode: config.log.mode,

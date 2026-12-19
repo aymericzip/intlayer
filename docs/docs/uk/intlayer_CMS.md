@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: винесіть багатомовний контент"
 description: Виносьте свій контент у Intlayer CMS, щоб делегувати керування ним вашій команді.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... інші налаштування конфігурації
-  editor: {
+  auth: {
     /**
      * Обов'язково
      *
@@ -138,7 +138,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Необов'язково
      *
@@ -147,7 +148,7 @@ const config: IntlayerConfig = {
      * URL Intlayer CMS.
      * За замовчуванням встановлено на https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Необов'язково
@@ -307,9 +308,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Необов'язково, для самостійно розміщених backend:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,9 +437,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - Застосунок запущено.
 
-- Налаштування [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#editor-configuration) правильно встановлені у вашому конфігураційному файлі Intlayer.
+- Налаштування [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#auth-configuration) правильно встановлені у вашому конфігураційному файлі Intlayer.
   - Обов'язкові поля:
-    - URL застосунку має відповідати тому, що ви вказали в конфігурації редактора (`applicationURL`).
+    - URL застосунку має відповідати тому, що ви вказали в конфігурації (`auth.applicationURL`).
     - URL CMS
 
 - Переконайтеся, що конфігурацію проєкту було pushed до Intlayer CMS.

@@ -2,6 +2,10 @@ import type { CustomIntlayerConfig } from '@intlayer/types/config';
 
 const config: CustomIntlayerConfig = {
   preset: '@utils/intlayer-config',
+  auth: {
+    // process.env.VITE_SITE_URL,
+    applicationURL: 'http://localhost:3000',
+  },
 
   // routing: {
   //   domains: {
@@ -26,7 +30,6 @@ const config: CustomIntlayerConfig = {
   // },
   editor: {
     enabled: true,
-    applicationURL: 'http://localhost:3000', // process.env.VITE_SITE_URL,
   },
   compiler: {
     saveComponents: true,

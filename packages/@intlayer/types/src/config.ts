@@ -419,113 +419,133 @@ export type CustomRoutingConfig = Omit<RoutingConfig, 'storage'> & {
 };
 
 /**
- * Configuration for intlayer editor
+ * Credentials connecting the project to the Intlayer platform (CMS, Live
+ * Sync, Database, analytics, flags).
  */
-export type EditorConfig = {
+export type AuthConfig = {
   /**
-   * URL of the application. Used to restrict the origin of the editor for security reasons.
+   * Public key of the project. With `clientSecret`, authenticates the Intlayer
+   * packages with the backend using OAuth2. Analytics also uses it alone, as a
+   * public key, to identify the project from the browser.
    *
-   * Default: ''
-   */
-  applicationURL?: URLType;
-
-  /**
-   * Public URL for the editor.
-   * Default: "http://localhost:8000"
-   */
-  editorURL?: URLType;
-
-  /**
-   * Intlayer CMS URL.
-   * Default: "https://app.intlayer.org"
-   */
-  cmsURL?: URLType;
-
-  /**
-   * Backend API URL.
-   * Default: "https://back.intlayer.org"
-   */
-  backendURL?: URLType;
-
-  /**
-   * Indicates if the application interact with the visual editor
+   * Create a key from the project page of the CMS: https://app.intlayer.org/project
    *
-   * Default: false;
+   * Example: `process.env.INTLAYER_CLIENT_ID`
    *
-   * If true, the editor will be able to interact with the application.
-   * If false, the editor will not be able to interact with the application.
-   * In any case, the editor can only be enabled by the visual editor.
-   * Disabling the editor for specific environments is a way to enforce the security.
-   *
-   * Usage:
-   * ```js
-   * {
-   *  // Other configurations
-   *  editor: {
-   *   enabled: process.env.NODE_ENV !== 'production',
-   *  }
-   * };
-   * ```
-   *
-   */
-  enabled: boolean;
-
-  /** Port of the editor server
-   *
-   * Default: 8000
-   */
-  port: number;
-
-  /**
-   * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-   * An access token is use to authenticate the user related to the project.
-   * To get an access token, go to https://app.intlayer.org/project and create an account.
-   *
-   * Default: undefined
-   *
-   * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
+   * Default: `undefined`
    */
   clientId?: string;
 
   /**
-   * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-   * An access token is use to authenticate the user related to the project.
-   * To get an access token, go to https://app.intlayer.org/project and create an account.
+   * Secret paired with `clientId`. Grants project-wide access to the backend:
+   * load it from an environment variable, never commit it. It is never written
+   * to the built configuration that bundlers inline.
    *
-   * Default: undefined
+   * Example: `process.env.INTLAYER_CLIENT_SECRET`
    *
-   * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
+   * Default: `undefined`
    */
   clientSecret?: string;
 
   /**
-   * Strategy for prioritizing dictionaries. If a dictionary is both present online and locally, the content will be merge.
-   * However, is a field is defined in both dictionary, this setting determines which fields takes the priority over the other.
+   * URL of the application. Restricts the origins allowed to talk to the
+   * application (visual editor, CMS preview) for security reasons.
    *
-   * Default: 'local_first'
+   * Default: `undefined`
+   */
+  applicationURL?: URLType;
+};
+
+/**
+ * Configuration of the visual editor.
+ */
+export type EditorConfig = {
+  /**
+   * Indicates if the application interacts with the visual editor.
    *
-   * The strategy for prioritizing dictionaries. It can be either 'local_first' or 'distant_first'.
-   * - 'local_first': The first dictionary found in the locale is used.
-   * - 'distant_first': The first dictionary found in the distant locales is used.
+   * In any case, the editor can only be enabled by the visual editor.
+   * Disabling the editor for specific environments is a way to enforce
+   * security.
+   *
+   * Usage:
+   * ```js
+   * {
+   *   editor: {
+   *     enabled: process.env.NODE_ENV !== 'production',
+   *   },
+   * };
+   * ```
+   *
+   * Default: `false`
+   */
+  enabled: boolean;
+
+  /**
+   * Public URL of the visual editor.
+   *
+   * Default: `'http://localhost:8000'`
+   */
+  url?: URLType;
+
+  /**
+   * Port of the visual editor server.
+   *
+   * Default: `8000`
+   */
+  port: number;
+};
+
+/**
+ * Configuration of the Intlayer CMS: where it runs and how its dictionaries
+ * merge with the local ones.
+ */
+export type CmsConfig = {
+  /**
+   * Loads the dictionaries of the CMS at build time. Needs `auth.clientId`
+   * and `auth.clientSecret`.
+   *
+   * Default: `true`
+   */
+  enabled: boolean;
+
+  /**
+   * URL of the Intlayer CMS. Change it when you self-host the CMS.
+   *
+   * Default: `'https://app.intlayer.org'`
+   */
+  url?: URLType;
+
+  /**
+   * URL of the Intlayer backend API. Change it when you self-host the CMS.
+   *
+   * Default: `'https://back.intlayer.org'`
+   */
+  backendURL?: URLType;
+
+  /**
+   * Strategy applied when a dictionary exists both locally and in the CMS and
+   * a field is defined in both.
+   *
+   * - `'local_first'`: the local field wins.
+   * - `'distant_first'`: the CMS field wins.
+   *
+   * Default: `'local_first'`
    */
   dictionaryPriorityStrategy: 'local_first' | 'distant_first';
+};
 
+/**
+ * Configuration of Live Sync: pushes CMS changes to running applications
+ * without a rebuild.
+ */
+export type LiveSyncConfig = {
   /**
-   * Indicates if the application should hot reload the locale configurations when a change is detected.
-   * For example, when a new dictionary is added or updated, the application will update the content tu display in the page.
+   * Updates open pages when content changes in the CMS. A build without Live
+   * Sync drops its code from the bundle.
    *
-   * Default: true
+   * Default: `false`
    */
-  liveSync: boolean;
-
-  /**
-   * Port `intlayer live` listens on when started without ports (no proxy).
-   * Set it only when `liveSyncURL` is not the address `intlayer live` listens
-   * on, such as behind a reverse proxy.
-   *
-   * Default: the port of `liveSyncURL`, else 4000
-   */
-  liveSyncPort: number;
+  enabled: boolean;
 
   /**
    * Origin of `intlayer live`, without path: the live routes are always under
@@ -536,7 +556,16 @@ export type EditorConfig = {
    *
    * Default: `undefined` (origin of the page)
    */
-  liveSyncURL?: URLType;
+  url?: URLType;
+
+  /**
+   * Port `intlayer live` listens on when started without ports (no proxy).
+   * Set it only when `url` is not the address `intlayer live` listens on,
+   * such as behind a reverse proxy.
+   *
+   * Default: the port of `url`, else `4000`
+   */
+  port: number;
 };
 
 /**
@@ -545,7 +574,7 @@ export type EditorConfig = {
  * Analytics is **opt-out**: `enabled` defaults to `true`, so installing the
  * optional `@intlayer/analytics` package is enough to start collecting.
  * Nothing is collected while the package is absent, or while no project key
- * (`editor.clientId`) is configured for attribution.
+ * (`auth.clientId`) is configured for attribution.
  */
 export type AnalyticsConfig = {
   /**
@@ -1327,9 +1356,34 @@ export type CustomIntlayerConfig = {
   content?: Partial<ContentConfig>;
 
   /**
-   * Custom editor configuration
+   * Credentials connecting the project to the Intlayer platform.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  auth: {
+   *   clientId: process.env.INTLAYER_CLIENT_ID,
+   *   clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+   *  },
+   * }
+   * ```
+   */
+  auth?: Partial<AuthConfig>;
+
+  /**
+   * Visual editor configuration
    */
   editor?: Partial<EditorConfig>;
+
+  /**
+   * Intlayer CMS configuration
+   */
+  cms?: Partial<CmsConfig>;
+
+  /**
+   * Live Sync configuration
+   */
+  liveSync?: Partial<LiveSyncConfig>;
 
   /**
    * Custom analytics configuration
@@ -1427,7 +1481,6 @@ export type CustomIntlayerConfig = {
    *    rules: [
    *     {
    *      kind: 'experiment',
-   *      experiment: 'cta-copy-test',
    *      arms: [{ value: 'default' }, { value: 'urgent' }],
    *     },
    *    ],
@@ -1664,9 +1717,24 @@ export type IntlayerConfig = {
   system: SystemConfig;
 
   /**
-   * Intlayer editor configuration
+   * Credentials connecting the project to the Intlayer platform
+   */
+  auth: AuthConfig;
+
+  /**
+   * Visual editor configuration
    */
   editor: EditorConfig;
+
+  /**
+   * Intlayer CMS configuration
+   */
+  cms: CmsConfig;
+
+  /**
+   * Live Sync configuration
+   */
+  liveSync: LiveSyncConfig;
 
   /**
    * Intlayer analytics configuration

@@ -909,9 +909,12 @@ export default config;
     it('should enable the editor and wire env credentials in a ts config', () => {
       const updated = enableIntlayerEditorConfig(TS_CONFIG);
       expect(updated).toContain('enabled: true');
-      expect(updated).toContain('clientId: process.env.INTLAYER_CLIENT_ID');
-      expect(updated).toContain(
-        'clientSecret: process.env.INTLAYER_CLIENT_SECRET'
+      expect(updated).toMatch(
+        /auth: \{[^}]*clientId: process\.env\.INTLAYER_CLIENT_ID,[^}]*clientSecret: process\.env\.INTLAYER_CLIENT_SECRET/
+      );
+      // The v9 `editor.applicationURL` of the fixture moves to `auth`
+      expect(updated).toMatch(
+        /auth: \{[^}]*applicationURL: 'http:\/\/localhost:3000'/
       );
     });
 
@@ -938,7 +941,9 @@ export default config;
 export default config;
 `;
       const updated = enableIntlayerEditorConfig(withClientId);
-      expect(updated).toContain('clientId: process.env.MY_CUSTOM_ID');
+      expect(updated).toMatch(
+        /auth: \{\s*clientId: process\.env\.MY_CUSTOM_ID/
+      );
       expect(updated).not.toContain('INTLAYER_CLIENT_ID');
       expect(updated).toContain('enabled: true');
     });

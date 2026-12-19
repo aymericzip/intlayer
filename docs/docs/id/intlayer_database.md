@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: Tabel multibahasa dengan terjemahan AI"
 description: "Simpan produk, artikel, dan konten pengguna dalam tabel bertipe yang dideklarasikan dengan Zod. Auto Fill menerjemahkan kolom multibahasa dan setiap pengguna bisa mengedit data miliknya dari browser atau aplikasi React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Berikut opsi `createDB`.
 | `variant`                  | Varian bawaan untuk setiap pembacaan (lihat [Varian baris data](#varian-baris-data))                                 |
 | `schemas`                  | Skema Zod Anda. Penulisan divalidasi secara lokal terlebih dahulu, termasuk `refine` dan `transform`                 |
 | `auth`                     | Pengguna yang sedang masuk, diperoleh dari `createEndUserAuth()` (lihat [Data milik pengguna](#data-milik-pengguna)) |
-| `backendURL`               | URL backend, secara bawaan menggunakan `editor.backendURL`                                                           |
-| `clientId`, `clientSecret` | Kunci akses, secara bawaan menggunakan `editor.clientId` dan `INTLAYER_CLIENT_SECRET`                                |
+| `backendURL`               | URL backend, secara bawaan menggunakan `cms.backendURL`                                                              |
+| `clientId`, `clientSecret` | Kunci akses, secara bawaan menggunakan `auth.clientId` dan `INTLAYER_CLIENT_SECRET`                                  |
 
 ## Data milik pengguna
 

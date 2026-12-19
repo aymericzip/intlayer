@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const editorConfiguration = vi.hoisted(() => ({
-  current: { liveSync: true, liveSyncURL: 'http://localhost:4000' } as {
-    liveSync?: boolean;
-    liveSyncURL?: string;
+const liveSyncConfiguration = vi.hoisted(() => ({
+  current: { enabled: true, url: 'http://localhost:4000' } as {
+    enabled?: boolean;
+    url?: string;
   },
 }));
 
 vi.mock('@intlayer/config/built', () => ({
-  get editor() {
-    return editorConfiguration.current;
+  get liveSync() {
+    return liveSyncConfiguration.current;
   },
 }));
 

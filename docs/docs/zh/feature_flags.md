@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags：在 CMS 中切换、无需 rebuild 的类型化 flag"
 description: "在 intlayer.config.ts 中声明 boolean 和类型化的 string feature flags，在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中用 useFlag 读取，并在 Intlayer CMS 中无需 rebuild 即可切换。"
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "规则的 `experiment` 默认为其实验的 key；有访问密钥时，`intlayer build` 会包含 CMS 的值和规则"
   - version: 10.0.0
     date: 2026-12-17
     changes: "新增 `experiments`：flag 上的定向规则、渐进式发布和 A/B 测试，以及变体跟随该 flag 的字典和数据表"
@@ -313,10 +316,12 @@ bun intlayer config push
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % 的访客参与
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 从声明到结果的 A/B 测试分步指南，请参阅 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
 
-> 实验在 build 时写入。目前修改它们需要 rebuild。
+> 在 CMS 中设置的规则先于 `intlayer.config.ts` 的规则生效。它们通过 `intlayer live` 到达你的应用，或在下一次带访问密钥的 `intlayer build` 中生效。
 
 ## 选择内容的 flags
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // 访客所在分组的变体
 - 字典未声明的变体会回退到 provider 的变体，再回退到默认条目。
 - 调用时传入的变体（`useIntlayer("cta", { variant: "urgent" })`）始终优先。
 - 一个字典只能跟随一个 flag。
+- 当某个字典缺少其 flag 某个值对应的 variant 时，`intlayer build` 会发出警告：获得该值的访客会看到默认条目。
 
 ### 服务端渲染
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer 按以下顺序选择第一个有效的值：
 
-1. 当 `intlayer live` 使用访问密钥运行时，该环境在 CMS 中的值。它保存在内存中。
+1. 该环境在 CMS 中的值：`intlayer live` 使用访问密钥运行时保存在内存中，或由带访问密钥的 `intlayer build` 获取。
 2. `.intlayer/flag/flags.json`，你可以手动编辑。
 3. 声明中的 `default`。
 
@@ -528,7 +532,7 @@ Intlayer 按以下顺序选择第一个有效的值：
 }
 ```
 
-`intlayer build` 只读取该文件和默认值。与声明不匹配的值（JSON 中的拼写错误、已移除的 string 值）会被忽略，并在终端中给出警告，随后应用默认值。文件本身保持你写下的样子。
+没有访问密钥时，`intlayer build` 只读取该文件和默认值。有访问密钥时，它还会获取 CMS 中设置的值和规则，并写入 build，绝不写入 `flags.json`。与声明不匹配的值（JSON 中的拼写错误、已删除的 string 值）会被忽略，并在终端中给出警告，然后使用默认值。文件本身保持你写的样子。
 
 如果团队需要共享相同的本地值，请 commit `flags.json`；如果希望每位开发者保留自己的值，则忽略它。`npx intlayer build --clean` 会保留它。
 
@@ -568,7 +572,7 @@ CMS 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部栏
 </Question>
 <Question title="我可以定向到某个用户、某个语言或一定比例的访客吗？">
 
-可以，使用 `experiments`：语言区域、国家、URL、设备、访客百分比或 A/B 测试。请参阅[定向与实验](#定向与实验)。目前实验位于 `intlayer.config.ts` 中：CMS 尚不能编辑它们。
+可以，使用 `experiments`：语言区域、国家、URL、设备、访客百分比或 A/B 测试。请参阅[定向与实验](#定向与实验)。你也可以从 CMS 启动 A/B 测试：参见 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
 
 </Question>
 <Question title="flag 的变更会应用到已经部署的应用吗？">

@@ -103,6 +103,16 @@ const referrerHost = (): string | undefined => {
 };
 
 /**
+ * Whether an event concerns experiments (an arm exposure or a goal): only
+ * those batches carry the visitor id.
+ *
+ * @param event - Buffered event.
+ */
+const isExperimentActivity = (event: AnalyticsEvent): boolean =>
+  event.type === 'conversion' ||
+  (event.type === 'content_exposure' && event.nodeType === 'experiment');
+
+/**
  * Creates an analytics client. Prefer {@link initAnalyticsClient} in application
  * code — it manages a shared singleton so there is only ever one flush timer.
  *
@@ -153,14 +163,19 @@ export const createAnalyticsClient = (
 
     // Split into bounded chunks so no single request exceeds transport limits.
     for (let start = 0; start < events.length; start += MAX_EVENTS_PER_SEND) {
+      const chunk = events.slice(start, start + MAX_EVENTS_PER_SEND);
+
       sendEvents(
         endpoint,
         {
           token,
           clientId: token ? undefined : config.clientId,
           sessionId,
+          visitorId: chunk.some(isExperimentActivity)
+            ? config.getVisitorId?.()
+            : undefined,
           sdkVersion: SDK_VERSION,
-          events: events.slice(start, start + MAX_EVENTS_PER_SEND),
+          events: chunk,
         },
         { useBeacon, token }
       );
@@ -275,11 +290,8 @@ export const createAnalyticsClient = (
       value: options.value,
     };
 
+    // The backend attributes it to the experiments of the visitor
     enqueue(conversion);
-
-    for (const { experimentKey, variant } of config.getExperiments?.() ?? []) {
-      enqueue({ ...conversion, experimentKey, variant });
-    }
 
     // Sent at once, so a goal followed by a navigation is not lost.
     flush();

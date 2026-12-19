@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-15
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database : tables multilingues traduites par l’IA"
 description: "Stockez vos produits, articles et contenus utilisateurs dans des tables typées déclarées avec zod. Auto Fill traduit les champs multilingues et chaque utilisateur peut modifier ses propres données depuis le navigateur ou une application React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -308,8 +308,8 @@ Options de `createDB` :
 | `variant`                  | Variante par défaut pour chaque lecture (voir [Variantes d'enregistrements](#variantes-denregistrements))                                                   |
 | `schemas`                  | Vos schémas zod : les écritures sont d'abord validées localement, y compris `refine` et `transform`                                                         |
 | `auth`                     | Utilisateur connecté, fourni par `createEndUserAuth()` (voir [Enregistrements appartenant aux utilisateurs](#enregistrements-appartenant-aux-utilisateurs)) |
-| `backendURL`               | URL du backend, `editor.backendURL` par défaut                                                                                                              |
-| `clientId`, `clientSecret` | Clé d'accès, `editor.clientId` et `INTLAYER_CLIENT_SECRET` par défaut                                                                                       |
+| `backendURL`               | URL du backend, `cms.backendURL` par défaut                                                                                                                 |
+| `clientId`, `clientSecret` | Clé d'accès, `auth.clientId` et `INTLAYER_CLIENT_SECRET` par défaut                                                                                         |
 
 ## Enregistrements appartenant aux utilisateurs
 

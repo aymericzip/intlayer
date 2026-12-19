@@ -53,8 +53,6 @@ export type ExperimentData = {
   audience?: FlagAudienceData;
   /** Share (0..1) of the eligible audience that enters the experiment. */
   allocation: number;
-  /** Mutual exclusion group. */
-  layer?: string;
   goals: ExperimentGoalData[];
   minimumDetectableEffect: number;
   maxDurationDays?: number;

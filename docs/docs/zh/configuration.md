@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` 拆分为 `auth`、`editor`、`cms` 和 `liveSync`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `cms`，`liveSync*` 字段移至 `liveSync`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
@@ -342,6 +345,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * 将项目连接到 Intlayer 平台的凭据。
+   */
+  auth: {
+    /**
+     * 您的应用程序 URL，用于源验证。
+     * 默认值：""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * 可视化编辑器配置。
    */
   editor: {
@@ -350,12 +364,6 @@ const config: IntlayerConfig = {
      * 默认值：false
      */
     enabled: true,
-
-    /**
-     * 您的应用程序 URL，用于源验证。
-     * 默认值：""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * 本地编辑器服务器的端口。
@@ -367,25 +375,35 @@ const config: IntlayerConfig = {
      * 编辑器的公共 URL。
      * 默认值："http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Intlayer CMS 配置。
+   */
+  cms: {
     /**
      * Intlayer CMS 的 URL。
      * 默认值："https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * 后端 API 服务器的 URL。
      * 默认值："https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Live Sync 配置。
+   */
+  liveSync: {
     /**
      * 是否启用实时内容同步。
      * 默认值：false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -394,7 +412,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * 是否启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。
-     * 需要安装 `@intlayer/analytics` 并设置 `editor.clientId` 以进行归因。
+     * 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因。
      * 默认值：true
      */
     enabled: true,
@@ -719,38 +737,60 @@ export default config;
 | `strictMode`      | 使用 TypeScript 确保国际化内容的强实现。             | `string`   | `'inclusive'`       |                      | • 如果为 `"strict"`: 为 `t` 函数定义每个已声明的区域设置是强制性的--如缺少或未声明则报错。<br/>• 如果为 `"inclusive"`: 对缺少的区域设置发出警告，但允许使用未声明的现有区域设置。<br/>• 如果为 `"loose"`: 接受任何现有的区域设置。 |
 | `defaultLocale`   | 如果请求的区域设置不可用，则用作回退的默认区域设置。 | `string`   | `Locales.ENGLISH`   | `'en'`               | 如果 URL、cookie 或 header 中未指定区域设置，则用于确定区域设置。                                                                                                                                                                  |
 
+### 认证配置 (Auth)
+
+定义将项目连接到 Intlayer 平台（CMS、Live Sync、Intlayer Database、analytics）的凭据，以及应用的 URL。
+
+| 字段             | 说明                                                                                                                             | 类型                              | 默认值      | 示例                                                                                            | 备注                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `clientId`       | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
+| `clientSecret`   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
+| `applicationURL` | 您的应用程序 URL。                                                                                                               | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于出于安全原因限制编辑器的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问编辑器。 |
+
 ### 编辑器配置 (Editor)
 
 定义可视化编辑器的设置，包括服务器端口和启用状态。
 
-| 字段                         | 说明                                                                                                                             | 类型                              | 默认值                              | 示例                                                                                            | 备注                                                                                                                                            |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | 您的应用程序 URL。                                                                                                               | `string`                          | `undefined`                         | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于出于安全原因限制编辑器的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问编辑器。                                                           |
-| `port`                       | 可视化编辑器服务器的端口。                                                                                                       | `number`                          | `8000`                              |                                                                                                 |                                                                                                                                                 |
-| `editorURL`                  | 编辑器服务器的 URL。                                                                                                             | `string`                          | `'http://localhost:8000'`           | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于限制可以与应用程序通信的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问。<br/>• 如果端口已更改或编辑器托管在其他域，则需要设置此项。      |
-| `cmsURL`                     | Intlayer CMS 的 URL。                                                                                                            | `string`                          | `'https://app.intlayer.org'`        | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                 |
-| `backendURL`                 | 后端服务器的 URL。                                                                                                               | `string`                          | `https://back.intlayer.org`         | `http://localhost:4000`                                                                         |                                                                                                                                                 |
-| `enabled`                    | 应用程序是否应与可视化编辑器通信。                                                                                               | `boolean`                         | `false`                             | `process.env.NODE_ENV !== 'production'`                                                         | • 如果为 `false`，编辑器将无法与应用程序通信。<br/>• 在某些环境中禁用此项可提高安全性。                                                         |
-| `clientId`                   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 应保持私密；使用环境变量。                                                                                                                      |
-| `clientSecret`               | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 应保持私密；使用环境变量。                                                                                                                      |
-| `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。                                                                                     | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。                                                   |
-| `liveSync`                   | 当在 CMS <br/> 可视化编辑器 <br/> 后端服务器中检测到更改时，应用程序服务器是否立即构建内容重新加载。                             | `boolean`                         | `true`                              | `true`                                                                                          | • 添加/更新字典时刷新应用程序页面内容。<br/>• Live Sync 接受来自另一台服务器的内容，这可能会稍微影响性能。<br/>• 建议将两者托管在同一台机器上。 |
-| `liveSyncPort`               | 不带端口启动（无代理）时 `intlayer live` 监听的端口。                                                                            | `number`                          | `liveSyncURL` 的端口，否则为 `4000` | `4000`                                                                                          |                                                                                                                                                 |
-| `liveSyncURL`                | `intlayer live` 的 origin，不含路径。live 路由始终位于 `/_intlayer` 下。                                                         | `string`                          | `undefined`（页面的 origin）        | `'http://localhost:4000'`                                                                       | • 使用代理模式（`intlayer live 3000:4143`）时请不要设置。<br/>• 当 `intlayer live` 在独立端口上运行时，以及用于 React Native 时，请设置它。     |
+| 字段      | 说明                               | 类型      | 默认值                    | 示例                                                                                            | 备注                                                                                                                                       |
+| --------- | ---------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled` | 应用程序是否应与可视化编辑器通信。 | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • 如果为 `false`，编辑器将无法与应用程序通信。<br/>• 在某些环境中禁用此项可提高安全性。                                                    |
+| `port`    | 可视化编辑器服务器的端口。         | `number`  | `8000`                    |                                                                                                 |                                                                                                                                            |
+| `url`     | 编辑器服务器的 URL。               | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于限制可以与应用程序通信的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问。<br/>• 如果端口已更改或编辑器托管在其他域，则需要设置此项。 |
+
+### CMS 配置 (CMS)
+
+定义 Intlayer CMS 的运行位置，以及其字典如何与本地字典合并。
+
+| 字段                         | 说明                                         | 类型      | 默认值                       | 示例                         | 备注                                                                                          |
+| ---------------------------- | -------------------------------------------- | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `enabled`                    | 在 build 时加载 CMS 的字典。                 | `boolean` | `true`                       | `false`                      | 需要 `auth.clientId` 和 `auth.clientSecret`。                                                 |
+| `url`                        | Intlayer CMS 的 URL。                        | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                               |
+| `backendURL`                 | 后端服务器的 URL。                           | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                               |
+| `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。 | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。 |
+
+### Live Sync 配置 (Live Sync)
+
+定义 Live Sync，它无需 rebuild 即可将 CMS 的更改推送到正在运行的应用。参见 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
+
+| 字段      | 说明                                                                                                 | 类型      | 默认值                       | 示例                      | 备注                                                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------- | --------- | ---------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | 当在 CMS <br/> 可视化编辑器 <br/> 后端服务器中检测到更改时，应用程序服务器是否立即构建内容重新加载。 | `boolean` | `false`                      | `true`                    | • 添加/更新字典时刷新应用程序页面内容。<br/>• Live Sync 接受来自另一台服务器的内容，这可能会稍微影响性能。<br/>• 建议将两者托管在同一台机器上。 |
+| `port`    | 不带端口启动（无代理）时 `intlayer live` 监听的端口。                                                | `number`  | `url` 的端口，否则为 `4000`  | `4000`                    |                                                                                                                                                 |
+| `url`     | `intlayer live` 的 origin，不含路径。live 路由始终位于 `/_intlayer` 下。                             | `string`  | `undefined`（页面的 origin） | `'http://localhost:4000'` | • 使用代理模式（`intlayer live 3000:4143`）时请不要设置。<br/>• 当 `intlayer live` 在独立端口上运行时，以及用于 React Native 时，请设置它。     |
 
 ### 分析配置 (Analytics)
 
 定义与 Intlayer 分析相关的设置：收集实际展示给用户的内容（页面浏览量、内容曝光），并支持内容的 A/B 测试。
 
-分析功能采用选择退出（opt-out）模式：默认启用，只要安装了 [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md) 包**并且**配置了用于归因的项目密钥（`editor.clientId`），即开始收集数据。将 `analytics.enabled` 设为 `false`（或不安装该包），整个分析集成就会从应用程序打包结果中被移除（死代码消除）。
+分析功能采用选择退出（opt-out）模式：默认启用，只要安装了 [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md) 包**并且**配置了用于归因的项目密钥（`auth.clientId`），即开始收集数据。将 `analytics.enabled` 设为 `false`（或不安装该包），整个分析集成就会从应用程序打包结果中被移除（死代码消除）。
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)
 
-| 字段            | 描述                                                   | 类型      | 默认值  | 示例    | 说明                                                                                                                       |
-| --------------- | ------------------------------------------------------ | --------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。   | `boolean` | `true`  | `false` | 需要安装 `@intlayer/analytics` 并设置 `editor.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
-| `flushInterval` | 自动批量发送到后端之间的毫秒数。                       | `number`  | `20000` | `10000` |                                                                                                                            |
-| `sampleRate`    | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。 | `number`  | `1`     | `0.5`   | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                               |
+| 字段            | 描述                                                   | 类型      | 默认值  | 示例    | 说明                                                                                                                     |
+| --------------- | ------------------------------------------------------ | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `enabled`       | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。   | `boolean` | `true`  | `false` | 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
+| `flushInterval` | 自动批量发送到后端之间的毫秒数。                       | `number`  | `20000` | `10000` |                                                                                                                          |
+| `sampleRate`    | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。 | `number`  | `1`     | `0.5`   | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                             |
 
 ### 路由配置 (Routing)
 

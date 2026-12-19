@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { getIntlayerAPI } from '@intlayer/api';
-import { editor } from '@intlayer/config/built';
-import { getEditorClientSecret } from '@intlayer/config/secrets';
+import { auth, cms } from '@intlayer/config/built';
+import { getClientSecret } from '@intlayer/config/secrets';
 import {
   type McpClientCredentials,
   mcpRequestContext,
@@ -10,7 +10,7 @@ import {
 /** Options shared by the API-backed tool loaders. */
 export type APIToolsOptions = {
   /**
-   * Fall back to `editor.clientId` and `INTLAYER_CLIENT_SECRET` when
+   * Fall back to `auth.clientId` and `INTLAYER_CLIENT_SECRET` when
    * a call carries no credentials. Only for a local (stdio) server: on a hosted
    * server it would let any caller act as the server's own access key.
    */
@@ -69,9 +69,8 @@ export const resolveCredentials = (
 
   if (!options.allowEnvironmentCredentials) return undefined;
 
-  const clientId = explicitCredentials.clientId ?? editor.clientId;
-  const clientSecret =
-    explicitCredentials.clientSecret ?? getEditorClientSecret();
+  const clientId = explicitCredentials.clientId ?? auth.clientId;
+  const clientSecret = explicitCredentials.clientSecret ?? getClientSecret();
 
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 };
@@ -95,7 +94,7 @@ export const getAccessToken = async (
 
   const tokenResult = await getIntlayerAPI(
     {},
-    { editor: { ...editor, ...credentials } }
+    { auth: credentials, cms }
   ).oAuth.getOAuth2AccessToken();
 
   const accessToken = tokenResult?.data?.accessToken;
@@ -144,13 +143,13 @@ export const getAuthenticatedAPI = async (
   if (!accessToken) {
     throw new Error(
       options.allowEnvironmentCredentials
-        ? 'Intlayer credentials not found. Set editor.clientId in intlayer.config.ts (e.g. process.env.INTLAYER_CLIENT_ID) and provide INTLAYER_CLIENT_SECRET in the MCP server environment.'
+        ? 'Intlayer credentials not found. Set auth.clientId in intlayer.config.ts (e.g. process.env.INTLAYER_CLIENT_ID) and provide INTLAYER_CLIENT_SECRET in the MCP server environment.'
         : 'Intlayer credentials not found. Send an `Authorization: Bearer <access token>` header, or the `x-intlayer-client-id` and `x-intlayer-client-secret` headers.'
     );
   }
 
   return getIntlayerAPI(
     { headers: { Authorization: `Bearer ${accessToken}` } },
-    { editor }
+    { cms }
   );
 };

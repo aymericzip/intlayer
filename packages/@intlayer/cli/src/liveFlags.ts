@@ -4,70 +4,17 @@ import { type FlagAPI, getIntlayerAPIProxy } from '@intlayer/api';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, colorizeKey, getAppLogger } from '@intlayer/config/logger';
 import { resolveFlagValues } from '@intlayer/core/flags';
-import { getFlagValuesPath, readFlagValuesFile } from '@intlayer/engine/build';
+import {
+  getFlagValuesPath,
+  readFlagValuesFile,
+  toRemoteFlagDefinition,
+} from '@intlayer/engine/build';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
-  FlagDefinition,
   FlagDefinitions,
-  FlagRule,
   FlagValue,
   FlagValues,
 } from '@intlayer/types/flag';
-
-/**
- * Rules and content of a CMS flag, as the runtime reads them. An experiment
- * rule without its arms (written before they were copied) is left out.
- *
- * @param flag - Flag of the CMS.
- * @returns The definition, or `undefined` when the flag has none.
- */
-export const toLiveFlagDefinition = (
-  flag: Pick<FlagAPI, 'rules' | 'content'>
-): FlagDefinition | undefined => {
-  const rules: FlagRule[] = [];
-
-  for (const rule of flag.rules ?? []) {
-    if (rule.kind === 'target') {
-      rules.push({ kind: 'target', when: rule.when, value: rule.value });
-    } else if (rule.kind === 'rollout') {
-      rules.push({
-        kind: 'rollout',
-        percentage: rule.percentage,
-        value: rule.value,
-        ...(rule.when ? { when: rule.when } : {}),
-      });
-    } else if (rule.arms?.length) {
-      rules.push({
-        kind: 'experiment',
-        experiment: rule.experimentKey,
-        arms: rule.arms,
-        ...(rule.allocation === undefined
-          ? {}
-          : { allocation: rule.allocation }),
-        ...(rule.when ? { when: rule.when } : {}),
-      });
-    }
-  }
-
-  const dictionaries = flag.content?.dictionaries ?? [];
-  const tables = flag.content?.tables ?? [];
-
-  if (rules.length === 0 && dictionaries.length === 0 && tables.length === 0) {
-    return undefined;
-  }
-
-  return {
-    ...(rules.length ? { rules } : {}),
-    ...(dictionaries.length || tables.length
-      ? {
-          content: {
-            ...(dictionaries.length ? { dictionaries } : {}),
-            ...(tables.length ? { tables } : {}),
-          },
-        }
-      : {}),
-  };
-};
 
 /** Delay grouping the file events of one write. */
 const FILE_CHANGE_DEBOUNCE_MS = 50;
@@ -147,7 +94,7 @@ export const createLiveFlagSync = (
   const setDefinition = (flag: FlagAPI) => {
     const definition =
       flag.kind === 'content' || declarations[flag.key]
-        ? toLiveFlagDefinition(flag)
+        ? toRemoteFlagDefinition(flag)
         : undefined;
     const { [flag.key]: _previous, ...otherDefinitions } = cmsDefinitions;
     const nextDefinitions = definition

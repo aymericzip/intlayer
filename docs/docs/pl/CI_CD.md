@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Integracja Intlayer z CI/CD dla tłumaczeń"
 description: Dowiedz się, jak zintegrować Intlayer z Twoim pipeline CI/CD do automatycznego zarządzania treścią i wdrażania.
@@ -46,11 +46,13 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Opcjonalne języki będą zarządzane zdalnie
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     // Dane uwierzytelniające CMS, jeśli używasz CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   ai: {
     applicationContext: "To jest aplikacja testowa", // Pomaga zapewnić spójność generowania tłumaczeń
@@ -79,7 +81,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Opcjonalne lokalizacje są obsługiwane zdalnie
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

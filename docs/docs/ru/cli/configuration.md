@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: получение и отправка конфигурации"
 description: "Выведите итоговую конфигурацию через CLI Intlayer и отправьте её в Intlayer CMS, чтобы панель и проект оставались синхронизированными."
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Добавлена команда `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
 
 Отправляя конфигурацию, ваш проект полностью интегрируется с Intlayer CMS, что обеспечивает бесшовное управление словарями между командами.
+
+## Миграция конфигурации
+
+Команда `configuration migrate` переносит ключи v9 в файле конфигурации на их место в v10: `editor` в `auth`, `cms` и `liveSync`. Она изменяет файл на месте и сохраняет каждое значение в исходном виде, включая ссылки на `process.env`. `npx intlayer upgrade` запускает ее за вас.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Псевдонимы:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Аргументы:
+
+- **`--file`**: Файл конфигурации для миграции относительно базовой директории, например preset (по умолчанию: `intlayer.config.*`).
+- **`--dry-run`**: Выводит ключи для переноса, не записывая файл.
+- **`--base-dir`**: Укажите базовый каталог для проекта.

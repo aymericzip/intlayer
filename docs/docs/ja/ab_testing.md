@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/Bテスト：feature flagsで行うコンテンツ実験"
 description: "IntlayerでコンテンツのA/Bテストを実行できます。intlayer.config.tsで実験を宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでアームごとに辞書のバリアントを配信します。ちらつきやhydrationの不一致はありません。"
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "ルールの`experiment`はデフォルトで実験のキーになります。結果は各訪問者を1回だけ数えます"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "初期履歴"
 author: aymericzip
@@ -43,7 +46,7 @@ A/Bテストは、ページの2つのバージョンを2つの訪問者グルー
 <AccordionGroup>
 <Accordion header="リクエストなしでブラウザ内で割り当て">
 
-各訪問者には匿名のidが割り当てられ、`INTLAYER_VISITOR` cookieに保存されます。アームはこのidと実験名から計算されます。サーバー呼び出しも実験ごとの保存も不要で、訪問のたびに同じアームになります。
+各訪問者には匿名のidが割り当てられ、`INTLAYER_VISITOR` cookieに保存されます。アームはこのidと実験名から計算されます。サーバー呼び出しも実験ごとの保存も不要で、訪問のたびに同じアームになります。 Analyticsはこのidを露出とゴールとともに送信するため、各訪問者は一度だけカウントされます。バックエンドはそのSHA-256ハッシュのみを保存します。
 
 </Accordion>
 <Accordion header="型付きで翻訳済み">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 最初のアームがコントロールです。`weight`がない場合、訪問者はアーム間で均等に分けられます。
+
+結果は実験のキー（`cta-copy`）で記録されます。別の名前を使うには、ルールに`experiment`を設定します。たとえば、複数のフラグで同じ振り分けを共有する場合です。
 
 </Step>
 <Step number={2} title="アームごとにバリアントを書く">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // フランスのモバイル訪問者の20 %
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-ゴールは、訪問者が参加しているすべての実験に計上されます。強制されたアームと実験外の訪問者は除外されます。結果はダッシュボードの実験ページに表示されます。
+結果はページビューではなく訪問者を数えます。5ページを見た訪問者も、2回クリックした訪問者も1回と数えます。ゴールは、訪問者がそれに到達する前に参加したすべての実験に、どのページでも計上されます。強制されたアームと実験外の訪問者は除外されます。結果はダッシュボードの実験ページに表示されます。
 
 別のアナリティクスツールを使うには、`getFlagDecision`でアームを読み取り、イベントと一緒に送信します。
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 実験外の訪問者には`experiment`フィールドがなく、強制されたアームには`isForced: true`が付きます。どちらも結果から除外してください。
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment`の名前を変える**と、すべてのアームが振り直されます。最初からやり直すときだけにしてください。
 - **同じ`experiment`名**と同じアームを持つ2つのフラグでは、訪問者は両方で同じアームに入ります。複数のフラグにまたがる変更のテストに使えます。
 
-`intlayer.config.ts`で宣言した実験はbuild時に書き込まれるため、変更にはrebuildが必要です。ダッシュボードから実行した実験は、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じてrebuildなしでアプリに届きます。
+`intlayer.config.ts`で宣言した実験は、rebuildで変更されます。ダッシュボードから実行した実験は、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じてrebuildなしでアプリに届き、アクセスキーを持つ次の`intlayer build`にも含まれます。
 
 ## 実験を終了する
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="CMSから実験を開始または停止できますか？">
 
-はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。
+はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
 
 </Question>
 <Question title="クリックではなくページをゴールにできますか？">

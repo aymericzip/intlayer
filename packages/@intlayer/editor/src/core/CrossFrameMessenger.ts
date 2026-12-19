@@ -137,7 +137,7 @@ export class CrossFrameMessenger {
       ) {
         this._warnedRejectedOrigins.add(event.origin);
         console.warn(
-          `[intlayer] Ignored editor message "${type}" from origin "${event.origin}" — not in allowed origins [${allowedOrigins.join(', ')}]. Check the editor.editorURL / editor.cmsURL configuration.`
+          `[intlayer] Ignored editor message "${type}" from origin "${event.origin}" — not in allowed origins [${allowedOrigins.join(', ')}]. Check the editor.url / cms.url configuration.`
         );
       }
       return;

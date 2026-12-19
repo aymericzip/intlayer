@@ -27,12 +27,12 @@ export const getConfiguration = async (
 
     // The client secret never leaves the server: the client authenticates
     // with the short-lived token served by the auth routes.
-    const { clientSecret: _clientSecret, ...editor } = config.editor;
+    const { clientSecret: _clientSecret, ...auth } = config.auth;
 
     const formattedResponse = formatResponse<EditorServerConfiguration>({
       data: {
         ...config,
-        editor,
+        auth,
         isApplicationEditorEnabled:
           customConfiguration?.editor?.enabled ?? IS_ENABLED,
       },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database में AI से अनुवादित बहुभाषी टेबल"
 description: "Zod में परिभाषित टाइप वाली टेबल में प्रोडक्ट, लेख और उपयोगकर्ताओं का कॉन्टेंट रखें। Auto Fill बहुभाषी फ़ील्ड का अनुवाद करता है। उपयोगकर्ता ब्राउज़र या React Native ऐप से अपने रिकॉर्ड बदल सकते हैं।"
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | हर बार पढ़ने के लिए डिफ़ॉल्ट वेरिएंट ([रिकॉर्ड के वेरिएंट](#रिकॉर्ड-के-वेरिएंट) देखें)                                 |
 | `schemas`                  | आपके Zod स्कीमा। लिखने से पहले स्थानीय रूप से `refine` और `transform` समेत सभी जाँच होती हैं                     |
 | `auth`                     | `createEndUserAuth()` से मिला लॉग इन उपयोगकर्ता ([उपयोगकर्ता के अपने रिकॉर्ड](#उपयोगकर्ता-के-अपने-रिकॉर्ड) देखें) |
-| `backendURL`               | बैकएंड URL, डिफ़ॉल्ट रूप से `editor.backendURL`                                                            |
-| `clientId`, `clientSecret` | ऐक्सेस कुंजी, डिफ़ॉल्ट रूप से `editor.clientId` और `INTLAYER_CLIENT_SECRET`                                  |
+| `backendURL`               | बैकएंड URL, डिफ़ॉल्ट रूप से `cms.backendURL`                                                               |
+| `clientId`, `clientSecret` | ऐक्सेस कुंजी, डिफ़ॉल्ट रूप से `auth.clientId` और `INTLAYER_CLIENT_SECRET`                                    |
 
 ## उपयोगकर्ता के अपने रिकॉर्ड
 

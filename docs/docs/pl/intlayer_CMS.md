@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: wyodrębnij wielojęzyczne treści"
 description: Zewnętrzne zarządzanie treścią w Intlayer CMS, aby delegować zarządzanie treścią do Twojego zespołu.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... inne ustawienia konfiguracyjne
-  editor: {
+  auth: {
     /**
      * Wymagane
      *
@@ -138,7 +138,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * Opcjonalne
      *
@@ -147,7 +148,7 @@ const config: IntlayerConfig = {
      * URL Intlayer CMS.
      * Domyślnie ustawiony jest na https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Opcjonalne
@@ -307,9 +308,11 @@ Jeśli wolisz nie polegać na konfiguracji w czasie budowania, przekaż poświad
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Opcjonalnie, dla backendów self-hosted:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,9 +437,9 @@ Jeśli napotkasz jakiekolwiek problemy z CMS, sprawdź następujące kwestie:
 
 - Aplikacja jest uruchomiona.
 
-- Konfiguracja [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#editor-configuration) jest poprawnie ustawiona w pliku konfiguracyjnym Intlayer.
+- Konfiguracja [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#auth-configuration) jest poprawnie ustawiona w pliku konfiguracyjnym Intlayer.
   - Wymagane pola:
-    - URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji edytora (`applicationURL`).
+    - URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
     - URL CMS
 
 - Upewnij się, że konfiguracja projektu została przesłana do Intlayer CMS.

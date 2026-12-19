@@ -7,12 +7,9 @@ import { createIntlayerCMS } from './createIntlayerCMS';
 const BACKEND_URL = 'https://back.test.intlayer.org';
 
 const config = {
-  editor: {
-    backendURL: BACKEND_URL,
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-  },
-} as unknown as Pick<IntlayerConfig, 'editor'>;
+  auth: { clientId: 'client-id', clientSecret: 'client-secret' },
+  cms: { backendURL: BACKEND_URL },
+} as unknown as Pick<IntlayerConfig, 'auth' | 'cms'>;
 
 /**
  * Builds a `fetch` mock that answers the OAuth2 token endpoint with a fresh
@@ -116,7 +113,9 @@ describe('createIntlayerCMS', () => {
     const { fetchMock, calls } = createFetchMock();
     vi.stubGlobal('fetch', fetchMock);
 
-    const cms = createIntlayerCMS({ editor: { backendURL: BACKEND_URL } });
+    const cms = createIntlayerCMS({
+      cms: { backendURL: BACKEND_URL },
+    } as Pick<IntlayerConfig, 'cms'>);
     await dictionaryEndpoint(cms).getDictionaries();
 
     const tokenCall = calls.find((call) => call.url.includes('/oauth2/token'));

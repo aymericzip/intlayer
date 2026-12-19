@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: CMS에서 rebuild 없이 전환하는 타입이 있는 flag"
 description: "intlayer.config.ts에서 boolean과 타입이 있는 string feature flags를 선언하고, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 useFlag로 읽고, Intlayer CMS에서 rebuild 없이 전환하세요."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "규칙의 `experiment`는 기본적으로 실험의 키입니다. 액세스 키가 있으면 `intlayer build`가 CMS 값과 규칙을 포함합니다"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`experiments` 추가: flag에 대한 타기팅 규칙, 점진적 롤아웃, A/B 테스트, 그리고 변형이 flag를 따르는 사전과 테이블"
@@ -313,10 +316,12 @@ Live Sync를 활성화한 다음, 앱을 `intlayer live`와 함께 시작하세�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 방문자의 20 %가 참여
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 선언부터 결과까지 단계별 A/B 테스트는 [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
 
-> 실험은 build 시점에 기록됩니다. 현재는 변경하려면 rebuild가 필요합니다.
+> CMS에서 설정한 규칙은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`를 통해, 또는 액세스 키가 있는 다음 `intlayer build`에서 앱에 반영됩니다.
 
 ## 콘텐츠를 선택하는 flag
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // 방문자 그룹의 변형
 - 사전이 선언하지 않은 변형은 provider의 변형으로, 그다음 기본 항목으로 대체됩니다.
 - 호출에 전달한 변형(`useIntlayer("cta", { variant: "urgent" })`)이 항상 우선합니다.
 - 사전은 하나의 flag만 따를 수 있습니다.
+- 딕셔너리에 flag 값에 해당하는 variant가 없으면 `intlayer build`가 경고합니다. 그 값을 받은 방문자에게는 기본 항목이 표시됩니다.
 
 ### 서버 사이드 렌더링
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer는 다음 순서로 처음 유효한 값을 선택합니다.
 
-1. `intlayer live`가 액세스 키로 실행되는 동안의 환경 CMS 값. 메모리에 유지됩니다.
+1. `intlayer live`가 액세스 키로 실행되는 동안, 또는 액세스 키가 있는 `intlayer build`가 가져온 환경 CMS 값.
 2. `.intlayer/flag/flags.json`. 직접 편집할 수 있습니다.
 3. 선언의 `default`.
 
@@ -528,7 +532,7 @@ Intlayer는 다음 순서로 처음 유효한 값을 선택합니다.
 }
 ```
 
-`intlayer build`는 파일과 기본값만 읽습니다. 선언과 맞지 않는 값(JSON의 오타, 삭제된 string 값)은 터미널에 경고를 표시하고 무시되며, 기본값이 적용됩니다. 파일 자체는 작성한 그대로 유지됩니다.
+액세스 키가 없으면 `intlayer build`는 파일과 기본값만 읽습니다. 액세스 키가 있으면 CMS에서 설정한 값과 규칙도 가져와 build에 기록하며, `flags.json`에는 절대 기록하지 않습니다. 선언과 맞지 않는 값(JSON 오타, 삭제된 string 값)은 터미널 경고와 함께 무시되고 기본값이 적용됩니다. 파일 자체는 작성한 그대로 유지됩니다.
 
 팀이 같은 로컬 값을 공유해야 한다면 `flags.json`을 commit하고, 각 개발자가 자기 값을 유지하게 하려면 무시하세요. `npx intlayer build --clean`은 이 파일을 유지합니다.
 
@@ -568,7 +572,7 @@ CMS의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열됩�
 </Question>
 <Question title="특정 사용자, 로케일 또는 방문자 비율을 대상으로 지정할 수 있나요?">
 
-네, `experiments`로 로케일, 국가, URL, 기기, 방문자 비율 또는 A/B 테스트를 지정할 수 있습니다. [타기팅과 실험](#타기팅과-실험)을 참고하세요. 현재 실험은 `intlayer.config.ts`에 있으며 CMS에서는 아직 편집할 수 없습니다.
+네, `experiments`로 로케일, 국가, URL, 기기, 방문자 비율 또는 A/B 테스트를 지정할 수 있습니다. [타기팅과 실험](#타기팅과-실험)을 참고하세요. CMS에서 A/B 테스트를 시작할 수도 있습니다. [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
 
 </Question>
 <Question title="flag 변경이 이미 배포된 앱에도 적용되나요?">

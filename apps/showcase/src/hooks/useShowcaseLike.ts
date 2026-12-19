@@ -20,11 +20,11 @@ export const useShowcaseLike = (project: ShowcaseProject) => {
   const { session } = useSession();
   const { mutateAsync: toggleUpvote, isPending: isUpvotePending } =
     useToggleShowcaseUpvote({
-      intlayerConfiguration: { editor: { backendURL: BACKEND_URL } } as any,
+      intlayerConfiguration: { cms: { backendURL: BACKEND_URL } } as any,
     });
   const { mutateAsync: toggleDownvote, isPending: isDownvotePending } =
     useToggleShowcaseDownvote({
-      intlayerConfiguration: { editor: { backendURL: BACKEND_URL } } as any,
+      intlayerConfiguration: { cms: { backendURL: BACKEND_URL } } as any,
     });
 
   const [votes, setVotes] = useState<VoteState>({

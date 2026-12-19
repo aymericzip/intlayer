@@ -1,4 +1,4 @@
-import { type Dictionary, enu, insert, t } from 'intlayer';
+import { type Dictionary, insert, t } from 'intlayer';
 
 const translateDashboardContent = {
   key: 'translate-dashboard',
@@ -25,50 +25,6 @@ const translateDashboardContent = {
       zh: '添加翻译',
     }),
 
-    filterLabels: {
-      button: t({
-        en: 'Filters',
-        ar: 'الفلاتر',
-        de: 'Filter',
-        'en-GB': 'Filters',
-        es: 'Filtros',
-        fr: 'Filtres',
-        'he-IL': 'מסננים',
-        hi: 'फिल्टर',
-        id: 'Filter',
-        it: 'Filtri',
-        ja: 'フィルター',
-        ko: '필تر',
-        pl: 'Filtry',
-        pt: 'Filtros',
-        ru: 'Фильтры',
-        tr: 'Filtreler',
-        uk: 'Фільтри',
-        vi: 'Bộ lọc',
-        zh: '筛选',
-      }),
-      popover: t({
-        en: 'Filter dictionaries by location or tags',
-        ar: 'تصفية القواميس حسب الموقع أو الوسوم',
-        de: 'Wörterbücher nach Standort oder Tags filtern',
-        'en-GB': 'Filter dictionaries by location or tags',
-        es: 'Filtrar diccionarios por ubicación o etiquetas',
-        fr: 'Filtrer les dictionnaires par emplacement ou par tags',
-        'he-IL': 'סינון מילונים לפי מיקום או תגיות',
-        hi: 'स्थान या टैग द्वारा शब्दकोशों को फ़िल्टर करें',
-        id: 'Filter kamus berdasarkan lokasi atau tag',
-        it: 'Filtra i dizionari per posizione o tag',
-        ja: '場所またはタグで辞書を絞り込む',
-        ko: '위치 또는 태그로 사전 필터링',
-        pl: 'Filtruj słowniki według lokalizacji lub tagów',
-        pt: 'Filtrar dicionários por localização ou tags',
-        ru: 'Фильтруйте словари по местоположению или тегам',
-        tr: 'Sözlükleri konuma veya etiketlere göre filtreleyin',
-        uk: 'Фільтрувати словники за розташуванням або тегами',
-        vi: 'Lọc từ điển theo vị trí hoặc thẻ',
-        zh: '按位置 or 标签筛选字典',
-      }),
-    },
     goToDictionary: t({
       en: 'Go to dictionary',
       ar: 'الذهاب إلى القاموس',

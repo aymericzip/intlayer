@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: 实时同步（Live Sync）| 让应用实时反映 CMS 内容变更
 description: 让您的应用在运行时实时反映 Intlayer CMS 的内容变更，无需重新构建或重新部署。
@@ -55,12 +55,13 @@ Live Sync 可以在不 rebuild、不重新部署的情况下，把 [Intlayer CMS
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // 你项目的访问密钥，用于接收 CMS 的变更
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 完成此更改后请重新 build 你的应用：每个字典都带有一个修订版本，Live Sync 会与之比较。Live Sync 适用于所有 `importMode`。
 
-live 路由始终位于 `/_intlayer` 下。没有 `liveSyncURL` 时，页面会在你应用的 origin 上查找它们：下面的代理模式会在那里提供它们，因此无需修改 CORS 或 CSP，即可在任何域名上工作。
+live 路由始终位于 `/_intlayer` 下。没有 `liveSync.url` 时，页面会在你应用的 origin 上查找它们：下面的代理模式会在那里提供它们，因此无需修改 CORS 或 CSP，即可在任何域名上工作。
 
 </Step>
 <Step number={2} title="在 intlayer live 之后启动应用">
@@ -119,7 +120,7 @@ Vite 不会读取 `PORT`：请用 `--port` 给它第二个端口。使用 `--str
   </Tab>
   <Tab label="React Native" value="react-native">
 
-应用运行在设备上，而不是代理之后：单独启动 `intlayer live`，并让 `liveSyncURL` 指向你电脑的 IP。
+应用运行在设备上，而不是代理之后：单独启动 `intlayer live`，并让 `liveSync.url` 指向你电脑的 IP。
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Vite 不会读取 `PORT`：请用 `--port` 给它第二个端口。使用 `--str
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 在 Android 模拟器上为 10.0.2.2
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 在 Android 模拟器上为 10.0.2.2
 },
 ```
 
   </Tab>
 </Tabs>
 
-不指定端口时，`intlayer live` 单独运行，不会提供你的应用。把 `liveSyncURL` 设置为它的 origin，不带路径：`intlayer live` 会监听此 URL 的端口（没有端口时为 `4000`）。
+不指定端口时，`intlayer live` 单独运行，不会提供你的应用。把 `liveSync.url` 设置为它的 origin，不带路径：`intlayer live` 会监听此 URL 的端口（没有端口时为 `4000`）。
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ editor: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-当本地的 `liveSyncURL` 没有指向它监听的端口时（例如在 `intlayer live 3000:4143` 下使用 `http://localhost:4000`），`intlayer live` 会在启动时停止。在公共 URL 使用其他端口的反向代理之后，请把 `liveSyncPort` 设置为 `intlayer live` 监听的端口。
+当本地的 `liveSync.url` 没有指向它监听的端口时（例如在 `intlayer live 3000:4143` 下使用 `http://localhost:4000`），`intlayer live` 会在启动时停止。在公共 URL 使用其他端口的反向代理之后，请把 `liveSync.port` 设置为 `intlayer live` 监听的端口。
 
 </Step>
 <Step number={3} title="在 CMS 中编辑字典">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Astro 页面、loader、API 路由（`getIntlayer`）             | 读取新内容。                                                         | Islands 遵循上面各自的框架。                      |
 | React Native                                              | 无。                                                                 | 显示新内容。                                      |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 使用同一个连接。
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 使用同一个连接。 不使用 Live Sync 时，只要配置了访问密钥，`intlayer build` 也会包含 CMS 中的 flag 值和实验。
 
 ## 部署 Live Sync
 
@@ -205,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="允许它访问 Intlayer 后端">
 
-`intlayer live` 会保持一个到 `editor.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 CMS 的变更。请允许这一出站连接。
+`intlayer live` 会保持一个到 `cms.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 CMS 的变更。请允许这一出站连接。
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## 注意事项与限制
 
 - 在 build 时渲染的（静态）Next.js 页面会在 Server Components 中保留其 build 时的内容：请将其改为动态，才能显示变更。客户端组件会在每个页面上更新。
-- 位于与你的站点不同 origin 上的 `liveSyncURL`，必须在安全策略（CSP）的 `connect-src` 中被允许。
+- 位于与你的站点不同 origin 上的 `liveSync.url`，必须在安全策略（CSP）的 `connect-src` 中被允许。
 - 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
 - `/_intlayer` 路由是公开且只读的。内容和 flags 只能在 CMS 中更改，并且需要具有写入权限的账户或访问密钥。`clientSecret` 绝不会到达浏览器。
 - 访客可以读取所有提供的 flag 和字典。切勿在其中放置密钥，并在你的服务器上检查权限，而不是用 flag。

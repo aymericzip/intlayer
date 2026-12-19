@@ -53,10 +53,10 @@ const isLocalHostname = (hostname: string): boolean =>
   hostname.endsWith('.localhost');
 
 /**
- * Checks that pages reach `intlayer live` with this `liveSyncURL`.
- * - proxy mode: pages use their own origin, `liveSyncURL` stays unset;
- * - own port: pages need its origin in `liveSyncURL`.
- * A local `liveSyncURL` (`http://localhost:4000`) on another port than the
+ * Checks that pages reach `intlayer live` with this `liveSync.url`.
+ * - proxy mode: pages use their own origin, `liveSync.url` stays unset;
+ * - own port: pages need its origin in `liveSync.url`.
+ * A local `liveSync.url` (`http://localhost:4000`) on another port than the
  * one `intlayer live` listens on is an error.
  *
  * @returns The issue, or `undefined` when the setup matches.
@@ -73,7 +73,7 @@ export const checkLiveSyncURL = (
       ? undefined
       : {
           level: 'warn',
-          message: `editor.liveSyncURL is not set: pages look for ${LIVE_ROUTE_PREFIX} on their own origin. Set editor.liveSyncURL to "http://localhost:${listenPort}", or start the proxy mode: intlayer live <public port>:<application port> --with '...'.`,
+          message: `liveSync.url is not set: pages look for ${LIVE_ROUTE_PREFIX} on their own origin. Set liveSync.url to "http://localhost:${listenPort}", or start the proxy mode: intlayer live <public port>:<application port> --with '...'.`,
         };
   }
 
@@ -84,7 +84,7 @@ export const checkLiveSyncURL = (
   } catch {
     return {
       level: 'error',
-      message: `editor.liveSyncURL "${liveSyncURL}" is not an origin, such as http://localhost:${listenPort}.`,
+      message: `liveSync.url "${liveSyncURL}" is not an origin, such as http://localhost:${listenPort}.`,
     };
   }
 
@@ -94,15 +94,15 @@ export const checkLiveSyncURL = (
     return {
       level: 'error',
       message: proxyPorts
-        ? `editor.liveSyncURL "${liveSyncURL}" does not match the public port ${listenPort}. Remove liveSyncURL: with the proxy mode, pages use their own origin.`
-        : `editor.liveSyncURL "${liveSyncURL}" does not match the port intlayer live listens on (${listenPort}, editor.liveSyncPort). Use the same port in both, or remove liveSyncPort.`,
+        ? `liveSync.url "${liveSyncURL}" does not match the public port ${listenPort}. Remove liveSync.url: with the proxy mode, pages use their own origin.`
+        : `liveSync.url "${liveSyncURL}" does not match the port intlayer live listens on (${listenPort}, liveSync.port). Use the same port in both, or remove liveSync.port.`,
     };
   }
 
   return proxyPorts && !isLocalHostname(url.hostname)
     ? {
         level: 'warn',
-        message: `editor.liveSyncURL is "${liveSyncURL}": pages reach ${liveSyncURL}${LIVE_ROUTE_PREFIX} instead of this proxy. Remove liveSyncURL unless that origin serves this proxy.`,
+        message: `liveSync.url is "${liveSyncURL}": pages reach ${liveSyncURL}${LIVE_ROUTE_PREFIX} instead of this proxy. Remove liveSync.url unless that origin serves this proxy.`,
       }
     : undefined;
 };

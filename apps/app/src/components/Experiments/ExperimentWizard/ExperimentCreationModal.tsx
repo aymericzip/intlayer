@@ -1,7 +1,7 @@
 import { Modal } from '@intlayer/design-system/modal';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { DatabaseLoading } from '#components/Database/DatabaseStates';
+import { PageLoading } from '#components/PageStates/PageStates';
 
 const ExperimentWizard = lazy(() =>
   import('./ExperimentWizard').then((module) => ({
@@ -52,7 +52,7 @@ export const ExperimentCreationModal: FC<ExperimentCreationModalProps> = ({
       roundedSize="2xl"
     >
       {hasOpened && (
-        <Suspense fallback={<DatabaseLoading />}>
+        <Suspense fallback={<PageLoading />}>
           <ExperimentWizard
             key={draftId}
             initialFlagKey={initialFlagKey}

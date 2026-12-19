@@ -3,7 +3,7 @@ import type {
   IntlayerAPIProxy,
   ProjectAPI,
 } from '@intlayer/api';
-import { checkConfigConsistency } from '@intlayer/cli';
+import { checkConfigConsistency, toProjectConfiguration } from '@intlayer/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /** Id of the virtual production environment the API injects (not stored). */
@@ -38,7 +38,7 @@ export const isRemoteConfigurationUpToDate = (
   try {
     checkConfigConsistency(
       omitRemoteAIKey(remoteConfiguration),
-      JSON.parse(JSON.stringify(localConfiguration))
+      JSON.parse(JSON.stringify(toProjectConfiguration(localConfiguration)))
     );
 
     return true;
@@ -86,10 +86,12 @@ export const syncProjectConfiguration = async ({
   if (environmentWithOwnConfiguration) {
     await intlayerAPI.environment.updateEnvironment(
       environmentWithOwnConfiguration.id,
-      { configuration }
+      { configuration: toProjectConfiguration(configuration) }
     );
   } else {
-    await intlayerAPI.project.pushProjectConfiguration(configuration);
+    await intlayerAPI.project.pushProjectConfiguration(
+      toProjectConfiguration(configuration)
+    );
   }
 
   return true;

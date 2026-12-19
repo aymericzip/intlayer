@@ -328,10 +328,10 @@ export const applyLiveState = (state: LiveState, tag?: string): void => {
 
   if (tag !== undefined) latestStateTag = tag;
   if (state.flags) latestFlagValues = state.flags;
-  // A full state (with flags) without definitions means the CMS has none left
+  // A full state (with flags) without definitions means the CMS has none:
+  // `{}`, not `undefined`, so the CMS rules of the build stop applying
   if (state.flags || state.flagDefinitions) {
-    const nextDefinitions =
-      state.flagDefinitions ?? (latestFlagDefinitions ? {} : undefined);
+    const nextDefinitions = state.flagDefinitions ?? {};
 
     // Kept when unchanged: definitions are compared by identity downstream
     if (

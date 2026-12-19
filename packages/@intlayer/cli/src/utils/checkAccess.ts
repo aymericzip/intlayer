@@ -8,6 +8,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { login } from '../auth/login';
 import { type CliSessionData, readCliSessionToken } from '../auth/sessionToken';
 import { checkConfigConsistency } from './checkConfigConsistency';
+import { toProjectConfiguration } from './toProjectConfiguration';
 
 export const getAuthenticatedAPI = async (
   configuration?: IntlayerConfig
@@ -40,7 +41,10 @@ const checkProjectConfigConsistency = (
       remoteConfigToCheck = { ...remoteConfigToCheck, ai: restAi };
     }
 
-    checkConfigConsistency(remoteConfigToCheck, configuration);
+    checkConfigConsistency(
+      remoteConfigToCheck,
+      toProjectConfiguration(configuration)
+    );
   } catch {
     appLogger(
       [
@@ -102,7 +106,7 @@ export const checkCMSAuth = async (
 
   // Fall back to client_credentials (access key)
   const hasCMSAuth =
-    configuration.editor.clientId && configuration.editor.clientSecret;
+    configuration.auth.clientId && configuration.auth.clientSecret;
   if (!hasCMSAuth) {
     if (shouldAutoLogin) {
       appLogger(

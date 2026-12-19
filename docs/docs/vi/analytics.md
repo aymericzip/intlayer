@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -59,7 +59,7 @@ Các sự kiện được thu thập trong bộ nhớ và được gửi dưới
 Các [thử nghiệm](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md) quyết định mỗi khách truy cập nhận giá trị nào của một flag, và do đó nhận [biến thể](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md) nào của nội dung. Analytics khép kín vòng lặp mà không cần thêm code:
 
 1. Mỗi lượt xem trang ghi lại nhánh của từng thử nghiệm mà khách truy cập tham gia.
-2. Mỗi lần gọi `track()` được tính cho các nhánh đó.
+2. Mỗi khách truy cập đạt mục tiêu `track()` được tính một lần cho các nhánh đó, dù ở trang nào.
 3. Trang thử nghiệm trên dashboard so sánh các nhánh và cho bạn biết khi nào một nhánh thắng.
 
 - [Kiểm thử A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer ghi lại **locale mà ứng dụng của bạn thực sự phục vụ
 </Accordion>
 <Accordion header="Quyền riêng tư">
 
-**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó, không bao giờ lưu địa chỉ IP, và chỉ định vị khách truy cập ở cấp quốc gia. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình.
+**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó, không bao giờ lưu địa chỉ IP, và chỉ định vị khách truy cập ở cấp quốc gia. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,20 +136,22 @@ Phân tích không cần cấu hình để bắt đầu: nó **được bật th
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Cũng được sử dụng làm điểm cuối nhận dữ liệu (ingestion endpoint) cho analytics
+  auth: {
     clientId: "your-client-id", // Cũng được sử dụng làm khóa dự án analytics
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Cũng được sử dụng làm điểm cuối nhận dữ liệu (ingestion endpoint) cho analytics
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: khóa dự án công khai được gắn vào mọi sự kiện được thu nhận. Nó cũng đóng vai trò là **công tắc bật (enable switch)**: analytics hoàn toàn bị vô hiệu hóa (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được định cấu hình.
+- `cms.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: khóa dự án công khai được gắn vào mọi sự kiện được thu nhận. Nó cũng đóng vai trò là **công tắc bật (enable switch)**: analytics hoàn toàn bị vô hiệu hóa (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được định cấu hình.
 
-Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `editor.backendURL`.
+Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `cms.backendURL`.
 
 ### Cách tắt (opt-out)
 
@@ -177,7 +179,7 @@ Gỡ cài đặt `@intlayer/analytics` có tác dụng tương tự `enabled: fa
 
 ### Tự động theo dõi ở cấp độ provider
 
-Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được cài đặt và `editor.clientId` được cấu hình, `IntlayerProvider` sẽ tự động:
+Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được cài đặt và `auth.clientId` được cấu hình, `IntlayerProvider` sẽ tự động:
 
 - khởi tạo analytics client khi mount,
 - ghi lại một `page_view` ở lần tải ban đầu,
@@ -422,6 +424,7 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 ## Quyền riêng tư & Hiệu suất
 
 - **Ẩn danh theo thiết kế (Anonymous by design)**: các phiên được xác định bằng một id xoay vòng (rotating id); máy chủ (backend) chỉ lưu trữ **mã băm SHA-256** của id đó, không bao giờ lưu trữ id thô và không bao giờ lưu trữ địa chỉ IP.
+- **Thử nghiệm**: id `INTLAYER_VISITOR` chỉ được gửi cùng các lượt hiển thị và mục tiêu của thử nghiệm, nên mỗi khách truy cập chỉ được tính một lần.
 - **Vị trí là tương đối**: chỉ có mã quốc gia, bắt nguồn từ các tiêu đề vị trí địa lý của CDN (ví dụ: `cf-ipcountry`, `x-vercel-ip-country`, ...), không có IP nào được đọc hoặc lưu trữ.
 - **URL loại trừ tham số tìm kiếm (search params)** theo mặc định, do đó các chuỗi truy vấn (query strings) không bao giờ bị thu thập.
 - **Lấy mẫu (Sampling)**: `sampleRate` cho phép bạn chỉ giữ lại một phần nhỏ các sự kiện hiển thị nội dung trên các ứng dụng có lưu lượng truy cập cao.
@@ -429,7 +432,7 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 
 ### Không tốn phí khi không được cài đặt
 
-Khi chưa cài `@intlayer/analytics`, khi `analytics.enabled: false`, hoặc khi không có `editor.clientId`, phần tích hợp bị loại khỏi bundle lúc build: không thêm code, không request, không lỗi.
+Khi chưa cài `@intlayer/analytics`, khi `analytics.enabled: false`, hoặc khi không có `auth.clientId`, phần tích hợp bị loại khỏi bundle lúc build: không thêm code, không request, không lỗi.
 
 Các phiên trong trình chỉnh sửa trực quan Intlayer không bao giờ được tính.
 

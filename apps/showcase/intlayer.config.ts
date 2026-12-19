@@ -3,10 +3,10 @@ import type { IntlayerConfig } from 'intlayer';
 const config: IntlayerConfig = {
   preset: '@utils/intlayer-config',
 
-  editor: {
-    applicationURL: process.env.VITE_SITE_URL,
+  auth: {
     // clientId: process.env.INTLAYER_CLIENT_ID,
     // clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    applicationURL: process.env.VITE_SITE_URL,
   },
   // routing: {
   //   domains: {
@@ -29,6 +29,7 @@ const config: IntlayerConfig = {
   //     zh: 'showcase.intlayer.cn',
   //   },
   // },
+  editor: {},
 };
 
 export default config;

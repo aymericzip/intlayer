@@ -14,7 +14,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { Download, Languages, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ConfirmModal } from '../ConfirmModal';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '../PermissionButton';
 import {
   downloadTextFile,

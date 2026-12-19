@@ -60,6 +60,10 @@ import {
    */
   editor,
   internationalization,
+  /**
+   * The Live Sync configuration defined in the configuration.
+   */
+  liveSync,
   log,
   routing,
 } from '@intlayer/config/built';
@@ -229,6 +233,7 @@ export {
    * @deprecated Use `defaultLocale`, `locales`, `requiredLocales` or `editor` instead.
    */
   getConfiguration,
+  liveSync,
   locales,
   requiredLocales,
   routing,

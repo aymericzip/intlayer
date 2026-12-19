@@ -206,6 +206,29 @@ export const environmentsFormContent = {
       zh: '默认',
     }),
 
+    deleteDescription: t({
+      en: 'You lose access to the content and the settings of this environment. This cannot be undone.',
+      ar: 'ستفقد الوصول إلى محتوى هذه البيئة وإعداداتها. لا يمكن التراجع عن ذلك.',
+      de: 'Du verlierst den Zugriff auf die Inhalte und Einstellungen dieser Umgebung. Das lässt sich nicht rückgängig machen.',
+      'en-GB':
+        'You lose access to the content and the settings of this environment. This cannot be undone.',
+      es: 'Pierdes el acceso al contenido y la configuración de este entorno. No se puede deshacer.',
+      fr: 'Vous perdez l’accès au contenu et aux réglages de cet environnement. Cette action est irréversible.',
+      'he-IL':
+        'הגישה לתוכן ולהגדרות של הסביבה הזו תאבד. לא ניתן לבטל את הפעולה.',
+      hi: 'आप इस एनवायरनमेंट के कंटेंट और सेटिंग्स का एक्सेस खो देंगे। इसे पूर्ववत नहीं किया जा सकता।',
+      id: 'Anda kehilangan akses ke konten dan pengaturan lingkungan ini. Tindakan ini tidak dapat dibatalkan.',
+      it: 'Perdi l’accesso ai contenuti e alle impostazioni di questo ambiente. L’operazione è irreversibile.',
+      ja: 'この環境のコンテンツと設定にアクセスできなくなります。この操作は元に戻せません。',
+      ko: '이 환경의 콘텐츠와 설정에 더 이상 접근할 수 없습니다. 되돌릴 수 없습니다.',
+      pl: 'Utracisz dostęp do treści i ustawień tego środowiska. Tej operacji nie można cofnąć.',
+      pt: 'Você perde o acesso ao conteúdo e às configurações deste ambiente. Não é possível desfazer.',
+      ru: 'Вы потеряете доступ к контенту и настройкам этого окружения. Отменить это нельзя.',
+      tr: 'Bu ortamın içeriğine ve ayarlarına erişimi kaybedersiniz. Bu işlem geri alınamaz.',
+      uk: 'Ви втратите доступ до контенту й налаштувань цього середовища. Скасувати це неможливо.',
+      vi: 'Bạn sẽ mất quyền truy cập vào nội dung và cài đặt của môi trường này. Không thể hoàn tác.',
+      zh: '您将无法再访问此环境的内容和设置。此操作无法撤销。',
+    }),
     deleteName: insert(
       t({
         en: 'Delete {{name}}',

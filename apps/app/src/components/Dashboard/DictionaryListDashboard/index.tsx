@@ -5,12 +5,6 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
 import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
-import { Checkbox } from '@intlayer/design-system/input';
-import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -19,10 +13,13 @@ import { type FC, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { DictionaryLocationBadge } from '#components/Dashboard/DictionaryLocation/DictionaryLocationBadge';
-import { DatabaseError } from '#components/Database/DatabaseStates';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { ListPagination } from '#components/ListPagination/ListPagination';
+import { PageError } from '#components/PageStates/PageStates';
+import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useViewMode } from '#hooks/useViewMode';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { DataTableCard } from './DataTableCard';
 import {
@@ -69,45 +66,14 @@ export const DictionaryListDashboardContent: FC<
     (dictionary) => dictionary.item !== undefined
   );
 
-  const handleSort = (columnId: string) => {
-    const isAsc =
-      dashboard.params.sortBy === columnId &&
-      dashboard.params.sortOrder === 'asc';
+  const handleSort = (columnId: string) =>
     dashboard.setParams({
-      sortBy: columnId,
-      sortOrder: isAsc ? 'desc' : 'asc',
+      ...getNextSort(dashboard.params, columnId),
       page: 1,
     });
-  };
 
   const columns: DataTableColumnDef<Dictionary>[] = [
-    {
-      id: 'selection',
-      header: ({ table }) => (
-        <Checkbox
-          name="select-all"
-          size="sm"
-          color="text"
-          checked={table.getIsAllPageRowsSelected()}
-          onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
-          aria-label={content.selectAll.value}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          name={`select-row-${row.id}`}
-          size="sm"
-          color="text"
-          checked={row.getIsSelected()}
-          disabled={!row.getCanSelect()}
-          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-          onChange={(e) => row.toggleSelected(e.target.checked)}
-          aria-label={content.selectRow.value}
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-    },
+    getSelectionColumn(),
     {
       accessorKey: 'id',
       header: content.tableHeaders.id.value,
@@ -430,7 +396,7 @@ export const DictionaryListDashboardContent: FC<
   );
 
   if (dashboard.data.isError) {
-    return <DatabaseError onRetry={dashboard.actions.refetch} />;
+    return <PageError onRetry={dashboard.actions.refetch} />;
   }
 
   return (
@@ -490,29 +456,18 @@ export const DictionaryListDashboardContent: FC<
         )}
       />
       <DictionaryModals dashboard={dashboard} />
-      {dashboard.data.dictionaries.length > 0 && (
-        <div className="flex w-full flex-row items-end justify-between px-10">
-          <div className="flex flex-col gap-4">
-            <ShowingResultsNumberItems
-              currentPage={dashboard.params.page}
-              pageSize={dashboard.params.pageSize}
-              totalItems={dashboard.data.totalItems}
-              firstPageExtraItems={dashboard.data.localOnlyCount}
-            />
-            <NumberItemsSelector
-              value={dashboard.params.pageSize.toString()}
-              onValueChange={(val) =>
-                dashboard.setParams({ pageSize: Number(val), page: 1 })
-              }
-            />
-          </div>
-          <Pagination
-            currentPage={dashboard.params.page}
-            totalPages={dashboard.data.totalPages}
-            onPageChange={(page) => dashboard.setParam('page', page)}
-          />
-        </div>
-      )}
+      <ListPagination
+        page={dashboard.params.page}
+        pageSize={dashboard.params.pageSize}
+        totalItems={dashboard.data.totalItems}
+        firstPageExtraItems={dashboard.data.localOnlyCount}
+        totalPages={dashboard.data.totalPages}
+        onPageChange={(page) => dashboard.setParam('page', page)}
+        onPageSizeChange={(pageSize) =>
+          dashboard.setParams({ pageSize, page: 1 })
+        }
+        className="px-10"
+      />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics : exposition du contenu et tests A/B"
 description: Découvrez comment @intlayer/analytics suit les vues de pages/locales et l'exposition du contenu, et comment l'utiliser pour exécuter des tests A/B sur votre contenu Intlayer.
@@ -59,7 +59,7 @@ Les événements sont collectés en mémoire et envoyés sous forme d'une **seul
 Les [expériences](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md) décident quelle valeur d'un flag, et donc quelle [variante](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/variants.md) de votre contenu, reçoit chaque visiteur. Analytics boucle la boucle sans code en plus :
 
 1. Chaque page vue enregistre le bras de chaque expérience à laquelle le visiteur participe.
-2. Chaque appel à `track()` est compté pour ces bras.
+2. Chaque visiteur qui atteint un objectif `track()` compte une seule fois pour ces bras, quelle que soit la page.
 3. La page de l'expérience, dans le dashboard, compare les bras et vous dit quand l'un d'eux gagne.
 
 - [Tests A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer enregistre **la locale réellement servie par votre app**, alors que la
 </Accordion>
 <Accordion header="Confidentialité">
 
-**Aucun cookie**, là où Google Analytics dépose des cookies `_ga` valables deux ans. L'ID de session est propre à chaque onglet et rotatif ; le backend n'en stocke que le hash SHA-256, jamais l'adresse IP, et ne localise les visiteurs qu'au niveau du pays. Rien n'est partagé avec Google, et vous pouvez [auto-héberger](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md) le backend pour garder les données sur votre propre infrastructure.
+**Aucun cookie**, là où Google Analytics dépose des cookies `_ga` valables deux ans. L'ID de session est propre à chaque onglet et rotatif ; le backend n'en stocke que le hash SHA-256, jamais l'adresse IP, et ne localise les visiteurs qu'au niveau du pays. Rien n'est partagé avec Google, et vous pouvez [auto-héberger](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md) le backend pour garder les données sur votre propre infrastructure. Les rollouts de flags et les expériences ajoutent un seul cookie anonyme, `INTLAYER_VISITOR`, qui garde chaque visiteur dans le même bras.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,20 +136,22 @@ L'analytique ne nécessite aucune configuration pour démarrer : elle est **acti
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Également utilisé comme endpoint d'ingestion d'analytique
+  auth: {
     clientId: "your-client-id", // Aussi utilisé comme clé de projet analytique
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Également utilisé comme endpoint d'ingestion d'analytique
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: la clé de projet publique attribuée à chaque événement ingéré. Elle agit également comme **interrupteur d'activation** : l'analytique reste complètement désactivée (et éliminée du code par tree-shaking, voir ci-dessous) jusqu'à ce que `clientId` soit configuré.
+- `cms.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: la clé de projet publique attribuée à chaque événement ingéré. Elle agit également comme **interrupteur d'activation** : l'analytique reste complètement désactivée (et éliminée du code par tree-shaking, voir ci-dessous) jusqu'à ce que `clientId` soit configuré.
 
-Si vous auto-hébergez (self-host) Intlayer, l'analytique pointe automatiquement vers votre propre instance puisqu'elle partage `editor.backendURL`.
+Si vous auto-hébergez (self-host) Intlayer, l'analytique pointe automatiquement vers votre propre instance puisqu'elle partage `cms.backendURL`.
 
 ### Désactiver l'analytique
 
@@ -177,7 +179,7 @@ Désinstaller `@intlayer/analytics` produit le même effet que `enabled: false`.
 
 ### Suivi automatique au niveau du provider
 
-Aucune modification de code n'est requise. Une fois que `@intlayer/analytics` est installé et que `editor.clientId` est configuré, `IntlayerProvider` effectue automatiquement les actions suivantes :
+Aucune modification de code n'est requise. Une fois que `@intlayer/analytics` est installé et que `auth.clientId` est configuré, `IntlayerProvider` effectue automatiquement les actions suivantes :
 
 - initialise le client d'analytique au montage (mount),
 - enregistre un `page_view` au chargement initial,
@@ -422,6 +424,7 @@ Chaque objectif apparaît dans la section **Signaux** de la page Analytics. Si l
 ## Confidentialité & performance
 
 - **Anonyme par conception** : les sessions sont identifiées par un ID rotatif ; le backend ne stocke jamais qu'un **hash SHA-256** de cet ID, jamais l'ID brut, jamais une adresse IP.
+- **Expériences** : l'id `INTLAYER_VISITOR` n'est envoyé qu'avec les expositions et les objectifs d'expérience, pour que chaque visiteur compte une seule fois.
 - **La localisation est approximative (coarse)** : uniquement un code pays, dérivé des en-têtes de géolocalisation CDN (`cf-ipcountry`, `x-vercel-ip-country`, …), aucune IP n'est lue ou stockée.
 - **Les URL excluent les paramètres de recherche** par défaut, les chaînes de requête (query strings) ne sont donc jamais capturées.
 - **Échantillonnage (Sampling)** : `sampleRate` vous permet de conserver seulement une fraction des événements d'exposition de contenu sur les applications à fort trafic.
@@ -429,7 +432,7 @@ Chaque objectif apparaît dans la section **Signaux** de la page Analytics. Si l
 
 ### Zéro coût quand non installé
 
-Sans `@intlayer/analytics` installé, avec `analytics.enabled: false` ou sans `editor.clientId`, l'intégration est retirée de votre bundle au build : pas de code en plus, pas de requête, pas d'erreur.
+Sans `@intlayer/analytics` installé, avec `analytics.enabled: false` ou sans `auth.clientId`, l'intégration est retirée de votre bundle au build : pas de code en plus, pas de requête, pas d'erreur.
 
 Les sessions dans l'éditeur visuel Intlayer ne sont jamais comptées.
 

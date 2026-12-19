@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Live Sync | שיקוף שינויי תוכן ב-CMS בזמן ריצה
 description: אפשרו לאפליקציה שלכם לשקף שינויי תוכן מ-Intlayer CMS בזמן ריצה, ללא צורך בבנייה מחדש או בפריסה מחדש.
@@ -55,12 +55,13 @@ Live Sync מחיל שינויים מ-[Intlayer CMS](https://github.com/aymericzi
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // מפתח הגישה של הפרויקט שלכם, לקבלת שינויי ה-CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 בצעו build מחדש לאפליקציה אחרי השינוי הזה: כל מילון נושא revision ש-Live Sync משווה אליו. ‏Live Sync עובד עם כל `importMode`.
 
-נתיבי ה-live נמצאים תמיד תחת `/_intlayer`. בלי `liveSyncURL`, הדפים מחפשים אותם ב-origin של האפליקציה: מצב ה-proxy שלמטה מגיש אותם שם, ולכן זה עובד בכל דומיין בלי שינוי ב-CORS או ב-CSP.
+נתיבי ה-live נמצאים תמיד תחת `/_intlayer`. בלי `liveSync.url`, הדפים מחפשים אותם ב-origin של האפליקציה: מצב ה-proxy שלמטה מגיש אותם שם, ולכן זה עובד בכל דומיין בלי שינוי ב-CORS או ב-CSP.
 
 </Step>
 <Step number={2} title="הפעילו את האפליקציה מאחורי intlayer live">
@@ -119,7 +120,7 @@ Vite לא קורא את `PORT`: תנו לו את ה-port השני עם `--port`.
   </Tab>
   <Tab label="React Native" value="react-native">
 
-האפליקציה רצה על מכשיר, לא מאחורי proxy: הפעילו את `intlayer live` לבדו והפנו את `liveSyncURL` ל-IP של המחשב שלכם.
+האפליקציה רצה על מכשיר, לא מאחורי proxy: הפעילו את `intlayer live` לבדו והפנו את `liveSync.url` ל-IP של המחשב שלכם.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Vite לא קורא את `PORT`: תנו לו את ה-port השני עם `--port`.
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 באמולטור Android
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 באמולטור Android
 },
 ```
 
   </Tab>
 </Tabs>
 
-בלי ports, ‏`intlayer live` רץ לבדו ולא מגיש את האפליקציה שלכם. הגדירו את `liveSyncURL` ל-origin שלו, בלי נתיב: ‏`intlayer live` מאזין על ה-port של ה-URL הזה (`4000` כשאין בו port).
+בלי ports, ‏`intlayer live` רץ לבדו ולא מגיש את האפליקציה שלכם. הגדירו את `liveSync.url` ל-origin שלו, בלי נתיב: ‏`intlayer live` מאזין על ה-port של ה-URL הזה (`4000` כשאין בו port).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ editor: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` נעצר בעת ההפעלה כש-`liveSyncURL` מקומי לא מצביע על ה-port שעליו הוא מאזין, כמו `http://localhost:4000` עם `intlayer live 3000:4143`. מאחורי reverse proxy, שבו ל-URL הציבורי יש port אחר, הגדירו את `liveSyncPort` ל-port שעליו `intlayer live` מאזין.
+`intlayer live` נעצר בעת ההפעלה כש-`liveSync.url` מקומי לא מצביע על ה-port שעליו הוא מאזין, כמו `http://localhost:4000` עם `intlayer live 3000:4143`. מאחורי reverse proxy, שבו ל-URL הציבורי יש port אחר, הגדירו את `liveSync.port` ל-port שעליו `intlayer live` מאזין.
 
 </Step>
 <Step number={3} title="ערכו מילון ב-CMS">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | דפי Astro, ‏loaders, נתיבי API (`getIntlayer`)             | קורא את התוכן החדש.                                                                 | ה-islands עוקבים אחר ה-framework שלהם שלמעלה.                |
 | React Native                                              | אין.                                                                                | מציג את התוכן החדש.                                          |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור. בלי Live Sync, `intlayer build` כולל את ערכי ה-flags והניסויים מה-CMS כשמוגדר מפתח גישה.
 
 ## פריסת Live Sync
 
@@ -205,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="אפשרו לו להגיע ל-backend של Intlayer">
 
-`intlayer live` שומר חיבור HTTPS פתוח אל `editor.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-CMS. אפשרו את החיבור היוצא הזה.
+`intlayer live` שומר חיבור HTTPS פתוח אל `cms.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-CMS. אפשרו את החיבור היוצא הזה.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## הערות ומגבלות
 
 - דף Next.js שמרונדר בזמן ה-build (סטטי) שומר ב-Server Components את התוכן של ה-build שלו: הפכו אותו לדינמי כדי להציג את השינויים. קומפוננטות client מתעדכנות בכל דף.
-- `liveSyncURL` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
+- `liveSync.url` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
 - אם אי אפשר להגיע ל-`intlayer live`, דפים פתוחים שומרים את התוכן האחרון שקיבלו ומתחברים מחדש מעצמם.
 - ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. תוכן ו-flags משתנים רק ב-CMS, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.
 - מבקרים יכולים לקרוא כל flag ומילון שמוגשים. אף פעם אל תשימו בהם סוד, ובדקו הרשאות בשרת שלכם, לא עם flag.

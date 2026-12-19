@@ -3,7 +3,7 @@
  * Database: creates the new ones, applies compatible changes, archives the
  * tables removed from the configuration. Server only.
  *
- * Prerequisites: `editor.clientId` in `intlayer.config.ts` and
+ * Prerequisites: `auth.clientId` in `intlayer.config.ts` and
  * `INTLAYER_CLIENT_SECRET` in `.env`, for an access key granted
  * `databaseSchema:write` (plus `databaseRecord:read` and
  * `databaseRecord:write` for `db:seed`).

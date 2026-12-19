@@ -14,11 +14,14 @@ import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { ArrowUpToLine, Trash2, Layers, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import {
+  ConfirmModal,
+  type TypedConfirmation,
+} from '#components/ConfirmModal/ConfirmModal';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
+import { PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
-import { ConfirmModal, type TypedConfirmation } from '../ConfirmModal';
-import { DatabaseLoading } from '../DatabaseStates';
 import { DatabaseTable } from '../DatabaseTable';
 import { JobProgress } from '../JobProgress';
 import { PermissionButton } from '../PermissionButton';
@@ -62,7 +65,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
         <JobProgress key={job.id} job={job} />
       ))}
       {variantsQuery.isPending ? (
-        <DatabaseLoading />
+        <PageLoading />
       ) : summaries.length === 0 ? (
         <p className="text-sm text-neutral">{content.empty}</p>
       ) : (

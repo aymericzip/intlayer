@@ -1,6 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
 import { Checkbox } from '@intlayer/design-system/input';
 import type { ReactNode } from 'react';
+import { Skeleton } from '#components/Skeleton';
 
 /** One choice of a filter. */
 export type FilterChoice<TValue extends string> = {
@@ -14,16 +15,23 @@ type FilterChoiceListProps<TValue extends string> = {
   choices: FilterChoice<TValue>[];
   selected: TValue[];
   onToggle: (value: TValue) => void;
+  /** Shows placeholders while the choices load. */
+  isLoading?: boolean;
+  /** Shown when there is no choice. */
+  emptyMessage?: ReactNode;
 };
 
-/**
- * Choices of a filter, as checkboxes in the style of the dictionary filters.
- */
+/** Placeholder rows shown while the choices load. */
+const LOADING_ROW_COUNT = 5;
+
+/** Choices of a filter, as checkboxes. */
 export const FilterChoiceList = <TValue extends string>({
   name,
   choices,
   selected,
   onToggle,
+  isLoading = false,
+  emptyMessage,
 }: FilterChoiceListProps<TValue>) => (
   <Container
     background="none"
@@ -33,6 +41,18 @@ export const FilterChoiceList = <TValue extends string>({
     padding="md"
     className="flex max-h-40 flex-col gap-4 overflow-y-auto"
   >
+    {isLoading &&
+      Array.from({ length: LOADING_ROW_COUNT }, (_, index) => (
+        <div key={index} className="flex items-center gap-2">
+          <Skeleton className="size-4 rounded" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      ))}
+    {!isLoading && choices.length === 0 && emptyMessage && (
+      <span className="py-2 text-center text-sm text-neutral">
+        {emptyMessage}
+      </span>
+    )}
     {choices.map((choice) => (
       <Checkbox
         key={choice.value}

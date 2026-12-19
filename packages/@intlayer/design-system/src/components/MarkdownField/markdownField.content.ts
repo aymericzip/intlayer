@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const markdownFieldContent = {
   key: 'markdown-field',
   content: {
+    frontMatter: t({
+      en: 'Front matter',
+      ar: 'البيانات الأمامية',
+      de: 'Front Matter',
+      'en-GB': 'Front matter',
+      es: 'Metadatos (front matter)',
+      fr: 'Métadonnées (front matter)',
+      'he-IL': 'Front matter',
+      hi: 'फ्रंट मैटर',
+      id: 'Front matter',
+      it: 'Front matter',
+      ja: 'フロントマター',
+      ko: '프런트 매터',
+      pl: 'Front matter',
+      pt: 'Front matter',
+      ru: 'Front matter',
+      tr: 'Ön bilgi',
+      uk: 'Front matter',
+      vi: 'Front matter',
+      zh: '前置元数据',
+    }),
     editMode: t({
       en: 'Edit',
       ar: 'تحرير',

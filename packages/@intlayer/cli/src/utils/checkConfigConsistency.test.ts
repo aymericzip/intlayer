@@ -19,16 +19,10 @@ describe('checkConfigConsistency', () => {
 
     it('should pass for nested objects with matching values', () => {
       const subset = {
-        editor: {
-          clientId: '123',
-          clientSecret: 'secret',
-        },
+        auth: { clientId: '123', clientSecret: 'secret' },
       };
       const superset = {
-        editor: {
-          clientId: '123',
-          clientSecret: 'secret',
-        },
+        auth: { clientId: '123', clientSecret: 'secret' },
         other: 'value',
       };
 
@@ -125,14 +119,10 @@ describe('checkConfigConsistency', () => {
 
     it('should throw for mismatched nested object values', () => {
       const subset = {
-        editor: {
-          clientId: '123',
-        },
+        auth: { clientId: '123' },
       };
       const superset = {
-        editor: {
-          clientId: '456',
-        },
+        auth: { clientId: '456' },
       };
 
       expect(() => checkConfigConsistency(subset, superset)).toThrow(
@@ -221,20 +211,14 @@ describe('checkConfigConsistency', () => {
 
     it('should handle complex real-world configuration scenario', () => {
       const subset = {
-        editor: {
-          clientId: 'abc123',
-          clientSecret: 'secret123',
-        },
+        auth: { clientId: 'abc123', clientSecret: 'secret123' },
         locales: ['en', 'fr'],
         middleware: {
           enabled: true,
         },
       };
       const superset = {
-        editor: {
-          clientId: 'abc123',
-          clientSecret: 'secret123',
-        },
+        auth: { clientId: 'abc123', clientSecret: 'secret123' },
         locales: ['en', 'fr'],
         middleware: {
           enabled: true,
@@ -249,16 +233,10 @@ describe('checkConfigConsistency', () => {
 
     it('should throw for real-world configuration mismatch', () => {
       const subset = {
-        editor: {
-          clientId: 'abc123',
-          clientSecret: 'secret123',
-        },
+        auth: { clientId: 'abc123', clientSecret: 'secret123' },
       };
       const superset = {
-        editor: {
-          clientId: 'different-id',
-          clientSecret: 'secret123',
-        },
+        auth: { clientId: 'different-id', clientSecret: 'secret123' },
       };
 
       expect(() => checkConfigConsistency(subset, superset)).toThrow(

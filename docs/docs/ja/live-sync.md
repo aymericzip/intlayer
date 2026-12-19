@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: ライブ同期 | CMSコンテンツの変更をリアルタイムに反映
 description: リビルドや再デプロイなしで、Intlayer CMS のコンテンツ変更をアプリにリアルタイムで反映させます。
@@ -55,12 +55,13 @@ Live Syncは、[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/d
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // CMSの変更を受け取るための、プロジェクトのアクセスキー
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 この変更のあとでアプリをbuildしてください。各辞書がLive Syncの比較対象となるリビジョンを持ちます。Live Syncはすべての`importMode`で動作します。
 
-liveルートは常に`/_intlayer`以下にあります。`liveSyncURL`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
+liveルートは常に`/_intlayer`以下にあります。`liveSync.url`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
 
 </Step>
 <Step number={2} title="intlayer liveの背後でアプリを起動する">
@@ -119,7 +120,7 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
   </Tab>
   <Tab label="React Native" value="react-native">
 
-アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveSyncURL`をコンピューターのIPに向けてください。
+アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveSync.url`をコンピューターのIPに向けてください。
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // Androidエミュレーターでは10.0.2.2
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // Androidエミュレーターでは10.0.2.2
 },
 ```
 
   </Tab>
 </Tabs>
 
-ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveSyncURL`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
+ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveSync.url`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ editor: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-ローカルの`liveSyncURL`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveSyncPort`を`intlayer live`が待ち受けるポートに設定してください。
+ローカルの`liveSync.url`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveSync.port`を`intlayer live`が待ち受けるポートに設定してください。
 
 </Step>
 <Step number={3} title="CMSで辞書を編集する">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Astroのページ、loader、APIルート（`getIntlayer`）         | 新しいコンテンツを読み取ります。                                                                            | islandは上記の各フレームワークに従います。                             |
 | React Native                                              | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Syncを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がCMSのflagの値と実験を取り込みます。
 
 ## Live Syncをデプロイする
 
@@ -205,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Intlayerのバックエンドに接続できるようにする">
 
-`intlayer live`は、CMSの変更を受け取るために`editor.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
+`intlayer live`は、CMSの変更を受け取るために`cms.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## 注意事項と制約
 
 - build時にレンダリングされる（静的な）Next.jsのページは、Server Componentsでbuild時のコンテンツを保持します。変更を表示するには動的にしてください。クライアントコンポーネントはすべてのページで更新されます。
-- サイトとは別のoriginにある`liveSyncURL`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
+- サイトとは別のoriginにある`liveSync.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
 - `intlayer live`に接続できない場合、開いているページは最後に受け取ったコンテンツを保持し、自動で再接続します。
 - `/_intlayer`ルートは公開されており、読み取り専用です。コンテンツとフラグを変更できるのはCMSだけで、書き込み権限のあるアカウントまたはアクセスキーが必要です。`clientSecret`がブラウザに届くことはありません。
 - 訪問者は、配信されているすべてのフラグと辞書を読み取れます。シークレットは決して入れず、権限の確認はフラグではなくサーバーで行ってください。

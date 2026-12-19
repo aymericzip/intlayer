@@ -196,6 +196,32 @@ describe('evaluateFlag', () => {
   });
 });
 
+describe('rollout stability', () => {
+  it('keeps the visitors of a rollout with an id when rules are added before it', () => {
+    const rollout = {
+      kind: 'rollout' as const,
+      id: 'r1',
+      percentage: 30,
+      value: true,
+    };
+    const shiftedDefinition: FlagDefinition = {
+      rules: [
+        { kind: 'target', when: { locales: ['xx'] }, value: false },
+        rollout,
+      ],
+    };
+
+    expect(
+      visitorIds.every(
+        (visitorId) =>
+          evaluateFlag('beta', false, { rules: [rollout] }, { visitorId })
+            .value ===
+          evaluateFlag('beta', false, shiftedDefinition, { visitorId }).value
+      )
+    ).toBe(true);
+  });
+});
+
 describe('evaluateFlags', () => {
   it('decides every flag', () => {
     expect(
@@ -264,6 +290,32 @@ describe('buildFlagDefinitions', () => {
         content: { dictionaries: ['cta', 'summary'], tables: ['post'] },
       },
     });
+  });
+
+  it('names an unnamed experiment rule after its experiment, and gives rollouts their position as id', () => {
+    expect(
+      buildFlagDefinitions({
+        'copy-fr': {
+          flag: 'copy',
+          rules: [{ kind: 'target', when: {}, value: 'urgent' }],
+        },
+        'copy-test': {
+          flag: 'copy',
+          rules: [
+            { kind: 'rollout', percentage: 10, value: 'urgent' },
+            { kind: 'experiment', arms: [{ value: 'default' }] },
+          ],
+        },
+      }).copy?.rules
+    ).toEqual([
+      { kind: 'target', when: {}, value: 'urgent' },
+      { id: '1', kind: 'rollout', percentage: 10, value: 'urgent' },
+      {
+        kind: 'experiment',
+        experiment: 'copy-test',
+        arms: [{ value: 'default' }],
+      },
+    ]);
   });
 
   it('returns no definition without experiments', () => {
