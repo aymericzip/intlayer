@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { extname } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import JSON5 from 'json5';
 import { colorizePath, logger } from '../logger';
@@ -31,12 +31,6 @@ export type LoadExternalFileOptions = {
   preloadGlobals?: Record<string, unknown>;
 } & SandBoxContextOptions;
 
-const getFileBuildOptions = (
-  filePath: string,
-  options?: TranspileOptions
-): TranspileOptions =>
-  options?.stdin ? options : { entryPoints: [resolve(filePath)], ...options };
-
 /**
  * Load the content declaration from the given path
  *
@@ -64,7 +58,7 @@ export const loadExternalFileSync = (
     const moduleResultString: string | undefined = transpileTSToCJSSync(
       code,
       filePath,
-      getFileBuildOptions(filePath, options?.buildOptions)
+      options?.buildOptions
     );
 
     if (!moduleResultString) {
@@ -162,7 +156,7 @@ export const loadExternalFile = async (
     const moduleResultString: string | undefined = await transpileTSToCJS(
       code,
       filePath,
-      getFileBuildOptions(filePath, options?.buildOptions)
+      options?.buildOptions
     );
 
     if (!moduleResultString) {

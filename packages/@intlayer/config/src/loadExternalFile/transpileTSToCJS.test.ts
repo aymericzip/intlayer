@@ -1,4 +1,10 @@
-import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as esbuild from 'esbuild';
@@ -52,6 +58,33 @@ describe('transpileTSToCJS', () => {
     // CJS output should reference module.exports / exports
     expect(output).toMatch(/exports/);
   });
+
+  it.each(['sync', 'async'])(
+    'keeps unsaved TSX and its custom JSX runtime (%s)',
+    async (mode) => {
+      const directory = join(temporaryDirectory, mode);
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, 'package.json'), '{}');
+      writeFileSync(
+        join(directory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: { jsx: 'react-jsx', jsxImportSource: 'preact' },
+        })
+      );
+      const filePath = join(directory, 'draft.content.tsx');
+      writeFileSync(filePath, 'export default <span>Saved</span>;');
+      const transpile =
+        mode === 'sync' ? transpileTSToCJSSync : transpileTSToCJS;
+      const output = await transpile(
+        'export default <span>Draft</span>;',
+        filePath
+      );
+
+      expect(output).toContain('preact/jsx-runtime');
+      expect(output).toContain('Draft');
+      expect(output).not.toContain('Saved');
+    }
+  );
 
   it('returns the cached output on a second call with identical code', async () => {
     const { esbuildInstance, buildSpy } = createSpiedEsbuildInstance();

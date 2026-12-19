@@ -2,16 +2,14 @@ import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isRegExp } from 'node:util/types';
 import {
   type BuildOptions,
   type BuildResult,
   build,
   buildSync,
+  type Loader,
   type Metafile,
-  type OnLoadOptions,
-  type OnResolveOptions,
-  type Plugin,
+  type StdinOptions,
 } from 'esbuild';
 import { computeKeyId } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
@@ -60,10 +58,47 @@ const getTsConfigPath = (filePath: string): string | undefined => {
   return resolvedPath;
 };
 
-const getTransformationOptions = (
+/** Describes in-memory code as if esbuild had read it from `filePath`. */
+const getEntry = (
+  contents: string,
   filePath: string,
-  { entryPoints }: BuildOptions
+  loader: Loader = getLoader(extname(filePath))
+): StdinOptions => ({
+  contents,
+  loader,
+  resolveDir: dirname(filePath), // Resolve imports relative to the file's location
+  sourcefile: filePath, // Better error messages
+});
+
+/**
+ * Options compiling only the JSX of an entry, or `undefined` when it has none.
+ *
+ * esbuild ignores the tsconfig of in-memory code, and an explicit `tsconfig`
+ * applies to every bundled file. Compiling the entry on its own keeps its JSX
+ * runtime, while each import still follows the tsconfig of its own project.
+ *
+ * `entryPoints` is not an alternative: in a `"type": "module"` project, esbuild
+ * would then give default imports of CommonJS packages Node's interop.
+ */
+const getJSXTransformationOptions = (
+  code: string,
+  filePath: string
+): BuildOptions | undefined => {
+  const entry = getEntry(code, filePath);
+  const tsconfig = getTsConfigPath(filePath);
+
+  if (!tsconfig || (entry.loader !== 'tsx' && entry.loader !== 'jsx')) {
+    return undefined;
+  }
+
+  return { stdin: entry, tsconfig, charset: 'utf8', write: false };
+};
+
+const getTransformationOptions = (
+  entry: StdinOptions,
+  filePath: string
 ): BuildOptions => ({
+  stdin: entry,
   loader: {
     '.js': 'js',
     '.jsx': 'jsx',
@@ -87,16 +122,14 @@ const getTransformationOptions = (
   // The metafile lists every bundled input, which the transpile cache uses to
   // invalidate when an imported file changes (the entry itself is keyed by hash).
   metafile: true,
-  // Replace the default stdin for file entries so esbuild discovers each
-  // file's tsconfig. In-memory entries still need an explicit JSX config.
-  ...(entryPoints
-    ? { stdin: undefined }
-    : { tsconfig: getTsConfigPath(filePath) }),
   define: {
     'import.meta.url': JSON.stringify(pathToFileURL(filePath).href),
     'import.meta.env': 'process.env',
   },
 });
+
+const getOutputText = ({ outputFiles }: BuildResult): string =>
+  outputFiles?.[0]?.text ?? '';
 
 /** Fingerprint of a bundled input file, used to detect changes without re-reading it. */
 type TranspileCacheInput = {
@@ -164,7 +197,8 @@ const getInputFingerprints = (
   const inputs: TranspileCacheInput[] = [];
 
   for (const inputPath of Object.keys(metafile.inputs)) {
-    // Both file and in-memory entries are validated by content hash.
+    // The entry itself is provided via stdin and validated by content hash.
+    // esbuild labels it "<stdin>", or with the sourcefile path when set.
     if (inputPath === '<stdin>') continue;
     // Virtual modules from plugins (e.g. "plugin:...") cannot be fingerprinted
     if (inputPath.includes(':') && !isAbsolute(inputPath)) return undefined;
@@ -216,9 +250,6 @@ export const transpileTSToCJSSync = (
   filePath: string,
   options?: TranspileOptions
 ): string | undefined => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
   const codeHash = computeKeyId([code]);
@@ -257,14 +288,13 @@ export const transpileTSToCJSSync = (
 
   let moduleResult: BuildResult;
   try {
+    const jsxOptions = getJSXTransformationOptions(code, filePath);
+    const entry = jsxOptions
+      ? getEntry(getOutputText(esbuildBuildSync(jsxOptions)), filePath, 'js')
+      : getEntry(code, filePath);
+
     moduleResult = esbuildBuildSync({
-      stdin: {
-        contents: code,
-        loader,
-        resolveDir: dirname(filePath), // Add resolveDir to resolve imports relative to the file's location
-        sourcefile: filePath, // Add sourcefile for better error messages
-      },
-      ...getTransformationOptions(filePath, buildOptions),
+      ...getTransformationOptions(entry, filePath),
       ...buildOptions,
     });
   } finally {
@@ -300,34 +330,11 @@ export const transpileTSToCJSSync = (
   return moduleResultString;
 };
 
-// esbuild checks filters with instanceof RegExp. Literals from the config
-// VM have a different constructor, so recreate them in the host context.
-const normalizeFilter = (options: OnResolveOptions | OnLoadOptions) => {
-  const { filter } = options;
-  if (filter instanceof RegExp || !isRegExp(filter)) return options;
-  return { ...options, filter: new RegExp(filter) };
-};
-
-const withHostFilters = ({ name, setup }: Plugin): Plugin => ({
-  name,
-  setup: (build) =>
-    setup({
-      ...build,
-      onResolve: (options, callback) =>
-        build.onResolve(normalizeFilter(options), callback),
-      onLoad: (options, callback) =>
-        build.onLoad(normalizeFilter(options), callback),
-    }),
-});
-
 export const transpileTSToCJS = async (
   code: string,
   filePath: string,
   options?: TranspileOptions
 ): Promise<string | undefined> => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
   const codeHash = computeKeyId([code]);
@@ -340,16 +347,14 @@ export const transpileTSToCJS = async (
   // single service round-trip (context()+rebuild()+dispose() costs three).
   const esbuildBuild = esbuildInstance?.build ?? build;
 
+  const jsxOptions = getJSXTransformationOptions(code, filePath);
+  const entry = jsxOptions
+    ? getEntry(getOutputText(await esbuildBuild(jsxOptions)), filePath, 'js')
+    : getEntry(code, filePath);
+
   const moduleResult = await esbuildBuild({
-    stdin: {
-      contents: code,
-      loader,
-      resolveDir: dirname(filePath),
-      sourcefile: filePath,
-    },
-    ...getTransformationOptions(filePath, buildOptions),
+    ...getTransformationOptions(entry, filePath),
     ...buildOptions,
-    plugins: buildOptions.plugins?.map(withHostFilters),
   });
 
   const moduleResultString = moduleResult.outputFiles?.[0]?.text;
