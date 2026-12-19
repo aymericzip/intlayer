@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Extração Automática de Conteúdo para i18n
 description: "Extraia automaticamente o conteúdo dos seus componentes com o compilador do Intlayer, para uma i18n mais rápida no Vite, Next.js e mais."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Extração de templates Angular e de templates Pug do Vue, `translate="no"` ignorado, análise de arquivos Flow, novo `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Correção da dica de configuração do compilador com `intlayer init --interactive`"
@@ -131,6 +134,8 @@ O plugin do Vite detecta e lida automaticamente com diferentes tipos de arquivos
 - **Vue**: Tratado por `vue-intlayer/compiler`, incluído em `vue-intlayer`.
 
 - **Svelte**: Tratado por `svelte-intlayer/compiler`, incluído em `svelte-intlayer`.
+
+- **Vue com Pug** (`<template lang="pug">`): lido através do pacote `pug` que seu projeto já instala para compilá-lo.
 
 Não é necessário nenhum pacote adicional: os extratores de Vue e Svelte estão incluídos em `vue-intlayer` e `svelte-intlayer`, que o seu projeto já instala.
 
@@ -432,7 +437,17 @@ export const Author = () => {
 };
 ```
 
-Nos templates Vue e Svelte, use um comentário HTML: `<!-- intlayer-ignore-next-line -->`.
+Nos templates Vue, Svelte e Angular, use um comentário HTML: `<!-- intlayer-ignore-next-line -->`. Em um template Pug, use `//- intlayer-ignore-next-line`.
+
+A [extensão do VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md) escreve esses comentários para você: cada linha com texto fixo termina com `Extract · Ignore`, em arquivos React, Vue, Svelte e Angular.
+
+- [extensão do VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md)
+
+Um elemento marcado com `translate="no"` mantém seu texto e seus atributos como estão, em templates JSX, Vue, Svelte e Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 A regra ESLint `intlayer/no-raw-text` lê as mesmas diretivas, então as strings ignoradas também não são reportadas.
 
@@ -490,6 +505,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Em um projeto Angular, `intlayer extract` reescreve cada componente com seu template, inline (`template`) ou no arquivo `templateUrl`. A classe lê seu conteúdo por um campo signal, `content = useIntlayer('key')`: o template com `content().title`, os métodos com `this.content().title.value`. Um campo de texto vira um getter para acompanhar o idioma; um campo que o código reatribui mantém o texto do idioma em que foi criado.
+
+### Verificar na CI
+
+`intlayer extract --check` extrai todos os componentes em memória e não escreve nada. Termina com código 1 quando um texto está ausente do seu dicionário (extração no build), ou quando um componente ainda contém texto a extrair (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Para mais detalhes, consulte a [documentação da CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: आधिकारिक VS कोड एक्सटेंशन
 description: अपने विकास वर्कफ़्लो को बेहतर बनाने के लिए VS कोड में Intlayer एक्सटेंशन का उपयोग कैसे करें, यह जानें। स्थानीयकृत सामग्री के बीच तेजी से नेविगेट करें और अपनी शब्दकोशों का कुशलतापूर्वक प्रबंधन करें।
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![सामग्री निकालें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **सामग्री निकालें** – अपने React / Vue / Svelte घटकों से सामग्री निकालें
+- **सामग्री निकालें** – अपने React / Vue / Svelte / Angular कंपोनेंट्स से कंटेंट निकालें, एक साथ या हर लाइन के अंत में दिखने वाले `Extract · Ignore` संकेतों से एक-एक टेक्स्ट करके
 
 ![शब्दकोश भरें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

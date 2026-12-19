@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Trích xuất template Angular và template Pug của Vue, bỏ qua `translate="no"`, phân tích file Flow, thêm `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Sửa hướng dẫn thiết lập compiler bằng `intlayer init --interactive`"
@@ -131,6 +134,8 @@ Plugin Vite tự động phát hiện và xử lý các loại file khác nhau:
 - **Vue**: Được xử lý bởi `vue-intlayer/compiler`, đã có sẵn trong `vue-intlayer`.
 
 - **Svelte**: Được xử lý bởi `svelte-intlayer/compiler`, đã có sẵn trong `svelte-intlayer`.
+
+- **Vue với Pug** (`<template lang="pug">`): được đọc qua gói `pug` mà dự án của bạn đã cài để biên dịch nó.
 
 Không cần cài thêm gói nào: bộ trích xuất cho Vue và Svelte được đi kèm trong `vue-intlayer` và `svelte-intlayer`, vốn đã được cài trong dự án của bạn.
 
@@ -427,7 +432,17 @@ export const Author = () => {
 };
 ```
 
-Trong template Vue và Svelte, hãy dùng comment HTML: `<!-- intlayer-ignore-next-line -->`.
+Trong template Vue, Svelte và Angular, hãy dùng comment HTML: `<!-- intlayer-ignore-next-line -->`. Trong template Pug, hãy dùng `//- intlayer-ignore-next-line`.
+
+[tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) viết các comment này giúp bạn: mỗi dòng chứa văn bản được viết cứng kết thúc bằng `Extract · Ignore`, trong các file React, Vue, Svelte và Angular.
+
+- [tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
+
+Một phần tử được đánh dấu `translate="no"` giữ nguyên văn bản và thuộc tính của nó, trong template JSX, Vue, Svelte và Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 Quy tắc ESLint `intlayer/no-raw-text` đọc cùng các chỉ thị này, nên các chuỗi bị bỏ qua cũng không bị báo cáo.
 
@@ -485,6 +500,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Trong dự án Angular, `intlayer extract` viết lại từng component cùng template của nó, inline (`template`) hoặc trong file `templateUrl`. Class đọc nội dung qua một field signal, `content = useIntlayer('key')`: template dùng `content().title`, các method dùng `this.content().title.value`. Field văn bản trở thành getter để theo locale; field mà code gán lại giữ văn bản của locale lúc nó được tạo.
+
+### Kiểm tra trong CI
+
+`intlayer extract --check` trích xuất mọi component trong bộ nhớ và không ghi gì. Lệnh thoát với mã 1 khi một văn bản thiếu trong dictionary của nó (trích xuất lúc build), hoặc khi một component vẫn còn văn bản cần trích xuất (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Để biết thêm chi tiết, hãy tham khảo [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)

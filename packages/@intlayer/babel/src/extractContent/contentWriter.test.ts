@@ -21,7 +21,10 @@ vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: getUnmergedDictionariesMock,
 }));
 
-vi.mock('@intlayer/engine/build', () => ({
+vi.mock('@intlayer/engine/build', async () => ({
+  ...(await vi.importActual<typeof import('@intlayer/engine/build')>(
+    '@intlayer/engine/build'
+  )),
   buildDictionary: buildDictionaryMock,
   ensureIntlayerBundle: vi.fn(async () => '/bundle.cjs'),
   formatLocalDictionaries: (dictionariesRecord: Record<string, Dictionary>) =>
@@ -276,6 +279,86 @@ describe('writeExtractedContent with a per-locale output', () => {
     );
 
     expect(movedDictionaries).toEqual([]);
+  });
+});
+
+describe('writeExtractedContent in a message format', () => {
+  const englishPath = join(baseDir, 'locales', 'en', 'home.json');
+  const messageConfiguration = (overrides: object = {}) =>
+    ({
+      ...configuration,
+      dictionary: { format: 'i18next' },
+      compiler: {
+        output: '/locales/{{locale}}/{{fileName}}.json',
+        ...overrides,
+      },
+    }) as unknown as IntlayerConfig;
+
+  beforeEach(() => {
+    mkdirSync(join(baseDir, 'src'), { recursive: true });
+    mkdirSync(dictionariesDir, { recursive: true });
+    writeFileSync(componentPath, 'export const Home = () => null;');
+    getUnmergedDictionariesMock.mockReturnValue({});
+    writeContentDeclarationMock.mockClear();
+    writeContentDeclarationMock.mockImplementation(
+      async (dictionary: Dictionary) => ({
+        status: 'created',
+        path: join(baseDir, dictionary.filePath ?? ''),
+      })
+    );
+  });
+
+  afterEach(() => {
+    loadContentDeclarationMock.mockReset();
+    rmSync(baseDir, { recursive: true, force: true });
+  });
+
+  it('writes plain i18next strings and builds the intlayer form', async () => {
+    loadContentDeclarationMock.mockResolvedValue(null);
+
+    const { dictionaryToBuild } = await writeExtractedContent(
+      { title: 'Hello', greeting: 'Hi {{name}}' },
+      'home',
+      componentPath,
+      messageConfiguration()
+    );
+
+    expect(writeContentDeclarationMock.mock.calls[0]?.[0]).toMatchObject({
+      format: 'i18next',
+      content: { title: 'Hello', greeting: 'Hi {{name}}' },
+    });
+    expect(dictionaryToBuild).toMatchObject({
+      format: 'intlayer',
+      content: {
+        title: 'Hello',
+        greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+      },
+    });
+  });
+
+  it('keeps the translations a file already holds', async () => {
+    mkdirSync(join(englishPath, '..'), { recursive: true });
+    writeFileSync(englishPath, '{}');
+    // No metadata: the file is the content, in the format of the project
+    loadContentDeclarationMock.mockResolvedValue({
+      title: 'Hello',
+      greeting: 'Hi {{name}}',
+    });
+
+    const { dictionaryToBuild } = await writeExtractedContent(
+      { farewell: 'Bye' },
+      'home',
+      componentPath,
+      messageConfiguration({ noMetadata: true }),
+      { prune: false }
+    );
+
+    expect(writeContentDeclarationMock.mock.calls[0]?.[0]).toMatchObject({
+      content: { title: 'Hello', greeting: 'Hi {{name}}', farewell: 'Bye' },
+    });
+    // Nothing leaks next to `content`
+    expect(dictionaryToBuild).not.toHaveProperty('title');
+    expect(dictionaryToBuild?.key).toBe('home');
   });
 });
 

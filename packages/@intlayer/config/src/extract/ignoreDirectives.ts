@@ -8,12 +8,12 @@ export const IGNORE_NEXT_LINE_DIRECTIVE = 'intlayer-ignore-next-line';
 export const IGNORE_LINE_DIRECTIVE = 'intlayer-ignore-line';
 
 /**
- * A directive only counts when it opens a comment (`//`, `/*`, `{/*` or
- * `<!--`), so the same words inside a translatable string are not mistaken
+ * A directive only counts when it opens a comment (`//`, `//-` in Pug, `/*`,
+ * `{/*` or `<!--`), so the same words inside a translatable string are not mistaken
  * for one.
  */
 const DIRECTIVE_REGEX =
-  /(?:\/\/|\/\*|<!--)\s*(intlayer-ignore-(?:file|next-line|line))\b/g;
+  /(?:\/\/-?|\/\*|<!--)\s*(intlayer-ignore-(?:file|next-line|line))\b/g;
 
 export type ExtractionIgnoreDirectives = {
   /** The file holds an `intlayer-ignore-file` directive. */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Ekstensi VS Code Resmi
 description: Pelajari cara menggunakan ekstensi Intlayer di VS Code untuk meningkatkan alur kerja pengembangan Anda. Navigasi cepat antar konten yang dilokalisasi dan kelola kamus Anda dengan efisien.
@@ -46,7 +46,7 @@ Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.i
 
 ![Ekstrak konten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Ekstrak Konten** – Ekstrak konten dari komponen React / Vue / Svelte Anda
+- **Ekstrak Konten** – Ekstrak konten dari komponen React / Vue / Svelte / Angular Anda, sekaligus atau teks demi teks dengan petunjuk `Extract · Ignore` di akhir setiap baris
 
 ![Isi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

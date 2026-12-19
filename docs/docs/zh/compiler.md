@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: '支持提取 Angular 模板和 Vue 的 Pug 模板，跳过 `translate="no"`，解析 Flow 文件，新增 `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "修正使用 `intlayer init --interactive` 设置编译器的提示"
@@ -131,6 +134,8 @@ Vite 插件会自动检测并处理不同的文件类型：
 - **Vue**： 由 `vue-intlayer/compiler` 处理，它包含在 `vue-intlayer` 中。
 
 - **Svelte**： 由 `svelte-intlayer/compiler` 处理，它包含在 `svelte-intlayer` 中。
+
+- **使用 Pug 的 Vue**（`<template lang="pug">`）：通过项目为编译它而已安装的 `pug` 包读取。
 
 无需额外安装包：Vue 和 Svelte 的提取器已包含在项目中已安装的 `vue-intlayer` 和 `svelte-intlayer` 里。
 
@@ -432,7 +437,17 @@ export const Author = () => {
 };
 ```
 
-在 Vue 和 Svelte 模板中，使用 HTML 注释：`<!-- intlayer-ignore-next-line -->`。
+在 Vue、Svelte 和 Angular 模板中，使用 HTML 注释：`<!-- intlayer-ignore-next-line -->`。在 Pug 模板中，使用 `//- intlayer-ignore-next-line`。
+
+[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)会替您写入这些注释：在 React、Vue、Svelte 和 Angular 文件中，每个包含硬编码文本的行末尾都会显示 `Extract · Ignore`。
+
+- [VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
+
+标有 `translate="no"` 的元素会原样保留其文本和属性，适用于 JSX、Vue、Svelte 和 Angular 模板：
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 ESLint 规则 `intlayer/no-raw-text` 读取相同的指令，因此被跳过的字符串也不会被报告。
 
@@ -490,6 +505,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+在 Angular 项目中，`intlayer extract` 会连同模板一起重写每个组件，模板可以是内联的（`template`）或位于 `templateUrl` 文件中。类通过 signal 字段 `content = useIntlayer('key')` 读取内容：模板使用 `content().title`，方法使用 `this.content().title.value`。文本字段会变成 getter 以跟随语言；代码重新赋值的字段则保留其创建时所用语言的文本。
+
+### 在 CI 中检查
+
+`intlayer extract --check` 在内存中提取所有组件，不写入任何内容。当文本在其字典中缺失（构建时提取），或组件中仍有待提取的文本（`compiler.saveComponents`）时，以退出码 1 结束。
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > 有关更多详细信息，请参阅 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)

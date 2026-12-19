@@ -20,13 +20,23 @@ export const getDocumentCompilerTextFields = async (
   projectDir: string
 ): Promise<CompilerTextField[]> => {
   const configuration = await getCachedConfig(projectDir);
-  const componentFilePath = toComponentFilePath(
-    configuration.system.baseDir,
-    document.uri.fsPath
+  const filePath = document.uri.fsPath;
+  // An Angular `templateUrl` file is extracted under its class file
+  const componentFilePaths = new Set(
+    [
+      filePath,
+      ...(filePath.endsWith('.html')
+        ? [filePath.replace(/\.html$/, '.ts')]
+        : []),
+    ].map((path) => toComponentFilePath(configuration.system.baseDir, path))
   );
   const dictionaries = (
     await getAllCachedUnmergedDictionaries(configuration)
-  ).filter((dictionary) => dictionary.componentFilePath === componentFilePath);
+  ).filter(
+    (dictionary) =>
+      dictionary.componentFilePath !== undefined &&
+      componentFilePaths.has(dictionary.componentFilePath)
+  );
 
   return collectCompilerTextFields(
     dictionaries,

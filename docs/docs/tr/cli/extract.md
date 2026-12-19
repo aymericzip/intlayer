@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: bileşenlerden metin çıkarın"
 description: Bileşenlerinizden stringleri bileşene yakın bir .content dosyasına nasıl çıkaracağınızı öğrenin.
@@ -57,6 +57,10 @@ Bu komut, bileşenlerden stringleri bileşene yakın bir .content dosyasına ç�
 - **`--declaration-only`**: Sadece içerik bildirimi oluşturur (bileşeni yeniden yazmaz).
 
   > Örnek: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Hiçbir şey yazmaz; bir metin sözlüğünde eksikse veya `compiler.saveComponents` ile bir bileşende kalmışsa 1 koduyla sonlanır. CI için tasarlanmıştır.
+
+  > Örnek: `npx intlayer extract --check`
 
 **Yapılandırma seçenekleri:**
 

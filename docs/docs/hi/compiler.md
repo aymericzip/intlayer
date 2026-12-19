@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | i18n के लिए स्वचालित सामग्री निष्कर्षण
 description: "Intlayer कंपाइलर से अपने कंपोनेंट से कंटेंट अपने आप निकालें, ताकि Vite, Next.js और अन्य में i18n तेज़ी से हो।"
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular टेम्पलेट और Vue के Pug टेम्पलेट का एक्सट्रैक्शन, `translate="no"` को छोड़ना, Flow फ़ाइलों की पार्सिंग, `intlayer extract --check` जोड़ा गया'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` से कंपाइलर सेटअप का संकेत ठीक किया गया"
@@ -131,6 +134,8 @@ Vite प्लगइन स्वचालित रूप से विभि�
 - **Vue**: `vue-intlayer/compiler` द्वारा संभाला जाता है, जो `vue-intlayer` में शामिल है।
 
 - **Svelte**: `svelte-intlayer/compiler` द्वारा संभाला जाता है, जो `svelte-intlayer` में शामिल है।
+
+- **Pug के साथ Vue** (`<template lang="pug">`): इसे कंपाइल करने के लिए आपके प्रोजेक्ट में पहले से इंस्टॉल `pug` पैकेज के ज़रिए पढ़ा जाता है।
 
 किसी अतिरिक्त पैकेज की आवश्यकता नहीं है: Vue और Svelte के एक्सट्रैक्टर `vue-intlayer` और `svelte-intlayer` में शामिल हैं, जो आपके प्रोजेक्ट में पहले से इंस्टॉल हैं।
 
@@ -427,7 +432,17 @@ export const Author = () => {
 };
 ```
 
-Vue और Svelte टेम्पलेट्स में HTML कमेंट का उपयोग करें: `<!-- intlayer-ignore-next-line -->`।
+Vue, Svelte और Angular टेम्पलेट्स में HTML कमेंट का उपयोग करें: `<!-- intlayer-ignore-next-line -->`। Pug टेम्पलेट में `//- intlayer-ignore-next-line` का उपयोग करें।
+
+[VS Code एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) ये कमेंट आपके लिए लिख देता है: React, Vue, Svelte और Angular फ़ाइलों में हार्डकोडेड टेक्स्ट वाली हर लाइन के अंत में `Extract · Ignore` दिखता है।
+
+- [VS Code एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
+
+`translate="no"` से चिह्नित एलिमेंट अपना टेक्स्ट और एट्रिब्यूट जैसा है वैसा ही रखता है, JSX, Vue, Svelte और Angular टेम्पलेट्स में:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 ESLint नियम `intlayer/no-raw-text` भी यही डायरेक्टिव्स पढ़ता है, इसलिए छोड़ी गई स्ट्रिंग्स रिपोर्ट नहीं होतीं।
 
@@ -485,6 +500,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Angular प्रोजेक्ट में `intlayer extract` हर कंपोनेंट को उसके टेम्पलेट के साथ फिर से लिखता है, चाहे टेम्पलेट इनलाइन (`template`) हो या `templateUrl` फ़ाइल में। क्लास अपना कंटेंट signal फ़ील्ड `content = useIntlayer('key')` से पढ़ती है: टेम्पलेट में `content().title`, मेथड्स में `this.content().title.value`। टेक्स्ट फ़ील्ड getter बन जाता है ताकि वह लोकेल के साथ बदले; जिस फ़ील्ड को कोड दोबारा असाइन करता है, वह उस लोकेल का टेक्स्ट रखता है जिसमें उसे बनाया गया था।
+
+### CI में जाँच
+
+`intlayer extract --check` सभी कंपोनेंट्स को मेमोरी में एक्सट्रैक्ट करता है और कुछ नहीं लिखता। जब कोई टेक्स्ट अपनी डिक्शनरी में नहीं है (बिल्ड के समय एक्सट्रैक्शन), या किसी कंपोनेंट में अब भी एक्सट्रैक्ट करने लायक टेक्स्ट बचा है (`compiler.saveComponents`), तो यह कोड 1 के साथ समाप्त होता है।
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > अधिक विवरण के लिए, [CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।

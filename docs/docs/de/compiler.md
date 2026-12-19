@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Automatisierte Inhaltsextraktion für i18n
 description: "Extrahieren Sie Inhalte automatisch aus Ihren Komponenten mit dem Intlayer-Compiler, für schnellere i18n in Vite, Next.js und mehr."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Extraktion von Angular-Templates und Vue-Pug-Templates, `translate="no"` wird übersprungen, Flow-Dateien werden geparst, neu: `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Hinweis zur Compiler-Einrichtung mit `intlayer init --interactive` korrigiert"
@@ -131,6 +134,8 @@ Das Vite-Plugin erkennt und verarbeitet automatisch verschiedene Dateitypen:
 - **Vue**: Wird von `vue-intlayer/compiler` verarbeitet, das in `vue-intlayer` enthalten ist.
 
 - **Svelte**: Wird von `svelte-intlayer/compiler` verarbeitet, das in `svelte-intlayer` enthalten ist.
+
+- **Vue mit Pug** (`<template lang="pug">`): wird über das Paket `pug` gelesen, das Ihr Projekt bereits zum Kompilieren installiert.
 
 Es ist kein zusätzliches Paket nötig: Die Extraktoren für Vue und Svelte sind in `vue-intlayer` und `svelte-intlayer` enthalten, die Ihr Projekt bereits installiert.
 
@@ -432,7 +437,17 @@ export const Author = () => {
 };
 ```
 
-Verwenden Sie in Vue- und Svelte-Templates einen HTML-Kommentar: `<!-- intlayer-ignore-next-line -->`.
+Verwenden Sie in Vue-, Svelte- und Angular-Templates einen HTML-Kommentar: `<!-- intlayer-ignore-next-line -->`. In einem Pug-Template verwenden Sie `//- intlayer-ignore-next-line`.
+
+Die [VS Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md) schreibt diese Kommentare für Sie: Jede Zeile mit hartkodiertem Text endet mit `Extract · Ignore`, in React-, Vue-, Svelte- und Angular-Dateien.
+
+- [VS Code-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
+
+Ein Element mit `translate="no"` behält Text und Attribute unverändert, in JSX-, Vue-, Svelte- und Angular-Templates:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 Die ESLint-Regel `intlayer/no-raw-text` liest dieselben Direktiven, ignorierte Strings werden also auch nicht gemeldet.
 
@@ -490,6 +505,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+In einem Angular-Projekt schreibt `intlayer extract` jede Komponente samt Template um, inline (`template`) oder in der Datei `templateUrl`. Die Klasse liest ihren Inhalt über ein Signal-Feld, `content = useIntlayer('key')`: das Template mit `content().title`, die Methoden mit `this.content().title.value`. Ein Textfeld wird zum Getter, damit es der Locale folgt; ein Feld, das der Code neu zuweist, behält den Text der Locale, in der es erstellt wurde.
+
+### Prüfung in der CI
+
+`intlayer extract --check` extrahiert alle Komponenten im Speicher und schreibt nichts. Es endet mit Code 1, wenn ein Text in seinem Dictionary fehlt (Extraktion beim Build) oder eine Komponente noch zu extrahierenden Text enthält (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Weitere Informationen finden Sie in der [CLI-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)

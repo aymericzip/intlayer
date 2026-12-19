@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: extrair textos dos componentes"
 description: Aprenda como extrair strings dos seus componentes para um ficheiro .content próximo do componente.
@@ -57,6 +57,10 @@ Este comando analisa os seus ficheiros de código para extrair strings dos compo
 - **`--declaration-only`**: Gerar apenas a declaração de conteúdo (não reescrever o componente).
 
   > Exemplo: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Não escreve nada e termina com código 1 quando um texto está ausente do seu dicionário, ou permanece em um componente com `compiler.saveComponents`. Feito para a CI.
+
+  > Exemplo: `npx intlayer extract --check`
 
 **Opções de configuração:**
 

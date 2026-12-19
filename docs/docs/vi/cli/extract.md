@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: trích xuất chuỗi từ component"
 description: Tìm hiểu cách trích xuất chuỗi từ các component của bạn vào một tệp .content nằm gần component.
@@ -57,6 +57,10 @@ Lệnh này phân tích các tệp mã của bạn để trích xuất chuỗi t
 - **`--declaration-only`**: Chỉ tạo khai báo nội dung (không ghi lại component).
 
   > Ví dụ: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Không ghi gì, và thoát với mã 1 khi một văn bản thiếu trong dictionary của nó, hoặc còn lại trong component với `compiler.saveComponents`. Dành cho CI.
+
+  > Ví dụ: `npx intlayer extract --check`
 
 **Tùy chọn cấu hình:**
 

@@ -1,7 +1,7 @@
 export {
   extractSvelteIntlayerFieldUsage,
   type PlainVariableInfo,
-} from './extractSvelteFieldUsage';
+} from './extractSvelteFieldUsage.js';
 export {
   type ExtractedContent,
   type ExtractPluginOptions,
@@ -9,4 +9,4 @@ export {
   intlayerSvelteExtract,
   processSvelteFile,
   shouldProcessFile,
-} from './svelte-intlayer-extract';
+} from './svelte-intlayer-extract.js';

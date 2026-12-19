@@ -13,6 +13,7 @@ export {
   applySourceEdits,
   type ComponentExtraction,
   type ContentAccess,
+  type FoundText,
   collectVariableNames,
   createComponentExtraction,
   createContentReader,
@@ -22,6 +23,7 @@ export {
   isImported,
   type SourceEdit,
   type TextPart,
+  type SourceSpan,
   type TextResolution,
 } from './componentExtraction';
 export { ATTRIBUTES_TO_EXTRACT } from './constants';

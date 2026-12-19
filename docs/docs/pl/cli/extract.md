@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: wyodrębnianie tekstów z komponentów"
 description: Dowiedz się, jak wyodrębnić stringi z Twoich komponentów do pliku .content umieszczonego blisko komponentu.
@@ -57,6 +57,10 @@ Ten polecenie analizuje pliki z kodem, aby wyodrębnić stringi z komponentów d
 - **`--declaration-only`**: Wygeneruj tylko deklarację treści (nie modyfikuj komponentu).
 
   > Przykład: `npx intlayer extract --declaration-only`
+
+- **`--check`**: Niczego nie zapisuje i kończy się kodem 1, gdy tekstu brakuje w jego słowniku lub pozostał w komponencie przy `compiler.saveComponents`. Przeznaczona dla CI.
+
+  > Przykład: `npx intlayer extract --check`
 
 **Opcje konfiguracji:**
 

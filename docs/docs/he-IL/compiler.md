@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -26,6 +26,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'חילוץ תבניות Angular ותבניות Pug של Vue, דילוג על `translate="no"`, ניתוח קבצי Flow, והוספת `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "תיקון ההנחיה להגדרת הקומפיילר עם `intlayer init --interactive`"
@@ -135,6 +138,8 @@ export default defineConfig({
 - **Vue**: מטופל על ידי `vue-intlayer/compiler`, הכלול ב-`vue-intlayer`.
 
 - **Svelte**: מטופל על ידי `svelte-intlayer/compiler`, הכלול ב-`svelte-intlayer`.
+
+- **Vue עם Pug** (`<template lang="pug">`): נקרא דרך החבילה `pug` שהפרויקט שלכם כבר מתקין כדי לקמפל אותו.
 
 אין צורך בחבילה נוספת: מחלצי Vue ו-Svelte כלולים ב-`vue-intlayer` וב-`svelte-intlayer`, שכבר מותקנים בפרויקט שלך.
 
@@ -436,7 +441,17 @@ export const Author = () => {
 };
 ```
 
-בתבניות Vue ו-Svelte, השתמשו בהערת HTML: `<!-- intlayer-ignore-next-line -->`.
+בתבניות Vue, Svelte ו-Angular, השתמשו בהערת HTML: `<!-- intlayer-ignore-next-line -->`. בתבנית Pug, השתמשו ב-`//- intlayer-ignore-next-line`.
+
+[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) כותבת את ההערות האלה בשבילכם: כל שורה עם טקסט קבוע בקוד מסתיימת ב-`Extract · Ignore`, בקובצי React, Vue, Svelte ו-Angular.
+
+- [הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
+
+אלמנט המסומן ב-`translate="no"` שומר על הטקסט והתכונות שלו כפי שהם, בתבניות JSX, Vue, Svelte ו-Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 כלל ה-ESLint `intlayer/no-raw-text` קורא את אותן הנחיות, כך שמחרוזות שדולגו גם לא מדווחות.
 
@@ -494,6 +509,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+בפרויקט Angular, `intlayer extract` כותב מחדש כל קומפוננטה יחד עם התבנית שלה, בתוך הקוד (`template`) או בקובץ `templateUrl`. המחלקה קוראת את התוכן שלה דרך שדה signal, `content = useIntlayer('key')`: בתבנית עם `content().title`, ובמתודות עם `this.content().title.value`. שדה טקסט הופך ל-getter כדי שיעקוב אחרי השפה; שדה שהקוד מבצע לו השמה מחדש שומר על הטקסט של השפה שבה נוצר.
+
+### בדיקה ב-CI
+
+`intlayer extract --check` מחלץ את כל הקומפוננטות בזיכרון ואינו כותב דבר. הפקודה מסתיימת בקוד 1 כשטקסט חסר במילון שלו (חילוץ בזמן build), או כשקומפוננטה עדיין מכילה טקסט לחילוץ (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > לפרטים נוספים, עיין ב[תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).

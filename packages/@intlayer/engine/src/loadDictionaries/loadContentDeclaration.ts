@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, relative } from 'node:path';
 import { LOCATION } from '@intlayer/config/defaultValues';
@@ -27,6 +27,8 @@ export const formatLocalDictionaries = (
   Object.entries(dictionariesRecord).map(([relativePath, dict]) => ({
     ...dict,
     location: dict.location ?? configuration.dictionary?.location ?? LOCATION,
+    // `dictionary.format` is the default of the files that do not set theirs
+    format: dict.format ?? configuration.dictionary?.format,
     localId: `${dict.key}::local::${relativePath}`,
     filePath: relativePath,
   }));
@@ -45,6 +47,8 @@ export const ensureIntlayerBundle = async (
 
   if (!hasIntlayerBundle) {
     const intlayerBundle = await getIntlayerBundle(configuration);
+    // Absent from a project that was never built
+    await mkdir(system.cacheDir, { recursive: true });
     await writeFile(filePath, intlayerBundle);
     await set('ok');
   }

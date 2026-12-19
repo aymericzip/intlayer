@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 6
 title: 官方 VS Code 扩展
 description: 学习如何在 VS Code 中使用 Intlayer 扩展以提升您的开发工作流程。快速在本地化内容之间导航并高效管理您的词典。
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![提取内容](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **提取内容** – 从您的 React / Vue / Svelte 组件中提取内容
+- **提取内容** – 从您的 React / Vue / Svelte / Angular 组件中提取内容，可一次性全部提取，也可通过每行末尾的 `Extract · Ignore` 提示逐条提取
 
 ![填充词典](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

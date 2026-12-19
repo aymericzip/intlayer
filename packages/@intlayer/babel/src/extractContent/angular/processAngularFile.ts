@@ -10,6 +10,7 @@ import {
   getChild,
   getChildren,
   getExtractionIgnoreDirectives,
+  type FoundText,
   getField,
   getIdentifierName,
   getReadFieldNames,
@@ -19,6 +20,7 @@ import {
   type ScriptAncestors,
   type ScriptNode,
   type SourceEdit,
+  type SourceSpan,
   shouldExtract,
   type TextResolution,
   walkScript,
@@ -298,7 +300,19 @@ type ProcessAngularFileOptions = {
   /** `@angular/compiler` of the project; templates are skipped without it. */
   compiler?: AngularTemplateCompiler;
   save?: boolean;
+  /** Reads a `templateUrl` file, from the disk by default. */
+  readTemplate?: (templatePath: string) => string;
+  /** Replace only the texts overlapping this span of `path`. */
+  selection?: AngularSourceSpan;
+  /** Called with each text found, in the component or a template file. */
+  onText?: (text: AngularFoundText) => void;
 };
+
+/** A span of the component (`path` is its `filePath`) or of a template file. */
+export type AngularSourceSpan = SourceSpan & { path: string };
+
+/** A text found in the component or in a `templateUrl` file. */
+export type AngularFoundText = FoundText & { path: string };
 
 export type AngularFileExtraction = {
   extractedContent: Record<string, string>;
@@ -328,6 +342,9 @@ export const processAngularFile = ({
   unmergedDictionaries,
   compiler,
   save = false,
+  readTemplate = (templatePath) => readFileSync(templatePath, 'utf-8'),
+  selection,
+  onText,
 }: ProcessAngularFileOptions): AngularFileExtraction | null => {
   const ignoreDirectives = getExtractionIgnoreDirectives(code);
 
@@ -390,7 +407,7 @@ export const processAngularFile = ({
         const known = templateFiles.find(({ path }) => path === templatePath);
         const template = known ?? {
           path: templatePath,
-          code: readFileSync(templatePath, 'utf-8'),
+          code: readTemplate(templatePath),
           offset: combinedCode.length + 1,
         };
 
@@ -483,12 +500,41 @@ export const processAngularFile = ({
       : ignoreDirectives.isOffsetIgnored(offset);
   };
 
+  /** Template file holding an offset of the combined source, if any. */
+  const getTemplateFileAt = (offset: number) =>
+    templateFiles.findLast((template) => offset >= template.offset);
+  const selectedTemplate = templateFiles.find(
+    ({ path }) => path === selection?.path
+  );
+  const selectionOffset =
+    selection?.path === filePath ? 0 : selectedTemplate?.offset;
+
+  // A selection in a file the component does not read selects nothing
+  if (selection && selectionOffset === undefined) return null;
+
   const extraction = createComponentExtraction({
     code: combinedCode,
     shouldExtract,
     generateKey,
     isOffsetIgnored,
     reservedFields,
+    selection: selection && {
+      start: selection.start + (selectionOffset ?? 0),
+      end: selection.end + (selectionOffset ?? 0),
+    },
+    onText:
+      onText &&
+      (({ start, end, text }) => {
+        const template = getTemplateFileAt(start);
+        const offset = template?.offset ?? 0;
+
+        onText({
+          path: template?.path ?? filePath,
+          start: start - offset,
+          end: end - offset,
+          text,
+        });
+      }),
   });
 
   let isModuleReadUsed = false;

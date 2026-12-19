@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'استخراج قوالب Angular وقوالب Pug في Vue، وتخطي `translate="no"`، وتحليل ملفات Flow، وإضافة `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "تصحيح تلميح إعداد المترجم باستخدام `intlayer init --interactive`"
@@ -131,6 +134,8 @@ See complete tutorial: [ترجمة Vite و React باستخدام Intlayer](http
 - **Vue**: تتم معالجته بواسطة `vue-intlayer/compiler`، المضمّن في `vue-intlayer`.
 
 - **Svelte**: تتم معالجته بواسطة `svelte-intlayer/compiler`، المضمّن في `svelte-intlayer`.
+
+- **Vue مع Pug** (`<template lang="pug">`): يُقرأ عبر حزمة `pug` التي يثبّتها مشروعك أصلًا لتجميعه.
 
 لا حاجة إلى أي حزمة إضافية: مستخرِجا Vue وSvelte مضمّنان في `vue-intlayer` و`svelte-intlayer`، المثبّتتين بالفعل في مشروعك.
 
@@ -427,7 +432,17 @@ export const Author = () => {
 };
 ```
 
-في قوالب Vue وSvelte، استخدم تعليق HTML: `<!-- intlayer-ignore-next-line -->`.
+في قوالب Vue وSvelte وAngular، استخدم تعليق HTML: `<!-- intlayer-ignore-next-line -->`. وفي قالب Pug، استخدم `//- intlayer-ignore-next-line`.
+
+تكتب [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) هذه التعليقات نيابةً عنك: ينتهي كل سطر يحتوي على نص مكتوب مباشرة بـ `Extract · Ignore`، في ملفات React وVue وSvelte وAngular.
+
+- [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
+
+يحتفظ العنصر الموسوم بـ `translate="no"` بنصه وسماته كما هي، في قوالب JSX وVue وSvelte وAngular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 تقرأ قاعدة ESLint `intlayer/no-raw-text` التوجيهات نفسها، لذلك لا يتم الإبلاغ عن النصوص المتخطاة أيضًا.
 
@@ -485,6 +500,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+في مشروع Angular، يعيد `intlayer extract` كتابة كل مكوّن مع قالبه، سواء كان مضمّنًا (`template`) أو في ملف `templateUrl`. تقرأ الفئة محتواها عبر حقل signal، `content = useIntlayer('key')`: في القالب بـ `content().title`، وفي الدوال بـ `this.content().title.value`. يصبح حقل النص getter ليتبع اللغة؛ أما الحقل الذي يعيد الكود إسناده فيحتفظ بنص اللغة التي أُنشئ بها.
+
+### التحقق في CI
+
+يستخرج `intlayer extract --check` جميع المكوّنات في الذاكرة ولا يكتب شيئًا. ينتهي برمز الخروج 1 عندما ينقص نص من قاموسه (الاستخراج وقت البناء)، أو عندما يحتوي مكوّن ما على نص لم يُستخرج بعد (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > لمزيد من التفاصيل، راجع [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
