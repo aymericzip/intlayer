@@ -7,6 +7,15 @@ import { IntlayerProvider } from 'react-intlayer';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { ConfirmModal } from './ConfirmModal';
 
+// jsdom has none, and the scroll area observes its size
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn();
+    disconnect = vi.fn();
+  }
+);
+
 vi.mock('@intlayer/design-system/modal', () => ({
   Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <dialog open>{children}</dialog> : null,

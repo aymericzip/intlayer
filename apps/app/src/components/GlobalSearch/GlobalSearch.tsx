@@ -233,7 +233,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
               placeholder={content.placeholder.value}
               className="flex-none"
             />
-            <ScrollFade className="min-h-0 flex-1 scroll-py-8">
+            <ScrollFade className="min-h-0 flex-1 scroll-py-11">
               <Command.List className="max-h-none overflow-visible pb-10">
                 <Command.Empty className="text-neutral">
                   {content.empty}
@@ -255,8 +255,8 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
                               to={href}
                               label={label}
                               color="text"
-                              underlined={false}
-                              className="flex w-full items-center gap-2 px-3 py-2"
+                              variant="invisible-link"
+                              className="flex w-full items-center gap-2 px-3 py-2 font-medium"
                               onClick={handleLinkClick}
                             >
                               {Icon && <Icon className="size-4 shrink-0" />}

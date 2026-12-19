@@ -8,6 +8,15 @@ import { ExperimentWizard } from './ExperimentWizard';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
+// jsdom has none, and the scroll area observes its size
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn();
+    disconnect = vi.fn();
+  }
+);
+
 const addExperiment = { mutate: vi.fn(), isPending: false };
 const preflight = { mutate: vi.fn(), isError: false };
 
