@@ -8,14 +8,18 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     strictMode: 'loose',
   },
-  editor: {
-    enabled: true,
+  auth: {
     applicationURL: 'http://localhost:4200',
-    cmsURL: 'http://localhost:3000',
-    editorURL: 'http://localhost:8000',
-    backendURL: 'http://localhost:3100',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    enabled: true,
+    url: 'http://localhost:8000',
+  },
+  cms: {
+    url: 'http://localhost:3000',
+    backendURL: 'http://localhost:3100',
   },
 };
 

@@ -3,27 +3,6 @@ import { type Dictionary, t } from 'intlayer';
 const adminReviewersContent = {
   key: 'admin-reviewers',
   content: {
-    statusFilterLabel: t({
-      en: 'Filter by status',
-      ar: 'التصفية حسب الحالة',
-      de: 'Nach Status filtern',
-      'en-GB': 'Filter by status',
-      es: 'Filtrar por estado',
-      fr: 'Filtrer par statut',
-      'he-IL': 'סינון לפי סטטוס',
-      hi: 'स्थिति के अनुसार फ़िल्टर करें',
-      id: 'Filter menurut status',
-      it: 'Filtra per stato',
-      ja: 'ステータスで絞り込む',
-      ko: '상태별 필터',
-      pl: 'Filtruj według statusu',
-      pt: 'Filtrar por status',
-      ru: 'Фильтр по статусу',
-      tr: 'Duruma göre filtrele',
-      uk: 'Фільтр за статусом',
-      vi: 'Lọc theo trạng thái',
-      zh: '按状态筛选',
-    }),
     statuses: {
       all: t({
         en: 'All statuses',

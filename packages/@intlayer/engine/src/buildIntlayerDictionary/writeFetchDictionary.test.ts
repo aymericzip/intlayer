@@ -10,7 +10,7 @@ describe('generateDictionaryEntryPoint', () => {
     );
 
     expect(entryPoint).toContain(
-      "fetch(`${editor.liveSyncURL ?? ''}/_intlayer/dictionaries/home/en`)"
+      "fetch(`${liveSync.url ?? ''}/_intlayer/dictionaries/home/en`)"
     );
   });
 

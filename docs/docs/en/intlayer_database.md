@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-15
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
 description: "Store products, articles and user content in typed tables declared in zod. Multilingual fields are translated by Auto Fill, and each user can edit their own records from the browser or a React Native app."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -308,8 +308,8 @@ Other writes from the browser fail with `SERVER_ONLY` before any request. With s
 | `variant`                  | Default variant of every read (see [Record variants](#record-variants))                        |
 | `schemas`                  | Your zod schemas: writes are validated locally first, `refine` and `transform` included        |
 | `auth`                     | The signed-in user, from `createEndUserAuth()` (see [User-owned records](#user-owned-records)) |
-| `backendURL`               | Backend URL, `editor.backendURL` by default                                                    |
-| `clientId`, `clientSecret` | Access key, `editor.clientId` and `INTLAYER_CLIENT_SECRET` by default                          |
+| `backendURL`               | Backend URL, `cms.backendURL` by default                                                       |
+| `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default                            |
 
 ## User-owned records
 

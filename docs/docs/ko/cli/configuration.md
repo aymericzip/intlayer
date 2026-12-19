@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: 설정 조회와 푸시"
 description: "Intlayer CLI로 해석된 설정을 출력하고 Intlayer CMS에 푸시하여 대시보드와 프로젝트를 동기화합니다."
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` 명령 추가"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
 
 구성을 푸시하면 프로젝트가 Intlayer CMS와 완전히 통합되어 팀 간 원활한 사전 관리를 가능하게 합니다.
+
+## 구성 마이그레이션
+
+`configuration migrate` 명령은 설정 파일의 v9 키를 v10 위치로 옮깁니다: `editor`에서 `auth`, `cms`, `liveSync`로. 파일을 직접 수정하며 `process.env` 참조를 포함해 각 값을 작성된 그대로 유지합니다. `npx intlayer upgrade`가 이 명령을 대신 실행합니다.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## 별칭:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## 인수:
+
+- **`--file`**: 마이그레이션할 설정 파일로, 기본 디렉터리 기준 상대 경로입니다. 예: preset (기본값: `intlayer.config.*`).
+- **`--dry-run`**: 파일을 쓰지 않고 옮길 키를 나열합니다.
+- **`--base-dir`**: 프로젝트의 기본 디렉토리를 지정합니다.

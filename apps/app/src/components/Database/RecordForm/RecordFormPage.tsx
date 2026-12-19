@@ -24,12 +24,12 @@ import { useBlocker } from '@tanstack/react-router';
 import { Plus, Save, Sparkles, Trash2, ArrowLeft, X } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
-import { ConfirmModal } from '../ConfirmModal';
 import { CopyableId } from '../CopyableId';
-import { DatabaseError, DatabaseLoading } from '../DatabaseStates';
 import { DatabaseTabs, databaseTabClassName } from '../DatabaseTabs';
 import { JobProgress } from '../JobProgress';
 import { PermissionButton } from '../PermissionButton';
@@ -314,9 +314,9 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
     void save();
   };
 
-  if (!isNew && recordQuery.isPending) return <DatabaseLoading />;
+  if (!isNew && recordQuery.isPending) return <PageLoading />;
   if (!isNew && !savedRecord) {
-    return <DatabaseError onRetry={() => recordQuery.refetch()} />;
+    return <PageError onRetry={() => recordQuery.refetch()} />;
   }
 
   const savedVariants: DatabaseVariantAPI[] =

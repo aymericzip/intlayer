@@ -1,10 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'bun:test';
-import {
-  countMarkdownWords,
-  getMarkdownOutline,
-  splitFrontMatter,
-} from './markdownOutline';
+import { countMarkdownWords, getMarkdownOutline } from './markdownOutline';
 
 describe('getMarkdownOutline', () => {
   it('lists headings with their level', () => {
@@ -47,23 +43,5 @@ describe('countMarkdownWords', () => {
     expect(countMarkdownWords('# Title\n\n**Hello** world - 42')).toBe(4);
     expect(countMarkdownWords('```js\nconst a = 1\n```\nDone')).toBe(1);
     expect(countMarkdownWords('')).toBe(0);
-  });
-});
-
-describe('splitFrontMatter', () => {
-  it('separates the front matter block from the body', () => {
-    const markdown = '---\nkey: doc\nlocale: en\n---\n# Title\n';
-    const { frontMatter, body } = splitFrontMatter(markdown);
-
-    expect(frontMatter).toBe('---\nkey: doc\nlocale: en\n---\n');
-    expect(body).toBe('# Title\n');
-    expect(frontMatter + body).toBe(markdown);
-  });
-
-  it('returns the whole text as body without front matter', () => {
-    expect(splitFrontMatter('# Title')).toEqual({
-      frontMatter: '',
-      body: '# Title',
-    });
   });
 });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: أخرج محتواك متعدد اللغات"
 description: إخراج محتواك إلى نظام إدارة المحتوى Intlayer لتفويض إدارة المحتوى إلى فريقك.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... إعدادات التهيئة الأخرى
-  editor: {
+  auth: {
     /**
      * مطلوب
      *
@@ -138,7 +138,8 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * اختياري
      *
@@ -147,7 +148,7 @@ const config: IntlayerConfig = {
      * عنوان URL الخاص بنظام إدارة المحتوى Intlayer.
      * بشكل افتراضي، يتم تعيينه إلى https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * اختياري
@@ -307,9 +308,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // اختياري، للخوادم الذاتية الاستضافة:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,9 +437,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - التطبيق يعمل.
 
-- تم إعداد تكوين [`المحرر`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#editor-configuration) بشكل صحيح في ملف تكوين Intlayer الخاص بك.
+- تم إعداد تكوين [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#auth-configuration) بشكل صحيح في ملف تكوين Intlayer الخاص بك.
   - الحقول المطلوبة:
-    - يجب أن يتطابق عنوان URL الخاص بالتطبيق مع العنوان الذي قمت بتعيينه في تكوين المحرر (`applicationURL`).
+    - يجب أن يتطابق عنوان URL الخاص بالتطبيق مع العنوان الذي قمت بتعيينه في التكوين (`auth.applicationURL`).
     - عنوان URL الخاص بنظام إدارة المحتوى (CMS)
 
 - تأكد من أن تكوين المشروع تم دفعه إلى نظام إدارة محتوى Intlayer.

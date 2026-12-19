@@ -126,6 +126,48 @@ describe('syncFlagDeclarations', () => {
     expect(changedFlags).toEqual([]);
   });
 
+  it('stores the content following each flag, and keeps it without contents', async () => {
+    const boundFlag = createFlagDocument({
+      key: 'copy',
+      type: 'string',
+      values: ['default', 'urgent'],
+      defaultValue: 'default',
+      value: 'default',
+    });
+    const unboundFlag = createFlagDocument({
+      key: 'beta',
+      type: 'boolean',
+      defaultValue: false,
+      value: false,
+    });
+    flagModel.find.mockReturnValue(findResult([boundFlag, unboundFlag]));
+
+    const declarations = {
+      copy: { type: 'string' as const, values: ['default', 'urgent'] },
+      beta: { type: 'boolean' as const },
+    };
+
+    await syncFlagDeclarations(scope, declarations, userId, {
+      copy: { dictionaries: ['cta'], tables: [] },
+    });
+
+    expect(boundFlag.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: { dictionaries: ['cta'], tables: [] },
+      })
+    );
+    expect(unboundFlag.set).toHaveBeenCalledWith(
+      expect.objectContaining({ content: { dictionaries: [], tables: [] } })
+    );
+
+    boundFlag.set.mockClear();
+    await syncFlagDeclarations(scope, declarations, userId);
+
+    expect(boundFlag.set).toHaveBeenCalledWith(
+      expect.not.objectContaining({ content: expect.anything() })
+    );
+  });
+
   it('falls back to the default once the value is no longer allowed', async () => {
     const storedFlag = createFlagDocument({
       key: 'layout',

@@ -13,4 +13,9 @@
  *
  * @returns `undefined`.
  */
-export const getEditorClientSecret = (): string | undefined => undefined;
+export const getClientSecret = (): string | undefined => undefined;
+
+/**
+ * @deprecated Use `getClientSecret` instead.
+ */
+export const getEditorClientSecret = getClientSecret;

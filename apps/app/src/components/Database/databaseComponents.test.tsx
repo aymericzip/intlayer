@@ -362,7 +362,7 @@ describe('Database navigation and multilingual columns', () => {
     expect(
       screen.queryByRole('button', { name: 'tableList.bulk.truncate' })
     ).toBeNull();
-    fireEvent.click(screen.getByLabelText('tableList.bulk.selectRow'));
+    fireEvent.click(screen.getByLabelText('selectRow'));
     expect(navigateMock).not.toHaveBeenCalled();
     expect(
       screen.getByRole('button', { name: 'tableList.bulk.truncate' })
@@ -381,9 +381,7 @@ describe('Database navigation and multilingual columns', () => {
     };
     render(<TableList tables={[blogPostTable, productTable]} />);
     expect(screen.getAllByText('Shop').length).toBeGreaterThan(0);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'tableList.filters.title' })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'title' }));
     fireEvent.click(screen.getByLabelText('Shop'));
     expect(screen.queryByText('blogPost')).toBeNull();
     expect(screen.getByText('product')).toBeDefined();

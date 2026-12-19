@@ -33,6 +33,7 @@ import {
 } from '@schemas/analyticsEvent.schema';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { getFirstDataDay } from '@services/analytics.service';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import type { Model, PipelineStage, Types } from 'mongoose';
 
 /** Thrown for a well-formed request the data cannot answer. */
@@ -269,10 +270,6 @@ export const normalizeReportRequest = (
   };
 };
 
-/** Escapes a literal for use inside a regular expression. */
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 /**
  * Builds the MongoDB condition of a dimension filter.
  *
@@ -299,7 +296,9 @@ export const buildFilterCondition = (
     const values = filter.values ?? [];
     const matchers = filter.caseSensitive
       ? values
-      : values.map((item) => new RegExp(`^${escapeRegExp(item)}$`, 'i'));
+      : values.map(
+          (item) => new RegExp(`^${escapeRegularExpression(item)}$`, 'i')
+        );
 
     return filter.not ? { $nin: matchers } : { $in: matchers };
   }
@@ -309,10 +308,10 @@ export const buildFilterCondition = (
   }
 
   const pattern = {
-    exact: `^${escapeRegExp(value)}$`,
-    contains: escapeRegExp(value),
-    beginsWith: `^${escapeRegExp(value)}`,
-    endsWith: `${escapeRegExp(value)}$`,
+    exact: `^${escapeRegularExpression(value)}$`,
+    contains: escapeRegularExpression(value),
+    beginsWith: `^${escapeRegularExpression(value)}`,
+    endsWith: `${escapeRegularExpression(value)}$`,
   }[filter.operator];
 
   const regExp = new RegExp(pattern, flags);

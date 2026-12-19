@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "اختبارات A/B: تجارب على المحتوى باستخدام feature flags"
 description: "شغّل اختبارات A/B على محتواك مع Intlayer: عرّف تجربة في intlayer.config.ts وقدّم متغيّر قاموس لكل فرع في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، دون وميض أو عدم تطابق في hydration."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "يأخذ `experiment` في القاعدة افتراضيًا مفتاح تجربتها؛ تحسب النتائج كل زائر مرة واحدة"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "السجل الأولي"
 author: aymericzip
@@ -43,7 +46,7 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="يُحدَّد الفرع في المتصفح دون أي طلب">
 
-يحصل كل زائر على معرّف مجهول يُخزَّن في cookie باسم `INTLAYER_VISITOR`. يُحسب الفرع من هذا المعرّف ومن اسم التجربة: لا استدعاء للخادم، ولا تخزين لكل تجربة، والفرع نفسه في كل زيارة.
+يحصل كل زائر على معرّف مجهول يُخزَّن في cookie باسم `INTLAYER_VISITOR`. يُحسب الفرع من هذا المعرّف ومن اسم التجربة: لا استدعاء للخادم، ولا تخزين لكل تجربة، والفرع نفسه في كل زيارة. يرسل Analytics هذا المعرّف مع مرات الظهور والأهداف، فيُحتسب كل زائر مرة واحدة. لا يخزّن الـ backend إلا تجزئة SHA-256 الخاصة به.
 
 </Accordion>
 <Accordion header="محدّد الأنواع ومترجم">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 الفرع الأول هو فرع المقارنة. دون `weight`، تتقاسم الفروع الزوار بالتساوي.
+
+تُسجَّل النتائج تحت مفتاح التجربة (`cta-copy`). اضبط `experiment` في القاعدة لاستخدام اسم آخر، مثلًا لمشاركة التقسيم نفسه بين عدة flags.
 
 </Step>
 <Step number={2} title="اكتب متغيّرًا لكل فرع">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % من زوار الهاتف المحمول في فرنسا
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-يُحتسب الهدف لكل تجربة يشارك فيها الزائر. وتُستبعد الفروع المفروضة والزوار خارج التجربة. تظهر النتائج في صفحة التجربة في لوحة التحكم.
+تحسب النتائج الزوار، لا مشاهدات الصفحات: الزائر الذي يرى خمس صفحات أو ينقر مرتين يُحتسب مرة واحدة. يُحتسب الهدف لكل تجربة دخلها الزائر قبل بلوغه، في أي صفحة. وتُستبعد الفروع المفروضة والزوار خارج التجربة. تظهر النتائج في صفحة التجربة في لوحة التحكم.
 
 لاستخدام أداة تحليلات أخرى، اقرأ الفرع باستخدام `getFlagDecision` وأرسله مع أحداثك:
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 الزائر خارج التجربة لا يملك حقل `experiment`، والفرع المفروض يحمل `isForced: true`: استبعد كليهما من نتائجك.
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **إعادة تسمية `experiment`** تعيد توزيع كل الفروع: لا تفعل ذلك إلا للبدء من الصفر.
 - **استخدام اسم `experiment` نفسه في اثنين من الـ flags** مع الفروع نفسها يضع الزائر في الفرع نفسه لكليهما. استخدم ذلك لاختبار تغيير يشمل عدة flags.
 
-تُكتب التجارب المعرّفة في `intlayer.config.ts` وقت الـ build: أي تغيير يتطلب rebuild. أما التجارب التي تُشغَّل من لوحة التحكم فتصل إلى تطبيقك عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md)، دون rebuild.
+تتغيّر التجارب المعرّفة في `intlayer.config.ts` مع rebuild. أما التجارب التي تُشغَّل من لوحة التحكم فتصل إلى تطبيقك عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) دون rebuild، ويتضمنها `intlayer build` التالي الذي يملك مفتاح وصول.
 
 ## إنهاء تجربة
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="هل يمكنني بدء تجربة أو إيقافها من الـ CMS؟">
 
-نعم، من صفحة **Experiments** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`.
+نعم، من صفحة **Experiments** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`. من دون `intlayer live`، يطبّق التغيير `intlayer build` التالي الذي يملك مفتاح وصول.
 
 </Question>
 <Question title="هل يمكن أن يكون الهدف صفحةً بدلًا من نقرة؟">

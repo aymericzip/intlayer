@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { getEditorClientSecret } from './secrets';
-import { getEditorClientSecret as getBrowserClientSecret } from './secrets.browser';
+import { getClientSecret } from './secrets';
+import { getClientSecret as getBrowserClientSecret } from './secrets.browser';
 
 describe('built secrets', () => {
   afterEach(() => {
@@ -10,11 +10,11 @@ describe('built secrets', () => {
   it('supplies the client secret on the server', () => {
     process.env.INTLAYER_CLIENT_SECRET = 'confidential_client_secret';
 
-    expect(getEditorClientSecret()).toBe('confidential_client_secret');
+    expect(getClientSecret()).toBe('confidential_client_secret');
   });
 
   it('returns undefined when the environment carries no secret', () => {
-    expect(getEditorClientSecret()).toBeUndefined();
+    expect(getClientSecret()).toBeUndefined();
   });
 
   it('never exposes the secret through the browser stub', () => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: CMS से बिना rebuild बदले जाने वाले टाइप्ड flags"
 description: "intlayer.config.ts में boolean और टाइप्ड string feature flags घोषित करें, उन्हें React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में useFlag से पढ़ें, और Intlayer CMS से बिना rebuild के बदलें।"
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "नियम का `experiment` default रूप से उसके प्रयोग की key होता है; access key होने पर `intlayer build` CMS के मान और नियम शामिल करता है"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`experiments` जोड़ा गया: flag पर टारगेटिंग नियम, क्रमिक rollouts और A/B टेस्ट, साथ ही वे dictionaries और tables जिनका variant उसके अनुसार चलता है"
@@ -313,10 +316,12 @@ Live Sync चालू करें, फिर अपने ऐप को `intla
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % विज़िटर हिस्सा लेते हैं
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 घोषणा से नतीजों तक, चरण-दर-चरण A/B टेस्ट के लिए [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) देखें।
 
-> प्रयोग build के समय लिखे जाते हैं। फ़िलहाल उन्हें बदलने के लिए rebuild चाहिए।
+> CMS में सेट किए गए नियम `intlayer.config.ts` के नियमों से पहले लागू होते हैं। ये `intlayer live` के ज़रिए, या access key वाले अगले `intlayer build` के साथ आपके ऐप तक पहुँचते हैं।
 
 ## कंटेंट चुनने वाले flags
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // विज़िटर के arm का
 - अगर dictionary कोई variant घोषित नहीं करती, तो provider का variant और फिर default entry इस्तेमाल होती है।
 - कॉल में दिया गया variant (`useIntlayer("cta", { variant: "urgent" })`) हमेशा प्राथमिकता पाता है।
 - एक dictionary सिर्फ़ एक flag के अनुसार चल सकती है।
+- जब किसी dictionary में उसके flag के किसी मान का variant नहीं होता, तो `intlayer build` चेतावनी देता है: उस मान वाले विज़िटर default entry देखेंगे।
 
 ### सर्वर-साइड रेंडरिंग
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer इस क्रम में पहला मान्य मान चुनता है:
 
-1. environment का CMS मान, जब तक `intlayer live` किसी access key के साथ चल रहा हो। यह मेमोरी में रहता है।
+1. environment का CMS मान, जब तक `intlayer live` किसी access key के साथ चल रहा हो, या access key के साथ `intlayer build` द्वारा लाया गया मान।
 2. `.intlayer/flag/flags.json`, जिसे आप हाथ से एडिट कर सकते हैं।
 3. घोषणा का `default`।
 
@@ -528,7 +532,7 @@ Intlayer इस क्रम में पहला मान्य मान �
 }
 ```
 
-`intlayer build` केवल फ़ाइल और डिफ़ॉल्ट मान पढ़ता है। जो मान अपनी घोषणा से मेल नहीं खाता (JSON में टाइपो, हटाया गया string मान) उसे टर्मिनल में चेतावनी के साथ अनदेखा किया जाता है, और डिफ़ॉल्ट लागू होता है। फ़ाइल वैसी ही रहती है जैसी आपने लिखी थी।
+Access key के बिना `intlayer build` सिर्फ़ फ़ाइल और default मान पढ़ता है। Access key होने पर यह CMS में सेट किए गए मान और नियम भी लाता है और उन्हें build में लिखता है, `flags.json` में कभी नहीं। जो मान अपनी घोषणा से मेल नहीं खाता (JSON में टाइपो, हटाया गया string मान), उसे टर्मिनल में चेतावनी के साथ अनदेखा किया जाता है और default लागू होता है। फ़ाइल वैसी ही रहती है जैसी आपने लिखी थी।
 
 अगर आपकी टीम को वही स्थानीय मान साझा करने हैं तो `flags.json` को commit करें, या उसे ignore करें ताकि हर डेवलपर अपने मान रखे। `npx intlayer build --clean` उसे सुरक्षित रखता है।
 
@@ -568,7 +572,7 @@ CMS का **Feature flags** पेज चुने गए environment के fl
 </Question>
 <Question title="क्या मैं किसी यूज़र, locale या विज़िटर्स के प्रतिशत को टार्गेट कर सकता हूँ?">
 
-हाँ, `experiments` के साथ: locale, देश, URL, डिवाइस, विज़िटर्स का प्रतिशत या A/B टेस्ट। [टारगेटिंग और प्रयोग](#टारगेटिंग-और-प्रयोग) देखें। फ़िलहाल प्रयोग `intlayer.config.ts` में रहते हैं: CMS अभी उन्हें edit नहीं कर सकता।
+हाँ, `experiments` के साथ: locale, देश, URL, डिवाइस, विज़िटर्स का प्रतिशत या A/B टेस्ट। [टारगेटिंग और प्रयोग](#टारगेटिंग-और-प्रयोग) देखें। आप CMS से भी A/B test शुरू कर सकते हैं: देखें [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)।
 
 </Question>
 <Question title="क्या flag का बदलाव पहले से deploy किए गए ऐप पर लागू होता है?">

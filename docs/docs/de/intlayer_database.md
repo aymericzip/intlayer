@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: Mehrsprachige Tabellen mit KI-Übersetzung"
 description: "Speichere Produkte, Artikel und Benutzerinhalte in typisierten, mit zod deklarierten Tabellen. Auto Fill übersetzt mehrsprachige Felder und Benutzer können eigene Datensätze im Browser oder in einer React-Native-App bearbeiten."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Optionen von `createDB`:
 | `variant`                  | Standardvariante für jeden Lesevorgang (siehe [Datensatzvarianten](#datensatzvarianten))                        |
 | `schemas`                  | Deine zod-Schemas: Schreibvorgänge werden zuerst lokal validiert, einschließlich `refine` und `transform`       |
 | `auth`                     | Angemeldeter Benutzer aus `createEndUserAuth()` (siehe [Benutzereigene Datensätze](#benutzereigene-datensatze)) |
-| `backendURL`               | Backend-URL, standardmäßig `editor.backendURL`                                                                  |
-| `clientId`, `clientSecret` | Zugriffsschlüssel, standardmäßig `editor.clientId` und `INTLAYER_CLIENT_SECRET`                                 |
+| `backendURL`               | Backend-URL, standardmäßig `cms.backendURL`                                                                     |
+| `clientId`, `clientSecret` | Zugriffsschlüssel, standardmäßig `auth.clientId` und `INTLAYER_CLIENT_SECRET`                                   |
 
 ## Benutzereigene Datensätze
 

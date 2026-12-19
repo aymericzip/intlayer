@@ -80,7 +80,7 @@ export const useIntlayerOAuthOptions = (props?: UseIntlayerAuthProps) => {
   const rawConfig = props?.intlayerConfiguration ?? configuration;
   // Only use the config if it's fully populated; an empty object (e.g. while
   // the session is still loading) has no `editor` key and would crash API
-  // getters that do `intlayerConfig.editor.backendURL`.
+  // getters that do `intlayerConfig.cms.backendURL`.
   const resolvedConfig = rawConfig?.editor ? rawConfig : undefined;
 
   return { options, resolvedConfig };

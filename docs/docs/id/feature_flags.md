@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flag: flag bertipe yang Anda ubah dari CMS, tanpa rebuild"
 description: "Deklarasikan feature flag boolean dan string bertipe di intlayer.config.ts, baca dengan useFlag di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, dan ubah dari Intlayer CMS tanpa rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` pada aturan default ke key eksperimennya; `intlayer build` menyertakan nilai dan aturan CMS saat memiliki access key"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Menambahkan `experiments`: aturan penargetan, rollout bertahap, dan uji A/B pada flag, serta kamus dan tabel yang variannya mengikuti flag"
@@ -313,10 +316,12 @@ Aktifkan Live Sync, lalu jalankan aplikasi Anda di samping `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % pengunjung ikut serta
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Untuk uji A/B langkah demi langkah, dari deklarasi hingga hasil, lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
 
-> Eksperimen ditulis saat build. Untuk saat ini, mengubahnya memerlukan rebuild.
+> Aturan yang diatur di CMS berlaku sebelum aturan dari `intlayer.config.ts`. Aturan ini sampai ke aplikasi Anda melalui `intlayer live`, atau pada `intlayer build` berikutnya yang memiliki access key.
 
 ## Flag yang memilih konten
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // varian dari lengan pengunjung
 - Varian yang tidak dideklarasikan kamus digantikan oleh varian dari provider, lalu entri default.
 - Varian yang diberikan pada panggilan (`useIntlayer("cta", { variant: "urgent" })`) selalu menang.
 - Sebuah kamus hanya dapat mengikuti satu flag.
+- `intlayer build` memberi peringatan saat sebuah kamus tidak memiliki varian untuk suatu nilai flag-nya: pengunjung yang mendapat nilai itu akan melihat entri default.
 
 ### Rendering sisi server
 
@@ -516,7 +520,7 @@ Aplikasi Anda hanya menanggung biaya fitur ini saat memakainya: proyek tanpa `ex
 
 Intlayer memilih nilai valid pertama, dengan urutan ini:
 
-1. Nilai CMS untuk environment, selama `intlayer live` berjalan dengan access key. Nilai ini tetap di memori.
+1. Nilai CMS untuk environment, selama `intlayer live` berjalan dengan access key, atau yang diambil oleh `intlayer build` dengan access key.
 2. `.intlayer/flag/flags.json`, yang dapat Anda edit secara manual.
 3. `default` dari deklarasi.
 
@@ -528,7 +532,7 @@ Intlayer memilih nilai valid pertama, dengan urutan ini:
 }
 ```
 
-`intlayer build` hanya membaca file dan nilai default. Nilai yang tidak cocok dengan deklarasinya (salah ketik di JSON, nilai string yang dihapus) diabaikan dengan peringatan di terminal, dan default berlaku. File itu sendiri dibiarkan seperti yang Anda tulis.
+Tanpa access key, `intlayer build` hanya membaca file dan nilai default. Dengan access key, ia juga mengambil nilai dan aturan yang diatur di CMS lalu menuliskannya ke build, tidak pernah ke `flags.json`. Nilai yang tidak cocok dengan deklarasinya (salah ketik di JSON, nilai string yang dihapus) diabaikan dengan peringatan di terminal, dan nilai default berlaku. File itu sendiri tetap seperti yang Anda tulis.
 
 Commit `flags.json` jika tim Anda perlu berbagi nilai lokal yang sama, atau abaikan agar setiap developer menyimpan nilainya sendiri. `npx intlayer build --clean` mempertahankannya.
 
@@ -568,7 +572,7 @@ Tidak. Tanpa access key, edit `.intlayer/flag/flags.json` dan aplikasi Anda memb
 </Question>
 <Question title="Bisakah saya menargetkan pengguna, locale, atau persentase pengunjung?">
 
-Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung, atau uji A/B. Lihat [Penargetan dan eksperimen](#penargetan-dan-eksperimen). Untuk saat ini eksperimen berada di `intlayer.config.ts`: CMS belum dapat mengeditnya.
+Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung, atau uji A/B. Lihat [Penargetan dan eksperimen](#penargetan-dan-eksperimen). Anda juga bisa memulai A/B test dari CMS: lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
 
 </Question>
 <Question title="Apakah perubahan flag berlaku untuk aplikasi yang sudah di-deploy?">

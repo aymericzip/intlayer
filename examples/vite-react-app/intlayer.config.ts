@@ -9,16 +9,22 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.ITALIAN],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    enabled: true,
+  auth: {
     applicationURL: 'http://localhost:5173',
-    editorURL: 'http://localhost:8000',
-    cmsURL: 'http://localhost:3000',
-    backendURL: 'http://localhost:3100',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    enabled: true,
+    url: 'http://localhost:8000',
+  },
+  cms: {
+    url: 'http://localhost:3000',
+    backendURL: 'http://localhost:3100',
+  },
+  liveSync: {
     // `intlayer live` streams the CMS changes (dictionaries, feature flags)
-    liveSync: true,
+    enabled: true,
   },
   ai: {
     provider: 'openai',
@@ -85,7 +91,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: 'experiment',
-          experiment: 'cta-copy-test',
           arms: [{ value: 'default' }, { value: 'urgent' }],
         },
       ],

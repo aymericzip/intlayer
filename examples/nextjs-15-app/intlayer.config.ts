@@ -24,9 +24,11 @@ const config: IntlayerConfig = {
   dictionary: {
     contentAutoTransformation: true,
   },
-  editor: {
-    liveSync: false,
+  auth: {
     applicationURL: 'http://localhost:3000',
+  },
+  liveSync: {
+    enabled: false,
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B Testing: feature flags से कंटेंट पर प्रयोग"
 description: "Intlayer से अपने कंटेंट पर A/B टेस्ट चलाएँ: intlayer.config.ts में एक प्रयोग घोषित करें और React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में हर arm के लिए dictionary का एक variant दें, बिना flicker या hydration mismatch के।"
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "नियम का `experiment` default रूप से उसके प्रयोग की key होता है; नतीजे हर विज़िटर को एक बार गिनते हैं"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "शुरुआती इतिहास"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B टेस्ट किसी पेज के दो संस्करण �
 <AccordionGroup>
 <Accordion header="ब्राउज़र में तय, बिना किसी request के">
 
-हर विज़िटर को एक अनाम id मिलती है, जो `INTLAYER_VISITOR` cookie में रखी जाती है। arm इसी id और प्रयोग के नाम से निकाला जाता है: न सर्वर कॉल, न हर प्रयोग के लिए storage, और हर विज़िट पर वही arm।
+हर विज़िटर को एक अनाम id मिलती है, जो `INTLAYER_VISITOR` cookie में रखी जाती है। arm इसी id और प्रयोग के नाम से निकाला जाता है: न सर्वर कॉल, न हर प्रयोग के लिए storage, और हर विज़िट पर वही arm। Analytics यह id exposures और goals के साथ भेजता है, ताकि हर विज़िटर एक ही बार गिना जाए। Backend केवल इसका SHA-256 hash स्टोर करता है।
 
 </Accordion>
 <Accordion header="Typed और अनूदित">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 पहला arm control है। `weight` के बिना arms विज़िटर्स को बराबर बाँटते हैं।
+
+नतीजे प्रयोग की key (`cta-copy`) के नाम से दर्ज होते हैं। कोई दूसरा नाम इस्तेमाल करने के लिए नियम में `experiment` सेट करें, जैसे एक ही बँटवारा कई flags में साझा करने के लिए।
 
 </Step>
 <Step number={2} title="हर arm के लिए एक variant लिखें">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // फ़्रांस के 20 % मोबाइल विज़िटर्स
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-लक्ष्य हर उस प्रयोग के लिए गिना जाता है जिसमें विज़िटर शामिल है। Force किए गए arms और प्रयोग से बाहर के विज़िटर नहीं गिने जाते। नतीजे डैशबोर्ड के प्रयोग पेज पर दिखते हैं।
+नतीजे विज़िटर गिनते हैं, पेज व्यू नहीं: पाँच पेज देखने या दो बार क्लिक करने वाला विज़िटर एक बार गिना जाता है। लक्ष्य हर उस प्रयोग के लिए गिना जाता है जिसमें विज़िटर उस तक पहुँचने से पहले शामिल हुआ, किसी भी पेज पर। Force किए गए arms और प्रयोग से बाहर के विज़िटर नहीं गिने जाते। नतीजे डैशबोर्ड के प्रयोग पेज पर दिखते हैं।
 
 कोई दूसरा analytics टूल इस्तेमाल करने के लिए `getFlagDecision` से arm पढ़ें और उसे अपने events के साथ भेजें:
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 प्रयोग से बाहर के विज़िटर में `experiment` फ़ील्ड नहीं होता, और force किए गए arm में `isForced: true` होता है: दोनों को अपने नतीजों से बाहर रखें।
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment` का नाम बदलना** सभी arms को फिर से बाँटता है: ऐसा सिर्फ़ शुरू से दोबारा शुरू करने के लिए करें।
 - **एक ही `experiment` नाम वाले दो flags**, जिनके arms भी वही हों, विज़िटर को दोनों में एक ही arm में रखते हैं। कई flags में फैले बदलाव को टेस्ट करने के लिए इसका उपयोग करें।
 
-`intlayer.config.ts` में घोषित प्रयोग build के समय लिखे जाते हैं: बदलाव के लिए rebuild चाहिए। डैशबोर्ड से चलाए गए प्रयोग [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए आपके ऐप तक बिना rebuild के पहुँचते हैं।
+`intlayer.config.ts` में घोषित प्रयोग rebuild से बदलते हैं। डैशबोर्ड से चलाए गए प्रयोग [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए बिना rebuild के आपके ऐप तक पहुँचते हैं, और access key वाला अगला `intlayer build` उन्हें शामिल करता है।
 
 ## प्रयोग समाप्त करना
 
@@ -313,7 +316,7 @@ Single-page app में नहीं: arm पहले render से पहल
 </Question>
 <Question title="क्या CMS से प्रयोग शुरू या बंद किया जा सकता है?">
 
-हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है।
+हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
 
 </Question>
 <Question title="क्या क्लिक के बजाय कोई पेज लक्ष्य हो सकता है?">

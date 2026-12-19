@@ -104,26 +104,37 @@ describe('createAnalyticsClient', () => {
     }
   });
 
-  it('sends a goal at once, then once per experiment', () => {
+  it('sends a goal at once, with the visitor id for attribution', () => {
     const client = createAnalyticsClient({
       ...config,
       getExperiments: () => [{ experimentKey: 'hero-test', variant: 'b' }],
+      getVisitorId: () => 'visitor-1',
     });
 
     client.track('cta_click', { value: 12 });
 
     expect(sendEventsMock).toHaveBeenCalledTimes(1);
-    expect(sentEvents()).toMatchObject([
-      { type: 'conversion', goal: 'cta_click', value: 12 },
-      {
+    expect(sentEvents()).toEqual([
+      expect.objectContaining({
         type: 'conversion',
         goal: 'cta_click',
         value: 12,
-        experimentKey: 'hero-test',
-        variant: 'b',
-      },
+      }),
     ]);
     expect(sentEvents()[0]).not.toHaveProperty('experimentKey');
+    expect(sendEventsMock.mock.calls[0]?.[1].visitorId).toBe('visitor-1');
+  });
+
+  it('keeps the visitor id off batches without experiment activity', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      getVisitorId: () => 'visitor-1',
+    });
+
+    client.trackPageView({ url: '/pricing' });
+    client.flush();
+
+    expect(sendEventsMock.mock.calls[0]?.[1].visitorId).toBeUndefined();
   });
 
   it('records the arm of each experiment on every page view', () => {

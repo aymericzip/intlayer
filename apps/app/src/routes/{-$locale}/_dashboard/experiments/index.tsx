@@ -4,10 +4,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
 import { useState } from 'react';
 import { getDatabaseHead } from '#components/Database/databaseHead';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
 import { EmptyExperiments } from '#components/Experiments/EmptyExperiments';
 import {
   canWriteExperiments,
@@ -15,6 +11,7 @@ import {
 } from '#components/Experiments/ExperimentLayout';
 import { ExperimentList } from '#components/Experiments/ExperimentList';
 import { ExperimentCreationModal } from '#components/Experiments/ExperimentWizard/ExperimentCreationModal';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 
 type ExperimentsSearch = {
@@ -69,12 +66,12 @@ function ExperimentsPage() {
   };
 
   const renderExperiments = () => {
-    if (experimentsQuery.isPending) return <DatabaseLoading />;
+    if (experimentsQuery.isPending) return <PageLoading />;
 
     if (experimentsQuery.isError) {
       return (
         <div className="px-10">
-          <DatabaseError onRetry={() => experimentsQuery.refetch()} />
+          <PageError onRetry={() => experimentsQuery.refetch()} />
         </div>
       );
     }

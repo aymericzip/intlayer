@@ -4,9 +4,10 @@ import { Container } from '@intlayer/design-system/container';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { Blend, Columns, Filter, Plus, Trash2 } from 'lucide-react';
+import { Blend, Columns, Plus, Trash2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { FilterButton } from '#components/Filters/FilterButton';
 import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import {
@@ -16,6 +17,10 @@ import {
 import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance } from '#utils/reactTable';
+import {
+  countDictionaryFilters,
+  parseDictionaryFilters,
+} from './dictionaryFilters';
 import { PushUnmergedDictionariesButton } from './PushUnmergedDictionariesButton';
 import type { useDictionaryDashboard } from './useDictionaryDashboard';
 
@@ -47,28 +52,9 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
 
   const selectedCount = Object.keys(state.rowSelection).length;
 
-  const activeTypes =
-    dashboard.kind !== 'dictionary' && params.type
-      ? params.type.split(',')
-      : [];
-  const hasAppliedFilters =
-    params.location !== 'none' ||
-    (!dashboard.fixedTag && !!params.tags) ||
-    activeTypes.length > 0;
-  const activeTags =
-    !dashboard.fixedTag && params.tags
-      ? (params.tags as string).split(',')
-      : [];
-  const activeLocations =
-    params.location === 'none'
-      ? []
-      : params.location === 'both'
-        ? ['remote', 'local']
-        : params.location === 'remote'
-          ? ['remote']
-          : ['local'];
-  const appliedFiltersCount =
-    activeTags.length + activeLocations.length + activeTypes.length;
+  const appliedFilterCount = countDictionaryFilters(
+    parseDictionaryFilters(params, dashboard)
+  );
 
   return (
     <div className="flex items-center justify-between gap-4 px-10">
@@ -85,33 +71,10 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="relative">
-            <PopoverStatic identifier="dictionary-filters">
-              <Button
-                variant="hoverable"
-                color="text"
-                size="md"
-                className={TOOLBAR_BUTTON_CLASS_NAME}
-                onClick={() => state.setIsFiltersModalOpen(true)}
-                Icon={Filter}
-                label={content.filterLabels.button.value}
-              >
-                {content.filterLabels.button}
-              </Button>
-              {!state.isFiltersModalOpen && (
-                <PopoverStatic.Detail identifier="dictionary-filters">
-                  <Container className="w-max p-3" roundedSize="xl">
-                    <p>{content.filterLabels.popover}</p>
-                  </Container>
-                </PopoverStatic.Detail>
-              )}
-            </PopoverStatic>
-            {hasAppliedFilters && (
-              <span className="pointer-events-none absolute -inset-e-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text text-xs text-card">
-                {appliedFiltersCount}
-              </span>
-            )}
-          </div>
+          <FilterButton
+            appliedCount={appliedFilterCount}
+            onClick={() => state.setIsFiltersModalOpen(true)}
+          />
           <PopoverStatic identifier="dictionary-columns">
             <Button
               variant="hoverable"

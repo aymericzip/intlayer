@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer ビジュアルエディター：その場でコンテンツを編集"
 description: Intlayerエディターを使用して多言語ウェブサイトを管理する方法を発見してください。このオンラインドキュメントの手順に従って、数分でプロジェクトを設定することができます。
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 他の設定
-  editor: {
+  auth: {
     /**
      * 必須
      * アプリケーションの URL。
@@ -126,6 +126,8 @@ const config: IntlayerConfig = {
      * 例: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * 任意
      * デフォルトは `true`。`false` の場合、エディタは無効化されアクセスできません。
@@ -143,7 +145,7 @@ const config: IntlayerConfig = {
      * デフォルトは "http://localhost:8000"
      * エディタサーバーの URL。
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -170,9 +172,9 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-> **アプリケーションを並行して実行する必要があることに注意してください。** アプリケーション URL は、エディター設定で設定した URL (`applicationURL`) と一致する必要があります。
+> **アプリケーションを並行して実行する必要があることに注意してください。** アプリケーション URL は、設定で設定した URL (`auth.applicationURL`) と一致する必要があります。
 
-> **アプリケーションは並行して実行する必要があります。** アプリケーションの URL はエディタ設定の `applicationURL` と一致している必要があります。
+> **アプリケーションは並行して実行する必要があります。** アプリケーションの URL は設定の `auth.applicationURL` と一致している必要があります。
 
 2. 次に、指定された URL を開きます。デフォルトは `http://localhost:8000` です。
 
@@ -224,7 +226,7 @@ pnpm intlayer-editor start -e development
 
 - Intlayer 設定ファイルで [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#editor-configuration) 設定が正しく設定されている。
   - 必須フィールド:
-    - アプリケーション URL はエディタ設定 (`applicationURL`) に設定したものと一致する必要があります。
+    - アプリケーション URL は設定 (`auth.applicationURL`) に設定したものと一致する必要があります。
 
 - ビジュアルエディターは iframe を使用してウェブサイトを表示します。ウェブサイトのコンテンツセキュリティポリシー（CSP）が CMS の URL を `frame-ancestors` として許可していることを確認してください（デフォルトは `http://localhost:8000`）。エディターのコンソールでエラーがないか確認してください。
 
@@ -305,7 +307,7 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="エディターが空白ページを表示したり、サイトの読み込みを拒否したりします。何を確認すべきですか？">
 
-エディターはアプリケーションをiframe内に表示するため、Content Security Policyでエディターのオリジンを `frame-ancestors` として許可する必要があります。デフォルトでは `http://localhost:8000` です。また、エディター設定の `applicationURL` が、実際にアプリが提供されているURLと一致していることを確認してください。エディターのコンソールは両方の失敗を報告します。
+エディターはアプリケーションをiframe内に表示するため、Content Security Policyでエディターのオリジンを `frame-ancestors` として許可する必要があります。デフォルトでは `http://localhost:8000` です。また、設定の `auth.applicationURL` が、実際にアプリが提供されているURLと一致していることを確認してください。エディターのコンソールは両方の失敗を報告します。
 
 エディターと通信するには、アプリケーションに `@intlayer/editor` パッケージも必要です。これは各フレームワークのパッケージ（`react-intlayer`、`vue-intlayer` など）のオプション依存関係で、デフォルトでインストールされます。オプション依存関係なしでインストールする場合（例: `npm install --omit=optional`）は、自分で追加してください: `npm install @intlayer/editor`
 

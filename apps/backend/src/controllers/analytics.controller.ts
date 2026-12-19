@@ -57,6 +57,8 @@ export type IngestAnalyticsBody = {
    */
   clientId?: string;
   sessionId: string;
+  /** Flag visitor id, sent with experiment activity. */
+  visitorId?: string;
   sdkVersion: string;
   events: IncomingAnalyticsEvent[];
 };
@@ -87,7 +89,7 @@ export const ingestAnalyticsEvents = async (
   request: FastifyRequest<{ Body: IngestAnalyticsBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { token, clientId, sessionId, events } = request.body ?? {};
+  const { token, clientId, sessionId, visitorId, events } = request.body ?? {};
 
   if (isBotRequest(request)) {
     // Silently accept — never tell a crawler its events were discarded.
@@ -130,6 +132,7 @@ export const ingestAnalyticsEvents = async (
     const boundedEvents = events.slice(0, MAX_EVENTS_PER_BATCH);
     await analyticsService.ingestEvents(projectId, boundedEvents, {
       sessionId,
+      visitorId,
       ...resolveRequestGeo(request),
     });
 

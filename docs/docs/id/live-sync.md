@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Sinkronisasi langsung | Refleksikan perubahan konten CMS saat runtime
 description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer CMS saat runtime, tanpa perlu build ulang atau deploy ulang.
@@ -55,12 +55,13 @@ Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di 
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // Access key proyek Anda, untuk menerima perubahan CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 Build ulang aplikasi Anda setelah perubahan ini: setiap dictionary membawa revisi yang dibandingkan oleh Live Sync. Live Sync bekerja dengan setiap `importMode`.
 
-Rute live selalu berada di bawah `/_intlayer`. Tanpa `liveSyncURL`, halaman mencarinya di origin aplikasi Anda: mode proxy di bawah menyajikannya di sana, sehingga bekerja di domain mana pun tanpa perubahan CORS atau CSP.
+Rute live selalu berada di bawah `/_intlayer`. Tanpa `liveSync.url`, halaman mencarinya di origin aplikasi Anda: mode proxy di bawah menyajikannya di sana, sehingga bekerja di domain mana pun tanpa perubahan CORS atau CSP.
 
 </Step>
 <Step number={2} title="Jalankan aplikasi Anda di belakang intlayer live">
@@ -119,7 +120,7 @@ Untuk server yang dibangun oleh TanStack Start, React Router, Nuxt, SvelteKit, S
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live` sendiri dan arahkan `liveSyncURL` ke IP komputer Anda.
+Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live` sendiri dan arahkan `liveSync.url` ke IP komputer Anda.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 di emulator Android
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 di emulator Android
 },
 ```
 
   </Tab>
 </Tabs>
 
-Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda. Atur `liveSyncURL` ke origin-nya, tanpa path: `intlayer live` mendengarkan port dari URL ini (`4000` jika tidak ada).
+Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda. Atur `liveSync.url` ke origin-nya, tanpa path: `intlayer live` mendengarkan port dari URL ini (`4000` jika tidak ada).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda.
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` berhenti saat startup ketika `liveSyncURL` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveSyncPort` ke port yang didengarkan `intlayer live`.
+`intlayer live` berhenti saat startup ketika `liveSync.url` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveSync.port` ke port yang didengarkan `intlayer live`.
 
 </Step>
 <Step number={3} title="Edit dictionary di CMS">
@@ -188,7 +189,7 @@ Setiap framework me-render perubahan dengan cara berikut:
 | Halaman Astro, loader, rute API (`getIntlayer`)           | Membaca konten baru.                                                                                       | Island mengikuti framework-nya di atas.                                        |
 | React Native                                              | Tidak ada.                                                                                                 | Menampilkan konten baru.                                                       |
 
-[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama.
+[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Sync, `intlayer build` menyertakan nilai flag dan eksperimen dari CMS saat access key dikonfigurasi.
 
 ## Men-deploy Live Sync
 
@@ -205,7 +206,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 </Step>
 <Step number={3} title="Izinkan akses ke backend Intlayer">
 
-`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `editor.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan CMS. Izinkan koneksi keluar ini.
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `cms.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan CMS. Izinkan koneksi keluar ini.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 ## Catatan dan batasan
 
 - Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
-- `liveSyncURL` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
+- `liveSync.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
 - Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di CMS, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
 - Pengunjung dapat membaca semua flag dan kamus yang disajikan. Jangan pernah menaruh secret di dalamnya, dan periksa izin di server Anda, bukan dengan flag.

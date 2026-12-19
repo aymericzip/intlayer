@@ -39,7 +39,7 @@ export const publicContract = defineRouteGroup({
       schemas: {
         body: z.optional(
           z.object({
-            /** The project's public key (`editor.clientId`). */
+            /** The project's public key (`auth.clientId`). */
             clientId: z.optional(z.string()),
           })
         ),

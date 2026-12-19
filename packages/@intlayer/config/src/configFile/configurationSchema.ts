@@ -2,6 +2,10 @@ import { AiProviders } from '@intlayer/types/config';
 import { FLAG_KEY_MAX_LENGTH, FLAG_KEY_PATTERN } from '@intlayer/types/flag';
 import { z } from 'zod/mini';
 import englishLocale from 'zod/v4/locales/en.js';
+import {
+  getMovedEditorKeyMessage,
+  isMovedEditorKey,
+} from './movedConfigurationKeys';
 
 export const internationalizationSchema = z.object({
   locales: z.array(z.string()).check(z.minLength(1)),
@@ -134,22 +138,58 @@ const isOriginURL = (value: string): boolean => {
   }
 };
 
-export const editorSchema = z.object({
-  applicationURL: z.optional(z.union([z.url(), z.literal('')])),
-  editorURL: z.optional(z.union([z.url(), z.literal('')])),
-  cmsURL: z.optional(z.union([z.url(), z.literal('')])),
-  backendURL: z.optional(z.union([z.url(), z.literal('')])),
-  port: z.optional(z.int().check(z.positive(), z.maximum(65535))),
-  enabled: z.optional(z.boolean()),
+/** URL field accepting an empty string, which falls back to the default. */
+const optionalURLSchema = z.optional(z.union([z.url(), z.literal('')]));
+
+/** Network port field. */
+const optionalPortSchema = z.optional(
+  z.int().check(z.positive(), z.maximum(65535))
+);
+
+export const authSchema = z.object({
   clientId: z.optional(z.string()),
   clientSecret: z.optional(z.string()),
+  applicationURL: optionalURLSchema,
+});
+
+/**
+ * Loose so that the v9 keys moved out of `editor` reach the check below and
+ * are reported with their new path, instead of being silently dropped.
+ */
+export const editorSchema = z
+  .looseObject({
+    enabled: z.optional(z.boolean()),
+    url: optionalURLSchema,
+    port: optionalPortSchema,
+  })
+  .check(
+    z.superRefine((editor, context) => {
+      for (const key of Object.keys(editor)) {
+        if (!isMovedEditorKey(key)) continue;
+
+        context.addIssue({
+          code: 'custom',
+          input: editor[key],
+          message: getMovedEditorKeyMessage(key),
+          path: [key],
+        });
+      }
+    })
+  );
+
+export const cmsSchema = z.object({
+  enabled: z.optional(z.boolean()),
+  url: optionalURLSchema,
+  backendURL: optionalURLSchema,
   dictionaryPriorityStrategy: z.optional(
     z.enum(['local_first', 'distant_first'])
   ),
-  liveSync: z.optional(z.boolean()),
-  liveSyncPort: z.optional(z.int().check(z.positive(), z.maximum(65535))),
+});
+
+export const liveSyncSchema = z.object({
+  enabled: z.optional(z.boolean()),
   // An origin only: the live routes are always under `/_intlayer`
-  liveSyncURL: z.optional(
+  url: z.optional(
     z.union([
       z.string().check(
         z.refine(isOriginURL, {
@@ -160,6 +200,7 @@ export const editorSchema = z.object({
       z.literal(''),
     ])
   ),
+  port: optionalPortSchema,
 });
 
 export const analyticsSchema = z.object({
@@ -264,13 +305,14 @@ const createFlagRulesSchema = <ValueSchema extends z.ZodMiniType>(
       }),
       z.object({
         kind: z.literal('rollout'),
+        id: z.optional(z.string().check(z.minLength(1))),
         percentage: percentageSchema,
         value: valueSchema,
         when: z.optional(flagAudienceSchema),
       }),
       z.object({
         kind: z.literal('experiment'),
-        experiment: z.string().check(z.minLength(1)),
+        experiment: z.optional(z.string().check(z.minLength(1))),
         arms: z
           .array(
             z.object({
@@ -528,7 +570,10 @@ export const intlayerConfigSchema = z
     routing: z.optional(routingSchema),
     content: z.optional(contentSchema),
     system: z.optional(systemSchema),
+    auth: z.optional(authSchema),
     editor: z.optional(editorSchema),
+    cms: z.optional(cmsSchema),
+    liveSync: z.optional(liveSyncSchema),
     analytics: z.optional(analyticsSchema),
     log: z.optional(logSchema),
     ai: z.optional(aiSchema),

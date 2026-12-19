@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: Live Sync | Отражение изменений контента CMS в реальном времени
 description: Позвольте вашему приложению отражать изменения контента Intlayer CMS в реальном времени, без пересборки и повторного развёртывания.
@@ -55,12 +55,13 @@ Live Sync применяет изменения [CMS Intlayer](https://github.co
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // Ключ доступа вашего проекта для получения изменений из CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 Пересоберите приложение после этого изменения: каждый словарь несёт ревизию, с которой сравнивает Live Sync. Live Sync работает с любым `importMode`.
 
-Live-маршруты всегда находятся под `/_intlayer`. Без `liveSyncURL` страницы ищут их на origin вашего приложения: режим прокси ниже отдаёт их там, поэтому всё работает на любом домене без изменений CORS или CSP.
+Live-маршруты всегда находятся под `/_intlayer`. Без `liveSync.url` страницы ищут их на origin вашего приложения: режим прокси ниже отдаёт их там, поэтому всё работает на любом домене без изменений CORS или CSP.
 
 </Step>
 <Step number={2} title="Запустите приложение за intlayer live">
@@ -119,7 +120,7 @@ Vite не читает `PORT`: передайте ему второй порт �
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Приложение работает на устройстве, а не за прокси: запустите `intlayer live` отдельно и укажите в `liveSyncURL` IP вашего компьютера.
+Приложение работает на устройстве, а не за прокси: запустите `intlayer live` отдельно и укажите в `liveSync.url` IP вашего компьютера.
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ Vite не читает `PORT`: передайте ему второй порт �
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // 10.0.2.2 в эмуляторе Android
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 в эмуляторе Android
 },
 ```
 
   </Tab>
 </Tabs>
 
-Без портов `intlayer live` работает отдельно и не отдаёт ваше приложение. Задайте `liveSyncURL` как его origin, без пути: `intlayer live` слушает порт из этого URL (`4000`, если порта нет).
+Без портов `intlayer live` работает отдельно и не отдаёт ваше приложение. Задайте `liveSync.url` как его origin, без пути: `intlayer live` слушает порт из этого URL (`4000`, если порта нет).
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ editor: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` останавливается при запуске, если локальный `liveSyncURL` не указывает на порт, который он слушает, например `http://localhost:4000` при `intlayer live 3000:4143`. За reverse proxy, где у публичного URL другой порт, задайте `liveSyncPort` как порт, который слушает `intlayer live`.
+`intlayer live` останавливается при запуске, если локальный `liveSync.url` не указывает на порт, который он слушает, например `http://localhost:4000` при `intlayer live 3000:4143`. За reverse proxy, где у публичного URL другой порт, задайте `liveSync.port` как порт, который слушает `intlayer live`.
 
 </Step>
 <Step number={3} title="Измените словарь в CMS">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Страницы Astro, loaders, API-маршруты (`getIntlayer`)     | Читает новый контент.                                                                                 | Islands следуют своему фреймворку выше.                                       |
 | React Native                                              | Нет.                                                                                                  | Показывает новый контент.                                                     |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/feature_flags.md) используют то же соединение.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/feature_flags.md) используют то же соединение. Без Live Sync `intlayer build` включает значения флагов и эксперименты из CMS, если настроен ключ доступа.
 
 ## Деплой Live Sync
 
@@ -205,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Разрешите доступ к бэкенду Intlayer">
 
-`intlayer live` держит открытым HTTPS-соединение с `editor.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из CMS. Разрешите это исходящее соединение.
+`intlayer live` держит открытым HTTPS-соединение с `cms.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из CMS. Разрешите это исходящее соединение.
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## Примечания и ограничения
 
 - Страница Next.js, отрендеренная при сборке (статическая), хранит в Server Components контент своей сборки: сделайте её динамической, чтобы показывать изменения. Клиентские компоненты обновляются на любой странице.
-- `liveSyncURL` на другом origin, чем ваш сайт, нужно разрешить в `connect-src` вашей политики безопасности (CSP).
+- `liveSync.url` на другом origin, чем ваш сайт, нужно разрешить в `connect-src` вашей политики безопасности (CSP).
 - Если `intlayer live` недоступен, открытые страницы сохраняют последний полученный контент и переподключаются сами.
 - Маршруты `/_intlayer` публичны и доступны только для чтения. Контент и флаги меняются только в CMS, с аккаунтом или ключом доступа, у которого есть право записи. `clientSecret` никогда не попадает в браузер.
 - Посетители могут прочитать любой отдаваемый флаг и словарь. Никогда не храните в них секреты и проверяйте права на своём сервере, а не с помощью флага.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "בדיקות A/B: ניסויי תוכן עם feature flags"
 description: "הריצו בדיקות A/B על התוכן שלכם עם Intlayer: הגדירו ניסוי ב-intlayer.config.ts והגישו וריאנט מילון לכל זרוע ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, בלי הבהובים ובלי אי-התאמת hydration."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` של כלל מקבל כברירת מחדל את המפתח של הניסוי שלו; התוצאות סופרות כל מבקר פעם אחת"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "היסטוריה ראשונית"
 author: aymericzip
@@ -43,7 +46,7 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="נקבע בדפדפן, בלי בקשה">
 
-כל מבקר מקבל מזהה אנונימי שנשמר ב-cookie בשם `INTLAYER_VISITOR`. הזרוע מחושבת מהמזהה הזה ומשם הניסוי: בלי קריאה לשרת, בלי אחסון לכל ניסוי, ועם אותה זרוע בכל ביקור.
+כל מבקר מקבל מזהה אנונימי שנשמר ב-cookie בשם `INTLAYER_VISITOR`. הזרוע מחושבת מהמזהה הזה ומשם הניסוי: בלי קריאה לשרת, בלי אחסון לכל ניסוי, ועם אותה זרוע בכל ביקור. Analytics שולח את המזהה הזה עם החשיפות והיעדים, כך שכל מבקר נספר פעם אחת. ה-backend שומר רק את ה-hash מסוג SHA-256 שלו.
 
 </Accordion>
 <Accordion header="עם טיפוסים ומתורגם">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 הזרוע הראשונה היא קבוצת הביקורת. בלי `weight`, הזרועות מתחלקות במבקרים שווה בשווה.
+
+התוצאות נרשמות תחת המפתח של הניסוי (`cta-copy`). הגדירו `experiment` בכלל כדי להשתמש בשם אחר, למשל כדי לשתף אותה חלוקה בין כמה flags.
 
 </Step>
 <Step number={2} title="כתבו וריאנט אחד לכל זרוע">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % מהמבקרים במובייל בצרפת
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-היעד נספר לכל ניסוי שהמבקר משתתף בו. זרועות כפויות ומבקרים מחוץ לניסוי לא נכללים. התוצאות מופיעות בעמוד הניסוי בדשבורד.
+התוצאות סופרות מבקרים, לא צפיות בעמודים: מבקר שרואה חמישה עמודים או לוחץ פעמיים נספר פעם אחת. יעד נספר לכל ניסוי שהמבקר נכנס אליו לפני שהגיע ליעד, בכל עמוד. זרועות כפויות ומבקרים מחוץ לניסוי לא נכללים. התוצאות מופיעות בעמוד הניסוי בדשבורד.
 
 כדי להשתמש בכלי analytics אחר, קראו את הזרוע עם `getFlagDecision` ושלחו אותה עם האירועים שלכם:
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 למבקר מחוץ לניסוי אין שדה `experiment`, ולזרוע כפויה יש `isForced: true`: השמיטו את שניהם מהתוצאות.
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **שינוי השם של `experiment`** מגריל מחדש את כל הזרועות: עשו זאת רק כדי להתחיל מאפס.
 - **שני flags עם אותו שם `experiment`** ואותן זרועות מציבים את המבקר באותה זרוע בשניהם. השתמשו בזה כדי לבדוק שינוי שמשתרע על כמה flags.
 
-ניסויים שמוגדרים ב-`intlayer.config.ts` נכתבים בזמן ה-build: שינוי דורש rebuild. ניסויים שמריצים מהדשבורד מגיעים לאפליקציה דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md), בלי rebuild.
+ניסויים שמוגדרים ב-`intlayer.config.ts` משתנים עם rebuild. ניסויים שמריצים מהדשבורד מגיעים לאפליקציה דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) בלי rebuild, וה-`intlayer build` הבא עם מפתח גישה כולל אותם.
 
 ## סיום ניסוי
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="אפשר להתחיל או לעצור ניסוי מה-CMS?">
 
-כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`.
+כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
 
 </Question>
 <Question title="האם יעד יכול להיות עמוד במקום קליק?">

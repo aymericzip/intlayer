@@ -8,6 +8,7 @@ vi.mock('react-intlayer', () => ({
     editMode: { value: 'Edit' },
     rawMode: { value: 'Raw' },
     previewMode: { value: 'Preview' },
+    frontMatter: { value: 'Front matter' },
   }),
 }));
 
@@ -15,6 +16,28 @@ vi.mock('react-intlayer', () => ({
 vi.mock('@components/MarkDownRender', () => ({
   MarkdownRenderer: ({ children }: { children: string }) => (
     <div data-testid="markdown-preview">{children}</div>
+  ),
+}));
+
+// Uncontrolled like the real editor, which is loaded from a CDN
+vi.mock('@components/IDE/MonacoCode', () => ({
+  MonacoCode: ({
+    children,
+    language,
+    isReadOnly,
+    onChange,
+  }: {
+    children: string;
+    language: string;
+    isReadOnly: boolean;
+    onChange: (value: string) => void;
+  }) => (
+    <textarea
+      aria-label={language}
+      defaultValue={children}
+      readOnly={isReadOnly}
+      onChange={(event) => onChange(event.currentTarget.value)}
+    />
   ),
 }));
 
@@ -90,5 +113,53 @@ describe('MarkdownField', () => {
 
     const textArea = await screen.findByLabelText('Raw');
     expect((textArea as HTMLTextAreaElement).readOnly).toBe(true);
+  });
+
+  it('edits the front matter as YAML, apart from the body', async () => {
+    const onChange = vi.fn();
+    render(
+      <MarkdownField
+        value={'---\nkey: doc\n---\n# Title'}
+        onChange={onChange}
+      />
+    );
+
+    const bodyEditor =
+      await screen.findByLabelText<HTMLTextAreaElement>('Rich');
+    const yamlEditor = screen.getByLabelText<HTMLTextAreaElement>('yaml');
+    expect(bodyEditor.value).toBe('# Title');
+    expect(yamlEditor.value).toBe('key: doc');
+
+    fireEvent.change(bodyEditor, { target: { value: '# Other' } });
+    expect(onChange).toHaveBeenLastCalledWith('---\nkey: doc\n---\n# Other');
+
+    fireEvent.change(yamlEditor, { target: { value: 'key: page' } });
+    expect(onChange).toHaveBeenLastCalledWith('---\nkey: page\n---\n# Title');
+  });
+
+  it('shows the front matter read-only in the preview mode', async () => {
+    render(
+      <MarkdownField
+        value={'---\nkey: doc\n---\n# Title'}
+        defaultMode="preview"
+      />
+    );
+
+    const preview = await screen.findByTestId('markdown-preview');
+    expect(preview.textContent).toBe('# Title');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('yaml').readOnly).toBe(
+      true
+    );
+  });
+
+  it('keeps the whole source in the raw mode', async () => {
+    render(
+      <MarkdownField value={'---\nkey: doc\n---\n# Title'} defaultMode="raw" />
+    );
+
+    expect(
+      (await screen.findByLabelText<HTMLTextAreaElement>('Raw')).value
+    ).toBe('---\nkey: doc\n---\n# Title');
+    expect(screen.queryByLabelText('yaml')).toBeNull();
   });
 });

@@ -71,7 +71,7 @@ const createLiveFlagStore = (): FlagStore => {
 /**
  * Store of the process: values of `.intlayer` (through
  * `@intlayer/entry/flags`), replaced by the values of `intlayer live` when
- * `editor.liveSync` is enabled. A bundle holds the values of its build, so:
+ * `liveSync.enabled` is enabled. A bundle holds the values of its build, so:
  * - in a browser, the live connection stays open while someone listens;
  * - on a server, reads keep the values in step (see `onServerLiveRead`).
  */
@@ -146,36 +146,65 @@ const readFlagDefinitionsEntry = (): FlagDefinitions => {
 export const getFlagDefinitions = (): FlagDefinitions => {
   const bundledDefinitions = readBundledFlagDefinitions();
 
-  // A build without live sync drops the merge
-  if (process.env.INTLAYER_LIVE_SYNC === 'false') return bundledDefinitions;
-
-  return mergeLiveFlagDefinitions(bundledDefinitions, getLiveFlagDefinitions());
+  return mergeLiveFlagDefinitions(
+    bundledDefinitions,
+    // A build without live sync drops the live reader
+    process.env.INTLAYER_LIVE_SYNC === 'false'
+      ? undefined
+      : getLiveFlagDefinitions()
+  );
 };
 
 let mergedDefinitionsCache:
   | {
       bundledDefinitions: FlagDefinitions;
-      liveDefinitions: FlagDefinitions;
+      liveDefinitions: FlagDefinitions | undefined;
       definitions: FlagDefinitions;
     }
   | undefined;
 
 /**
- * Definitions of the build with those of the CMS: for each flag, the CMS
- * rules come first, the content bindings add up. Same identity while both
- * are unchanged (decision caches compare identities).
+ * Gives each flag of `definitions` its CMS part, `remote`: the rules and
+ * content the CMS sets when the app is built.
+ *
+ * @param definitions - Definitions of the configuration.
+ * @param remoteDefinitions - Definitions set in the CMS.
+ */
+export const attachRemoteFlagDefinitions = (
+  definitions: FlagDefinitions,
+  remoteDefinitions: FlagDefinitions | undefined
+): FlagDefinitions => {
+  const attachedDefinitions: FlagDefinitions = { ...definitions };
+
+  for (const key in remoteDefinitions) {
+    const remoteDefinition = remoteDefinitions[key];
+
+    if (!remoteDefinition) continue;
+
+    attachedDefinitions[key] = {
+      ...attachedDefinitions[key],
+      remote: remoteDefinition,
+    };
+  }
+
+  return attachedDefinitions;
+};
+
+/**
+ * Definitions the runtime applies: those of the configuration, after the
+ * CMS ones of each flag (its rules come first, the content bindings add up).
+ * The CMS part is the one of `intlayer live` while connected, else the one
+ * written at build time (`remote`). Same identity while both inputs are
+ * unchanged (decision caches compare identities).
  *
  * @param bundledDefinitions - Definitions of `.intlayer`.
- * @param liveDefinitions - Definitions received from `intlayer live`.
+ * @param liveDefinitions - Definitions received from `intlayer live`;
+ * `undefined` until it sends a state.
  */
 export const mergeLiveFlagDefinitions = (
   bundledDefinitions: FlagDefinitions,
   liveDefinitions: FlagDefinitions | undefined
 ): FlagDefinitions => {
-  if (!liveDefinitions || Object.keys(liveDefinitions).length === 0) {
-    return bundledDefinitions;
-  }
-
   if (
     mergedDefinitionsCache?.bundledDefinitions === bundledDefinitions &&
     mergedDefinitionsCache.liveDefinitions === liveDefinitions
@@ -183,42 +212,69 @@ export const mergeLiveFlagDefinitions = (
     return mergedDefinitionsCache.definitions;
   }
 
-  const definitions: FlagDefinitions = { ...bundledDefinitions };
+  const ownDefinitions: FlagDefinitions = {};
+  const buildRemoteDefinitions: FlagDefinitions = {};
+  let hasRemote = false;
 
-  for (const key in liveDefinitions) {
-    const liveDefinition = liveDefinitions[key];
+  for (const key in bundledDefinitions) {
     const bundledDefinition = bundledDefinitions[key];
 
-    if (!liveDefinition) continue;
+    if (!bundledDefinition) continue;
 
-    const rules = [
-      ...(liveDefinition.rules ?? []),
-      ...(bundledDefinition?.rules ?? []),
-    ];
-    const dictionaries = [
-      ...new Set([
-        ...(liveDefinition.content?.dictionaries ?? []),
-        ...(bundledDefinition?.content?.dictionaries ?? []),
-      ]),
-    ];
-    const tables = [
-      ...new Set([
-        ...(liveDefinition.content?.tables ?? []),
-        ...(bundledDefinition?.content?.tables ?? []),
-      ]),
-    ];
+    const { remote, ...ownDefinition } = bundledDefinition;
 
-    definitions[key] = {
-      ...(rules.length ? { rules } : {}),
-      ...(dictionaries.length || tables.length
-        ? {
-            content: {
-              ...(dictionaries.length ? { dictionaries } : {}),
-              ...(tables.length ? { tables } : {}),
-            },
-          }
-        : {}),
-    };
+    if (remote) {
+      hasRemote = true;
+      buildRemoteDefinitions[key] = remote;
+    }
+    if (ownDefinition.rules || ownDefinition.content) {
+      ownDefinitions[key] = ownDefinition;
+    }
+  }
+
+  const remoteDefinitions = liveDefinitions ?? buildRemoteDefinitions;
+  let definitions: FlagDefinitions;
+
+  if (!hasRemote && Object.keys(remoteDefinitions).length === 0) {
+    definitions = bundledDefinitions;
+  } else {
+    definitions = { ...ownDefinitions };
+
+    for (const key in remoteDefinitions) {
+      const remoteDefinition = remoteDefinitions[key];
+      const ownDefinition = ownDefinitions[key];
+
+      if (!remoteDefinition) continue;
+
+      const rules = [
+        ...(remoteDefinition.rules ?? []),
+        ...(ownDefinition?.rules ?? []),
+      ];
+      const dictionaries = [
+        ...new Set([
+          ...(remoteDefinition.content?.dictionaries ?? []),
+          ...(ownDefinition?.content?.dictionaries ?? []),
+        ]),
+      ];
+      const tables = [
+        ...new Set([
+          ...(remoteDefinition.content?.tables ?? []),
+          ...(ownDefinition?.content?.tables ?? []),
+        ]),
+      ];
+
+      definitions[key] = {
+        ...(rules.length ? { rules } : {}),
+        ...(dictionaries.length || tables.length
+          ? {
+              content: {
+                ...(dictionaries.length ? { dictionaries } : {}),
+                ...(tables.length ? { tables } : {}),
+              },
+            }
+          : {}),
+      };
+    }
   }
 
   mergedDefinitionsCache = { bundledDefinitions, liveDefinitions, definitions };
@@ -320,10 +376,10 @@ export const decideFlagValues = (
 
   const decidedValues: FlagValues = {};
 
-  for (const key in values) {
+  for (const [key, value] of Object.entries(values)) {
     decidedValues[key] = evaluateFlag(
       key,
-      values[key],
+      value,
       definitions[key],
       context
     ).value;
@@ -435,10 +491,50 @@ export const getFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> =>
 /** Current values of every feature flag for the current visitor. */
 export const getFlags = (): FlagRegistryValues => getVisitorFlags();
 
-/** Flag driving each dictionary, rebuilt when the definitions change. */
-let dictionaryFlagKeysCache:
-  | { definitions: FlagDefinitions; dictionaryFlagKeys: Map<string, string> }
+/** Flag driving each dictionary and table, rebuilt when the definitions change. */
+let contentFlagKeysCache:
+  | {
+      definitions: FlagDefinitions;
+      dictionaries: Map<string, string>;
+      tables: Map<string, string>;
+    }
   | undefined;
+
+/**
+ * Key of the flag driving a dictionary or a table.
+ *
+ * @param field - `dictionaries` or `tables`.
+ * @param name - Key of the dictionary, or name of the table.
+ */
+const getContentFlagKey = (
+  field: 'dictionaries' | 'tables',
+  name: string
+): string | undefined => {
+  const definitions = getFlagDefinitions();
+
+  if (contentFlagKeysCache?.definitions !== definitions) {
+    contentFlagKeysCache = {
+      definitions,
+      dictionaries: getDictionaryFlagKeys(definitions),
+      tables: getTableFlagKeys(definitions),
+    };
+  }
+
+  return contentFlagKeysCache[field].get(name);
+};
+
+/**
+ * Variant served by the flag driving a dictionary or a table, in the values
+ * `readValues` returns (read only when a flag drives it).
+ *
+ * @param flagKey - Key of the driving flag, if any.
+ * @param readValues - Flag values of the visitor.
+ */
+const getContentVariant = (
+  flagKey: string | undefined,
+  readValues: () => FlagValues
+): string | undefined =>
+  flagKey ? getFlagContentVariant(flagKey, readValues()[flagKey]) : undefined;
 
 /**
  * Key of the flag driving a dictionary (`experiments.<key>.dictionaries`).
@@ -447,20 +543,10 @@ let dictionaryFlagKeysCache:
  */
 export const getDictionaryFlagKey = (
   dictionaryKey: string
-): string | undefined => {
-  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
-
-  const definitions = getFlagDefinitions();
-
-  if (dictionaryFlagKeysCache?.definitions !== definitions) {
-    dictionaryFlagKeysCache = {
-      definitions,
-      dictionaryFlagKeys: getDictionaryFlagKeys(definitions),
-    };
-  }
-
-  return dictionaryFlagKeysCache.dictionaryFlagKeys.get(dictionaryKey);
-};
+): string | undefined =>
+  process.env.INTLAYER_FLAG_CONTENT === 'false'
+    ? undefined
+    : getContentFlagKey('dictionaries', dictionaryKey);
 
 /**
  * Variant a dictionary serves, chosen by the flag driving it, in `values`.
@@ -472,18 +558,8 @@ export const getDictionaryFlagKey = (
 export const getDictionaryFlagVariant = (
   dictionaryKey: string,
   values: FlagValues
-): string | undefined => {
-  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
-
-  const flagKey = getDictionaryFlagKey(dictionaryKey);
-
-  return flagKey ? getFlagContentVariant(flagKey, values[flagKey]) : undefined;
-};
-
-/** Flag driving each table, rebuilt when the definitions change. */
-let tableFlagKeysCache:
-  | { definitions: FlagDefinitions; tableFlagKeys: Map<string, string> }
-  | undefined;
+): string | undefined =>
+  getContentVariant(getDictionaryFlagKey(dictionaryKey), () => values);
 
 /**
  * Variant of a database table the current visitor reads, chosen by the flag
@@ -496,27 +572,13 @@ let tableFlagKeysCache:
 export const getVisitorTableFlagVariant = (
   tableName: string,
   contextOverrides?: FlagContext
-): string | undefined => {
-  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
-
-  const definitions = getFlagDefinitions();
-
-  if (tableFlagKeysCache?.definitions !== definitions) {
-    tableFlagKeysCache = {
-      definitions,
-      tableFlagKeys: getTableFlagKeys(definitions),
-    };
-  }
-
-  const flagKey = tableFlagKeysCache.tableFlagKeys.get(tableName);
-
-  return flagKey
-    ? getFlagContentVariant(
-        flagKey,
-        getVisitorFlags(contextOverrides)[flagKey as FlagKey]
-      )
-    : undefined;
-};
+): string | undefined =>
+  process.env.INTLAYER_FLAG_CONTENT === 'false'
+    ? undefined
+    : getContentVariant(
+        getContentFlagKey('tables', tableName),
+        () => getVisitorFlags(contextOverrides) as FlagValues
+      );
 
 /**
  * Listens to the changes of the flag values.
@@ -537,18 +599,11 @@ export const subscribeFlags = (
 export const getVisitorDictionaryFlagVariant = (
   dictionaryKey: string,
   contextOverrides?: FlagContext
-): string | undefined => {
-  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
-
-  const flagKey = getDictionaryFlagKey(dictionaryKey);
-
-  return flagKey
-    ? getFlagContentVariant(
-        flagKey,
-        getVisitorFlags(contextOverrides)[flagKey as FlagKey]
-      )
-    : undefined;
-};
+): string | undefined =>
+  getContentVariant(
+    getDictionaryFlagKey(dictionaryKey),
+    () => getVisitorFlags(contextOverrides) as FlagValues
+  );
 
 /**
  * Variant a dictionary serves on the server and while hydrating (see
@@ -558,18 +613,11 @@ export const getVisitorDictionaryFlagVariant = (
  */
 export const getHydrationDictionaryFlagVariant = (
   dictionaryKey: string
-): string | undefined => {
-  if (process.env.INTLAYER_FLAG_CONTENT === 'false') return undefined;
-
-  const flagKey = getDictionaryFlagKey(dictionaryKey);
-
-  return flagKey
-    ? getFlagContentVariant(
-        flagKey,
-        getDecidedHydrationFlags()[flagKey as FlagKey]
-      )
-    : undefined;
-};
+): string | undefined =>
+  getContentVariant(
+    getDictionaryFlagKey(dictionaryKey),
+    () => getDecidedHydrationFlags() as FlagValues
+  );
 
 /**
  * Variant a dictionary read renders: the hydration decision until the binding

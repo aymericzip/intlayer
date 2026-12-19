@@ -37,7 +37,7 @@ describe('getEditorURLForPort', () => {
 
 describe('applyEditorServerOverride', () => {
   const configuration = {
-    editor: { enabled: false, port: 8000, editorURL: 'http://localhost:9000' },
+    editor: { enabled: false, port: 8000, url: 'http://localhost:9000' },
   } as unknown as IntlayerConfig;
 
   it('enables the editor and adapts it to the editor server port', () => {
@@ -48,7 +48,7 @@ describe('applyEditorServerOverride', () => {
     expect(editor).toEqual({
       enabled: true,
       port: 8001,
-      editorURL: 'http://localhost:8001',
+      url: 'http://localhost:8001',
     });
   });
 

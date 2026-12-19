@@ -1,0 +1,255 @@
+import { describe, expect, it } from 'vitest';
+import { migrateIntlayerConfig } from './migrateIntlayerConfig';
+
+const V9_TS_CONFIG = `import { type IntlayerConfig, Locales } from 'intlayer';
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  editor: {
+    /** Whether the visual editor is enabled */
+    enabled: process.env.NODE_ENV !== 'production',
+    applicationURL: 'http://localhost:3000',
+    editorURL: 'http://localhost:8000',
+    cmsURL: 'https://cms.example.com',
+    backendURL: 'https://api.example.com',
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    dictionaryPriorityStrategy: 'distant_first',
+    liveSync: true,
+    liveSyncURL: 'http://localhost:4000',
+    liveSyncPort: 4100,
+  },
+  build: { minify: true },
+};
+
+export default config;
+`;
+
+describe('migrateIntlayerConfig', () => {
+  it('moves every v9 editor key to its v10 section, values kept as written', () => {
+    const { content, movedKeys, skippedKeys } = migrateIntlayerConfig(
+      V9_TS_CONFIG,
+      'ts'
+    );
+
+    expect(skippedKeys).toEqual([]);
+    expect(movedKeys).toContainEqual({
+      from: 'editor.clientSecret',
+      to: 'auth.clientSecret',
+    });
+    expect(movedKeys).toContainEqual({
+      from: 'editor.liveSync',
+      to: 'liveSync.enabled',
+    });
+    expect(movedKeys).toHaveLength(10);
+
+    expect(content).toContain(
+      `  auth: {
+    applicationURL: 'http://localhost:3000',
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },`
+    );
+    expect(content).toContain('/** Whether the visual editor is enabled */');
+    expect(content).toContain("url: 'http://localhost:8000'");
+    expect(content).toContain("url: 'https://cms.example.com'");
+    expect(content).toContain("backendURL: 'https://api.example.com'");
+    expect(content).toContain("dictionaryPriorityStrategy: 'distant_first'");
+    expect(content).toContain('enabled: true');
+    expect(content).toContain("url: 'http://localhost:4000'");
+    expect(content).toContain('port: 4100');
+    expect(content).not.toMatch(
+      /editorURL|cmsURL|liveSyncURL|liveSyncPort|liveSync: true/
+    );
+    // Untouched sections keep their content
+    expect(content).toContain('build: { minify: true }');
+  });
+
+  it('orders the sections auth, editor, cms, liveSync', () => {
+    const { content } = migrateIntlayerConfig(V9_TS_CONFIG, 'ts');
+
+    const sectionIndexes = ['auth:', 'editor:', 'cms:', 'liveSync:'].map(
+      (section) => content.indexOf(section)
+    );
+
+    expect(sectionIndexes).toEqual(
+      [...sectionIndexes].sort((first, second) => first - second)
+    );
+  });
+
+  it('adds no blank line around the moved keys', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  internationalization: {
+    locales: ['en'],
+  },
+  editor: {
+    // URL of the application
+    applicationURL: 'http://localhost:3000',
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    liveSync: true,
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).not.toMatch(/\n\s*\n\s+\S/);
+    expect(content).toContain(
+      `  auth: {
+    // URL of the application
+    applicationURL: 'http://localhost:3000',
+    clientId: process.env.INTLAYER_CLIENT_ID,
+  },
+  liveSync: {`
+    );
+  });
+
+  it('keeps the blank lines written in the source', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  internationalization: { locales: ['en'] },
+
+  editor: { applicationURL: 'http://localhost:3000' },
+
+  build: { minify: true },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain(`internationalization: { locales: ['en'] },
+
+  auth: {
+    applicationURL: 'http://localhost:3000',
+  },
+
+  build: { minify: true },`);
+  });
+
+  it('removes `editor` once all its keys moved', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  editor: { applicationURL: 'http://localhost:3000' },
+};
+`,
+      'mjs'
+    );
+
+    expect(content).not.toContain('editor');
+    expect(content).toContain("applicationURL: 'http://localhost:3000'");
+  });
+
+  it('keeps the comments attached to an emptied `editor`', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  editor: {
+    applicationURL: process.env.VITE_SITE_URL,
+  },
+  // routing: {
+  //   mode: 'prefix-all',
+  // },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain("// routing: {\n  //   mode: 'prefix-all',");
+    expect(content).toContain('applicationURL: process.env.VITE_SITE_URL');
+  });
+
+  it('reaches the object through `satisfies` and `defineConfig`', () => {
+    const satisfiesConfig = migrateIntlayerConfig(
+      `export default {
+  editor: { liveSync: true },
+} satisfies IntlayerConfig;
+`,
+      'ts'
+    );
+    const definedConfig = migrateIntlayerConfig(
+      `module.exports = defineConfig({ editor: { clientId: 'id' } });\n`,
+      'cjs'
+    );
+
+    expect(satisfiesConfig.content).toContain('liveSync: {');
+    expect(satisfiesConfig.content).toContain('} satisfies IntlayerConfig;');
+    expect(definedConfig.content).toContain("auth: {\n    clientId: 'id'");
+  });
+
+  it('migrates a JSON configuration with comments', () => {
+    const { content } = migrateIntlayerConfig(
+      `{
+  // Visual editor
+  "editor": {
+    "enabled": false,
+    "applicationURL": "http://localhost:3000",
+    "liveSyncURL": "http://localhost:4000"
+  }
+}
+`,
+      'json'
+    );
+
+    expect(content.startsWith('{')).toBe(true);
+    expect(content).toContain('// Visual editor');
+    expect(content).toContain('"auth": {');
+    expect(content).toContain('"applicationURL": "http://localhost:3000"');
+    expect(content).toContain('"liveSync": {');
+    expect(content).toContain('"url": "http://localhost:4000"');
+    expect(content).not.toContain('liveSyncURL');
+  });
+
+  it('keeps a key whose v10 path is already set, and reports it', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  auth: { clientId: 'v10-id' },
+  editor: { clientId: 'v9-id' },
+};
+`,
+      'ts'
+    );
+
+    expect(skippedKeys).toEqual([
+      { path: 'editor.clientId', reason: '`auth.clientId` is already set' },
+    ]);
+    expect(content).toContain("editor: { clientId: 'v9-id' }");
+  });
+
+  it('reports an editor section it cannot read', () => {
+    const { skippedKeys, movedKeys } = migrateIntlayerConfig(
+      `export default { editor: sharedEditorConfig };\n`,
+      'ts'
+    );
+
+    expect(movedKeys).toEqual([]);
+    expect(skippedKeys[0]?.path).toBe('editor');
+  });
+
+  it('expands a renamed shorthand property', () => {
+    const { content } = migrateIntlayerConfig(
+      `const liveSyncURL = process.env.LIVE_SYNC_URL;
+export default { editor: { liveSyncURL } };
+`,
+      'ts'
+    );
+
+    expect(content).toContain('url: liveSyncURL');
+  });
+
+  it('leaves a v10 configuration untouched', () => {
+    const v10Config = `export default {
+  auth: { clientId: process.env.INTLAYER_CLIENT_ID },
+  editor: { enabled: true },
+};
+`;
+
+    expect(migrateIntlayerConfig(v10Config, 'ts')).toEqual({
+      content: v10Config,
+      movedKeys: [],
+      skippedKeys: [],
+    });
+  });
+});

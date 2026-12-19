@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: ekspozycja treści i testy A/B"
 description: Dowiedz się, w jaki sposób @intlayer/analytics śledzi wyświetlenia stron/języków i ekspozycję treści oraz jak z niego korzystać do przeprowadzania testów A/B zawartości Intlayer.
@@ -59,7 +59,7 @@ Zdarzenia są zbierane w pamięci i wysyłane jako **jedno żądanie wsadowe (ba
 [Eksperymenty](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/ab_testing.md) decydują, jaką wartość flagi, a więc jaki [wariant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/variants.md) treści, dostaje każdy odwiedzający. Analytics zamyka pętlę bez dodatkowego kodu:
 
 1. Każde wyświetlenie strony zapisuje ramię każdego eksperymentu, w którym bierze udział odwiedzający.
-2. Każde wywołanie `track()` jest liczone dla tych ramion.
+2. Każdy odwiedzający, który osiągnie cel `track()`, liczy się raz dla tych ramion, niezależnie od strony.
 3. Strona eksperymentu w dashboardzie porównuje ramiona i mówi, kiedy któreś wygrywa.
 
 - [Testy A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer zapisuje **locale, które twoja aplikacja faktycznie wyświetliła**, a
 </Accordion>
 <Accordion header="Prywatność">
 
-**Bez cookies**, podczas gdy Google Analytics ustawia cookies `_ga` ważne dwa lata. ID sesji jest osobne dla każdej karty i rotowane; backend przechowuje tylko jego hash SHA-256, nigdy adresu IP, i lokalizuje odwiedzających tylko na poziomie kraju. Nic nie trafia do Google, a backend możesz [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md), aby trzymać dane na własnej infrastrukturze.
+**Bez cookies**, podczas gdy Google Analytics ustawia cookies `_ga` ważne dwa lata. ID sesji jest osobne dla każdej karty i rotowane; backend przechowuje tylko jego hash SHA-256, nigdy adresu IP, i lokalizuje odwiedzających tylko na poziomie kraju. Nic nie trafia do Google, a backend możesz [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md), aby trzymać dane na własnej infrastrukturze. Rollouty flag i eksperymenty dodają jeden anonimowy cookie, `INTLAYER_VISITOR`, który utrzymuje odwiedzającego w tym samym ramieniu.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -136,20 +136,22 @@ Analityka nie wymaga żadnej konfiguracji, aby ruszyć: jest **włączona domyś
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Wykorzystywane również jako punkt końcowy przyswajania analityki
+  auth: {
     clientId: "your-client-id", // Wykorzystywane również jako klucz projektu analityki
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Wykorzystywane również jako punkt końcowy przyswajania analityki
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: podstawowy URL, do którego przesyłane są zdarzenia analityki (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: publiczny klucz projektu przypisany do każdego przetworzonego zdarzenia. Służy również jako **przełącznik aktywacji**: analityka pozostaje całkowicie wyłączona (oraz usunięta podczas tree-shakingu, patrz niżej), dopóki `clientId` nie zostanie skonfigurowany.
+- `cms.backendURL`: podstawowy URL, do którego przesyłane są zdarzenia analityki (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: publiczny klucz projektu przypisany do każdego przetworzonego zdarzenia. Służy również jako **przełącznik aktywacji**: analityka pozostaje całkowicie wyłączona (oraz usunięta podczas tree-shakingu, patrz niżej), dopóki `clientId` nie zostanie skonfigurowany.
 
-Jeśli hostujesz sam Intlayer (self-host), analityka automatycznie wskazuje na twoją własną instancję, jako że współdzieli parametr `editor.backendURL`.
+Jeśli hostujesz sam Intlayer (self-host), analityka automatycznie wskazuje na twoją własną instancję, jako że współdzieli parametr `cms.backendURL`.
 
 ### Rezygnacja (opt-out)
 
@@ -177,7 +179,7 @@ Odinstalowanie `@intlayer/analytics` daje ten sam efekt co `enabled: false`. Pe�
 
 ### Automatyczne śledzenie na poziomie providera
 
-Brak konieczności modyfikowania kodu. Po zainstalowaniu pakietu `@intlayer/analytics` oraz po skonfigurowaniu `editor.clientId`, `IntlayerProvider` będzie automatycznie:
+Brak konieczności modyfikowania kodu. Po zainstalowaniu pakietu `@intlayer/analytics` oraz po skonfigurowaniu `auth.clientId`, `IntlayerProvider` będzie automatycznie:
 
 - inicjalizować klienta analityki po zamontowaniu (mount),
 - rejestrować `page_view` po pierwszym załadowaniu,
@@ -422,6 +424,7 @@ Każdy cel pojawia się w sekcji **Sygnały** strony Analytics. Gdy odwiedzając
 ## Prywatność & Wydajność
 
 - **Z założenia anonimowe (Anonymous by design)**: sesje definiowane są losowymi unikalnymi indentyfikatorami (rotating ids), i backend nie przetwarza danych tak mocno, by przetrzymywać oryginał i nigdy IP urządzenia; pozostawia jedynie odcienie, zjawisko **SHA-256 hash**.
+- **Eksperymenty**: id `INTLAYER_VISITOR` jest wysyłany tylko z wyświetleniami i celami eksperymentów, więc każdy odwiedzający liczy się raz.
 - **Dokładność pozycjonowania ogólna (coarse)**: pozostaje do dyspozycji jedynie unikalny fragment kraju.
 - **Odnośniki odrzucają query string (search params)** z definicji.
 - **Losowanie pul (Sampling)**: opcja `sampleRate` umożliwia selekcjonowanie wyświetlanej treści.
@@ -429,7 +432,7 @@ Każdy cel pojawia się w sekcji **Sygnały** strony Analytics. Gdy odwiedzając
 
 ### Zerowy koszt, gdy nie zainstalowano
 
-Bez zainstalowanego `@intlayer/analytics`, z `analytics.enabled: false` lub bez `editor.clientId` integracja jest usuwana z bundle podczas buildu: bez dodatkowego kodu, bez żądań, bez błędów.
+Bez zainstalowanego `@intlayer/analytics`, z `analytics.enabled: false` lub bez `auth.clientId` integracja jest usuwana z bundle podczas buildu: bez dodatkowego kodu, bez żądań, bez błędów.
 
 Sesje w edytorze wizualnym Intlayer nigdy nie są liczone.
 

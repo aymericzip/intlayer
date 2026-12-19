@@ -5,7 +5,10 @@ import { EditorProvider } from './EditorProvider';
 import { IframeController } from './IframeController';
 
 type EditorProps = {
-  configuration?: Pick<IntlayerConfig, 'editor' | 'internationalization'>;
+  configuration?: Pick<
+    IntlayerConfig,
+    'auth' | 'cms' | 'editor' | 'internationalization'
+  >;
   DictionariesLoader: FC;
 };
 

@@ -5,11 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isSolidTwo } from '../solidCompat';
 
 const mockConfig = vi.hoisted(() => ({
-  editor: {
-    enabled: false,
-    liveSync: true,
-    liveSyncURL: 'http://localhost:4000',
-  },
+  editor: { enabled: false },
+  liveSync: { enabled: true, url: 'http://localhost:4000' },
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
 }));
 

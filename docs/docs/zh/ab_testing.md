@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B 测试：用 feature flags 进行内容实验"
 description: "使用 Intlayer 对内容运行 A/B 测试：在 intlayer.config.ts 中声明实验，并在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中为每个分组提供一个字典变体，没有闪烁，也没有 hydration 不匹配。"
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "规则的 `experiment` 默认为其实验的 key；结果对每个访客只计一次"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "初始历史"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B 测试向两组访客展示页面的两个版本，并比较他们的行为�
 <AccordionGroup>
 <Accordion header="在浏览器中分配，无需请求">
 
-每位访客都会获得一个匿名 id，存储在 `INTLAYER_VISITOR` cookie 中。分组根据该 id 和实验名称计算得出：没有服务器调用，无需为每个实验存储数据，每次访问都是同一分组。
+每位访客都会获得一个匿名 id，存储在 `INTLAYER_VISITOR` cookie 中。分组根据该 id 和实验名称计算得出：没有服务器调用，无需为每个实验存储数据，每次访问都是同一分组。 Analytics 会随曝光和目标一起发送这个 id，因此每位访客只计数一次。后端只存储其 SHA-256 哈希值。
 
 </Accordion>
 <Accordion header="类型安全且已翻译">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 第一个分组是对照组。未设置 `weight` 时，各分组平分访客。
+
+结果以实验的 key（`cta-copy`）记录。在规则上设置 `experiment` 可以使用其他名称，例如让多个 flag 共享同一种分组。
 
 </Step>
 <Step number={2} title="为每个分组编写一个变体">
@@ -221,7 +225,6 @@ export const Pricing = () => {
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 法国移动端访客的 20 %
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-目标会计入访客参与的每个实验。强制指定的分组和实验之外的访客不计入。结果显示在仪表盘的实验页面上。
+结果统计的是访客，而不是页面浏览：看了五个页面或点击两次的访客只计一次。目标会计入访客在达成它之前加入的每个实验，无论在哪个页面。强制指定的分组和实验之外的访客不计入。结果显示在仪表盘的实验页面上。
 
 如需使用其他分析工具，请用 `getFlagDecision` 读取分组，并随事件一起发送：
 
@@ -264,7 +267,7 @@ export const Cta = () => {
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 实验之外的访客没有 `experiment` 字段，强制指定的分组带有 `isForced: true`：请将两者都排除在结果之外。
@@ -278,7 +281,7 @@ getFlagDecision("cta-copy");
 - **重命名 `experiment`** 会重新分配所有分组：仅在想从头开始时这样做。
 - **两个 flag 使用相同的 `experiment` 名称**和相同的分组时，访客在两者中会进入同一分组。可用它来测试涉及多个 flag 的改动。
 
-在 `intlayer.config.ts` 中声明的实验在 build 时写入：修改后需要 rebuild。从仪表盘运行的实验通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 到达你的应用，无需 rebuild。
+在 `intlayer.config.ts` 中声明的实验通过 rebuild 修改。从仪表盘运行的实验通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需 rebuild 即可到达你的应用，下一次带访问密钥的 `intlayer build` 也会包含它们。
 
 ## 结束实验
 
@@ -313,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="可以从 CMS 启动或停止实验吗？">
 
-可以，在仪表盘的 **Experiments** 页面操作。你的应用通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。
+可以，在仪表盘的 **Experiments** 页面操作。你的应用通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。没有 `intlayer live` 时，下一次带访问密钥的 `intlayer build` 会应用该更改。
 
 </Question>
 <Question title="目标可以是页面而不是点击吗？">

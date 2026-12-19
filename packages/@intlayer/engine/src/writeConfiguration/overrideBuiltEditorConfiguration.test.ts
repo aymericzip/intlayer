@@ -16,9 +16,9 @@ describe('overrideBuiltEditorConfiguration', () => {
     ({
       editor: {
         enabled,
-        editorURL: 'http://localhost:8000',
-        clientSecret: 'secret',
+        url: 'http://localhost:8000',
       },
+      auth: { clientSecret: 'secret' },
       system: { configDir },
     }) as unknown as IntlayerConfig;
 
@@ -38,16 +38,16 @@ describe('overrideBuiltEditorConfiguration', () => {
 
     const overriddenKeys = await overrideBuiltEditorConfiguration(
       configuration,
-      { enabled: true, editorURL: 'http://localhost:8001' }
+      { enabled: true, url: 'http://localhost:8001' }
     );
 
-    expect(overriddenKeys).toEqual(['enabled', 'editorURL']);
+    expect(overriddenKeys).toEqual(['enabled', 'url']);
 
     for (const format of ['mjs', 'cjs'] as const) {
       const content = await readBuiltConfiguration(format);
 
       expect(content).toContain('"enabled": true');
-      expect(content).toContain('"editorURL": "http://localhost:8001"');
+      expect(content).toContain('"url": "http://localhost:8001"');
       expect(content).not.toContain('secret');
     }
 
@@ -58,7 +58,7 @@ describe('overrideBuiltEditorConfiguration', () => {
   it('writes nothing when the overrides match the configuration', async () => {
     const overriddenKeys = await overrideBuiltEditorConfiguration(
       createConfiguration(true),
-      { enabled: true, editorURL: undefined }
+      { enabled: true, url: undefined }
     );
 
     expect(overriddenKeys).toEqual([]);
@@ -71,7 +71,7 @@ describe('watchBuiltEditorConfiguration', () => {
 
   const createConfiguration = (): IntlayerConfig =>
     ({
-      editor: { enabled: false, editorURL: 'http://localhost:8000' },
+      editor: { enabled: false, url: 'http://localhost:8000' },
       system: { configDir },
     }) as unknown as IntlayerConfig;
 

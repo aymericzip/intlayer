@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Integração CI/CD do Intlayer para traduções"
 description: Aprenda como integrar o Intlayer em seu pipeline CI/CD para gerenciamento e implantação automatizados de conteúdo.
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Idiomas opcionais serão gerenciados remotamente
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // Conteúdo remoto tem prioridade
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // URL da aplicação usada pelo CMS
 
     clientId: process.env.INTLAYER_CLIENT_ID, // Credenciais do CMS
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // Conteúdo remoto tem prioridade
   },
   ai: {
     applicationContext: "This is a test application", // Ajuda a garantir a geração consistente de traduções
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Locais opcionais são gerenciados remotamente
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

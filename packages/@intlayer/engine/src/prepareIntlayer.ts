@@ -7,6 +7,10 @@ import { cacheDisk } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
+import {
+  checkFlagContent,
+  formatFlagContentIssue,
+} from './checkFlagContent/checkFlagContent';
 import { cleanOutputDir } from './cleanOutputDir';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
@@ -18,6 +22,7 @@ import {
 } from './createType/index';
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
+import { loadRemoteFlags } from './remoteFlags/remoteFlags';
 import { runOnce } from './utils/runOnce';
 import {
   isCachedConfigurationUpToDate,
@@ -214,6 +219,24 @@ export const prepareIntlayer = async (
       ).map((dictionary) => dictionary.dictionary);
 
       await createTypes(dictionariesToBuild, configuration);
+
+      // A dictionary following a flag needs a variant for each of its values
+      const flagContentIssues = checkFlagContent(
+        configuration.flags,
+        configuration.experiments,
+        Object.fromEntries(
+          Object.entries(dictionariesOutput?.unmergedDictionaries ?? {}).map(
+            ([dictionaryKey, { dictionaries }]) => [dictionaryKey, dictionaries]
+          )
+        )
+      );
+
+      for (const issue of flagContentIssues) {
+        appLogger(formatFlagContentIssue(issue), { level: 'warn' });
+      }
+
+      // Values and rules of the CMS, written into the flags entry
+      await loadRemoteFlags(configuration);
 
       await createDictionaryEntryPoint(configuration, {
         formats: options?.format,

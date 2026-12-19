@@ -10,9 +10,9 @@ export type InitAnalyticsOptions = {
   hasCmsStep?: boolean;
 };
 
-/** Reminds that analytics reports to the CMS project of `editor.clientId`. */
+/** Reminds that analytics reports to the CMS project of `auth.clientId`. */
 export const ANALYTICS_CMS_MESSAGE =
-  'Analytics sends its events to your Intlayer CMS project and stays off until `editor.clientId` is set. Run `intlayer init cms` if the project is not connected yet.';
+  'Analytics sends its events to your Intlayer CMS project and stays off until `auth.clientId` is set. Run `intlayer init cms` if the project is not connected yet.';
 
 /**
  * Turns analytics on: installs `@intlayer/analytics`, which is all it takes

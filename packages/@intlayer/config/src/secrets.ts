@@ -5,7 +5,7 @@
  * generated file that the bundle **inlines**, and the same alias is installed
  * for the client and the server build. Anything it carries that browser code
  * imports therefore ends up in a public asset, which is why the generated file
- * never contains `editor.clientSecret`.
+ * never contains `auth.clientSecret`.
  *
  * This module is the server-side counterpart. It is deliberately *not* aliased:
  * it resolves through the package's export map, whose `browser` condition
@@ -20,9 +20,9 @@
  *
  * @example
  * ```ts
- * import { getEditorClientSecret } from '@intlayer/config/secrets';
+ * import { getClientSecret } from '@intlayer/config/secrets';
  *
- * const clientSecret = config.editor.clientSecret ?? getEditorClientSecret();
+ * const clientSecret = config.auth.clientSecret ?? getClientSecret();
  * ```
  */
 
@@ -31,15 +31,20 @@
  * not set.
  *
  * The configuration file stays the source of truth for *whether* credentials
- * are active — a project opts in by wiring `clientId` (conventionally
+ * are active — a project opts in by wiring `auth.clientId` (conventionally
  * `clientId: process.env.INTLAYER_CLIENT_ID`), and callers gate on the public
- * `editor.clientId` from `@intlayer/config/built` before asking for the secret.
+ * `auth.clientId` from `@intlayer/config/built` before asking for the secret.
  * This function only supplies the confidential half, which the generated
  * configuration deliberately does not carry.
  *
  * @returns The OAuth2 client secret, or `undefined`.
  */
-export const getEditorClientSecret = (): string | undefined =>
+export const getClientSecret = (): string | undefined =>
   typeof process === 'undefined'
     ? undefined
     : process.env?.INTLAYER_CLIENT_SECRET;
+
+/**
+ * @deprecated Use `getClientSecret` instead.
+ */
+export const getEditorClientSecret = getClientSecret;

@@ -28,14 +28,11 @@ import { ChevronLeft, ChevronRight, Plus, Upload, Layers } from 'lucide-react';
 import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { FilterMenu } from '#components/Filters/FilterMenu';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
-import { DatabaseFilters } from '../DatabaseFilters';
-import {
-  DatabaseEmpty,
-  DatabaseError,
-  DatabaseLoading,
-} from '../DatabaseStates';
+import { DatabaseEmpty } from '../DatabaseStates';
 import { isActiveJob, JobProgress } from '../JobProgress';
 import { PermissionButton } from '../PermissionButton';
 import { TranslationStatusLegend } from '../TranslationStatusBadge';
@@ -130,8 +127,7 @@ const RecordsView: FC<
 > = ({ definition, view }) => {
   const { table, fields } = definition;
   const { referencePicker, navigation } = useIntlayer('database-common');
-  const { grid, pagination, toolbar, filters } =
-    useIntlayer('database-records');
+  const { grid, pagination, toolbar } = useIntlayer('database-records');
   const navigate = useLocalizedNavigate();
   const { session, can, locales, defaultLocale } = useDatabaseSession();
   const { params, setParams } = view;
@@ -330,9 +326,9 @@ const RecordsView: FC<
   const renderGrid = () => {
     // An organization admin sees the tables, not their content (UI-83)
     if (!canReadRecords) return <DatabaseEmpty title={grid.noRecordAccess} />;
-    if (recordsQuery.isPending) return <DatabaseLoading />;
+    if (recordsQuery.isPending) return <PageLoading />;
     if (recordsQuery.isError) {
-      return <DatabaseError onRetry={() => recordsQuery.refetch()} />;
+      return <PageError onRetry={() => recordsQuery.refetch()} />;
     }
     if (records.length === 0) {
       if (where)
@@ -397,9 +393,7 @@ const RecordsView: FC<
             </div>
           )}
           {filterDescriptors.length > 0 && (
-            <DatabaseFilters
-              title={filters.title.value}
-              clearLabel={filters.clear.value}
+            <FilterMenu
               appliedCount={activeFilterCount}
               onClear={() => updateView({ filters: '' })}
             >
@@ -411,7 +405,7 @@ const RecordsView: FC<
                   updateView({ filters: serializeFilterState(nextState) })
                 }
               />
-            </DatabaseFilters>
+            </FilterMenu>
           )}
           <ColumnSettings
             ordered={ordered}

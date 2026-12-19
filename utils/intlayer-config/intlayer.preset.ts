@@ -51,9 +51,13 @@ const preset: IntlayerConfig = {
   },
   editor: {
     enabled: process.env.NODE_ENV === 'development',
-    liveSync: false,
+  },
+  cms: {
     dictionaryPriorityStrategy: 'local_first',
     backendURL: process.env.VITE_BACKEND_URL,
+  },
+  liveSync: {
+    enabled: false,
   },
   dictionary: {
     // 'dynamic' so a page ships only the locale it renders — 18 locales are far

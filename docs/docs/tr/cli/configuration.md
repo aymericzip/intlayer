@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: yapılandırmayı alın ve gönderin"
 description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer CMS'e gönderin; panel ile projeniz senkron kalsın."
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` komutu eklendi"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
 Yapılandırmayı göndererek, projeniz Intlayer CMS ile tamamen entegre olur ve ekipler arasında sorunsuz sözlük yönetimi sağlar.
+
+## Yapılandırmayı Taşı
+
+`configuration migrate` komutu, yapılandırma dosyanızdaki v9 anahtarlarını v10'daki yerlerine taşır: `editor`'dan `auth`, `cms` ve `liveSync`'e. Dosyayı yerinde düzenler ve her değeri `process.env` referansları dahil yazıldığı gibi korur. `npx intlayer upgrade` bunu sizin için çalıştırır.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Takma İsimler:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Argümanlar:
+
+- **`--file`**: Taşınacak yapılandırma dosyası, temel dizine göre, örneğin bir preset (varsayılan: `intlayer.config.*`).
+- **`--dry-run`**: Dosyayı yazmadan taşınacak anahtarları listeler.
+- **`--base-dir`**: Proje için temel dizini belirtin.

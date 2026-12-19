@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: vícejazyčné tabulky s překladem pomocí AI"
 description: "Ukládejte produkty, články a uživatelský obsah do typovaných tabulek definovaných pomocí Zod. Auto Fill překládá vícejazyčná pole a uživatelé mohou upravovat vlastní záznamy v prohlížeči nebo v aplikaci React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Volby `createDB`
 | `variant`                  | Výchozí varianta pro každé čtení (viz [Varianty záznamů](#varianty-zaznamů))              |
 | `schemas`                  | Schémata Zod pro úvodní místní validaci zápisů včetně `refine` a `transform`              |
 | `auth`                     | Přihlášený uživatel z `createEndUserAuth()` (viz [Záznamy uživatelů](#zaznamy-uživatelů)) |
-| `backendURL`               | URL backendu, ve výchozím nastavení `editor.backendURL`                                   |
-| `clientId`, `clientSecret` | Přístupový klíč, ve výchozím nastavení `editor.clientId` a `INTLAYER_CLIENT_SECRET`       |
+| `backendURL`               | URL backendu, ve výchozím nastavení `cms.backendURL`                                      |
+| `clientId`, `clientSecret` | Přístupový klíč, ve výchozím nastavení `auth.clientId` a `INTLAYER_CLIENT_SECRET`         |
 
 ## Záznamy uživatelů
 

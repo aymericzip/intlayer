@@ -28,6 +28,13 @@ export type FlagTargetRule<Value extends FlagValue = FlagValue> = {
  */
 export type FlagRolloutRule<Value extends FlagValue = FlagValue> = {
   kind: 'rollout';
+  /**
+   * Stable id of the rule: the visitors of the rollout stay the same when
+   * other rules are added before it.
+   *
+   * Default: the position of the rule in the rules of its flag
+   */
+  id?: string;
   /** Share of the visitors, from 0 to 100. */
   percentage: number;
   value: Value;
@@ -69,6 +76,26 @@ export type FlagRule<Value extends FlagValue = FlagValue> =
   | FlagTargetRule<Value>
   | FlagRolloutRule<Value>
   | FlagExperimentRule<Value>;
+
+/**
+ * Experiment rule as declared in `experiments.<key>.rules`: `experiment`
+ * defaults to the key of the experiment.
+ */
+export type ExperimentRuleOfDeclaration<Value extends FlagValue = FlagValue> =
+  Omit<FlagExperimentRule<Value>, 'experiment'> & {
+    /**
+     * Key reported with each exposure.
+     *
+     * Default: the key of the experiment (`experiments.<key>`)
+     */
+    experiment?: string;
+  };
+
+/** Rule of `experiments.<key>.rules`. */
+export type ExperimentRuleDeclaration<Value extends FlagValue = FlagValue> =
+  | FlagTargetRule<Value>
+  | FlagRolloutRule<Value>
+  | ExperimentRuleOfDeclaration<Value>;
 
 /**
  * Content a flag drives: the dictionaries (and database tables) whose variant
@@ -148,7 +175,6 @@ export type FlagValue = boolean | string;
  *     rules: [
  *       {
  *         kind: 'experiment',
- *         experiment: 'cta-copy-test',
  *         arms: [{ value: 'default' }, { value: 'urgent' }],
  *       },
  *     ],
@@ -168,7 +194,7 @@ export type ExperimentDeclaration<Value extends FlagValue = FlagValue> = {
   /** Names of the database tables whose variant follows the flag. */
   database?: readonly string[];
   /** Per-visitor rules, tried in order before the value of the environment. */
-  rules?: readonly FlagRule<Value>[];
+  rules?: readonly ExperimentRuleDeclaration<Value>[];
   /** Purpose of the experiment. */
   description?: string;
 };
@@ -193,6 +219,11 @@ export const FLAG_KEY_MAX_LENGTH: number = 100;
 export type FlagDefinition = {
   rules?: readonly FlagRule[];
   content?: FlagContentBinding;
+  /**
+   * Rules and content set in the CMS when the app was built. Replaced by
+   * those of `intlayer live` while it is connected.
+   */
+  remote?: Omit<FlagDefinition, 'remote'>;
 };
 
 /** Definitions of the flags that have rules or drive content, by key. */

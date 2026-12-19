@@ -10,11 +10,6 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Input } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
-import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard,
@@ -31,9 +26,11 @@ import { Images, Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import { DatabaseError } from '#components/Database/DatabaseStates';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { ListPagination } from '#components/ListPagination/ListPagination';
+import { PageError } from '#components/PageStates/PageStates';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
 const searchParams = {
@@ -88,8 +85,7 @@ function AssetsPage() {
     title,
     uploadButton,
     deleteConfirm,
-    cancelLabel,
-    confirmLabel,
+    deleteLabel,
     emptyStateTitle,
     emptyStateDescription,
     uploading,
@@ -128,15 +124,17 @@ function AssetsPage() {
     setPendingDeleteId(assetId);
   }, []);
 
-  const handleDeleteConfirm = useCallback(() => {
-    if (!pendingDeleteId) return;
-    deleteMutation.mutate(pendingDeleteId);
-    setPendingDeleteId(null);
-  }, [deleteMutation, pendingDeleteId]);
+  const pendingDeleteName = assets.find(
+    (asset) => String(asset.id) === pendingDeleteId
+  )?.originalName;
 
-  const handleDeleteCancel = useCallback(() => {
-    setPendingDeleteId(null);
-  }, []);
+  const handleDeleteConfirm = () => {
+    if (!pendingDeleteId) return;
+
+    deleteMutation.mutate(pendingDeleteId, {
+      onSettled: () => setPendingDeleteId(null),
+    });
+  };
 
   const handleRename = useCallback(
     (assetId: string, originalName: string) => {
@@ -180,38 +178,21 @@ function AssetsPage() {
             </Button>
           </div>
 
-          {/* Inline delete confirmation banner */}
-          {pendingDeleteId && (
-            <Container
-              border
-              borderColor="error"
-              roundedSize="lg"
-              padding="md"
-              className="flex-row items-center justify-between gap-4"
-            >
-              <span className="text-sm">{deleteConfirm}</span>
-              <div className="flex gap-2">
-                <Button
-                  variant="default"
-                  color="error"
-                  size="sm"
-                  label={String(confirmLabel)}
-                  onClick={handleDeleteConfirm}
-                  isLoading={deleteMutation.isPending}
-                >
-                  {confirmLabel}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  label={String(cancelLabel)}
-                  onClick={handleDeleteCancel}
-                >
-                  {cancelLabel}
-                </Button>
-              </div>
-            </Container>
-          )}
+          <ConfirmModal
+            isOpen={pendingDeleteId !== null}
+            onClose={() => setPendingDeleteId(null)}
+            onConfirm={handleDeleteConfirm}
+            title={deleteConfirm}
+            confirmLabel={deleteLabel.value}
+            isDestructive
+            isLoading={deleteMutation.isPending}
+          >
+            {pendingDeleteName && (
+              <p className="truncate text-sm text-neutral">
+                {pendingDeleteName}
+              </p>
+            )}
+          </ConfirmModal>
 
           {/* Asset grid */}
           {isLoading ? (
@@ -219,7 +200,7 @@ function AssetsPage() {
               <Loader />
             </div>
           ) : isError ? (
-            <DatabaseError onRetry={() => refetch()} />
+            <PageError onRetry={() => refetch()} />
           ) : assets.length === 0 ? (
             <EmptyState
               Icon={Images}
@@ -251,27 +232,17 @@ function AssetsPage() {
                 })}
               </div>
 
-              {/* Pagination Controls */}
-              <div className="mt-6 flex w-full flex-row items-end justify-between px-10">
-                <div className="flex flex-col gap-4">
-                  <ShowingResultsNumberItems
-                    currentPage={params.page}
-                    pageSize={params.pageSize}
-                    totalItems={assetsResponse?.total_items ?? 0}
-                  />
-                  <NumberItemsSelector
-                    value={params.pageSize.toString()}
-                    onValueChange={(val) =>
-                      setParams({ pageSize: Number(val), page: 1 })
-                    }
-                  />
-                </div>
-                <Pagination
-                  currentPage={params.page}
-                  totalPages={assetsResponse?.total_pages ?? 1}
-                  onPageChange={(page) => setParam('page', page)}
-                />
-              </div>
+              <ListPagination
+                page={params.page}
+                pageSize={params.pageSize}
+                totalItems={assetsResponse?.total_items ?? 0}
+                totalPages={assetsResponse?.total_pages ?? 1}
+                onPageChange={(page) => setParam('page', page)}
+                onPageSizeChange={(pageSize) =>
+                  setParams({ pageSize, page: 1 })
+                }
+                className="mt-6 px-10"
+              />
             </>
           )}
         </div>

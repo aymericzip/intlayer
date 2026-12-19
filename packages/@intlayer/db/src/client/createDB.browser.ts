@@ -2,7 +2,7 @@ import {
   createPublicClient,
   type PublicClientOptions,
 } from '@intlayer/api/public';
-import { editor } from '@intlayer/config/built';
+import { auth as authConfiguration, cms } from '@intlayer/config/built';
 import {
   type AuthorizationHeaders,
   createBackendRequester,
@@ -21,7 +21,7 @@ import type { DBClient } from './types';
 /**
  * Browser and native implementation of `createDB()`, selected by the
  * `browser` and `react-native` export conditions. Reads `publicRead` tables
- * with the public token, exchanged for the public `editor.clientId`: no secret
+ * with the public token, exchanged for the public `auth.clientId`: no secret
  * ever enters the bundle.
  *
  * - Without `auth`, writes raise `SERVER_ONLY` before any request.
@@ -42,14 +42,11 @@ export const createDB = (options: CreateDBOptions = {}): DBClient => {
   const getRequesterOptions = (): IntlayerAdapterOptions => {
     if (requesterOptions) return requesterOptions;
 
-    const backendURL = options.backendURL ?? editor?.backendURL ?? '';
+    const backendURL = options.backendURL ?? cms?.backendURL ?? '';
     const publicClient = createPublicClient({
       intlayerConfig: {
-        editor: {
-          ...editor,
-          backendURL,
-          clientId: options.clientId ?? editor?.clientId,
-        },
+        auth: { clientId: options.clientId ?? authConfiguration?.clientId },
+        cms: { backendURL },
       } as PublicClientOptions['intlayerConfig'],
     });
 

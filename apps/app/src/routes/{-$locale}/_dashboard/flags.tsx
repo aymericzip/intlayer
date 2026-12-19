@@ -13,12 +13,9 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
 import { EmptyFlags } from '#components/Flags/EmptyFlags';
 import { FlagList } from '#components/Flags/FlagList';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/flags')({
   component: FlagsPage,
@@ -66,12 +63,12 @@ function FlagsPage() {
   const flags = flagsQuery.data?.data ?? [];
 
   const renderFlags = () => {
-    if (flagsQuery.isPending) return <DatabaseLoading />;
+    if (flagsQuery.isPending) return <PageLoading />;
 
     if (flagsQuery.isError) {
       return (
         <div className="px-10">
-          <DatabaseError onRetry={() => flagsQuery.refetch()} />
+          <PageError onRetry={() => flagsQuery.refetch()} />
         </div>
       );
     }

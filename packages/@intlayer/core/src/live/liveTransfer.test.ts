@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockEditor = vi.hoisted(() => ({
-  liveSync: true,
-  liveSyncURL: 'http://localhost:4000',
+const mockLiveSync = vi.hoisted(() => ({
+  enabled: true,
+  url: 'http://localhost:4000',
 }));
 
-vi.mock('@intlayer/config/built', () => ({ editor: mockEditor }));
+vi.mock('@intlayer/config/built', () => ({ liveSync: mockLiveSync }));
 
 import { resetLiveConnection } from './liveConnection';
 import {
@@ -112,12 +112,12 @@ describe('createLiveTransferCollector', () => {
   });
 
   it('sends nothing when live sync is off', () => {
-    mockEditor.liveSync = false;
+    mockLiveSync.enabled = false;
 
     try {
       expect(createLiveTransferCollector().flushScript()).toBeUndefined();
     } finally {
-      mockEditor.liveSync = true;
+      mockLiveSync.enabled = true;
     }
   });
 });
@@ -143,12 +143,12 @@ describe('getServerRenderLiveStateTag', () => {
   });
 
   it('sends nothing when live sync is off', () => {
-    mockEditor.liveSync = false;
+    mockLiveSync.enabled = false;
 
     try {
       expect(getServerRenderLiveStateTag()).toBeUndefined();
     } finally {
-      mockEditor.liveSync = true;
+      mockLiveSync.enabled = true;
     }
   });
 });

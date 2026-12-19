@@ -11,16 +11,22 @@ const config: IntlayerConfig = {
   content: {
     // contentDir: ['./', '../../apps'],
   },
-  editor: {
-    enabled: true,
+  auth: {
     applicationURL: 'http://localhost:3000',
-    cmsURL: 'http://localhost:3000',
-    backendURL: 'http://localhost:3100',
     // Same access key as examples/vite-react-app: same CMS project and flags
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    enabled: true,
+  },
+  cms: {
+    url: 'http://localhost:3000',
+    backendURL: 'http://localhost:3100',
+  },
+  liveSync: {
     // `intlayer live` streams the CMS changes (dictionaries, feature flags)
-    liveSync: true,
+    enabled: true,
   },
   // Feature flags: `getFlag` in Server Components, `useFlag` in Client
   // Components (`next-intlayer/flags`). Edited in the CMS or in
@@ -55,7 +61,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: 'experiment',
-          experiment: 'cta-copy-test',
           arms: [{ value: 'default' }, { value: 'urgent' }],
         },
       ],

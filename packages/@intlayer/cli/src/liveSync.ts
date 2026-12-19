@@ -43,7 +43,7 @@ type LiveSyncOptions = {
 /**
  * `intlayer live`: serves the content and flags changed in the CMS since the
  * build, held in memory (`.intlayer` is only read).
- * - `intlayer live`: live routes on `editor.liveSyncPort`;
+ * - `intlayer live`: live routes on `liveSync.port`;
  * - `intlayer live 3000:4143 --with 'next start'`: one port. The application
  *   listens on 4143 (`PORT`), port 3000 serves it and the live routes under
  *   `/_intlayer`.
@@ -51,7 +51,7 @@ type LiveSyncOptions = {
 export const liveSync = async (options?: LiveSyncOptions) => {
   const configuration = getConfiguration(options?.configOptions);
   const appLogger = getAppLogger(configuration);
-  const { liveSyncPort } = configuration.editor;
+  const { port: liveSyncPort } = configuration.liveSync;
 
   const proxyPorts = parseLiveProxyPorts(options?.ports);
 
@@ -63,12 +63,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     process.exit(1);
   }
 
-  const liveSyncURLIssue = configuration.editor.liveSync
-    ? checkLiveSyncURL(
-        configuration.editor.liveSyncURL,
-        proxyPorts,
-        liveSyncPort
-      )
+  const liveSyncURLIssue = configuration.liveSync.enabled
+    ? checkLiveSyncURL(configuration.liveSync.url, proxyPorts, liveSyncPort)
     : undefined;
 
   if (liveSyncURLIssue) {
@@ -201,10 +197,10 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   }
 
   const canReachCMS = Boolean(
-    configuration.editor.liveSync &&
-    configuration.editor.backendURL &&
-    configuration.editor.clientId &&
-    configuration.editor.clientSecret
+    configuration.liveSync.enabled &&
+    configuration.cms.backendURL &&
+    configuration.auth.clientId &&
+    configuration.auth.clientSecret
   );
 
   // Feature flags: CMS values first, then `.intlayer/flag/flags.json`
@@ -281,21 +277,18 @@ export const liveSync = async (options?: LiveSyncOptions) => {
         { level: 'error' }
       );
     }
-  } else if (!configuration.editor.liveSync) {
+  } else if (!configuration.liveSync.enabled) {
     appLogger(
-      `Live sync is ${colorize('disabled', ANSIColors.RED)}. Please enable it in the configuration (${colorize('editor.liveSync', ANSIColors.BLUE)}).`
+      `Live sync is ${colorize('disabled', ANSIColors.RED)}. Please enable it in the configuration (${colorize('liveSync.enabled', ANSIColors.BLUE)}).`
     );
-  } else if (
-    !configuration.editor.clientId ||
-    !configuration.editor.clientSecret
-  ) {
+  } else if (!configuration.auth.clientId || !configuration.auth.clientSecret) {
     appLogger(
       'Missing client credentials for live sync. Please configure clientId and clientSecret'
     );
   }
 
   const getLiveSyncParam = () =>
-    configuration.editor.liveSync
+    configuration.liveSync.enabled
       ? '\x1b[32m✓ Enabled\x1b[0m'
       : '\x1b[31m✗ Disabled\x1b[0m';
 
@@ -314,12 +307,12 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       Live routes:                     \x1b[90mhttp://localhost:${proxyPorts.publicPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
           : `Live routes:                     \x1b[90mhttp://localhost:${liveSyncPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
       }
-      - Backend URL:                   \x1b[90m${configuration.editor.backendURL ?? '-'}\x1b[0m
+      - Backend URL:                   \x1b[90m${configuration.cms.backendURL ?? '-'}\x1b[0m
       - Live sync:                     ${getLiveSyncParam()}
       - Dictionaries:                  ${dictionaryCount || '-'}
       - Feature flags:                 ${Object.keys(liveFlagSync.getValues()).length || '-'}
       - Parallel process:              ${options?.with ? `\x1b[90m${Array.isArray(options.with) ? options.with.join(' ') : options.with}\x1b[0m` : '-'}
-      - Access key:                    ${configuration.editor.clientId ?? '-'}
+      - Access key:                    ${configuration.auth.clientId ?? '-'}
       `);
 
   let isCleanedUp = false;

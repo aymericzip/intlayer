@@ -26,6 +26,7 @@ import { DeleteOrganizationModal } from './DeleteOrganizationModal';
 import { MailerSettings } from './Mailer';
 import { MembersForm } from './Members/MembersForm';
 import { NoOrganizationView } from './NoOrganizationView';
+import { OrganizationBanner } from './OrganizationBanner';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
 import { OrganizationEditionForm } from './OrganizationEditionForm';
 import { OrganizationList } from './OrganizationList';
@@ -144,6 +145,7 @@ const OrganizationFormContent: FC = () => {
 
     return (
       <div className="flex w-full flex-1 flex-col gap-8 self-start">
+        <OrganizationBanner organization={organization} />
         <SettingsSectionLayout sections={sections} />
       </div>
     );

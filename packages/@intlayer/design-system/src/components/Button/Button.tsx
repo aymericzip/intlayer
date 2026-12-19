@@ -96,7 +96,7 @@ export const buttonVariants = cva(
         foreground:
           'text-foreground ring-foreground/20 *:text-foreground-opposite',
         'text-inverse': 'text-text-opposite ring-text-opposite/20 *:text-text',
-        error: 'hover-error-500/20 text-error ring-error/20 *:text-text-light',
+        error: 'hover-error-500/20 text-error ring-error/20 *:text-white',
         success:
           'hover-success-500/20 text-success ring-success/20 *:text-text-light',
         custom: '',

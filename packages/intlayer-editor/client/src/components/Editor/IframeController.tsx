@@ -31,7 +31,7 @@ export const IframeController: FunctionComponent<{
   isBrowserVisible?: boolean;
 }> = ({ iframeRef, applicationPath, isBrowserVisible = false }) => {
   const content = useIntlayer('iframe-controller');
-  const { editor } = useConfiguration() ?? {};
+  const { auth } = useConfiguration() ?? {};
   const isApplicationEditorEnabled =
     useIntlayerConfig()?.isApplicationEditorEnabled ?? true;
 
@@ -45,7 +45,7 @@ export const IframeController: FunctionComponent<{
 
   useServerLog(
     getFrameErrorLogEntry({
-      applicationURL: editor?.applicationURL,
+      applicationURL: auth?.applicationURL,
       isConnectionFailed,
       isApplicationEditorEnabled,
     })
@@ -62,7 +62,7 @@ export const IframeController: FunctionComponent<{
 
   // e.g. the application dev server restarted
   useFrameReconnection({
-    applicationURL: editor?.applicationURL,
+    applicationURL: auth?.applicationURL,
     isDisconnected: isConnectionFailed,
     reloadFrame,
   });
@@ -86,7 +86,7 @@ export const IframeController: FunctionComponent<{
     );
   }, [iframePath]);
 
-  if (!editor?.applicationURL) {
+  if (!auth?.applicationURL) {
     return (
       <Container className="max-w-xl" padding="xl" roundedSize="2xl">
         <NoApplicationURLView />
@@ -96,7 +96,7 @@ export const IframeController: FunctionComponent<{
 
   const connectionError = isConnectionFailed && (
     <FrameConnectionError
-      applicationURL={editor.applicationURL}
+      applicationURL={auth.applicationURL}
       onRetry={reloadFrame}
       onDismiss={dismiss}
       isEditorDisabled={!isApplicationEditorEnabled}
@@ -119,7 +119,7 @@ export const IframeController: FunctionComponent<{
     <div className="flex shrink-0 items-center gap-2">
       <ApplicationLocaleSwitcher
         iframeRef={iframeRef}
-        applicationURL={editor.applicationURL}
+        applicationURL={auth.applicationURL}
         applicationPath={applicationPath}
       />
       <PushDictionariesButton identifier="push-dictionaries-toolbar" />
@@ -131,9 +131,9 @@ export const IframeController: FunctionComponent<{
     return (
       <div className="relative size-full overflow-hidden rounded-lg">
         <Browser
-          initialUrl={`${editor.applicationURL}${applicationPath}`}
+          initialUrl={`${auth.applicationURL}${applicationPath}`}
           path={iframePath}
-          domainRestriction={editor.applicationURL}
+          domainRestriction={auth.applicationURL}
           className="size-full"
           sandbox="allow-scripts allow-same-origin"
           ref={iframeRef}
@@ -152,7 +152,7 @@ export const IframeController: FunctionComponent<{
       <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-lg">
         <Loader isLoading={loading} />
         <iframe
-          src={`${editor.applicationURL}${applicationPath}`}
+          src={`${auth.applicationURL}${applicationPath}`}
           title={content.intlayerApplication.value}
           sandbox="allow-scripts allow-same-origin"
           className={cn('size-full', loading && 'hidden')}

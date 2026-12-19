@@ -26,13 +26,14 @@ describe('formatDictionarySelectorEnvVar', () => {
 });
 
 describe('getConfigEnvVars: live sync', () => {
-  const getLiveSyncEnvVar = (liveSync: boolean | undefined) =>
+  const getLiveSyncEnvVar = (enabled: boolean | undefined) =>
     getConfigEnvVars({
       routing: {
         mode: 'prefix-no-default',
         storage: {},
       },
-      editor: { liveSync },
+      editor: {},
+      liveSync: { enabled },
     } as unknown as Parameters<typeof getConfigEnvVars>[0]).INTLAYER_LIVE_SYNC;
 
   it('drops live sync from the bundle unless it is enabled', () => {

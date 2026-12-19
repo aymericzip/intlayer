@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: लाइव सिंक | रनटाइम पर CMS सामग्री परिवर्तनों को प्रतिबिंबित करें
 description: बिना पुनर्निर्माण या पुनः तैनाती के, अपने ऐप को रनटाइम पर Intlayer CMS सामग्री परिवर्तनों को प्रतिबिंबित करने दें।
@@ -55,12 +55,13 @@ Live Sync [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/d
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     // CMS के बदलाव पाने के लिए आपके प्रोजेक्ट की access key
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 
@@ -69,7 +70,7 @@ export default config;
 
 इस बदलाव के बाद अपने ऐप को दोबारा build करें: हर dictionary एक revision रखती है जिससे Live Sync तुलना करता है। Live Sync हर `importMode` के साथ काम करता है।
 
-live routes हमेशा `/_intlayer` के अंतर्गत होते हैं। `liveSyncURL` के बिना पेज उन्हें आपके ऐप के origin पर खोजते हैं: नीचे दिया proxy मोड उन्हें वहीं परोसता है, इसलिए यह CORS या CSP बदले बिना किसी भी domain पर काम करता है।
+live routes हमेशा `/_intlayer` के अंतर्गत होते हैं। `liveSync.url` के बिना पेज उन्हें आपके ऐप के origin पर खोजते हैं: नीचे दिया proxy मोड उन्हें वहीं परोसता है, इसलिए यह CORS या CSP बदले बिना किसी भी domain पर काम करता है।
 
 </Step>
 <Step number={2} title="अपने ऐप को intlayer live के पीछे शुरू करें">
@@ -119,7 +120,7 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart या Astro से �
   </Tab>
   <Tab label="React Native" value="react-native">
 
-ऐप किसी proxy के पीछे नहीं, बल्कि डिवाइस पर चलता है: `intlayer live` को अकेले शुरू करें और `liveSyncURL` को अपने कंप्यूटर के IP पर पॉइंट करें।
+ऐप किसी proxy के पीछे नहीं, बल्कि डिवाइस पर चलता है: `intlayer live` को अकेले शुरू करें और `liveSync.url` को अपने कंप्यूटर के IP पर पॉइंट करें।
 
 ```json5 fileName="package.json"
 {
@@ -130,16 +131,16 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart या Astro से �
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://192.168.1.20:4000", // Android emulator पर 10.0.2.2
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // Android emulator पर 10.0.2.2
 },
 ```
 
   </Tab>
 </Tabs>
 
-ports के बिना `intlayer live` अकेले चलता है और आपका ऐप नहीं परोसता। `liveSyncURL` को उसके origin पर सेट करें, path के बिना: `intlayer live` इस URL के port पर सुनता है (port न होने पर `4000`)।
+ports के बिना `intlayer live` अकेले चलता है और आपका ऐप नहीं परोसता। `liveSync.url` को उसके origin पर सेट करें, path के बिना: `intlayer live` इस URL के port पर सुनता है (port न होने पर `4000`)।
 
 ```json5 fileName="package.json"
 {
@@ -150,13 +151,13 @@ ports के बिना `intlayer live` अकेले चलता है �
 ```
 
 ```typescript fileName="intlayer.config.ts"
-editor: {
-  liveSync: true,
-  liveSyncURL: "http://localhost:4000",
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
 },
 ```
 
-जब कोई स्थानीय `liveSyncURL` उस port की ओर इशारा नहीं करता जिस पर `intlayer live` सुनता है, जैसे `intlayer live 3000:4143` के साथ `http://localhost:4000`, तो `intlayer live` शुरू होते ही रुक जाता है। reverse proxy के पीछे, जहाँ public URL का port अलग होता है, `liveSyncPort` को उस port पर सेट करें जिस पर `intlayer live` सुनता है।
+जब कोई स्थानीय `liveSync.url` उस port की ओर इशारा नहीं करता जिस पर `intlayer live` सुनता है, जैसे `intlayer live 3000:4143` के साथ `http://localhost:4000`, तो `intlayer live` शुरू होते ही रुक जाता है। reverse proxy के पीछे, जहाँ public URL का port अलग होता है, `liveSync.port` को उस port पर सेट करें जिस पर `intlayer live` सुनता है।
 
 </Step>
 <Step number={3} title="CMS में dictionary एडिट करें">
@@ -188,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Astro पेज, loaders, API routes (`getIntlayer`)             | नया कंटेंट पढ़ता है।                                                               | Islands ऊपर दिए अपने framework का पालन करते हैं।                   |
 | React Native                                              | कोई नहीं।                                                                      | नया कंटेंट दिखाता है।                                              |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) भी इसी कनेक्शन का उपयोग करते हैं।
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) भी इसी कनेक्शन का उपयोग करते हैं। Live Sync के बिना, access key कॉन्फ़िगर होने पर `intlayer build` CMS की flag values और experiments शामिल करता है।
 
 ## Live Sync को deploy करना
 
@@ -205,7 +206,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 </Step>
 <Step number={3} title="इसे Intlayer backend तक पहुँचने दें">
 
-`intlayer live` CMS के बदलाव पाने के लिए `editor.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
+`intlayer live` CMS के बदलाव पाने के लिए `cms.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
 
 </Step>
 </Steps>
@@ -213,7 +214,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 ## नोट्स और सीमाएँ
 
 - build के समय render किया गया (static) Next.js पेज Server Components में अपने build का कंटेंट रखता है: बदलाव दिखाने के लिए उसे dynamic बनाएँ। Client कॉम्पोनेंट हर पेज पर अपडेट होते हैं।
-- आपकी साइट से अलग origin पर मौजूद `liveSyncURL` को आपकी सुरक्षा नीति (CSP) के `connect-src` में अनुमति देनी होगी।
+- आपकी साइट से अलग origin पर मौजूद `liveSync.url` को आपकी सुरक्षा नीति (CSP) के `connect-src` में अनुमति देनी होगी।
 - अगर `intlayer live` तक पहुँचा न जा सके, तो खुले पेज अंतिम प्राप्त कंटेंट रखते हैं और अपने आप दोबारा जुड़ जाते हैं।
 - `/_intlayer` routes सार्वजनिक और read-only हैं। कंटेंट और flags सिर्फ़ CMS में बदलते हैं, ऐसे account या access key से जिसे लिखने की अनुमति हो। `clientSecret` कभी ब्राउज़र तक नहीं पहुँचता।
 - विज़िटर परोसे गए सभी flags और dictionaries पढ़ सकते हैं। उनमें कभी कोई secret न रखें, और permissions की जाँच flag से नहीं, अपने सर्वर पर करें।

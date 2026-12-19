@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-17
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor`가 `auth`, `editor`, `cms`, `liveSync`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `cms`로, `liveSync*` 필드는 `liveSync`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
@@ -343,6 +346,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * 프로젝트를 Intlayer 플랫폼에 연결하는 인증 정보.
+   */
+  auth: {
+    /**
+     * 오리진 검증을 위한 애플리케이션 URL.
+     * 기본값: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * 비주얼 에디터 구성.
    */
   editor: {
@@ -351,12 +365,6 @@ const config: IntlayerConfig = {
      * 기본값: false
      */
     enabled: true,
-
-    /**
-     * 오리진 검증을 위한 애플리케이션 URL.
-     * 기본값: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * 로컬 에디터 서버 포트.
@@ -368,25 +376,35 @@ const config: IntlayerConfig = {
      * 에디터 공개 URL.
      * 기본값: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Intlayer CMS 구성.
+   */
+  cms: {
     /**
      * Intlayer CMS URL.
      * 기본값: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * 백엔드 API 서버 URL.
      * 기본값: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Live Sync 구성.
+   */
+  liveSync: {
     /**
      * 실시간 콘텐츠 동기화 활성화 여부.
      * 기본값: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -395,7 +413,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * 애널리틱스 수집 활성화 여부(페이지 뷰, 콘텐츠 노출, A/B 이벤트).
-     * `@intlayer/analytics`가 설치되어 있고 귀속(attribution)을 위해 `editor.clientId`가 설정되어 있어야 합니다.
+     * `@intlayer/analytics`가 설치되어 있고 귀속(attribution)을 위해 `auth.clientId`가 설정되어 있어야 합니다.
      * 기본값: true
      */
     enabled: true,
@@ -719,38 +737,60 @@ export default config;
 | `strictMode`      | TypeScript를 사용하여 국제화된 콘텐츠의 강력한 구현을 보장합니다. | `string`   | `'inclusive'`       |                      | • `"strict"`인 경우: `t` 함수는 선언된 모든 로케일이 정의되어야 하며, 누락되거나 선언되지 않은 경우 오류를 발생시킵니다.<br/>• `"inclusive"`인 경우: 로케일 누락 시 경고를 표시하지만, 선언되지 않은 로케일도 수용합니다.<br/>• `"loose"`인 경우: 존재하는 모든 로케일을 수용합니다. |
 | `defaultLocale`   | 요청된 로케일을 찾을 수 없을 때 폴백으로 사용되는 기본 로케일.    | `string`   | `Locales.ENGLISH`   | `'en'`               | URL, 쿠키 또는 헤더에 로케일이 지정되지 않은 경우 로케일을 결정하는 데 사용됩니다.                                                                                                                                                                                                   |
 
+### 인증 구성 (Auth)
+
+프로젝트를 Intlayer 플랫폼(CMS, Live Sync, Intlayer Database, analytics)에 연결하는 인증 정보와 애플리케이션 URL을 정의합니다.
+
+| 필드             | 설명                                                                                                                                                              | 타입                              | 기본값      | 예시                                                                                            | 참고                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [intlayer.org/project](https://app.intlayer.org/project)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                             |
+| `clientSecret`   | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [intlayer.org/project](https://app.intlayer.org/project)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                             |
+| `applicationURL` | 애플리케이션의 URL.                                                                                                                                               | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 보안을 위해 에디터의 오리진을 제한하는 데 사용됩니다.<br/>• `'*'`로 설정하면 에디터가 모든 오리진에서 접근 가능합니다. |
+
 ### 에디터 구성 (Editor)
 
 서버 포트 및 활성화 상태를 포함하여 시각적 에디터 설정을 정의합니다.
 
-| 필드                         | 설명                                                                                                                                                              | 타입                              | 기본값                              | 예시                                                                                            | 참고                                                                                                                                                                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | 애플리케이션의 URL.                                                                                                                                               | `string`                          | `undefined`                         | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 보안을 위해 에디터의 오리진을 제한하는 데 사용됩니다.<br/>• `'*'`로 설정하면 에디터가 모든 오리진에서 접근 가능합니다.                                                                                             |
-| `port`                       | 시각적 에디터 서버에서 사용되는 포트.                                                                                                                             | `number`                          | `8000`                              |                                                                                                 |                                                                                                                                                                                                                      |
-| `editorURL`                  | 에디터 서버의 URL.                                                                                                                                                | `string`                          | `'http://localhost:8000'`           | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 애플리케이션과 상호작용할 수 있는 오리진을 제한하는 데 사용됩니다.<br/>• `'*'`로 설정하면 모든 오리진에서 접근 가능합니다.<br/>• 포트가 변경되거나 에디터가 다른 도메인에 호스팅되는 경우 설정해야 합니다.         |
-| `cmsURL`                     | Intlayer CMS URL.                                                                                                                                                 | `string`                          | `'https://app.intlayer.org'`        | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                      |
-| `backendURL`                 | 백엔드 서버 URL.                                                                                                                                                  | `string`                          | `https://back.intlayer.org`         | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                      |
-| `enabled`                    | 애플리케이션이 시각적 에디터와 상호작용해야 하는지 여부.                                                                                                          | `boolean`                         | `false`                             | `process.env.NODE_ENV !== 'production'`                                                         | • `false`인 경우 에디터가 애플리케이션과 상호작용할 수 없습니다.<br/>• 특정 환경에서 이를 비활성화하면 보안이 강화됩니다.                                                                                            |
-| `clientId`                   | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [intlayer.org/project](https://app.intlayer.org/project)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                         |
-| `clientSecret`               | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [intlayer.org/project](https://app.intlayer.org/project)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                         |
-| `dictionaryPriorityStrategy` | 로컬 및 원격 딕셔너리가 모두 있을 때 딕셔너리 우선순위 전략.                                                                                                      | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: 원격 딕셔너리가 로컬보다 우선합니다.<br/>• `'local_first'`: 로컬 딕셔너리가 원격보다 우선합니다.                                                                                                |
-| `liveSync`                   | CMS <br/> 비주얼 에디터 <br/> 백엔드 서버에서 변경 사항이 감지될 때 앱 서버가 콘텐츠를 핫 리로드해야 하는지 여부.                                                 | `boolean`                         | `true`                              | `true`                                                                                          | • 딕셔너리가 추가/업데이트되면 앱이 페이지 콘텐츠를 업데이트합니다.<br/>• Live Sync는 콘텐츠를 다른 서버에 의존하므로 성능에 약간의 영향을 줄 수 있습니다.<br/>• 두 서버를 동일한 머신에 호스팅하는 것이 권장됩니다. |
-| `liveSyncPort`               | 포트 없이 시작할 때(프록시 없음) `intlayer live`가 수신하는 포트.                                                                                                 | `number`                          | `liveSyncURL`의 포트, 없으면 `4000` | `4000`                                                                                          |                                                                                                                                                                                                                      |
-| `liveSyncURL`                | `intlayer live`의 origin(경로 없음). live 라우트는 항상 `/_intlayer` 아래에 있습니다.                                                                             | `string`                          | `undefined` (페이지의 origin)       | `'http://localhost:4000'`                                                                       | • 프록시 모드(`intlayer live 3000:4143`)에서는 설정하지 마세요.<br/>• `intlayer live`가 자체 포트에서 실행될 때와 React Native에서는 설정하세요.                                                                     |
+| 필드      | 설명                                                     | 타입      | 기본값                    | 예시                                                                                            | 참고                                                                                                                                                                                                         |
+| --------- | -------------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled` | 애플리케이션이 시각적 에디터와 상호작용해야 하는지 여부. | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • `false`인 경우 에디터가 애플리케이션과 상호작용할 수 없습니다.<br/>• 특정 환경에서 이를 비활성화하면 보안이 강화됩니다.                                                                                    |
+| `port`    | 시각적 에디터 서버에서 사용되는 포트.                    | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                              |
+| `url`     | 에디터 서버의 URL.                                       | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 애플리케이션과 상호작용할 수 있는 오리진을 제한하는 데 사용됩니다.<br/>• `'*'`로 설정하면 모든 오리진에서 접근 가능합니다.<br/>• 포트가 변경되거나 에디터가 다른 도메인에 호스팅되는 경우 설정해야 합니다. |
+
+### CMS 구성 (CMS)
+
+Intlayer CMS가 실행되는 위치와 그 사전이 로컬 사전과 병합되는 방식을 정의합니다.
+
+| 필드                         | 설명                                                         | 타입      | 기본값                       | 예시                         | 참고                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------ | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | build 시 CMS의 사전을 불러옵니다.                            | `boolean` | `true`                       | `false`                      | `auth.clientId`와 `auth.clientSecret`이 필요합니다.                                                                   |
+| `url`                        | Intlayer CMS URL.                                            | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                       |
+| `backendURL`                 | 백엔드 서버 URL.                                             | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                       |
+| `dictionaryPriorityStrategy` | 로컬 및 원격 딕셔너리가 모두 있을 때 딕셔너리 우선순위 전략. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: 원격 딕셔너리가 로컬보다 우선합니다.<br/>• `'local_first'`: 로컬 딕셔너리가 원격보다 우선합니다. |
+
+### Live Sync 구성 (Live Sync)
+
+CMS 변경 사항을 rebuild 없이 실행 중인 애플리케이션에 전달하는 Live Sync를 정의합니다. [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
+
+| 필드      | 설명                                                                                                              | 타입      | 기본값                        | 예시                      | 참고                                                                                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | CMS <br/> 비주얼 에디터 <br/> 백엔드 서버에서 변경 사항이 감지될 때 앱 서버가 콘텐츠를 핫 리로드해야 하는지 여부. | `boolean` | `false`                       | `true`                    | • 딕셔너리가 추가/업데이트되면 앱이 페이지 콘텐츠를 업데이트합니다.<br/>• Live Sync는 콘텐츠를 다른 서버에 의존하므로 성능에 약간의 영향을 줄 수 있습니다.<br/>• 두 서버를 동일한 머신에 호스팅하는 것이 권장됩니다. |
+| `port`    | 포트 없이 시작할 때(프록시 없음) `intlayer live`가 수신하는 포트.                                                 | `number`  | `url`의 포트, 없으면 `4000`   | `4000`                    |                                                                                                                                                                                                                      |
+| `url`     | `intlayer live`의 origin(경로 없음). live 라우트는 항상 `/_intlayer` 아래에 있습니다.                             | `string`  | `undefined` (페이지의 origin) | `'http://localhost:4000'` | • 프록시 모드(`intlayer live 3000:4143`)에서는 설정하지 마세요.<br/>• `intlayer live`가 자체 포트에서 실행될 때와 React Native에서는 설정하세요.                                                                     |
 
 ### 애널리틱스 구성 (Analytics)
 
 Intlayer 애널리틱스와 관련된 설정을 정의합니다: 사용자에게 실제로 표시되는 콘텐츠(페이지 뷰, 콘텐츠 노출)를 수집하고 콘텐츠에 대한 A/B 테스트를 지원합니다.
 
-애널리틱스는 옵트아웃 방식입니다: 기본적으로 활성화되어 있으며, [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md) 패키지가 설치되고 **그리고** 귀속을 위한 프로젝트 키(`editor.clientId`)가 구성되는 즉시 수집을 시작합니다. `analytics.enabled`를 `false`로 설정하거나 패키지를 설치하지 않으면, 전체 애널리틱스 통합이 애플리케이션 번들에서 데드 코드 제거(dead-code elimination)됩니다.
+애널리틱스는 옵트아웃 방식입니다: 기본적으로 활성화되어 있으며, [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md) 패키지가 설치되고 **그리고** 귀속을 위한 프로젝트 키(`auth.clientId`)가 구성되는 즉시 수집을 시작합니다. `analytics.enabled`를 `false`로 설정하거나 패키지를 설치하지 않으면, 전체 애널리틱스 통합이 애플리케이션 번들에서 데드 코드 제거(dead-code elimination)됩니다.
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)
 
-| 필드            | 설명                                                                | 타입      | 기본값  | 예시    | 참고                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | 애널리틱스 수집을 활성화합니다(페이지 뷰, 콘텐츠 노출, A/B 이벤트). | `boolean` | `true`  | `false` | `@intlayer/analytics`가 설치되어 있고 귀속을 위해 `editor.clientId`가 설정되어 있어야 합니다. 그렇지 않으면 `enabled`가 `true`여도 애널리틱스는 비활성 상태로 유지됩니다. |
-| `flushInterval` | 백엔드로 자동 일괄 전송하는 간격(밀리초).                           | `number`  | `20000` | `10000` |                                                                                                                                                                           |
-| `sampleRate`    | 기록할 세션의 비율, `0`(없음)에서 `1`(전체) 사이.                   | `number`  | `1`     | `0.5`   | 샘플링은 세션별로 결정적이므로, 기록된 세션은 자신의 모든 이벤트를 보고합니다(부분 퍼널 없음).                                                                            |
+| 필드            | 설명                                                                | 타입      | 기본값  | 예시    | 참고                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------- | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | 애널리틱스 수집을 활성화합니다(페이지 뷰, 콘텐츠 노출, A/B 이벤트). | `boolean` | `true`  | `false` | `@intlayer/analytics`가 설치되어 있고 귀속을 위해 `auth.clientId`가 설정되어 있어야 합니다. 그렇지 않으면 `enabled`가 `true`여도 애널리틱스는 비활성 상태로 유지됩니다. |
+| `flushInterval` | 백엔드로 자동 일괄 전송하는 간격(밀리초).                           | `number`  | `20000` | `10000` |                                                                                                                                                                         |
+| `sampleRate`    | 기록할 세션의 비율, `0`(없음)에서 `1`(전체) 사이.                   | `number`  | `1`     | `0.5`   | 샘플링은 세션별로 결정적이므로, 기록된 세션은 자신의 모든 이벤트를 보고합니다(부분 퍼널 없음).                                                                          |
 
 ### 라우팅 구성 (Routing)
 

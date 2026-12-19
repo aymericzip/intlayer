@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database：AI が翻訳する多言語テーブル"
 description: "Zod で宣言した型付きテーブルに商品、記事、ユーザー投稿を保存できます。Auto Fill が多言語フィールドを翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを編集できます。"
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
 | `schemas`                  | Zod スキーマ。書き込み時にまずローカルで `refine` と `transform` も含めて検証                                         |
 | `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
-| `backendURL`               | バックエンドの URL。既定値は `editor.backendURL`                                                                      |
-| `clientId`、`clientSecret` | アクセスキー。既定では `editor.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                           |
+| `backendURL`               | バックエンドの URL。既定値は `cms.backendURL`                                                                         |
+| `clientId`、`clientSecret` | アクセスキー。既定では `auth.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                             |
 
 ## ユーザー所有のレコード
 

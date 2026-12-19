@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database：用 AI 翻译多语言数据表"
 description: "用 Zod 声明带类型的数据表，存储商品、文章和用户内容。Auto Fill 自动翻译多语言字段，用户可在浏览器或 React Native 应用中编辑自己的记录。"
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | 每次读取时默认使用的变体（参见[记录变体](#记录变体)）                                |
 | `schemas`                  | 你的 Zod schema。写入前先在本地校验，包括 `refine` 和 `transform`                    |
 | `auth`                     | 由 `createEndUserAuth()` 提供的当前登录用户（参见[用户自己的记录](#用户自己的记录)） |
-| `backendURL`               | 后端地址，默认为 `editor.backendURL`                                                 |
-| `clientId`、`clientSecret` | 访问密钥，默认使用 `editor.clientId` 和 `INTLAYER_CLIENT_SECRET`                     |
+| `backendURL`               | 后端地址，默认为 `cms.backendURL`                                                    |
+| `clientId`、`clientSecret` | 访问密钥，默认使用 `auth.clientId` 和 `INTLAYER_CLIENT_SECRET`                       |
 
 ## 用户自己的记录
 

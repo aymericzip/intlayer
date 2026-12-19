@@ -23,11 +23,13 @@ Events are batched into one request about every 20 seconds. No cookies, no IP st
 
 ## Enable and configure
 
-`@intlayer/analytics` is an optional dependency of every framework package: add it explicitly if the install skips optional dependencies. It reuses the `editor` block.
+`@intlayer/analytics` is an optional dependency of every framework package: add it explicitly if the install skips optional dependencies. It reuses the `auth` and `cms` blocks.
 
 ```ts fileName="intlayer.config.ts"
-editor: {
+auth: {
   clientId: process.env.INTLAYER_CLIENT_ID, // public project key: analytics stays off without it
+},
+cms: {
   // backendURL: ingestion endpoint, already points at a self-hosted instance
 },
 analytics: {
@@ -38,7 +40,7 @@ analytics: {
 ```
 
 - Analytics is off, and dead-code eliminated, when the package is missing, `enabled` is `false` or `clientId` is unset. Sessions inside the visual editor are never counted.
-- Analytics never uses `editor.clientSecret`. Never expose it to the browser.
+- Analytics never uses `auth.clientSecret`. Never expose it to the browser.
 
 ## Track goals and A/B test content
 

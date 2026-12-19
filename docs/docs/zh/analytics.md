@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -59,7 +59,7 @@ author: aymericzip
 [实验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)决定每位访客获得 flag 的哪个值，也就是内容的哪个[变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)。Analytics 无需额外代码即可形成闭环：
 
 1. 每次页面浏览都会记录访客参与的每个实验的分组。
-2. 每次调用 `track()` 都会计入这些分组。
+2. 每个达成 `track()` 目标的访客，无论在哪个页面，都只为这些分组计一次。
 3. 仪表盘的实验页面会比较各分组，并在某个分组胜出时告诉你。
 
 - [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer 记录的是**你的应用实际提供的 locale**，而 Google Analyti
 </Accordion>
 <Accordion header="隐私">
 
-**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址，访客位置也只精确到国家。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。
+**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址，访客位置也只精确到国家。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。 flag 的 rollout 和实验只会添加一个匿名 cookie `INTLAYER_VISITOR`，用于让每位访客保持在同一分组。
 
 </Accordion>
 <Accordion header="即插即用">
@@ -136,20 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // 也用作分析数据摄取端点
+  auth: {
     clientId: "your-client-id", // 也用作分析项目密钥
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // 也用作分析数据摄取端点
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
-- `editor.clientId`：归因于每个摄取事件的公共项目密钥。它也充当**启用开关**：在配置 `clientId` 之前，分析将保持完全禁用（并被摇树优化去除，见下文）。
+- `cms.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
+- `auth.clientId`：归因于每个摄取事件的公共项目密钥。它也充当**启用开关**：在配置 `clientId` 之前，分析将保持完全禁用（并被摇树优化去除，见下文）。
 
-如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `editor.backendURL`。
+如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `cms.backendURL`。
 
 ### 如何关闭
 
@@ -177,7 +179,7 @@ export default config;
 
 ### 自动 Provider 级别跟踪
 
-无需更改代码。一旦安装了 `@intlayer/analytics` 并配置了 `editor.clientId`，`IntlayerProvider` 会自动：
+无需更改代码。一旦安装了 `@intlayer/analytics` 并配置了 `auth.clientId`，`IntlayerProvider` 会自动：
 
 - 在挂载时初始化分析客户端，
 - 在初始加载时记录一个 `page_view`，
@@ -422,6 +424,7 @@ export default config;
 ## 隐私与性能
 
 - **设计上匿名**：会话由轮换 ID 标识；后端永远只存储该 ID 的 **SHA-256 哈希值**，从不存储原始 ID，从不存储 IP 地址。
+- **实验**：`INTLAYER_VISITOR` id 只会随实验的曝光和目标一起发送，因此每位访客只计数一次。
 - **位置是粗略的**：只有一个国家/地区代码，该代码从 CDN 地理位置标头（`cf-ipcountry`、`x-vercel-ip-country` 等）派生，不会读取或存储 IP。
 - **默认情况下 URL 排除搜索参数**，因此永远不会捕获查询字符串。
 - **采样**：`sampleRate` 允许您在高流量应用程序中仅保留一小部分内容曝光事件。
@@ -429,7 +432,7 @@ export default config;
 
 ### 未安装时零成本
 
-未安装 `@intlayer/analytics`、设置 `analytics.enabled: false` 或未配置 `editor.clientId` 时，集成会在构建时从 bundle 中移除：没有额外代码、请求或错误。
+未安装 `@intlayer/analytics`、设置 `analytics.enabled: false` 或未配置 `auth.clientId` 时，集成会在构建时从 bundle 中移除：没有额外代码、请求或错误。
 
 Intlayer 可视化编辑器中的会话永远不会被计入。
 

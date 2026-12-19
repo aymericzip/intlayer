@@ -7,20 +7,19 @@ import {
   useGetUsers,
   useUpdateOrganizationMembers,
 } from '@intlayer/design-system/api';
-import { FormButton } from '@intlayer/design-system/form';
-import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 type RemoveMemberModalProps = {
   organization: OrganizationAPI | undefined | null;
   memberId: UserAPI['id'] | null | undefined;
   isOpen: boolean;
-  onClose?: () => void;
+  onClose: () => void;
   onRemove?: () => void;
 };
 
+/** Confirms the removal of a member from the organization. */
 export const RemoveMemberModal: FC<RemoveMemberModalProps> = ({
   organization,
   memberId,
@@ -30,7 +29,7 @@ export const RemoveMemberModal: FC<RemoveMemberModalProps> = ({
 }) => {
   const { mutateAsync: updateOrganizationMembers, isPending: isRemoving } =
     useUpdateOrganizationMembers();
-  const { confirmButton, cancelButton, description, title } = useIntlayer(
+  const { confirmButton, description, title } = useIntlayer(
     'remove-member-modal'
   );
   const { data: usersResponse, isLoading: isLoadingUsers } = useGetUsers({
@@ -60,49 +59,18 @@ export const RemoveMemberModal: FC<RemoveMemberModalProps> = ({
   };
 
   return (
-    <Modal
+    <ConfirmModal
       isOpen={isOpen}
       onClose={onClose}
+      onConfirm={handleRemoveMember}
       title={title({
         memberName: user?.name ?? user?.email ?? '…',
       })}
-      size="md"
-      hasCloseButton
-      padding="md"
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
-    >
-      <Loader isLoading={isLoadingUsers}>
-        <form className="size-full p-3">
-          <p className="text-sm text-neutral">{description}</p>
-          <div className="mt-12 flex justify-end gap-2 max-md:flex-col">
-            <FormButton
-              variant="outline"
-              label={cancelButton.label.value}
-              color="text"
-              type="button"
-              isFullWidth={true}
-              className="w-auto"
-              onClick={onClose}
-            >
-              {cancelButton.text}
-            </FormButton>
-            <FormButton
-              variant="outline"
-              label={confirmButton.label.value}
-              isFullWidth={true}
-              color="error"
-              className="w-auto"
-              isLoading={isRemoving}
-              disabled={isRemoving}
-              onClick={handleRemoveMember}
-            >
-              {confirmButton.text}
-            </FormButton>
-          </div>
-        </form>
-      </Loader>
-    </Modal>
+      description={description}
+      confirmLabel={confirmButton.text.value}
+      isDestructive
+      isLoading={isRemoving}
+      isConfirmDisabled={isLoadingUsers}
+    />
   );
 };

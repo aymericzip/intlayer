@@ -1,4 +1,5 @@
 import { PromoCodeModel } from '@schemas/promoCode.schema';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import Stripe from 'stripe';
 import type { PromoCodeDocument } from '@/types/promoCode.types';
 
@@ -62,24 +63,37 @@ export const createPromoCode = async (body: {
   return promoCodeDoc;
 };
 
+/** Filters of the promo code list. */
+export type PromoCodeListFilters = {
+  affiliateId?: string;
+  /** Part of the code, in any case. */
+  search?: string;
+};
+
+/** MongoDB query of the promo code list filters. */
+export const getPromoCodeQuery = ({
+  affiliateId,
+  search,
+}: PromoCodeListFilters): Record<string, unknown> => ({
+  ...(affiliateId && { affiliateId }),
+  ...(search?.trim() && {
+    code: { $regex: escapeRegularExpression(search.trim()), $options: 'i' },
+  }),
+});
+
 export const getPromoCodes = async (
   skip = 0,
   limit = 20,
-  affiliateId?: string
-): Promise<PromoCodeDocument[]> => {
-  const query = affiliateId ? { affiliateId } : {};
-  return PromoCodeModel.find(query)
+  filters: PromoCodeListFilters = {}
+): Promise<PromoCodeDocument[]> =>
+  PromoCodeModel.find(getPromoCodeQuery(filters))
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit);
-};
 
 export const countPromoCodes = async (
-  affiliateId?: string
-): Promise<number> => {
-  const query = affiliateId ? { affiliateId } : {};
-  return PromoCodeModel.countDocuments(query);
-};
+  filters: PromoCodeListFilters = {}
+): Promise<number> => PromoCodeModel.countDocuments(getPromoCodeQuery(filters));
 
 export const getPromoCodeById = async (
   id: string

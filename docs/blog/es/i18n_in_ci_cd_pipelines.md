@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Automatizar traducciones en CI/CD sin enviar textos defectuosos"
 description: Tres puntos clave para automatizar i18n, pre-push, pull request y runtime. Cómo bloquear una compilación por cobertura, autocompletar de forma segura y evitar el bucle infinito de commits.
@@ -205,10 +205,12 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 

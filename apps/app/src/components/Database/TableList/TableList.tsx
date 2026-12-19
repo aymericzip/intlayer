@@ -22,12 +22,18 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { NoResults } from '#components/EmptyState/NoResults';
+import {
+  FilterChoiceList,
+  toggleFilterValue,
+} from '#components/Filters/FilterChoiceList';
+import { FilterMenu } from '#components/Filters/FilterMenu';
+import { FilterSection } from '#components/Filters/FilterSection';
+import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { ViewSwitch } from '#components/ViewMode/ViewSwitch';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ColumnsPopover } from '../ColumnsPopover';
-import { DatabaseFilterSection, DatabaseFilters } from '../DatabaseFilters';
-import { FilterChoiceList, toggleFilterValue } from '../FilterChoiceList';
 import { TableDiagram } from '../TableDiagram/TableDiagram';
 import { formatBytes } from '../utils/storage';
 import {
@@ -182,34 +188,7 @@ const TableRows: FC<TableRowsProps> = ({
   );
 
   const columns: DataTableColumnDef<DatabaseTableAPI>[] = [
-    {
-      id: 'selection',
-      header: ({ table }) => (
-        <Checkbox
-          name="select-all-tables"
-          size="sm"
-          color="text"
-          checked={table.getIsAllPageRowsSelected()}
-          onChange={(event) =>
-            table.toggleAllPageRowsSelected(event.target.checked)
-          }
-          aria-label={tableList.bulk.selectAll.value}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          name={`select-table-${row.id}`}
-          size="sm"
-          color="text"
-          checked={row.getIsSelected()}
-          onClick={(event: MouseEvent) => event.stopPropagation()}
-          onChange={(event) => row.toggleSelected(event.target.checked)}
-          aria-label={tableList.bulk.selectRow.value}
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-    },
+    getSelectionColumn(),
     {
       id: 'name',
       header: renderSortHeader('name', tableList.columns.name.value),
@@ -479,9 +458,9 @@ const TableFiltersPanel: FC<TableFiltersPanelProps> = ({
   ];
 
   return groups.map(({ id, title, content }) => (
-    <DatabaseFilterSection key={id} title={title}>
+    <FilterSection key={id} title={title}>
       {content}
-    </DatabaseFilterSection>
+    </FilterSection>
   ));
 };
 
@@ -543,13 +522,7 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
 
   /** Same toggle as the dictionary list: a new column starts ascending. */
   const handleSort = (column: string) =>
-    setSort((previous) => ({
-      sortBy: column as TableSortColumn,
-      sortOrder:
-        previous.sortBy === column && previous.sortOrder === 'asc'
-          ? 'desc'
-          : 'asc',
-    }));
+    setSort((previous) => getNextSort(previous, column as TableSortColumn));
 
   const selectedTables = matches.filter((table) => rowSelection[table.name]);
   const rowsProps = {
@@ -575,9 +548,7 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
             />
           </div>
           <div className="flex items-center gap-2">
-            <DatabaseFilters
-              title={tableList.filters.title.value}
-              clearLabel={tableList.filters.clearAll.value}
+            <FilterMenu
               appliedCount={countTableFilters(filters)}
               onClear={() => setFilters(EMPTY_TABLE_FILTERS)}
             >
@@ -587,7 +558,7 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
                 onChange={setFilters}
                 tagNames={tagNames}
               />
-            </DatabaseFilters>
+            </FilterMenu>
             {!isDiagram && (
               <ColumnsPopover
                 identifier="database-table-columns"

@@ -56,9 +56,13 @@ const renderModals = ({
   isUpdating?: boolean;
   locale?: 'en' | 'ar';
 } = {}) => {
-  const container = document.createElement('div');
+  // A form is only submitted once attached to the document
+  const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
-  onTestFinished(() => root.unmount());
+  onTestFinished(() => {
+    root.unmount();
+    container.remove();
+  });
   const onClose = vi.fn();
   const mutate = vi.fn();
   flushSync(() =>

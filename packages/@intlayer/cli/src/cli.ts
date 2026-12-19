@@ -967,6 +967,27 @@ export const createProgram = (): Command => {
     });
   });
 
+  const configMigrateCmd = configurationProgram
+    .command('migrate')
+    .description(
+      'Move the v9 keys of the configuration file to their v10 place (editor → auth, cms, liveSync)'
+    )
+    .option(
+      '--file <file>',
+      'Configuration file to migrate, such as a preset (default: intlayer.config.*)'
+    )
+    .option('--dry-run', 'List the keys to move without writing the file');
+
+  applyConfigOptions(configMigrateCmd);
+  configMigrateCmd.action(async (options) => {
+    const { migrateConfig } = await import('./migrateConfig');
+    return migrateConfig({
+      file: options.file,
+      dryRun: options.dryRun === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
   /** Flags of the commands that push the tables of `database.tables`. */
   const databasePushOptions = [
     ['--dry-run', 'Report the table changes without applying them'],

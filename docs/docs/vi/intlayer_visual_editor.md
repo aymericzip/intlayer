@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Trình chỉnh sửa trực quan Intlayer: sửa nội dung tại chỗ"
 description: Khám phá cách sử dụng Trình chỉnh sửa Intlayer để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -127,7 +127,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... các thiết lập cấu hình khác
-  editor: {
+  auth: {
     /**
      * Bắt buộc
      * URL của ứng dụng.
@@ -135,6 +135,8 @@ const config: IntlayerConfig = {
      * Ví dụ: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Tùy chọn
      * Mặc định là `true`. Nếu là `false`, trình chỉnh sửa sẽ không hoạt động và không thể truy cập được.
@@ -152,7 +154,7 @@ const config: IntlayerConfig = {
      * Mặc định là "http://localhost:8000"
      * URL của máy chủ trình chỉnh sửa.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -179,7 +181,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Lưu ý rằng bạn nên chạy ứng dụng của mình song song.** URL của ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình trình chỉnh sửa (`applicationURL`).
+   > **Lưu ý rằng bạn nên chạy ứng dụng của mình song song.** URL của ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
 
    > **Lưu ý lệnh này được tái xuất bởi package `intlayer`. Bạn có thể sử dụng `npx intlayer editor start` thay thế.**
 
@@ -233,7 +235,7 @@ Nếu bạn gặp bất kỳ vấn đề nào với trình chỉnh sửa trực 
 
 - Cấu hình [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#editor-configuration) được thiết lập chính xác trong tệp cấu hình Intlayer của bạn.
   - Các trường bắt buộc:
-    - URL ứng dụng nên khớp với URL bạn đã thiết lập trong cấu hình trình chỉnh sửa (`applicationURL`).
+    - URL ứng dụng nên khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
 
 - Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL CMS trong `frame-ancestors` (mặc định là `http://localhost:8000`). Kiểm tra bảng điều khiển của trình chỉnh sửa để xem có lỗi nào không.
 

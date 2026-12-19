@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 비주얼 에디터: 콘텐츠를 현장에서 편집"
 description: Intlayer 편집기를 사용하여 다국어 웹사이트를 관리하는 방법을 알아보세요. 이 온라인 문서의 단계를 따라 몇 분 만에 프로젝트를 설정하세요.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 기타 구성 설정
-  editor: {
+  auth: {
     /**
      * 필수
      * 애플리케이션의 URL.
@@ -126,6 +126,8 @@ const config: IntlayerConfig = {
      * 예: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * 선택 사항
      * 기본값은 `true`입니다. `false`로 설정하면 편집기가 비활성화되어 접근할 수 없습니다.
@@ -143,7 +145,7 @@ const config: IntlayerConfig = {
      * 기본값은 "http://localhost:8000"입니다.
      * 편집기 서버의 URL입니다.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -170,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **애플리케이션을 병렬로 실행해야 합니다.** 애플리케이션 URL은 편집기 구성(`applicationURL`)에 설정한 URL과 일치해야 합니다.
+   > **애플리케이션을 병렬로 실행해야 합니다.** 애플리케이션 URL은 구성(`auth.applicationURL`)에 설정한 URL과 일치해야 합니다.
 
 > **참고: 이 명령은 `intlayer` 패키지에서 재내보내집니다. 대신 `npx intlayer editor start`를 사용할 수 있습니다.**
 
@@ -224,7 +226,7 @@ pnpm intlayer-editor start -e development
 
 - Intlayer 구성 파일에서 [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#editor-configuration) 구성이 올바르게 설정되었는지 확인하세요.
   - 필수 필드:
-    - 애플리케이션 URL은 편집기 구성(`applicationURL`)에 설정한 URL과 일치해야 합니다.
+    - 애플리케이션 URL은 구성(`auth.applicationURL`)에 설정한 URL과 일치해야 합니다.
 
 - 비주얼 에디터는 iframe을 사용하여 웹사이트를 표시합니다. 웹사이트의 콘텐츠 보안 정책(CSP)이 CMS URL을 `frame-ancestors`로 허용하는지 확인하세요(기본값은 `http://localhost:8000`입니다). 에디터 콘솔에서 오류가 있는지 확인하세요.
 
@@ -305,7 +307,7 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="에디터에 빈 페이지가 표시되거나 사이트 로드를 거부합니다. 무엇을 확인해야 하나요?">
 
-에디터는 iframe을 사용하여 애플리케이션을 표시하므로 콘텐츠 보안 정책(CSP)에서 에디터 출처를 `frame-ancestors`로 허용해야 합니다(기본값은 `http://localhost:8000`). 또한 에디터 구성의 `applicationURL`이 앱이 실제로 서비스되는 URL과 일치하는지 확인하세요. 에디터 콘솔에서 두 가지 실패 원인을 모두 확인할 수 있습니다.
+에디터는 iframe을 사용하여 애플리케이션을 표시하므로 콘텐츠 보안 정책(CSP)에서 에디터 출처를 `frame-ancestors`로 허용해야 합니다(기본값은 `http://localhost:8000`). 또한 구성의 `auth.applicationURL`이 앱이 실제로 서비스되는 URL과 일치하는지 확인하세요. 에디터 콘솔에서 두 가지 실패 원인을 모두 확인할 수 있습니다.
 
 애플리케이션이 에디터와 통신하려면 `@intlayer/editor` 패키지도 필요합니다. 이 패키지는 프레임워크 패키지(`react-intlayer`, `vue-intlayer` 등)의 선택적 의존성이며 기본적으로 설치됩니다. 선택적 의존성 없이 설치하는 경우(예: `npm install --omit=optional`) 직접 추가하세요: `npm install @intlayer/editor`
 

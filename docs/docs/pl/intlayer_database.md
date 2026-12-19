@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: wielojęzyczne tabele tłumaczone przez AI"
 description: "Przechowuj produkty, artykuły i treści użytkowników w tabelach z typami zdefiniowanymi w Zod. Auto Fill tłumaczy pola wielojęzyczne, a użytkownicy mogą edytować własne rekordy w przeglądarce lub aplikacji React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Opcje `createDB`
 | `variant`                  | Domyślny wariant dla każdego odczytu (zobacz [Warianty rekordów](#warianty-rekordow))                |
 | `schemas`                  | Schematy Zod do wstępnej lokalnej walidacji zapisu, w tym `refine` i `transform`                     |
 | `auth`                     | Zalogowany użytkownik z `createEndUserAuth()` (zobacz [Rekordy użytkowników](#rekordy-użytkownikow)) |
-| `backendURL`               | URL backendu, domyślnie `editor.backendURL`                                                          |
-| `clientId`, `clientSecret` | Klucz dostępu, domyślnie `editor.clientId` i `INTLAYER_CLIENT_SECRET`                                |
+| `backendURL`               | URL backendu, domyślnie `cms.backendURL`                                                             |
+| `clientId`, `clientSecret` | Klucz dostępu, domyślnie `auth.clientId` i `INTLAYER_CLIENT_SECRET`                                  |
 
 ## Rekordy użytkowników
 

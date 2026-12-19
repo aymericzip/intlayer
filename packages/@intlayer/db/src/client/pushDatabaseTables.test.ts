@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { translatable } from '../schema/metadata';
 import { pushDatabaseTables } from './pushDatabaseTables';
 
-vi.mock('@intlayer/config/built', () => ({ editor: {} }));
+vi.mock('@intlayer/config/built', () => ({ auth: {}, cms: {} }));
 vi.mock('@intlayer/config/secrets', () => ({
-  getEditorClientSecret: () => undefined,
+  getClientSecret: () => undefined,
 }));
 
 const internationalization = { locales: ['en', 'fr'] as never[] };

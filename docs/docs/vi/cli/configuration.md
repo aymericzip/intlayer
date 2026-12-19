@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: lấy và đẩy cấu hình"
 description: "Dùng CLI Intlayer để in cấu hình đã giải quyết và đẩy lên Intlayer CMS, giúp bảng điều khiển và dự án luôn đồng bộ."
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Thêm lệnh `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 
 Bằng cách đẩy cấu hình, dự án của bạn được tích hợp hoàn toàn với Intlayer CMS, cho phép quản lý từ điển liền mạch giữa các nhóm.
+
+## Migrate Cấu hình
+
+Lệnh `configuration migrate` di chuyển các key v9 trong file cấu hình của bạn đến vị trí của chúng trong v10: `editor` sang `auth`, `cms` và `liveSync`. Lệnh sửa file tại chỗ và giữ nguyên từng giá trị như đã viết, kể cả các tham chiếu `process.env`. `npx intlayer upgrade` sẽ chạy lệnh này cho bạn.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Bí danh:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Tham số:
+
+- **`--file`**: File cấu hình cần migrate, tương đối với thư mục gốc, ví dụ một preset (mặc định: `intlayer.config.*`).
+- **`--dry-run`**: Liệt kê các key sẽ được di chuyển mà không ghi file.
+- **`--base-dir`**: Chỉ định thư mục gốc cho dự án.

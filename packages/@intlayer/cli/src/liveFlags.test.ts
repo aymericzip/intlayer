@@ -11,8 +11,7 @@ vi.mock('@intlayer/api', () => ({
   getIntlayerAPIProxy: () => ({ flag: { getFlags } }),
 }));
 
-const { createLiveFlagSync, toLiveFlagDefinition } =
-  await import('./liveFlags');
+const { createLiveFlagSync } = await import('./liveFlags');
 
 let baseDir: string;
 
@@ -178,25 +177,5 @@ describe('createLiveFlagSync', () => {
     expect(onDefinitionsChange).toHaveBeenLastCalledWith({
       layout: expect.any(Object),
     });
-  });
-});
-
-describe('toLiveFlagDefinition', () => {
-  it('converts targets and rollouts, and skips an experiment without arms', () => {
-    expect(
-      toLiveFlagDefinition({
-        rules: [
-          { id: 'a', kind: 'target', when: { locales: ['fr'] }, value: true },
-          { id: 'b', kind: 'rollout', percentage: 10, value: true },
-          { id: 'c', kind: 'experiment', experimentKey: 'legacy' },
-        ],
-      })
-    ).toEqual({
-      rules: [
-        { kind: 'target', when: { locales: ['fr'] }, value: true },
-        { kind: 'rollout', percentage: 10, value: true },
-      ],
-    });
-    expect(toLiveFlagDefinition({ rules: [] })).toBeUndefined();
   });
 });

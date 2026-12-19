@@ -1,5 +1,5 @@
-import { editor } from '@intlayer/config/built';
-import { getEditorClientSecret } from '@intlayer/config/secrets';
+import { auth, cms } from '@intlayer/config/built';
+import { getClientSecret } from '@intlayer/config/secrets';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
@@ -60,12 +60,12 @@ export const clearAccessTokenCache = (): void => {
 
 /** Returns the shared token state for the given credentials, creating it if missing. */
 const getAccessTokenState = (
-  editorConfig: IntlayerConfig['editor'] | undefined
+  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>> | undefined
 ): AccessTokenState => {
   const stateKey = [
-    editorConfig?.backendURL,
-    editorConfig?.clientId,
-    editorConfig?.clientSecret,
+    intlayerConfig?.cms?.backendURL,
+    intlayerConfig?.auth?.clientId,
+    intlayerConfig?.auth?.clientSecret,
   ].join('\0');
 
   let accessTokenState = accessTokenStates.get(stateKey);
@@ -218,17 +218,21 @@ export type AuthManager = {
  * Managers built with the same backend URL and credentials share one token
  * state, so a process never exchanges credentials more than needed.
  *
- * @param intlayerConfig - Intlayer configuration carrying the `editor`
- * credentials. Defaults to the build-time configuration.
+ * @param intlayerConfig - Intlayer configuration carrying the `auth`
+ * credentials and the `cms` backend URL. Defaults to the build-time
+ * configuration.
  * @param options - Optional session token and base fetcher options.
  */
 export const createAuthManager = (
-  intlayerConfig: Pick<IntlayerConfig, 'editor'> = { editor },
+  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>> = {
+    auth,
+    cms,
+  },
   options: AuthManagerOptions = {}
 ): AuthManager => {
   const { baseFetcherOptions = {}, sessionToken } = options;
 
-  // `editor` comes from the generated build-time configuration, which never
+  // `auth` comes from the generated build-time configuration, which never
   // carries `clientSecret` — it would be inlined into client bundles. The
   // secret is supplied server-side by `@intlayer/config/secrets`, which
   // resolves to an inert stub in the browser; `hasCredentials` then stays false
@@ -238,11 +242,12 @@ export const createAuthManager = (
   // that comments its credentials out stays uncredentialed even with the
   // environment variables still defined.
   const resolvedConfig = defu(intlayerConfig ?? {}, {
-    editor: {
-      ...editor,
-      clientSecret: editor?.clientId ? getEditorClientSecret() : undefined,
+    auth: {
+      ...auth,
+      clientSecret: auth?.clientId ? getClientSecret() : undefined,
     },
-  }) as IntlayerConfig;
+    cms,
+  }) as unknown as IntlayerConfig;
 
   // `credentials: 'omit'` prevents the browser from attaching session cookies;
   // authentication is handled exclusively through the injected Bearer token.
@@ -256,7 +261,7 @@ export const createAuthManager = (
   const hasCredentials =
     Boolean(sessionToken) ||
     Boolean(
-      resolvedConfig?.editor?.clientId && resolvedConfig?.editor?.clientSecret
+      resolvedConfig?.auth?.clientId && resolvedConfig?.auth?.clientSecret
     );
 
   // A session token is used as-is and never expires within the SDK's concern,
@@ -268,7 +273,7 @@ export const createAuthManager = (
     } as HeadersInit;
   }
 
-  const accessTokenState = getAccessTokenState(resolvedConfig?.editor);
+  const accessTokenState = getAccessTokenState(resolvedConfig);
 
   const needsRefresh = (): boolean => {
     const { accessToken, expiryTimestamp } = accessTokenState;

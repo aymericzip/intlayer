@@ -12,7 +12,7 @@ import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
   isPending: boolean;
-  noDataFound: string;
+  noDataFound?: string;
   /** Replaces the `noDataFound` text when the list is empty. */
   emptyState?: ReactNode;
   /**
@@ -127,6 +127,9 @@ const DataTableComponent = <TData extends RowData>({
                   {...(onRowClick && {
                     onClick: () => onRowClick(row),
                     onKeyDown: (e) => {
+                      // The controls of the row keep their own keys
+                      if (e.target !== e.currentTarget) return;
+
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         onRowClick(row);

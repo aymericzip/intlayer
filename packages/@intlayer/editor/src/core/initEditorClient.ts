@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { cms, editor } from '@intlayer/config/built';
 import { defineIntlayerElements } from '../components';
 import type { MessengerConfig } from './CrossFrameMessenger';
 import { EditorStateManager } from './EditorStateManager';
@@ -22,16 +22,14 @@ const buildClientMessengerConfig = (): MessengerConfig => {
   const localEditorOrigin =
     typeof window !== 'undefined'
       ? getLocalEditorParentOrigin(
-          editor?.editorURL,
+          editor?.url,
           window.location.ancestorOrigins?.[0]
         )
       : undefined;
 
   const allowedOrigins = [
     ...new Set(
-      [editor?.editorURL, editor?.cmsURL, sameOrigin, localEditorOrigin].filter(
-        Boolean
-      )
+      [editor?.url, cms?.url, sameOrigin, localEditorOrigin].filter(Boolean)
     ),
   ] as string[];
 

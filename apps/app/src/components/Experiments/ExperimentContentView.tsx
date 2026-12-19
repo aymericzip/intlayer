@@ -20,12 +20,9 @@ import {
   DataTableHeaderCell,
 } from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
-import {
-  DatabaseError,
-  DatabaseLoading,
-} from '#components/Database/DatabaseStates';
 import { DatabaseRow } from '#components/Database/DatabaseTable';
 import { Link } from '#components/Link/Link';
+import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { ArmLabel } from './ArmLabel';
 import { ExperimentCard } from './ExperimentCard';
 import { WizardField } from './ExperimentWizard/WizardField';
@@ -58,13 +55,13 @@ export const ExperimentContentView: FC<{ experiment: ExperimentAPI }> = ({
 
   // Without the dictionaries, every arm would read as inherited
   if (flagsQuery.isPending || dictionariesQuery.isLoading) {
-    return <DatabaseLoading />;
+    return <PageLoading />;
   }
 
   if (flagsQuery.isError || dictionariesQuery.isError) {
     return (
       <div className="px-4 md:px-10">
-        <DatabaseError
+        <PageError
           onRetry={() => {
             void flagsQuery.refetch();
             if (dictionaryKeys.length > 0) void dictionariesQuery.refetch();

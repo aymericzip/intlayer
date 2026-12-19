@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B Testi: feature flag'lerle içerik deneyleri"
 description: "Intlayer ile içeriğinizde A/B testleri çalıştırın: intlayer.config.ts içinde bir deney tanımlayın ve React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te her kol için bir sözlük varyantı sunun, titreme veya hydration uyuşmazlığı olmadan."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "Bir kuralın `experiment` alanı varsayılan olarak deneyinin anahtarını alır; sonuçlar her ziyaretçiyi bir kez sayar"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "İlk geçmiş"
 author: aymericzip
@@ -43,7 +46,7 @@ A/B testi, bir sayfanın iki sürümünü iki ziyaretçi grubuna gösterir ve da
 <AccordionGroup>
 <Accordion header="Tarayıcıda, istek olmadan atanır">
 
-Her ziyaretçi, `INTLAYER_VISITOR` cookie'sinde saklanan anonim bir id alır. Kol, bu id'den ve deneyin adından hesaplanır: sunucu çağrısı yoktur, deney başına veri saklanmaz ve her ziyarette aynı kol gelir.
+Her ziyaretçi, `INTLAYER_VISITOR` cookie'sinde saklanan anonim bir id alır. Kol, bu id'den ve deneyin adından hesaplanır: sunucu çağrısı yoktur, deney başına veri saklanmaz ve her ziyarette aynı kol gelir. Analytics bu kimliği gösterimler ve hedeflerle birlikte gönderir, böylece her ziyaretçi bir kez sayılır. Backend yalnızca SHA-256 hash'ini saklar.
 
 </Accordion>
 <Accordion header="Tip güvenli ve çevrilmiş">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 İlk kol kontroldür. `weight` olmadan kollar ziyaretçileri eşit paylaşır.
+
+Sonuçlar deneyin anahtarıyla kaydedilir (`cta-copy`). Başka bir ad kullanmak için kurala `experiment` ekleyin, örneğin aynı bölüşümü birkaç flag arasında paylaşmak için.
 
 </Step>
 <Step number={2} title="Her kol için bir varyant yazın">
@@ -221,7 +225,6 @@ Bu alanlar, deneyin `rules` listesindeki `experiment` türünde bir kurala aitti
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // Fransa'daki mobil ziyaretçilerin %20'si
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -256,7 +259,7 @@ export const Cta = () => {
 };
 ```
 
-Hedef, ziyaretçinin katıldığı her deney için sayılır. Zorlanan kollar ve deney dışındaki ziyaretçiler hariç tutulur. Sonuçlar dashboard'daki deney sayfasında görünür.
+Sonuçlar sayfa görüntülemelerini değil ziyaretçileri sayar: beş sayfa gören ya da iki kez tıklayan bir ziyaretçi bir kez sayılır. Bir hedef, ziyaretçinin ona ulaşmadan önce girdiği her deney için, hangi sayfada olursa olsun sayılır. Zorlanan kollar ve deney dışındaki ziyaretçiler hariç tutulur. Sonuçlar dashboard'daki deney sayfasında görünür.
 
 Başka bir analitik aracı kullanmak için kolu `getFlagDecision` ile okuyun ve event'lerinizle birlikte gönderin:
 
@@ -264,7 +267,7 @@ Başka bir analitik aracı kullanmak için kolu `getFlagDecision` ile okuyun ve 
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 Deney dışındaki bir ziyaretçide `experiment` alanı yoktur, zorlanan bir kolda ise `isForced: true` bulunur: ikisini de sonuçlarınızın dışında bırakın.
@@ -278,7 +281,7 @@ Deney adını, kollarını ve ağırlıklarını koruduğu sürece ziyaretçi ko
 - **`experiment` adını değiştirmek** tüm kolları yeniden dağıtır: bunu yalnızca sıfırdan başlamak için yapın.
 - **Aynı `experiment` adına** ve aynı kollara sahip iki flag, ziyaretçiyi ikisinde de aynı kola yerleştirir. Bunu birden fazla flag'i kapsayan bir değişikliği test etmek için kullanın.
 
-`intlayer.config.ts` içinde tanımlanan deneyler build sırasında yazılır: değişiklik rebuild gerektirir. Dashboard'dan başlatılan deneyler uygulamanıza [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) ile, rebuild olmadan ulaşır.
+`intlayer.config.ts` içinde tanımlanan deneyler rebuild ile değişir. Dashboard'dan başlatılan deneyler uygulamanıza [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) ile rebuild olmadan ulaşır ve erişim anahtarı olan bir sonraki `intlayer build` onları içerir.
 
 ## Bir deneyi sonlandırma
 
@@ -313,7 +316,7 @@ Evet. Her deney ziyaretçileri bağımsız olarak böler, bu yüzden bir deneyde
 </Question>
 <Question title="CMS'ten bir deneyi başlatabilir veya durdurabilir miyim?">
 
-Evet, dashboard'daki **Experiments** sayfasından. Uygulamanız değişikliği [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) (`intlayer live`) ile, rebuild olmadan alır. Dashboard'daki bir deney, `intlayer.config.ts` kurallarından önce uygulanır.
+Evet, dashboard'daki **Experiments** sayfasından. Uygulamanız değişikliği [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) (`intlayer live`) ile, rebuild olmadan alır. Dashboard'daki bir deney, `intlayer.config.ts` kurallarından önce uygulanır. `intlayer live` olmadan, erişim anahtarı olan bir sonraki `intlayer build` değişikliği uygular.
 
 </Question>
 <Question title="Hedef, tıklama yerine bir sayfa olabilir mi?">

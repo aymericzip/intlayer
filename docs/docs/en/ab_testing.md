@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -23,6 +23,9 @@ slugs:
   - ab-testing
 history:
   - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` of a rule defaults to the key of its experiment. Results count each visitor once"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Init history"
 author: aymericzip
@@ -43,7 +46,7 @@ An A/B test shows two versions of a page to two groups of visitors and compares 
 <AccordionGroup>
 <Accordion header="Assigned in the browser, without a request">
 
-Each visitor gets an anonymous id, stored in the `INTLAYER_VISITOR` cookie. The arm is computed from this id and the name of the experiment: no server call, no storage per experiment, and the same arm on every visit.
+Each visitor gets an anonymous id, stored in the `INTLAYER_VISITOR` cookie. The arm is computed from this id and the name of the experiment: no server call, no storage per experiment, and the same arm on every visit. Analytics sends this id with exposures and goals, so each visitor counts once. The backend stores only its SHA-256 hash.
 
 </Accordion>
 <Accordion header="Typed and translated">
@@ -85,7 +88,6 @@ const config: IntlayerConfig = {
       rules: [
         {
           kind: "experiment",
-          experiment: "cta-copy-test",
           arms: [{ value: "default" }, { value: "urgent" }],
         },
       ],
@@ -97,6 +99,8 @@ export default config;
 ```
 
 The first arm is the control. Without `weight`, arms share the visitors equally.
+
+Results are reported under the key of the experiment (`cta-copy`). Set `experiment` on the rule to use another name, for instance to share one split between several flags.
 
 </Step>
 <Step number={2} title="Write one variant per arm">
@@ -219,7 +223,6 @@ These fields belong to a rule of kind `experiment`, in the `rules` of the experi
 ```ts fileName="intlayer.config.ts"
 {
   kind: "experiment",
-  experiment: "pricing-layout-test",
   allocation: 20, // 20 % of the mobile visitors in France
   when: { countries: ["FR"], devices: ["mobile"] },
   arms: [{ value: "grid" }, { value: "list" }],
@@ -254,7 +257,7 @@ export const Cta = () => {
 };
 ```
 
-The goal is counted for every experiment the visitor takes part in. Forced arms and visitors outside the experiment are left out. Results appear on the experiment page of the dashboard.
+Results count visitors, not page views: a visitor who sees five pages or clicks twice counts once. A goal counts for every experiment the visitor entered before reaching it, on any page. Forced arms and visitors outside the experiment are left out. Results appear on the experiment page of the dashboard.
 
 To use another analytics tool, read the arm with `getFlagDecision` and send it with your events:
 
@@ -262,7 +265,7 @@ To use another analytics tool, read the arm with `getFlagDecision` and send it w
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("cta-copy");
-// { value: "urgent", ruleIndex: 0, experiment: "cta-copy-test", isControl: false }
+// { value: "urgent", ruleIndex: 0, experiment: "cta-copy", isControl: false }
 ```
 
 A visitor outside the experiment has no `experiment` field, a forced arm has `isForced: true`: leave both out of your results.
@@ -276,7 +279,7 @@ A visitor keeps their arm as long as the experiment keeps its name, its arms and
 - **Renaming `experiment`** draws every arm again: do it only to restart from scratch.
 - **Two flags with the same `experiment` name** and the same arms put a visitor in the same arm for both. Use it to test a change that spans several flags.
 
-Experiments declared in `intlayer.config.ts` are written at build time: a change needs a rebuild. Experiments run from the dashboard reach your app through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md), without a rebuild.
+Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments run from the dashboard reach your app through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) without a rebuild, and the next `intlayer build` with an access key includes them.
 
 ## Ending an experiment
 
@@ -311,7 +314,7 @@ Yes. Each experiment splits the visitors on its own, so being in an arm of one e
 </Question>
 <Question title="Can I start or stop an experiment from the CMS?">
 
-Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`.
+Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
 
 </Question>
 <Question title="Can a goal be a page instead of a click?">

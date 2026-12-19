@@ -1,9 +1,16 @@
-import { Container } from '@intlayer/design-system/container';
-import { H3 } from '@intlayer/design-system/headers';
-import { Website_Doc_IntlayerCMS } from '@intlayer/design-system/routes';
+import {
+  PopoverPanel,
+  PopoverStatic,
+  PopoverTrigger,
+} from '@intlayer/design-system/popover';
+import { Website_Doc_IntlayerVisualEditor } from '@intlayer/design-system/routes';
+import { CircleQuestionMark, MonitorOff } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+
+const TIPS_IDENTIFIER = 'application-not-running-tips';
 
 /** Values inserted into the configuration tips. */
 type TipValues = { editorUrl: ReactNode; applicationUrl: ReactNode };
@@ -18,10 +25,11 @@ type ApplicationNotRunningViewProps = {
   errors?: ApplicationNotRunningError[];
 };
 
+/** Replaces the application frame while the application is unreachable. */
 export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
   applicationUrl,
   editorUrl,
-  errors,
+  errors = [],
 }) => {
   const {
     title,
@@ -37,102 +45,92 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
 
   return (
     <div className="flex flex-1 items-center justify-center p-4">
-      <Container
-        className="mb-[20%] flex max-w-xl flex-col gap-2 text-sm"
-        padding="xl"
-        roundedSize="3xl"
-        border
-        borderColor="neutral"
-      >
-        <H3 className="mb-4 text-lg">{title}</H3>
-        <span className="font-semibold">
-          {urlLabel}
-          {applicationUrl ? (
+      <EmptyState Icon={MonitorOff} title={title} description={description}>
+        {applicationUrl && (
+          <p className="text-sm text-neutral">
+            {urlLabel}{' '}
             <Link
               to={applicationUrl}
-              className="ms-4 font-bold"
               label={urlLinkLabel.value}
-              color="neutral"
+              color="text"
+              dir="ltr"
             >
               {applicationUrl}
             </Link>
-          ) : (
-            <span className="ms-4 font-bold">-</span>
-          )}
-        </span>
-        <p className="mb-4 block text-neutral">{description}</p>
-
-        {(errors?.length ?? 0) > 0 && (
-          <Container
-            border
-            borderColor="error"
-            padding="md"
-            background="none"
-            className="mb-6 flex flex-col gap-1 pb-3 font-mono text-xs text-neutral"
-          >
-            {errors?.map((error, index) => {
-              if (error.type === 'connect') {
-                return (
-                  // oxlint-disable-next-line react/no-array-index-key -- Error list is static
-                  <p key={index}>
-                    {connectionError({
-                      applicationUrl: applicationUrl ?? '',
-                      error: error.message,
-                    })}
-                  </p>
-                );
-              }
-              if (error.type === 'fetch') {
-                return (
-                  // oxlint-disable-next-line react/no-array-index-key -- Error list is static
-                  <p key={index}>
-                    {fetchError({
-                      status: String(error.status),
-                      statusText: error.statusText,
-                    })}
-                  </p>
-                );
-              }
-              return null;
-            })}
-          </Container>
+          </p>
         )}
 
-        <div className="mb-4">
-          <h4 className="mb-2 font-semibold">{tipsTitle}</h4>
-          <ul className="list-inside list-disc space-y-2 ps-3">
-            {tips.map((tip, index) => (
-              // oxlint-disable-next-line react/no-array-index-key -- static list
-              <li key={index} className="text-neutral">
-                {typeof tip === 'function'
-                  ? // Each tip inserts its own subset of these values
-                    (tip as (values: TipValues) => ReactNode)({
-                      editorUrl: (
-                        <span className="font-bold">
-                          {editorUrl ?? import.meta.env.VITE_SITE_URL}
-                        </span>
-                      ),
-                      applicationUrl: (
-                        <span className="font-bold">
-                          {applicationUrl ?? 'http://localhost:3000'}
-                        </span>
-                      ),
-                    })
-                  : tip}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {errors.map((error) => (
+          <p
+            key={error.type}
+            role="alert"
+            className="max-w-xl rounded-lg bg-neutral/10 px-3 py-2 font-mono text-xs wrap-anywhere text-neutral"
+          >
+            {error.type === 'connect'
+              ? connectionError({
+                  applicationUrl: applicationUrl ?? '',
+                  error: error.message,
+                })
+              : fetchError({
+                  status: String(error.status),
+                  statusText: error.statusText,
+                })}
+          </p>
+        ))}
 
-        <Link
-          label={documentationLink.label.value}
-          to={`${Website_Doc_IntlayerCMS}#configuration`}
-          color="text"
-          className="ms-auto underline"
-        >
-          {documentationLink.text}
-        </Link>
-      </Container>
+        <div className="mt-2 flex items-center gap-2 text-sm">
+          <Link
+            label={documentationLink.label.value}
+            to={`${Website_Doc_IntlayerVisualEditor}#configuration`}
+            color="text"
+            underlined
+          >
+            {documentationLink.text}
+          </Link>
+
+          <PopoverStatic identifier={TIPS_IDENTIFIER}>
+            <PopoverTrigger
+              identifier={TIPS_IDENTIFIER}
+              aria-label={tipsTitle.value}
+              title={tipsTitle.value}
+              className="cursor-pointer rounded-full p-1.5 text-neutral transition-colors hover:bg-neutral/10 hover:text-text"
+            >
+              <CircleQuestionMark className="size-4" aria-hidden />
+            </PopoverTrigger>
+            <PopoverPanel
+              identifier={TIPS_IDENTIFIER}
+              xAlign="end"
+              transparency="none"
+              roundedSize="2xl"
+              className="max-h-[80dvh] w-120 max-w-[calc(100vw-2rem)] overflow-y-auto p-5 text-start text-sm"
+            >
+              <p className="mb-3 font-semibold">{tipsTitle}</p>
+              <ul className="list-outside list-disc space-y-2 ps-5 wrap-anywhere text-neutral">
+                {tips.map((tip, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- static list
+                  <li key={index}>
+                    {typeof tip === 'function'
+                      ? // Each tip inserts its own subset of these values
+                        (tip as (values: TipValues) => ReactNode)({
+                          editorUrl: (
+                            <strong>
+                              {editorUrl ?? import.meta.env.VITE_SITE_URL}
+                            </strong>
+                          ),
+                          applicationUrl: (
+                            <strong>
+                              {applicationUrl ?? 'http://localhost:3000'}
+                            </strong>
+                          ),
+                        })
+                      : tip}
+                  </li>
+                ))}
+              </ul>
+            </PopoverPanel>
+          </PopoverStatic>
+        </div>
+      </EmptyState>
     </div>
   );
 };

@@ -78,7 +78,7 @@ export const setupRepository = async (
   const logger = getAppLogger(configuration);
   const cmsUrl =
     options.cmsUrl ??
-    configuration.editor.cmsURL ??
+    configuration.cms.url ??
     process.env.INTLAYER_SITE_URL ??
     'http://localhost:3000';
   const state = randomBytes(16).toString('hex');

@@ -6,22 +6,21 @@ import { Container } from '@components/Container';
 import { Loader } from '@components/Loader';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
+  FrontMatterEditor,
   MarkdownModeView,
   type MarkdownViewMode,
   MarkdownViewModeSelector,
+  splitFrontMatter,
 } from '@components/MarkdownField';
 import { TabSelector } from '@components/TabSelector';
+import { stringifyYaml } from '@intlayer/core/utils';
 import { cn } from '@utils/cn';
 import { Columns2 } from 'lucide-react';
 import { type FC, lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useContentGrid } from './ContentGridContext';
 import { SHARED_CELL_KEY } from './flattenContentRows';
-import {
-  countMarkdownWords,
-  getMarkdownOutline,
-  splitFrontMatter,
-} from './markdownOutline';
+import { countMarkdownWords, getMarkdownOutline } from './markdownOutline';
 
 const LazyMarkdownRenderer = lazy(() =>
   import('@components/MarkDownRender').then((module) => ({
@@ -30,9 +29,6 @@ const LazyMarkdownRenderer = lazy(() =>
 );
 
 type FrontMatter = Record<string, unknown>;
-
-const formatFrontMatterValue = (value: unknown): string =>
-  typeof value === 'string' ? value : JSON.stringify(value);
 
 /**
  * Document mode for markdown dictionaries (`.content.md`): the content is
@@ -66,10 +62,9 @@ export const MarkdownDocument: FC = () => {
       ? selectedCellKey
       : (cellKeys[0] ?? SHARED_CELL_KEY);
 
-  // Front matter stays out of the writing area and is re-attached on write
-  const { frontMatter: frontMatterBlock, body: markdown } = splitFrontMatter(
-    String(row?.cells[activeCellKey]?.value ?? '')
-  );
+  const documentSource = String(row?.cells[activeCellKey]?.value ?? '');
+  const { frontMatter: frontMatterBlock, body: markdown } =
+    splitFrontMatter(documentSource);
   const { body: sourceMarkdown } = splitFrontMatter(
     String(row?.cells[sourceLocale]?.value ?? '')
   );
@@ -96,7 +91,7 @@ export const MarkdownDocument: FC = () => {
   if (!row) return null;
 
   const updateMarkdown = (value: string) =>
-    setCellValue(row, activeCellKey, `${frontMatterBlock}${value}`);
+    setCellValue(row, activeCellKey, value);
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -216,7 +211,7 @@ export const MarkdownDocument: FC = () => {
           >
             <MarkdownModeView
               mode={viewMode}
-              value={markdown}
+              value={documentSource}
               onChange={updateMarkdown}
               editorKey={activeCellKey}
             />
@@ -227,27 +222,21 @@ export const MarkdownDocument: FC = () => {
         </div>
       </div>
 
-      {frontMatter && Object.keys(frontMatter).length > 0 && (
-        <Accordion
-          header={
-            <span className="text-sm text-muted-foreground">
-              {content.frontMatter}
-            </span>
-          }
-          label={content.frontMatter.value}
-        >
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-2 py-2 font-mono text-xs">
-            {Object.entries(frontMatter).map(([key, value]) => (
-              <div key={key} className="contents">
-                <dt className="text-muted-foreground">{key}</dt>
-                <dd dir="auto" className="truncate">
-                  {formatFrontMatterValue(value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Accordion>
-      )}
+      {/* Already shown by the editor when it is part of the source */}
+      {!frontMatterBlock &&
+        frontMatter &&
+        Object.keys(frontMatter).length > 0 && (
+          <Accordion
+            header={
+              <span className="text-sm text-muted-foreground">
+                {content.frontMatter}
+              </span>
+            }
+            label={content.frontMatter.value}
+          >
+            <FrontMatterEditor yaml={stringifyYaml(frontMatter).trimEnd()} />
+          </Accordion>
+        )}
     </div>
   );
 };

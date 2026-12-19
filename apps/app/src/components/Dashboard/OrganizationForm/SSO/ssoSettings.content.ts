@@ -427,6 +427,29 @@ const ssoSettingsContent = {
     },
 
     removeSSOProvider: {
+      description: t({
+        en: 'Members can no longer sign in with this provider. This cannot be undone.',
+        ar: 'لن يتمكن الأعضاء من تسجيل الدخول عبر هذا الموفر. لا يمكن التراجع عن ذلك.',
+        de: 'Mitglieder können sich nicht mehr über diesen Anbieter anmelden. Das lässt sich nicht rückgängig machen.',
+        'en-GB':
+          'Members can no longer sign in with this provider. This cannot be undone.',
+        es: 'Los miembros ya no podrán iniciar sesión con este proveedor. No se puede deshacer.',
+        fr: 'Les membres ne pourront plus se connecter avec ce fournisseur. Cette action est irréversible.',
+        'he-IL':
+          'חברים לא יוכלו עוד להתחבר דרך הספק הזה. לא ניתן לבטל את הפעולה.',
+        hi: 'सदस्य अब इस प्रदाता से साइन इन नहीं कर पाएँगे। इसे पूर्ववत नहीं किया जा सकता।',
+        id: 'Anggota tidak dapat lagi masuk dengan penyedia ini. Tindakan ini tidak dapat dibatalkan.',
+        it: 'I membri non potranno più accedere con questo provider. L’operazione è irreversibile.',
+        ja: 'メンバーはこのプロバイダーでサインインできなくなります。この操作は元に戻せません。',
+        ko: '구성원이 이 공급자로 더 이상 로그인할 수 없습니다. 되돌릴 수 없습니다.',
+        pl: 'Członkowie nie będą już mogli logować się przez tego dostawcę. Tej operacji nie można cofnąć.',
+        pt: 'Os membros não poderão mais entrar com este provedor. Não é possível desfazer.',
+        ru: 'Участники больше не смогут входить через этого провайдера. Отменить это нельзя.',
+        tr: 'Üyeler artık bu sağlayıcıyla oturum açamaz. Bu işlem geri alınamaz.',
+        uk: 'Учасники більше не зможуть входити через цього провайдера. Скасувати це неможливо.',
+        vi: 'Thành viên sẽ không thể đăng nhập bằng nhà cung cấp này nữa. Không thể hoàn tác.',
+        zh: '成员将无法再使用此提供商登录。此操作无法撤销。',
+      }),
       label: t({
         en: 'Remove SSO provider',
         ar: 'إزالة موفر SSO',

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flag: flag có kiểu mà bạn bật tắt từ CMS, không cần rebuild"
 description: "Khai báo feature flag boolean và string có kiểu trong intlayer.config.ts, đọc chúng bằng useFlag trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, và bật tắt từ Intlayer CMS mà không cần rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` của quy tắc mặc định là key của thử nghiệm; `intlayer build` bao gồm giá trị và quy tắc của CMS khi có access key"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Thêm `experiments`: quy tắc nhắm mục tiêu, rollout dần dần và A/B test trên flag, cùng các dictionary và bảng có biến thể đi theo flag"
@@ -313,10 +316,12 @@ Bật Live Sync, rồi khởi động ứng dụng cùng với `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // 20 % khách truy cập tham gia
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Để xem A/B test từng bước, từ khai báo đến kết quả, hãy đọc [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
 
-> Thử nghiệm được ghi lúc build. Hiện tại, thay đổi chúng cần rebuild.
+> Các quy tắc đặt trong CMS được áp dụng trước các quy tắc của `intlayer.config.ts`. Chúng đến ứng dụng của bạn qua `intlayer live`, hoặc ở lần `intlayer build` tiếp theo có access key.
 
 ## Flag chọn nội dung
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // biến thể của nhánh khách truy c
 - Biến thể mà dictionary không khai báo sẽ dùng biến thể của provider, rồi đến mục mặc định.
 - Biến thể truyền vào lời gọi (`useIntlayer("cta", { variant: "urgent" })`) luôn được ưu tiên.
 - Một dictionary chỉ có thể đi theo một flag.
+- `intlayer build` cảnh báo khi một dictionary thiếu variant cho một giá trị của flag: khách truy cập nhận giá trị đó sẽ thấy mục mặc định.
 
 ### Render phía server
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer chọn giá trị hợp lệ đầu tiên, theo thứ tự này:
 
-1. Giá trị CMS của môi trường, khi `intlayer live` chạy với một access key. Nó nằm trong bộ nhớ.
+1. Giá trị CMS của môi trường, khi `intlayer live` chạy với một access key, hoặc do `intlayer build` lấy về với một access key.
 2. `.intlayer/flag/flags.json`, file bạn có thể chỉnh sửa thủ công.
 3. `default` của phần khai báo.
 
@@ -528,7 +532,7 @@ Intlayer chọn giá trị hợp lệ đầu tiên, theo thứ tự này:
 }
 ```
 
-`intlayer build` chỉ đọc file và các giá trị mặc định. Một giá trị không khớp với khai báo (gõ sai trong JSON, giá trị string đã bị xóa) sẽ bị bỏ qua kèm cảnh báo trong terminal, và giá trị mặc định được áp dụng. Bản thân file được giữ nguyên như bạn đã viết.
+Không có access key, `intlayer build` chỉ đọc file và các giá trị mặc định. Có access key, nó còn lấy các giá trị và quy tắc đặt trong CMS rồi ghi vào build, không bao giờ ghi vào `flags.json`. Một giá trị không khớp với khai báo (lỗi gõ trong JSON, một giá trị string đã bị xóa) sẽ bị bỏ qua kèm cảnh báo trong terminal, và giá trị mặc định được áp dụng. Bản thân file giữ nguyên như bạn đã viết.
 
 Hãy commit `flags.json` nếu nhóm bạn cần dùng chung các giá trị cục bộ, hoặc bỏ qua nó để mỗi developer giữ giá trị riêng. `npx intlayer build --clean` giữ lại nó.
 
@@ -568,7 +572,7 @@ Không. Khi không có access key, hãy chỉnh sửa `.intlayer/flag/flags.json
 </Question>
 <Question title="Tôi có thể nhắm đến một người dùng, một locale hay một tỷ lệ phần trăm khách truy cập không?">
 
-Có, với `experiments`: một locale, một quốc gia, một URL, một thiết bị, một phần trăm khách truy cập hoặc một A/B test. Xem [Nhắm mục tiêu và thử nghiệm](#nham-muc-tieu-va-thu-nghiem). Hiện tại các thử nghiệm nằm trong `intlayer.config.ts`: CMS chưa thể chỉnh sửa chúng.
+Có, với `experiments`: một locale, một quốc gia, một URL, một thiết bị, một phần trăm khách truy cập hoặc một A/B test. Xem [Nhắm mục tiêu và thử nghiệm](#nham-muc-tieu-va-thu-nghiem). Bạn cũng có thể chạy A/B test từ CMS: xem [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
 
 </Question>
 <Question title="Thay đổi flag có áp dụng cho ứng dụng đã deploy không?">

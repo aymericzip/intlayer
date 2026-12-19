@@ -111,13 +111,18 @@ export type AnalyticsIngestBody = {
    */
   token?: string;
   /**
-   * Public project key — reused from `editor.clientId`. Sent only until the
+   * Public project key — reused from `auth.clientId`. Sent only until the
    * token exchange resolves, so a batch collected on the very first page view
    * is still attributed.
    */
   clientId?: string;
   /** Anonymous per-tab session identifier (new tab ⇒ new id; never durable). */
   sessionId: string;
+  /**
+   * Flag visitor id, only on batches carrying experiment exposures or goals.
+   * Hashed by the backend.
+   */
+  visitorId?: string;
   /** Version of the analytics SDK that produced the batch. */
   sdkVersion: string;
   /** The events collected during the flush window. */
@@ -129,9 +134,9 @@ export type AnalyticsIngestBody = {
  * defaults so the client can run with only a `backendURL`.
  */
 export type AnalyticsClientConfig = {
-  /** Base URL of the Intlayer backend — reused from `editor.backendURL`. */
+  /** Base URL of the Intlayer backend — reused from `cms.backendURL`. */
   backendURL: string;
-  /** Public project key — reused from `editor.clientId`. */
+  /** Public project key — reused from `auth.clientId`. */
   clientId?: string;
   /** Milliseconds between automatic flushes. Defaults to 20000. */
   flushInterval: number;
@@ -140,8 +145,13 @@ export type AnalyticsClientConfig = {
   /** Fraction of content-exposure events to keep, 0..1. Defaults to 1. */
   sampleRate: number;
   /**
-   * Experiments the visitor takes part in, read on each page view (exposure)
-   * and each goal (attribution). None when omitted.
+   * Experiments the visitor takes part in, read on each page view (exposure).
+   * None when omitted.
    */
   getExperiments?: () => ExperimentParticipation[];
+  /**
+   * Flag visitor id (`INTLAYER_VISITOR`), sent with experiment activity: the
+   * backend counts each visitor once and attributes its goals to its arms.
+   */
+  getVisitorId?: () => string | undefined;
 };

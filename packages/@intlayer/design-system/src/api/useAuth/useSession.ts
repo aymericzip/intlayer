@@ -2,7 +2,7 @@
 
 import { useConfiguration } from '@editor/index';
 import type { SessionAPI } from '@intlayer/backend-contract/session';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAuthAPI } from '../../libs/auth';
@@ -25,7 +25,7 @@ export const useSession = (
 ): UseSessionResult => {
   const configuration = useConfiguration();
   const config = (intlayerConfiguration ??
-    configuration ?? { editor }) as IntlayerConfig;
+    configuration ?? { cms }) as IntlayerConfig;
 
   const queryClient = useQueryClient();
   const isAuthFetchEnabled = useIsAuthFetchEnabled();

@@ -5,7 +5,8 @@ const BACKEND_URL = 'https://back.intlayer.org';
 const CLIENT_ID = 'public_client_id';
 
 const config = {
-  editor: { backendURL: BACKEND_URL, clientId: CLIENT_ID },
+  auth: { clientId: CLIENT_ID },
+  cms: { backendURL: BACKEND_URL },
 } as never;
 
 /** Queues one JSON response per call, in order. */
@@ -99,7 +100,7 @@ describe('createPublicClient', () => {
     const fetchMock = mockFetch({ data: { token: 'tok', expiresIn: 3600 } });
 
     const client = createPublicClient({
-      intlayerConfig: { editor: { backendURL: BACKEND_URL } } as never,
+      intlayerConfig: { cms: { backendURL: BACKEND_URL } } as never,
     });
 
     expect(await client.getToken()).toBeNull();

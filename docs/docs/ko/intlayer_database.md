@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database로 다국어 테이블을 AI로 번역하기"
 description: "Zod로 선언한 타입이 있는 테이블에 상품, 글, 사용자 콘텐츠를 저장하세요. Auto Fill이 다국어 필드를 번역하고 사용자는 브라우저나 React Native 앱에서 자신의 레코드를 편집할 수 있습니다."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | 읽을 때마다 사용하는 기본 변형([레코드 변형](#레코드-변형) 참고)                               |
 | `schemas`                  | Zod 스키마. 쓰기 전에 `refine`과 `transform`까지 포함해 로컬에서 먼저 검증                     |
 | `auth`                     | `createEndUserAuth()`에서 가져온 로그인 사용자([사용자 소유 레코드](#사용자-소유-레코드) 참고) |
-| `backendURL`               | 백엔드 URL. 기본값은 `editor.backendURL`                                                       |
-| `clientId`, `clientSecret` | 액세스 키. 기본값은 `editor.clientId`와 `INTLAYER_CLIENT_SECRET`                               |
+| `backendURL`               | 백엔드 URL. 기본값은 `cms.backendURL`                                                          |
+| `clientId`, `clientSecret` | 액세스 키. 기본값은 `auth.clientId`와 `INTLAYER_CLIENT_SECRET`                                 |
 
 ## 사용자 소유 레코드
 

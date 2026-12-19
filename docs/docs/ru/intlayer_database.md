@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: многоязычные таблицы с переводом на базе ИИ"
 description: "Храните товары, статьи и пользовательский контент в типизированных таблицах, описанных с помощью Zod. Auto Fill переводит многоязычные поля, а пользователи могут редактировать свои записи в браузере или приложении React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ await db.batch([
 | `variant`                  | Вариант по умолчанию для всех операций чтения (см. [Варианты записей](#варианты-записей))          |
 | `schemas`                  | Схемы Zod для предварительной локальной проверки данных при записи, включая `refine` и `transform` |
 | `auth`                     | Текущий пользователь из `createEndUserAuth()` (см. [Записи пользователей](#записи-пользователей))  |
-| `backendURL`               | URL бэкенда, по умолчанию `editor.backendURL`                                                      |
-| `clientId`, `clientSecret` | Ключ доступа, по умолчанию `editor.clientId` и `INTLAYER_CLIENT_SECRET`                            |
+| `backendURL`               | URL бэкенда, по умолчанию `cms.backendURL`                                                         |
+| `clientId`, `clientSecret` | Ключ доступа, по умолчанию `auth.clientId` и `INTLAYER_CLIENT_SECRET`                              |
 
 ## Записи пользователей
 

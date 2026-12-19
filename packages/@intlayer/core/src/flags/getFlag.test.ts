@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const editorConfiguration = vi.hoisted(() => ({
-  current: {} as { liveSync?: boolean; liveSyncURL?: string },
+const liveSyncConfiguration = vi.hoisted(() => ({
+  current: {} as { enabled?: boolean; url?: string },
 }));
 
 vi.mock('@intlayer/config/built', () => ({
-  get editor() {
-    return editorConfiguration.current;
+  get liveSync() {
+    return liveSyncConfiguration.current;
   },
 }));
 
@@ -52,9 +52,9 @@ describe('getFlag on a server', () => {
   });
 
   it('serves the build values, then those of the live server', async () => {
-    editorConfiguration.current = {
-      liveSync: true,
-      liveSyncURL: 'http://localhost:4000',
+    liveSyncConfiguration.current = {
+      enabled: true,
+      url: 'http://localhost:4000',
     };
     const { getFlag } = await loadGetFlag();
 
@@ -69,9 +69,9 @@ describe('getFlag on a server', () => {
   });
 
   it('keeps the build values for a component render', async () => {
-    editorConfiguration.current = {
-      liveSync: true,
-      liveSyncURL: 'http://localhost:4000',
+    liveSyncConfiguration.current = {
+      enabled: true,
+      url: 'http://localhost:4000',
     };
     const { getFlag, getHydrationFlags } = await loadGetFlag();
 
@@ -83,7 +83,7 @@ describe('getFlag on a server', () => {
   });
 
   it('never requests the live server without live sync', async () => {
-    editorConfiguration.current = { liveSync: false };
+    liveSyncConfiguration.current = { enabled: false };
     const { getFlag } = await loadGetFlag();
 
     getFlag('beta');
@@ -97,7 +97,7 @@ describe('getFlag on a server', () => {
 describe('getFlag with rules', () => {
   afterEach(() => {
     flagDefinitions.current = {};
-    editorConfiguration.current = {};
+    liveSyncConfiguration.current = {};
   });
 
   it('applies the rules for the visitor of the request', async () => {

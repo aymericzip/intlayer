@@ -3,7 +3,7 @@
  * project access key.
  *
  * Prerequisites:
- * 1. `editor.clientId` in `intlayer.config.ts` and `INTLAYER_CLIENT_SECRET` in
+ * 1. `auth.clientId` in `intlayer.config.ts` and `INTLAYER_CLIENT_SECRET` in
  *    `.env`, for an access key allowed to write to the database.
  * 2. The tables pushed to the backend: `bun run db:push`.
  *

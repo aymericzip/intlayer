@@ -1,4 +1,7 @@
-import { BUILT_CONFIG_KEYS } from '@intlayer/config/utils';
+import {
+  BUILT_CONFIG_KEYS,
+  toBuiltConfiguration,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /**
@@ -8,22 +11,21 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  * The emitted named exports are derived from {@link BUILT_CONFIG_KEYS}, the same
  * canonical list `built.ts` uses, so the aliased file always exposes exactly the
  * exports consumers import — preventing `MISSING_EXPORT` errors when a new
- * configuration section (e.g. `analytics`) is added.
+ * configuration section (e.g. `analytics`) is added. Each section is its own
+ * `const`, so an ESM bundle keeps only the sections it imports.
  *
- * ## Why `editor.clientSecret` is never emitted
+ * ## Why secrets are never emitted
  *
  * This file is what a bundle *inlines*. Every framework integration installs the
- * same alias for the client and the server build, so anything written here that
- * a client module imports ends up in a public asset — and `editor` is imported
- * by browser code (the provider, the analytics SDK, the visual editor).
- *
- * `clientSecret` grants full project-scoped API access, so it is stripped here
+ * same alias for the client and the server build, a dev server serves the file
+ * whole, and a CommonJS bundle keeps every export. `auth.clientSecret` and
+ * `ai.apiKey` are therefore stripped here, through {@link toBuiltConfiguration},
  * rather than in each integration: a per-bundler fix only protects the bundlers
- * we patched, while stripping it at the source protects every consumer,
+ * we patched, while stripping them at the source protects every consumer,
  * including ones that build their own alias.
  *
- * Server-side code reads the secret from `@intlayer/config/secrets`, whose
- * `browser` export condition resolves to an empty stub in browser builds.
+ * Server-side code reads the client secret from `@intlayer/config/secrets`,
+ * whose `browser` export condition resolves to an empty stub in browser builds.
  *
  * @param configuration - The fully resolved Intlayer configuration.
  * @param format - Module format to emit (`esm` for `.mjs`, `cjs` for `.cjs`).
@@ -35,16 +37,10 @@ export const generateConfigurationContent = (
 ): string => {
   let fileContent = '';
 
-  const { clientSecret: _clientSecret, ...editorWithoutSecret } =
-    configuration.editor;
-
-  const values: Record<string, unknown> = {
-    ...configuration,
-    editor: editorWithoutSecret,
-  };
+  const builtConfiguration = toBuiltConfiguration(configuration);
 
   for (const key of BUILT_CONFIG_KEYS) {
-    const value = values[key];
+    const value = builtConfiguration[key];
     fileContent += `const ${key} = ${JSON.stringify(value, null, 2)};\n`;
   }
 

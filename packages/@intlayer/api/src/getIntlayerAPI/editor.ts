@@ -21,7 +21,7 @@ export const getEditorAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const editorURL = intlayerConfig?.editor?.editorURL ?? editor.editorURL;
+  const editorURL = intlayerConfig?.editor?.url ?? editor.url;
 
   const EDITOR_API_ROUTE = `${editorURL}/api`;
 

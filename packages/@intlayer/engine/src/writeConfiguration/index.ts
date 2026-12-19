@@ -46,7 +46,7 @@ export const writeConfiguration = async (
 
 /** Editor settings the built configuration can be overridden with. */
 export type BuiltEditorOverride = Partial<
-  Pick<IntlayerConfig['editor'], 'enabled' | 'editorURL'>
+  Pick<IntlayerConfig['editor'], 'enabled' | 'url'>
 >;
 
 /**

@@ -1,5 +1,8 @@
 import { useSession } from '@intlayer/design-system/api';
-import { EditorProvider as EditorProviderComponent } from '@intlayer/design-system/editor';
+import {
+  EditorProvider as EditorProviderComponent,
+  getProjectEditorConfiguration,
+} from '@intlayer/design-system/editor';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import type { FC, PropsWithChildren, RefObject } from 'react';
@@ -23,8 +26,9 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
 }) => {
   const { session } = useSession();
   const intlayerConfig =
-    configuration ?? (session?.project?.configuration as IntlayerConfig);
-  const applicationURL = intlayerConfig?.editor?.applicationURL;
+    configuration ??
+    getProjectEditorConfiguration(session?.project?.configuration);
+  const applicationURL = intlayerConfig?.auth?.applicationURL;
 
   // Health check for the application URL using react-query
   const { data, isPending } = useQuery({
@@ -94,7 +98,7 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
     return (
       <ApplicationNotRunningView
         applicationUrl={applicationURL}
-        editorUrl={intlayerConfig.editor?.cmsURL}
+        editorUrl={intlayerConfig?.cms?.url}
         errors={connectionError ? [connectionError] : undefined}
       />
     );

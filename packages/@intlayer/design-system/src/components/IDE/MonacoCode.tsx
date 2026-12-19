@@ -2,7 +2,7 @@
 
 import type { OnChange, OnMount } from '@monaco-editor/react';
 import { cn } from '@utils/cn';
-import { type FC, lazy, Suspense, useRef, useState } from 'react';
+import { type FC, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CopyButton } from '../CopyButton';
 import { Loader } from '../Loader';
 
@@ -35,6 +35,20 @@ export const MonacoCode: FC<CodeCompProps> = ({
     height: number;
     width: number;
   }>({ height: 0, width: 0 });
+
+  // The editor needs a width in pixels: follow its container
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container) return;
+
+    const resizeObserver = new ResizeObserver(() =>
+      setEditorSize((size) => ({ ...size, width: container.clientWidth }))
+    );
+    resizeObserver.observe(container);
+
+    return () => resizeObserver.disconnect();
+  }, []);
 
   const theme = isDarkMode ? 'vs-dark-transparent' : 'hc-light-theme';
 
@@ -85,6 +99,15 @@ export const MonacoCode: FC<CodeCompProps> = ({
       noLib: true,
       allowNonTsExtensions: true,
     });
+
+    // Then follow the lines added and removed
+    editor.onDidContentSizeChange(
+      ({ contentHeight: height, contentHeightChanged }) => {
+        if (contentHeightChanged) {
+          setEditorSize((size) => ({ ...size, height: height + 25 }));
+        }
+      }
+    );
 
     setEditorSize({
       height: contentHeight,

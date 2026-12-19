@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Feature flags: типізовані прапорці, які ви перемикаєте з CMS без rebuild"
 description: "Оголошуйте boolean- та string-feature flags в intlayer.config.ts, читайте їх через useFlag у React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit або vanilla JS і перемикайте з CMS Intlayer без rebuild."
@@ -24,6 +24,9 @@ slugs:
   - concept
   - feature-flags
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`experiment` правила за замовчуванням дорівнює ключу його експерименту; `intlayer build` з ключем доступу включає значення й правила CMS"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Додано `experiments`: правила таргетингу, поступові розгортання та A/B-тести на прапорці, а також словники й таблиці, варіант яких іде за ним"
@@ -313,10 +316,12 @@ bun intlayer config push
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   // ... flags
 };
@@ -391,7 +396,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "pricing-layout-test",
         allocation: 20, // беруть участь 20 % відвідувачів
         arms: [{ value: "grid" }, { value: "list", weight: 1 }],
       },
@@ -439,12 +443,12 @@ https://example.com/?intlayer_force=pricing-layout:list,new-checkout:true
 import { getFlagDecision } from "@intlayer/core/flags";
 
 getFlagDecision("pricing-layout");
-// { value: "list", ruleIndex: 0, experiment: "pricing-layout-test", isControl: false }
+// { value: "list", ruleIndex: 0, experiment: "pricing-layout", isControl: false }
 ```
 
 Покроковий A/B-тест, від оголошення до результатів, описано в розділі [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md).
 
-> Експерименти записуються під час збірки. Поки що їхня зміна потребує перезбірки.
+> Правила з CMS застосовуються раніше за правила з `intlayer.config.ts`. Вони потрапляють у застосунок через `intlayer live` або з наступним `intlayer build`, що має ключ доступу.
 
 ## Прапорці, що вибирають контент
 
@@ -461,7 +465,6 @@ experiments: {
     rules: [
       {
         kind: "experiment",
-        experiment: "cta-copy-test",
         arms: [{ value: "default" }, { value: "urgent" }],
       },
     ],
@@ -494,6 +497,7 @@ const { label } = useIntlayer("cta"); // варіант гілки відвід�
 - Якщо словник не оголошує варіант, використовується варіант провайдера, а потім запис за замовчуванням.
 - Варіант, переданий у виклик (`useIntlayer("cta", { variant: "urgent" })`), завжди має пріоритет.
 - Словник може йти лише за одним прапорцем.
+- `intlayer build` попереджає, якщо в словнику немає варіанта для значення його прапорця: відвідувачі з цим значенням побачили б запис за замовчуванням.
 
 ### Серверний рендеринг
 
@@ -516,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer вибирає перше допустиме значення в такому порядку:
 
-1. Значення з CMS для середовища, доки `intlayer live` працює з ключем доступу. Воно зберігається в пам'яті.
+1. Значення з CMS для середовища, доки `intlayer live` працює з ключем доступу, або отримане `intlayer build` з ключем доступу.
 2. `.intlayer/flag/flags.json`, який можна редагувати вручну.
 3. `default` з оголошення.
 
@@ -528,7 +532,7 @@ Intlayer вибирає перше допустиме значення в так
 }
 ```
 
-`intlayer build` читає лише файл і значення за замовчуванням. Значення, що не відповідає своєму оголошенню (помилка в JSON, видалене string-значення), ігнорується з попередженням у терміналі, і діє значення за замовчуванням. Сам файл лишається таким, яким ви його написали.
+Без ключа доступу `intlayer build` читає лише файл і значення за замовчуванням. З ключем він також отримує значення й правила з CMS і записує їх у збірку, але ніколи в `flags.json`. Значення, що не відповідає оголошенню (помилка в JSON, видалене string-значення), ігнорується з попередженням у терміналі, і застосовується значення за замовчуванням. Сам файл залишається таким, яким ви його написали.
 
 Комітьте `flags.json`, якщо команді потрібні однакові локальні значення, або додайте його до ігнору, щоб кожен розробник мав власні. `npx intlayer build --clean` його зберігає.
 
@@ -568,7 +572,7 @@ Intlayer вибирає перше допустиме значення в так
 </Question>
 <Question title="Чи можна націлюватися на користувача, локаль або відсоток відвідувачів?">
 
-Так, за допомогою `experiments`: локаль, країна, URL, пристрій, відсоток відвідувачів або A/B-тест. Див. [Таргетинг та експерименти](#таргетинг-та-експерименти). Поки що експерименти містяться в `intlayer.config.ts`: CMS ще не може їх редагувати.
+Так, за допомогою `experiments`: локаль, країна, URL, пристрій, відсоток відвідувачів або A/B-тест. Див. [Таргетинг та експерименти](#таргетинг-та-експерименти). A/B-тест також можна запустити з CMS: див. [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md).
 
 </Question>
 <Question title="Чи застосовується зміна прапорця до вже розгорнутого застосунку?">

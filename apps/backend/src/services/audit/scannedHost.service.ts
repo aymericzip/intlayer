@@ -11,6 +11,7 @@ import {
   type IScannedHost,
   ScannedHostModel,
 } from '@schemas/scannedHost.schema';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import type { AuditEvent, DomainData } from './types';
 
 /** Scans kept per host; older ones are dropped from the array. */
@@ -237,10 +238,6 @@ export type FindScannedHostsFilters = {
   pageSize: number;
 };
 
-/** Escape a user string for use inside a regular expression. */
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 /** Map a stored host to its summary (the scan array is left out). */
 const toScannedHostSummary = (
   scannedHost: Pick<
@@ -287,7 +284,12 @@ export const findScannedHosts = async ({
       ? { technologies: { $elemMatch: technologyFilter } }
       : {}),
     ...(search
-      ? { host: { $regex: escapeRegExp(search.trim()), $options: 'i' } }
+      ? {
+          host: {
+            $regex: escapeRegularExpression(search.trim()),
+            $options: 'i',
+          },
+        }
       : {}),
   };
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: pobieranie i wysyłanie konfiguracji"
 description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer CMS, aby panel i projekt pozostały zsynchronizowane."
@@ -15,6 +15,10 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Dodano polecenie `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +93,34 @@ bun x intlayer configuration push
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
 Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer CMS, co umożliwia płynne zarządzanie słownikami w zespołach.
+
+## Migracja konfiguracji
+
+Polecenie `configuration migrate` przenosi klucze z v9 w pliku konfiguracyjnym na ich miejsce w v10: `editor` do `auth`, `cms` i `liveSync`. Edytuje plik w miejscu i zachowuje każdą wartość w zapisanej postaci, łącznie z odwołaniami do `process.env`. `npx intlayer upgrade` uruchamia je za Ciebie.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Alias:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Argumenty:
+
+- **`--file`**: Plik konfiguracyjny do migracji, względem katalogu bazowego, na przykład preset (domyślnie: `intlayer.config.*`).
+- **`--dry-run`**: Wyświetla klucze do przeniesienia bez zapisywania pliku.
+- **`--base-dir`**: Określ katalog bazowy projektu.

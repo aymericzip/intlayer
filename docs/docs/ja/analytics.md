@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -59,7 +59,7 @@ author: aymericzip
 [実験](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)は、各訪問者がフラグのどの値、つまりコンテンツのどの[バリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)を受け取るかを決めます。Analytics は追加コードなしでループを完結させます。
 
 1. ページビューごとに、訪問者が参加している各実験のアームを記録します。
-2. `track()` の呼び出しはそれぞれ、それらのアームに計上されます。
+2. `track()`のゴールに到達した訪問者は、ページに関係なく、それらのアームに1回ずつ計上されます。
 3. ダッシュボードの実験ページがアームを比較し、勝者が決まると知らせます。
 
 - [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)
@@ -86,7 +86,7 @@ Intlayer は**アプリが実際に配信したロケール**を記録します�
 </Accordion>
 <Accordion header="プライバシー">
 
-**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存せず、訪問者の位置は国単位でのみ記録します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。
+**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存せず、訪問者の位置は国単位でのみ記録します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。
 
 </Accordion>
 <Accordion header="プラグアンドプレイ">
@@ -136,20 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // アナリティクスデータ収集エンドポイントとしても使用されます
+  auth: {
     clientId: "your-client-id", // アナリティクスプロジェクトキーとしても使用されます
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // アナリティクスデータ収集エンドポイントとしても使用されます
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
-- `editor.clientId`：収集されたすべてのイベントに紐付けられる公開プロジェクトキー。これは**有効化スイッチ**としても機能します：`clientId`が設定されるまで、アナリティクスは完全に無効化されます（後述のようにツリーシェイキングで削除されます）。
+- `cms.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
+- `auth.clientId`：収集されたすべてのイベントに紐付けられる公開プロジェクトキー。これは**有効化スイッチ**としても機能します：`clientId`が設定されるまで、アナリティクスは完全に無効化されます（後述のようにツリーシェイキングで削除されます）。
 
-Intlayerをセルフホスト（self-host）している場合、`editor.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
+Intlayerをセルフホスト（self-host）している場合、`cms.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 
 ### オプトアウトする
 
@@ -177,7 +179,7 @@ export default config;
 
 ### 自動プロバイダレベルのトラッキング
 
-コードの変更は必要ありません。`@intlayer/analytics`がインストールされ、`editor.clientId`が設定されると、`IntlayerProvider`は自動的に以下を実行します：
+コードの変更は必要ありません。`@intlayer/analytics`がインストールされ、`auth.clientId`が設定されると、`IntlayerProvider`は自動的に以下を実行します：
 
 - マウント時にアナリティクスクライアントを初期化します。
 - 初回ロード時に`page_view`を記録します。
@@ -422,6 +424,7 @@ export default config;
 ## プライバシーとパフォーマンス
 
 - **設計上の匿名性**: セッションは回転するIDによって識別されます。バックエンドはそのIDの**SHA-256ハッシュ**のみを保存し、生のIDやIPアドレスは決して保存しません。
+- **実験**: `INTLAYER_VISITOR` の id は実験の露出とゴールとともにのみ送信されるため、各訪問者は一度だけカウントされます。
 - **大まかな位置情報**: CDNのジオロケーションヘッダー（`cf-ipcountry`、`x-vercel-ip-country`など）から派生した国コードのみであり、IPが読み取られたり保存されたりすることはありません。
 - **デフォルトで検索パラメータを除外するURL**: そのため、クエリ文字列（query strings）がキャプチャされることはありません。
 - **サンプリング**: `sampleRate`を使用すると、トラフィックの多いアプリでコンテンツ露出イベントの一部のみを保持できます。
@@ -429,7 +432,7 @@ export default config;
 
 ### 未インストール時のゼロコスト
 
-`@intlayer/analytics` が未インストール、`analytics.enabled: false`、または `editor.clientId` がない場合、統合はビルド時にバンドルから削除されます。追加コード、リクエスト、エラーはありません。
+`@intlayer/analytics` が未インストール、`analytics.enabled: false`、または `auth.clientId` がない場合、統合はビルド時にバンドルから削除されます。追加コード、リクエスト、エラーはありません。
 
 Intlayer ビジュアルエディター内のセッションはカウントされません。
 

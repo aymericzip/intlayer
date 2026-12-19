@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-14
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Database: Bảng đa ngôn ngữ được dịch bằng AI"
 description: "Lưu sản phẩm, bài viết và nội dung người dùng trong các bảng có kiểu dữ liệu khai báo bằng Zod. Auto Fill dịch các trường đa ngôn ngữ. Người dùng có thể sửa bản ghi của mình trên trình duyệt hoặc ứng dụng React Native."
@@ -105,7 +105,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -307,8 +307,8 @@ Các tùy chọn của `createDB` gồm có:
 | `variant`                  | Biến thể mặc định cho mỗi lần đọc (xem [Biến thể của bản ghi](#biến-thể-của-bản-ghi))                           |
 | `schemas`                  | Schema Zod của bạn. Client kiểm tra dữ liệu ghi tại chỗ trước, bao gồm cả `refine` và `transform`               |
 | `auth`                     | Người dùng đang đăng nhập, lấy từ `createEndUserAuth()` (xem [Bản ghi của người dùng](#bản-ghi-của-người-dung)) |
-| `backendURL`               | URL của backend, mặc định là `editor.backendURL`                                                                |
-| `clientId`, `clientSecret` | Khóa truy cập, mặc định là `editor.clientId` và `INTLAYER_CLIENT_SECRET`                                        |
+| `backendURL`               | URL của backend, mặc định là `cms.backendURL`                                                                   |
+| `clientId`, `clientSecret` | Khóa truy cập, mặc định là `auth.clientId` và `INTLAYER_CLIENT_SECRET`                                          |
 
 ## Bản ghi của người dùng
 

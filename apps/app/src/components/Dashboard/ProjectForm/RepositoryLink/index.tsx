@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ConfigPreviewModal } from './ConfigPreviewModal';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
@@ -47,6 +48,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
 
   const [isRepoListOpen, setIsRepoListOpen] = useState(false);
   const [isConfigSelectionOpen, setIsConfigSelectionOpen] = useState(false);
+  const [isDisconnectModalOpen, setIsDisconnectModalOpen] = useState(false);
   const [isConfigPreviewOpen, setIsConfigPreviewOpen] = useState(false);
   const [selectedRepo, setSelectedRepo] = useState<RepoData | null>(null);
   const [detectedConfigs, setDetectedConfigs] = useState<string[]>([]);
@@ -124,6 +126,18 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
             </div>
           </div>
 
+          <ConfirmModal
+            isOpen={isDisconnectModalOpen}
+            onClose={() => setIsDisconnectModalOpen(false)}
+            onConfirm={() => {
+              handleDisconnect();
+              setIsDisconnectModalOpen(false);
+            }}
+            title={content.actions.disconnectTitle}
+            description={content.actions.disconnectDescription}
+            confirmLabel={content.actions.disconnect.value}
+            isDestructive
+          />
           <div className="flex flex-wrap justify-end gap-3 pt-4">
             <Button
               variant="outline"
@@ -131,7 +145,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               size="sm"
               Icon={Trash2}
               label={content.actions?.disconnect}
-              onClick={handleDisconnect}
+              onClick={() => setIsDisconnectModalOpen(true)}
               disabled={!hasProjectWritePermission}
             >
               {content.actions?.disconnect}

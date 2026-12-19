@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer görsel editörü: içeriği bağlamında düzenleyin"
 description: Çok dilli web sitenizi yönetmek için Intlayer Düzenleyici'yi nasıl kullanacağınızı keşfedin. Bu çevrimiçi dokümantasyondaki adımları takip ederek projenizi birkaç dakikada kurun.
@@ -118,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... diğer yapılandırma ayarları
-  editor: {
+  auth: {
     /**
      * Gerekli
      * Uygulamanın URL'si.
@@ -126,6 +126,8 @@ const config: IntlayerConfig = {
      * Örnek: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * İsteğe bağlı
      * Varsayılan olarak `true`. Eğer `false` ise, düzenleyici etkin değildir ve erişilemez.
@@ -143,7 +145,7 @@ const config: IntlayerConfig = {
      * Varsayılan olarak "http://localhost:8000"
      * Düzenleyici sunucusunun URL'si.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -170,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Uygulamanızı paralel olarak çalıştırmanız gerektiğini unutmayın.** Uygulama URL'si düzenleyici yapılandırmasında ayarladığınızla eşleşmelidir (`applicationURL`).
+   > **Uygulamanızı paralel olarak çalıştırmanız gerektiğini unutmayın.** Uygulama URL'si yapılandırmada ayarladığınızla eşleşmelidir (`auth.applicationURL`).
 
 > **Komutun `intlayer` paketi tarafından yeniden ihraç edildiğini unutmayın. Bunun yerine `npx intlayer editor start` komutunu kullanabilirsiniz.**
 
@@ -224,7 +226,7 @@ Görsel düzenleyici ile herhangi bir sorunla karşılaşırsanız, aşağıdaki
 
 - Intlayer yapılandırma dosyanızda [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#editor-configuration) yapılandırması doğru şekilde ayarlandı.
   - Gerekli alanlar:
-    - Uygulama URL'si düzenleyici yapılandırmasında ayarladığınızla eşleşmelidir (`applicationURL`).
+    - Uygulama URL'si yapılandırmada ayarladığınızla eşleşmelidir (`auth.applicationURL`).
 
 - Görsel düzenleyici web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP) CMS URL'sini `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak `http://localhost:8000`). Herhangi bir hata için düzenleyici konsolunu kontrol edin.
 

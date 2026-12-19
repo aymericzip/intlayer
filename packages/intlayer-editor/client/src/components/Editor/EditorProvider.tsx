@@ -15,7 +15,7 @@ export const EditorProvider: FunctionComponent<{
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }> = ({ children, iframeRef }) => {
   const intlayerConfig = useIntlayerConfig();
-  const applicationURL = intlayerConfig?.editor.applicationURL;
+  const applicationURL = intlayerConfig?.auth.applicationURL;
   const { isChecking, isRunning, errorMessage, retry } =
     useApplicationStatus(applicationURL);
 
@@ -23,7 +23,7 @@ export const EditorProvider: FunctionComponent<{
     applicationURL && errorMessage
       ? {
           level: 'error',
-          message: `Application ${applicationURL} is unreachable (${errorMessage}). Start it, or fix \`editor.applicationURL\` in intlayer.config.ts. The editor retries every few seconds.`,
+          message: `Application ${applicationURL} is unreachable (${errorMessage}). Start it, or fix \`auth.applicationURL\` in intlayer.config.ts. The editor retries every few seconds.`,
         }
       : undefined
   );

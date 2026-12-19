@@ -20,6 +20,7 @@ import { Tag } from '@intlayer/design-system/tag';
 import { ArrowRight, Layers, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 const PRODUCTION_SENTINEL_ID = 'production';
 
@@ -97,6 +98,8 @@ export const EnvironmentsForm: FC = () => {
   const [newEnvironmentName, setNewEnvironmentName] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [environmentToDelete, setEnvironmentToDelete] =
+    useState<EnvironmentEntry | null>(null);
   const [migrateModal, setMigrateModal] = useState<MigrateModalState>(null);
   const [migrateStrategy, setMigrateStrategy] = useState<
     'overwrite' | 'fill-missing'
@@ -117,6 +120,14 @@ export const EnvironmentsForm: FC = () => {
     } else {
       selectEnvironment(entry.id);
     }
+  };
+
+  const handleDeleteEnvironment = () => {
+    if (!environmentToDelete) return;
+
+    deleteEnvironment(environmentToDelete.id, {
+      onSettled: () => setEnvironmentToDelete(null),
+    });
   };
 
   const handleAddEnvironment = () => {
@@ -231,8 +242,7 @@ export const EnvironmentsForm: FC = () => {
                   size="icon-sm"
                   Icon={Trash2}
                   label={content.deleteName({ name: entry.name })}
-                  onClick={() => deleteEnvironment(entry.id)}
-                  isLoading={isDeleting}
+                  onClick={() => setEnvironmentToDelete(entry)}
                   disabled={!isProjectAdmin || isDeleting}
                 />
               )}
@@ -240,6 +250,19 @@ export const EnvironmentsForm: FC = () => {
           );
         })}
       </div>
+
+      <ConfirmModal
+        isOpen={environmentToDelete !== null}
+        onClose={() => setEnvironmentToDelete(null)}
+        onConfirm={handleDeleteEnvironment}
+        title={content.deleteName({ name: environmentToDelete?.name ?? '' })}
+        description={content.deleteDescription}
+        confirmLabel={
+          content.deleteName({ name: environmentToDelete?.name ?? '' }).value
+        }
+        isDestructive
+        isLoading={isDeleting}
+      />
 
       {showAddForm && (
         <div className="flex flex-col gap-2">
