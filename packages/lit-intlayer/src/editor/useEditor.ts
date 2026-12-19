@@ -1,5 +1,5 @@
+import { isEnabled } from '@intlayer/core/editor';
 import type { EditorStateManager } from '@intlayer/editor';
-import { isEnabled } from '@intlayer/editor/isEnabled';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { getIntlayerClient } from '../client/installIntlayer';

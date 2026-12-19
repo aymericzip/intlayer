@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer 비주얼 에디터: 콘텐츠를 현장에서 편집"
 description: Intlayer 편집기를 사용하여 다국어 웹사이트를 관리하는 방법을 알아보세요. 이 온라인 문서의 단계를 따라 몇 분 만에 프로젝트를 설정하세요.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor 추가"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 이력"
@@ -76,7 +79,9 @@ Vite + React와 통합하려면 [설치 가이드](https://github.com/aymericzip
 
 ## 설치
 
-프로젝트에서 Intlayer가 구성된 후, `intlayer-editor`를 개발 의존성으로 설치하세요:
+프로젝트에서 Intlayer가 구성된 후, `npx intlayer init editor`를 실행하여 `intlayer-editor`를 설치하고 구성에서 에디터를 활성화하세요.
+
+또는 `intlayer-editor`를 개발 의존성으로 직접 설치하세요:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ pnpm intlayer-editor start -e development
 <Question title="에디터에 빈 페이지가 표시되거나 사이트 로드를 거부합니다. 무엇을 확인해야 하나요?">
 
 에디터는 iframe을 사용하여 애플리케이션을 표시하므로 콘텐츠 보안 정책(CSP)에서 에디터 출처를 `frame-ancestors`로 허용해야 합니다(기본값은 `http://localhost:8000`). 또한 에디터 구성의 `applicationURL`이 앱이 실제로 서비스되는 URL과 일치하는지 확인하세요. 에디터 콘솔에서 두 가지 실패 원인을 모두 확인할 수 있습니다.
+
+애플리케이션이 에디터와 통신하려면 `@intlayer/editor` 패키지도 필요합니다. 이 패키지는 프레임워크 패키지(`react-intlayer`, `vue-intlayer` 등)의 선택적 의존성이며 기본적으로 설치됩니다. 선택적 의존성 없이 설치하는 경우(예: `npm install --omit=optional`) 직접 추가하세요: `npm install @intlayer/editor`
 
 </Question>
 <Question title="프로덕션 환경에서 비주얼 에디터를 사용할 수 있나요?">

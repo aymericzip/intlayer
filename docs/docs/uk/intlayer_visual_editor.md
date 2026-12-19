@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-18
 priority: 8
 title: "Візуальний редактор Intlayer: редагування контенту в контексті"
 description: Дізнайтеся, як використовувати Intlayer Editor для керування вашим багатомовним вебсайтом. Дотримуйтеся кроків цієї онлайн-документації, щоб налаштувати проєкт за кілька хвилин.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Додано init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Додано опцію 'with' у CLI"
@@ -85,7 +88,9 @@ Intlayer Visual editor, це інструмент, який дозволяє к�
 
 ## Встановлення
 
-Після того як Intlayer налаштовано у вашому проєкті, просто встановіть `intlayer-editor` як залежність для розробки:
+Після того як Intlayer налаштовано у вашому проєкті, виконайте `npx intlayer init editor`, щоб встановити `intlayer-editor` і ввімкнути редактор у конфігурації.
+
+Або встановіть `intlayer-editor` вручну як залежність для розробки:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -310,6 +315,8 @@ pnpm intlayer-editor start -e development
 <Question title="Редактор показує порожню сторінку або відмовляється завантажувати сайт. Що перевірити?">
 
 Редактор відображає додаток в iframe, тому ваша політика Content Security Policy (CSP) повинна дозволяти адресу редактора в директиві `frame-ancestors`. Також перевірте, чи запущені обидва сервери.
+
+Вашому застосунку також потрібен пакет `@intlayer/editor` для зв'язку з редактором. Це необов'язкова залежність пакетів для фреймворків (`react-intlayer`, `vue-intlayer`…), яка встановлюється за замовчуванням. Якщо ви встановлюєте пакети без необов'язкових залежностей (наприклад, `npm install --omit=optional`), додайте його самостійно: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Чи можна використовувати візуальний редактор у продакшні?">

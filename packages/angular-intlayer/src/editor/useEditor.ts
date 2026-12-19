@@ -7,8 +7,8 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
+import { isEnabled } from '@intlayer/core/editor';
 import type { EditorStateManager } from '@intlayer/editor';
-import { isEnabled } from '@intlayer/editor/isEnabled';
 import type { Locale } from '@intlayer/types/allLocales';
 // Import from the standalone token file to avoid a circular dependency:
 //   installIntlayer.ts → useEditor.ts → ../client → installIntlayer.ts

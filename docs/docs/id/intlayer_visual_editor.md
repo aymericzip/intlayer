@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-09-23
+updatedAt: 2026-12-18
 priority: 8
 title: "Editor visual Intlayer: edit konten langsung di tempat"
 description: Temukan cara menggunakan Intlayer Editor untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk mengatur proyek Anda dalam beberapa menit.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Menambahkan init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Menambahkan opsi with pada CLI"
@@ -85,7 +88,9 @@ Editor visual dalam sebuah aplikasi mencakup dua hal:
 
 ## Instalasi
 
-Setelah Intlayer dikonfigurasi dalam proyek Anda, cukup instal `intlayer-editor` sebagai dependensi pengembangan:
+Setelah Intlayer dikonfigurasi dalam proyek Anda, jalankan `npx intlayer init editor` untuk menginstal `intlayer-editor` dan mengaktifkan editor di konfigurasi Anda.
+
+Atau instal `intlayer-editor` secara manual sebagai dependensi pengembangan:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -310,6 +315,8 @@ Ya, itulah rancangannya. Perubahan ditulis ke file deklarasi konten di codebase 
 <Question title="Editor menampilkan halaman kosong atau menolak memuat situs. Apa yang harus diperiksa?">
 
 Editor menampilkan aplikasi dalam iframe, sehingga Content Security Policy (CSP) Anda harus mengizinkan origin editor di direktif `frame-ancestors`. Pastikan juga server aplikasi dan server editor sedang berjalan.
+
+Aplikasi Anda juga memerlukan paket `@intlayer/editor` untuk berkomunikasi dengan editor. Paket ini adalah dependensi opsional dari paket framework (`react-intlayer`, `vue-intlayer`…) dan terinstal secara default. Jika Anda menginstal tanpa dependensi opsional (misalnya `npm install --omit=optional`), tambahkan sendiri: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Bisakah saya menggunakan editor visual di produksi?">

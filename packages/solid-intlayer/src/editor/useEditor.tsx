@@ -1,5 +1,5 @@
+import { isEnabled } from '@intlayer/core/editor';
 import type { EditorStateManager } from '@intlayer/editor';
-import { isEnabled } from '@intlayer/editor/isEnabled';
 import type { Locale } from '@intlayer/types/allLocales';
 import { createSignal, onCleanup } from 'solid-js';
 import { useIntlayerContext } from '../client';

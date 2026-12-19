@@ -1,4 +1,4 @@
-import { isEnabled } from '@intlayer/editor/isEnabled';
+import { isEnabled } from '@intlayer/core/editor';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import { type Accessor, createSignal } from 'solid-js';
 import { createWatchEffect } from '../solidCompat';

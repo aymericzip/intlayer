@@ -1,5 +1,5 @@
+import { isEnabled } from '@intlayer/core/editor';
 import type { NodeProps } from '@intlayer/core/interpreter';
-import { isEnabled } from '@intlayer/editor/isEnabled';
 import type { Component } from 'solid-js';
 import type { IntrinsicElementProps, SolidElement } from '../solidTypes';
 

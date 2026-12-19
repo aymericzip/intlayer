@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-18
 priority: 8
 title: "المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه"
 description: اكتشف كيفية استخدام محرر Intlayer لإدارة موقعك الإلكتروني متعدد اللغات. اتبع الخطوات في هذه الوثيقة عبر الإنترنت لإعداد مشروعك في بضع دقائق.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "إضافة init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "بدء السجل"
@@ -76,7 +79,9 @@ author: aymericzip
 
 ## التثبيت
 
-بمجرد تكوين Intlayer في مشروعك، قم ببساطة بتثبيت `intlayer-editor` كاعتماد تطوير:
+بمجرد تكوين Intlayer في مشروعك، شغّل `npx intlayer init editor` لتثبيت `intlayer-editor` وتفعيل المحرر في إعداداتك.
+
+أو ثبّت `intlayer-editor` يدويًا كاعتماد تطوير:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ pnpm intlayer-editor start -e development
 <Question title="يعرض المحرر صفحة بيضاء أو يرفض تحميل الموقع. ماذا أفحص؟">
 
 يعرض المحرر التطبيق في iframe، لذلك يجب أن تسمح سياسة أمان المحتوى (CSP) الخاصة بك بأصل المحرر في توجيه `frame-ancestors`. تحقق أيضًا من تشغيل كل من خادم التطبيق وخادم المحرر.
+
+يحتاج تطبيقك أيضًا إلى الحزمة `@intlayer/editor` للتواصل مع المحرر. وهي اعتماد اختياري لحزم أطر العمل (`react-intlayer`, `vue-intlayer`…)، ويتم تثبيتها افتراضيًا. إذا كنت تثبّت الحزم بدون الاعتمادات الاختيارية (مثل `npm install --omit=optional`)، فأضفها بنفسك: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="هل يمكنني استخدام المحرر المرئي في بيئة الإنتاج؟">

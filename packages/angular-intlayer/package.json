@@ -147,7 +147,6 @@
     "@babel/preset-env": "8.1.5",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/editor": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
@@ -186,7 +185,8 @@
     }
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer विज़ुअल एडिटर: कंटेंट संदर्भ में बदलें"
 description: Intlayer एडिटर का उपयोग करके अपनी बहुभाषी वेबसाइट को प्रबंधित करने का तरीका जानें। इस ऑनलाइन दस्तावेज़ में दिए गए चरणों का पालन करके अपने प्रोजेक्ट को कुछ ही मिनटों में सेट करें।
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor जोड़ा गया"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
@@ -76,7 +79,9 @@ Vite + React के साथ एकीकरण के लिए, [सेटअ
 
 ## स्थापना
 
-एक बार Intlayer आपके प्रोजेक्ट में कॉन्फ़िगर हो जाने के बाद, `intlayer-editor` को एक विकास निर्भरता के रूप में स्थापित करें:
+Intlayer आपके प्रोजेक्ट में कॉन्फ़िगर हो जाने के बाद, `intlayer-editor` इंस्टॉल करने और अपने कॉन्फ़िगरेशन में एडिटर चालू करने के लिए `npx intlayer init editor` चलाएँ।
+
+या `intlayer-editor` को विकास निर्भरता के रूप में मैन्युअली इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -301,6 +306,8 @@ pnpm intlayer-editor start -e development
 <Question title="एडिटर खाली पृष्ठ दिखाता है या साइट लोड करने से मना करता है। क्या जांचें?">
 
 एडिटर एप्लिकेशन को iframe में प्रदर्शित करता है, इसलिए आपकी Content Security Policy (CSP) को `frame-ancestors` निर्देश में एडिटर के मूल की अनुमति देनी चाहिए। यह भी सत्यापित करें कि ऐप सर्वर और एडिटर सर्वर दोनों चल रहे हैं।
+
+एडिटर से संवाद करने के लिए आपके एप्लिकेशन को `@intlayer/editor` पैकेज भी चाहिए। यह फ़्रेमवर्क पैकेजों (`react-intlayer`, `vue-intlayer`…) की वैकल्पिक निर्भरता है और डिफ़ॉल्ट रूप से इंस्टॉल होता है। यदि आप वैकल्पिक निर्भरताओं के बिना इंस्टॉल करते हैं (जैसे `npm install --omit=optional`), तो इसे स्वयं जोड़ें: `npm install @intlayer/editor`।
 
 </Question>
 <Question title="क्या मैं उत्पादन में विज़ुअल एडिटर का उपयोग कर सकता हूँ?">
