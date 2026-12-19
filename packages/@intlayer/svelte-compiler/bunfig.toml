@@ -1,5 +1,0 @@
-[test]
-pathIgnorePatterns = ["**/dist/**"]
-clearMocks = true
-mockReset = true
-restoreMocks = true

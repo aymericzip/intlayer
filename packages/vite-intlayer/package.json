@@ -112,22 +112,22 @@
   },
   "peerDependencies": {
     "@babel/core": ">=6.0.0",
-    "@intlayer/svelte-compiler": "workspace:*",
-    "@intlayer/vue-compiler": "workspace:*",
     "h3": ">=1.0.0",
-    "vite": ">=4.0.0"
+    "svelte-intlayer": "workspace:*",
+    "vite": ">=4.0.0",
+    "vue-intlayer": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@babel/core": {
       "optional": true
     },
-    "@intlayer/svelte-compiler": {
-      "optional": true
-    },
-    "@intlayer/vue-compiler": {
-      "optional": true
-    },
     "h3": {
+      "optional": true
+    },
+    "svelte-intlayer": {
+      "optional": true
+    },
+    "vue-intlayer": {
       "optional": true
     }
   },

@@ -130,7 +130,7 @@ const extractBabelPlugin = (_babel: {
           try {
             const newAst = parse(modifiedCode, {
               sourceType: 'module',
-              plugins: getParserPlugins(filename),
+              plugins: getParserPlugins(filename, modifiedCode),
             });
 
             programPath.node.body = newAst.program.body;

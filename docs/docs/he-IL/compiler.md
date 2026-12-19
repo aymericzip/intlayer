@@ -132,19 +132,11 @@ export default defineConfig({
 
 - **React / JSX / TSX**: מטופל באופן טבעי (native).
 
-- **Vue**: דורש את `@intlayer/vue-compiler`.
+- **Vue**: מטופל על ידי `vue-intlayer/compiler`, הכלול ב-`vue-intlayer`.
 
-- **Svelte**: דורש את `@intlayer/svelte-compiler`.
+- **Svelte**: מטופל על ידי `svelte-intlayer/compiler`, הכלול ב-`svelte-intlayer`.
 
-הקפד להתקין את חבילת המהדר המתאימה עבור הפריימוורק שלך:
-
-```bash
-# עבור Vue
-npm install @intlayer/vue-compiler
-
-# עבור Svelte
-npm install @intlayer/svelte-compiler
-```
+אין צורך בחבילה נוספת: מחלצי Vue ו-Svelte כלולים ב-`vue-intlayer` וב-`svelte-intlayer`, שכבר מותקנים בפרויקט שלך.
 
  </Tab>
  <Tab value='nextjs'>

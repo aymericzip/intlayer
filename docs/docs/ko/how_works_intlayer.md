@@ -472,16 +472,6 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 `@intlayer/swc` 패키지는 Next.js 애플리케이션의 사전 번들링을 최적화하는 도구를 제공합니다.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` 패키지를 사용하면 Intlayer 컴파일러와 `extract` 명령이 Vue 파일을 처리할 수 있습니다.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` 패키지를 사용하면 Intlayer 컴파일러와 `extract` 명령이 Svelte 파일을 처리할 수 있습니다.
-
-  </Tab>
 </Tabs>
 
 ### 프레임워크 호환 패키지

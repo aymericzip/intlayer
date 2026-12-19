@@ -472,16 +472,6 @@ Intlayer состоит из нескольких пакетов, каждый �
 Пакет `@intlayer/swc` предоставляет инструменты, которые оптимизируют сборку словарей для приложений Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Пакет `@intlayer/vue-compiler` позволяет компилятору Intlayer и команде `extract` обрабатывать файлы Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Пакет `@intlayer/svelte-compiler` позволяет компилятору Intlayer и команде `extract` обрабатывать файлы Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Пакеты совместимости с фреймворками

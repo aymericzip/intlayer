@@ -468,16 +468,6 @@ Sunucu, Express tabanlıdır ve görsel düzenleyici isteklerini almak ve içeri
 `@intlayer/swc` paketi, Next.js uygulamaları için sözlüklerin paketlenmesini optimize eden araçlar sağlar.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Vue dosyalarını işlemesini sağlar.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Svelte dosyalarını işlemesini sağlar.
-
-  </Tab>
 </Tabs>
 
 ### Framework Uyumluluk Paketleri

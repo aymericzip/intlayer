@@ -119,7 +119,7 @@ export const getReadFieldsByDictionary = (
   try {
     ast = parse(fileCode, {
       sourceType: 'module',
-      plugins: getParserPlugins(filePath),
+      plugins: getParserPlugins(filePath, fileCode),
       errorRecovery: true,
     });
   } catch {

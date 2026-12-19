@@ -468,16 +468,6 @@ Gói `@intlayer/babel` cung cấp các công cụ tối ưu hóa việc bundling
 Gói `@intlayer/swc` cung cấp các công cụ tối ưu hóa việc bundling các từ điển cho các ứng dụng Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Gói `@intlayer/vue-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Gói `@intlayer/svelte-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Gói tương thích framework

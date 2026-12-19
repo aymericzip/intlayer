@@ -128,21 +128,11 @@ O plugin do Vite detecta e lida automaticamente com diferentes tipos de arquivos
 
 - **React / JSX / TSX**: Tratado nativamente.
 
-- **Vue**: Requer `@intlayer/vue-compiler`.
+- **Vue**: Tratado por `vue-intlayer/compiler`, incluído em `vue-intlayer`.
 
-- **React / JSX / TSX**: Suportado nativamente.
-- **Vue**: Requer `@intlayer/vue-compiler`.
-- **Svelte**: Requer `@intlayer/svelte-compiler`.
+- **Svelte**: Tratado por `svelte-intlayer/compiler`, incluído em `svelte-intlayer`.
 
-Certifique-se de instalar o pacote do compilador apropriado para o seu framework:
-
-```bash
-# Para Vue
-npm install @intlayer/vue-compiler
-
-# Para Svelte
-npm install @intlayer/svelte-compiler
-```
+Não é necessário nenhum pacote adicional: os extratores de Vue e Svelte estão incluídos em `vue-intlayer` e `svelte-intlayer`, que o seu projeto já instala.
 
  </Tab>
  <Tab value='nextjs'>

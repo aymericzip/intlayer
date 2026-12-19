@@ -127,22 +127,12 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 Vite 플러그인은 다양한 파일 유형을 자동으로 감지하고 처리합니다:
 
 - **React / JSX / TSX**: 기본적으로 처리됩니다.
-- **Vue**: `@intlayer/vue-compiler`가 필요합니다.
-- **Svelte**: `@intlayer/svelte-compiler`가 필요합니다.
 
-- **Vue**: `@intlayer/vue-compiler`가 필요합니다.
+- **Vue**: `vue-intlayer`에 포함된 `vue-intlayer/compiler`가 처리합니다.
 
-- **Svelte**: `@intlayer/svelte-compiler`가 필요합니다.
+- **Svelte**: `svelte-intlayer`에 포함된 `svelte-intlayer/compiler`가 처리합니다.
 
-사용하는 프레임워크에 맞는 컴파일러 패키지를 반드시 설치하세요:
-
-```bash
-# Vue용
-npm install @intlayer/vue-compiler
-
-# Svelte용
-npm install @intlayer/svelte-compiler
-```
+추가 패키지는 필요하지 않습니다. Vue 및 Svelte 추출기는 프로젝트에 이미 설치된 `vue-intlayer`와 `svelte-intlayer`에 포함되어 있습니다.
 
  </Tab>
  <Tab value='nextjs'>

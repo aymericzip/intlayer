@@ -472,16 +472,6 @@ Das `@intlayer/babel` Paket stellt Werkzeuge bereit, die das Bundling von Wörte
 Das `@intlayer/swc` Paket stellt Werkzeuge bereit, die das Bundling von Wörterbüchern für Next.js-Anwendungen optimieren.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Das `@intlayer/vue-compiler`-Paket ermöglicht dem Intlayer-Compiler und dem Befehl `extract`, Vue-Dateien zu verarbeiten.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Das `@intlayer/svelte-compiler`-Paket ermöglicht dem Intlayer-Compiler und dem Befehl `extract`, Svelte-Dateien zu verarbeiten.
-
-  </Tab>
 </Tabs>
 
 ### Framework-Kompatibilitätspakete

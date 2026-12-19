@@ -472,16 +472,6 @@ const MyComponent = () => {
 تُوفر حزمة `@intlayer/swc` أدوات لتحسين تجميع القواميس لتطبيقات Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-تتيح حزمة `@intlayer/vue-compiler` لمترجم Intlayer وللأمر `extract` معالجة ملفات Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-تتيح حزمة `@intlayer/svelte-compiler` لمترجم Intlayer وللأمر `extract` معالجة ملفات Svelte.
-
-  </Tab>
 </Tabs>
 
 ### حزم التوافق مع أطر العمل

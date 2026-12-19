@@ -81,6 +81,10 @@
       "svelte": "./dist/flags/index.js",
       "default": "./dist/flags/index.js"
     },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "default": "./dist/compiler/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -106,7 +110,8 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/types": "workspace:*"
+    "@intlayer/types": "workspace:*",
+    "magic-string": "1.4.5"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "10.0.0",
