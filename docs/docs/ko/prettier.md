@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Prettier x Oxfmt 플러그인 | Intlayer 번역 정렬 및 .value 보정
 description: "콘텐츠 선언에서 t(), plural(), enu(), select()의 로케일을 정렬하고, 콘텐츠가 문자열로 사용되는 곳에 .value를 추가해 비주얼 에디터에서도 타입을 유지합니다. Prettier와 oxfmt에서 동작합니다."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - 서식 지정
   - 번역 정렬
   - 로케일 정렬
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Prettier 3 이상이 필요합니다. `intlayer init`은 이미 Prettier를 사용하는 프로젝트에서만 플러그인을 설정하므로, 아래와 같이 직접 설정하세요.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt`도 Prettier 플러그인을 불러올 수 없으므로 정렬은 Prettier를 통해 이루어집니다. Bun과 함께 Prettier를 설치하세요. Prettier는 콘텐츠 선언을 정렬하는 데만 사용되며, 프로젝트 포맷은 계속 `bun fmt`가 담당합니다.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt`에는 Bun 1.5 이상이 필요합니다.
+
+  </Tab>
 </Tabs>
 
 ## 사용법
 
-이 플러그인은 Prettier와 [oxfmt](https://oxc.rs/docs/guide/usage/formatter)에서 모두 동작합니다.
+이 플러그인은 Prettier와 [oxfmt](https://oxc.rs/docs/guide/usage/formatter) 및 [`bun fmt`](https://bun.com/docs/format)에서 모두 동작합니다.
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ format 스크립트는 각각 하나의 역할을 가진 두 도구를 실행합
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+포맷 스크립트는 플러그인과 함께 Prettier를 실행한 다음, 프로젝트 전체에 `bun fmt`를 실행합니다:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+플러그인은 `.prettierrc.json`에 넣지 말고 `--plugin`으로 전달하세요. `.oxfmtrc.json`이 없으면 `bun fmt`는 Prettier 설정을 읽으며, 그 설정에 `bun fmt`가 포함하지 않은 플러그인이 나열되어 있으면 파일 포맷을 거부합니다.
+
+이 순서를 지키세요. `bun fmt`는 Prettier가 작성한 레이아웃을 자체 레이아웃으로 바꾸지만, 객체 키의 순서는 절대 바꾸지 않으므로 정렬된 순서가 유지됩니다.
+
+이 구성에는 몇 가지 제한이 있습니다.
+
+- **저장 시 포맷.** `bun fmt`로 포맷하는 에디터는 플러그인을 실행하지 않습니다. 대신 `format` 스크립트를 실행하세요.
+- **check 모드.** `bun fmt`로 포맷된 파일에는 `prettier --check`를 사용하지 마세요. 레이아웃이 달라 모든 파일을 보고합니다. CI에서 순서를 확인하려면 `format` 스크립트를 실행하고 변경 사항이 있으면 job을 실패시키세요.
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

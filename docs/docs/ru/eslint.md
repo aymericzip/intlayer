@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: Плагин ESLint | Правила линтинга для Intlayer
 description: "Находите жёстко заданные строки, динамические вызовы, которые компилятор Intlayer не может оптимизировать, и неиспользуемый контент с eslint-plugin-intlayer для ESLint и oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Линтинг
   - i18n
   - Интернационализация
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Требуется ESLint 9 или новее (flat config). ESLint 10 поддерживается.
+Требуется ESLint 9 или новее (flat config). ESLint 10 поддерживается. Для `bun lint` требуется Bun 1.5 или новее.
 
 ## Использование
 
-Плагин работает как в ESLint, так и в [oxlint](https://oxc.rs), одни и те же правила, одни и те же параметры.
+Плагин работает в ESLint, [oxlint](https://oxc.rs) и [`bun lint`](https://bun.com/docs/lint): одни и те же правила, одни и те же параметры.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 Два нюанса: поддержка JS-плагинов в oxlint все еще находится в альфа-стадии, а oxlint не поддерживает пользовательские парсеры, поэтому файлы `.vue`, `.svelte`, `.astro` и шаблоны Angular там не линтятся. Запускайте oxlint для файлов JS/TS/JSX, а для остальных используйте ESLint.
 
-Правило `no-unused-content` намеренно исключено выше: ему требуется рабочий каталог и путь к проверяемому файлу из контекста правила, что альфа-мост для JS-плагинов не гарантирует. Запускайте его в ESLint.
+Правило `no-unused-content` намеренно исключено выше: ему требуется рабочий каталог и путь к проверяемому файлу из контекста правила, что альфа-мост для JS-плагинов не гарантирует. Запускайте его в ESLint или `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` читает тот же `.oxlintrc.json`, что и oxlint. Все правила работают в нём, включая `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Если в проекте уже есть `eslint.config.mjs`, `bun lint` запускает его как есть, вместе с парсерами, поэтому файлы, которые читает собственный парсер (`.vue` с `vue-eslint-parser`, …), тоже проверяются. См. [Фреймворки](#фреимворки). Если есть оба файла, выберите один с помощью `--flavor=eslint` или `--flavor=oxlint`.
+
+Если в `package.json` есть скрипт `lint`, `bun lint` запускает этот скрипт. Замените скрипт на `bun lint` или передайте `--no-script`.
 
   </Tab>
 </Tabs>

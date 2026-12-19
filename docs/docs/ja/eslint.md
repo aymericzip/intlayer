@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint プラグイン | Intlayer 用 Lint ルール
 description: "eslint-plugin-intlayer で、ハードコードされた文字列、Intlayer コンパイラが最適化できない動的呼び出し、未使用のコンテンツを検出。ESLint と oxlint に対応。"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - リント
   - i18n
   - 国際化
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 以降（Flat Config）が必要です。ESLint 10 に対応しています。
+ESLint 9 以降（Flat Config）が必要です。ESLint 10 に対応しています。 `bun lint` には Bun 1.5 以降が必要です。
 
 ## 使い方
 
-このプラグインは ESLint と [oxlint](https://oxc.rs) の両方で動作します。同じルール、同じオプションです。
+このプラグインは ESLint、[oxlint](https://oxc.rs)、[`bun lint`](https://bun.com/docs/lint) のいずれでも動作します。同じルール、同じオプションです。
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 注意点が2つあります: oxlint の JS プラグインサポートはまだアルファ版であり、カスタムパーサーをサポートしていません。そのため、`.vue`、`.svelte`、`.astro` および Angular テンプレートはそこではリントされません。JS/TS/JSX ファイルには oxlint を実行し、それ以外には ESLint を維持してください。
 
-`no-unused-content` は上記で意図的に除外されています: ルールコンテキストから作業ディレクトリとリント対象ファイルのパスが必要ですが、アルファ版の JS プラグインブリッジではこれが保証されません。ESLint 配下で実行してください。
+`no-unused-content` は上記で意図的に除外されています: ルールコンテキストから作業ディレクトリとリント対象ファイルのパスが必要ですが、アルファ版の JS プラグインブリッジではこれが保証されません。ESLint または `bun lint` 配下で実行してください。
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` は oxlint と同じ `.oxlintrc.json` を読み込みます。`no-unused-content` を含め、すべてのルールが動作します：
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+プロジェクトにすでに `eslint.config.mjs` がある場合、`bun lint` はパーサーも含めてそのまま実行します。そのため、カスタムパーサーで読み込まれるファイル（`vue-eslint-parser` を使う `.vue` など）もリントされます。[フレームワーク](#フレームワーク)を参照してください。両方のファイルがある場合は、`--flavor=eslint` または `--flavor=oxlint` で選択します。
+
+`package.json` に `lint` スクリプトがある場合、`bun lint` は代わりにそのスクリプトを実行します。スクリプトを `bun lint` に変更するか、`--no-script` を渡してください。
 
   </Tab>
 </Tabs>

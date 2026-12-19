@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Плагін Prettier x Oxfmt | Сортування перекладів Intlayer і виправлення .value
 description: "Сортуйте локалі в t(), plural(), enu() і select() в оголошеннях контенту та додавайте .value там, де контент використовується як рядок, щоб типи лишалися коректними з візуальним редактором. Працює з Prettier і oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Форматування
   - Сортування перекладів
   - Сортування локалей
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Потрібен Prettier версії 3 або новішої. `intlayer init` налаштовує плагін лише в проєктах, які вже використовують Prettier, тому налаштуйте його вручну, як показано нижче.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` теж не вміє завантажувати плагіни Prettier, тож сортування йде через Prettier. Встановіть Prettier поруч із Bun. Він потрібен лише для сортування оголошень контенту; форматує проєкт, як і раніше, `bun fmt`.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+Для `bun fmt` потрібен Bun 1.5 або новіший.
+
+  </Tab>
 </Tabs>
 
 ## Використання
 
-Плагін працює з Prettier та з [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Плагін працює з Prettier та з [oxfmt](https://oxc.rs/docs/guide/usage/formatter) і [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Скрипт форматування запускає Prettier із плагіном, а потім `bun fmt` для всього проєкту:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Передавайте плагін через `--plugin`, а не в `.prettierrc.json`. Без `.oxfmtrc.json` `bun fmt` читає ваш конфіг Prettier і відмовляється форматувати файли, якщо в цьому конфігу вказано плагін, якого в ньому немає.
+
+Дотримуйтеся цього порядку. `bun fmt` замінює форматування Prettier своїм, але ніколи не змінює порядок ключів об'єктів, тому відсортований порядок зберігається.
+
+Це налаштування має кілька обмежень:
+
+- **Форматування під час збереження.** Редактор, що форматує через `bun fmt`, не запускає плагін. Запускайте натомість скрипт `format`.
+- **Режим check.** Не використовуйте `prettier --check` для файлів, відформатованих `bun fmt`: форматування відрізняється, тому він повідомить про кожен файл. Щоб перевірити порядок у CI, запустіть скрипт `format` і завершуйте job з помилкою, якщо є зміни:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

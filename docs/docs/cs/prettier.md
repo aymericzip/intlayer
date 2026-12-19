@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin Prettier x Oxfmt | Řazení překladů Intlayer a oprava .value
 description: "Seřaďte locales v t(), plural(), enu() a select() ve svých deklaracích obsahu a doplňte .value tam, kde je obsah použit jako string, aby typy fungovaly s vizuálním editorem. Funguje s Prettier i oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Formátování
   - Řazení překladů
   - Řazení locales
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Vyžaduje Prettier verze 3 nebo novější. `intlayer init` nastaví plugin jen v projektech, které už Prettier používají, proto jej nakonfigurujte ručně podle ukázky níže.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+`bun fmt` také nedokáže načítat pluginy Prettier, takže řazení probíhá přes Prettier. Nainstalujte Prettier vedle Bunu. Používá se jen k řazení vašich deklarací obsahu; projekt dál formátuje `bun fmt`.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` vyžaduje Bun 1.5 nebo novější.
+
+  </Tab>
 </Tabs>
 
 ## Použití
 
-Plugin funguje s Prettier i s [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Plugin funguje s Prettier i s [oxfmt](https://oxc.rs/docs/guide/usage/formatter) a [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Toto nastavení má několik omezení:
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Formátovací script spustí Prettier s pluginem a poté `bun fmt` nad celým projektem:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Plugin předejte pomocí `--plugin`, ne v `.prettierrc.json`. Bez `.oxfmtrc.json` čte `bun fmt` vaši konfiguraci Prettier a odmítne soubory formátovat, pokud tato konfigurace uvádí plugin, který nezahrnuje.
+
+Dodržte toto pořadí. `bun fmt` nahradí formátování od Prettier svým vlastním, ale nikdy nemění pořadí klíčů objektů, takže seřazené pořadí zůstane zachováno.
+
+Toto nastavení má několik omezení:
+
+- **Formátování při uložení.** Editor formátující přes `bun fmt` plugin nespouští. Spusťte místo toho skript `format`.
+- **Režim check.** Nepoužívejte `prettier --check` na soubory naformátované pomocí `bun fmt`: formátování se liší, takže nahlásí každý soubor. Pro kontrolu pořadí v CI spusťte skript `format` a nechte job selhat, pokud vzniknou změny:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint 插件 | Intlayer 的 Lint 规则
 description: "使用 eslint-plugin-intlayer 发现硬编码文本、Intlayer 编译器无法优化的动态调用以及未使用的内容，支持 ESLint 和 oxlint。"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - 代码检查
   - i18n
   - 国际化
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-需要 ESLint 9 或更高版本（Flat config）。支持 ESLint 10。
+需要 ESLint 9 或更高版本（Flat config）。支持 ESLint 10。 `bun lint` 需要 Bun 1.5 或更高版本。
 
 ## 使用方法
 
-该插件可在 ESLint 和 [oxlint](https://oxc.rs) 中运行，拥有相同的规则和配置选项。
+该插件可在 ESLint、[oxlint](https://oxc.rs) 和 [`bun lint`](https://bun.com/docs/lint) 中运行，拥有相同的规则和配置选项。
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 两点注意事项：oxlint 对 JS 插件的支持仍处于 Alpha 阶段，且 oxlint 不支持自定义解析器，因此 `.vue`、`.svelte`、`.astro` 和 Angular 模板无法在此处进行 lint。请在 JS/TS/JSX 文件上运行 oxlint，其余文件保留使用 ESLint。
 
-上面特意排除了 `no-unused-content`：它需要从规则上下文中获取工作目录和被检查文件的路径，而 Alpha 阶段的 JS 插件桥接层无法保证提供这些信息。请在 ESLint 下运行该规则。
+上面特意排除了 `no-unused-content`：它需要从规则上下文中获取工作目录和被检查文件的路径，而 Alpha 阶段的 JS 插件桥接层无法保证提供这些信息。请在 ESLint 或 `bun lint` 下运行该规则。
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` 读取与 oxlint 相同的 `.oxlintrc.json`。所有规则都在其中运行，包括 `no-unused-content`：
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+如果你的项目已经有 `eslint.config.mjs`，`bun lint` 会原样运行它，包括其中的 parser，因此由自定义 parser 读取的文件（例如使用 `vue-eslint-parser` 的 `.vue`）也会被检查。参见[框架支持](#框架支持)。两个文件同时存在时，用 `--flavor=eslint` 或 `--flavor=oxlint` 选择其一。
+
+如果 `package.json` 中有 `lint` 脚本，`bun lint` 会改为运行该脚本。把脚本改成 `bun lint`，或传入 `--no-script`。
 
   </Tab>
 </Tabs>

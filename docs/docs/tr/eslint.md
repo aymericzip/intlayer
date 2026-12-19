@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint Eklentisi | Intlayer için Lint Kuralları
 description: "eslint-plugin-intlayer ile sabit metinleri, Intlayer derleyicisinin optimize edemediği dinamik çağrıları ve kullanılmayan içeriği yakalayın; ESLint ve oxlint için."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Uluslararasılaştırma
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 veya üzerini gerektirir (flat config). ESLint 10 desteklenir.
+ESLint 9 veya üzerini gerektirir (flat config). ESLint 10 desteklenir. `bun lint` için Bun 1.5 veya üzeri gerekir.
 
 ## Kullanım
 
-Eklenti hem ESLint hem de [oxlint](https://oxc.rs) üzerinde aynı kurallar ve aynı seçeneklerle çalışır.
+Eklenti ESLint, [oxlint](https://oxc.rs) ve [`bun lint`](https://bun.com/docs/lint) üzerinde aynı kurallar ve aynı seçeneklerle çalışır.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 İki uyarı: oxlint'in JS eklenti desteği henüz alfa aşamasındadır ve oxlint özel ayrıştırıcıları (custom parsers) desteklemez, bu nedenle `.vue`, `.svelte`, `.astro` ve Angular şablonları orada denetlenmez. JS/TS/JSX dosyalarınız için oxlint'i çalıştırın ve geri kalanı için ESLint'i kullanın.
 
-`no-unused-content` yukarıda kasıtlı olarak hariç tutulmuştur: kural bağlamından çalışma dizinine ve denetlenen dosya yoluna ihtiyaç duyar; alfa JS eklenti köprüsü bunu garanti etmez. ESLint altında çalıştırın.
+`no-unused-content` yukarıda kasıtlı olarak hariç tutulmuştur: kural bağlamından çalışma dizinine ve denetlenen dosya yoluna ihtiyaç duyar; alfa JS eklenti köprüsü bunu garanti etmez. ESLint veya `bun lint` altında çalıştırın.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint`, oxlint ile aynı `.oxlintrc.json` dosyasını okur. `no-unused-content` dahil tüm kurallar orada çalışır:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. Çerçeveler (Frameworks) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
+
+`package.json` içinde bir `lint` script'i varsa `bun lint` bunun yerine o script'i çalıştırır. Script'i `bun lint` olarak değiştirin veya `--no-script` verin.
 
   </Tab>
 </Tabs>

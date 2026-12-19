@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Prettier x Oxfmt Plugin | Intlayer-Übersetzungen sortieren und .value ergänzen
 description: "Sortiert die Locales von t(), plural(), enu() und select() in Ihren Content-Deklarationen und ergänzt .value, wo Inhalt als String verwendet wird, damit die Typen mit dem visuellen Editor gültig bleiben. Funktioniert mit Prettier und oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - Formatierung
   - Übersetzungen sortieren
   - Locales sortieren
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 Erfordert Prettier 3 oder höher. `intlayer init` richtet das Plugin nur in Projekten ein, die bereits Prettier verwenden. Konfigurieren Sie es daher wie unten gezeigt von Hand.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Auch `bun fmt` kann keine Prettier-Plugins laden, daher läuft das Sortieren über Prettier. Installieren Sie Prettier neben Bun. Es dient nur zum Sortieren Ihrer Content-Deklarationen; `bun fmt` formatiert weiterhin Ihr Projekt.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` erfordert Bun 1.5 oder höher.
+
+  </Tab>
 </Tabs>
 
 ## Verwendung
 
-Das Plugin funktioniert mit Prettier und mit [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Das Plugin funktioniert mit Prettier und mit [oxfmt](https://oxc.rs/docs/guide/usage/formatter) und [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ Dieses Setup hat einige Grenzen:
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+Das Format-Script führt Prettier mit dem Plugin aus und anschließend `bun fmt` über das gesamte Projekt:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+Übergeben Sie das Plugin per `--plugin` statt in der `.prettierrc.json`. Ohne `.oxfmtrc.json` liest `bun fmt` Ihre Prettier-Konfiguration und weigert sich, Dateien zu formatieren, wenn diese Konfiguration ein Plugin auflistet, das es nicht mitbringt.
+
+Behalten Sie diese Reihenfolge bei. `bun fmt` ersetzt das von Prettier geschriebene Layout durch sein eigenes, ordnet Objektschlüssel aber nie neu, die Sortierung bleibt also erhalten.
+
+Dieses Setup hat einige Grenzen:
+
+- **Formatieren beim Speichern.** Ein Editor, der mit `bun fmt` formatiert, führt das Plugin nicht aus. Führen Sie stattdessen das Skript `format` aus.
+- **Check-Modus.** Verwenden Sie `prettier --check` nicht für Dateien, die `bun fmt` formatiert hat: Die Layouts unterscheiden sich, daher meldet es jede Datei. Um die Reihenfolge in der CI zu prüfen, führen Sie das `format`-Skript aus und lassen Sie den Job bei Änderungen fehlschlagen:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>
