@@ -2,6 +2,7 @@ import { useGetOrganizations, useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
 import {
   CreditCard,
   Mail,
@@ -88,11 +89,17 @@ const OrganizationFormContent: FC = () => {
                 <PlanDetails />
               </SettingsCard>
             )}
-            <div className="grid items-start gap-5 xl:grid-cols-2">
+            <div
+              className={cn(
+                'grid items-start gap-5',
+                !IS_SELF_HOSTED && 'xl:grid-cols-2'
+              )}
+            >
               <SettingsCard>
                 <AICredits />
               </SettingsCard>
-              <OrganizationStorage />
+              {/* Self-hosted instances have no storage limit */}
+              {!IS_SELF_HOSTED && <OrganizationStorage />}
             </div>
           </>
         ),

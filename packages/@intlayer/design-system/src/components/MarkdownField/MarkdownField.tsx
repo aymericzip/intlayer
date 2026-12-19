@@ -80,8 +80,9 @@ export type MarkdownModeViewProps = {
 };
 
 /**
- * Renders a markdown value in the given view mode. Outside the raw mode, a
- * leading front matter block is shown apart, as YAML in a code editor.
+ * Renders a markdown value in the given view mode. A leading front matter
+ * block is shown apart in the edit mode, as YAML in a code editor, and hidden
+ * in the preview mode.
  */
 export const MarkdownModeView: FC<MarkdownModeViewProps> = ({
   mode,
@@ -106,13 +107,11 @@ export const MarkdownModeView: FC<MarkdownModeViewProps> = ({
 
   return (
     <Suspense fallback={<Loader />}>
-      {frontMatter && mode !== 'raw' && (
+      {frontMatter && mode === 'edit' && (
         <FrontMatterEditor
           yaml={getFrontMatterYaml(frontMatter)}
-          onChange={
-            mode === 'edit' && editable ? handleFrontMatterChange : undefined
-          }
-          editorKey={`${editorKey ?? ''}:${mode}`}
+          onChange={editable ? handleFrontMatterChange : undefined}
+          editorKey={editorKey}
         />
       )}
       {mode === 'edit' && (

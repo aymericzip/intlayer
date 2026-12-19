@@ -9,6 +9,7 @@ import {
   App_Dashboard_Dictionaries_Path,
   getAppDatabaseTableRoute,
 } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   FileText,
   Table2,
@@ -217,60 +218,62 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
         isOpen={isOpen}
         onClose={closeSearch}
         size="lg"
-        padding="sm"
         roundedSize="2xl"
         border
         borderColor="neutral"
-        className="max-w-xl border-neutral/30"
+        className="h-[70vh] max-w-2xl border-neutral/30"
       >
         {isOpen && (
-          <CommandRoot>
+          <CommandRoot className="min-h-0 flex-1 gap-2 px-5 pt-6 pb-0">
             <Command.Input
               // oxlint-disable-next-line jsx-a11y/no-autofocus -- palette opens to type
               autoFocus
               value={search}
               onValueChange={setSearch}
               placeholder={content.placeholder.value}
+              className="flex-none"
             />
-            <Command.List>
-              <Command.Empty className="text-neutral">
-                {content.empty}
-              </Command.Empty>
-              {GLOBAL_SEARCH_GROUPS.map((group) => (
-                <Command.Group key={group} heading={groupHeadings[group]}>
-                  {results
-                    .filter((item) => item.group === group)
-                    .map(({ id, label, keywords, Icon, href, onSelect }) => (
-                      <Command.Item
-                        key={id}
-                        value={`${label}\u200b${id}`}
-                        keywords={keywords}
-                        onSelect={onSelect}
-                        className="cursor-pointer rounded-xl p-0"
-                      >
-                        {href ? (
-                          <Link
-                            to={href}
-                            label={label}
-                            color="text"
-                            underlined={false}
-                            className="flex w-full items-center gap-2 px-3 py-2"
-                            onClick={handleLinkClick}
-                          >
-                            {Icon && <Icon className="size-4 shrink-0" />}
-                            {label}
-                          </Link>
-                        ) : (
-                          <span className="flex w-full items-center gap-2 px-3 py-2">
-                            {Icon && <Icon className="size-4 shrink-0" />}
-                            {label}
-                          </span>
-                        )}
-                      </Command.Item>
-                    ))}
-                </Command.Group>
-              ))}
-            </Command.List>
+            <ScrollFade className="min-h-0 flex-1 scroll-py-8">
+              <Command.List className="max-h-none overflow-visible pb-10">
+                <Command.Empty className="text-neutral">
+                  {content.empty}
+                </Command.Empty>
+                {GLOBAL_SEARCH_GROUPS.map((group) => (
+                  <Command.Group key={group} heading={groupHeadings[group]}>
+                    {results
+                      .filter((item) => item.group === group)
+                      .map(({ id, label, keywords, Icon, href, onSelect }) => (
+                        <Command.Item
+                          key={id}
+                          value={`${label}\u200b${id}`}
+                          keywords={keywords}
+                          onSelect={onSelect}
+                          className="cursor-pointer rounded-xl p-0"
+                        >
+                          {href ? (
+                            <Link
+                              to={href}
+                              label={label}
+                              color="text"
+                              underlined={false}
+                              className="flex w-full items-center gap-2 px-3 py-2"
+                              onClick={handleLinkClick}
+                            >
+                              {Icon && <Icon className="size-4 shrink-0" />}
+                              {label}
+                            </Link>
+                          ) : (
+                            <span className="flex w-full items-center gap-2 px-3 py-2">
+                              {Icon && <Icon className="size-4 shrink-0" />}
+                              {label}
+                            </span>
+                          )}
+                        </Command.Item>
+                      ))}
+                  </Command.Group>
+                ))}
+              </Command.List>
+            </ScrollFade>
           </CommandRoot>
         )}
       </Modal>

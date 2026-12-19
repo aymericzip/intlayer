@@ -223,7 +223,8 @@ export const MarkdownDocument: FC = () => {
       </div>
 
       {/* Already shown by the editor when it is part of the source */}
-      {!frontMatterBlock &&
+      {viewMode !== 'preview' &&
+        !frontMatterBlock &&
         frontMatter &&
         Object.keys(frontMatter).length > 0 && (
           <Accordion

@@ -1,5 +1,6 @@
 import { Container } from '@intlayer/design-system/container';
 import { Checkbox } from '@intlayer/design-system/input';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import type { ReactNode } from 'react';
 import { Skeleton } from '#components/Skeleton';
 
@@ -38,34 +39,35 @@ export const FilterChoiceList = <TValue extends string>({
     border
     borderColor="card"
     roundedSize="xl"
-    padding="md"
-    className="flex max-h-40 flex-col gap-4 overflow-y-auto"
+    className="overflow-hidden"
   >
-    {isLoading &&
-      Array.from({ length: LOADING_ROW_COUNT }, (_, index) => (
-        <div key={index} className="flex items-center gap-2">
-          <Skeleton className="size-4 rounded" />
-          <Skeleton className="h-4 w-24" />
-        </div>
+    <ScrollFade className="flex max-h-40 flex-col gap-4 px-4 py-3">
+      {isLoading &&
+        Array.from({ length: LOADING_ROW_COUNT }, (_, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <Skeleton className="size-4 rounded" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ))}
+      {!isLoading && choices.length === 0 && emptyMessage && (
+        <span className="py-2 text-center text-sm text-neutral">
+          {emptyMessage}
+        </span>
+      )}
+      {choices.map((choice) => (
+        <Checkbox
+          key={choice.value}
+          id={`${name}-${choice.value}`}
+          name={`${name}-${choice.value}`}
+          size="sm"
+          color="text"
+          checked={selected.includes(choice.value)}
+          onChange={() => onToggle(choice.value)}
+          label={choice.label}
+          labelClassName="font-normal px-2 py-1"
+        />
       ))}
-    {!isLoading && choices.length === 0 && emptyMessage && (
-      <span className="py-2 text-center text-sm text-neutral">
-        {emptyMessage}
-      </span>
-    )}
-    {choices.map((choice) => (
-      <Checkbox
-        key={choice.value}
-        id={`${name}-${choice.value}`}
-        name={`${name}-${choice.value}`}
-        size="sm"
-        color="text"
-        checked={selected.includes(choice.value)}
-        onChange={() => onToggle(choice.value)}
-        label={choice.label}
-        labelClassName="font-normal px-2 py-1"
-      />
-    ))}
+    </ScrollFade>
   </Container>
 );
 

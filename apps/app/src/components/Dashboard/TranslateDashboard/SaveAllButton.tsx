@@ -153,7 +153,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
   };
 
   return (
-    <div className="fixed inset-e-10 bottom-42 z-50 md:bottom-24">
+    <div className="absolute inset-e-10 bottom-6 z-50">
       <DropDown identifier="save-all-dictionaries">
         <DropDown.Trigger
           identifier="save-all-dictionaries"
@@ -185,7 +185,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
           >
             <div className="flex flex-row items-center justify-between gap-8 border-b border-white/10 pb-2 font-semibold text-text">
               <span className="flex shrink-0 flex-row items-center gap-2 whitespace-nowrap">
-                {modifiedCount({ count: modifiedDictionaries.length })}
+                {modifiedCount(modifiedDictionaries.length)}
               </span>
               <Button
                 label={restoreAllButton?.label?.value}

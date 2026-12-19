@@ -1,5 +1,6 @@
 import { getDictionary } from 'intlayer';
 import { describe, expect, it } from 'vitest';
+import translateDashboard from '../../Dashboard/TranslateDashboard/index.content';
 import experiments from '../../Experiments/experiments.content';
 import importModal from './importRecordsModal.content';
 
@@ -15,6 +16,13 @@ describe('dashboard count labels', () => {
     expect([1, 2].map((count) => flagRules.ruleCount(count))).toEqual([
       '1 rule',
       '2 rules',
+    ]);
+  });
+  it('counts the modified dictionaries', () => {
+    const { modifiedCount } = getDictionary(translateDashboard, 'en');
+    expect([1, 2].map((count) => modifiedCount(count))).toEqual([
+      '1 dictionary modified',
+      '2 dictionaries modified',
     ]);
   });
   it('uses the selected locale for singular and plural labels', () => {

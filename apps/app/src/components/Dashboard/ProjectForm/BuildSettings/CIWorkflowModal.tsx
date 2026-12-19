@@ -5,6 +5,7 @@ import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Copy, CopyCheck, GitCommit, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -71,19 +72,21 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
       <div className="flex flex-col gap-4">
         <p className="text-sm text-neutral">{description}</p>
 
-        <div className="relative max-h-96 overflow-auto rounded-md bg-neutral/5 p-4">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader />
-            </div>
-          ) : hasContent ? (
-            <CodeBlock lang="yaml">{displayContent}</CodeBlock>
-          ) : (
-            <div className="flex items-center justify-center gap-2 py-8 text-error">
-              <XCircle className="size-5" />
-              <p>{ciModal.failedToLoad}</p>
-            </div>
-          )}
+        <div className="overflow-hidden rounded-md bg-neutral/5">
+          <ScrollFade className="relative max-h-96 p-4">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader />
+              </div>
+            ) : hasContent ? (
+              <CodeBlock lang="yaml">{displayContent}</CodeBlock>
+            ) : (
+              <div className="flex items-center justify-center gap-2 py-8 text-error">
+                <XCircle className="size-5" />
+                <p>{ciModal.failedToLoad}</p>
+              </div>
+            )}
+          </ScrollFade>
         </div>
 
         {ciStatus?.fileUrl && (
