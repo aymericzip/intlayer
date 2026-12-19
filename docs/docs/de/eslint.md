@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint Plugin | Linting-Regeln für Intlayer
 description: "Finden Sie fest codierte Texte, dynamische Aufrufe, die der Intlayer-Compiler nicht optimieren kann, und ungenutzte Inhalte mit eslint-plugin-intlayer, für ESLint und oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internationalisierung
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Erfordert ESLint 9 oder höher (Flat Config). ESLint 10 wird unterstützt.
+Erfordert ESLint 9 oder höher (Flat Config). ESLint 10 wird unterstützt. `bun lint` erfordert Bun 1.5 oder höher.
 
 ## Verwendung
 
-Das Plugin funktioniert sowohl in ESLint als auch in [oxlint](https://oxc.rs), dieselben Regeln, dieselben Optionen.
+Das Plugin funktioniert in ESLint, [oxlint](https://oxc.rs) und [`bun lint`](https://bun.com/docs/lint), dieselben Regeln, dieselben Optionen.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 Zwei Hinweise: Die JS-Plugin-Unterstützung von oxlint befindet sich noch im Alpha-Stadium und oxlint unterstützt keine benutzerdefinierten Parser, `.vue`-, `.svelte`-, `.astro`-Dateien und Angular-Templates werden dort daher nicht geprüft. Führen Sie oxlint für Ihre JS/TS/JSX-Dateien aus und behalten Sie ESLint für den Rest bei.
 
-`no-unused-content` wird oben absichtlich weggelassen: Die Regel benötigt das Arbeitsverzeichnis und den Pfad der geprüften Datei aus dem Regelkontext, was die Alpha-Bridge für JS-Plugins nicht garantiert. Führen Sie diese Regel unter ESLint aus.
+`no-unused-content` wird oben absichtlich weggelassen: Die Regel benötigt das Arbeitsverzeichnis und den Pfad der geprüften Datei aus dem Regelkontext, was die Alpha-Bridge für JS-Plugins nicht garantiert. Führen Sie diese Regel unter ESLint oder `bun lint` aus.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` liest dieselbe `.oxlintrc.json` wie oxlint. Alle Regeln laufen dort, auch `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Wenn Ihr Projekt bereits eine `eslint.config.mjs` hat, führt `bun lint` sie unverändert aus, Parser eingeschlossen. Dateien, die ein eigener Parser liest (`.vue` mit `vue-eslint-parser`, …), werden also ebenfalls geprüft. Siehe [Frameworks](#frameworks). Existieren beide Dateien, wählen Sie mit `--flavor=eslint` oder `--flavor=oxlint` eine aus.
+
+Hat die `package.json` ein `lint`-Script, führt `bun lint` stattdessen dieses Script aus. Setzen Sie das Script auf `bun lint` oder übergeben Sie `--no-script`.
 
   </Tab>
 </Tabs>

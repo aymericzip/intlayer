@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Quy tắc Lint cho Intlayer
 description: "Phát hiện văn bản cố định, lệnh gọi động mà trình biên dịch Intlayer không tối ưu được và nội dung không dùng bằng eslint-plugin-intlayer, cho ESLint và oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Quốc tế hóa
@@ -64,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Yêu cầu ESLint 9 trở lên (flat config). ESLint 10 được hỗ trợ.
+Yêu cầu ESLint 9 trở lên (flat config). ESLint 10 được hỗ trợ. `bun lint` yêu cầu Bun 1.5 trở lên.
 
 ## Cách sử dụng
 
-Plugin hoạt động trên cả ESLint và [oxlint](https://oxc.rs), cùng quy tắc, cùng tùy chọn.
+Plugin hoạt động trên ESLint, [oxlint](https://oxc.rs) và [`bun lint`](https://bun.com/docs/lint), cùng quy tắc, cùng tùy chọn.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -116,7 +117,35 @@ export default [
 
 Hai lưu ý: hỗ trợ plugin JS của oxlint vẫn đang ở giai đoạn alpha và oxlint không hỗ trợ trình phân tích cú pháp tùy chỉnh, vì vậy các tệp `.vue`, `.svelte`, `.astro` và template Angular không được lint tại đó. Hãy chạy oxlint trên các tệp JS/TS/JSX của bạn và giữ lại ESLint cho phần còn lại.
 
-`no-unused-content` được cố tình lược bỏ ở trên: nó cần thư mục làm việc và đường dẫn tệp được lint từ ngữ cảnh quy tắc, điều mà cầu nối plugin JS alpha chưa đảm bảo. Hãy chạy quy tắc này dưới ESLint.
+`no-unused-content` được cố tình lược bỏ ở trên: nó cần thư mục làm việc và đường dẫn tệp được lint từ ngữ cảnh quy tắc, điều mà cầu nối plugin JS alpha chưa đảm bảo. Hãy chạy quy tắc này dưới ESLint hoặc `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` đọc cùng một `.oxlintrc.json` với oxlint. Mọi quy tắc đều chạy ở đó, kể cả `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Nếu dự án của bạn đã có `eslint.config.mjs`, `bun lint` chạy nguyên trạng, kể cả parser, nên các tệp được đọc bởi parser tùy chỉnh (`.vue` với `vue-eslint-parser`, …) cũng được lint. Xem [Frameworks](#frameworks). Khi có cả hai tệp, hãy chọn một bằng `--flavor=eslint` hoặc `--flavor=oxlint`.
+
+Nếu `package.json` có script `lint`, `bun lint` sẽ chạy script đó thay thế. Hãy đặt script thành `bun lint`, hoặc truyền `--no-script`.
 
   </Tab>
 </Tabs>
