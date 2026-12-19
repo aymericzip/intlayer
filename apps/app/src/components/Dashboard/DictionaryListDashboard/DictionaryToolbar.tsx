@@ -7,6 +7,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import { Blend, Columns, Filter, Plus, Trash2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import {
   DashboardRightPanelId,
@@ -17,10 +18,6 @@ import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance } from '#utils/reactTable';
 import { PushUnmergedDictionariesButton } from './PushUnmergedDictionariesButton';
 import type { useDictionaryDashboard } from './useDictionaryDashboard';
-
-/** Shared look of the toolbar controls: thin border, squircle corners, same height as the view switch. */
-const TOOLBAR_BUTTON_CLASS_NAME =
-  'h-9 rounded-xl border border-solid border-neutral/30 bg-card/50 px-4 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl';
 
 interface DictionaryToolbarProps {
   dashboard: ReturnType<typeof useDictionaryDashboard>;

@@ -317,15 +317,17 @@ export const ExperimentList: FC<ExperimentListProps> = ({
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
       <div className="flex items-center justify-between gap-4 px-10">
-        <div className="flex max-w-md flex-1 items-center gap-4">
-          <SearchInput
-            name="experiments"
-            aria-label={list.searchPlaceholder.value}
-            placeholder={list.searchPlaceholder.value}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <div className="flex items-center gap-0.5">
+        <div className="flex flex-1 items-center gap-4">
+          <div className="w-full max-w-md">
+            <SearchInput
+              name="experiments"
+              aria-label={list.searchPlaceholder.value}
+              placeholder={list.searchPlaceholder.value}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-2">
             <DatabaseFilters
               title={list.filtersTitle.value}
               clearLabel={list.clearFilters.value}
@@ -369,8 +371,8 @@ export const ExperimentList: FC<ExperimentListProps> = ({
                 </div>
               ))}
             </ColumnsPopover>
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
           </div>
-          <ViewModeToggle value={viewMode} onChange={setViewMode} />
         </div>
         {canWrite && (
           <Button

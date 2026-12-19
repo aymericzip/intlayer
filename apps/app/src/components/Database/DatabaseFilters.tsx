@@ -3,6 +3,7 @@ import { Filter } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FilterDialog } from '#components/EmptyState/FilterDialog';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 
 type DatabaseFiltersProps = {
   /** Title of the modal, also the name of the button. */
@@ -36,11 +37,14 @@ export const DatabaseFilters: FC<DatabaseFiltersProps> = ({
         <Button
           variant="hoverable"
           color="text"
-          size="icon-lg"
+          size="md"
+          className={TOOLBAR_BUTTON_CLASS_NAME}
           Icon={Filter}
           label={title}
           onClick={() => setIsOpen(true)}
-        />
+        >
+          {title}
+        </Button>
         {appliedCount > 0 && (
           <span className="pointer-events-none absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text text-xs text-card">
             {appliedCount}
