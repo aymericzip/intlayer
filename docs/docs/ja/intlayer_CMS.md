@@ -92,6 +92,36 @@ Vite + Reactとの統合については、[セットアップガイド](https://
 
 - [Vite + React i18n - あなたのアプリを翻訳する完全ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
 
+## エディターとアナリティクスのパッケージをインストールする
+
+CMSのすべての機能を使うには、アプリケーションに2つのパッケージが必要です：
+
+- **`@intlayer/editor`** により、CMSがビジュアルエディターでアプリケーションを開けるようになり、ページ上で直接コンテンツを編集できます。
+- **`@intlayer/analytics`** は、訪問者がどのコンテンツとどのバリアントを見たかを記録します。このデータがCMSのオーディエンスレポートとA/Bテストに使われます。
+
+どちらもフレームワークパッケージ（`react-intlayer`、`vue-intlayer`…）のオプショナル依存関係のため、多くの場合すでにインストールされています。パッケージマネージャーがオプショナル依存関係をスキップする場合（例：`npm install --omit=optional`）は、明示的にインストールしてください：
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+次に、以下のように設定で `editor.enabled` を `true` にします。アナリティクスは、パッケージがインストールされ `auth.clientId` が設定されると自動的に開始します。
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)
+- [A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)
+
 ## 設定
 
 Intlayer CMSにログインするには、次のコマンドを実行してください：
@@ -141,6 +171,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * CMSからアプリケーションを編集するために必須
+     *
+     * CMSのビジュアルエディターがアプリケーションとやり取りできるようにします。
+     * デフォルト: `false`。
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -446,6 +485,8 @@ CMSで問題が発生した場合は、以下を確認してください：
     - CMSのURL
 
 - プロジェクトの設定がIntlayer CMSにプッシュされていることを確認してください。
+
+- `@intlayer/editor` パッケージがアプリケーションにインストールされ、`editor.enabled` が `true` になっていることを確認してください。
 
 - ビジュアルエディターはiframeを使用してウェブサイトを表示します。ウェブサイトのコンテンツセキュリティポリシー（CSP）がCMSのURLを `frame-ancestors`（デフォルトは 'https://app.intlayer.org'）として許可していることを確認してください。エディターのコンソールでエラーがないか確認してください。
 

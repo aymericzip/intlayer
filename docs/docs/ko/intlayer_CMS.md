@@ -92,6 +92,36 @@ Vite + React와 통합하려면 [설치 가이드](https://github.com/aymericzip
 
 - [Vite + React i18n - 앱을 번역하는 완전 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 
+## 에디터 및 애널리틱스 패키지 설치
+
+CMS의 모든 기능을 사용하려면 애플리케이션에 두 패키지가 필요합니다:
+
+- **`@intlayer/editor`**는 CMS가 비주얼 에디터에서 애플리케이션을 열 수 있게 해 주므로, 페이지에서 바로 콘텐츠를 편집할 수 있습니다.
+- **`@intlayer/analytics`**는 방문자가 어떤 콘텐츠와 어떤 변형을 보는지 기록합니다. 이 데이터는 CMS의 오디언스 리포트와 A/B 테스트에 사용됩니다.
+
+두 패키지 모두 프레임워크 패키지(`react-intlayer`, `vue-intlayer`…)의 선택적 의존성이므로 이미 설치되어 있는 경우가 많습니다. 패키지 매니저가 선택적 의존성을 건너뛴다면(예: `npm install --omit=optional`) 직접 설치하세요:
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+그런 다음 아래와 같이 설정에서 `editor.enabled`를 `true`로 지정하세요. 애널리틱스는 패키지가 설치되고 `auth.clientId`가 설정되면 자동으로 시작됩니다.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)
+- [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)
+
 ## 구성
 
 Intlayer CMS에 로그인하려면 다음 명령을 실행하세요:
@@ -141,6 +171,15 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    /**
+     * CMS에서 애플리케이션을 편집하려면 필수
+     *
+     * CMS 비주얼 에디터가 애플리케이션과 상호 작용할 수 있게 합니다.
+     * 기본값: `false`.
+     */
+    enabled: true,
   },
   cms: {
     /**
@@ -446,6 +485,8 @@ CMS에서 문제가 발생하면 다음을 확인하세요:
 - CMS URL
 
 - 프로젝트 구성이 Intlayer CMS에 푸시되었는지 확인하세요.
+
+- 애플리케이션에 `@intlayer/editor` 패키지가 설치되어 있고 `editor.enabled`가 `true`인지 확인하세요.
 
 - 비주얼 에디터는 iframe을 사용하여 웹사이트를 표시합니다. 웹사이트의 콘텐츠 보안 정책(CSP)이 CMS URL을 `frame-ancestors`로 허용하는지 확인하세요(기본값은 'https://app.intlayer.org'). 에디터 콘솔에서 오류가 있는지 확인하세요.
 
