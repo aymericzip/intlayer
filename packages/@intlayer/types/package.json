@@ -159,7 +159,6 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "esbuild": "0.28.2",
     "rimraf": "6.1.4",
     "tsdown": "0.23.10",
     "typescript": "7.0.2",
