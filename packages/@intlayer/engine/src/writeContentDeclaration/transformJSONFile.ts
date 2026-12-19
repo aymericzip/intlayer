@@ -1,5 +1,6 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as recast from 'recast';
+import { restoreHTMLEntities } from './restoreHTMLEntities';
 
 const b = recast.types.builders;
 const n = recast.types.namedTypes;
@@ -226,10 +227,12 @@ export const transformJSONFile = (
     }
   }
 
+  const content = restoreHTMLEntities(dictionary.content, ast);
+
   // Update the AST in place
   updateObjectLiteral(
     objectLiteral,
-    noMetadata ? (dictionary.content as Record<string, any>) : dictionary
+    noMetadata ? (content as Record<string, any>) : { ...dictionary, content }
   );
 
   if (!noMetadata && dictionary.metadata !== undefined) {

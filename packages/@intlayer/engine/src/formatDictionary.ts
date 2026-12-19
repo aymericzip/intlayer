@@ -9,8 +9,12 @@ import {
   vueI18nToIntlayerFormatter,
 } from '@intlayer/core/messageFormat';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { decodeHTMLNodes } from './utils/decodeHTMLEntities';
 
-export const formatDictionary = (dictionary: Dictionary): Dictionary => {
+/**
+ * Converts the content of a dictionary to the intlayer format.
+ */
+const convertToIntlayerFormat = (dictionary: Dictionary): Dictionary => {
   if (dictionary.format === 'icu') {
     return {
       ...dictionary,
@@ -44,6 +48,19 @@ export const formatDictionary = (dictionary: Dictionary): Dictionary => {
   }
 
   return dictionary;
+};
+
+/**
+ * Prepares a loaded dictionary for the rest of the pipeline: content in the
+ * intlayer format, with the entities of its `html()` nodes decoded.
+ */
+export const formatDictionary = (dictionary: Dictionary): Dictionary => {
+  const intlayerDictionary = convertToIntlayerFormat(dictionary);
+
+  return {
+    ...intlayerDictionary,
+    content: decodeHTMLNodes(intlayerDictionary.content),
+  };
 };
 
 export const formatDictionaries = async (

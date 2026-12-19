@@ -27,7 +27,9 @@ const internalRenderHTML = (html: string, overrides?: any) => {
     ...actualComponents,
   };
 
-  return getHTML(html, mergedComponents as any) as string;
+  return getHTML(html, mergedComponents, {
+    decodeEntities: false,
+  }) as string;
 };
 
 setHTMLContext({ renderHTML: internalRenderHTML });

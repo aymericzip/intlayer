@@ -411,7 +411,9 @@ export const htmlPlugin: Plugins =
               },
             });
 
-            const rendered = getHTML(htmlStr, wrappedComponents as any);
+            const rendered = getHTML(htmlStr, wrappedComponents, {
+              decodeEntities: false,
+            });
 
             if (
               process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&

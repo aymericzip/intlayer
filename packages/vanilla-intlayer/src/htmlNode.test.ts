@@ -31,13 +31,13 @@ import { getDictionary } from './getDictionary';
 
 const source = '<p>Hello <strong>world</strong></p>';
 
-const getHTMLNode = (key: string): any =>
+const getHTMLNode = (key: string, content = source): any =>
   (
     getDictionary(
       {
         key,
         content: {
-          body: { nodeType: NodeTypes.HTML, [NodeTypes.HTML]: source },
+          body: { nodeType: NodeTypes.HTML, [NodeTypes.HTML]: content },
         },
       } as any,
       'en'
@@ -63,6 +63,14 @@ describe('vanilla html node', () => {
     expect(node.value).toContain('<strong>world</strong>');
     expect(node.valueOf()).toBe(node.value);
     expect(renderCounts.html).toBe(1);
+  });
+
+  it('keeps escaped tags as text in serialized HTML', () => {
+    const content = '<p>&lt;br/&gt; &amp;times;</p>';
+    const node = getHTMLNode('html-entities', content);
+
+    expect(node.value).toBe(content);
+    expect(node.use()).toBe(content);
   });
 
   it('renders with the given components through use()', () => {

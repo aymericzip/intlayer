@@ -399,7 +399,9 @@ export const htmlPlugin: Plugins =
               },
             });
 
-            const result = getHTML(htmlStr, wrappedComponents as any);
+            const result = getHTML(htmlStr, wrappedComponents, {
+              decodeEntities: false,
+            });
             return (Array.isArray(result) ? result.join('') : result) as string;
           };
 

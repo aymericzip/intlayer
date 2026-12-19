@@ -5,6 +5,7 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import * as recast from 'recast';
 import { babelTsParser, loadBabelParser } from '../utils/babelParser';
+import { restoreHTMLEntities } from './restoreHTMLEntities';
 
 const b = recast.types.builders;
 const n = recast.types.namedTypes;
@@ -996,11 +997,11 @@ export const transformJSFile = async (
   }
 
   if (dictionary.content !== undefined) {
+    const content = restoreHTMLEntities(dictionary.content, ast);
+
     updateObjectLiteral(
       rootObject,
-      noMetadata
-        ? (dictionary.content as Record<string, any>)
-        : { content: dictionary.content },
+      noMetadata ? (content as Record<string, any>) : { content },
       effectiveFallbackLocale,
       requiredImports
     );

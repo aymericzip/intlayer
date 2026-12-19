@@ -25,6 +25,29 @@ describe('transformJSONFile', () => {
     expect(result).toContain('"newKey": "newValue"');
   });
 
+  it('keeps the entities of the html nodes that were not edited', () => {
+    const initial = `{
+  "key": "test",
+  "content": {
+    "size": { "nodeType": "html", "html": "240 &times; 240&nbsp;px" },
+    "title": "Title"
+  }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: {
+        size: { nodeType: 'html', html: '240 × 240\u00a0px' },
+        title: 'New title',
+      },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      size: { nodeType: 'html', html: '240 &times; 240&nbsp;px' },
+      title: 'New title',
+    });
+  });
+
   it('writes the edited metadata, dropping the removed fields', () => {
     const initial = `
 {

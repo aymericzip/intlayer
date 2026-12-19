@@ -874,6 +874,52 @@ export default appContent;
   });
 });
 
+describe('transformJSFile — HTML entities', () => {
+  const source = `import { html, t } from 'intlayer';
+
+export default {
+  key: 'example',
+  content: {
+    size: html('240 &times; 240&nbsp;px'),
+    note: html(t({ en: \`1 &times; 2\`, fr: '2 &times; 1' })),
+    title: 'Title',
+  },
+};
+`;
+
+  it('keeps the entities of the html nodes that were not edited', async () => {
+    const result = await transformJSFile(source, {
+      key: 'example',
+      content: {
+        size: html('240 × 240\u00a0px'),
+        note: html(t({ en: '1 × 2', fr: '2 × 1' })),
+        title: 'New title',
+      },
+    } as unknown as Dictionary);
+
+    expect(result).toBe(source.replace("'Title'", '"New title"'));
+  });
+
+  it('writes the html nodes that were edited', async () => {
+    const result = await transformJSFile(source, {
+      key: 'example',
+      content: { size: html('300 × 300'), title: 'A × B' },
+    } as unknown as Dictionary);
+
+    expect(result).toContain('size: html("300 × 300")');
+    expect(result).toContain('title: "A × B"');
+  });
+
+  it('replaces an entity edited outside of html nodes', async () => {
+    const result = await transformJSFile(
+      "export default { key: 'example', content: { title: 'A &times; B' } };",
+      { key: 'example', content: { title: 'A × B' } } as unknown as Dictionary
+    );
+
+    expect(result).toContain('A × B');
+  });
+});
+
 describe('transformJSFile — node type coverage', () => {
   const emptyFile = `export default { key: 'test', content: {} };`;
 

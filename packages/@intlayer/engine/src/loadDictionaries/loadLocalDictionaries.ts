@@ -3,6 +3,7 @@ import { relative, resolve } from 'node:path';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { formatDictionaries } from '../formatDictionary';
 import { loadContentDeclarations } from './loadContentDeclaration';
 
 export const loadLocalDictionaries = async (
@@ -43,5 +44,5 @@ export const loadLocalDictionaries = async (
     result.push(dictionaryWithPath);
   }
 
-  return result;
+  return formatDictionaries(result);
 };
